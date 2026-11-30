@@ -761,7 +761,11 @@ and keeps whatever was typed.
 
 ## Changelog
 
-### Unreleased — walk-ins kept for later: no SMS
+### Unreleased — walk-ins kept for later: no SMS; Google card with the salon's address
+
+- **Get found on Google Maps too** shows the salon's name and address as on Clozest, each with a Copy button, and the
+  city and PIN to type, so the owner pastes them on Google's page instead of typing from memory (a different address
+  there would send Google's users elsewhere).
 
 The salon tells the walk-in customer the kept time; the screen no longer asks for the customer's mobile number and
 nothing is sent (the owner can say it face to face, and it saves an SMS per walk-in). Goes with the backend's
