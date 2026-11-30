@@ -91,7 +91,7 @@ test('the share step links to the share page and the offer step to a new offer',
   await expect(card(page)).toHaveCount(0)
 
   // A skip is never a dead end: the Salon tab offers the skipped steps back, and Today shows them again
-  await page.getByRole('link', { name: 'Salon' }).click()
+  await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await page.getByRole('button', { name: /^Steps you skipped \(\d\)/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(card(page)).toBeVisible()
@@ -181,7 +181,7 @@ test('first-time hints: one line at the top of each screen, once per account, Go
   await expect(page.getByRole('heading', { name: 'Bookings' })).toBeVisible()
   await expect(hint).toHaveCount(0)
 
-  await page.getByRole('link', { name: 'Salon' }).click()
+  await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(hint).toContainText('Everything customers see about your salon.')
 
   const other = await context.newPage()
@@ -313,7 +313,7 @@ test('back where it came from: the setup card\'s screens come back to Today, the
 
   // From the Salon tab: Share and Offers come back to it (not to More)
   for (const [row, heading] of [['Share your salon', 'Share your salon'], ['Offers', 'Offers']] as const) {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Salon' }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Salon', exact: true }).click()
     await page.getByRole('main').getByRole('link', { name: new RegExp(`^${row}`) }).click()
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Back', exact: true }).click()

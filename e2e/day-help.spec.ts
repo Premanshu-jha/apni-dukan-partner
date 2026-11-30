@@ -21,7 +21,7 @@ async function setupDone(page: Page, context: BrowserContext, api: MockApi) {
   await page.reload()
 }
 
-test('everyone busy: a barber’s next free time is kept for the walk-in customer, with an SMS to their mobile', async ({ page, context, api }) => {
+test('everyone busy: a barber’s next free time is kept for the walk-in customer', async ({ page, context, api }) => {
   await at11(page, api)
   await atSalon(page, context, api)
   await page.getByRole('button', { name: '+ Walk-in, Customer at the door' }).click()
@@ -32,19 +32,14 @@ test('everyone busy: a barber’s next free time is kept for the walk-in custome
   await page.getByRole('button', { name: /Imran.*free at 4:30 PM.*Keep this time/ }).click()
   await expect(page.getByText('Imran is free at 4:30 PM. Tell the customer to come back then: the time is kept for them, so nobody can book it online.')).toBeVisible()
   await page.getByLabel("Customer's name (optional)").fill('Amit')
-  const phone = page.getByLabel("Customer's mobile (optional)")
-  await expect(page.getByText('They get an SMS with the time: 4:30 PM.')).toBeVisible()
-  // A wrong number is caught on the spot, with what to do
-  await phone.fill('12345')
-  await page.getByRole('button', { name: 'Keep 4:30 PM with Imran' }).click()
-  await expect(page.getByText('Check the mobile number: 10 digits, starting with 6, 7, 8 or 9. Or leave it empty.')).toBeVisible()
-  await phone.fill('+91 98480 12345')
+  // Nothing to type for the customer: the salon tells them the time
+  await expect(page.getByLabel(/mobile/i)).toHaveCount(0)
   await page.getByRole('button', { name: 'Keep 4:30 PM with Imran' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   const add = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins').at(-1)!
-  expect(add.body).toMatchObject({ serviceIds: ['v1'], staffId: 'st2', name: 'Amit', phone: '9848012345' })
+  expect(add.body).toMatchObject({ serviceIds: ['v1'], staffId: 'st2', name: 'Amit' })
+  expect(add.body).not.toHaveProperty('phone')
   expect(typeof (add.body as { startAt: string }).startAt).toBe('string')
-  expect(api.walkInTexts).toHaveLength(1)
   // Today says what to tell the customer; on the board at its time, waiting for them
   await expect(page.getByText('Kept 4:30 PM with Imran. Tell the customer to come at 4:30 PM.')).toBeVisible()
   await expect(page.getByText('Amit')).toBeVisible()
@@ -52,16 +47,6 @@ test('everyone busy: a barber’s next free time is kept for the walk-in custome
   await page.reload()
   await expect(page.getByText('Amit')).toBeVisible()
   await expect(page.getByText(/^Kept 4:30 PM with Imran/)).toHaveCount(0)
-})
-
-test('no SMS set up: the walk-in screen doesn’t ask for a mobile number; nobody free at all says what to do', async ({ page, context, api }) => {
-  api.walkInSms = false
-  await atSalon(page, context, api)
-  await page.goto('/salon/walk-in')
-  await page.getByLabel(/Haircut/).check()
-  await page.getByRole('button', { name: /Imran.*Keep this time/ }).click()
-  await expect(page.getByRole('button', { name: 'Keep 4:30 PM with Imran' })).toBeVisible()
-  await expect(page.getByLabel("Customer's mobile (optional)")).toHaveCount(0)
 })
 
 test('Today says the day at a glance, whether bookings ring this phone, and on a slow day one tap to share the salon', async ({ page, context, api }) => {

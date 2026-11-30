@@ -261,10 +261,6 @@ export class MockApi {
   walkInPricesDown = false
   /** The walk-ins asked for (their bodies), oldest first. */
   walkInRequests: Record<string, unknown>[] = []
-  /** GET /salon/walk-ins/texts: whether a walk-in kept for later can send an SMS (its template is set on the server). */
-  walkInSms = true
-  /** The SMS a kept walk-in sent (WalkInTexts): the number and the time. The number is kept nowhere else. */
-  walkInTexts: { phone: string; startAt: string }[] = []
   /** This person's day summaries (SalonSummaries): both on until switched off. */
   summaries = { morning: true, evening: true }
   /** The owner's "Get found on Google Maps too" card (GoogleListingService): shown while true. */
@@ -2222,10 +2218,6 @@ export class MockApi {
           .map((s, i) => ({ staffId: s.id, name: s.name, freeNow: i === 0, startAt: i === 0 ? null : istInstant(todayIst(), '16:30'), time: i === 0 ? null : '16:30', bookedMinutesToday: 0 })),
       )
     }
-    if (p === '/salon/walk-ins/texts' && method === 'GET') {
-      if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
-      return ok(200, { sms: this.walkInSms })
-    }
     if (p === '/salon/summaries') {
       // SalonSummaries: anyone of the salon; a field left out stays as it is
       if (method === 'PUT') {
@@ -2250,13 +2242,8 @@ export class MockApi {
       if (body.expectedPricePaise != null && body.expectedPricePaise !== total) {
         return fail(409, 'PRICE_CHANGED', 'The price changed just now. Check the new total with the customer, then add again.', { pricePaise: total })
       }
-      // SalonDayService.addWalkIn: a later time today (CONFIRMED, its time taken) with an optional mobile (an SMS)
-      if (body.phone != null && body.startAt == null) {
-        return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'is only for a walk-in kept for later (startAt)' })
-      }
-      if (body.phone != null && !/^[6-9][0-9]{9}$/.test(String(body.phone).replace(/[^0-9]/g, '').replace(/^(91|0)(?=[6-9][0-9]{9}$)/, ''))) {
-        return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'must be a 10-digit mobile number' })
-      }
+      // SalonDayService.addWalkIn: a later time today (CONFIRMED, its time taken); a phone number isn't taken
+      if (body.phone !== undefined) return fail(400, 'UNKNOWN_FIELD', "'phone' is not a field of this request", { field: 'phone' })
       if (body.startAt != null) {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
         if (Date.parse(body.startAt) <= (this.nowMs ?? Date.now())) return fail(409, 'WALK_IN_TIME_PASSED', 'That time has just passed. Pick another time.')
@@ -2266,7 +2253,6 @@ export class MockApi {
           return fail(409, 'BARBER_BUSY', `${st?.name ?? 'He'} isn't free at that time any more. Pick another time.`, { freeNow: false, freeAt: 'not today' })
         }
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
-        if (body.phone && this.walkInSms) this.walkInTexts.push({ phone: body.phone, startAt: body.startAt })
         return ok(201, this.view(kept))
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })

@@ -3,7 +3,7 @@ import { atSalon, expect, languageKept, signedIn, test } from './helpers'
 
 test('the owner adds a service, edits its price and switches one off', async ({ page, context, api }) => {
   await atSalon(page, context, api)
-  await page.getByRole('link', { name: 'Salon' }).click()
+  await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await page.getByRole('link', { name: /Services and prices/ }).click()
   await page.getByRole('button', { name: '+ Add a service' }).click()
   await page.getByLabel('Name').fill('H')
