@@ -19,7 +19,7 @@ import { can } from '../../lib/roles'
 /**
  * A customer at the door without a booking: pick the services, then a barber who is free now, and start (it is in
  * the chair at once). Everyone busy: pick a barber's next free time today and keep it for the customer, who comes back
- * then (with their mobile number, they get an SMS with the time); the time is taken for online bookings at once.
+ * then (the salon tells them the time); the time is taken for online bookings at once.
  * Owner, or someone the owner gave walk-in access. Each service shows its price now (the salon's offer price, with its
  * own crossed out, while an offer applies), and the total at the bottom follows every tick.
  */
@@ -35,7 +35,6 @@ export function WalkIn() {
   const [chosenIds, setPicked] = useState<string[]>([])
   const [staffId, setStaffId] = useState<string | null>(null)
   const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // After no answer (or a server error) it may have been added: the choice is held as it was, so trying again with
@@ -47,9 +46,7 @@ export function WalkIn() {
   // One key per walk-in being added: a retry after a lost answer can't add it twice.
   const key = useRef(newIdempotencyKey())
   // Something ticked, typed or picked and not added yet: Back and Help ask first
-  const unsaved = chosenIds.length > 0 || name.trim() !== '' || phone.trim() !== '' || staffId !== null
-  // Whether a time kept for later can be sent to the customer by SMS (asked once; off: no number asked)
-  const texts = useQuery({ queryKey: ['salon', 'walk-in-texts'], queryFn: dayApi.walkInTexts, staleTime: 3_600_000, retry: false })
+  const unsaved = chosenIds.length > 0 || name.trim() !== '' || staffId !== null
 
   const active = services.data?.filter((s) => s.active) ?? []
   // A service the owner switched off meanwhile drops out of the choice (it can't be booked any more).
@@ -83,7 +80,6 @@ export function WalkIn() {
   const full = picked.length >= MAX_SERVICES
   // Its "4:15 PM" (the option's India time "16:15")
   const laterTime = later && option?.time ? clock12(option.time) : ''
-  const phoneDigits = phone.replace(/[^0-9]/g, '').replace(/^(91|0)(?=[6-9][0-9]{9}$)/, '')
 
   function toggle(id: string) {
     setPicked((p) => {
@@ -103,10 +99,6 @@ export function WalkIn() {
       setError(t('day.walkInNameTooShort'))
       return
     }
-    if (later && phone.trim() && !/^[6-9][0-9]{9}$/.test(phoneDigits)) {
-      setError(t('day.walkInPhoneWrong'))
-      return
-    }
     setBusy(true)
     setError(null)
     try {
@@ -117,7 +109,7 @@ export function WalkIn() {
         staffId,
         name: name.trim() || null,
         expectedPricePaise: toldPrice ?? total.pricePaise,
-        ...(later ? { startAt: later, ...(phone.trim() ? { phone: phoneDigits } : {}) } : {}),
+        ...(later ? { startAt: later } : {}),
       })
       refreshSalonWork(qc)
       // Kept for later: Today says once what to tell the customer (the time, with whom)
@@ -340,19 +332,6 @@ export function WalkIn() {
             <Card className="flex flex-col gap-3">
               {later && <Banner tone="info">{t('day.walkInKeepExplain', { time: laterTime, name: option.name })}</Banner>}
               <Field id="guest-name" label={t('day.walkInNameLabel')} value={name} maxLength={60} disabled={held} onChange={(e) => setName(e.target.value)} />
-              {later && texts.data?.sms && (
-                <Field
-                  id="guest-phone"
-                  label={t('day.walkInPhoneLabel')}
-                  hint={t('day.walkInPhoneHint', { time: laterTime })}
-                  value={phone}
-                  inputMode="tel"
-                  autoComplete="off"
-                  maxLength={16}
-                  disabled={held}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              )}
               {held && <Banner tone="warn">{t('day.walkInHeld')}</Banner>}
               {error && <ErrorBanner message={error} />}
               <p className="text-sm text-muted">{t('day.walkInCheckTotal')}</p>

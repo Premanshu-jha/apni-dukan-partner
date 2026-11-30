@@ -182,9 +182,18 @@ describe('SlowDayShare', () => {
 
 describe('GoogleListingCard', () => {
   test('Google’s page one tap away; “I’ve added it” sends the answer and puts the card away', async () => {
-    wrap(<GoogleListingCard />)
+    wrap(<GoogleListingCard name="Raju's Salon" address="Shop 4, Main Road, Yapral" city="Secunderabad" pincode="500087" />)
     expect(await screen.findByText('Get found on Google Maps too')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add my salon to Google' })).toHaveAttribute('href', 'https://business.google.com/create')
+    // The name and address as on Clozest, each one tap to copy (pasted on Google, never typed from memory)
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    expect(screen.getByText('Shop 4, Main Road, Yapral')).toBeInTheDocument()
+    expect(screen.getByText('City: Secunderabad · PIN: 500087')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy the address' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('Shop 4, Main Road, Yapral'))
+    fireEvent.click(screen.getByRole('button', { name: "Copy the salon's name" }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("Raju's Salon"))
     fireEvent.click(screen.getByRole('button', { name: "I've added it" }))
     await waitFor(() => expect(screen.queryByText('Get found on Google Maps too')).not.toBeInTheDocument())
     expect(state.answers).toEqual(['ADDED'])
@@ -197,7 +206,7 @@ describe('GoogleListingCard', () => {
     const slow = vi.spyOn(googleListingApi, 'answer').mockImplementation(
       () => new Promise((r) => { finish = () => r({ show: false, addUrl: '' }) }),
     )
-    wrap(<GoogleListingCard />)
+    wrap(<GoogleListingCard name="Raju's Salon" address="Shop 4, Main Road, Yapral" city="Secunderabad" pincode="500087" />)
     fireEvent.click(await screen.findByRole('button', { name: "I've added it" }))
     await waitFor(() => expect(screen.getByRole('button', { name: "Don't show again" })).toBeDisabled())
     finish()
@@ -206,14 +215,14 @@ describe('GoogleListingCard', () => {
 
   test('“Don’t show again” offline still puts it away on this phone', async () => {
     state.answerFails = true
-    wrap(<GoogleListingCard />)
+    wrap(<GoogleListingCard name="Raju's Salon" address="Shop 4, Main Road, Yapral" city="Secunderabad" pincode="500087" />)
     fireEvent.click(await screen.findByRole('button', { name: "Don't show again" }))
     await waitFor(() => expect(screen.queryByText('Get found on Google Maps too')).not.toBeInTheDocument())
   })
 
   test('nothing when Google has the salon (or it isn’t known)', async () => {
     state.card = { show: false, addUrl: 'https://business.google.com/create' }
-    wrap(<GoogleListingCard />)
+    wrap(<GoogleListingCard name="Raju's Salon" address="Shop 4, Main Road, Yapral" city="Secunderabad" pincode="500087" />)
     await waitFor(() => expect(state.dayCalls).toEqual([]))
     expect(screen.queryByText('Get found on Google Maps too')).not.toBeInTheDocument()
   })

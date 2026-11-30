@@ -60,7 +60,7 @@ test('each role sees its own tabs and is kept out of screens it cannot use', asy
 
 test('a helper has Salon to look at but not to change, and no Team or closed days', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'HELPER')
-  await page.getByRole('link', { name: 'Salon' }).click()
+  await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(page.getByText('Only the owner can change these.')).toBeVisible()
   await page.getByRole('link', { name: /Services and prices/ }).click()
   await expect(page.getByRole('button', { name: '+ Add a service' })).toBeHidden()

@@ -281,9 +281,6 @@
   "walkInKeepExplain": "{name} is free at {time}. Tell the customer to come back then: the time is kept for them, so nobody can book it online.",
   "walkInNobodyFreeNow": "Nobody is free right now. Tap a barber below to keep his next free time for the customer.",
   "walkInNoTimeToday": "No barber has time left today for this. Ask the customer to book online for another day.",
-  "walkInPhoneLabel": "Customer's mobile (optional)",
-  "walkInPhoneHint": "They get an SMS with the time: {time}.",
-  "walkInPhoneWrong": "Check the mobile number: 10 digits, starting with 6, 7, 8 or 9. Or leave it empty.",
   "glanceLeft": {
     "one": "1 booking still to come today",
     "other": "{count} bookings still to come today"
@@ -312,11 +309,17 @@
   "googleTitle": "Get found on Google Maps too",
   "googleBody": "People searching “salon near me” on Google can't see your salon yet. Adding it is free, and more new customers will find you.",
   "googleStep1": "Tap the button below. Google's page opens.",
-  "googleStep2": "Type your salon's name and choose “Salon” (or “Hair salon”).",
-  "googleStep3": "Stand inside your salon and use your location, then follow Google's steps.",
+  "googleStep2": "When Google asks for the name or the address, come back here, tap Copy next to it and paste it on Google.",
+  "googleStep3": "Stand inside your salon and set the pin there, then follow Google's steps.",
   "googleAdd": "Add my salon to Google",
   "googleDone": "I've added it",
   "googleNotNow": "Don't show again",
   "walkInKeptDone": "Kept {time} with {name}. Tell the customer to come at {time}.",
-  "walkInKeptTaken": "That time was just taken. Pick another time."
+  "walkInKeptTaken": "That time was just taken. Pick another time.",
+  "googleUseThese": "Use these on Google, so people reach your shop:",
+  "googleCopyName": "Copy the salon's name",
+  "googleCopyAddress": "Copy the address",
+  "googleCityPin": "City: {city} · PIN: {pincode}",
+  "googleNameLabel": "Name",
+  "googleAddressLabel": "Address"
 }

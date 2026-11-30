@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { pushSupported, turnOnPush } from '../../api/push'
 import { dayApi, salonKeys } from '../../api/salon'
 import { googleListingApi } from '../../api/shop'
+import { CopyCode } from '../../components/CopyCode'
 import type { BarberColumn } from '../../api/types'
 import { Button, Card } from '../../components/ui'
 import { useT } from '../../i18n'
@@ -214,7 +215,11 @@ export function useGoogleCard(enabled: boolean) {
   return useQuery({ queryKey: ['shop', 'google-listing'], queryFn: googleListingApi.get, staleTime: 600_000, retry: false, enabled })
 }
 
-export function GoogleListingCard() {
+/**
+ * The owner's card when Google has no such salon near his pin: Google's free page one tap away, with the salon's name
+ * and address (as on Clozest) to copy there, so the listing Google shows matches where the shop really is.
+ */
+export function GoogleListingCard({ name, address, city, pincode }: { name: string; address: string; city: string; pincode: string }) {
   const t = useT()
   const qc = useQueryClient()
   const card = useGoogleCard(true)
@@ -240,6 +245,26 @@ export function GoogleListingCard() {
         <li>{t('day.googleStep2')}</li>
         <li>{t('day.googleStep3')}</li>
       </ol>
+      {/* The same name and address as here, to paste: never typed from memory (a wrong address sends people elsewhere) */}
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface px-4 py-3">
+        <p className="text-sm text-muted">{t('day.googleUseThese')}</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-muted">{t('day.googleNameLabel')}</p>
+            <p className="font-semibold break-words">{name}</p>
+          </div>
+          <CopyCode code={name} label={t('day.googleCopyName')} big />
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-muted">{t('day.googleAddressLabel')}</p>
+            <p className="text-sm break-words">{address}</p>
+          </div>
+          <CopyCode code={address} label={t('day.googleCopyAddress')} big />
+        </div>
+        {/* Short enough to type: Google asks for them in their own boxes */}
+        <p className="text-sm">{t('day.googleCityPin', { city, pincode })}</p>
+      </div>
       {/* Google's own page, in the phone's browser (the app opens outside links there) */}
       <a
         href={card.data.addUrl}

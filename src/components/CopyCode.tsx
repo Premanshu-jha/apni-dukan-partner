@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { useT } from '../i18n'
 
-/** A small "Copy" next to a code (the shop code, to quote to support), saying "Copied" for a moment. */
-export function CopyCode({ code }: { code: string }) {
+/**
+ * A small "Copy" next to a code (the shop code, to quote to support) or any short text, saying "Copied" for a moment.
+ * label: what a screen reader says it copies (default: the code). big: an outlined button with a full tap target, for
+ * a card whose main action is copying.
+ */
+export function CopyCode({ code, label, big = false }: { code: string; label?: string; big?: boolean }) {
   const t = useT()
   const [copied, setCopied] = useState(false)
   async function copy() {
@@ -15,7 +19,10 @@ export function CopyCode({ code }: { code: string }) {
     }
   }
   return (
-    <button type="button" className="text-link underline" aria-label={t('ui.copyCodeAria', { code })} onClick={() => void copy()}>
+    <button
+      type="button"
+      className={big ? 'min-h-11 min-w-20 shrink-0 whitespace-nowrap rounded-lg border border-line px-3 font-semibold text-link' : 'text-link underline'}
+      aria-label={label ?? t('ui.copyCodeAria', { code })} onClick={() => void copy()}>
       <span aria-live="polite">{copied ? t('ui.copyCopied') : t('ui.copyCopy')}</span>
     </button>
   )

@@ -163,14 +163,12 @@ export const dayApi = {
     api<WalkInOption[]>('GET', `${S}/walk-ins/options?${serviceIds.map((s) => `services=${s}`).join('&')}`),
   /**
    * expectedPricePaise: the total the screen showed; a different price now is 409 PRICE_CHANGED (nothing added).
-   * startAt: keep this later time today for the customer (the barber's "free at"); phone: sent an SMS with it.
+   * startAt: keep this later time today for the customer (the barber's "free at"); the salon tells them the time.
    */
   addWalkIn: (
     key: string,
-    body: { serviceIds: string[]; staffId: string; name: string | null; expectedPricePaise?: number; startAt?: string; phone?: string },
+    body: { serviceIds: string[]; staffId: string; name: string | null; expectedPricePaise?: number; startAt?: string },
   ) => api<Appointment>('POST', `${S}/walk-ins`, { body, headers: { 'Idempotency-Key': key } }),
-  /** Whether a walk-in kept for later can send its customer an SMS (the SMS is set up on the server). */
-  walkInTexts: () => api<{ sms: boolean }>('GET', `${S}/walk-ins/texts`),
   /** The morning and evening day summaries: whether this person gets each. */
   summaries: () => api<{ morning: boolean; evening: boolean }>('GET', `${S}/summaries`),
   setSummaries: (body: { morning?: boolean; evening?: boolean }) =>
