@@ -309,11 +309,17 @@
   "googleTitle": "Google Maps पर भी दिखें",
   "googleBody": "Google पर “पास का सैलून” खोजने वालों को आपका सैलून अभी नहीं दिखता। जोड़ना मुफ़्त है, ज़्यादा नए ग्राहक आपको ढूँढ पाएँगे।",
   "googleStep1": "नीचे का बटन दबाएँ। Google का पेज खुलेगा।",
-  "googleStep2": "अपने सैलून का नाम लिखें और “Salon” (या “Hair salon”) चुनें।",
-  "googleStep3": "अपने सैलून के अंदर खड़े होकर अपनी लोकेशन दें, फिर Google के स्टेप पूरे करें।",
+  "googleStep2": "जब Google नाम या पता पूछे, यहाँ वापस आएँ, उसके पास Copy दबाएँ और Google पर पेस्ट करें।",
+  "googleStep3": "अपने सैलून के अंदर खड़े होकर वहीं पिन लगाएँ, फिर Google के स्टेप पूरे करें।",
   "googleAdd": "अपना सैलून Google पर जोड़ें",
   "googleDone": "मैंने जोड़ दिया",
   "googleNotNow": "दोबारा न दिखाएँ",
   "walkInKeptDone": "{name} के पास {time} पक्का हो गया। ग्राहक को {time} बजे आने को कहें।",
-  "walkInKeptTaken": "वह समय अभी किसी और ने ले लिया। कोई और समय चुनें।"
+  "walkInKeptTaken": "वह समय अभी किसी और ने ले लिया। कोई और समय चुनें।",
+  "googleUseThese": "Google पर यही लिखें, ताकि लोग सही दुकान पर पहुँचें:",
+  "googleCopyName": "सैलून का नाम कॉपी करें",
+  "googleCopyAddress": "पता कॉपी करें",
+  "googleCityPin": "शहर: {city} · PIN: {pincode}",
+  "googleNameLabel": "नाम",
+  "googleAddressLabel": "पता"
 }
