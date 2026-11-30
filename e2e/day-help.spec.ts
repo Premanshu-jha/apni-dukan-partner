@@ -79,6 +79,14 @@ test('the owner’s “Get found on Google Maps too” card: Google’s page one
   await expect(page.getByText('Get found on Google Maps too')).toBeVisible()
   await expect(page.getByText(/can't see your salon yet/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Add my salon to Google' })).toHaveAttribute('href', 'https://business.google.com/create')
+  // The salon's name and address as on Clozest (GET /shops/me), to copy onto Google's page; city and PIN to type
+  const google = page.getByText('Get found on Google Maps too').locator('..')
+  await expect(google).toContainText('Shine Unisex Salon')
+  await expect(google).toContainText('Shop 12, Ithum Tower, Sector 62')
+  await expect(google).toContainText('City: Noida · PIN: 201309')
+  await expect(google).toContainText('come back here, tap Copy next to it and paste it on Google')
+  await expect(page.getByRole('button', { name: 'Copy the address' })).toBeVisible()
+  await expect(page.getByRole('button', { name: "Copy the salon's name" })).toBeVisible()
   // Not with the share card at once: one growth card at a time
   await expect(page.getByText('Few bookings today?')).toHaveCount(0)
   await page.getByRole('button', { name: "I've added it" }).click()
