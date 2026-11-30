@@ -761,6 +761,12 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — walk-ins kept for later: no SMS
+
+The salon tells the walk-in customer the kept time; the screen no longer asks for the customer's mobile number and
+nothing is sent (the owner can say it face to face, and it saves an SMS per walk-in). Goes with the backend's
+matching change (`walkin-no-sms`): merge this app first (it never sends a number), then the backend. No new APK needed.
+
 ### Unreleased — explaining the day: what to expect, walk-ins, the day at a glance
 
 Needs the backend's round (new endpoints: `/salon/summaries`, `/salon/walk-ins/texts`, `/shops/me/google-listing`,
@@ -771,8 +777,8 @@ and `startAt`/`phone` on a walk-in): deploy the backend first. No new APK needed
   changing a booking, too busy. Barbers: the same for their own column, and breaks.
 - **Walk-ins explained** on the button ("+ Walk-in · Customer at the door") and on the screen ("For a customer at
   your door without a booking"). A busy barber with a free time later today can be picked: "Keep 3:30 PM with Raju"
-  keeps that time for the customer, with an optional mobile for one SMS with the time (only when the backend can send
-  it). The tip names the barbers free now.
+  keeps that time for the customer (no SMS since 2026-11-30: the salon tells them the time). The tip names the
+  barbers free now.
 - **Today at a glance** (`day/DayGlance.tsx`): "2 bookings still to come today · next at 12:00 PM with Raju"; from
   6 pm also tomorrow's, with See tomorrow. "Booking alerts: on" or "off, you may miss bookings · Turn on". On a slow
   day before 6 pm: "Few bookings today? Share my salon" (Not today hides it for the day).

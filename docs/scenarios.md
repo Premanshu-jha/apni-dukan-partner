@@ -1001,7 +1001,7 @@ Tests: `DG` = `src/features/day/DayGlance.test.tsx`, `TG` = `Today.guide.test.ts
 | E.7 | A helper or barber | — | No Google card | DH | OK-tested |
 | E.8 | Walk-in, a barber free now | as before | "Free now", Start now | DS | OK-tested |
 | E.9 | Walk-in, every barber busy: keep a later time | `POST /salon/walk-ins` with `startAt`; prices `?at=` that time | "Nobody is free right now…" above the barbers; "Keep this time" on a busy barber with a time; "Keep 4:30 PM with Imran"; back on Today "Kept 4:30 PM with Imran. Tell the customer to come at 4:30 PM." | DH; DS | OK-tested |
-| E.10 | SMS set up / not set up | `GET /salon/walk-ins/texts` | The mobile field only when it can be sent; a wrong number says so | DH | OK-tested |
+| E.10 | Keeping a later time for a walk-in | no phone number is taken (the walk-in SMS was removed on 2026-11-30) | No mobile field; Today then says "Kept 4:30 PM with Imran. Tell the customer to come at 4:30 PM." | DH | OK-tested |
 | E.11 | The time was taken meanwhile; the time came while typing | 409 `BARBER_BUSY` with the 12-hour time; 409 `WALK_IN_TIME_PASSED` | "That time was just taken…" / "That time has just passed…" (in each language; other BARBER_BUSY answers keep their own words); the barbers read again, pick again | (by reading `WalkIn.add`); backend DH | OK-untested |
 | E.12 | Morning / evening messages switched | `PUT /salon/summaries` | Switches in You → Booking messages (salons only) | DH | OK-tested |
 | E.13 | Everyday things without More | — | Today and Salon hold them; You only rare personal ones; help answers point to Salon (a barber's share: You) | help-everywhere; NeedHelp test | OK-tested |
