@@ -281,9 +281,6 @@
   "walkInKeepExplain": "{name} is free at {time}. Tell the customer to come back then: the time is kept for them, so nobody can book it online.",
   "walkInNobodyFreeNow": "Nobody is free right now. Tap a barber below to keep his next free time for the customer.",
   "walkInNoTimeToday": "No barber has time left today for this. Ask the customer to book online for another day.",
-  "walkInPhoneLabel": "Customer's mobile (optional)",
-  "walkInPhoneHint": "They get an SMS with the time: {time}.",
-  "walkInPhoneWrong": "Check the mobile number: 10 digits, starting with 6, 7, 8 or 9. Or leave it empty.",
   "glanceLeft": {
     "one": "1 booking still to come today",
     "other": "{count} bookings still to come today"
