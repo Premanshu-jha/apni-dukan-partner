@@ -257,7 +257,7 @@ export function Today() {
       {!suspended && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
-      {googleShows && <GoogleListingCard />}
+      {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
       {/* Paused: always said, with Resume. "Too busy?" only once customers can book (one next step at a time) */}
       {!suspended && !waiting && rights.pause && <PauseControl offer={bookable} />}
       {/* The day at a glance (and tomorrow's from 6 pm), on today's board */}
