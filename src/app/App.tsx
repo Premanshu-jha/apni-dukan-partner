@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
+import { AgreeStep } from '../features/auth/AgreeStep'
 import { EmailStep } from '../features/auth/EmailStep'
 import { NameStep } from '../features/auth/NameStep'
 import { PhoneStep } from '../features/auth/PhoneStep'
@@ -110,6 +111,7 @@ export function App() {
           />
         </Route>
         <Route element={<FinishingProfile />}>
+          <Route path="/welcome/agree" element={<AgreeStep />} />
           <Route path="/welcome/email" element={<EmailStep />} />
           <Route path="/welcome/name" element={<NameStep />} />
         </Route>
