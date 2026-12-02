@@ -92,8 +92,8 @@ describe('public pages', () => {
   it('Privacy: customers never see the owner\'s phone, email or documents', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
-    expect(screen.getByText(/an owner closes or hands over the salon first/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 15 November 2026')).toBeInTheDocument()
+    expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 3 December 2026')).toBeInTheDocument()
   })
 
   it('Contact gives an email, a phone to tap and the address, and points to More → Write to support', () => {
@@ -102,7 +102,7 @@ describe('public pages', () => {
     expect(screen.getByRole('link', { name: BUSINESS.phone })).toHaveAttribute('href', 'tel:+919381251613')
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     // The full registered (Udyam) address, with its PIN code: Razorpay's website check wants a full address
-    expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royal, Yapral, Secunderabad, Hyderabad, Telangana 500094/)
+    expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
     expect(screen.getByText('Write to support')).toBeInTheDocument()
   })
 
@@ -161,7 +161,6 @@ describe('public pages', () => {
 
   it.each([
     ['/terms', <Terms key="t" />, 'termsTitle', 'Law and disputes'],
-    ['/privacy', <Privacy key="p" />, 'privacyTitle', 'What we collect'],
     ['/refunds', <Refunds key="r" />, 'refundsTitle', 'Cancelling'],
     ['/delivery', <Delivery key="d" />, 'deliveryTitle', 'Nothing is shipped'],
   ])('%s: the policy stays in English; in another language its title and links are translated and a line says the English applies', async (path, page, title, english) => {
@@ -183,5 +182,37 @@ describe('public pages', () => {
     expect(screen.getByText(OPERATED_BY)).toHaveAttribute('lang', 'en')
     const nav = screen.getByRole('navigation', { name: words('ta', 'misc').legalNavAria })
     expect(nav).toHaveTextContent(words('ta', 'misc').legalContact)
+  })
+
+  it('the privacy policy is in the reader\'s language (DPDP notice), and says the English version applies', async () => {
+    const te = words('te', 'privacy')
+    await act(async () => {
+      await setLanguage('te')
+    })
+    at('/privacy', <Privacy />)
+    expect(screen.getByRole('heading', { level: 1, name: words('te', 'about').privacyTitle })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: te.customersTitle })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: te.breachTitle })).toBeInTheDocument()
+    // Where to delete the account: the very words the app shows
+    expect(screen.getByText(te.keepClose.replace('{tab}', words('te', 'app').tabMore)
+      .replace('{delete}', words('te', 'profile').deleteMyAccount))).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent(te.languageNote)
+    expect(document.body.textContent).not.toMatch(/What we collect|Who we share it with/)
+    expect(screen.getByText(OPERATED_BY)).toHaveAttribute('lang', 'en')
+  })
+
+  it('the privacy policy names every service that gets personal data, closing a salon, the locked copy, 18+ and breaches', () => {
+    at('/privacy', <Privacy />)
+    const text = document.body.textContent ?? ''
+    for (const name of ['MSG91', 'Resend', 'Railway', 'Neon', 'Redis Cloud', 'Cloudflare R2', 'Google', 'Firebase',
+      'Google Play', 'Razorpay', 'Anthropic']) {
+      expect(text).toContain(name)
+    }
+    expect(text).toMatch(/their mobile number only until the booking is over/)
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and photos are removed from Clozest at once/)
+    expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
+    expect(text).toMatch(/only for people aged 18 or over/)
+    expect(text).toMatch(/Data Protection Board of India as soon as we can/)
+    expect(text).toMatch(/You → Delete my account/)
   })
 })
