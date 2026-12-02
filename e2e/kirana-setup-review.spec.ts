@@ -219,3 +219,21 @@ test('EF#15: a registration guide that fails to download leaves the photos step 
   await expect(page.getByRole('img', { name: 'Your face filling the photo, eyes open' })).toHaveCount(0)
   await expect(page.getByText('Something went wrong', { exact: false })).toHaveCount(0)
 })
+
+test("a list line that is another of the shop's products (not suggested) is found by searching and added to it", async ({ page, context, api }) => {
+  await waiting(context, api)
+  const dal = api.kirana.product({ id: 'dal', name: 'Toor Dal 1 kg', pricePaise: 16000, stock: 0, counted: false })
+  api.kirana.product({ id: 'dal2', name: 'Toor Dal 1 kg', pricePaise: 18000, stock: 0, counted: false })
+  api.kirana.listPage([{ wording: 'Arhar 1kg', name: 'Arhar 1 kg', mrpPaise: 16000 }])
+  await page.goto('/kirana/setup/lines')
+  await page.getByRole('radio', { name: /Another of my products/ }).click()
+  await page.getByLabel('Search your products').fill('toor')
+  // A second product of the same name tells itself apart by its price
+  await expect(page.getByRole('button', { name: 'Toor Dal 1 kg · ₹180' })).toBeVisible()
+  await page.getByRole('button', { name: 'Toor Dal 1 kg · ₹160' }).click()
+  await page.getByLabel('How many are on the shelf now?').fill('6')
+  await page.getByRole('button', { name: 'Add and go to the next' }).click()
+  await expect(page.getByText('All lines checked')).toBeVisible()
+  expect(dal.stock).toBe(6)
+  expect(api.kirana.products.filter((p) => p.active)).toHaveLength(2)
+})

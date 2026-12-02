@@ -601,8 +601,10 @@ export class MockApi {
       serviceId: s.id,
       name: s.name,
       durationMinutes: s.durationMinutes,
-      pricePaise: s.pricePaise,
+      // BookingResponses.ServiceLine: with the salon's offer, what was charged and the price before it
+      pricePaise: over.offerPercent ? Math.round((s.pricePaise * (100 - (over.offerPercent as number))) / 10000) * 100 : s.pricePaise,
       priceIsFrom: s.priceIsFrom,
+      listPricePaise: over.offerPercent ? s.pricePaise : null,
     }))
     const minutes = services.reduce((t, s) => t + s.durationMinutes, 0)
     const start = new Date(over.startsAt).getTime()
@@ -2355,9 +2357,12 @@ export class MockApi {
     }
     if (p === '/me/notifications/unread-count') return ok(200, { unread: Math.min(100, this.inbox.filter((i) => !i.read).length) }, {}, this.inboxTag('count'))
     if (p === '/me/notifications/read') {
+      // InboxService.markRead: these ids (at most 100, else 400 TOO_MANY); none: all, or (upTo) all sent up to then
       const ids: string[] = body?.ids ?? []
+      if (ids.length > 100) return fail(400, 'TOO_MANY', 'Mark at most 100 messages at once')
+      const upTo: string | undefined = body?.upTo
       this.inbox.forEach((i) => {
-        if (!ids.length || ids.includes(i.id as string)) i.read = true
+        if (ids.length ? ids.includes(i.id as string) : !upTo || Date.parse(i.sentAt as string) <= Date.parse(upTo)) i.read = true
       })
       return ok(204)
     }

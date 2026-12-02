@@ -197,15 +197,18 @@ test('a shift can end at midnight', async ({ page, context, api }) => {
   ])
 })
 
-test('"mark all read" marks only the messages on screen', async ({ page, context, api }) => {
+test('"mark all read" marks every message up to the newest on screen, older pages too, but not one that came after', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
-  api.inbox = [{ id: 'n1', type: 'SALON_NEW_BOOKING', title: 'New booking', body: 'x', url: '/salon/day', sentAt: new Date().toISOString(), read: false }]
+  const shown = new Date(Date.now() - 60_000).toISOString()
+  // 140 unread: more than the 100 ids one request may name, and older pages never loaded
+  api.inbox = Array.from({ length: 140 }, (_, i) => ({ id: `n${i + 1}`, type: 'SALON_NEW_BOOKING', title: `New booking ${i + 1}`, body: 'x', url: '/salon/day', sentAt: new Date(Date.parse(shown) - i * 60_000).toISOString(), read: false }))
   await page.goto('/notifications')
-  await expect(page.getByText('1 unread')).toBeVisible()
-  api.inbox.unshift({ id: 'n2', type: 'SALON_BOOKING_CANCELLED', title: 'Cancelled', body: 'y', url: '/salon/day', sentAt: new Date().toISOString(), read: false })
+  await expect(page.getByText('99+ unread')).toBeVisible()
+  api.inbox.unshift({ id: 'late', type: 'SALON_BOOKING_CANCELLED', title: 'Cancelled', body: 'y', url: '/salon/day', sentAt: new Date().toISOString(), read: false })
   await page.getByRole('button', { name: 'Mark all read' }).click()
-  await expect.poll(() => api.calls.find((c) => c.path.startsWith('/api/v1/me/notifications/read'))?.body).toEqual({ ids: ['n1'] })
+  await expect.poll(() => api.calls.find((c) => c.path.startsWith('/api/v1/me/notifications/read'))?.body).toEqual({ upTo: shown })
+  await expect.poll(() => api.inbox.filter((i) => !i.read).map((i) => i.id)).toEqual(['late'])
 })
 
 test('a walk-in whose answer was lost is retried with the same key, and the choice can’t change meanwhile', async ({ page, context, api }) => {

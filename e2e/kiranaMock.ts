@@ -420,7 +420,12 @@ export class KiranaMock {
       const from = Number(url.searchParams.get('cursor') ?? 0) || 0
       return ok(200, { items: list.slice(from, from + 50), next: from + 50 < list.length ? String(from + 50) : null })
     }
-    if (p === '/kirana/products/running-out') return ok(200, this.products.filter((x) => x.active && x.runningOut))
+    // ProductService.runningOut: name order, 200 a page from page 0
+    if (p === '/kirana/products/running-out') {
+      const page = Number(url.searchParams.get('page') ?? 0) || 0
+      const all = this.products.filter((x) => x.active && x.runningOut).sort((a, b) => (a.name as string).localeCompare(b.name as string))
+      return ok(200, all.slice(page * 200, page * 200 + 200))
+    }
     if (p.startsWith('/kirana/products/barcode/')) {
       const code = decodeURIComponent(p.split('/').pop()!).trim().toUpperCase()
       for (const x of this.products.filter((y) => y.active)) {
@@ -453,6 +458,11 @@ export class KiranaMock {
       if (!x) return fail(404, 'PRODUCT_NOT_FOUND', 'No such product.')
       const rest = prod[2] ?? ''
       if (!rest && method === 'GET') return ok(200, { product: x, moves: this.moves.filter((m) => m.productId === x.id).slice(0, 50).map(({ productId: _p, ...m }) => m) })
+      // ProductService.moves: 50 a page, newest first (page 0 is what the product itself carries)
+      if (rest === '/moves' && method === 'GET') {
+        const page = Number(url.searchParams.get('page') ?? 1) || 0
+        return ok(200, this.moves.filter((m) => m.productId === x.id).slice(page * 50, page * 50 + 50).map(({ productId: _p, ...m }) => m))
+      }
       if (!rest && method === 'PATCH') {
         if (!owner) return ownerOnly()
         if (body?.version !== x.version) return fail(409, 'PRODUCT_CHANGED', 'Someone changed this product just now. Reload and try again.')
