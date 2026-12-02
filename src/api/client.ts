@@ -268,6 +268,13 @@ export async function api<T>(method: string, path: string, opts: Options = {}): 
     // A verified salon's edit was refused because the 15 minutes from the phone code ran out: the edit screen asks
     // for a new code (EditGate) over what was typed, so nothing is lost
     if (e.code === 'EDIT_LOCKED') window.dispatchEvent(new Event(EDIT_LOCKED_EVENT))
+    // The privacy policy changed since this person agreed, and the app hasn't heard yet (its next refresh would say
+    // so): the server refuses until they agree, so the agree screen opens now (the guards read consentNeeded)
+    if (auth && e.code === 'CONSENT_NEEDED') {
+      const { user, setUser } = useSession.getState()
+      if (user && !user.consentNeeded) setUser({ ...user, consentNeeded: true })
+      throw e
+    }
     const repeatable = method === 'GET' || Boolean(opts.headers?.['Idempotency-Key'])
     // Only SERVICE_BUSY is a short blip. 503 PHOTOS_BUSY (many photos being cleaned at once) lasts about a minute:
     // never repeated here, its message ("Try again in a minute") goes to the screen.
