@@ -200,5 +200,8 @@
   "needNameBody": "Tell us your name first, so our team knows who wrote. Can't do that now? Call us or WhatsApp us.",
   "addMyName": "Add my name",
   "needOlder": "Need an older one?",
-  "needOlderText": "I'm looking for an older one: "
+  "needOlderText": "I'm looking for an older one: ",
+  "needAgreeTitle": "One step first",
+  "needAgreeBody": "Our privacy policy changed. Read it and agree, then you can write to us. Or call or WhatsApp us now.",
+  "readAndAgree": "Read and agree"
 }
