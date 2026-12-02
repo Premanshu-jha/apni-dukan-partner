@@ -14,7 +14,7 @@ import {
 } from '../../api/kirana'
 import { useShop } from '../../api/shop'
 import { t, useT } from '../../i18n'
-import { Banner, Button, Card, Chip, ErrorBanner, Field, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, Chip, ErrorBanner, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import {
   addLoose,
   addOther,
@@ -64,7 +64,18 @@ export function Counter() {
   const [search, setSearch] = useState('')
   const settled = useDebounced(search)
   const results = useProducts(settled)
-  const found = settled.trim() ? (results.data?.pages[0]?.items.filter((p) => p.active).slice(0, 8) ?? []) : []
+  // Active products from every page read (removed ones are left out here): the first 8 are offered; more say so
+  const matching = settled.trim() ? (results.data?.pages.flatMap((p) => p.items).filter((p) => p.active) ?? []) : []
+  const found = matching.slice(0, 8)
+  const moreMatch = matching.length > 8 || results.hasNextPage
+  // A page of only removed products isn't "nothing called": read on until an active one, the end or a failure
+  useEffect(() => {
+    if (settled.trim() && results.data && matching.length === 0 && results.hasNextPage && !results.isFetchingNextPage &&
+      // a failed page stops here (Show more retries): without this it would ask again at once, forever
+      !results.isFetchNextPageError) {
+      void results.fetchNextPage()
+    }
+  }, [settled, results, matching.length])
 
   const [scanning, setScanning] = useState(false)
   const location = useLocation()
@@ -176,10 +187,14 @@ export function Counter() {
       <SearchBox id="counter-search" label={t('kiranaCounter.searchLabel')} placeholder={t('kiranaCounter.searchPlaceholder')} value={search} onChange={setSearch} />
       {settled.trim() && (
         <div aria-live="polite">
-          {results.isPending ? (
+          {results.isPending || (found.length === 0 && (results.hasNextPage || results.isFetchingNextPage) && !results.isFetchNextPageError) ? (
             <Loading />
-          ) : results.isError && !results.data ? (
-            <Banner tone="bad">{messageOf(results.error)}</Banner>
+          ) : results.isError && found.length === 0 ? (
+            // The search, or a later page read on its own, failed: say why, with Try again (that page again)
+            <ErrorState
+              message={messageOf(results.error)}
+              onRetry={() => void (results.isFetchNextPageError ? results.fetchNextPage() : results.refetch())}
+            />
           ) : found.length === 0 ? (
             <Card className="flex flex-col gap-2">
               <p className="text-sm text-muted">{t('kiranaCounter.nothingCalled', { name: settled.trim() })}</p>
@@ -195,6 +210,7 @@ export function Counter() {
               </div>
             </Card>
           ) : (
+            <>
             <ul className="flex flex-col gap-2" aria-label={t('kiranaCounter.productsFound')}>
               {found.map((p) => (
                 <li key={p.id}>
@@ -213,6 +229,8 @@ export function Counter() {
                 </li>
               ))}
             </ul>
+            {moreMatch && <p className="text-sm text-muted">{t('kiranaCounter.moreMatch')}</p>}
+            </>
           )}
         </div>
       )}
@@ -1024,7 +1042,9 @@ export function LinkBarcode({ code, onLinked, onBack }: { code: string; onLinked
   const results = useProducts(settled)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const items = results.data?.pages[0]?.items.filter((p) => p.active).slice(0, 10) ?? []
+  const active = results.data?.pages[0]?.items.filter((p) => p.active) ?? []
+  const items = active.slice(0, 10)
+  const moreMatch = active.length > 10 || Boolean(results.data?.pages[0]?.next)
   async function link(p: Product) {
     const k = parseQty(pack, p.unit)
     if ('error' in k) return setError(t('kiranaCounter.packError', { error: k.error }))
@@ -1057,6 +1077,9 @@ export function LinkBarcode({ code, onLinked, onBack }: { code: string; onLinked
       <SearchBox id="link-search" label={t('kiranaCounter.searchForProduct')} value={search} onChange={setSearch} />
       {results.isPending ? (
         <Loading />
+      ) : results.isError && !results.data ? (
+        // A failed search isn't "no products": say what went wrong, with Try again
+        <ErrorState message={messageOf(results.error)} onRetry={() => void results.refetch()} />
       ) : (
         <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
           {items.map((p) => (
@@ -1067,7 +1090,9 @@ export function LinkBarcode({ code, onLinked, onBack }: { code: string; onLinked
               </Button>
             </li>
           ))}
-          {items.length === 0 && <li className="text-sm text-muted">{t('kiranaCounter.noProductsFound')}</li>}
+          {/* Only removed products on the first page isn't "none": more match says to type more */}
+          {items.length === 0 && !moreMatch && <li className="text-sm text-muted">{t('kiranaCounter.noProductsFound')}</li>}
+          {moreMatch && <li className="text-sm text-muted">{t('kiranaCounter.moreMatch')}</li>}
         </ul>
       )}
       {error && <ErrorBanner message={error} />}

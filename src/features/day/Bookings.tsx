@@ -1,8 +1,8 @@
-import { useCallback, useState, type RefObject } from 'react'
-import { useNavigate } from 'react-router'
+import { useCallback, type RefObject } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { atCap, uniqueById } from '../../api/pages'
-import { HISTORY_MAX_PAGES, UPCOMING_MAX_PAGES, useHistory, useMoreAfterCap, useUpcoming, useUpcomingPoll } from '../../api/salon'
+import { HISTORY_MAX_PAGES, UPCOMING_MAX_PAGES, useHistory, useMoreAfterCap, useStaff, useUpcoming, useUpcomingPoll } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment } from '../../api/types'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
@@ -11,7 +11,7 @@ import { useT } from '../../i18n'
 import { addDays, dateOfIst, dayLabel, isDate, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
-import { AppointmentCard, dayLink } from './Today'
+import { AppointmentCard, PAST_DAYS, dayLink } from './Today'
 import { statusTextOr } from './status'
 import { useServiceIcons } from './serviceIconMap'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -32,7 +32,16 @@ export function byDate(list: Appointment[]): Array<{ date: string; items: Appoin
 export function Bookings() {
   const t = useT()
   const shop = useShop()
-  const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming')
+  // In the address (?tab=history&from=&to=): opening a booking and coming Back lands on the same tab and days
+  const [params, setParams] = useSearchParams()
+  const tab: 'upcoming' | 'history' = params.get('tab') === 'history' && can(shop.myRole).history ? 'history' : 'upcoming'
+  const setTab = (next: 'upcoming' | 'history') =>
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      if (next === 'history') q.set('tab', 'history')
+      else q.delete('tab')
+      return q
+    }, { replace: true })
   return (
     <Page title={t('day.bookingsTitle')}>
       <FirstTimeHint screen="bookings" text={can(shop.myRole).history ? t('guide.hintBookingsHistory', { history: t('guide.quoted', { text: t('day.history') }) }) : t('guide.hintBookings')} />
@@ -129,9 +138,19 @@ function History() {
   const t = useT()
   const openOnBoard = useOpenOnBoard()
   const today = todayIst()
-  const [from, setFrom] = useState(addDays(today, -6))
-  const [to, setTo] = useState(today)
+  const [params, setParams] = useSearchParams()
+  const from = params.get('from') ?? addDays(today, -6)
+  const to = params.get('to') ?? today
+  const setRange = (key: 'from' | 'to', value: string) =>
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      q.set(key, value)
+      return q
+    }, { replace: true })
+  const setFrom = (v: string) => setRange('from', v)
+  const setTo = (v: string) => setRange('to', v)
   const valid = isDate(from) && isDate(to) && from <= to && to <= today && to <= addDays(from, 30)
+    && from >= addDays(today, -PAST_DAYS)
   const list = useHistory(from, to, valid)
   const items = uniqueById(list.data?.pages.map((p) => p.appointments) ?? [])
   const pager = useShowMore(`history ${from} ${to}`, items.length, list.isFetchingNextPage)
@@ -143,7 +162,7 @@ function History() {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <Field id="history-from" label={t('day.historyFrom')} type="date" max={to} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Field id="history-from" label={t('day.historyFrom')} type="date" min={addDays(today, -PAST_DAYS)} max={to} value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field id="history-to" label={t('day.historyTo')} type="date" min={from} max={today} value={to} onChange={(e) => setTo(e.target.value)} />
       </div>
       {!valid ? (
@@ -184,7 +203,19 @@ function History() {
                 />
               </section>
             )}
-            {capped && <Banner tone="info">{t('day.historyCapped', { count: n })}</Banner>}
+            {capped && (
+              <Banner tone="info">
+                {from === to ? t('day.historyCappedOneDay', { count: n }) : t('day.historyCapped', { count: n })}
+                {from === to && (
+                  <>
+                    {' '}
+                    <Link to={`/salon/day?date=${from}`} className="font-semibold text-link underline">
+                      {t('day.openThisDay')}
+                    </Link>
+                  </>
+                )}
+              </Banner>
+            )}
             <ShowMoreFooter
               label={t('day.showMore')}
               loadingLabel={t('day.loadingMore')}
@@ -219,6 +250,9 @@ function Grouped({
   busy: boolean
 }) {
   const icons = useServiceIcons()
+  // Which barber each booking is with (owners and helpers can read the barbers; a barber's own list needs none)
+  const staff = useStaff()
+  const names = new Map((staff.data ?? []).map((b) => [b.id, b.name]))
   let index = 0
   return (
     <div ref={listRef} aria-busy={busy} className="flex flex-col gap-4">
@@ -228,7 +262,7 @@ function Grouped({
           <ul className="flex flex-col gap-2">
             {g.items.map((a) => (
               <li key={a.id} data-index={index++} className={OFFSCREEN_CHEAP}>
-                <AppointmentCard a={a} barber={null} onOpen={onOpen} icons={icons} />
+                <AppointmentCard a={a} barber={a.staffId ? names.get(a.staffId) ?? null : null} onOpen={onOpen} icons={icons} />
               </li>
             ))}
           </ul>

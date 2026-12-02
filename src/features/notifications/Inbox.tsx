@@ -6,6 +6,7 @@ import { hasText, language, t, useT } from '../../i18n'
 import { dateTimeIst, minutesUntil } from '../../lib/ist'
 import { messageScreen } from '../../lib/messageLinks'
 import { cameFrom } from '../shop/Register'
+import { NeedOlder } from '../help/NeedOlder'
 
 /** "Just now", "12 min ago", "3 h ago", else the date and time. */
 function when(sentAt: string): string {
@@ -119,11 +120,11 @@ export function Inbox() {
             type="button"
             className="text-sm font-semibold text-link disabled:opacity-50"
             disabled={markRead.isPending}
-            // Only what is on screen: a message that arrived after the list loaded stays unread.
+            // Every message up to the newest one on screen, older pages not loaded included (so the bell's count
+            // clears, whatever the number); a message that arrived after the list loaded stays unread
             onClick={() => {
-              const ids = items.filter((i) => !i.read).map((i) => i.id)
-              // An empty list would mean "everything" to the backend
-              if (ids.length) markRead.mutate(ids)
+              const newest = items[0]?.sentAt
+              if (newest) markRead.mutate({ upTo: newest })
               else void inbox.refetch()
             }}
           >
@@ -133,7 +134,8 @@ export function Inbox() {
       )}
       {inbox.isPending ? (
         <Loading />
-      ) : inbox.isError ? (
+      ) : inbox.isError && !inbox.data ? (
+        // Only when nothing is on screen yet: a failed "Show older" or refresh keeps the messages and says so below
         <ErrorState message={messageOf(inbox.error)} onRetry={() => inbox.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('notifications.noneTitle')} body={t('notifications.noneBody')} />
@@ -169,13 +171,20 @@ export function Inbox() {
           ))}
         </ul>
       )}
+      {inbox.data && (inbox.isError || markRead.isError) && (
+        <p role="alert" className="text-sm text-bad">
+          {markRead.isError
+            ? t('notifications.markFailed')
+            : inbox.isFetchNextPageError ? t('notifications.olderFailed') : t('notifications.refreshFailed')}
+        </p>
+      )}
       {inbox.hasNextPage && (
         <Button variant="secondary" busy={inbox.isFetchingNextPage} onClick={() => inbox.fetchNextPage()}>
           {t('notifications.showOlder')}
         </Button>
       )}
       {inbox.data && inbox.data.pages.length >= INBOX_MAX_PAGES && inbox.data.pages[inbox.data.pages.length - 1].next && (
-        <p className="text-center text-sm text-muted">{t('notifications.showingLatest', { count: items.length })}</p>
+        <NeedOlder note={t('notifications.showingLatest', { count: items.length })} about={t('notifications.title')} />
       )}
       <p className="text-center text-xs text-muted">{t('notifications.keptFor')}</p>
     </Page>

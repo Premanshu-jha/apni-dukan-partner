@@ -13,6 +13,7 @@ import { cleanedLength, sendError } from './text'
 import { unreadReplies, useHelpSeen } from './seen'
 import { helpHref, safeFrom } from './links'
 import { useT } from '../../i18n'
+import { NeedOlder } from './NeedOlder'
 
 /** The backend's limits for adding to a request (TicketService.addToMine). */
 const ADD_MIN = 2
@@ -91,7 +92,7 @@ export function MyRequests() {
               </li>
             ))}
           </ul>
-          {list.data!.length >= 30 && <p className="text-center text-sm text-muted">{t('help.latest30')}</p>}
+          {list.data!.length >= 30 && <NeedOlder note={t('help.latest30')} about={t('help.myRequests')} />}
           <Link to={askNew} className="inline-flex min-h-11 items-center justify-center text-link underline">
             {t('help.askNew')}
           </Link>

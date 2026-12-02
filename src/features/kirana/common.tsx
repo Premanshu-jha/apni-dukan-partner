@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { isApiError } from '../../api/errors'
+import { isApiError, messageOf } from '../../api/errors'
 import { kiranaKeys, type KhataEntry, type Payment, type PaidBy } from '../../api/kirana'
 import { Button } from '../../components/ui'
 import { t, useT } from '../../i18n'
@@ -60,14 +60,24 @@ export function SearchBox({
   )
 }
 
-/** "Show more" under a paged list. */
-export function MoreButton({ shown, busy, onClick }: { shown: boolean; busy: boolean; onClick: () => void }) {
+/**
+ * "Show more" under a paged list. When the next page failed (`failed`: its error), says so under the button with
+ * what went wrong; the rows already shown stay, and tapping again tries again.
+ */
+export function MoreButton({ shown, busy, onClick, failed }: { shown: boolean; busy: boolean; onClick: () => void; failed?: unknown }) {
   const t = useT()
   if (!shown) return null
   return (
-    <Button variant="secondary" busy={busy} onClick={onClick}>
-      {t('kiranaProducts.showMore')}
-    </Button>
+    <>
+      <Button variant="secondary" busy={busy} onClick={onClick}>
+        {t('kiranaProducts.showMore')}
+      </Button>
+      {failed != null && failed !== false && !busy && (
+        <p role="alert" className="text-sm text-bad">
+          {t('kiranaProducts.moreFailed', { message: messageOf(failed) })}
+        </p>
+      )}
+    </>
   )
 }
 

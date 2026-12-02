@@ -73,7 +73,7 @@ export function Khata() {
             </li>
           ))}
           <li>
-            <MoreButton shown={book.hasNextPage} busy={book.isFetchingNextPage} onClick={() => void book.fetchNextPage()} />
+            <MoreButton shown={book.hasNextPage} busy={book.isFetchingNextPage} onClick={() => void book.fetchNextPage()} failed={book.isFetchNextPageError ? book.error : null} />
           </li>
         </ul>
       )}
@@ -212,7 +212,7 @@ export function Customer() {
             ))}
           </ul>
         )}
-        <MoreButton shown={detail.hasNextPage} busy={detail.isFetchingNextPage} onClick={() => void detail.fetchNextPage()} />
+        <MoreButton shown={detail.hasNextPage} busy={detail.isFetchingNextPage} onClick={() => void detail.fetchNextPage()} failed={detail.isFetchNextPageError ? detail.error : null} />
       </section>
 
       <Sheet open={paying} title={t('kiranaBills.paidSheetTitle', { name: c.name })} onClose={() => setPaying(false)}>

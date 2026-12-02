@@ -8,6 +8,8 @@ import {
   useProduct,
   useProducts,
   useRunningOut,
+  useOlderMoves,
+  MOVES_PAGE,
   type Product,
   type StockReason,
   type Unit,
@@ -93,7 +95,7 @@ function AllProducts({ search }: { search: string }) {
         <ProductRow key={p.id} p={p} />
       ))}
       <li>
-        <MoreButton shown={list.hasNextPage} busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} />
+        <MoreButton shown={list.hasNextPage} busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} failed={list.isFetchNextPageError ? list.error : null} />
       </li>
     </ul>
   )
@@ -104,13 +106,15 @@ function LaterBarcodes() {
   const t = useT()
   const shop = useShop()
   const codes = useLaterBarcodes(shop.id)
+  // The title counts them all: every one can be shown
+  const [showAll, setShowAll] = useState(false)
   if (!codes.length) return null
   return (
     <Card className="flex flex-col gap-2 border-warn/40">
       <p className="font-semibold">{t('kiranaSetup.laterTitle', { count: codes.length })}</p>
       <p className="text-sm text-muted">{t('kiranaSetup.laterBody')}</p>
       <ul className="flex flex-col gap-1">
-        {codes.slice(0, 10).map((c) => (
+        {(showAll ? codes : codes.slice(0, 10)).map((c) => (
           <li key={c} className="flex items-center justify-between gap-2">
             <Link to={`/kirana/products/new?${new URLSearchParams({ barcode: c, from: '/kirana/products' })}`} className="min-h-11 py-2 text-link underline break-all">
               {t('kiranaSetup.laterAdd', { code: c })}
@@ -121,6 +125,11 @@ function LaterBarcodes() {
           </li>
         ))}
       </ul>
+      {!showAll && codes.length > 10 && (
+        <Button variant="secondary" onClick={() => setShowAll(true)}>
+          {t('kiranaSetup.laterShowAll', { count: codes.length })}
+        </Button>
+      )}
     </Card>
   )
 }
@@ -130,13 +139,17 @@ function RunningOut() {
   const list = useRunningOut()
   if (list.isPending) return <Loading />
   if (list.isError && !list.data) return <ErrorState message={messageOf(list.error)} onRetry={() => list.refetch()} />
-  if (!list.data.length) return <EmptyState title={t('kiranaProducts.nothingRunningOutTitle')} body={t('kiranaProducts.nothingRunningOutBody')} />
+  const items = list.data.pages.flat()
+  if (!items.length) return <EmptyState title={t('kiranaProducts.nothingRunningOutTitle')} body={t('kiranaProducts.nothingRunningOutBody')} />
   return (
-    <ul className="flex flex-col gap-2">
-      {list.data.map((p) => (
-        <ProductRow key={p.id} p={p} />
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-2">
+        {items.map((p) => (
+          <ProductRow key={p.id} p={p} />
+        ))}
+      </ul>
+      <MoreButton shown={list.hasNextPage} busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} failed={list.isFetchNextPageError ? list.error : null} />
+    </>
   )
 }
 
@@ -427,6 +440,8 @@ function ProductView({ back }: { back: string }) {
   const detail = useProduct(id)
   const p = detail.data!.product
   const moves = detail.data!.moves
+  const [wantOlder, setWantOlder] = useState(false)
+  const older = useOlderMoves(id, wantOlder)
   const [editing, setEditing] = useState(false)
   const [stockSheet, setStockSheet] = useState<StockReason | null>(null)
   const [adding, setAdding] = useState(false)
@@ -560,7 +575,7 @@ function ProductView({ back }: { back: string }) {
           <p className="text-sm text-muted">{t('kiranaProducts.noneYet')}</p>
         ) : (
           <ul className="flex flex-col gap-1">
-            {moves.map((m, i) => (
+            {[...moves, ...(older.data?.pages.flat() ?? [])].map((m, i) => (
               <li key={`${m.at}-${i}`} className="flex items-start justify-between gap-3 border-b border-line py-2 text-sm">
                 <span className="min-w-0">
                   <span className="block">
@@ -587,6 +602,15 @@ function ProductView({ back }: { back: string }) {
               </li>
             ))}
           </ul>
+        )}
+        {/* The product carries its latest 50 changes; older ones a page at a time */}
+        {moves.length >= MOVES_PAGE && (!older.data || older.hasNextPage) && (
+          <MoreButton
+            shown
+            busy={older.isFetching}
+            onClick={() => (older.data ? void older.fetchNextPage() : wantOlder ? void older.refetch() : setWantOlder(true))}
+            failed={older.isError ? older.error : null}
+          />
         )}
       </section>
 

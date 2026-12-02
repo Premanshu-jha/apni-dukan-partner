@@ -8,7 +8,6 @@ import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
 import { Banner, Button, Chip, EmptyState, ErrorState, LanguageButton, Loading, Page, Pill } from '../../components/ui'
 import { addDays, clock12, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
-import { rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
 import { Bell } from '../notifications/Bell'
@@ -32,9 +31,13 @@ import { SetupChecklist, type ChecklistState } from '../guide/SetupChecklist'
 import { Tips, tipsKey } from '../guide/Tips'
 import { useSeen } from '../guide/storage'
 import { useLanguageOffer } from '../guide/languageOffer'
+import { PriceLine } from './PriceLine'
 
-/** How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). */
-const PAST_DAYS = 31
+/**
+ * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
+ * History reaches (3 years), so a booking opened from History or an old message is shown on its own day, read-only.
+ */
+export const PAST_DAYS = 3 * 366
 export const AHEAD_DAYS = 90
 /**
  * With more barbers than this the board opens on the first barber's column with bookings ("Everyone" is a tap away): a big salon's
@@ -486,13 +489,15 @@ export const AppointmentCard = memo(function AppointmentCard({
           {!block && <Pill tone={statusTone(a)}>{pillText(a)}</Pill>}
         </span>
         {!block && a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
-        {/* Two lines at most, so the price at the end still shows with several services in a long language */}
+        {/* The services at most two lines; the price on its own line, so it always shows (several services in a
+            long language would push it out of a clamped line). The sheet lists every service in full */}
         {!block && (
-          <span className="line-clamp-2 text-sm break-words text-muted">
-            {a.kind === 'WALK_IN'
-              ? t('day.cardWalkIn', { services: servicesText(a), price: rupees(total.paise, total.from) })
-              : `${servicesText(a)} · ${rupees(total.paise, total.from)}`}
-          </span>
+          <>
+            <span className="line-clamp-2 text-sm break-words text-muted">
+              {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+            </span>
+            <PriceLine total={total} className="text-sm" />
+          </>
         )}
         {barber && <span className="text-xs text-muted">{barber}</span>}
       </span>
