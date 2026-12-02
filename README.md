@@ -761,6 +761,33 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — seeing everything: prices, barbers, old days, every message and product
+
+Needs the backend's round for "Mark all read" (`upTo`), Running out pages and older stock changes; with an older
+backend "Mark all read" marks everything and those two lists show their first page. Words in all six languages
+(native-speaker check pending for the new lines).
+
+- **Offer prices on bookings:** a booking made at the salon's offer shows the full price struck through, the offer
+  price and "offer price", on the card and in the sheet (`day/PriceLine.tsx`), so nobody charges the full price.
+- **The price always shows:** the services take at most two lines and the price has its own line.
+- **Coming up and History name the barber** (from the barbers list).
+- **History keeps its tab and days** in the address (`?tab=history&from=&to=`): Back from a booking lands on them.
+- **Old bookings open on their own day:** the board goes back 3 years (as far as History), so a booking or message
+  older than 31 days is shown, never today with "moved or cancelled".
+- **One busy day over 1,000 appointments** in History: "Open this day on Today to see them all".
+- **Mark all read** marks every message up to the newest on screen (older pages too, any number; was: only the ids
+  loaded, which failed past 100); a message that came after stays unread; a failed mark says so.
+- **Messages stay on screen** when "Show older" or a refresh fails, with a note.
+- **Lists that stop** (300 messages, 30 requests, 100 offers): "Need an older one? Write to us".
+- **Shown in full:** long service and helper names; "{count} available" instead of "on offer" (en, te, kn).
+- **"Done (at booked prices)"** under History (was "at list prices"; the total is what each was booked at).
+- **Kirana** (behind the switch): "Show more" failures say so; counter search says when more match and never says
+  "Nothing called …" while a later page may hold it (it reads on once, stops on a failure, and Try again reads that
+  page); a failed barcode-link search shows the error; every "later" barcode can be shown; a list line can be matched
+  to any of the shop's products ("Another of my products…", each with its price); Running out and a product's stock
+  changes page with Show more (Show more works again after a failure); Hindi for "Shops & Establishments".
+- `docs/scenarios.md` and `docs/scenarios-kirana.md`: stale rows corrected; rows R.1–R.14 and kirana R.1–R.9.
+
 ### Unreleased — walk-ins kept for later: no SMS; Google card with the salon's address
 
 - **Get found on Google Maps too** shows the salon's name and address as on Clozest, each with a Copy button, and the

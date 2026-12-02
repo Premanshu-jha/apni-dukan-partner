@@ -198,5 +198,7 @@
   "topicKiranaSetup": "Setting up products",
   "needNameTitle": "Writing to us needs your name",
   "needNameBody": "Tell us your name first, so our team knows who wrote. Can't do that now? Call us or WhatsApp us.",
-  "addMyName": "Add my name"
+  "addMyName": "Add my name",
+  "needOlder": "Need an older one?",
+  "needOlderText": "I'm looking for an older one: "
 }

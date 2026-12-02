@@ -60,5 +60,6 @@
   "endQuestion": "End this offer?",
   "endExplain": "New bookings will be at the normal price. Bookings already made keep the offer price.",
   "endYes": "Yes, end it",
-  "endKeep": "Keep it"
+  "endKeep": "Keep it",
+  "latest100": "Showing the latest 100 offers."
 }

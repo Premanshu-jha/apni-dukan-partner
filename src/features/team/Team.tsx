@@ -67,7 +67,7 @@ export function Team() {
               <Card className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{m.name || t('team.noName')}</p>
+                    <p className="font-semibold break-words">{m.name || t('team.noName')}</p>
                     <p className="text-sm text-muted">
                       {t(roleText[m.role])} · +91 {formatPhone(m.phone)}
                     </p>

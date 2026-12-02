@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
-import { kiranaApi, kiranaKeys, useProduct, type Unit } from '../../api/kirana'
+import { kiranaApi, kiranaKeys, useProduct, useProducts, type Unit } from '../../api/kirana'
 import {
   setupApi,
   setupKeys,
@@ -25,7 +25,7 @@ import { rupees } from '../../lib/money'
 import { storage } from '../../lib/storage'
 import { cameFrom } from '../shop/Register'
 import { WaitingForVisit } from '../shop/Home'
-import { MoreButton, outcomeUnknown, outsideLink } from './common'
+import { MoreButton, outcomeUnknown, outsideLink, SearchBox, useDebounced } from './common'
 import { PhotoGuide } from './Guides'
 import { ContactUs } from '../../components/ContactUs'
 import {
@@ -702,6 +702,8 @@ interface LineDraft {
   unit: Unit
   price: string
   count: string
+  /** choice 'mine': another of the shop's own products, found by searching (not among the suggestions) */
+  mine?: { id: string; name: string } | null
 }
 
 function readLineDraft(id: string): LineDraft | null {
@@ -818,6 +820,40 @@ export function CheckLines() {
   )
 }
 
+/** Search the shop's own products and pick one (a list line that is one of them but wasn't suggested). */
+function MyProductPicker({ picked, onPick }: { picked: { id: string; name: string } | null; onPick: (p: { id: string; name: string }) => void }) {
+  const t = useT()
+  const [search, setSearch] = useState('')
+  const settled = useDebounced(search)
+  const results = useProducts(settled)
+  const items = (results.data?.pages.flatMap((p) => p.items) ?? []).filter((p) => p.active)
+  return (
+    <Card className="flex flex-col gap-2">
+      <SearchBox id="line-mine-search" label={t('kiranaSetup.searchMine')} value={search} onChange={setSearch} />
+      {results.isPending ? (
+        <Loading />
+      ) : results.isError && !results.data ? (
+        <ErrorState message={messageOf(results.error)} onRetry={() => void results.refetch()} />
+      ) : items.length === 0 && !results.hasNextPage ? (
+        <p className="text-sm text-muted">{t('kiranaCounter.noProductsFound')}</p>
+      ) : (
+        <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+          {items.map((p) => (
+            <li key={p.id}>
+              {/* With its price (and per kg for loose ones): two packs of the same name, ₹5 and ₹10, tell apart */}
+              <Chip selected={picked?.id === p.id} onClick={() => onPick({ id: p.id, name: p.name })}>
+                <span className="break-words">{p.name}</span>{' '}
+                <span className="text-muted">· {p.unit === 'KG' ? t('kiranaCounter.pricePerKg', { price: rupees(p.pricePaise) }) : rupees(p.pricePaise)}</span>
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+      <MoreButton shown={results.hasNextPage} busy={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()} failed={results.isFetchNextPageError ? results.error : null} />
+    </Card>
+  )
+}
+
 /** One line: what it is (one of the suggestions, or a new product), how many are on the shelf, then Add or Skip. */
 function LineForm({ line, onDone }: { line: ListLine; onDone: (l: ListLine, how: 'added' | 'skipped' | 'gone', message?: string, madeNew?: boolean) => void }) {
   const t = useT()
@@ -848,11 +884,12 @@ function LineForm({ line, onDone }: { line: ListLine; onDone: (l: ListLine, how:
   }
   const picked = d.choice?.startsWith('s') ? options[Number(d.choice.slice(1))] ?? null : null
   const takenPicked = d.choice === 'taken' && taken
-  const yours = Boolean(takenPicked || picked?.productId)
+  const minePicked = d.choice === 'mine' && d.mine ? d.mine : null
+  const yours = Boolean(takenPicked || minePicked || picked?.productId)
   // The count is checked the way the backend checks it (AB#7, CD#5): a product the shop has by its own unit (read here:
   // a suggestion doesn't say it), a new one by the unit picked. A catalogue item's unit isn't known here: kg-style
   // (parts allowed), and the backend's answer names the count if it can't be
-  const yourId = takenPicked ? taken.id : picked?.productId ?? null
+  const yourId = takenPicked ? taken.id : minePicked ? minePicked.id : picked?.productId ?? null
   const yourProduct = useQuery({ queryKey: kiranaKeys.product(yourId ?? ''), queryFn: () => kiranaApi.product(yourId!), enabled: yourId !== null, staleTime: 60_000 })
   const yourUnit = yourId ? yourProduct.data?.product.unit ?? null : null
   const shownUnit: Unit = d.choice === 'new' ? d.unit : yourUnit ?? (line.byWeight ? 'KG' : 'PIECE')
@@ -895,10 +932,11 @@ function LineForm({ line, onDone }: { line: ListLine; onDone: (l: ListLine, how:
 
   function add(addToCount?: boolean) {
     setTouched(true)
-    if (d.choice === null) return setError(new Error(t('kiranaSetup.pickWhatItIs')))
+    if (d.choice === null || (d.choice === 'mine' && !d.mine)) return setError(new Error(t('kiranaSetup.pickWhatItIs')))
     if ('error' in qty || nameErr || priceErr) return
     const quantity = qty.milli / 1000
     if (takenPicked) return void send({ action: 'ADD', quantity, productId: taken.id, addToCount }, 'added')
+    if (minePicked) return void send({ action: 'ADD', quantity, productId: minePicked.id, addToCount }, 'added')
     if (picked?.productId) return void send({ action: 'ADD', quantity, productId: picked.productId, addToCount }, 'added')
     if (picked?.itemId) {
       return void send({ action: 'ADD', quantity, itemId: picked.itemId, pricePaise: price && 'paise' in price ? price.paise : undefined }, 'added')
@@ -939,11 +977,18 @@ function LineForm({ line, onDone }: { line: ListLine; onDone: (l: ListLine, how:
             </span>
           </Choice>
         ))}
+        {/* Not among the 3 suggestions but already in the shop: pick it, rather than making it twice */}
+        <Choice selected={d.choice === 'mine'} onClick={() => set({ choice: 'mine' })}>
+          <span className="block font-medium">{t('kiranaSetup.anotherOfMine')}</span>
+          <span className="block text-xs text-muted break-words">{d.mine ? d.mine.name : t('kiranaSetup.anotherOfMineHint')}</span>
+        </Choice>
         <Choice selected={d.choice === 'new'} onClick={() => set({ choice: 'new' })}>
           <span className="block font-medium">{t('kiranaSetup.newProduct')}</span>
           <span className="block text-xs text-muted break-words">{lineProductName(line)}</span>
         </Choice>
       </fieldset>
+
+      {d.choice === 'mine' && <MyProductPicker picked={d.mine ?? null} onPick={(p) => set({ mine: p })} />}
 
       {d.choice === 'new' && (
         <Card className="flex flex-col gap-3">
@@ -1109,7 +1154,7 @@ export function SkippedLines() {
             </li>
           ))}
           <li>
-            <MoreButton shown={list.hasNextPage} busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} />
+            <MoreButton shown={list.hasNextPage} busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} failed={list.isFetchNextPageError ? list.error : null} />
           </li>
         </ul>
       )}

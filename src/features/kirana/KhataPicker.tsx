@@ -59,7 +59,7 @@ export function KhataPicker({ onPick, chosenId }: { onPick: (c: KhataCustomer) =
             </li>
           ))}
           <li>
-            <MoreButton shown={book.hasNextPage} busy={book.isFetchingNextPage} onClick={() => void book.fetchNextPage()} />
+            <MoreButton shown={book.hasNextPage} busy={book.isFetchingNextPage} onClick={() => void book.fetchNextPage()} failed={book.isFetchNextPageError ? book.error : null} />
           </li>
         </ul>
       )}

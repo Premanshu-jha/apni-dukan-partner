@@ -217,8 +217,8 @@
   "loadingMoreBookings": "ఇంకా బుకింగ్‌లు లోడ్ అవుతున్నాయి…",
   "historyFrom": "నుండి",
   "historyTo": "వరకు",
-  "historyRange": "31 రోజుల వరకు ఎంచుకోండి. చివరి రోజు ఈరోజు గానీ అంతకు ముందు గానీ ఉండాలి.",
-  "historyDone": "పూర్తయినవి (మామూలు ధరల ప్రకారం)",
+  "historyRange": "31 రోజుల వరకు ఎంచుకోండి, ఈరోజు లేదా అంతకు ముందు ముగిసేలా, గత 3 సంవత్సరాలలో.",
+  "historyDone": "పూర్తయినవి (బుక్ చేసిన ధరల ప్రకారం)",
   "historyEmpty": "ఈ రోజుల్లో ఏమీ లేదు",
   "historyLatest": "తాజా {count}, కొత్తవి పైన",
   "historyCount": {
@@ -321,5 +321,9 @@
   "googleCopyAddress": "అడ్రస్ కాపీ చేయండి",
   "googleCityPin": "నగరం: {city} · PIN: {pincode}",
   "googleNameLabel": "పేరు",
-  "googleAddressLabel": "అడ్రస్"
+  "googleAddressLabel": "అడ్రస్",
+  "cardWalkInServices": "వాక్-ఇన్ · {services}",
+  "offerPrice": "ఆఫర్ ధర",
+  "historyCappedOneDay": "ఈ రోజులో చివరి {count} చూపిస్తున్నాము.",
+  "openThisDay": "అన్నీ చూడటానికి ఈ రోజును ఈరోజు పేజీలో తెరవండి"
 }

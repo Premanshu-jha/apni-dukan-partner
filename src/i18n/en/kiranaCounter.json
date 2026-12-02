@@ -134,5 +134,6 @@
   "qrAlt": "UPI QR to pay {amount} to {payee}",
   "qrFailed": "Couldn't draw the QR. Ask them to pay to the UPI ID below.",
   "qrDrawing": "Drawing the QR…",
-  "qrPayTo": "To {payee} · {upiId}"
+  "qrPayTo": "To {payee} · {upiId}",
+  "moreMatch": "More products match. Type more of the name to find yours."
 }

@@ -12,6 +12,10 @@ import { offerWhat, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { cameFrom } from '../shop/Register'
+import { NeedOlder } from '../help/NeedOlder'
+
+/** How many offers the backend lists (SalonOfferService.LIST_SIZE). */
+const OFFERS_LISTED = 100
 
 /** Each state's words as a key (translated where shown, so they follow the language) and its colour. */
 const STATE: Record<OwnerOffer['state'], { text: string; tone: 'good' | 'brand' | 'muted' }> = {
@@ -66,6 +70,10 @@ export function Offers() {
             <OfferItem key={o.offer.id} o={o} names={names} owner={owner} />
           ))}
         </ul>
+      )}
+      {/* The backend lists the latest 100 (running and coming first, then the newest ended) */}
+      {offers.data && offers.data.length >= OFFERS_LISTED && (
+        <NeedOlder note={t('offers.latest100')} about={t('offers.title')} />
       )}
     </Page>
   )

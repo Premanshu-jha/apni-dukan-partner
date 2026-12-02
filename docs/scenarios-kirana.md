@@ -107,7 +107,7 @@ Rounds 2 (online orders, earnings and payouts) and 3 (stock from distributors' b
 | 4.6 | Owner edits name, price, unit (before the first sale) or alert, or removes and restores | PATCH; 409 PRODUCT_SOLD / PRODUCT_CHANGED | Edit sheet (the unit error shows under it); Remove and Put it back | KIT | e2e | OK-tested |
 | 4.7 | Helper on a product | 403 for owner changes | No Edit and no Remove; stock buttons and adding barcodes stay | KIT | e2e "a helper sees no Edit…" | OK-tested |
 | 4.8 | Barcodes: add (scan or type, pack), owner removes | 409 TOO_MANY_BARCODES at 10 | "+ Add" hidden at 10 | KIT | — | OK-untested |
-| 4.9 | Running out | `GET /products/running-out` | Its own tab | KIT | e2e | OK-tested |
+| 4.9 | Running out | `GET /products/running-out` | Its own tab; 200 a page with Show more (`?page=`) | KIT.everyProductRunningOutAndEveryStockChange… | e2e:kirana-reachability "Running out reaches every product…" | OK-tested |
 | 4.10 | Long catalogue | 50 a page | "Show more" | KIT | — | OK-untested |
 
 ## 5. The khata book
@@ -215,7 +215,7 @@ The backend books a kirana's first field visit only after `POST /kirana/setup/fi
 | 9.39 | A registration guide's download fails on a weak network | — | The guide is left out; the photos and video step works (EF#15) | — | e2e:setup-review "EF#15…" | OK-tested |
 | 9.40 | "Save and add the next" after opening Add a product with a barcode | — | The used barcode leaves the address; a reload doesn't fill it again (CD#13) | — | e2e:setup-review "CD#13…" | OK-tested |
 | 9.41 | A kirana helper sent away from an owner-only screen (/kirana/team, /kirana/upi, /kirana/licences) | — | The counter says why, once ("Only the owner can open that screen. Ask …") (AB#3, EF#2) | — | e2e:setup-review "AB#3/EF#2…" | OK-tested |
-| 9.42 | A kirana message whose screen isn't on the message list (`/kirana/licences`, `/register/licences`, `/kirana/online`, `/kirana/shop-orders/…`) | — | Opens the counter with the message's note (9.41's note); the screens themselves need `MESSAGE_SCREENS` and `sw.js` (shared, salon engineer) | — | — | GAP (shared files) |
+| 9.42 | A kirana message whose screen isn't on the message list (`/kirana/licences`, `/register/licences`, `/kirana/online`, `/kirana/shop-orders/…`) | — | Licences and online open their screens (`KIRANA_SCREENS`); shop-orders open Bills, which has counter bills only: the online-orders screens are the next kirana round (orders can't arrive yet: `taking_orders` is off and no app turns it on) | — | — | GAP (next kirana round) |
 | 9.43 | Help on a kirana form sheet with typing (new khata customer, edit product, discount…) | — | The sheet's Help leaves without asking (shared `Sheet` default, AB#5) | — | — | GAP (shared files) |
 | 9.44 | Help from the setup's screens | — | No help subject for /kirana/setup yet (EF#4: `help/links.ts`, shared) | — | — | GAP (shared files) |
 
@@ -259,7 +259,7 @@ The backend books a kirana's first field visit only after `POST /kirana/setup/fi
 | I.31 | F-17: abstract tab icons | Drawn icons through the svg-icon process (approval + blind test) in `Shell.tsx` | INCONVENIENCE (owner's decision) |
 | I.32 | F-03/F-04/F-05/F-19: no Help on kirana screens, help card low on More, crash wording | On this branch (the salon engineer's shared help commits): Help and its error link show on kirana screens, the crash screen says shop. Still open there: kirana "How do I…?" answers (EF#7), a help subject for /kirana/setup (EF#4), sheet Help asking before losing typing (AB#5) | INCONVENIENCE (shared files, salon engineer) |
 | I.33 | A helper's WhatsApp to the owner has no number filled in | Decided by the owner: helpers don't get the owner's number; WhatsApp asks whom to send to | DECIDED (no change) |
-| I.34 | "Bill now, add later" barcodes live on this phone only | A backend list (like `/scans/unknown`) for counter scans | INCONVENIENCE (backend first) |
+| I.34 | "Bill now, add later" barcodes live on this phone only | The backend has `GET /scans/unknown?cursor&dismissed`; the app doesn't use it yet | INCONVENIENCE (next kirana round) |
 | I.35 | The photos step of registration still names only the first gap under Continue | The review lists every gap with links; the photos step is shared salon code | INCONVENIENCE (left: shared file) |
 
 ## Many at once
@@ -311,3 +311,17 @@ The backend books a kirana's first field visit only after `POST /kirana/setup/fi
 - Send the bill to the customer on WhatsApp; hold a bill while serving the next customer; search and filters in Bills;
   a Scan button and a "stock came in" scanning mode in Products.
 
+## Seeing everything (reachability) — 2026-12-02
+
+| # | Scenario | API | App | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|
+| R.1 | "Show more" fails (bills, products, khata, a customer's entries, setup lines, Running out) | — | The rows stay; "Couldn't load more: … Tap Show more to try again." | — | e2e:kirana-reachability "Running out reaches every product…", "…older stock changes: Show more works again after a failed first try" (the other lists share MoreButton; not each tested) | OK-tested |
+| R.2 | Counter search: more than 8 match, or page 1 holds only removed products | `GET /products?q` pages of 50 | The first 8 active, then "More products match. Type more of the name"; never "Nothing called …" while more pages may hold one (read on by itself) | — | e2e:kirana-reachability "counter search says when more products match…", "a counter search whose next page fails asks once…" (reads on once, stops on a failure, Try again reads that page) | OK-tested |
+| R.3 | Linking a scanned barcode: the search fails, or more than 10 match | — | The error with Try again (was: "No products found"); "More products match…" and no "No products found" beside it | — | — | OK-untested |
+| R.4 | More than 10 "Bill now, add later" barcodes | — | "Show all 13" | — | e2e:kirana-reachability "every barcode kept for later…" | OK-tested |
+| R.5 | A list line is one of the shop's products but not among the 3 suggestions | `{action: ADD, productId}` | "Another of my products…": search the shop's products and pick it (no duplicate, no NAME_TAKEN) | — | e2e:kirana-setup-review "a list line that is another of the shop's products…" | OK-tested |
+| R.6 | More than 200 products running out | `?page=` (200 a page) | Show more until the end | KIT.everyProductRunningOutAndEveryStockChange… | e2e:kirana-reachability | OK-tested |
+| R.7 | A product with more than 50 stock changes | `GET /products/{id}/moves?page=` (50 a page) | Show more under "Latest stock changes" | KIT.everyProductRunningOutAndEveryStockChange… | e2e:kirana-reachability "a product's older stock changes…" | OK-tested |
+| R.8 | Hindi: "Shops & Establishments" | — | "दुकान एवं स्थापना" | — | — | OK-untested |
+
+| R.9 | "Another of my products…": two products with the same name (₹5 and ₹10 packs) | — | Each choice shows its price (per kg for loose ones), so the right one is picked | — | e2e:kirana-setup-review "a list line that is another of the shop's products…" | OK-tested |

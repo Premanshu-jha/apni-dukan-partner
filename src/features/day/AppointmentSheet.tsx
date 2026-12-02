@@ -8,7 +8,7 @@ import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
 import { dateOfIst, dateTimeIst, timeIst } from '../../lib/ist'
-import { rupees } from '../../lib/money'
+import { PriceLine } from './PriceLine'
 import { formatPhone } from '../../lib/phone'
 import { can } from '../../lib/roles'
 import { t, useT } from '../../i18n'
@@ -167,7 +167,9 @@ export function AppointmentSheet({
                 {a.bookingNo && ` · ${a.bookingNo}`} · {statusText(a.status)}
               </p>
               <p>{servicesText(a)}</p>
-              <p className="font-semibold">{rupees(total.paise, total.from)}</p>
+              <p className="font-semibold">
+                <PriceLine total={total} />
+              </p>
             </>
           )}
           {a.cancelReason && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}

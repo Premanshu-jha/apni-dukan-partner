@@ -217,8 +217,8 @@
   "loadingMoreBookings": "Loading more bookings…",
   "historyFrom": "From",
   "historyTo": "To",
-  "historyRange": "Pick up to 31 days, ending today or earlier.",
-  "historyDone": "Done (at list prices)",
+  "historyRange": "Pick up to 31 days, ending today or earlier, within the last 3 years.",
+  "historyDone": "Done (at booked prices)",
   "historyEmpty": "Nothing in these days",
   "historyLatest": "The latest {count}, latest first",
   "historyCount": {
@@ -321,5 +321,9 @@
   "googleCopyAddress": "Copy the address",
   "googleCityPin": "City: {city} · PIN: {pincode}",
   "googleNameLabel": "Name",
-  "googleAddressLabel": "Address"
+  "googleAddressLabel": "Address",
+  "cardWalkInServices": "Walk-in · {services}",
+  "offerPrice": "offer price",
+  "historyCappedOneDay": "Showing the latest {count} of this day.",
+  "openThisDay": "Open this day on Today to see them all"
 }

@@ -168,7 +168,7 @@ export function Services() {
                     onClick={() => setEditing(s)}
                   >
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-semibold">{serviceName(s.name)}</span>
+                      <span className="font-semibold break-words">{serviceName(s.name)}</span>
                       {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
                     </span>
                     <span className="text-sm text-muted">

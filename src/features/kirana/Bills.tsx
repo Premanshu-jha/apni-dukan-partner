@@ -82,7 +82,7 @@ export function Bills() {
             </li>
           ))}
           <li>
-            <MoreButton shown={bills.hasNextPage} busy={bills.isFetchingNextPage} onClick={() => void bills.fetchNextPage()} />
+            <MoreButton shown={bills.hasNextPage} busy={bills.isFetchingNextPage} onClick={() => void bills.fetchNextPage()} failed={bills.isFetchNextPageError ? bills.error : null} />
           </li>
         </ul>
       )}

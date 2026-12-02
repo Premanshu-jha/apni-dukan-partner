@@ -217,8 +217,8 @@
   "loadingMoreBookings": "और बुकिंग लोड हो रही हैं…",
   "historyFrom": "कब से",
   "historyTo": "कब तक",
-  "historyRange": "ज़्यादा से ज़्यादा 31 दिन चुनें, जो आज या उससे पहले ख़त्म हों।",
-  "historyDone": "पूरे हुए (लिस्ट के दाम पर)",
+  "historyRange": "31 दिन तक चुनें, आज या उससे पहले ख़त्म होते हुए, पिछले 3 साल के अंदर।",
+  "historyDone": "पूरे हुए (बुकिंग की कीमत पर)",
   "historyEmpty": "इन दिनों में कुछ नहीं है",
   "historyLatest": "सबसे नए {count}, नए सबसे ऊपर",
   "historyCount": {
@@ -321,5 +321,9 @@
   "googleCopyAddress": "पता कॉपी करें",
   "googleCityPin": "शहर: {city} · PIN: {pincode}",
   "googleNameLabel": "नाम",
-  "googleAddressLabel": "पता"
+  "googleAddressLabel": "पता",
+  "cardWalkInServices": "वॉक-इन · {services}",
+  "offerPrice": "ऑफ़र कीमत",
+  "historyCappedOneDay": "इस दिन के आख़िरी {count} दिख रहे हैं।",
+  "openThisDay": "सब देखने के लिए यह दिन 'आज' में खोलें"
 }
