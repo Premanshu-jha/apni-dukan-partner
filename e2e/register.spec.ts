@@ -13,6 +13,12 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   await page.getByLabel('Mobile number').fill('98480 12345')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code').fill('123456')
+  // A new account agrees to the privacy policy first (18 or over): the button waits for the tick
+  await expect(page).toHaveURL(/\/welcome\/agree$/)
+  await expect(page.getByRole('button', { name: 'Agree and continue' })).toBeDisabled()
+  await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
+  await page.getByRole('button', { name: 'Agree and continue' }).click()
+  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-03', adult: true })
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()
