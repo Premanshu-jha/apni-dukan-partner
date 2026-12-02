@@ -217,8 +217,8 @@
   "loadingMoreBookings": "ಇನ್ನಷ್ಟು ಬುಕಿಂಗ್‌ಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
   "historyFrom": "ಇಂದ",
   "historyTo": "ವರೆಗೆ",
-  "historyRange": "ಹೆಚ್ಚೆಂದರೆ 31 ದಿನ ಆರಿಸಿ, ಕೊನೆಯ ದಿನ ಇಂದು ಅಥವಾ ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಇರಲಿ.",
-  "historyDone": "ಮುಗಿದದ್ದು (ಪಟ್ಟಿ ಬೆಲೆಯಲ್ಲಿ)",
+  "historyRange": "31 ದಿನಗಳವರೆಗೆ ಆರಿಸಿ, ಇಂದು ಅಥವಾ ಅದಕ್ಕಿಂತ ಮೊದಲು ಮುಗಿಯುವಂತೆ, ಕಳೆದ 3 ವರ್ಷಗಳಲ್ಲಿ.",
+  "historyDone": "ಮುಗಿದದ್ದು (ಬುಕ್ ಮಾಡಿದ ಬೆಲೆಯಲ್ಲಿ)",
   "historyEmpty": "ಈ ದಿನಗಳಲ್ಲಿ ಏನೂ ಇಲ್ಲ",
   "historyLatest": "ಇತ್ತೀಚಿನ {count}, ಹೊಸದು ಮೊದಲು",
   "historyCount": {
@@ -321,5 +321,9 @@
   "googleCopyAddress": "ವಿಳಾಸ ಕಾಪಿ ಮಾಡಿ",
   "googleCityPin": "ನಗರ: {city} · PIN: {pincode}",
   "googleNameLabel": "ಹೆಸರು",
-  "googleAddressLabel": "ವಿಳಾಸ"
+  "googleAddressLabel": "ವಿಳಾಸ",
+  "cardWalkInServices": "ವಾಕ್-ಇನ್ · {services}",
+  "offerPrice": "ಆಫರ್ ಬೆಲೆ",
+  "historyCappedOneDay": "ಈ ದಿನದ ಕೊನೆಯ {count} ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+  "openThisDay": "ಎಲ್ಲವನ್ನೂ ನೋಡಲು ಈ ದಿನವನ್ನು ಇಂದು ಪುಟದಲ್ಲಿ ತೆರೆಯಿರಿ"
 }

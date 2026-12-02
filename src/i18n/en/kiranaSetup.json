@@ -286,5 +286,9 @@
   "countSavedAs": "It shows {count} now (a sale or another phone's count came in). Check the shelf and save again.",
   "samePhoto": "You've sent this photo already (page {page}). Take a photo of the next page.",
   "samePhotoHere": "You've sent this photo already. Take a photo of the next page.",
-  "sendOther": "Send a different photo instead"
+  "sendOther": "Send a different photo instead",
+  "laterShowAll": "Show all {count}",
+  "anotherOfMine": "Another of my products…",
+  "anotherOfMineHint": "Already in your shop, but not shown above",
+  "searchMine": "Search your products"
 }

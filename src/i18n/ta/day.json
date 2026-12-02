@@ -217,8 +217,8 @@
   "loadingMoreBookings": "மேலும் புக்கிங்கள் லோட் ஆகின்றன…",
   "historyFrom": "தொடக்கம்",
   "historyTo": "முடிவு",
-  "historyRange": "இன்று அல்லது அதற்கு முன் முடியும்படி, அதிகபட்சம் 31 நாட்களைத் தேர்ந்தெடுங்கள்.",
-  "historyDone": "முடிந்தவை (லிஸ்ட் விலையில்)",
+  "historyRange": "31 நாட்கள் வரை தேர்வு செய்யுங்கள், இன்று அல்லது அதற்கு முன் முடியும்படி, கடந்த 3 ஆண்டுகளுக்குள்.",
+  "historyDone": "முடிந்தவை (முன்பதிவு விலையில்)",
   "historyEmpty": "இந்த நாட்களில் எதுவும் இல்லை",
   "historyLatest": "சமீபத்திய {count}, புதியவை முதலில்",
   "historyCount": {
@@ -321,5 +321,9 @@
   "googleCopyAddress": "முகவரியை காப்பி செய்யுங்கள்",
   "googleCityPin": "நகரம்: {city} · PIN: {pincode}",
   "googleNameLabel": "பெயர்",
-  "googleAddressLabel": "முகவரி"
+  "googleAddressLabel": "முகவரி",
+  "cardWalkInServices": "வாக்-இன் · {services}",
+  "offerPrice": "சலுகை விலை",
+  "historyCappedOneDay": "இந்த நாளின் கடைசி {count} காட்டப்படுகின்றன.",
+  "openThisDay": "அனைத்தையும் பார்க்க இந்த நாளை இன்று பக்கத்தில் திறக்கவும்"
 }

@@ -48,5 +48,8 @@
   "typeSUBSCRIPTION_ENDING": "Your subscription ends soon",
   "typeSUBSCRIPTION_ENDED": "Your subscription has ended",
   "typeSUBSCRIPTION_HIDDEN": "Customers can't find your salon",
-  "aboutMessage": "That message is about: {title}"
+  "aboutMessage": "That message is about: {title}",
+  "olderFailed": "Couldn't load older messages. Check your connection and try again.",
+  "refreshFailed": "Couldn't refresh your messages. What you see may be a little out of date.",
+  "markFailed": "Couldn't mark them read. Try again."
 }

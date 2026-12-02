@@ -134,5 +134,6 @@
   "qrAlt": "{payee} ला {amount} देण्यासाठी UPI QR",
   "qrFailed": "QR बनवता आला नाही. त्यांना खालच्या UPI ID वर पैसे द्यायला सांगा.",
   "qrDrawing": "QR बनत आहे…",
-  "qrPayTo": "{payee} ला · {upiId}"
+  "qrPayTo": "{payee} ला · {upiId}",
+  "moreMatch": "आणखी वस्तू जुळतात. तुमची शोधण्यासाठी नावाचा आणखी भाग लिहा."
 }
