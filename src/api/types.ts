@@ -374,6 +374,8 @@ export interface ServiceLine {
   durationMinutes: number
   pricePaise: number
   priceIsFrom: boolean
+  /** The price before the salon's offer; null (or missing from an older backend) when booked without one. */
+  listPricePaise?: number | null
 }
 
 /** An appointment on the salon's screens. Never carries the customer's start code. */

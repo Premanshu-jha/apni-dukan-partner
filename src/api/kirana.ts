@@ -397,7 +397,9 @@ export const kiranaApi = {
   setFssai: (number: string, fileId: string) => api<OnlineView>('PUT', `${K}/online/fssai`, { body: { number, fileId } }),
 
   products: (search: string, cursor?: string | null) => api<ProductPage>('GET', `${K}/products${q({ q: search.trim(), cursor })}`),
-  runningOut: () => api<Product[]>('GET', `${K}/products/running-out`),
+  runningOut: (page = 0) => api<Product[]>('GET', `${K}/products/running-out?page=${page}`),
+  /** A product's older stock changes: page 1 on (page 0 is the 50 the product itself carries). */
+  moves: (pid: string, page: number) => api<StockMove[]>('GET', `${K}/products/${id(pid)}/moves?page=${page}`),
   /** A scan: the product and its pack, or 404 PRODUCT_NOT_FOUND. */
   scan: (code: string) => api<ScanResult>('GET', `${K}/products/barcode/${id(code)}`, { keep: false }),
   product: (pid: string) => api<ProductDetail>('GET', `${K}/products/${id(pid)}`),
@@ -463,8 +465,31 @@ export function useProducts(search: string) {
   })
 }
 
+/** Products per page of "Running out" (ProductService.RUNNING_OUT_MAX); a shorter page is the last. */
+export const RUNNING_OUT_PAGE = 200
+
 export function useRunningOut() {
-  return useQuery({ queryKey: kiranaKeys.runningOut, queryFn: kiranaApi.runningOut, staleTime: 30_000 })
+  return useInfiniteQuery({
+    queryKey: kiranaKeys.runningOut,
+    queryFn: ({ pageParam }) => kiranaApi.runningOut(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last: Product[], all) => (last.length < RUNNING_OUT_PAGE ? undefined : all.length),
+    staleTime: 30_000,
+  })
+}
+
+/** Stock changes per page (KiranaChecks.PAGE). */
+export const MOVES_PAGE = 50
+
+/** A product's older stock changes, page by page, read only once asked for (`enabled`). */
+export function useOlderMoves(pid: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: [...kiranaKeys.product(pid), 'older'] as const,
+    queryFn: ({ pageParam }) => kiranaApi.moves(pid, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last: StockMove[], all) => (last.length < MOVES_PAGE ? undefined : all.length + 1),
+    enabled,
+  })
 }
 
 export function useProduct(pid: string) {
