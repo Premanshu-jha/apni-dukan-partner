@@ -124,9 +124,11 @@ export function followOtherTabs(personGone: () => void = () => {}) {
 }
 
 /** What the person still has to give before they can use the app. Email first, name last. */
-export function missingSteps(user: User | null): Array<'email' | 'name'> {
+export function missingSteps(user: User | null): Array<'agree' | 'email' | 'name'> {
   if (!user) return []
-  const missing: Array<'email' | 'name'> = []
+  const missing: Array<'agree' | 'email' | 'name'> = []
+  // The privacy policy first (18 or over): a new account, or everyone again when it changes
+  if (user.consentNeeded) missing.push('agree')
   if (!user.email || !user.emailVerified) missing.push('email')
   if (!user.name || user.name.trim().length < 2) missing.push('name')
   return missing

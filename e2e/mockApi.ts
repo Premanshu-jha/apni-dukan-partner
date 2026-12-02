@@ -33,6 +33,9 @@ const RETRY_GRACE_MS = 60_000
 export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
+/** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
+export const POLICY_VERSION = '2026-12-03'
+
 export interface MockUser {
   id: string
   phone: string
@@ -194,6 +197,14 @@ function myTicket(t: MockTicket) {
 
 export class MockApi {
   user: MockUser = { id: 'u1', phone: '9848012345', name: null, email: null, emailVerified: false, admin: false, language: null }
+  /**
+   * The policy version each account agreed to (policy_consents, side PARTNER), by user id. No entry: an account from a
+   * saved session, set up by the test (agreed already); at the code sign-in an account without a name is a new one and
+   * has agreed to nothing (null).
+   */
+  agreed = new Map<string, string | null>()
+  /** The policy in force; a test changes it to change the policy while someone is agreeing (409 POLICY_CHANGED). */
+  policyVersion = POLICY_VERSION
   /** "Need help" tickets sent, in order. */
   tickets: MockTicket[] = []
   /** Support files (TicketFileService): photos and PDFs, videos to the fake R2. */
@@ -636,6 +647,12 @@ export class MockApi {
     return `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.sig${++this.n}`
   }
 
+  /** The user as AuthResponses.UserResponse answers it: with consentNeeded and policyVersion (X-Clozest-Client: partner). */
+  me(): MockUser & { consentNeeded: boolean; policyVersion: string } {
+    const agreed = this.agreed.get(this.user.id)
+    return { ...this.user, consentNeeded: agreed !== undefined && agreed !== this.policyVersion, policyVersion: this.policyVersion }
+  }
+
   private tokens() {
     const access = this.jwt(this.shop ? { sub: this.user.id, shop: this.shop.id, role: this.role } : { sub: this.user.id })
     const refresh = `refresh-${++this.n}`
@@ -646,7 +663,7 @@ export class MockApi {
       accessExpiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
       refreshToken: refresh,
       refreshExpiresAt: new Date(Date.now() + 30 * 86400_000).toISOString(),
-      user: this.user,
+      user: this.me(),
       newUser: this.user.name === null,
     }
   }
@@ -967,7 +984,12 @@ export class MockApi {
       return ok(429, { code: 'TRY_LATER', message: "Many tries for this number today. For its owner's safety, wait a little and try again.", details: {} }, { 'Retry-After': String(wait) })
     }
     if (p === '/auth/otp/send') return ok(202)
-    if (p === '/auth/otp/verify') return body.code === '123456' ? ok(200, this.tokens()) : fail(400, 'WRONG_CODE', 'That code is not right. 4 tries left.')
+    if (p === '/auth/otp/verify') {
+      if (body.code !== '123456') return fail(400, 'WRONG_CODE', 'That code is not right. 4 tries left.')
+      // A new account (no name yet) has agreed to nothing; one set up by the test before has
+      if (!this.agreed.has(this.user.id)) this.agreed.set(this.user.id, this.user.name === null ? null : this.policyVersion)
+      return ok(200, this.tokens())
+    }
     if (p === '/auth/refresh') {
       const state = this.refreshTokens.get(body.refreshToken)
       if (state === 'rotated') {
@@ -1006,6 +1028,10 @@ export class MockApi {
 
     const token = auth?.replace('Bearer ', '') ?? ''
     if (!this.accessValid.has(token)) return fail(401, 'TOKEN_EXPIRED', 'Your session has expired. Refresh it.')
+    // ConsentRequiredFilter: until the person agrees to the policy in force, only /auth and turning notifications off
+    if (!p.startsWith('/auth/') && !p.startsWith('/me/push-') && this.me().consentNeeded) {
+      return fail(403, 'CONSENT_NEEDED', 'Agree to the privacy policy first.')
+    }
 
     // A test can make the next call to a path fail once.
     for (const [suffix, f] of this.failOnce) {
@@ -1074,7 +1100,19 @@ export class MockApi {
       }
       return ok(200, tokens)
     }
-    if (p === '/auth/me' && method === 'GET') return ok(200, this.user)
+    // PolicyConsents.accept: 400 VALIDATION_FAILED (details.adult) without the 18+ confirmation, 409 POLICY_CHANGED
+    // (details.version: the one in force) for another version; agreeing again changes nothing
+    if (p === '/auth/me/consent' && method === 'POST') {
+      if (body?.adult !== true) {
+        return fail(400, 'VALIDATION_FAILED', 'Clozest is for people aged 18 or over.', { adult: 'Confirm you are 18 or older' })
+      }
+      if (typeof body.version !== 'string' || body.version.trim() !== this.policyVersion) {
+        return fail(409, 'POLICY_CHANGED', 'Our privacy policy has changed. Read the new one, then agree.', { version: this.policyVersion })
+      }
+      this.agreed.set(this.user.id, this.policyVersion)
+      return ok(200, this.me())
+    }
+    if (p === '/auth/me' && method === 'GET') return ok(200, this.me())
     // AuthController.updateMe: name and language both optional, at least one sent ({} → 400 on `name`). The name's
     // size is checked first (@Valid: a bad name and a bad language report only the name); then a language outside the
     // six is VALIDATION_FAILED on `language`; "language": null clears it. All or nothing: nothing saved on a 400.
@@ -1093,7 +1131,7 @@ export class MockApi {
         return route.abort('internetdisconnected')
       }
       this.user = { ...this.user, ...(nameSent ? { name: String(body.name).trim() } : {}), ...(languageSent ? { language: body.language ?? null } : {}) }
-      return ok(200, this.user)
+      return ok(200, this.me())
     }
     // "Need help" (TicketService.ask): a verified email and a name; a message of 10 to 5,000 characters
     if (p === '/helpdesk/tickets' && method === 'POST') {
@@ -1142,7 +1180,7 @@ export class MockApi {
     if (p === '/auth/email/verify') {
       if (body.code !== '654321') return fail(400, 'WRONG_CODE', 'That code is not right.')
       this.user = { ...this.user, email: body.email, emailVerified: true }
-      return ok(200, this.user)
+      return ok(200, this.me())
     }
     if (p === '/auth/logout-all') return ok(204)
     // Deleting the account (AuthService.sendDeleteCode / deleteAccount): an owner is refused first; a booking soon or

@@ -259,6 +259,8 @@ test('signed out: Sign in from Need help comes back to the message form after si
   await page.getByLabel('Mobile number').fill('98480 12345')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code').fill('123456')
+  await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
+  await page.getByRole('button', { name: 'Agree and continue' }).click()
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code').fill('654321')

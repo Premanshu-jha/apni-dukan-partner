@@ -90,9 +90,11 @@ function NeedsEmail() {
   const navigate = useNavigate()
   const location = useLocation()
   const user = useSession((s) => (s.status === 'signedIn' ? s.user : null))
-  // Only the name is missing (the email is verified): say that, not "email"
-  const nameOnly = user !== null && !missingSteps(user).includes('email')
-  const what = !user ? 'SignIn' : nameOnly ? 'Name' : 'Email'
+  const missing = user ? missingSteps(user) : []
+  // The privacy policy to agree to first (a new version); else only the name missing (the email is verified): say that
+  const agree = missing[0] === 'agree'
+  const nameOnly = user !== null && !agree && !missing.includes('email')
+  const what = !user ? 'SignIn' : agree ? 'Agree' : nameOnly ? 'Name' : 'Email'
   const back = () => {
     const p = new URLSearchParams(location.search)
     p.set('write', '1')
@@ -109,7 +111,7 @@ function NeedsEmail() {
           navigate(user ? nextAfterSignIn(user) : '/signin')
         }}
       >
-        {t(!user ? 'help.signInToWrite' : nameOnly ? 'help.addMyName' : 'help.addMyEmail')}
+        {t(!user ? 'help.signInToWrite' : agree ? 'help.readAndAgree' : nameOnly ? 'help.addMyName' : 'help.addMyEmail')}
       </Button>
     </Card>
   )
