@@ -478,7 +478,7 @@ How to use it: every new feature or fix adds or updates rows. A row is done when
 | 462 | Public pages | Many visitors at once | No backend call for a public page | Plain pages in the app bundle: no requests | — | e2e:public-pages (no backend calls) | OK-tested |
 | 463 | Public pages | The session is still starting (at `/`, or a signed-in person opening /about from a link) | — | `/`: Loading first, then the salon or, for a first-time visitor, About. /about: no Sign in button until the session is known (no "Sign in" flash for someone signed in) | — | unit: legal.test "About: signed in… while the session is starting, no button" | OK-tested |
 | 464 | Services (test) | FIXED: "a service's picture comes with it…" failed now and then (also on main) | — | The test read the fake backend's calls right after Save, before the request arrived; it now waits for them (`expect.poll`) | — | e2e:hours-and-ratings (30 runs at once, all pass) | OK-tested |
-| 465 | Public pages | Contact shows the full business address (Razorpay's website check) | — | "G-10, A Block, G.K. Habitat Royal, Yapral, Secunderabad, Hyderabad, Telangana 500094, India" (the Udyam-registered address), wrapping on a phone | — | unit: legal.test "Contact gives…" (full address, PIN) | OK-tested |
+| 465 | Public pages | Contact shows the full business address (Razorpay's website check) | — | "G-10, A Block, G.K. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087, India" (the Udyam-registered address), wrapping on a phone | — | unit: legal.test "Contact gives…" (full address, PIN) | OK-tested |
 
 ## Salon subscription (₹500 a month after a 30-day free trial)
 
@@ -1032,4 +1032,37 @@ Checked against this app's `main` `d663e45` and backend `eb7e31e` before the rou
 | R.12 | Offers | More than 100 offers | latest 100 (running and coming first) | "Showing the latest 100 offers. Need an older one? Write to us" | — | — | OK-untested |
 | R.13 | Setup | "{count} on offer" next to Offers | — | "{count} available" (en, te, kn), as hi, mr, ta already said | — | — | OK-untested |
 | R.14 | Help | More than 30 requests | latest 30 | "…Need an older one? Write to us" | — | — | OK-untested |
+
+## Privacy (DPDP): agreeing to the policy, and what closing a salon removes — 2026-12-02
+
+Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`) and this app's `main` `00559dc` before the round.
+
+| # | Journey | Scenario | API behaviour | App behaviour | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| P.1 | Sign-up | A new phone signs in with the code | Tokens' user: `consentNeeded: true`, `policyVersion "2026-12-03"` (X-Clozest-Client partner-*) | "Before you start" first, then the email and the name | PrivacyIntegrationTest (consent) | e2e:register; unit:session.test "comes first" | OK-tested |
+| P.2 | Sign-up | "Agree and continue" without the tick | — | Disabled until "I am 18 or older…" is ticked | — | unit:AgreeStep; e2e:register | OK-tested |
+| P.3 | Sign-up | Agreeing | `POST /auth/me/consent {version, adult: true}` → 200 user, `consentNeeded: false`; CONSENT_GIVEN in the security log | On to the email | PrivacyIntegrationTest (consent, security log) | unit:AgreeStep; e2e:consent | OK-tested |
+| P.4 | Sign-up | `adult` false or missing (a script) | 400 VALIDATION_FAILED, details.adult | Not reachable from the app | PrivacyIntegrationTest (consent) | mockApi mirrors it | OK-tested (backend) |
+| P.5 | Policy changed | An owner, helper or barber who agreed to an older version opens the app | `/auth/me` or refresh: `consentNeeded: true` | "Our privacy policy changed" with the date; nothing else opens; afterwards where they were going | PrivacyIntegrationTest (consent) | e2e:consent (owner, barber) | OK-tested |
+| P.6 | Policy changed | The policy changes while the agree screen is open | 409 POLICY_CHANGED, details.version | "The policy changed just now", tick cleared, the new version read and agreed to next | PrivacyIntegrationTest (consent) | unit:AgreeStep "409…"; e2e:consent | OK-tested |
+| P.7 | Sign-up | A typed address (/register, /welcome/email, /welcome/name) before agreeing | — | Back to /welcome/agree | — | e2e:consent "a new phone: nothing else opens…" | GAP fixed (OK-tested) |
+| P.8 | Sign-up | "Not now: sign out"; a question about the policy | `POST /auth/logout` | Signed out at sign-in; Call us / WhatsApp us on the screen | — | unit:AgreeStep; e2e:consent | OK-tested |
+| P.9 | Sign-up | Opens the policy from the agree screen, then Back | — | Back to the agree screen, the tick still on | — | unit:AgreeStep; e2e:consent | OK-tested (INCONVENIENCE fixed) |
+| P.10 | Sign-up | Two tabs: agreed in one | The other tab's next `/auth/me` or refresh: `consentNeeded: false` | The other tab carries on once it reads the account; agreeing again there is harmless | PrivacyIntegrationTest (agreeing again) | — | OK-untested |
+| P.11 | Sign-up | An older backend (no `consentNeeded`) | — | Nobody is asked | — | unit:session.test "an older backend" | OK-tested |
+| P.12 | Sign-up | The agree screen on a 360px phone in Kannada | — | Readable, no sideways scrolling, the button reachable | — | e2e:consent "on a 360px phone in Kannada" | OK-tested |
+| P.13 | Privacy policy | Read in Telugu (any of the six languages) | — | Every section in the language, "If a translation differs, the English version applies" at the bottom; the delete path in the app's own words | — | unit:legal.test "the privacy policy is in the reader's language" | OK-tested |
+| P.14 | Privacy policy | What it says | — | Every service with personal data (MSG91, Resend, Railway, Neon, Redis Cloud, Cloudflare R2, Google, Firebase, Google Play, Razorpay, Anthropic), customers' numbers only until the booking is over, closing a salon, the one-year locked copy, the security log, 18+, breaches | — | unit:legal.test "names every service…" | OK-tested |
+| P.15 | The day / a booking | A customer's number after the booking is over (done, cancelled, missed) | `customerPhone: null` unless CONFIRMED or IN_SERVICE, for owner and helper; never for a barber | No call button on a finished booking | SalonBookingIntegrationTest.onceABookingIsOver… | — | OK-tested (backend) |
+| P.16 | Closing a salon | The owner closes the salon | Owner's name and address "Removed", the map pin rounded, GSTIN, Udyam, photos, video and registration document gone, barbers renamed "Barber" without photos; a locked copy kept a year | The policy says so | ShopOwnershipIntegrationTest (close), PrivacyIntegrationTest (closed-salon job) | — | OK-tested (backend) |
+| P.17 | Contact | The address | — | "G-10, A Block, G.K. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087, India" | — | unit:legal.test "Contact gives…" | OK-tested |
+| P.18 | Policies | Date | — | "Last updated: 3 December 2026"; the same date the backend asks consent to | — | unit:legal.test "Privacy: customers never see…" | OK-tested |
+| P.19 | Many at once | A whole salon's team agreeing at the same moment, or a double tap | One row per person, side and version (primary key; ON CONFLICT DO NOTHING) | One request per tap (busy while sending) | PrivacyIntegrationTest (agreeing again) | — | OK-tested (backend) |
+| P.20 | Server refusal | The policy changed while the app was open; a screen's request is refused | 403 CONSENT_NEEDED (`ConsentRequiredFilter`) | The account is marked `consentNeeded`, the guard opens the agree screen, where they were going is kept | PrivacyIntegrationTest (refused) | unit:client.test "403 CONSENT_NEEDED…" | OK-tested |
+| P.21 | Sign-up | The tick on a shared phone, another tab, or a new version | — | Ticked only for this person and this version, forgotten on sign-out | — | unit:AgreeStep "a tick is never carried…" | GAP fixed (OK-tested) |
+| P.22 | Sign-up | "Not now" offline | `signOutHere` fails | Says why; the button can be tapped again | — | unit:AgreeStep "\"Not now\" that fails…" | GAP fixed (OK-tested) |
+| P.23 | Sign-up | Someone under 18 | — | The tick's line says "Under 18? Tap “Not now”"; nothing is agreed. Their phone number stays on an account that never agreed (see the open question) | — | — | OK-untested |
+| P.24 | Words | "Account" in the policy and the agree screen | — | The app's own word (अकाउंट, అకౌంట్, ಅಕೌಂಟ್, अकाउंट, அக்கவுண்ட்), never the Khata tab's name; Hindi "लॉक की हुई कॉपी" | — | i18n parity test | GAP fixed (OK-untested wording) |
+| P.25 | Help | Writing to us when only the new policy is left to agree to | — | "One step first… Read and agree" (not "Add my name") | — | — | GAP fixed (OK-untested) |
+| P.26 | Sign-up | The email and name screens after the agree screen | — | No "Step 2 of 3" counting (one more screen now); the words alone | — | — | INCONVENIENCE fixed |
 
