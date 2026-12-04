@@ -93,7 +93,8 @@ describe('public pages', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 3 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 4 December 2026')).toBeInTheDocument()
+    expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
   it('Contact gives an email, a phone to tap and the address, and points to More → Write to support', () => {
