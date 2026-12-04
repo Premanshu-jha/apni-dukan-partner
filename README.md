@@ -533,10 +533,13 @@ Until the admin app exists, nobody can approve a salon: for a first real test, a
 ## The Play Store app (Android)
 
 The same app is also an Android app for the Play Store, made with [Capacitor](https://capacitorjs.com): the website's
-build runs inside an Android web view from the app's own files, under the website's own address
-(`https://partner.clozest.in`, `capacitor.config.ts` › `server.hostname`), so the backend's CORS list, Turnstile and
-everything else see the same site. The Android project is in `android/` (made by `npx cap add android`, then changed:
-see below). The website is built and served exactly as before; nothing here changes it.
+build runs inside an Android web view from the app's own files, under an address of the app's own
+(`https://partner-app.clozest.in`, `capacitor.config.ts` › `server.hostname`), which the app never loads from the
+internet. The backend's CORS list (`CORS_ALLOWED_ORIGINS`), the Turnstile widget's hostnames, the R2 bucket's CORS
+policy (salon videos) and Razorpay's registered websites list it; its DNS record points at the static partner site
+only for Razorpay's review. partner.clozest.in itself is now a static website on Cloudflare Pages that never calls the
+API, and this app's web build is no longer served publicly (the app is the only way in). The Android project is in `android/` (made by `npx cap add android`, then changed:
+see below).
 
 **One question decides what differs:** `isApp()` (`src/lib/platform.ts`, Capacitor's `isNativePlatform()`), false on
 the website.
@@ -575,9 +578,9 @@ manifest, and the Content-Security-Policy as a meta tag, since nothing sends hea
 - The backend needs `FIREBASE_SERVICE_ACCOUNT` to send to the app (its README).
 
 **Links that open the app.** `AndroidManifest.xml` asks Android to open `https://partner.clozest.in/...` in the app.
-Android does so only after checking `https://partner.clozest.in/.well-known/assetlinks.json`, which the website's
-build writes when Railway's `ANDROID_CERT_SHA256` holds the app's signing certificate fingerprint (Play Console ›
-App integrity › App signing; several, comma-separated). Until then links open in the browser.
+Android does so only after checking `https://partner.clozest.in/.well-known/assetlinks.json`, which the static
+website must serve with the app's signing certificate fingerprints (the upload key's, and Play Console › App integrity
+› App signing once on the Play Store). Until then links open in the browser.
 
 **Paying in the app (user choice billing).** Google Play's rule: an app may take payment for its own service only
 through Google Play's billing; in India it may offer its own (Razorpay) next to it, on Google's own choice screen, and
@@ -784,6 +787,35 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the app's own address
+
+A native change (native level 2): reaches phones only as a new app (a new test APK, later the Play Store), never as
+a screen update. Before installing it: add `https://partner-app.clozest.in` to the backend's `CORS_ALLOWED_ORIGINS`
+and the R2 bucket's CORS policy, check the Turnstile widget's hostnames, and register it with Razorpay (a page there,
+reviewed by Razorpay; days ahead): the backend's README, "Cloudflare in front of the API", step 2. Paying in the app
+needs Google Play's choice screen, so the live payment test waits for a Play testing track. Testers: finish any open
+kirana bill and send unsent help messages first (both are kept only on the phone), then uninstall the old test APK
+and install the new one; an app updated over one from before this change starts signed out with its saved data gone.
+
+- **The Play Store app has its own address, `partner-app.clozest.in`,** instead of sharing partner.clozest.in with the
+  website, which is now a separate static page. Only the app's screens use it; nobody types or sees it.
+- **In the app, a first-time visitor goes from the language straight to Sign in:** helpers and barbers never see the
+  salon's price page first.
+- **Invites say where to get the app:** "Now tell them", the WhatsApp invite and the kirana helper's invite said
+  "open partner.clozest.in" to sign in, which the static website can't do; they now say to install the Clozest
+  Partner app and get it from partner.clozest.in, in all six languages (native-speaker check pending). The kirana
+  invite named the page's own address (`window.location.origin`): now partner.clozest.in.
+- **Location off, in the app:** the steps said to tap the browser's address bar, which the app doesn't have; the app
+  now shows Android's own steps (long-press the Clozest Partner icon → App info, or Settings › Apps → Permissions →
+  Location → "Allow only while using the app", with "Use precise location" on), in all six languages.
+- **Privacy policy dated 4 December 2026:** Cloudflare's network protection is named among the services (every request
+  to our servers passes through it), and a line that some services process data outside India (our servers are in
+  Singapore), in all six languages (native-speaker check pending); everyone agrees again once.
+  Deploy the backend (which asks for this version) together with the new test APKs, so nobody agrees to the new version
+  while an old APK still shows the 3 December text.
+- Links to partner.clozest.in open in the app once the static site serves `assetlinks.json` with the app's signing
+  fingerprints (the test APK's debug key too).
 
 ### Unreleased — privacy (DPDP)
 
