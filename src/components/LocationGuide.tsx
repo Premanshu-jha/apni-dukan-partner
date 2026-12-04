@@ -1,13 +1,21 @@
 import { Button } from './ui'
 import { useT } from '../i18n'
 import { platform } from '../lib/device'
+import { isApp } from '../lib/platform'
 
-/** Shown when the browser has blocked location for this site: how to turn it on, for the person's phone. */
+/** Shown when location is blocked for the app or the site: how to turn it on, for the person's phone or the app. */
 export function LocationGuide({ onRetry }: { onRetry: () => void }) {
   const t = useT()
   const p = platform()
-  const steps =
-    p === 'ios'
+  const steps = isApp()
+    ? // The Play Store app has no address bar: Android's own settings for the app
+      [
+        t('ui.locationAppIcon'),
+        t('ui.locationAppAllow'),
+        t('ui.locationAndroidQuickSettings'),
+        t('ui.locationAndroidReturn'),
+      ]
+    : p === 'ios'
       ? [
           t('ui.locationIosSettings'),
           t('ui.locationIosServices'),

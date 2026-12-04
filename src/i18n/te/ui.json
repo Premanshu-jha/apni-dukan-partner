@@ -39,6 +39,8 @@
   "locationIosBrowser": "కిందికి స్క్రోల్ చేసి Safari Websites (లేదా మీ బ్రౌజర్) నొక్కి, \"While Using the App\" (యాప్ వాడుతున్నప్పుడు) ఎంచుకోండి.",
   "locationIosReturn": "ఇక్కడికి తిరిగి వచ్చి పేజీని రీలోడ్ చేయండి, తర్వాత \"మళ్లీ ప్రయత్నించండి\" నొక్కండి.",
   "locationAndroidIcon": "అడ్రస్ బార్ ఎడమ వైపు ఉన్న ఐకాన్ (తాళం లేదా రెండు స్లైడర్లు) నొక్కండి.",
+  "locationAppIcon": "ఫోన్‌లో Clozest Partner ఐకాన్‌ని నొక్కి పట్టుకోండి, తర్వాత యాప్ సమాచారం (App info) నొక్కండి (లేదా సెట్టింగ్స్ › యాప్స్ › Clozest Partner ఓపెన్ చేయండి).",
+  "locationAppAllow": "అనుమతులు (Permissions), తర్వాత లొకేషన్ నొక్కండి: \"యాప్ వాడుతున్నప్పుడు మాత్రమే అనుమతించు\" (Allow only while using the app) ఎంచుకుని, \"ఖచ్చితమైన లొకేషన్ వాడు\" (Use precise location) ఆన్ చేయండి.",
   "locationAndroidAllow": "Permissions (అనుమతులు) నొక్కి, తర్వాత Location (లొకేషన్) నొక్కి, Allow (అనుమతించు) ఎంచుకోండి.",
   "locationAndroidQuickSettings": "మీ ఫోన్ క్విక్ సెట్టింగ్స్‌లో (పై నుండి కిందికి స్వైప్ చేయండి) Location (లొకేషన్) ఆన్‌లో ఉందో లేదో చూసుకోండి.",
   "locationAndroidReturn": "ఇక్కడికి తిరిగి వచ్చి \"మళ్లీ ప్రయత్నించండి\" నొక్కండి.",
