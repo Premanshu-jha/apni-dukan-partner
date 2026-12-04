@@ -154,6 +154,6 @@
   "upiTitle": "UPI ID",
   "upiSaved": "Saved. The counter's QR pays to it from the next bill.",
   "backToCounter": "Back to the counter",
-  "teamInviteMessage": "{shop} added you as a helper on Clozest Partner. Open {url}, sign in with +91 {phone} and accept the invitation.",
+  "teamInviteMessage": "{shop} added you as a helper on Clozest Partner. Install the Clozest Partner app (get it from {url}), sign in with +91 {phone} and accept the invitation.",
   "moreFailed": "Couldn't load more: {message}. Tap Show more to try again."
 }

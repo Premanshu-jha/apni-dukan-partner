@@ -182,7 +182,7 @@
   "tillMidnight": "Till midnight",
   "saveBarberHours": "Save hours",
   "minutesHint": "How long one customer takes. The barber is kept free for them that long.",
-  "tellHim": "Now tell him: install the Clozest Partner app (or open {site}) and sign in with +91 {phone}.",
+  "tellHim": "Now tell him: install the Clozest Partner app (get it from {site}) and sign in with +91 {phone}.",
   "rowTeam": "Team (helpers)",
   "rowTeamSub": "Invite helpers who run the day with you"
 }

@@ -6,6 +6,7 @@ import { shopApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { ShopMember } from '../../api/types'
 import { Banner, Button, Card, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import { t, useT } from '../../i18n'
+import { BUSINESS } from '../../lib/business'
 import { dateTimeIst } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { UpiIdForm } from '../shop/KiranaRegister'
@@ -169,7 +170,7 @@ export function KiranaUpi() {
 }
 
 /** A WhatsApp message to the person invited: where to open the app, the number to sign in with, and to accept. */
-function inviteMessage(phone: string, shopName: string): string {
-  const text = t('kiranaProducts.teamInviteMessage', { shop: shopName, url: window.location.origin, phone: formatPhone(phone) })
+export function inviteMessage(phone: string, shopName: string): string {
+  const text = t('kiranaProducts.teamInviteMessage', { shop: shopName, url: BUSINESS.website, phone: formatPhone(phone) })
   return `https://wa.me/91${phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(text)}`
 }
