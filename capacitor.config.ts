@@ -14,10 +14,14 @@ const config: CapacitorConfig = {
   // the website
   appendUserAgent: 'ClozestAndroidApp',
   server: {
-    // The app's pages load from its own files under the website's own address, so the backend's CORS list, the
-    // Turnstile widget and Razorpay's website check all see partner.clozest.in, as on the website (the backend
-    // refuses "localhost" in production). A link to partner.clozest.in inside the app stays in the app.
-    hostname: 'partner.clozest.in',
+    // The app's pages load from its own files under an address of the app's own, never loaded from the internet. The
+    // backend's CORS list, the Turnstile widget, the R2 bucket's CORS (salon videos) and Razorpay's checkout see
+    // partner-app.clozest.in; the website partner.clozest.in is a separate static page that never calls the API.
+    // partner-app.clozest.in has a DNS record pointing at that static site only because Razorpay accepts payments only
+    // from a website registered with it (delete the record together with that Pages domain, never one alone). Links
+    // to partner.clozest.in still open in the app: the AndroidManifest claims them, and main.tsx turns them into a
+    // screen (linkTarget). Changing this address is a native change, and the app's saved data belongs to it.
+    hostname: 'partner-app.clozest.in',
     androidScheme: 'https',
     // Razorpay's checkout (paying in the app) may move the page to Razorpay's own pages: they stay in the app
     // instead of opening the browser. Every other site still opens in the browser.
