@@ -39,6 +39,8 @@
   "locationIosBrowser": "खाली स्क्रोल करून Safari Websites (किंवा तुमचा ब्राउझर) निवडा आणि \"While Using the App\" (ॲप वापरताना) निवडा.",
   "locationIosReturn": "इथे परत या, पान रीलोड करा, मग \"पुन्हा प्रयत्न करा\" वर टॅप करा.",
   "locationAndroidIcon": "ॲड्रेस बारच्या डावीकडच्या आयकॉनवर टॅप करा (कुलूप किंवा दोन स्लायडर).",
+  "locationAppIcon": "फोनवर Clozest Partner चा आयकॉन दाबून धरा, मग ॲपची माहिती (App info) दाबा (किंवा सेटिंग्ज › ॲप्स › Clozest Partner उघडा).",
+  "locationAppAllow": "परवानग्या (Permissions), मग लोकेशन दाबा: \"ॲप वापरत असतानाच परवानगी द्या\" (Allow only while using the app) निवडा आणि \"अचूक लोकेशन वापरा\" (Use precise location) चालू करा.",
   "locationAndroidAllow": "Permissions (परवानग्या) वर टॅप करा, मग Location (स्थान), आणि Allow (अनुमती द्या) निवडा.",
   "locationAndroidQuickSettings": "फोनच्या क्विक सेटिंग्जमध्ये (वरून खाली स्वाइप करा) Location (स्थान) चालू आहे का ते पहा.",
   "locationAndroidReturn": "इथे परत या आणि \"पुन्हा प्रयत्न करा\" वर टॅप करा.",

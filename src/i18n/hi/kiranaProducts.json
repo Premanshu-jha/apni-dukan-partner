@@ -154,6 +154,6 @@
   "upiTitle": "UPI ID",
   "upiSaved": "सेव हो गया। अगले बिल से काउंटर का QR इसी पर पैसे भेजेगा।",
   "backToCounter": "काउंटर पर वापस",
-  "teamInviteMessage": "{shop} ने आपको Clozest Partner पर हेल्पर जोड़ा है। {url} खोलें, +91 {phone} से साइन इन करें और इनवाइट मान लें।",
+  "teamInviteMessage": "{shop} ने आपको Clozest Partner पर हेल्पर जोड़ा है। Clozest Partner ऐप इंस्टॉल करें ({url} से ऐप लें), +91 {phone} से साइन इन करें और इनवाइट मान लें।",
   "moreFailed": "और लोड नहीं हो सका: {message}। फिर से कोशिश करने के लिए 'और दिखाएँ' दबाएँ।"
 }

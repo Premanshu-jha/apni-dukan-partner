@@ -138,7 +138,7 @@ test('inviting a helper: which app to install and Send on WhatsApp; helpers are 
   await page.getByLabel("Helper's mobile number").fill('9876500011')
   await page.getByRole('button', { name: 'Send invitation' }).click()
   await expect(page.getByText("Invitation sent. They'll see it in the Clozest Partner app when they sign in with this number.")).toBeVisible()
-  await expect(page.getByText(/Now tell them: install the Clozest Partner app \(or open partner\.clozest\.in\) and sign in with \+91 98765 00011/)).toBeVisible()
+  await expect(page.getByText(/Now tell them: install the Clozest Partner app \(get it from partner\.clozest\.in\) and sign in with \+91 98765 00011/)).toBeVisible()
   const chat = new URL((await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'))!)
   expect(chat.pathname).toBe('/919876500011')
   expect(chat.searchParams.get('text')).toMatch(/^Shine Unisex Salon invited you on Clozest Partner\./)

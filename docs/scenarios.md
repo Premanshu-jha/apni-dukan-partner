@@ -1039,7 +1039,7 @@ Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`
 
 | # | Journey | Scenario | API behaviour | App behaviour | Backend test | App test | Verdict |
 |---|---|---|---|---|---|---|---|
-| P.1 | Sign-up | A new phone signs in with the code | Tokens' user: `consentNeeded: true`, `policyVersion "2026-12-03"` (X-Clozest-Client partner-*) | "Before you start" first, then the email and the name | PrivacyIntegrationTest (consent) | e2e:register; unit:session.test "comes first" | OK-tested |
+| P.1 | Sign-up | A new phone signs in with the code | Tokens' user: `consentNeeded: true`, `policyVersion "2026-12-04"` (X-Clozest-Client partner-*) | "Before you start" first, then the email and the name | PrivacyIntegrationTest (consent) | e2e:register; unit:session.test "comes first" | OK-tested |
 | P.2 | Sign-up | "Agree and continue" without the tick | — | Disabled until "I am 18 or older…" is ticked | — | unit:AgreeStep; e2e:register | OK-tested |
 | P.3 | Sign-up | Agreeing | `POST /auth/me/consent {version, adult: true}` → 200 user, `consentNeeded: false`; CONSENT_GIVEN in the security log | On to the email | PrivacyIntegrationTest (consent, security log) | unit:AgreeStep; e2e:consent | OK-tested |
 | P.4 | Sign-up | `adult` false or missing (a script) | 400 VALIDATION_FAILED, details.adult | Not reachable from the app | PrivacyIntegrationTest (consent) | mockApi mirrors it | OK-tested (backend) |
@@ -1056,7 +1056,7 @@ Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`
 | P.15 | The day / a booking | A customer's number after the booking is over (done, cancelled, missed) | `customerPhone: null` unless CONFIRMED or IN_SERVICE, for owner and helper; never for a barber | No call button on a finished booking | SalonBookingIntegrationTest.onceABookingIsOver… | — | OK-tested (backend) |
 | P.16 | Closing a salon | The owner closes the salon | Owner's name and address "Removed", the map pin rounded, GSTIN, Udyam, photos, video and registration document gone, barbers renamed "Barber" without photos; a locked copy kept a year | The policy says so | ShopOwnershipIntegrationTest (close), PrivacyIntegrationTest (closed-salon job) | — | OK-tested (backend) |
 | P.17 | Contact | The address | — | "G-10, A Block, G.K. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087, India" | — | unit:legal.test "Contact gives…" | OK-tested |
-| P.18 | Policies | Date | — | "Last updated: 3 December 2026"; the same date the backend asks consent to | — | unit:legal.test "Privacy: customers never see…" | OK-tested |
+| P.18 | Policies | Date | — | "Last updated: 4 December 2026"; the same date the backend asks consent to | — | unit:legal.test "Privacy: customers never see…" | OK-tested |
 | P.19 | Many at once | A whole salon's team agreeing at the same moment, or a double tap | One row per person, side and version (primary key; ON CONFLICT DO NOTHING) | One request per tap (busy while sending) | PrivacyIntegrationTest (agreeing again) | — | OK-tested (backend) |
 | P.20 | Server refusal | The policy changed while the app was open; a screen's request is refused | 403 CONSENT_NEEDED (`ConsentRequiredFilter`) | The account is marked `consentNeeded`, the guard opens the agree screen, where they were going is kept | PrivacyIntegrationTest (refused) | unit:client.test "403 CONSENT_NEEDED…" | OK-tested |
 | P.21 | Sign-up | The tick on a shared phone, another tab, or a new version | — | Ticked only for this person and this version, forgotten on sign-out | — | unit:AgreeStep "a tick is never carried…" | GAP fixed (OK-tested) |
@@ -1066,3 +1066,28 @@ Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`
 | P.25 | Help | Writing to us when only the new policy is left to agree to | — | "One step first… Read and agree" (not "Add my name") | — | — | GAP fixed (OK-untested) |
 | P.26 | Sign-up | The email and name screens after the agree screen | — | No "Step 2 of 3" counting (one more screen now); the words alone | — | — | INCONVENIENCE fixed |
 
+
+## The app's own address — 2026-12-04
+
+Checked against backend main `4b772dd` (branch `feature/cloudflare-edge-and-app-origins`, PR #94) and this app's `main`
+`a431417`. The Play Store app's screens run under `https://partner-app.clozest.in` (`capacitor.config.ts`), no longer the
+website's partner.clozest.in (now a static page). Backend rows: its `docs/scenarios.md` §15.
+
+| # | Journey | Scenario | API behaviour | App behaviour | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| AD.1 | Any call | The new app calls the API (PATCH/PUT/DELETE included) | Preflight from `https://partner-app.clozest.in` allowed once it is in `CORS_ALLOWED_ORIGINS` | Works as before | EdgeSecretIntegrationTest `bothAppsPreflightsAreAllowedWithTheHeader` | appAddress.test "is partner-app.clozest.in…" (the address only) | OK-tested |
+| AD.2 | Any call | The new app before `CORS_ALLOWED_ORIGINS` has the new address | Preflight refused | Every call fails: the release order in the changelog avoids it | — | — | OK-untested (procedure) |
+| AD.3 | Sign-in | Robot check in the new app | Turnstile accepts once `partner-app.clozest.in` is in the widget's hostnames | Sign-in as before | — | — | OK-untested (manual check) |
+| AD.4 | Salon video | Uploading the salon's video from the new app | R2's signed PUT; the bucket's CORS must list the new address | Upload as before once listed | — | — | OK-untested (manual check, README step 2) |
+| AD.5 | Subscription | Paying with Razorpay in the new app | Razorpay's checkout from the new address, accepted once partner-app.clozest.in is approved in Razorpay | Pay as before | — | — | OK-untested (live test on a Play testing track, before release) |
+| AD.6 | Update | A tester's phone with an old test APK | — | Uninstall it first (an update over it starts signed out, its saved data gone); no real salon has the app before this | — | — | N/A-v1 (procedure in the changelog) |
+| AD.7 | Links | A link to partner.clozest.in tapped with the app installed | — | Opens that screen in the app (`linkTarget` against `BUSINESS.website`) once the static site serves `assetlinks.json` | — | appAddress.test "leaves shared links…" | OK-tested (assetlinks: manual) |
+| AD.8 | Kirana team | The owner invites a helper on WhatsApp | — | The message says to install the Clozest Partner app, got from https://partner.clozest.in, never the app's own address (was `window.location.origin`) | — | appAddress.test "names the website…" | OK-tested |
+| AD.10 | Team | The owner adds a helper or barber: "Now tell them" and Send on WhatsApp | — | Says to install the Clozest Partner app (get it from partner.clozest.in) and sign in with the number; no "open the site" (the static site has no sign-in); all six languages | — | e2e:never-stuck ("Now tell them", English; the WhatsApp text and the barber's line read in the files) | OK-tested (that line; others: native-speaker check pending) |
+| AD.11 | First visit | A new phone opens the Play Store app (owner, helper or barber) | — | Language, then Sign in (not the price page) | — | firstVisit.test "is Sign in in the Play Store app" | OK-tested |
+| AD.12 | First visit | A visitor on the web build in a browser (local development and e2e only: no longer served publicly) | — | Language, then About, as before | — | firstVisit.test "is About on the website"; e2e | OK-tested |
+| AD.13 | Registration | Location is blocked for the app while registering the salon | — | Android's steps for the app (icon → App info, or Settings › Apps → Permissions → Location → "Allow only while using the app" with "Use precise location"), never "the address bar"; Chrome keeps its own steps | — | LocationGuide.test | OK-tested |
+| AD.14 | Privacy | The policy changed to 4 December 2026 (Cloudflare named; data processed outside India said) | `consentNeeded: true` with `policyVersion "2026-12-04"` | "Before you start" again once | PrivacyIntegrationTest | e2e:consent | OK-tested |
+| AD.15 | Edge refusal | The backend's edge check refuses a call (a mistyped Cloudflare rule) | 503 SERVICE_BUSY with CORS headers; preflights pass | "We're having a short problem", tries again; never signed out | EdgeSecretIntegrationTest `theAppReadsTheRefusalAsBusy` | client.test "stays signed in when the refresh is answered busy…" | OK-tested |
+| AD.16 | Support | A helper or barber with an iPhone | — | No way in until an iPhone app exists (the website has no sign-in now) | — | — | N/A-v1 (Android only) |
+| AD.9 | Screen update | A screen update reaches a phone with the old native part | Not offered: native level 2 | Keeps its screens until the Play Store update | — | check-native-level in CI | OK-tested |

@@ -21,8 +21,8 @@
   "removedNamed": "{name} लगेच साइन आउट होतील आणि त्यांना तुमचे सलून यापुढे उघडता येणार नाही.",
   "removedUnnamed": "ते लगेच साइन आउट होतील आणि त्यांना तुमचे सलून यापुढे उघडता येणार नाही.",
   "invitationSent": "आमंत्रण पाठवले. या नंबरने Clozest Partner ॲपमध्ये साइन इन केल्यावर त्यांना ते दिसेल.",
-  "tellThem": "आता त्यांना सांगा: Clozest Partner ॲप इन्स्टॉल करा (किंवा {site} उघडा) आणि +91 {phone} ने साइन इन करा.",
+  "tellThem": "आता त्यांना सांगा: Clozest Partner ॲप इन्स्टॉल करा ({site} वरून ॲप घ्या) आणि +91 {phone} ने साइन इन करा.",
   "sendOnWhatsApp": "WhatsApp वर पाठवा",
-  "whatsappInvite": "{name} ने तुम्हाला Clozest Partner वर आमंत्रण पाठवले आहे. Play Store वरून Clozest Partner ॲप इन्स्टॉल करा, किंवा {site} उघडा. या नंबरने साइन इन करून आमंत्रण स्वीकारा.",
+  "whatsappInvite": "{name} ने तुम्हाला Clozest Partner वर आमंत्रण पाठवले आहे. Clozest Partner ॲप इन्स्टॉल करा ({site} वरून ॲप घ्या). या नंबरने साइन इन करून आमंत्रण स्वीकारा.",
   "addBarberInstead": "बार्बर जोडायचा आहे? त्यांच्या पानावरून आमंत्रण पाठवा"
 }

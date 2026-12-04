@@ -22,11 +22,11 @@ export const BUSINESS = {
   salonPricePerMonth: 500,
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "3 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "4 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-03',
+  policiesUpdated: '2026-12-04',
 } as const
 
 /** "Clozest is operated by Premanshu Jha, a sole proprietor" — the line every public page carries. */

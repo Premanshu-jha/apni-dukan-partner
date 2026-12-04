@@ -39,6 +39,8 @@
   "locationIosBrowser": "ಕೆಳಗೆ Safari Websites (ಅಥವಾ ನಿಮ್ಮ ಬ್ರೌಸರ್) ವರೆಗೆ ಹೋಗಿ \"While Using the App\" (ಆ್ಯಪ್ ಬಳಸುವಾಗ) ಆರಿಸಿ.",
   "locationIosReturn": "ಇಲ್ಲಿಗೆ ವಾಪಸ್ ಬಂದು ಪೇಜ್ ರೀಲೋಡ್ ಮಾಡಿ, ನಂತರ \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ.",
   "locationAndroidIcon": "ಅಡ್ರೆಸ್ ಬಾರ್‌ನ ಎಡಗಡೆ ಇರುವ ಐಕಾನ್ ಒತ್ತಿ (ಬೀಗ ಅಥವಾ ಎರಡು ಸ್ಲೈಡರ್).",
+  "locationAppIcon": "ಫೋನ್‌ನಲ್ಲಿ Clozest Partner ಐಕಾನ್ ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ನಂತರ ಆ್ಯಪ್ ಮಾಹಿತಿ (App info) ಒತ್ತಿ (ಅಥವಾ ಸೆಟ್ಟಿಂಗ್ಸ್ › ಆ್ಯಪ್‌ಗಳು › Clozest Partner ತೆರೆಯಿರಿ).",
+  "locationAppAllow": "ಅನುಮತಿಗಳು (Permissions), ನಂತರ ಸ್ಥಳ (Location) ಒತ್ತಿ: \"ಆ್ಯಪ್ ಬಳಸುವಾಗ ಮಾತ್ರ ಅನುಮತಿಸಿ\" (Allow only while using the app) ಆರಿಸಿ ಮತ್ತು \"ನಿಖರ ಸ್ಥಳ ಬಳಸಿ\" (Use precise location) ಆನ್ ಮಾಡಿ.",
   "locationAndroidAllow": "Permissions (ಅನುಮತಿಗಳು) ಒತ್ತಿ, ನಂತರ Location (ಸ್ಥಳ) ಒತ್ತಿ, Allow (ಅನುಮತಿಸಿ) ಆರಿಸಿ.",
   "locationAndroidQuickSettings": "ನಿಮ್ಮ ಫೋನ್‌ನ ಕ್ವಿಕ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ (ಮೇಲಿನಿಂದ ಕೆಳಗೆ ಎಳೆಯಿರಿ) Location (ಸ್ಥಳ) ಆನ್ ಇದೆಯೇ ನೋಡಿ.",
   "locationAndroidReturn": "ಇಲ್ಲಿಗೆ ವಾಪಸ್ ಬಂದು \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ.",

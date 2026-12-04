@@ -48,6 +48,7 @@ export function Privacy() {
           <li>{t('privacy.sharePayments')}</li>
           <li>{t('privacy.shareAi')}</li>
         </ul>
+        <p>{t('privacy.shareAbroad')}</p>
         <p>{t('privacy.shareLaw')}</p>
       </Section>
 

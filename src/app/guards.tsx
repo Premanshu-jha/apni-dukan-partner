@@ -2,6 +2,7 @@ import { languageChosen } from '../i18n'
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { Loading } from '../components/ui'
+import { isApp } from '../lib/platform'
 import { useShop } from '../api/shop'
 import type { ShopRole, ShopType } from '../api/types'
 import { forgetReturn, nextAfterSignIn, rememberReturn } from '../features/auth/flow'
@@ -34,6 +35,15 @@ export function FinishingProfile() {
 }
 
 /**
+ * Where a first-time visitor goes after the language: About on the website (what Clozest is, with Sign in on it); Sign
+ * in in the Play Store app, which they already chose to install (helpers and barbers there never see the salon's
+ * price page first).
+ */
+export function firstVisitNext(): '/about' | '/signin' {
+  return isApp() ? '/signin' : '/about'
+}
+
+/**
  * Everything else: signed in with phone, email and name done. The backend needs the same before a shop can be
  * registered (a verified email is how a lost phone number is recovered), and every screen needs a session.
  */
@@ -54,9 +64,10 @@ export function SignedIn() {
     // the start.
     if (location.pathname === '/' && !endedHere && !signedInHereBefore()) {
       forgetReturn()
-      // A new phone: the language first (LanguageFirst), then About in it
-      if (!languageChosen()) return <Navigate to="/language" replace state={{ next: '/about' }} />
-      return <Navigate to="/about" replace />
+      // A new phone: the language first (LanguageFirst), then About in it (the website) or Sign in (the app)
+      const next = firstVisitNext()
+      if (!languageChosen()) return <Navigate to="/language" replace state={{ next }} />
+      return <Navigate to={next} replace />
     }
     // Coming from a link: come back here after sign-in. Just signed out here: the next person starts at Home.
     if (!endedHere) rememberReturn(location.pathname + location.search)
