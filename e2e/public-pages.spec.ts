@@ -12,7 +12,7 @@ test('a first-time visitor chooses the language first, then sees About (for salo
   await page.getByRole('button', { name: /^English/ }).click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(page.getByRole('heading', { name: 'Clozest for salons' })).toBeVisible()
-  await expect(page.getByText('Clozest is operated by Premanshu Jha, a sole proprietor.')).toBeVisible()
+  await expect(page.getByText('Clozest is operated by Clozest Network Private Limited.')).toBeVisible()
   await expect(page.getByText(/₹500 a month per salon/)).toBeVisible()
   // The front page has no Back (nothing before it)
   await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)

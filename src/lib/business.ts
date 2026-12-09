@@ -3,14 +3,18 @@ import { SUPPORT_EMAIL } from './config'
 /**
  * Who runs Clozest, as shown on the partner app's public pages (About, Contact and the policies). Salons pay the
  * subscription here, so this is the website registered with Razorpay, which checks that the name on it matches the name
- * on its account: the operator is the proprietor's own name until a company exists. The customer app (clozest.in) has
- * its own copy for its customer pages. Change these in one place when the business details change.
+ * on its account: the operator is the company, Clozest Network Private Limited. The customer app (clozest.in) has its
+ * own copy for its customer pages. Change these in one place when the business details change.
  */
 export const BUSINESS = {
   brand: 'Clozest',
-  operator: 'Premanshu Jha',
-  /** How the operator is described in the policies */
-  operatorKind: 'sole proprietor',
+  /** The company that runs Clozest: named in the policies as the party to the terms and the data fiduciary */
+  operator: 'Clozest Network Private Limited',
+  /**
+   * The grievance officer named on the Contact page: the IT Rules ask for a named person, not a company. He is a
+   * Director of the company; the role is in the contactGrievanceMiddle text, in the reader's language.
+   */
+  grievanceOfficer: 'Premanshu Jha',
   email: SUPPORT_EMAIL,
   phone: '+91 93812 51613',
   /** Shown on the Contact page and in the policies */
@@ -22,15 +26,15 @@ export const BUSINESS = {
   salonPricePerMonth: 500,
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "4 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "9 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-04',
+  policiesUpdated: '2026-12-09',
 } as const
 
-/** "Clozest is operated by Premanshu Jha, a sole proprietor" — the line every public page carries. */
-export const OPERATED_BY = `${BUSINESS.brand} is operated by ${BUSINESS.operator}, a ${BUSINESS.operatorKind}.`
+/** "Clozest is operated by Clozest Network Private Limited." — the line every public page carries. */
+export const OPERATED_BY = `${BUSINESS.brand} is operated by ${BUSINESS.operator}.`
 
 /** The phone number as a dialler and WhatsApp take it: digits only, with the country code (919381251613). */
 const PHONE_DIGITS = BUSINESS.phone.replace(/\D/g, '')

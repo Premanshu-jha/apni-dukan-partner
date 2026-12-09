@@ -87,13 +87,14 @@ describe('public pages', () => {
     expect(screen.getByText(/not paid within 3 days of its start, the salon is hidden from customers/)).toBeInTheDocument()
     expect(screen.getByText(/Customers book for free and pay you at the salon/)).toBeInTheDocument()
     expect(screen.getByText(/is responsible for what they\s+do in it/)).toBeInTheDocument()
+    expect(screen.getByText(/an agreement between you and Clozest Network Private Limited, which runs Clozest/)).toBeInTheDocument()
   })
 
   it('Privacy: customers never see the owner\'s phone, email or documents', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 4 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 9 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
@@ -105,6 +106,9 @@ describe('public pages', () => {
     // The full registered (Udyam) address, with its PIN code: Razorpay's website check wants a full address
     expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
     expect(screen.getByText('Write to support')).toBeInTheDocument()
+    // The company runs Clozest; the grievance officer is a named person (IT Rules), with his role
+    expect(screen.getByText(new RegExp(`^${BUSINESS.operator} \\(Clozest\\)`))).toBeInTheDocument()
+    expect(document.body.textContent).toContain('write to Premanshu Jha, Director, at')
   })
 
   it('Delivery: nothing is shipped; the subscription starts once paid', () => {
@@ -157,6 +161,7 @@ describe('public pages', () => {
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     expect(screen.getByText(words('te', 'help').writeToSupport)).toBeInTheDocument()
     expect(document.body.textContent).toContain(words('te', 'app').tabMore)
+    expect(document.body.textContent).toContain('డైరెక్టర్ Premanshu Jhaకి')
     expect(document.body.textContent).not.toMatch(/Write or call|Grievance officer|Signed in\?/)
   })
 
@@ -215,5 +220,6 @@ describe('public pages', () => {
     expect(text).toMatch(/only for people aged 18 or over/)
     expect(text).toMatch(/Data Protection Board of India as soon as we can/)
     expect(text).toMatch(/You → Delete my account/)
+    expect(text).toContain('Clozest Network Private Limited is the data fiduciary')
   })
 })

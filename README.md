@@ -790,6 +790,20 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — run by Clozest Network Private Limited
+
+- **The operator is now the company:** every public page says "Clozest is operated by Clozest Network Private
+  Limited." (was "Premanshu Jha, a sole proprietor"). The Terms are an agreement with Clozest Network Private Limited,
+  which runs Clozest; the privacy policy names it as the data fiduciary; Contact shows it in the address. In all six
+  languages the company name stays in Latin script, and sentences that spoke of a person now speak of a company.
+- **The grievance officer stays a named person** (the IT Rules ask for one): Contact says "write to Premanshu Jha,
+  Director, at ...", with the role in the reader's language (`BUSINESS.grievanceOfficer`).
+- **Privacy policy dated 9 December 2026:** the data fiduciary changed, so `BUSINESS.policiesUpdated` and the
+  backend's `app.policy.partner-version` are 2026-12-09, and everyone agrees again once. Deploy the backend
+  together with the apps.
+- **Razorpay:** this is the site registered with Razorpay, which checks that the name on it matches its account;
+  update the Razorpay account's business details to the company before (or with) this deploy.
+
 ### Unreleased — the test APK's debug key from a secret
 
 - **The test APK's key is the `ANDROID_DEBUG_KEYSTORE_BASE64` secret** (CI writes it to `~/.android/debug.keystore`;

@@ -473,7 +473,7 @@ How to use it: every new feature or fix adds or updates rows. A row is done when
 | 457 | Public pages | Terms for salons | — | Subscription ₹500/month in advance after the trial; unpaid 3 days into a month → hidden from customers, no new online bookings, existing bookings stay; customers pay the salon; owner responsible for helpers and barbers | — | unit: legal.test "Terms…" | OK-tested |
 | 458 | Public pages | Privacy for salons | — | What the partner app collects and why; customers see only the salon's public details, never the owner's phone, email or documents; customers' data used only to serve bookings | — | unit: legal.test "Privacy…" | OK-tested |
 | 459 | Public pages | Shipping and delivery (Razorpay's checklist) | — | Nothing physical is shipped; the subscription starts once paid | — | unit: legal.test "Delivery…" | OK-tested |
-| 460 | Public pages | Who runs Clozest (Razorpay checks it matches the account) | — | Every page: "Clozest is operated by Premanshu Jha, a sole proprietor."; Contact: email, phone (tap), address, More → Write to support | — | unit: legal.test (each page; Contact) | OK-tested |
+| 460 | Public pages | Who runs Clozest (Razorpay checks it matches the account) | — | Every page: "Clozest is operated by Clozest Network Private Limited."; Contact: email, phone (tap), address, More → Write to support | — | unit: legal.test (each page; Contact) | OK-tested |
 | 461 | Public pages | INCONVENIENCE (fixed): the policies were hard to find | — | Linked from the sign-in screen, More and every public page | — | unit: legal.test (links); e2e:public-pages | OK-tested |
 | 462 | Public pages | Many visitors at once | No backend call for a public page | Plain pages in the app bundle: no requests | — | e2e:public-pages (no backend calls) | OK-tested |
 | 463 | Public pages | The session is still starting (at `/`, or a signed-in person opening /about from a link) | — | `/`: Loading first, then the salon or, for a first-time visitor, About. /about: no Sign in button until the session is known (no "Sign in" flash for someone signed in) | — | unit: legal.test "About: signed in… while the session is starting, no button" | OK-tested |
@@ -1042,7 +1042,7 @@ Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`
 
 | # | Journey | Scenario | API behaviour | App behaviour | Backend test | App test | Verdict |
 |---|---|---|---|---|---|---|---|
-| P.1 | Sign-up | A new phone signs in with the code | Tokens' user: `consentNeeded: true`, `policyVersion "2026-12-04"` (X-Clozest-Client partner-*) | "Before you start" first, then the email and the name | PrivacyIntegrationTest (consent) | e2e:register; unit:session.test "comes first" | OK-tested |
+| P.1 | Sign-up | A new phone signs in with the code | Tokens' user: `consentNeeded: true`, `policyVersion "2026-12-09"` (X-Clozest-Client partner-*) | "Before you start" first, then the email and the name | PrivacyIntegrationTest (consent) | e2e:register; unit:session.test "comes first" | OK-tested |
 | P.2 | Sign-up | "Agree and continue" without the tick | — | Disabled until "I am 18 or older…" is ticked | — | unit:AgreeStep; e2e:register | OK-tested |
 | P.3 | Sign-up | Agreeing | `POST /auth/me/consent {version, adult: true}` → 200 user, `consentNeeded: false`; CONSENT_GIVEN in the security log | On to the email | PrivacyIntegrationTest (consent, security log) | unit:AgreeStep; e2e:consent | OK-tested |
 | P.4 | Sign-up | `adult` false or missing (a script) | 400 VALIDATION_FAILED, details.adult | Not reachable from the app | PrivacyIntegrationTest (consent) | mockApi mirrors it | OK-tested (backend) |
@@ -1059,7 +1059,7 @@ Checked against backend main `b8fb178` and the round's branch (PR #93, `3b91936`
 | P.15 | The day / a booking | A customer's number after the booking is over (done, cancelled, missed) | `customerPhone: null` unless CONFIRMED or IN_SERVICE, for owner and helper; never for a barber | No call button on a finished booking | SalonBookingIntegrationTest.onceABookingIsOver… | — | OK-tested (backend) |
 | P.16 | Closing a salon | The owner closes the salon | Owner's name and address "Removed", the map pin rounded, GSTIN, Udyam, photos, video and registration document gone, barbers renamed "Barber" without photos; a locked copy kept a year | The policy says so | ShopOwnershipIntegrationTest (close), PrivacyIntegrationTest (closed-salon job) | — | OK-tested (backend) |
 | P.17 | Contact | The address | — | "G-10, A Block, G.K. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087, India" | — | unit:legal.test "Contact gives…" | OK-tested |
-| P.18 | Policies | Date | — | "Last updated: 4 December 2026"; the same date the backend asks consent to | — | unit:legal.test "Privacy: customers never see…" | OK-tested |
+| P.18 | Policies | Date | — | "Last updated: 9 December 2026"; the same date the backend asks consent to | — | unit:legal.test "Privacy: customers never see…" | OK-tested |
 | P.19 | Many at once | A whole salon's team agreeing at the same moment, or a double tap | One row per person, side and version (primary key; ON CONFLICT DO NOTHING) | One request per tap (busy while sending) | PrivacyIntegrationTest (agreeing again) | — | OK-tested (backend) |
 | P.20 | Server refusal | The policy changed while the app was open; a screen's request is refused | 403 CONSENT_NEEDED (`ConsentRequiredFilter`) | The account is marked `consentNeeded`, the guard opens the agree screen, where they were going is kept | PrivacyIntegrationTest (refused) | unit:client.test "403 CONSENT_NEEDED…" | OK-tested |
 | P.21 | Sign-up | The tick on a shared phone, another tab, or a new version | — | Ticked only for this person and this version, forgotten on sign-out | — | unit:AgreeStep "a tick is never carried…" | GAP fixed (OK-tested) |
@@ -1094,3 +1094,15 @@ website's partner.clozest.in (now a static page). Backend rows: its `docs/scenar
 | AD.15 | Edge refusal | The backend's edge check refuses a call (a mistyped Cloudflare rule) | 503 SERVICE_BUSY with CORS headers; preflights pass | "We're having a short problem", tries again; never signed out | EdgeSecretIntegrationTest `theAppReadsTheRefusalAsBusy` | client.test "stays signed in when the refresh is answered busy…" | OK-tested |
 | AD.16 | Support | A helper or barber with an iPhone | — | No way in until an iPhone app exists (the website has no sign-in now) | — | — | N/A-v1 (Android only) |
 | AD.9 | Screen update | A screen update reaches a phone with the old native part | Not offered: native level 2 | Keeps its screens until the Play Store update | — | check-native-level in CI | OK-tested |
+
+## Run by Clozest Network Private Limited — 2026-12-09
+
+The operator changed from "Premanshu Jha, a sole proprietor" to the company. Backend rows: `app.policy.partner-version`
+is 2026-12-09.
+
+| # | Journey | Scenario | API behaviour | App behaviour | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| C.1 | Public pages | Who runs Clozest | — | Every page: "Clozest is operated by Clozest Network Private Limited." | — | unit: legal.test; e2e:public-pages | OK-tested |
+| C.2 | Public pages | Terms and Privacy name the company | — | Terms: "an agreement between you and Clozest Network Private Limited, which runs Clozest"; Privacy: "Clozest Network Private Limited is the data fiduciary", in all six languages (name in Latin script, company grammar) | — | unit: legal.test "the privacy policy names…" | OK-tested |
+| C.3 | Contact | Grievance officer | — | A named person: "write to Premanshu Jha, Director, at …", the role in the reader's language | — | unit: legal.test (Contact) | OK-tested |
+| C.4 | Privacy | The policy changed to 9 December 2026 (the data fiduciary is the company) | `consentNeeded: true` with `policyVersion "2026-12-09"` | "Before you start" again once; "Last updated: 9 December 2026" | PrivacyIntegrationTest | e2e:consent | OK-tested |
