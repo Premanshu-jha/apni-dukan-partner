@@ -39,6 +39,14 @@ export function Contact() {
               {BUSINESS.operator} ({BUSINESS.brand}), {BUSINESS.address}
             </dd>
           </div>
+          <div>
+            <dt>{t('about.contactCin')}</dt>
+            <dd className="text-ink">{BUSINESS.cin}</dd>
+          </div>
+          <div>
+            <dt>{t('about.contactRegisteredOffice')}</dt>
+            <dd className="text-ink">{BUSINESS.registeredOffice}</dd>
+          </div>
         </dl>
       </Section>
 
@@ -58,12 +66,13 @@ export function Contact() {
           <Link to="/privacy" className="text-link underline">
             {t('about.contactGrievanceLink')}
           </Link>
-          {spaceBefore(t('about.contactGrievanceMiddle', { operator: BUSINESS.operator }))}
-          {t('about.contactGrievanceMiddle', { operator: BUSINESS.operator })}{' '}
+          {spaceBefore(t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer }))}
+          {t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer })}{' '}
           <span className="[overflow-wrap:anywhere]">{BUSINESS.email}</span>
           {spaceBefore(t('about.contactGrievanceAfter'))}
           {t('about.contactGrievanceAfter')}
         </p>
+        <p className="mt-2">{t('about.contactGrievanceTimes')}</p>
       </Section>
     </LegalPage>
   )

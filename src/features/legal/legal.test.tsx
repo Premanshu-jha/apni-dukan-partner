@@ -1,9 +1,9 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MemoryRouter } from 'react-router'
-import { resetLanguageForTests, setLanguage } from '../../i18n'
+import { type Lang, resetLanguageForTests, setLanguage } from '../../i18n'
 import { BUSINESS, OPERATED_BY } from '../../lib/business'
 import { useSession } from '../../store/session'
 import { About } from './About'
@@ -87,13 +87,20 @@ describe('public pages', () => {
     expect(screen.getByText(/not paid within 3 days of its start, the salon is hidden from customers/)).toBeInTheDocument()
     expect(screen.getByText(/Customers book for free and pay you at the salon/)).toBeInTheDocument()
     expect(screen.getByText(/is responsible for what they\s+do in it/)).toBeInTheDocument()
+    // Who we are: the company, its CIN and registered office (as on the Certificate of Incorporation)
+    const intro = screen.getByText(/^These terms are an agreement/).textContent
+    expect(intro).toContain(
+      `an agreement between you and Clozest Network Private Limited (CIN U62099TS2026PTC226997, registered office: ${BUSINESS.registeredOffice}), which runs Clozest (`,
+    )
+    expect(intro).toContain('and the customer app at https://clozest.in). By using')
+    expect(intro).toContain('(the partner app at https://partner.clozest.in and the customer')
   })
 
   it('Privacy: customers never see the owner\'s phone, email or documents', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 4 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 9 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
@@ -102,9 +109,18 @@ describe('public pages', () => {
     expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
     expect(screen.getByRole('link', { name: BUSINESS.phone })).toHaveAttribute('href', 'tel:+919381251613')
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
-    // The full registered (Udyam) address, with its PIN code: Razorpay's website check wants a full address
+    // The full contact address, with its PIN code: Razorpay's website check wants a full address
     expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
     expect(screen.getByText('Write to support')).toBeInTheDocument()
+    // The company runs Clozest; the grievance officer is a named person (IT Rules), with his role
+    expect(screen.getByText(new RegExp(`^${BUSINESS.operator} \\(Clozest\\)`))).toBeInTheDocument()
+    expect(document.body.textContent).toContain('write to Premanshu Jha, Director, at')
+    expect(document.body.textContent).toContain('We acknowledge a complaint within 24 hours and resolve it within 15 days.')
+    // The company's CIN and registered office, besides the contact address
+    expect(screen.getByText('Contact address')).toBeInTheDocument()
+    expect(screen.getByText('U62099TS2026PTC226997')).toBeInTheDocument()
+    expect(screen.getByText(BUSINESS.registeredOffice)).toBeInTheDocument()
+    expect(BUSINESS.registeredOffice).toMatch(/Nirmal Towers, East Maredpally, Nehrunagar, Secunderabad, Hyderabad 500026/)
   })
 
   it('Delivery: nothing is shipped; the subscription starts once paid', () => {
@@ -157,6 +173,7 @@ describe('public pages', () => {
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     expect(screen.getByText(words('te', 'help').writeToSupport)).toBeInTheDocument()
     expect(document.body.textContent).toContain(words('te', 'app').tabMore)
+    expect(document.body.textContent).toContain('డైరెక్టర్ Premanshu Jha గారికి')
     expect(document.body.textContent).not.toMatch(/Write or call|Grievance officer|Signed in\?/)
   })
 
@@ -215,5 +232,48 @@ describe('public pages', () => {
     expect(text).toMatch(/only for people aged 18 or over/)
     expect(text).toMatch(/Data Protection Board of India as soon as we can/)
     expect(text).toMatch(/You → Delete my account/)
+    expect(text).toContain('Clozest Network Private Limited is the data fiduciary')
   })
+
+  it.each(['en', 'hi', 'mr', 'te', 'ta', 'kn'] as Lang[])(
+    'in %s, Contact and Privacy name the company and the grievance officer (names in Latin script), with the times',
+    async (lang) => {
+      const contact = words(lang, 'about')
+      const privacy = words(lang, 'privacy')
+      await act(async () => {
+        await setLanguage(lang)
+      })
+      const who = {
+        brand: BUSINESS.brand,
+        operator: BUSINESS.operator,
+        earlierOperator: BUSINESS.earlierOperator,
+        cin: BUSINESS.cin,
+        office: BUSINESS.registeredOffice,
+      }
+      const fill = (s: string, values: Record<string, string>) =>
+        Object.entries(values).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), s)
+      at('/contact', <Contact />)
+      let text = document.body.textContent ?? ''
+      expect(text).toContain(fill(contact.contactGrievanceMiddle, { officer: BUSINESS.grievanceOfficer }))
+      expect(text).toContain(contact.contactGrievanceTimes)
+      expect(text).toContain(`${BUSINESS.operator} (${BUSINESS.brand}), ${BUSINESS.address}`)
+      expect(text).toContain(OPERATED_BY)
+      expect(screen.getByText(contact.contactRegisteredOffice)).toBeInTheDocument()
+      expect(text).toContain(BUSINESS.cin)
+      expect(text).toContain(BUSINESS.registeredOffice)
+      cleanup()
+      at('/privacy', <Privacy />)
+      text = document.body.textContent ?? ''
+      expect(text).toContain(fill(privacy.intro, who))
+      expect(text).toContain(fill(privacy.earlierData, who))
+      expect(text).toContain(fill(privacy.whoWeAre, who))
+      expect(fill(privacy.whoWeAre, who)).toContain(`CIN ${BUSINESS.cin}`)
+      expect(text).toContain(fill(privacy.rightsWriteBefore, who))
+      for (const s of [privacy.intro, privacy.whoWeAre, privacy.earlierData, privacy.rightsWriteBefore]) {
+        // The company's name never takes a case ending glued to it: a space (or punctuation) follows it
+        expect(fill(s, who)).not.toMatch(/Clozest Network Private Limited[^\s.,)]/)
+      }
+      expect(fill(contact.contactGrievanceMiddle, { officer: BUSINESS.grievanceOfficer })).not.toMatch(/Premanshu Jha[^\s.,)]/)
+    },
+  )
 })

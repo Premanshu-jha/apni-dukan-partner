@@ -9,9 +9,9 @@ export function Terms() {
   return (
     <LegalPage path="/terms" title={t('about.termsTitle')} updated={BUSINESS.policiesUpdated} englishOnly>
       <p className="text-sm text-muted">
-        These terms are an agreement between you and {BUSINESS.operator}, who runs {BUSINESS.brand} (the partner app
-        at {BUSINESS.website} and the customer app at {BUSINESS.customerSite}). By using the partner app you accept
-        them.
+        These terms are an agreement between you and {BUSINESS.operator} (CIN {BUSINESS.cin}, registered
+        office: {BUSINESS.registeredOffice}), which runs {BUSINESS.brand} (the partner app at {BUSINESS.website}{' '}
+        and the customer app at {BUSINESS.customerSite}). By using the partner app you accept them.
       </p>
 
       <Section title="The service">
