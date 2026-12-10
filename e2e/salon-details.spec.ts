@@ -100,7 +100,7 @@ test('the trade licence: checked automatically on a live salon, not accepted wit
   api.finishLicenceCheck({ failed: 'NAME_MISMATCH', read: MockApi.licenceRead({ tradeName: 'Royal Cuts', ownerName: 'Mohammed Ali' }) })
   await expect(page.getByText('Not accepted. The name on it doesn’t match', { exact: false })).toBeVisible()
   // What was read, to compare with his own details; and support one tap away
-  await expect(page.getByText('On the licence we read: Royal Cuts · Mohammed Ali; Shop 12, Ithum Tower 201309.')).toBeVisible()
+  await expect(page.getByText('On the licence we read: Royal Cuts · Mohammed Ali; Shop 12, Kondapur Main Road 500084.')).toBeVisible()
   // It opens the form itself (not the answers first), about the licence
   await expect(page.getByRole('link', { name: 'Write to support' })).toHaveAttribute('href', /^\/help\?from=.*&write=1$/)
   // Checked again without uploading it again (the owner fixed his details elsewhere, or thinks it is right)

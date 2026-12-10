@@ -82,8 +82,8 @@ test('the owner’s “Get found on Google Maps too” card: Google’s page one
   // The salon's name and address as on Clozest (GET /shops/me), to copy onto Google's page; city and PIN to type
   const google = page.getByText('Get found on Google Maps too').locator('..')
   await expect(google).toContainText('Shine Unisex Salon')
-  await expect(google).toContainText('Shop 12, Ithum Tower, Sector 62')
-  await expect(google).toContainText('City: Noida · PIN: 201309')
+  await expect(google).toContainText('Shop 12, Kondapur Main Road, Kondapur')
+  await expect(google).toContainText('City: Hyderabad · PIN: 500084')
   await expect(google).toContainText('come back here, tap Copy next to it and paste it on Google')
   await expect(page.getByRole('button', { name: 'Copy the address' })).toBeVisible()
   await expect(page.getByRole('button', { name: "Copy the salon's name" })).toBeVisible()

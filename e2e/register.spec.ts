@@ -269,7 +269,7 @@ test('Submit asks once more, with what is being sent; Not yet, Escape or a tap o
   const ask = page.getByRole('dialog', { name: 'Submit for the field visit?' })
   await expect(ask).toBeVisible()
   // What is going: the salon, its address, how many services and open days
-  await expect(ask.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
+  await expect(ask.getByText('Shop 12, Kondapur Main Road, Kondapur, Hyderabad 500084')).toBeVisible()
   await expect(ask.getByText(/3 services · open \d days? a week/)).toBeVisible()
   await expect(ask.getByText('our field team calls you to fix a time and visits Shine Unisex Salon', { exact: false })).toBeVisible()
   // Not yet has the focus: a held Enter can't submit
