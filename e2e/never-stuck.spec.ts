@@ -7,7 +7,7 @@ test('Need help: Call us and WhatsApp us first, with the screen and the shop cod
   await atSalon(page, context, api)
   await page.goto('/salon/walk-in')
   await page.getByRole('link', { name: /^Help/ }).click()
-  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+919381251613')
+  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
   const chat = new URL((await page.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))!)
   expect(chat.searchParams.get('text')).toBe('Hello Clozest, I need help. Screen: Walk-in. Shop code: 10234')
   await expect(page.getByText('Tell us your shop code: 10234')).toBeVisible()
@@ -208,8 +208,8 @@ test('a photo is enough: one tap writes the few words a new request needs', asyn
 
 test('offline page: a number to call', async ({ page }) => {
   await page.goto('/offline.html')
-  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+919381251613')
-  await expect(page.getByText('Urgent? Call us or WhatsApp us: +91 93812 51613')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
+  await expect(page.getByText('Urgent? Call us or WhatsApp us: +91 63016 47629')).toBeVisible()
   await expect(page.getByText('Calls 10 AM–7 PM · WhatsApp anytime')).toBeVisible()
   await expect(page.getByText(/your shop's day/)).toBeVisible()
 })

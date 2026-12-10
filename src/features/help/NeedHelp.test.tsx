@@ -165,7 +165,7 @@ describe('Call us and WhatsApp us, for everyone', () => {
     state.shop = { ...shop('BARBER'), shopCode: 482913 } as Shop
     open('/help?write=1&about=Booking+SB7K3Q9X')
     expect(screen.getByLabelText('Your message')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+919381251613')
+    expect(screen.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
     const text = new URL(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href')!).searchParams.get('text')
     expect(text).toBe('Hello Clozest, I need help. Screen: Booking SB7K3Q9X. Shop code: 482913')
   })
@@ -194,8 +194,8 @@ describe('Call us and WhatsApp us, for everyone', () => {
   it('at the top of Need help, before Write to us; the WhatsApp message names the screen and the shop code', () => {
     state.shop = { ...shop('OWNER'), shopCode: 482913 } as Shop
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
-    expect(call()).toHaveAttribute('href', 'tel:+919381251613')
-    expect(whatsapp().getAttribute('href')!.startsWith('https://wa.me/919381251613?text=')).toBe(true)
+    expect(call()).toHaveAttribute('href', 'tel:+916301647629')
+    expect(whatsapp().getAttribute('href')!.startsWith('https://wa.me/916301647629?text=')).toBe(true)
     expect(typed()).toBe('Hello Clozest, I need help. Screen: Walk-in. Shop code: 482913')
     expect(call().compareDocumentPosition(screen.getByRole('button', { name: 'Write to us' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByText('Tell us your shop code: 482913')).toBeInTheDocument()
