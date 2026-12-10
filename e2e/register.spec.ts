@@ -18,7 +18,7 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   await expect(page.getByRole('button', { name: 'Agree and continue' })).toBeDisabled()
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
-  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-09', adult: true })
+  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-10', adult: true })
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()

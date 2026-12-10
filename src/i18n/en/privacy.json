@@ -19,6 +19,7 @@
   "shareSms": "SMS (MSG91) and email (Resend), for codes and messages",
   "shareHosting": "Hosting, database and storage (Railway, Neon, Redis Cloud, Cloudflare R2), Cloudflare's network protection (every request to our servers passes through it) and Cloudflare's robot check",
   "shareGoogle": "Google, for maps and address search, Firebase, for notifications in the app, and Google Play, for the subscription in the Play Store app",
+  "shareOsm": "OpenStreetMap, for map pictures: the map area you look at",
   "sharePayments": "Razorpay, for subscription payments",
   "shareAi": "Anthropic (Claude AI), to read the name and dates on a trade licence you upload, so we can remind you before it expires",
   "shareAbroad": "Some of these services process data outside India (for example, our servers are in Singapore).",

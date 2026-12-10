@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { spaceBefore, useT } from '../../i18n'
-import { BUSINESS } from '../../lib/business'
+import { BUSINESS, CALL_US } from '../../lib/business'
 import { LegalPage, Section } from './LegalPage'
 import { ContactUs } from '../../components/ContactUs'
 
@@ -69,6 +69,11 @@ export function Contact() {
           {spaceBefore(t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer }))}
           {t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer })}{' '}
           <span className="[overflow-wrap:anywhere]">{BUSINESS.email}</span>
+          {spaceBefore(t('about.contactGrievanceOr'))}
+          {t('about.contactGrievanceOr')}{' '}
+          <a href={CALL_US} className="whitespace-nowrap text-link underline">
+            {BUSINESS.phone}
+          </a>
           {spaceBefore(t('about.contactGrievanceAfter'))}
           {t('about.contactGrievanceAfter')}
         </p>
