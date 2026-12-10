@@ -220,6 +220,24 @@ describe('the subscription page', () => {
     })
   })
 
+  it('Set up AutoPay is the orange main button; while the checkout loads it stays orange, busy, and a second tap does nothing', async () => {
+    state.sub = sub({})
+    let answer: (v: unknown) => void = () => {}
+    state.checkout.mockReturnValue(new Promise((r) => (answer = r)))
+    show(<SubscriptionPage />)
+    const button = screen.getByRole('button', { name: 'Set up AutoPay' })
+    expect(button).toHaveClass('bg-action', 'text-action-ink')
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
+    await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'))
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toBeEnabled()
+    expect(button).toHaveClass('bg-action')
+    fireEvent.click(button)
+    expect(state.checkout).toHaveBeenCalledTimes(1)
+    answer({ keyId: 'k', subscriptionId: 'sub_1', firstChargeAt: null })
+  })
+
   it('after the trial asks to pay ₹500 now, and says so when the payment fails', async () => {
     const { CheckoutStopped } = await import('../../lib/razorpay')
     state.sub = sub({

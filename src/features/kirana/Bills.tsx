@@ -588,7 +588,7 @@ export function Day() {
         </Button>
         <label className="flex flex-col items-center text-sm">
           <span className="font-semibold">{date === today ? t('kiranaBills.today') : dayLabel(date)}</span>
-          <input type="date" aria-label={t('kiranaBills.pickADay')} max={today} value={date} onChange={(e) => e.target.value && go(e.target.value)} className="mt-1 min-h-11 rounded-lg border border-line bg-surface px-2 text-sm text-ink" />
+          <input type="date" aria-label={t('kiranaBills.pickADay')} max={today} value={date} onChange={(e) => e.target.value && go(e.target.value)} className="mt-1 min-h-11 rounded-lg border border-edge bg-surface px-2 text-sm text-ink" />
         </label>
         <Button variant="secondary" aria-label={t('kiranaBills.nextDay')} disabled={date >= today} onClick={() => go(addDays(date, 1))}>
           ›

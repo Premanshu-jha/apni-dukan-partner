@@ -53,7 +53,7 @@ import {
  */
 
 const linkButton = {
-  primary: 'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand bg-linear-to-br from-brand to-brand-deep px-5 text-center text-base font-semibold text-brand-ink shadow-lg shadow-brand/25 hover:brightness-110',
+  primary: 'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-action px-5 text-center text-base font-semibold text-action-ink active:bg-action-deep disabled:opacity-100 disabled:bg-raised disabled:text-muted disabled:border disabled:border-line',
   secondary: 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-raised px-5 text-center text-base text-ink hover:bg-line',
 }
 

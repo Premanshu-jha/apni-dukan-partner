@@ -237,7 +237,7 @@ export function Today() {
               about: t('help.topicSuspended'),
               text: t('help.suspendedText', { name: shop.name, code: String(shop.shopCode) }),
             })}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-5 font-semibold text-action-ink"
           >
             {t('help.writeToUs')}
           </Link>
@@ -280,7 +280,7 @@ export function Today() {
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
           ‹
         </Button>
-        <Button variant={date === today ? 'secondary' : 'primary'} className="flex-1" onClick={() => go(today)} disabled={date === today}>
+        <Button variant="secondary" className="flex-1" onClick={() => go(today)} disabled={date === today}>
           {date === today ? t('day.todayButton') : t('day.backToToday')}
         </Button>
         <Button variant="secondary" aria-label={t('day.nextDay')} onClick={() => go(addDays(date, 1))} disabled={date >= addDays(today, AHEAD_DAYS)}>

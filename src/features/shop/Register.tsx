@@ -140,7 +140,7 @@ export function Steps({
     <ol className="flex gap-1.5" aria-label={t('register.stepsLabel')}>
       {names.map((n, i) => {
         // min-w-0 and a second line if ever needed: five pills fit a 360px phone in every language
-        const look = `block min-w-0 flex-1 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'}`
+        const look = `block min-w-0 flex-1 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
         const text = (
           <>
             <span className="sr-only">{i + 1}. </span>
@@ -1197,7 +1197,8 @@ export function OwnerAsBarber() {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Button busy={busy} onClick={addMe}>
+        {/* Two equal answers, neither the main one ("Submit for the visit" is) */}
+        <Button variant="secondary" busy={busy} onClick={addMe}>
           {t('register.yesAddMe')}
         </Button>
         <Button

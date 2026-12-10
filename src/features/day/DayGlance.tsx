@@ -186,7 +186,7 @@ export function SlowDayShare({ columns }: { columns: BarberColumn[] }) {
         <Link
           to="/salon/share"
           state={{ from: '/salon/day' }}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-brand-ink"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-action active:bg-action-deep px-4 font-semibold text-action-ink"
         >
           {t('day.slowDayShare')}
         </Link>
@@ -269,7 +269,7 @@ export function GoogleListingCard({ name, address, city, pincode }: { name: stri
       <a
         href={card.data.addUrl}
         {...(isApp() ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
+        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-5 font-semibold text-action-ink"
       >
         {t('day.googleAdd')}
       </a>

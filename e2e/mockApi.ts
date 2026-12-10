@@ -2433,7 +2433,7 @@ export class MockApi {
       return ok(200, {
         keyId: 'rzp_test_e2e', subscriptionId: s.subscriptionId, name: 'Clozest',
         description: `Salon subscription: ₹500 a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
-        image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0B0F26',
+        image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44',
         prefill: { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }, firstChargeAt: first,
         testMode: !this.liveKeys,
       })

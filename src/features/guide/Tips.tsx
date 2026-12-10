@@ -152,19 +152,22 @@ export function Tips({ role, onClose }: { role: ShopRole; onClose: () => void })
           </Link>
         )}
         {tip.action === 'alerts' && <AlertsLine />}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex gap-1.5" aria-hidden data-testid="tip-dots">
             {tips.map((_, i) => (
               <span key={i} className={`h-2 w-2 rounded-full ${i === at ? 'bg-brand' : 'bg-line'}`} />
             ))}
           </span>
-          <span className="flex gap-2">
+          {/* Wraps under the dots when the words are long (Telugu), staying at the right */}
+          <span className="ml-auto flex flex-wrap justify-end gap-2">
             {!last && (
               <Button variant="ghost" className="min-h-11" onClick={onClose}>
                 {t('guide.skipTips')}
               </Button>
             )}
+            {/* Secondary: Today's one main button is + Walk-in */}
             <Button
+              variant="secondary"
               className="min-h-11"
               onClick={() => {
                 if (last) onClose()

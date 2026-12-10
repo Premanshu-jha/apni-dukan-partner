@@ -20,7 +20,7 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   // Razorpay's checkout, opened in Clozest's name, logo and navy, the owner's details filled in
   const checkout = page.getByRole('dialog', { name: 'Razorpay checkout' })
   await expect(checkout).toContainText(/Clozest · Salon subscription: ₹500 a month, first payment on \d{1,2} [A-Z][a-z]{2} \d{4}/)
-  await expect(checkout).toHaveAttribute('data-color', '#0B0F26')
+  await expect(checkout).toHaveAttribute('data-color', '#0A1F44')
   const opened = await page.evaluate(() => (window as unknown as { __rzpOpened: Array<Record<string, unknown>> }).__rzpOpened[0])
   expect(opened).toMatchObject({ key: 'rzp_test_e2e', subscription_id: 'sub_E2E1', image: 'https://partner.clozest.in/icon-512.png' })
   expect(opened.prefill).toMatchObject({ contact: api.user.phone })
