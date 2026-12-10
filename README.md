@@ -131,7 +131,7 @@ and the deployed address once it is online.
 | `npm test` | Unit tests (Vitest) |
 | `npm run e2e` | End-to-end tests (Playwright): a real browser drives the app against a fake backend |
 | `npm run build` | Type-check and production build into `dist/` |
-| `npm run icons` | Make the PNG icons from `public/icon.svg` (commit them) |
+| `npm run icons` | Make the PNG icons from `public/icon.svg` and `scripts/brand/` (commit them) |
 
 CI runs type-check, lint, unit tests, build, the end-to-end tests, the security-headers check (Caddy), `npm audit`
 (high and critical) and a gitleaks secret scan on every pull request. Dependabot proposes npm and GitHub Actions
@@ -523,8 +523,8 @@ Railway) and checks every header on the app, a deep link, `sw.js`, the manifest 
 ### Installing and offline
 
 `public/manifest.webmanifest` ("Clozest Partner", short "Clozest Pro") lists the SVG icon and PNGs (192, 512,
-maskable 512) plus `apple-touch-icon.png` for iPhone, all made from `public/icon.svg` by `npm run icons` (sharp);
-commit the PNGs after changing the SVG. `public/sw.js` keeps a small offline page (`offline.html`, its CSS and the
+maskable 512) plus `apple-touch-icon.png` for iPhone, all made from `public/icon.svg` and `scripts/brand/icon-square.svg` by `npm run icons`
+(sharp); commit the PNGs after changing them. `public/sw.js` keeps a small offline page (`offline.html`, its CSS and the
 icon): opening the app without a connection shows "You're offline" with "Try again". Nothing else is cached. A new
 version of `sw.js` waits after installing; the app shows "New version available — Reload" and only that button
 switches over. Change `OFFLINE_CACHE` in `sw.js` when the offline page changes.
@@ -618,9 +618,9 @@ debug APK.
 **What was changed in `android/`** after `cap add`: the app id `com.clozest.partner` and name "Clozest Partner";
 `allowBackup="false"` (the session's tokens never go into a phone backup); the permissions, each asked when first
 needed: location (the salon's pin), camera (Take photo, Record), notifications; the link filter above; the
-notification icon (`res/drawable/ic_stat_clozest.xml`, the logo's "C" pin in one colour), colour and channel
+notification icon (`res/drawable/ic_stat_clozest.xml`, the logo's "C" and globe mark in one colour), colour and channel
 (`clozest`, "Clozest"); the dark theme and start screen (`res/values/`); the version and the upload key in
-`app/build.gradle`. The launcher icons and start screens come from `public/icon.svg` with `npm run android-icons`.
+`app/build.gradle`. The launcher icons and start screens come from `public/icon.svg` and `scripts/brand/` with `npm run android-icons`.
 
 **Before the first upload to the Play Store:** a Play Console account, the app `com.clozest.partner`, its store
 listing, the privacy policy address (`https://partner.clozest.in/privacy`), the data safety form (phone number, name,
@@ -778,7 +778,7 @@ and keeps whatever was typed.
   language, so prices, counts and phone numbers read as on bills and packs.
 - **Not translated.** The legal pages (About, Terms, Privacy, Refunds, Delivery, Contact) stay in English, the
   language they are binding in. Names people type, and everything saved, stay as entered. The offline page shows its
-  lines in the saved language (`public/offline.js`, cached with it by `sw.js`, `offline-v4`).
+  lines in the saved language (`public/offline.js`, cached with it by `sw.js`, `offline-v5`).
 - **Short words in tight places.** A booking card's status pill uses short words (`day.pill*`) and never wraps or
   shrinks; the name beside it wraps instead. Minutes use each language's own short form (hi/mr "मि.", te "నిమి.", ta
   "நிமி.", kn "ನಿಮಿ."); the registration step labels fit a 360px phone in every language.
@@ -789,6 +789,60 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the new Clozest brand
+
+- **The owner's new logo:** `src/components/Logo.tsx` draws `public/brand/logo-on-dark.svg` (the approved artwork
+  through svgo, its viewBox cropped to the drawing, whole numbers; 5 KB gzipped, cached once and kept by the service
+  worker), read as its name by screen readers. Sign-in, Language-first, About and the welcome screen show it 56 px
+  tall (64 px from 390 px wide) with "Near You. For You." under it as live text and PARTNER in muted.
+- **Navy and orange** (`src/index.css`, from the design spec): navy surfaces (#0a1f44, #0f2752, #15305f, line
+  #24467e), `brand` blue #3d9bff for selection, focus, switches and progress, a new `action` orange #f58a07 with navy
+  text for the one main button per screen (flat, no gradient; pressed #e36a00), `accent` orange #ff9a1a for offers,
+  stars and unread, `bad` #ff8a8a (#ff7b7b failed on its pill), a new `edge` #5a7bb5 for input borders, and
+  `shadow-bar`/`shadow-bar-up`. the old gradient's `brand-deep` is gone; `brand-deep` is now a deep blue #1c63c4 with
+  white `brand-deep-ink` (5.8:1), only to fill a selected chip, segment or option, always with a `border-brand` edge
+  (owner-approved: two blues, two oranges). `src/theme.test.ts` checks every pair (table in the PR).
+- **Contrast fixed from before:** placeholders use 75% of `text-muted` (4.8:1; muted/60 was 3.6:1), a switch's knob is
+  navy when on (white on blue was 2.6:1), and a danger button's hover is bad/20 (bad/25 was 4.2:1 on a surface).
+- **A top bar on the tab screens** (Today, Bookings, Salon, You and a kirana's tabs; `src/components/AppHeader.tsx`):
+  the logo with PARTNER (in the reader's language) under it (tapping it opens the first tab (Today, or a kirana's
+  counter)), and the language (globe and a short name), Help (a round "?", the word read out), the bell and the
+  person's initial (a shortcut to You). They moved there from Today's own row. The bottom bar is solid with the active
+  tab bold and underlined; inner screens keep `Page`'s back + title + Help bar, now solid with a shadow. On the tab
+  screens `Page` shows its title as a heading (`InTabShell`).
+- **App icon and start screen:** `public/icon.svg` and the PNGs, the Android launcher icons (round, square and the
+  adaptive foreground on #0a1f44), the start screens (the mark a quarter of the width on navy) and the notification
+  icon, all from the brand artwork (`scripts/brand/`, `npm run icons` and `npm run android-icons`). The manifest,
+  `theme-color`, Capacitor's background and the Android colours are #0a1f44. `android/native-level` is 3: the new
+  icons come with the new APK. Screen updates built at level 3 reach only apps at level 3 (the backend's AppUpdates),
+  so a phone on an older APK keeps the old screens until it installs the new one from the Play Store. There are no
+  public installs yet, so that is fine for this round.
+- **The support number is +91 63016 47629** (`BUSINESS.phone`): every call and WhatsApp link and the offline page.
+- **Offline page:** the new colours, an orange "Try again"; the service worker's store is `offline-v5` (with the
+  logo), and `offline-v4` is dropped when the new version takes over.
+- **Under load:** no new requests. The logo is one static file the browser and the service worker cache.
+- **One orange button per screen** (the panel's review): the tips' Next, Back to today, both answers to "Do you cut
+  hair here yourself?" and the setup checklist's buttons are secondary.
+- **The main button disabled is grey** (`bg-raised text-muted border-line`, not a faded orange); while busy it stays
+  orange with its spinner (`aria-busy`), and a tap or Enter is ignored. Other buttons are disabled while busy, as
+  before.
+- **The top bar, lighter:** Help and the bell without borders (the bell an outline icon, no emoji), the language as
+  the globe with its short name beside it, Help's word shown from 390 px, the initial in a solid blue circle (ringed
+  on its own screen; an emoji or any script kept whole). The logo link is 44 px high. The bottom bar's tabs have
+  outline icons.
+- **Placeholders** at 75% of the muted colour (4.8:1); a switch that is off has a raised track with the edge border;
+  the current registration step is ringed.
+- **Offline page:** the logo (kept by the service worker) and a full-width Try again (up to 320 px, 48 px high).
+- **Icons:** the adaptive foreground at 56% (inside the safe zone), and at 48 px the globe lighter and a little
+  thicker. The logo and `public/icon.svg` are rounded to whole numbers by svgo (renders checked the same at 32, 64 and
+  256 px).
+- **Words (the owner's decisions, in all six languages; a native speaker checks them later):**
+  - Contact: the grievance officer can be written to or called (the support number, as a phone link).
+  - The privacy policy lists OpenStreetMap, for map pictures (the map area you look at). It is dated 10 December 2026
+    (`BUSINESS.policiesUpdated`; the backend's version too, in its own PR): everyone agrees again once.
+- **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
+- **The bell's count** is read every minute only while the app is in view (one query for the whole app).
 
 ### Unreleased — run by Clozest Network Private Limited
 
@@ -1287,7 +1341,7 @@ Needs the backend with V65 (the salon subscription); deploy the backend first.
   - **Subscription page** (`/subscription`, `src/features/subscription/`): price, trial and paid-until dates, and for
     the owner **Set up AutoPay** (during the trial: approve once with the UPI PIN; nothing taken until the trial ends)
     or **Pay ₹500** (after it). Opens Razorpay's checkout (`src/lib/razorpay.ts`) in Clozest's name, logo and navy
-    (#0B0F26), the owner's details filled in, then confirms with the backend. Helpers and barbers see it read-only.
+    (#0A1F44, sent by the backend), the owner's details filled in, then confirms with the backend. Helpers and barbers see it read-only.
   - **Never paying twice by accident:** if the approval reached Razorpay but not us (network), the page says "we're
     checking it, please don't pay again" with **Check again** (the same signed answer) instead of the Pay button.
     After a checkout the page reads the subscription every 5 seconds for 90 seconds, so a payment approved in the UPI
@@ -1518,7 +1572,7 @@ Fixes from a salon owner trying the app (no backend change needed):
 ### 0.12.0 — 2026-11-11
 
 - **New look from the Clozest logo.** The theme's colours (`src/index.css`) now come from the dark logo: background
-  `#0b0f26`, surfaces `#121736`/`#1a2048`, the logo's blue `#3d5bff` on buttons, borders and focus rings (the main
+  `#0b0f26` (today `#0a1f44`: see the new Clozest brand), surfaces `#121736`/`#1a2048`, the logo's blue `#3d5bff` on buttons, borders and focus rings (the main
   button fades into the pin's violet `#5b21e6`, with a soft blue glow), links `#8c9cff`, and `#ff8a1f`, a lighter cut
   of the logo's orange `#ff7a00`, as the highlight colour (it was sky blue). `src/theme.test.ts` checks the theme's
   text and button pairs are WCAG AA, now including white on the violet end of the button, and that brand blue is
