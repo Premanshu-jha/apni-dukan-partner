@@ -21,7 +21,7 @@ export function About() {
   const price = BUSINESS.salonPricePerMonth
   return (
     <LegalPage path="/about" title={t('about.title')}>
-      <Brand subtitle="Near You. For You." />
+      <Brand />
       {/* A first-time visitor picks a language here: a real choice, kept on this phone and by the sign-in screen */}
       {status === 'signedOut' && <LanguagePicker heading compact />}
       <p className="text-ink">{t('about.intro')}</p>
