@@ -383,22 +383,24 @@ function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; dat
   const showBreak = barber ? date <= addDays(todayDate, 1) : columns.length > 0
   const breakFor = myStaffId ?? (columns.length === 1 ? columns[0].staffId : null)
   return (
-    <div className="flex gap-2">
+    // Walk-in takes the room (its name on one line, what it is for under it); Add break is narrower, and drops under it
+    // when both don't fit
+    <div className="flex flex-wrap gap-2">
       {today && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
-          className="flex-1 flex-col py-1 leading-tight"
+          className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}
         >
-          <span>{t('day.addWalkIn')}</span>
+          <span className="whitespace-nowrap">{t('day.addWalkIn')}</span>
           <span className="text-xs font-normal opacity-90">{t('day.addWalkInSub')}</span>
         </Button>
       )}
       {showBreak && (
         <Button
           variant="secondary"
-          className="flex-1"
+          className="min-w-[7rem] flex-1 px-3"
           onClick={() => navigate(`/salon/time-off?${breakFor ? `staff=${breakFor}&` : ''}date=${date}`)}
         >
           {t('day.addBreak')}

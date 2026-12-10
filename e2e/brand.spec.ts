@@ -131,3 +131,19 @@ for (const l of Object.keys(ALL)) {
     if (l !== 'en') await expect(page.locator('#offline-retry')).not.toHaveText('Try again')
   })
 }
+
+// ——— + Walk-in keeps its name on one line at 360 px, in every language (what it is for goes under it)
+for (const l of Object.keys(ALL)) {
+  test(`${l} at 360 px: + Walk-in on one line, Add break beside or under it`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    await context.addInitScript((x) => localStorage.setItem('language', x), l)
+    await page.goto('/salon/day')
+    const walkIn = page.getByRole('button', { name: `${text(l, 'day.addWalkIn')}, ${text(l, 'day.addWalkInSub')}` })
+    const name = walkIn.getByText(text(l, 'day.addWalkIn'), { exact: true })
+    const line = await name.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+    expect((await name.boundingBox())!.height).toBeLessThanOrEqual(line + 1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+}
