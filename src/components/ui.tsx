@@ -186,11 +186,15 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
   )
 }
 
+/** The short name in the tab screens' top bar: a letter or two in the language's own script */
+const SHORT_LANGUAGE: Record<string, string> = { en: 'EN', hi: 'हि', te: 'తె', mr: 'म', ta: 'த', kn: 'ಕ' }
+
 /**
  * The globe and the language showing (in its own script): opens the languages in a sheet. For screens where More, and
- * its language card, can't be opened yet (sign-up, registration, the wait for approval, the start).
+ * its language card, can't be opened yet (sign-up, registration, the wait for approval, the start), and the tab
+ * screens' top bar (`compact`: a round button with the globe and a short name; the full name is in its label).
  */
-export function LanguageButton({ className = '', stacked = false }: { className?: string; stacked?: boolean }) {
+export function LanguageButton({ className = '', stacked = false, compact = false }: { className?: string; stacked?: boolean; compact?: boolean }) {
   const t = useT()
   const lang = useLanguage()
   const [open, setOpen] = useState(false)
@@ -202,15 +206,17 @@ export function LanguageButton({ className = '', stacked = false }: { className?
         aria-label={t('language.button', { name })}
         onClick={() => setOpen(true)}
         className={
-          stacked
-            ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
-              `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
-            : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
+          compact
+            ? `inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
+            : stacked
+              ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
+                `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
+              : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
         }
       >
-        <GlobeIcon size={stacked ? 18 : undefined} />
-        <span lang={lang} className={stacked ? 'text-[11px] leading-tight' : undefined}>
-          {name}
+        <GlobeIcon size={compact ? 14 : stacked ? 18 : undefined} />
+        <span lang={lang} className={compact ? 'text-xs font-semibold' : stacked ? 'text-[11px] leading-tight' : undefined}>
+          {compact ? (SHORT_LANGUAGE[lang] ?? lang) : name}
         </span>
       </button>
       {/* Out of the header: its backdrop blur would hold a fixed panel inside it */}
@@ -227,6 +233,9 @@ export function LanguageButton({ className = '', stacked = false }: { className?
 
 /** Set by a layout (registration) whose every screen shows the language beside Help. */
 export const LanguageInHeader = createContext(false)
+
+/** True inside the tab screens (Shell): their top bar (AppHeader) carries Help, so Page shows its title as a heading. */
+export const InTabShell = createContext(false)
 
 /**
  * A screen with a title bar; `back` shows a back arrow. Every screen gets Help at the top right (HelpButton: not on
@@ -262,6 +271,21 @@ export function Page({
   const t = useT()
   const navigate = useNavigate()
   const withLanguage = useContext(LanguageInHeader) || language
+  const inTabShell = useContext(InTabShell)
+  if (inTabShell && !back)
+    return (
+      <div className="flex flex-1 flex-col">
+        <main className="flex flex-1 flex-col gap-4 px-4 py-4">
+          {title && <h1 className="font-display text-xl font-bold break-words">{title}</h1>}
+          {children}
+        </main>
+        {footer && (
+          <div className="sticky bottom-0 border-t border-line bg-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+            {footer}
+          </div>
+        )}
+      </div>
+    )
   return (
     <div className="flex flex-1 flex-col">
       {!(title || back) && !ownHelp && (
@@ -271,7 +295,7 @@ export function Page({
         </div>
       )}
       {(title || back) && (
-        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-line bg-bg/95 px-2 backdrop-blur">
+        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 bg-surface px-2 shadow-bar">
           {back && (
             <button
               type="button"
@@ -288,13 +312,14 @@ export function Page({
           )}
           {/* Takes the room left beside Help and wraps (a long salon name on a 360px phone) instead of pushing it off */}
           {title && <h1 className={`min-w-0 flex-1 font-display text-lg font-semibold break-words ${back ? '' : 'px-2'}`}>{title}</h1>}
+          {/* The same compact globe and "?" as the tab screens' top bar, so a title stays on one line at 390 px */}
           {withLanguage ? (
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <LanguageButton />
-              <HelpButton topic={helpTopic} leaveWarning={leaveWarning} />
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <LanguageButton compact />
+              <HelpButton compact topic={helpTopic} leaveWarning={leaveWarning} />
             </div>
           ) : (
-            <HelpButton topic={helpTopic} leaveWarning={leaveWarning} />
+            <HelpButton compact topic={helpTopic} leaveWarning={leaveWarning} />
           )}
         </header>
       )}

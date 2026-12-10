@@ -64,8 +64,8 @@ test('a single day with more than 1,000 bookings in History says so and opens th
   for (let i = 0; i < 1001; i++) api.addBooking({ startsAt: at(i), status: 'COMPLETED', customerName: `Walk ${i}` })
   await page.goto('/salon/bookings')
   await page.getByRole('button', { name: 'History' }).click()
-  await page.getByLabel('From').fill(day)
-  await page.getByLabel('To').fill(day)
+  await page.getByLabel('From', { exact: true }).fill(day)
+  await page.getByLabel('To', { exact: true }).fill(day)
   const banner = page.getByText(/Showing the latest 1000 of this day/)
   for (let i = 0; i < 12 && !(await banner.isVisible()); i++) {
     const more = page.getByRole('button', { name: 'Show more' })

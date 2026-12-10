@@ -5,13 +5,11 @@ import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
-import { Banner, Button, Chip, EmptyState, ErrorState, LanguageButton, Loading, Page, Pill } from '../../components/ui'
+import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { addDays, clock12, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
-import { Bell } from '../notifications/Bell'
-import { HelpButton } from '../help/HelpButton'
 import { helpHref } from '../help/links'
 import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
@@ -207,18 +205,10 @@ export function Today() {
 
   return (
     <Page ownHelp>
-      {/* Help beside the bell, not in a row of its own above them: the board keeps its room */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm text-muted">{shop.name}</p>
-          <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* The language one tap away on the screen everyone starts on (not only in More) */}
-          <LanguageButton stacked />
-          <HelpButton />
-          <Bell />
-        </div>
+      {/* The language, Help and the bell are in the top bar (AppHeader) */}
+      <div className="min-w-0">
+        <p className="truncate text-sm text-muted">{shop.name}</p>
+        <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
       </div>
 
       <ArrivedNote helpFrom="/salon/day" />

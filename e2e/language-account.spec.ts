@@ -135,12 +135,14 @@ test('a cold start shows the saved language at once from its cached texts, then 
   expect(kept).toBe(hi('day').dayToday)
 })
 
-test('More has a language button at the top that leads to the picker', async ({ page, context, api }) => {
+test('on You, the top bar\'s language opens the picker (the card is below), and the card says to tap the globe', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.getByRole('region', { name: 'Use the app in your language' }).getByRole('button', { name: 'Keep English' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'You', exact: true }).click()
-  await page.getByRole('button', { name: 'Language: English' }).click()
-  await expect(page.getByRole('button', { name: 'English', exact: true })).toBeFocused()
+  // You no longer repeats the language button at its top: the top bar's globe is the one
+  await expect(page.getByRole('main').getByRole('button', { name: 'Language: English' })).toHaveCount(0)
+  await page.getByRole('banner').getByRole('button', { name: 'Language: English' }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'English', exact: true })).toBeVisible()
 })
 
 test('the offline page speaks the saved language', async ({ page, context, api }) => {
