@@ -839,8 +839,15 @@ and keeps whatever was typed.
   256 px).
 - **Words (the owner's decisions, in all six languages; a native speaker checks them later):**
   - Contact: the grievance officer can be written to or called (the support number, as a phone link).
-  - The privacy policy lists OpenStreetMap, for map pictures (the map area you look at). It is dated 10 December 2026
+  - The privacy policy lists OpenStreetMap, for map pictures (the map area you look at), and Meta (WhatsApp)
+    (`shareWhatsApp`): chats with support on WhatsApp pass through Meta and our WhatsApp provider (360dialog), are kept
+    in the WhatsApp Business app on the support phone, and Meta may process them outside India. What we collect
+    (`collectWork`) now says messages to support come "in the app or on WhatsApp", and the account-deletion text
+    (`keepClose`) says support messages stay on the ticket without the name, number or email. Brand names stay in Latin
+    script with no case ending (the word for "company" carries it). It is dated 11 December 2026
     (`BUSINESS.policiesUpdated`; the backend's version too, in its own PR): everyone agrees again once.
+- **A time never runs into the next word:** in Telugu and Kannada a space now follows "4:30 PM" before కి / ಕ್ಕೆ
+  (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
 - **The bell's count** is read every minute only while the app is in view (one query for the whole app).
 
