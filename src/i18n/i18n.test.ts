@@ -50,6 +50,16 @@ describe('languages', () => {
     expect(problems).toEqual([])
   })
 
+  it.each(others)('%s: a time ("4:30 PM") is never glued to the word after it', (lang) => {
+    const glued: string[] = []
+    for (const [area, entries] of Object.entries(read(lang))) {
+      for (const [key, value] of Object.entries(entries)) {
+        for (const text of texts(value)) if (/\{time\}[\p{L}\p{M}]/u.test(text)) glued.push(`${lang}/${area}.${key}`)
+      }
+    }
+    expect(glued).toEqual([])
+  })
+
   it('fills blanks, picks plurals, and falls back to English, then to the given text', async () => {
     resetLanguageForTests()
     provideForTests('hi', { language: { title: 'भाषा' }, demo: { left: { one: '{count} बचा', other: '{count} बचे' } } })
