@@ -852,12 +852,6 @@ and keeps whatever was typed.
 - **A time never runs into the next word:** in Telugu and Kannada a space now follows "4:30 PM" before కి / ಕ್ಕೆ
   (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
-- **Support replies come in the app, with a copy by email** (automatic email tickets are removed, backend #98): the
-  sent screen, My requests, the form's intro and sheets, Contact and You's Need help no longer ask anyone to reply to
-  an email or keep the number in the subject ("Can't add it here? Email … and mention {number}."); files emailed to
-  us read "{count} file(s) you emailed us (we have it/them)". server.json has the backend's new 429
-  `TOO_MANY_TICKETS` text; "…by replying to our email." and "Not signed by the support inbox." are gone. Six
-  languages; a native speaker checks them. `i18n.test` fails if an English text asks to reply to an email.
 - **The bell's count** is read every minute only while the app is in view (one query for the whole app).
 
 ### Unreleased — run by Clozest Network Private Limited
