@@ -442,14 +442,14 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
               <div key={i} className="flex flex-col gap-1">
                 {edit ? (
                   <>
-                    <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-end gap-2">
                       <Field id={`h-${d}-${i}-s`} label={t('setup.shiftFrom')} type="time" step={900} value={x.start} onChange={(e) => setShift(d, i, 'start', e.target.value)} />
                       {x.end === '24:00' ? (
                         <p className="flex min-h-12 items-center text-sm">{t('setup.toMidnight')}</p>
                       ) : (
                         <Field id={`h-${d}-${i}-e`} label={t('setup.shiftTo')} type="time" step={900} value={x.end} onChange={(e) => setShift(d, i, 'end', e.target.value)} />
                       )}
-                      <Button variant="ghost" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
+                      <Button variant="ghost" className="w-11 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
                         ✕
                       </Button>
                     </div>
