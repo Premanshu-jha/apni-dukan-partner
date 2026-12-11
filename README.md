@@ -846,6 +846,9 @@ and keeps whatever was typed.
     (`keepClose`) says support messages stay on the ticket without the name, number or email. Brand names stay in Latin
     script with no case ending (the word for "company" carries it). It is dated 11 December 2026
     (`BUSINESS.policiesUpdated`; the backend's version too, in its own PR): everyone agrees again once.
+- **A filled-in value never runs into the next word:** names, phone numbers, dates and other values are followed
+  by a space before a Telugu, Kannada, Hindi or Marathi word ("Ravi తో", not "Raviతో"); a unit test scans every
+  i18n file.
 - **A time never runs into the next word:** in Telugu and Kannada a space now follows "4:30 PM" before కి / ಕ್ಕೆ
   (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
