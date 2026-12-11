@@ -834,6 +834,11 @@ and keeps whatever was typed.
 - **Placeholders** at 75% of the muted colour (4.8:1); a switch that is off has a raised track with the edge border;
   the current registration step is ringed.
 - **Offline page:** the logo (kept by the service worker) and a full-width Try again (up to 320 px, 48 px high).
+- **A brighter blue at the end of the C's gradient (the owner's decision):** `cz-b` now runs #3d9bff to #2b7be0
+  (was #1c63c4); nothing else in the artwork changes. `public/brand/logo-on-dark.svg`, `public/icon.svg` and
+  `scripts/brand/` carry it (the same as svgo of the changed source; renders checked at 32 and 64 px), and the
+  PWA, launcher, adaptive and start-screen PNGs are made again by `npm run icons` and `npm run android-icons`.
+  The service worker's store is `offline-v6`, so installed apps keep the new logo; `offline-v5` is dropped.
 - **Icons:** the adaptive foreground at 56% (inside the safe zone), and at 48 px the globe lighter and a little
   thicker. The logo and `public/icon.svg` are rounded to whole numbers by svgo (renders checked the same at 32, 64 and
   256 px).
