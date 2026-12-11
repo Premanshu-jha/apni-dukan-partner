@@ -98,6 +98,21 @@ export function Field({
   )
 }
 
+/**
+ * A row that opens another screen: its words on the left (wrapping, however long the language makes them) and a
+ * "›" on the right that keeps its own room, with a gap, so the words never run into it.
+ */
+export function LinkRow({ to, state, children }: { to: string; state?: unknown; children: ReactNode }) {
+  return (
+    <Link to={to} state={state} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+      <span aria-hidden className="shrink-0 text-muted">
+        ›
+      </span>
+    </Link>
+  )
+}
+
 export function Card({ children, className = '', id }: { children: ReactNode; className?: string; id?: string }) {
   return <div id={id} className={`rounded-2xl border border-line bg-surface p-4 ${className}`}>{children}</div>
 }

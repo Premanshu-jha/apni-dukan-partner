@@ -7,7 +7,7 @@ import { authApi } from '../../api/auth'
 import { useAddressRequest, useShop } from '../../api/shop'
 import { can } from '../../lib/roles'
 import { fieldError, messageOf } from '../../api/errors'
-import { Banner, Button, Card, ErrorBanner, Field, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Loading, Page, Sheet } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
 import { MapBoundary } from '../../components/MapBoundary'
 import { formatPhone } from '../../lib/phone'
@@ -197,12 +197,9 @@ export function Profile() {
         {links.map((l) => (
           <li key={l.to}>
             {/* Each screen's back arrow comes back to More (the same screens open from the Salon tab too) */}
-            <Link to={l.to} state={{ from: '/more' }} className="flex items-center justify-between rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+            <LinkRow to={l.to} state={{ from: '/more' }}>
               {l.text}
-              <span aria-hidden className="text-muted">
-                ›
-              </span>
-            </Link>
+            </LinkRow>
           </li>
         ))}
       </ul>
