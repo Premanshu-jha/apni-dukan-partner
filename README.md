@@ -843,7 +843,7 @@ and keeps whatever was typed.
   phone's picker behind a calendar button) and `color-scheme: dark` draws the time pickers for navy; Today's
   tips fold to one line, "Too busy?" and the barbers' hours go under the bookings, and the language card shows
   once only, so + Walk-in and the first bookings fit a 360 × 640 screen (e2e guard); one orange button per
-  screen (Take photo, Record video and "Turn on booking alerts" secondary); the remove-shift ✕ inside its row;
+  screen (Take photo, Record video and "Turn on booking alerts" secondary); the remove-shift ✕ inside the card, under the times;
   the map never draws over a sheet; icons never shrink; a disabled button is grey at 60% with a not-allowed
   cursor; the service pictures inline before the services; inner screens show the "? Help" pill from 390 px.
 - **Icons:** the adaptive foreground at 56% (inside the safe zone), and at 48 px the globe lighter and a little
