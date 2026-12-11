@@ -41,7 +41,8 @@ test('History keeps its tab and days after opening a booking and coming back, an
   await expect(page.getByText(/isn't on this day's board any more/)).toHaveCount(0)
   await page.goBack()
   await expect(page.getByRole('button', { name: 'History' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByLabel('From')).toHaveValue(from)
+  // Shown day first (dd/mm/yyyy), whatever the phone's own date format
+  await expect(page.getByLabel('From')).toHaveValue(from.split('-').reverse().join('/'))
   await expect(page.getByText('Old Visit')).toBeVisible()
 })
 

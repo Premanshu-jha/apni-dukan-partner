@@ -1,19 +1,14 @@
 {
   "spinnerLoading": "Loading",
-
   "errorTitle": "Something went wrong on this screen",
   "errorBody": "Your shop's data is safe. Start again to carry on.",
   "errorStartAgain": "Start again",
-
   "mapLoadFailed": "The map couldn't load (no internet?). Reload the page to try again.",
-
   "updateAvailable": "New version available",
   "updateReload": "Reload",
-
   "copyCodeAria": "Copy shop code {code}",
   "copyCopied": "Copied",
   "copyCopy": "Copy",
-
   "photoFormat": "This photo's format can't be used (often an iPhone or Samsung HEIC photo). Take it with Take photo, or pick a JPG.",
   "photoNotImage": "Pick a photo.",
   "photoSaved": "Photo saved",
@@ -31,7 +26,6 @@
   "photoCameraInputChange": "Change {name}",
   "photoGalleryInput": "Pick {name} from gallery",
   "photoRetryAria": "Try sending {name} again",
-
   "locationOffTitle": "Location is turned off",
   "locationOffBody": "Customers find your salon by its location. Here's how to turn it on:",
   "locationIosSettings": "Open the Settings app on your iPhone.",
@@ -48,7 +42,6 @@
   "locationDesktopAllow": "Find Location and set it to Allow.",
   "locationDesktopReload": "Reload the page and click Try again.",
   "locationDesktopUsePhone": "A computer can only guess where it is: register from your phone, standing in the salon.",
-
   "mapAttribution": "© OpenStreetMap contributors",
   "mapPinTitle": "Salon location",
   "mapPinMovedNorth": "Pin moved north.",
@@ -57,10 +50,10 @@
   "mapPinMovedEast": "Pin moved east.",
   "mapMovableAria": "Map: drag the pin to your salon's door, or tab to the pin and use the arrow keys",
   "mapFixedAria": "Map: your salon's pin, where customers find you",
-
   "moreOffline": "You're offline. Connect to the internet and tap {label} again.",
   "moreNetwork": "You're offline or the server can't be reached. Connect and tap {label} again.",
   "moreFailed": "Couldn't load more. Tap {label} to try again.",
   "moreRefreshFailed": "Couldn't refresh the list. It may be a little out of date.",
-  "errorOpenMore": "Open the “You” tab (help, language, sign out)"
+  "errorOpenMore": "Open the “You” tab (help, language, sign out)",
+  "pickDate": "Choose on a calendar"
 }

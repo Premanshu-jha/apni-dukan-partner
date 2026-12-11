@@ -8,6 +8,7 @@ import { LANGUAGES, useLanguage, useT } from '../i18n'
 import { GlobeIcon, LanguagePicker } from '../i18n/LanguagePicker'
 import { useSession } from '../store/session'
 import { SheetContext, type SheetState } from './sheetState'
+import { DateInput } from './DateInput'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
@@ -48,6 +49,11 @@ export function Button({
   )
 }
 
+/** A date field's props for DateInput (it is a text box underneath, so not type="date"). */
+function withoutType<T extends { type?: unknown; value?: unknown }>({ type: _type, value: _value, ...rest }: T) {
+  return rest
+}
+
 export function Field({
   label,
   hint,
@@ -60,13 +66,25 @@ export function Field({
       <label htmlFor={id} className="text-sm font-medium text-muted">
         {label}
       </label>
-      <input
-        id={id}
-        {...rest}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`min-h-12 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
-      />
+      {rest.type === 'date' ? (
+        // dd/mm/yyyy in every language, whatever the phone's own date format
+        <DateInput
+          id={id}
+          {...withoutType(rest)}
+          value={String(rest.value ?? '')}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          className={`min-h-12 min-w-0 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
+        />
+      ) : (
+        <input
+          id={id}
+          {...rest}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          className={`min-h-12 min-w-0 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
+        />
+      )}
       {error ? (
         <p id={`${id}-error`} className="text-sm text-bad">
           {error}
