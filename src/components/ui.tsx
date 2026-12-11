@@ -330,14 +330,14 @@ export function Page({
           )}
           {/* Takes the room left beside Help and wraps (a long salon name on a 360px phone) instead of pushing it off */}
           {title && <h1 className={`min-w-0 flex-1 font-display text-lg font-semibold break-words ${back ? '' : 'px-2'}`}>{title}</h1>}
-          {/* The same compact globe and "?" as the tab screens' top bar, so a title stays on one line at 390 px */}
+          {/* The compact globe; Help a round "?" below 390 px and the "? Help" pill from 390 px, as in the customer app */}
           {withLanguage ? (
             <div className="ml-auto flex shrink-0 items-center gap-1">
               <LanguageButton compact />
-              <HelpButton compact topic={helpTopic} leaveWarning={leaveWarning} />
+              <HelpButton compact pillFrom390 topic={helpTopic} leaveWarning={leaveWarning} />
             </div>
           ) : (
-            <HelpButton compact topic={helpTopic} leaveWarning={leaveWarning} />
+            <HelpButton compact pillFrom390 topic={helpTopic} leaveWarning={leaveWarning} />
           )}
         </header>
       )}
