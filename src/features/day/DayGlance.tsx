@@ -75,7 +75,8 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
   const first = left[0]
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-raised px-4 py-3 text-sm" role="status">
-      <p>
+      {/* Pretty wrapping: no word (a barber's name and its suffix, "Ravi తో") left alone on the last line */}
+      <p className="[text-wrap:pretty]">
         <span className="font-semibold">
           {left.length === 0
             ? t('day.glanceNoneLeft')

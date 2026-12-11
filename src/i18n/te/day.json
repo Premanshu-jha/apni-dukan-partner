@@ -290,7 +290,7 @@
     "other": "ఈరోజు మీకు ఇంకా {count} బుకింగ్‌లు ఉన్నాయి"
   },
   "glanceNoneLeft": "ఈరోజు ఇక బుకింగ్‌లు లేవు",
-  "glanceNext": "తర్వాతిది {time} కి, {name} తో",
+  "glanceNext": "తర్వాతిది {time} కి, {name} తో",
   "glanceNextMine": "తర్వాతిది {time} కి",
   "glanceTomorrow": {
     "one": "రేపు: 1 బుకింగ్",
