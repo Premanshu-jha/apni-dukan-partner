@@ -846,6 +846,8 @@ and keeps whatever was typed.
   screen (Take photo, Record video and "Turn on booking alerts" secondary); the remove-shift ✕ inside the card, under the times;
   the map never draws over a sheet; icons never shrink; a disabled button is grey at 60% with a not-allowed
   cursor; the service pictures inline before the services; inner screens show the "? Help" pill from 390 px.
+- **Rows that open a screen** (`LinkRow`: You, the Salon tab) wrap long words and keep a gap before the "›"; Today's
+  day line wraps "pretty", and the Telugu next-booking line keeps "Ravi తో" together (a non-breaking space).
 - **Icons:** the adaptive foreground at 56% (inside the safe zone), and at 48 px the globe lighter and a little
   thicker. The logo and `public/icon.svg` are rounded to whole numbers by svgo (renders checked the same at 32, 64 and
   256 px).
