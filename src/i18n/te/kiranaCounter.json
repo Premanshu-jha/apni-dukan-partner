@@ -106,8 +106,8 @@
   "cashGiven": "ఇచ్చిన క్యాష్ (ఆప్షనల్, ₹)",
   "giveBack": "{amount} చిల్లర ఇవ్వండి",
   "short": "{amount} తక్కువ",
-  "paidBy": "{payment}తో ఇచ్చారు",
-  "onKhataPaidNow": "ఖాతాలో ({amount} ఇప్పుడు {by}తో ఇచ్చారు)",
+  "paidBy": "{payment} తో ఇచ్చారు",
+  "onKhataPaidNow": "ఖాతాలో ({amount} ఇప్పుడు {by} తో ఇచ్చారు)",
   "scanAdded": "{name} యాడ్ అయింది",
   "scanAddedPack": "{name} × {qty} యాడ్ అయింది",
   "addedBarcodeSaved": "{name} యాడ్ అయింది (బార్‌కోడ్ సేవ్ అయింది)",
@@ -131,9 +131,9 @@
   "scannerNotLoaded": "స్కానర్ లోడ్ కాలేదు. ఇంటర్నెట్ చెక్ చేసి మళ్లీ ఓపెన్ చేయండి, లేదా కింద బార్‌కోడ్ నంబర్లు టైప్ చేయండి.",
   "typeDigits": "లేదా బార్‌కోడ్ కింద ఉన్న నంబర్లు టైప్ చేయండి",
   "useTyped": "వాడండి",
-  "qrAlt": "{payee}కి {amount} పే చేయడానికి UPI QR",
+  "qrAlt": "{payee} కి {amount} పే చేయడానికి UPI QR",
   "qrFailed": "QR చూపించలేకపోయాము. కింద ఉన్న UPI IDకి పే చేయమని అడగండి.",
   "qrDrawing": "QR తయారవుతోంది…",
-  "qrPayTo": "{payee}కి · {upiId}",
+  "qrPayTo": "{payee} కి · {upiId}",
   "moreMatch": "ఇంకా సరుకులు సరిపోతున్నాయి. మీది కనుగొనడానికి పేరు ఇంకా టైప్ చేయండి."
 }
