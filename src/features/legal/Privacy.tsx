@@ -54,6 +54,7 @@ export function Privacy() {
           <li>{t('privacy.shareHosting')}</li>
           <li>{t('privacy.shareGoogle')}</li>
           <li>{t('privacy.shareOsm')}</li>
+          <li>{t('privacy.shareWhatsApp')}</li>
           <li>{t('privacy.sharePayments')}</li>
           <li>{t('privacy.shareAi')}</li>
         </ul>
