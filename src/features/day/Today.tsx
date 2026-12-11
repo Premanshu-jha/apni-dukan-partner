@@ -485,13 +485,16 @@ export const AppointmentCard = memo(function AppointmentCard({
           <span className="min-w-0 font-semibold break-words">{whoText(a)}</span>
           {!block && <Pill tone={statusTone(a)}>{pillText(a)}</Pill>}
         </span>
-        {!block && a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
-        {/* The services at most two lines; the price on its own line, so it always shows (several services in a
-            long language would push it out of a clamped line). The sheet lists every service in full */}
+        {/* The pictures inline before the services (not alone on their own line); the services at most two lines;
+            the price on its own line, so it always shows (several services in a long language would push it out of a
+            clamped line). The sheet lists every service in full */}
         {!block && (
           <>
-            <span className="line-clamp-2 text-sm break-words text-muted">
-              {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+            <span className="flex items-start gap-2">
+              {a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
+              <span className="line-clamp-2 min-w-0 text-sm break-words text-muted">
+                {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+              </span>
             </span>
             <PriceLine total={total} className="text-sm" />
           </>
@@ -509,7 +512,7 @@ export const AppointmentCard = memo(function AppointmentCard({
 function CardServiceIcons({ a, icons }: { a: Appointment; icons: ServiceIconMap }) {
   const kinds = [...new Set(a.services.map((s) => iconOf({ name: s.name, icon: icons.get(s.serviceId) })))].slice(0, 3)
   return (
-    <span className="flex items-center gap-1.5 text-muted" data-testid="card-service-icons">
+    <span className="flex h-5 shrink-0 items-center gap-1.5 text-muted" data-testid="card-service-icons">
       {kinds.map((icon) => (
         <ServiceIcon key={icon} icon={icon} size={18} />
       ))}
