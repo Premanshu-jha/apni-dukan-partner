@@ -4,7 +4,7 @@ import { AppHeader } from '../components/AppHeader'
 import { LineIcon, type LineIconName } from '../components/LineIcon'
 import { InTabShell } from '../components/ui'
 import type { ShopType } from '../api/types'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { LANGUAGES, languageChosen, setLanguage, t, useLanguage, useT } from '../i18n'
 import { LanguagePicker } from '../i18n/LanguagePicker'
 import { announceLanguageChosen } from '../i18n/LanguageToast'
@@ -12,6 +12,8 @@ import { kiranaOn } from '../lib/config'
 import { can } from '../lib/roles'
 import { useLanguageOffer } from '../features/guide/languageOffer'
 import { useNoteScreen } from '../features/help/lastScreen'
+import { markSeen, wasSeen } from '../features/guide/storage'
+import { useSession } from '../store/session'
 
 /**
  * The bottom bar's tabs for a role: barbers have no Salon tab (setup is for the owner and helpers). A kirana's owner
@@ -120,13 +122,19 @@ export function Bare({ approvalBar = false }: { approvalBar?: boolean }) {
 }
 
 /**
- * Someone signed in before languages came (or who never chose one): offered once, at the top of every tab, until they
- * pick a language or keep the one showing (English, or the phone's own language). Later it is under More → Language.
+ * Someone signed in before languages came (or who never chose one): offered once, at the top of the tabs, until they
+ * pick a language, keep the one showing (English, or the phone's own language) or leave the app; never again after
+ * that first time (it is under More → Language and the top bar's globe).
  */
 function LanguageOffer() {
   const t = useT()
   const shown = useLanguage()
-  const [open, setOpen] = useState(() => !languageChosen())
+  const userId = useSession((s) => s.user?.id ?? null)
+  // Once: shown the first time, and never again on this phone for this account (More → Language has it after)
+  const [open, setOpen] = useState(() => !languageChosen() && !(userId && wasSeen(userId, 'languageOffer')))
+  useEffect(() => {
+    if (open && userId) markSeen(userId, 'languageOffer')
+  }, [open, userId])
   // Told to Today before anything is drawn (its tips and setup card wait while this is open: one card at a time)
   useLayoutEffect(() => {
     useLanguageOffer.setState({ open })

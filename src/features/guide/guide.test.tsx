@@ -138,7 +138,7 @@ describe('the first-time tips', () => {
 
   it('Next walks through them with dots; the last one says Done; Skip tips closes at once', () => {
     const onClose = vi.fn()
-    render(<MemoryRouter><Tips role="OWNER" onClose={onClose} /></MemoryRouter>)
+    render(<MemoryRouter><Tips role="OWNER" onClose={onClose} startOpen /></MemoryRouter>)
     expect(screen.getByText('Tip 1 of 6')).toBeInTheDocument()
     expect(screen.getByTestId('tip-dots').children).toHaveLength(6)
     // The first tip's one next step is right on it
@@ -153,9 +153,20 @@ describe('the first-time tips', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('folded to one line until tapped ("Tip 1 of 6" and its title), so the board stays on a small phone\'s first screen', () => {
+    render(<MemoryRouter><Tips role="OWNER" onClose={vi.fn()} /></MemoryRouter>)
+    const fold = screen.getByRole('button', { expanded: false })
+    expect(fold).toHaveTextContent('Tip 1 of 6')
+    expect(fold).toHaveTextContent(tipsFor('OWNER')[0].title)
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+    fireEvent.click(fold)
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Tips for using the app' })).toHaveTextContent(tipsFor('OWNER')[0].body)
+  })
+
   it('Skip tips closes them', () => {
     const onClose = vi.fn()
-    render(<MemoryRouter><Tips role="BARBER" onClose={onClose} /></MemoryRouter>)
+    render(<MemoryRouter><Tips role="BARBER" onClose={onClose} startOpen /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: 'Skip tips' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })

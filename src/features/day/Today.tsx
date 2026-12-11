@@ -244,15 +244,15 @@ export function Today() {
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
       {kept && <Banner tone="good">{t('day.walkInKeptDone', kept)}</Banner>}
-      {showTips && <Tips role={shop.myRole} onClose={closeTips} />}
+      {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
       {!suspended && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
-      {/* Paused: always said, with Resume. "Too busy?" only once customers can book (one next step at a time) */}
-      {!suspended && !waiting && rights.pause && <PauseControl offer={bookable} />}
+      {/* Paused: always said here, with Resume ("Too busy?" is under the day's bookings) */}
+      {!suspended && !waiting && rights.pause && <PauseControl part="paused" />}
       {/* The day at a glance (and tomorrow's from 6 pm), on today's board */}
       {!suspended && !waiting && date === today && day.data && columns.length > 0 && (
         <DaySummary
@@ -315,7 +315,6 @@ export function Today() {
               ))}
             </div>
           )}
-          <Hours columns={shown} />
           {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} />}
           {live.length === 0 ? (
             <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
@@ -328,6 +327,8 @@ export function Today() {
               ))}
             </ul>
           )}
+          {/* The barbers' hours under the bookings: + Walk-in and the day's first bookings come first on a small phone */}
+          <Hours columns={shown} />
           {closed.length > 0 && (
             <details className="rounded-2xl border border-line bg-surface p-3">
               <summary className="cursor-pointer text-sm text-muted">{t('day.closedSummary', { count: closed.length })}</summary>
@@ -342,6 +343,10 @@ export function Today() {
           )}
         </>
       )}
+
+      {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
+          the day's first bookings stay on a small phone's first screen */}
+      {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
 
       {open && (
         <AppointmentSheet
