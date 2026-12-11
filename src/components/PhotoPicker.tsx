@@ -134,7 +134,7 @@ export function PhotoPicker({
       </label>
       <div className="grid grid-cols-2 gap-2">
         <Button
-          variant={has ? 'secondary' : 'primary'}
+          variant="secondary"
           disabled={off}
           aria-label={has ? t('ui.photoRetakeAria', { name }) : t('ui.photoTakeAria', { name })}
           onClick={() => camera.current?.click()}

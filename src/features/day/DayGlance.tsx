@@ -130,7 +130,9 @@ export function AlertsLine() {
         {t('day.alertsOff')}
       </p>
       {error && <PushProblem text={error} />}
+      {/* Secondary: the screen's one orange button is the next step (or + Walk-in) */}
       <Button
+        variant="secondary"
         busy={busy}
         className="min-h-11"
         onClick={async () => {
