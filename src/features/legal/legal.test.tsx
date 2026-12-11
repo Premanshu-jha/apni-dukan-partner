@@ -107,7 +107,7 @@ describe('public pages', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 10 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 11 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
