@@ -74,7 +74,8 @@ test('after sending, "See it in My requests"; someone else\'s request is never s
   await page.getByLabel('Your message').fill('The app shows the wrong opening hours.')
   await page.getByRole('button', { name: 'Send to support' }).click()
   await page.getByRole('button', { name: 'See it in My requests' }).click()
-  await expect(page.getByText('The app shows the wrong opening hours.')).toBeVisible()
+  // No subject typed: the request is titled with the message's first words (TicketService.ask), so look in the messages
+  await expect(page.getByLabel('Conversation').getByText('The app shows the wrong opening hours.')).toBeVisible()
   const other = api.addOthersTicket()
   await page.goto(`/help/requests/${other.id}`)
   await expect(page.getByText('Request not found')).toBeVisible()
