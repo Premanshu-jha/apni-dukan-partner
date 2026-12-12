@@ -72,6 +72,17 @@ describe('languages', () => {
     expect(glued).toEqual([])
   })
 
+  it('a suffix set apart from a filled-in value still reads as a word on its own', () => {
+    // Kannada "ಯಲ್ಲಿ" only follows a vowel inside one word ("ಹಿಸ್ಟರಿಯಲ್ಲಿ"): apart it is "ನಲ್ಲಿ". Marathi "च" (only) can't stand alone.
+    const broken: string[] = []
+    for (const [lang, bad] of [['kn', /\{\w+\}”?[ \u00a0]ಯ(?:ಲ್ಲಿ|ಲ್ಲೇ|ನ್ನು|ಿಂದ|ಿಗೆ)/gu], ['mr', /\{\w+\}”?[ \u00a0]च(?=[\s.,!?]|$)/gu]] as const) {
+      for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
+        for (const m of readFileSync(join(root, lang, f), 'utf8').matchAll(bad)) broken.push(`${lang}/${f}: ${m[0]}`)
+      }
+    }
+    expect(broken).toEqual([])
+  })
+
   it('fills blanks, picks plurals, and falls back to English, then to the given text', async () => {
     resetLanguageForTests()
     provideForTests('hi', { language: { title: 'भाषा' }, demo: { left: { one: '{count} बचा', other: '{count} बचे' } } })

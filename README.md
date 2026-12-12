@@ -848,6 +848,8 @@ and keeps whatever was typed.
   cursor; the service pictures inline before the services; inner screens show the "? Help" pill from 390 px.
 - **Rows that open a screen** (`LinkRow`: You, the Salon tab) wrap long words and keep a gap before the "›"; Today's
   day line wraps "pretty", and the Telugu next-booking line keeps "Ravi తో" together (a non-breaking space).
+- **Native review of this round's translations:** Kannada "{history} ನಲ್ಲಿ" (not "ಯಲ್ಲಿ", which can't stand apart) in
+  the Bookings hint; Marathi "Keep {name}" is "{name} भाषाच ठेवा" (a lone "च" read as a broken word). A test keeps both out.
 - **Icons:** the adaptive foreground at 56% (inside the safe zone), and at 48 px the globe lighter and a little
   thicker. The logo and `public/icon.svg` are rounded to whole numbers by svgo (renders checked the same at 32, 64 and
   256 px).
