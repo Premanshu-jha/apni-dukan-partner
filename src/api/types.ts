@@ -584,6 +584,13 @@ export interface MyRequest {
    * RESOLVED. Missing from a backend before this round (then: the last message while it is WAITING).
    */
   lastReplyAt?: string | null
+  /**
+   * Where it came from: the customer app, this app (PARTNER), WHATSAPP, EMAIL or EMAIL_MANUAL (taken by our team by
+   * phone or letter). Only this app's are ever chosen for them in Write to us. Missing from a backend before V114.
+   */
+  source?: 'CUSTOMER' | 'PARTNER' | 'WHATSAPP' | 'EMAIL' | 'EMAIL_MANUAL'
+  /** When the grievance promise says it is resolved by (15 days); null once resolved. Missing before V114. */
+  dueBy?: string | null
 }
 
 /** A message on my request: mine, or support's reply (with the support person's first name when known). */
