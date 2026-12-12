@@ -869,6 +869,13 @@ and keeps whatever was typed.
   (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
 - **The bell's count** is read every minute only while the app is in view (one query for the whole app).
+- **Two oranges that look different, as the two blues do:** `accent` is now the light orange (peach) **#ffc091**
+  (was #ff9a1a, which looked the same as the main button's #f58a07). The main button stays `action` #f58a07, the
+  strongest orange on a screen; pressed stays `action-deep` #e36a00 (the logo's own end stop). Offer prices, "% off",
+  stars, "New reply", the unread badge and the Help dot use the light orange (10.2:1 on navy, 8.2 on raised; navy on the
+  badge 10.2). Unread messages are tinted from the main orange (`border-action/40 bg-action/5`), because a light
+  orange tinted over navy turns grey. `src/theme.test.ts` checks the two oranges stay apart (1.55:1) and that nothing is
+  tinted from `accent`; e2e:offers checks the offer's colour next to the orange New offer button.
 
 ### Unreleased — run by Clozest Network Private Limited
 
