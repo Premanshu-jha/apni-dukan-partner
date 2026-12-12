@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from 'react-router'
 import { useShop } from '../api/shop'
+import { AppHeader } from '../components/AppHeader'
+import { LineIcon, type LineIconName } from '../components/LineIcon'
+import { InTabShell } from '../components/ui'
 import type { ShopType } from '../api/types'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { LANGUAGES, languageChosen, setLanguage, t, useLanguage, useT } from '../i18n'
 import { LanguagePicker } from '../i18n/LanguagePicker'
 import { announceLanguageChosen } from '../i18n/LanguageToast'
@@ -9,30 +12,32 @@ import { kiranaOn } from '../lib/config'
 import { can } from '../lib/roles'
 import { useLanguageOffer } from '../features/guide/languageOffer'
 import { useNoteScreen } from '../features/help/lastScreen'
+import { markSeen, wasSeen } from '../features/guide/storage'
+import { useSession } from '../store/session'
 
 /**
  * The bottom bar's tabs for a role: barbers have no Salon tab (setup is for the owner and helpers). A kirana's owner
  * and helpers (kirana switch on only; off, there are no kirana tabs): the counter, its bills, products and khata book.
  */
-export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON') {
+export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON'): { to: string; label: string; icon: LineIconName }[] {
   if (kind === 'KIRANA' && kiranaOn()) {
     return [
-      { to: '/kirana/counter', label: t('app.tabCounter'), icon: '⊞' },
-      { to: '/kirana/bills', label: t('app.tabBills'), icon: '▤' },
-      { to: '/kirana/products', label: t('app.tabProducts'), icon: '▣' },
-      { to: '/kirana/khata', label: t('app.tabKhata'), icon: '₹' },
-      { to: '/more', label: t('app.tabMore'), icon: '◉' },
+      { to: '/kirana/counter', label: t('app.tabCounter'), icon: 'counter' },
+      { to: '/kirana/bills', label: t('app.tabBills'), icon: 'bills' },
+      { to: '/kirana/products', label: t('app.tabProducts'), icon: 'products' },
+      { to: '/kirana/khata', label: t('app.tabKhata'), icon: 'khata' },
+      { to: '/more', label: t('app.tabMore'), icon: 'you' },
     ]
   }
   return [
-    { to: '/salon/day', label: t('app.tabToday'), icon: '◷' },
-    { to: '/salon/bookings', label: t('app.tabBookings'), icon: '▤' },
-    ...(can(role).seeSetup ? [{ to: '/setup', label: t('app.tabSalon'), icon: '✂' }] : []),
-    { to: '/more', label: t('app.tabMore'), icon: '◉' },
+    { to: '/salon/day', label: t('app.tabToday'), icon: 'today' },
+    { to: '/salon/bookings', label: t('app.tabBookings'), icon: 'bookings' },
+    ...(can(role).seeSetup ? [{ to: '/setup', label: t('app.tabSalon'), icon: 'salon' as const }] : []),
+    { to: '/more', label: t('app.tabMore'), icon: 'you' },
   ]
 }
 
-/** The signed-in app: the screen, with the bottom bar. Wide screens get more room for the board. */
+/** The signed-in app: the top bar, the screen, and the bottom bar (the active tab underlined). Wide screens get more room for the board. */
 export function Shell() {
   // Drawn again when the language changes, so tabsFor's words are in it
   const t = useT()
@@ -41,14 +46,17 @@ export function Shell() {
   useNoteScreen()
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
+      <AppHeader />
       <ApprovalBar />
       <LanguageOffer />
       <div className="flex flex-1 flex-col">
-        <Outlet />
+        <InTabShell value={true}>
+          <Outlet />
+        </InTabShell>
       </div>
       <nav
         aria-label={t('app.navMain')}
-        className="sticky bottom-0 z-20 grid border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="sticky bottom-0 z-20 grid bg-surface pb-[env(safe-area-inset-bottom)] shadow-bar-up"
         style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       >
         {tabs.map((tab) => (
@@ -56,13 +64,18 @@ export function Shell() {
             key={tab.to}
             to={tab.to}
             className={({ isActive }) =>
-              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? 'text-link' : 'text-muted'}`
+              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? 'font-semibold text-link' : 'text-muted'}`
             }
           >
-            <span aria-hidden className="text-lg leading-none">
-              {tab.icon}
-            </span>
-            {tab.label}
+            {({ isActive }) => (
+              <>
+                <LineIcon name={tab.icon} />
+                <span className="flex flex-col items-center gap-0.5">
+                  {tab.label}
+                  <span aria-hidden className={`h-[3px] w-full rounded-full ${isActive ? 'bg-link' : 'bg-transparent'}`} />
+                </span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -109,13 +122,19 @@ export function Bare({ approvalBar = false }: { approvalBar?: boolean }) {
 }
 
 /**
- * Someone signed in before languages came (or who never chose one): offered once, at the top of every tab, until they
- * pick a language or keep the one showing (English, or the phone's own language). Later it is under More → Language.
+ * Someone signed in before languages came (or who never chose one): offered once, at the top of the tabs, until they
+ * pick a language, keep the one showing (English, or the phone's own language) or leave the app; never again after
+ * that first time (it is under More → Language and the top bar's globe).
  */
 function LanguageOffer() {
   const t = useT()
   const shown = useLanguage()
-  const [open, setOpen] = useState(() => !languageChosen())
+  const userId = useSession((s) => s.user?.id ?? null)
+  // Once: shown the first time, and never again on this phone for this account (More → Language has it after)
+  const [open, setOpen] = useState(() => !languageChosen() && !(userId && wasSeen(userId, 'languageOffer')))
+  useEffect(() => {
+    if (open && userId) markSeen(userId, 'languageOffer')
+  }, [open, userId])
   // Told to Today before anything is drawn (its tips and setup card wait while this is open: one card at a time)
   useLayoutEffect(() => {
     useLanguageOffer.setState({ open })

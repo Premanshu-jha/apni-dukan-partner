@@ -19,9 +19,10 @@ export function pauseEnd(choice: Choice, now = new Date()): string | null {
 /**
  * Pausing stops new online bookings for a while (a rush, a power cut); bookings already made and walk-ins carry on.
  * Owner or helper. `offer` false: the "Too busy?" link waits (the salon can't take bookings yet); a pause already on
- * is still said, with Resume.
+ * is still said, with Resume. `part`: Today says a pause at the top ('paused') and offers one under the day's
+ * bookings ('offer'), so + Walk-in and the bookings stay on a small phone's first screen.
  */
-export function PauseControl({ offer = true }: { offer?: boolean }) {
+export function PauseControl({ offer = true, part = 'both' }: { offer?: boolean; part?: 'paused' | 'offer' | 'both' }) {
   const t = useT()
   const qc = useQueryClient()
   const pause = usePause()
@@ -51,6 +52,7 @@ export function PauseControl({ offer = true }: { offer?: boolean }) {
   return (
     <>
       {paused ? (
+        part === 'offer' ? null : (
         <Banner tone="warn">
           <span className="flex items-center justify-between gap-3">
             <span>{t('day.pausedUntil', { time: dateTimeIst(until!) })}</span>
@@ -59,7 +61,8 @@ export function PauseControl({ offer = true }: { offer?: boolean }) {
             </Button>
           </span>
         </Banner>
-      ) : offer ? (
+        )
+      ) : offer && part !== 'paused' ? (
         <button type="button" className="self-start text-sm text-muted underline" onClick={() => setOpen(true)}>
           {t('day.pauseLink')}
         </button>

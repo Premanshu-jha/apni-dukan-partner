@@ -50,6 +50,39 @@ describe('languages', () => {
     expect(problems).toEqual([])
   })
 
+  it.each(others)('%s: a time ("4:30 PM") is never glued to the word after it', (lang) => {
+    const glued: string[] = []
+    for (const [area, entries] of Object.entries(read(lang))) {
+      for (const [key, value] of Object.entries(entries)) {
+        for (const text of texts(value)) if (/\{time\}[\p{L}\p{M}]/u.test(text)) glued.push(`${lang}/${area}.${key}`)
+      }
+    }
+    expect(glued).toEqual([])
+  })
+
+  it('a filled-in value ("Ravi", "4:30 PM", +91 …) is never glued to a Hindi, Marathi, Telugu, Tamil or Kannada word after it', () => {
+    // Names, numbers and times are often Latin: "Raviతో" reads as one broken word, "Ravi తో" doesn't
+    const glued: string[] = []
+    for (const lang of readdirSync(root).filter((d) => !d.includes('.'))) {
+      for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
+        const text = readFileSync(join(root, lang, f), 'utf8')
+        for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) glued.push(`${lang}/${f}: ${m[0]}`)
+      }
+    }
+    expect(glued).toEqual([])
+  })
+
+  it('a suffix set apart from a filled-in value still reads as a word on its own', () => {
+    // Kannada "ಯಲ್ಲಿ" only follows a vowel inside one word ("ಹಿಸ್ಟರಿಯಲ್ಲಿ"): apart it is "ನಲ್ಲಿ". Marathi "च" (only) can't stand alone.
+    const broken: string[] = []
+    for (const [lang, bad] of [['kn', /\{\w+\}”?[ \u00a0]ಯ(?:ಲ್ಲಿ|ಲ್ಲೇ|ನ್ನು|ಿಂದ|ಿಗೆ)/gu], ['mr', /\{\w+\}”?[ \u00a0]च(?=[\s.,!?]|$)/gu]] as const) {
+      for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
+        for (const m of readFileSync(join(root, lang, f), 'utf8').matchAll(bad)) broken.push(`${lang}/${f}: ${m[0]}`)
+      }
+    }
+    expect(broken).toEqual([])
+  })
+
   it('fills blanks, picks plurals, and falls back to English, then to the given text', async () => {
     resetLanguageForTests()
     provideForTests('hi', { language: { title: 'भाषा' }, demo: { left: { one: '{count} बचा', other: '{count} बचे' } } })

@@ -7,7 +7,7 @@ import { authApi } from '../../api/auth'
 import { useAddressRequest, useShop } from '../../api/shop'
 import { can } from '../../lib/roles'
 import { fieldError, messageOf } from '../../api/errors'
-import { Banner, Button, Card, ErrorBanner, Field, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Loading, Page, Sheet } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
 import { MapBoundary } from '../../components/MapBoundary'
 import { formatPhone } from '../../lib/phone'
@@ -21,8 +21,8 @@ import { signOutHere } from './signOut'
 import { LeaveShop } from './LeaveShop'
 import { helpHref, topicFor } from '../help/links'
 import { lastScreen } from '../help/lastScreen'
-import { LANGUAGES, useLanguage, useT } from '../../i18n'
-import { GlobeIcon, LanguagePicker } from '../../i18n/LanguagePicker'
+import { useT } from '../../i18n'
+import { LanguagePicker } from '../../i18n/LanguagePicker'
 
 /** The map library is big: loaded only when the owner opens the pin. */
 const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
@@ -30,7 +30,6 @@ const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ defau
 /** More: the person's profile, the shop's other screens (a salon's or a kirana's), help and signing out. */
 export function Profile() {
   const t = useT()
-  const lang = useLanguage()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const [phoneChanged] = useState(takePhoneChanged)
@@ -125,21 +124,7 @@ export function Profile() {
 
   return (
     <Page title={t('profile.title')}>
-      {/* The way to the language, first thing on More: found without reading (its name in its own script) */}
-      <div className="-mb-2 flex justify-end">
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link"
-          onClick={() => {
-            const card = document.getElementById('language')
-            card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-            card?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true })
-          }}
-        >
-          <GlobeIcon />
-          {t('language.button', { name: LANGUAGES.find((l) => l.code === lang)?.name ?? lang })}
-        </button>
-      </div>
+      {/* The language: the globe in the top bar opens it, and its card is below */}
       {phoneChanged && (
         <Banner tone="good">
           {t('profile.phoneChanged', { phone: formatPhone(phoneChanged) })}
@@ -212,12 +197,9 @@ export function Profile() {
         {links.map((l) => (
           <li key={l.to}>
             {/* Each screen's back arrow comes back to More (the same screens open from the Salon tab too) */}
-            <Link to={l.to} state={{ from: '/more' }} className="flex items-center justify-between rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+            <LinkRow to={l.to} state={{ from: '/more' }}>
               {l.text}
-              <span aria-hidden className="text-muted">
-                ›
-              </span>
-            </Link>
+            </LinkRow>
           </li>
         ))}
       </ul>

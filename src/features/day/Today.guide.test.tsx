@@ -102,7 +102,12 @@ function readySalon() {
   state.staff = [barber('b1', 'Raju')]
   state.hours = OPEN
 }
-const skipTips = () => fireEvent.click(screen.getByRole('button', { name: 'Skip tips' }))
+/** The tips are folded to one line: open them, then Skip tips. */
+const skipTips = () => {
+  const fold = screen.queryByRole('button', { expanded: false })
+  if (fold) fireEvent.click(fold)
+  fireEvent.click(screen.getByRole('button', { name: 'Skip tips' }))
+}
 
 beforeEach(() => {
   localStorage.clear()
@@ -287,8 +292,10 @@ describe('Get your salon ready', () => {
   it('a barber: no card, the tips, then whether booking alerts are on (with Turn on)', async () => {
     state.shop = { ...state.shop, myRole: 'BARBER' }
     show()
-    const tips = await screen.findByRole('region', { name: 'Tips for using the app' })
-    expect(tips).toHaveTextContent('your column')
+    await screen.findByRole('region', { name: 'Tips for using the app' })
+    // Folded to one line: open it
+    fireEvent.click(screen.getByRole('button', { expanded: false }))
+    expect(screen.getByRole('region', { name: 'Tips for using the app' })).toHaveTextContent('your column')
     // One card at a time: the alerts line waits for the tips
     expect(screen.queryByText(/Booking alerts are off/)).toBeNull()
     skipTips()
@@ -377,7 +384,7 @@ describe('the tips', () => {
     expect(await screen.findByRole('region', { name: 'Tips for using the app' })).toBeInTheDocument()
     await waitFor(() => expect(where).not.toContain('tips=1'))
     expect(where).toContain('date=')
-    fireEvent.click(screen.getByRole('button', { name: 'Skip tips' }))
+    skipTips()
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
   })
 

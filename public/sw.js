@@ -5,10 +5,10 @@
 // A new version of this file installs and then waits: the app shows "New version available — Reload", and only that
 // button switches over (never in the middle of a walk-in or a booking change).
 
-// Change the name when offline.html, offline.css, offline.js or the icon change, so a new version stores them again
-const OFFLINE_CACHE = 'offline-v4'
+// Change the name when offline.html, offline.css, offline.js, the icon or the logo change, so a new version stores them again
+const OFFLINE_CACHE = 'offline-v6'
 const OFFLINE_PAGE = '/offline.html'
-const OFFLINE_FILES = [OFFLINE_PAGE, '/offline.css', '/offline.js', '/icon.svg']
+const OFFLINE_FILES = [OFFLINE_PAGE, '/offline.css', '/offline.js', '/icon.svg', '/brand/logo-on-dark.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

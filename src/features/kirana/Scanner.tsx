@@ -150,7 +150,7 @@ export function Scanner({ onCode, paused = false }: { onCode: (code: string) => 
             value={typed}
             maxLength={32}
             onChange={(e) => setTyped(e.target.value)}
-            className="min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink focus:border-brand focus:outline-none"
+            className="min-h-12 rounded-xl border border-edge bg-surface px-4 text-base text-ink focus:border-brand focus:outline-none"
           />
         </div>
         <Button type="submit" variant="secondary" disabled={!typed.trim()}>

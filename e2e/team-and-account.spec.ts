@@ -169,9 +169,9 @@ test('made the owner meanwhile: the backend refuses (SHOP_OWNER) and the screen 
 test('More shows the whole salon as registered, with Edit, the pin and the code to copy', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/more')
-  await expect(page.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
+  await expect(page.getByText('Shop 12, Kondapur Main Road, Kondapur, Hyderabad 500084')).toBeVisible()
   await expect(page.getByText('Owner: Ravi Kumar')).toBeVisible()
-  await expect(page.getByText('Trade licence: Checked: customers see "Licensed" until 31 Mar 2099')).toBeVisible()
+  await expect(page.getByText('Trade licence: Checked: customers see "Licensed" until 31 Mar 2027')).toBeVisible()
   await expect(page.getByText(/GSTIN/)).toHaveCount(0)   // a salon has none now
   await page.getByRole('button', { name: 'See the pin on the map' }).click()
   await expect(page.getByLabel("Map: your salon's pin, where customers find you")).toBeVisible()

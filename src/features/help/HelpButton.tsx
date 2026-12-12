@@ -29,7 +29,22 @@ export function HelpIcon() {
  * the same cached list as My requests (one request when the app opens, again only on coming back to the app), so
  * thousands of salons moving between screens never ask for it again.
  */
-export function HelpButton({ topic, leaveWarning }: { topic?: string; leaveWarning?: string | null }) {
+export function HelpButton({
+  topic,
+  leaveWarning,
+  compact = false,
+  wordFrom390 = false,
+  pillFrom390 = false,
+}: {
+  topic?: string
+  leaveWarning?: string | null
+  /** The top bars: no border, a round "?" (the word read out) */
+  compact?: boolean
+  /** With `compact`: the word shows beside the "?" from 390 px wide (the tab screens' top bar) */
+  wordFrom390?: boolean
+  /** With `compact`: from 390 px wide, the bordered "? Help" pill of the inner screens (as in the customer app) */
+  pillFrom390?: boolean
+}) {
   const t = useT()
   const location = useLocation()
   const status = useSession((s) => s.status)
@@ -47,10 +62,16 @@ export function HelpButton({ topic, leaveWarning }: { topic?: string; leaveWarni
         // The same question the screen's back arrow asks (an upload under way, changes not saved)
         if (leaveWarning && !window.confirm(leaveWarning)) e.preventDefault()
       }}
-      className="relative ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised"
+      className={`relative ml-auto inline-flex min-h-11 shrink-0 items-center rounded-full text-sm text-link hover:bg-raised ${
+        compact
+          ? `min-w-11 justify-center gap-1 ${wordFrom390 ? 'min-[390px]:px-2' : ''} ${pillFrom390 ? 'min-[390px]:gap-1.5 min-[390px]:border min-[390px]:border-line min-[390px]:bg-surface min-[390px]:px-3' : ''}`
+          : 'gap-1.5 border border-line px-3'
+      }`}
     >
       <HelpIcon />
-      {t('help.button')}
+      {/* In the top bars (`compact`): a round "?", the word read out, and shown from 390 px (the tab screens' bar, and
+          the inner screens' pill) */}
+      <span className={compact ? (wordFrom390 || pillFrom390 ? 'sr-only min-[390px]:not-sr-only' : 'sr-only') : undefined}>{t('help.button')}</span>
       {ready && user && <RepliedDot userId={user.id} />}
     </Link>
   )

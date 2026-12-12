@@ -96,18 +96,26 @@ describe('public pages', () => {
     expect(intro).toContain('(the partner app at https://partner.clozest.in and the customer')
   })
 
+  it('the grievance officer can be written to or called: the support number, as a phone link', () => {
+    at('/contact', <Contact />)
+    const officer = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(`write to ${BUSINESS.grievanceOfficer}, Director`))
+    expect(officer).toHaveTextContent(`at ${BUSINESS.email} or call ${BUSINESS.phone}.`)
+    expect(officer.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+916301647629')
+  })
+
   it('Privacy: customers never see the owner\'s phone, email or documents', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 9 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 11 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
   it('Contact gives an email, a phone to tap and the address, and points to More → Write to support', () => {
     at('/contact', <Contact />)
     expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
-    expect(screen.getByRole('link', { name: BUSINESS.phone })).toHaveAttribute('href', 'tel:+919381251613')
+    // Twice: the phone line and the grievance officer's line
+    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     // The full contact address, with its PIN code: Razorpay's website check wants a full address
     expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
@@ -168,7 +176,8 @@ describe('public pages', () => {
     at('/contact', <Contact />)
     expect(screen.getByRole('heading', { level: 1, name: te.contactTitle })).toBeInTheDocument()
     expect(screen.getByText(te.contactPhone)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: BUSINESS.phone })).toHaveAttribute('href', 'tel:+919381251613')
+    // Twice: the phone line and the grievance officer's line
+    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
     expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     expect(screen.getByText(words('te', 'help').writeToSupport)).toBeInTheDocument()
@@ -222,6 +231,8 @@ describe('public pages', () => {
   it('the privacy policy names every service that gets personal data, closing a salon, the locked copy, 18+ and breaches', () => {
     at('/privacy', <Privacy />)
     const text = document.body.textContent ?? ''
+    // OpenStreetMap draws the map pictures: the map area looked at goes to it
+    expect(text).toContain('OpenStreetMap, for map pictures: the map area you look at')
     for (const name of ['MSG91', 'Resend', 'Railway', 'Neon', 'Redis Cloud', 'Cloudflare R2', 'Google', 'Firebase',
       'Google Play', 'Razorpay', 'Anthropic']) {
       expect(text).toContain(name)
@@ -274,6 +285,29 @@ describe('public pages', () => {
         expect(fill(s, who)).not.toMatch(/Clozest Network Private Limited[^\s.,)]/)
       }
       expect(fill(contact.contactGrievanceMiddle, { officer: BUSINESS.grievanceOfficer })).not.toMatch(/Premanshu Jha[^\s.,)]/)
+    },
+  )
+
+  it.each(['en', 'hi', 'mr', 'te', 'ta', 'kn'] as Lang[])(
+    'in %s, the policy names WhatsApp: who gets the chats (Meta, 360dialog), messages collected, kept without details after deleting',
+    async (lang) => {
+      const privacy = words(lang, 'privacy')
+      expect(privacy.shareWhatsApp).toBeTruthy()
+      for (const name of ['Meta (WhatsApp)', '360dialog', 'WhatsApp Business']) expect(privacy.shareWhatsApp).toContain(name)
+      expect(privacy.collectWork).toContain('WhatsApp')
+      // Latin brand names never take a case ending glued to them
+      for (const s of [privacy.shareWhatsApp, privacy.collectWork]) expect(s).not.toMatch(/(Meta|WhatsApp|360dialog|Business)[^\s.,:;)]/)
+      await act(async () => {
+        await setLanguage(lang)
+      })
+      at('/privacy', <Privacy />)
+      // In the list of who gets data, right after OpenStreetMap
+      const item = screen.getByText(privacy.shareWhatsApp)
+      expect(item.tagName).toBe('LI')
+      expect(item.previousElementSibling).toHaveTextContent(privacy.shareOsm)
+      expect(screen.getByText(privacy.collectWork)).toBeInTheDocument()
+      const keep = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').startsWith(privacy.keepClose.split('{tab}')[0]))
+      expect(keep.textContent).toMatch(/ticket|టికెట్|टिकट|டிக்கெட்|ಟಿಕೆಟ್|टिकिट/)
     },
   )
 })

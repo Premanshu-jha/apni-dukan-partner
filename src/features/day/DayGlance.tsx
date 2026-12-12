@@ -75,7 +75,8 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
   const first = left[0]
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-raised px-4 py-3 text-sm" role="status">
-      <p>
+      {/* Pretty wrapping: no word (a barber's name and its suffix, "Ravi తో") left alone on the last line */}
+      <p className="[text-wrap:pretty]">
         <span className="font-semibold">
           {left.length === 0
             ? t('day.glanceNoneLeft')
@@ -130,7 +131,9 @@ export function AlertsLine() {
         {t('day.alertsOff')}
       </p>
       {error && <PushProblem text={error} />}
+      {/* Secondary: the screen's one orange button is the next step (or + Walk-in) */}
       <Button
+        variant="secondary"
         busy={busy}
         className="min-h-11"
         onClick={async () => {
@@ -186,7 +189,7 @@ export function SlowDayShare({ columns }: { columns: BarberColumn[] }) {
         <Link
           to="/salon/share"
           state={{ from: '/salon/day' }}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-brand-ink"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-action active:bg-action-deep px-4 font-semibold text-action-ink"
         >
           {t('day.slowDayShare')}
         </Link>
@@ -269,7 +272,7 @@ export function GoogleListingCard({ name, address, city, pincode }: { name: stri
       <a
         href={card.data.addUrl}
         {...(isApp() ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
+        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-5 font-semibold text-action-ink"
       >
         {t('day.googleAdd')}
       </a>

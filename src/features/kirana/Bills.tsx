@@ -5,6 +5,7 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { kiranaApi, kiranaKeys, useBill, useBills, useDay, type Bill, type ChangeResult, type KhataCustomer, type PaidBy, type Payment } from '../../api/kirana'
 import { useShop } from '../../api/shop'
 import { Banner, Button, Card, Chip, EmptyState, ErrorState, Field, Loading, Page, Pill, Sheet } from '../../components/ui'
+import { DateInput } from '../../components/DateInput'
 import { addDays, dateOfIst, dateTimeIst, dayLabel, timeIst, todayIst } from '../../lib/ist'
 import { HELPER_MINUTES, parseQty, parseRupees, priceUnit, qtyText, qtyWithUnit, toMilli } from '../../lib/kirana'
 import { rupees } from '../../lib/money'
@@ -586,10 +587,12 @@ export function Day() {
         <Button variant="secondary" aria-label={t('kiranaBills.dayBefore')} onClick={() => go(addDays(date, -1))}>
           ‹
         </Button>
-        <label className="flex flex-col items-center text-sm">
+        <div className="flex flex-col items-center text-sm">
           <span className="font-semibold">{date === today ? t('kiranaBills.today') : dayLabel(date)}</span>
-          <input type="date" aria-label={t('kiranaBills.pickADay')} max={today} value={date} onChange={(e) => e.target.value && go(e.target.value)} className="mt-1 min-h-11 rounded-lg border border-line bg-surface px-2 text-sm text-ink" />
-        </label>
+          <div className="mt-1 w-40">
+            <DateInput id="bills-day" aria-label={t('kiranaBills.pickADay')} max={today} value={date} onChange={(e) => e.target.value && go(e.target.value)} className="min-h-11 rounded-lg border border-edge bg-surface px-2 text-sm text-ink" />
+          </div>
+        </div>
         <Button variant="secondary" aria-label={t('kiranaBills.nextDay')} disabled={date >= today} onClick={() => go(addDays(date, 1))}>
           ›
         </Button>

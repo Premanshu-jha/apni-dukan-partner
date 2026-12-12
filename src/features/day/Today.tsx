@@ -5,13 +5,11 @@ import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
-import { Banner, Button, Chip, EmptyState, ErrorState, LanguageButton, Loading, Page, Pill } from '../../components/ui'
+import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { addDays, clock12, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
-import { Bell } from '../notifications/Bell'
-import { HelpButton } from '../help/HelpButton'
 import { helpHref } from '../help/links'
 import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
@@ -207,18 +205,10 @@ export function Today() {
 
   return (
     <Page ownHelp>
-      {/* Help beside the bell, not in a row of its own above them: the board keeps its room */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm text-muted">{shop.name}</p>
-          <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* The language one tap away on the screen everyone starts on (not only in More) */}
-          <LanguageButton stacked />
-          <HelpButton />
-          <Bell />
-        </div>
+      {/* The language, Help and the bell are in the top bar (AppHeader) */}
+      <div className="min-w-0">
+        <p className="truncate text-sm text-muted">{shop.name}</p>
+        <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
       </div>
 
       <ArrivedNote helpFrom="/salon/day" />
@@ -237,7 +227,7 @@ export function Today() {
               about: t('help.topicSuspended'),
               text: t('help.suspendedText', { name: shop.name, code: String(shop.shopCode) }),
             })}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-5 font-semibold text-action-ink"
           >
             {t('help.writeToUs')}
           </Link>
@@ -254,15 +244,15 @@ export function Today() {
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
       {kept && <Banner tone="good">{t('day.walkInKeptDone', kept)}</Banner>}
-      {showTips && <Tips role={shop.myRole} onClose={closeTips} />}
+      {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
       {!suspended && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
-      {/* Paused: always said, with Resume. "Too busy?" only once customers can book (one next step at a time) */}
-      {!suspended && !waiting && rights.pause && <PauseControl offer={bookable} />}
+      {/* Paused: always said here, with Resume ("Too busy?" is under the day's bookings) */}
+      {!suspended && !waiting && rights.pause && <PauseControl part="paused" />}
       {/* The day at a glance (and tomorrow's from 6 pm), on today's board */}
       {!suspended && !waiting && date === today && day.data && columns.length > 0 && (
         <DaySummary
@@ -280,7 +270,7 @@ export function Today() {
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
           ‹
         </Button>
-        <Button variant={date === today ? 'secondary' : 'primary'} className="flex-1" onClick={() => go(today)} disabled={date === today}>
+        <Button variant="secondary" className="flex-1" onClick={() => go(today)} disabled={date === today}>
           {date === today ? t('day.todayButton') : t('day.backToToday')}
         </Button>
         <Button variant="secondary" aria-label={t('day.nextDay')} onClick={() => go(addDays(date, 1))} disabled={date >= addDays(today, AHEAD_DAYS)}>
@@ -325,7 +315,6 @@ export function Today() {
               ))}
             </div>
           )}
-          <Hours columns={shown} />
           {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} />}
           {live.length === 0 ? (
             <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
@@ -338,6 +327,8 @@ export function Today() {
               ))}
             </ul>
           )}
+          {/* The barbers' hours under the bookings: + Walk-in and the day's first bookings come first on a small phone */}
+          <Hours columns={shown} />
           {closed.length > 0 && (
             <details className="rounded-2xl border border-line bg-surface p-3">
               <summary className="cursor-pointer text-sm text-muted">{t('day.closedSummary', { count: closed.length })}</summary>
@@ -352,6 +343,10 @@ export function Today() {
           )}
         </>
       )}
+
+      {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
+          the day's first bookings stay on a small phone's first screen */}
+      {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
 
       {open && (
         <AppointmentSheet
@@ -393,22 +388,24 @@ function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; dat
   const showBreak = barber ? date <= addDays(todayDate, 1) : columns.length > 0
   const breakFor = myStaffId ?? (columns.length === 1 ? columns[0].staffId : null)
   return (
-    <div className="flex gap-2">
+    // Walk-in takes the room (its name on one line, what it is for under it); Add break is narrower, and drops under it
+    // when both don't fit
+    <div className="flex flex-wrap gap-2">
       {today && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
-          className="flex-1 flex-col py-1 leading-tight"
+          className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}
         >
-          <span>{t('day.addWalkIn')}</span>
+          <span className="whitespace-nowrap">{t('day.addWalkIn')}</span>
           <span className="text-xs font-normal opacity-90">{t('day.addWalkInSub')}</span>
         </Button>
       )}
       {showBreak && (
         <Button
           variant="secondary"
-          className="flex-1"
+          className="min-w-[7rem] flex-1 px-3"
           onClick={() => navigate(`/salon/time-off?${breakFor ? `staff=${breakFor}&` : ''}date=${date}`)}
         >
           {t('day.addBreak')}
@@ -488,13 +485,16 @@ export const AppointmentCard = memo(function AppointmentCard({
           <span className="min-w-0 font-semibold break-words">{whoText(a)}</span>
           {!block && <Pill tone={statusTone(a)}>{pillText(a)}</Pill>}
         </span>
-        {!block && a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
-        {/* The services at most two lines; the price on its own line, so it always shows (several services in a
-            long language would push it out of a clamped line). The sheet lists every service in full */}
+        {/* The pictures inline before the services (not alone on their own line); the services at most two lines;
+            the price on its own line, so it always shows (several services in a long language would push it out of a
+            clamped line). The sheet lists every service in full */}
         {!block && (
           <>
-            <span className="line-clamp-2 text-sm break-words text-muted">
-              {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+            <span className="flex items-start gap-2">
+              {a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
+              <span className="line-clamp-2 min-w-0 text-sm break-words text-muted">
+                {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+              </span>
             </span>
             <PriceLine total={total} className="text-sm" />
           </>
@@ -512,7 +512,7 @@ export const AppointmentCard = memo(function AppointmentCard({
 function CardServiceIcons({ a, icons }: { a: Appointment; icons: ServiceIconMap }) {
   const kinds = [...new Set(a.services.map((s) => iconOf({ name: s.name, icon: icons.get(s.serviceId) })))].slice(0, 3)
   return (
-    <span className="flex items-center gap-1.5 text-muted" data-testid="card-service-icons">
+    <span className="flex h-5 shrink-0 items-center gap-1.5 text-muted" data-testid="card-service-icons">
       {kinds.map((icon) => (
         <ServiceIcon key={icon} icon={icon} size={18} />
       ))}

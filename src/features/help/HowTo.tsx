@@ -56,7 +56,7 @@ export function HowToAnswers({ shop, from, onAsk }: { shop: Shop | null; from: s
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('help.searchPlaceholder')}
-          className="min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none"
+          className="min-h-12 rounded-xl border border-edge bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none"
         />
       </div>
       {!tipsInHere && !early && tipsLink}

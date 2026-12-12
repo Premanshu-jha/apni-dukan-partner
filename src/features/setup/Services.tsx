@@ -353,7 +353,7 @@ export function IconPicker({
                   move(i, -1)
                 }
               }}
-              className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs ${icon === value ? 'border-brand bg-brand/10 text-link' : 'border-line bg-surface text-ink'}`}
+              className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs ${icon === value ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-line bg-surface text-ink'}`}
             >
               <ServiceIcon icon={icon} size={24} />
               {t(ICON_LABELS[icon])}

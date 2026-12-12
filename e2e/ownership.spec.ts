@@ -104,7 +104,7 @@ test('someone without a shop is asked: the request on the start screen, Accept m
   await page.goto('/')
   await expect(page).toHaveURL(/\/start$/)
   await expect(page.getByText('Take over Royal Cuts?')).toBeVisible()
-  await expect(page.getByText(/Suresh Rao, the owner of Royal Cuts \(shop code 10777, Sector 18, Noida\)/)).toBeVisible()
+  await expect(page.getByText(/Suresh Rao, the owner of Royal Cuts \(shop code 10777, Madhapur, Hyderabad\)/)).toBeVisible()
   await page.getByRole('button', { name: 'Accept', exact: true }).click()
   await expect(page.getByText(/Suresh Rao leaves the shop/)).toBeVisible()
   await page.getByRole('button', { name: 'Accept and become the owner' }).click()

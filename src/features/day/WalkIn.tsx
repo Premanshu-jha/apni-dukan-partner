@@ -223,7 +223,7 @@ export function WalkIn() {
               <Link
                 to="/setup/services"
                 state={{ from: '/salon/walk-in' }}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-ink"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-5 font-semibold text-action-ink"
               >
                 {t('day.walkInAddServices')}
               </Link>

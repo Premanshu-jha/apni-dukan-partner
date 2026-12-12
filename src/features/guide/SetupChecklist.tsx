@@ -236,7 +236,8 @@ function stepLink(s: Step): string | null {
 
 /** The button words: what tapping does. */
 const linkClass = 'inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold'
-const primary = `${linkClass} bg-brand text-brand-ink`
+// Secondary like the rest: they sit beside Today's one main button (+ Walk-in)
+const primary = `${linkClass} border border-line bg-raised text-ink`
 const secondary = `${linkClass} border border-line bg-raised text-ink`
 
 function NextButtons({

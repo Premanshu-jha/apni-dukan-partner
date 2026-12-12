@@ -37,7 +37,7 @@ export function SearchBox({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:border-brand">
+      <div className="flex items-center gap-2 rounded-xl border border-edge bg-surface px-3 focus-within:border-brand">
         <span aria-hidden className="text-muted">
           ⌕
         </span>
@@ -48,7 +48,7 @@ export function SearchBox({
           placeholder={placeholder ?? label}
           onChange={(e) => onChange(e.target.value)}
           autoComplete="off"
-          className="min-h-12 flex-1 bg-transparent text-base text-ink placeholder:text-muted/60 focus:outline-none"
+          className="min-h-12 flex-1 bg-transparent text-base text-ink placeholder:text-muted/75 focus:outline-none"
         />
         {value && (
           <button type="button" aria-label={t('kiranaProducts.clearSearch')} className="h-10 w-10 text-muted" onClick={() => onChange('')}>

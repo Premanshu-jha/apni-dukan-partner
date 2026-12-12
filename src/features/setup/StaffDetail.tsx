@@ -442,27 +442,30 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
               <div key={i} className="flex flex-col gap-1">
                 {edit ? (
                   <>
-                    <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+                    <div className="grid grid-cols-2 items-end gap-2">
                       <Field id={`h-${d}-${i}-s`} label={t('setup.shiftFrom')} type="time" step={900} value={x.start} onChange={(e) => setShift(d, i, 'start', e.target.value)} />
                       {x.end === '24:00' ? (
                         <p className="flex min-h-12 items-center text-sm">{t('setup.toMidnight')}</p>
                       ) : (
                         <Field id={`h-${d}-${i}-e`} label={t('setup.shiftTo')} type="time" step={900} value={x.end} onChange={(e) => setShift(d, i, 'end', e.target.value)} />
                       )}
-                      <Button variant="ghost" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
+                    </div>
+                    {/* Under the times, inside the card: the time boxes keep their whole width ("10:00 AM" in full) */}
+                    <div className="flex items-center justify-between gap-2">
+                      {/* A time box can't say 24:00, so midnight is its own choice */}
+                      <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 accent-brand"
+                          checked={x.end === '24:00'}
+                          onChange={(e) => setShift(d, i, 'end', e.target.checked ? '24:00' : '23:45')}
+                        />
+                        {t('setup.tillMidnight')}
+                      </label>
+                      <Button variant="ghost" className="min-h-11 w-11 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
                         ✕
                       </Button>
                     </div>
-                    {/* A time box can't say 24:00, so midnight is its own choice */}
-                    <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 accent-brand"
-                        checked={x.end === '24:00'}
-                        onChange={(e) => setShift(d, i, 'end', e.target.checked ? '24:00' : '23:45')}
-                      />
-                      {t('setup.tillMidnight')}
-                    </label>
                   </>
                 ) : (
                   <span className="text-sm">

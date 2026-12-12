@@ -120,15 +120,34 @@ function TipPicture({ pic }: { pic: TipPic }) {
 }
 
 /**
- * The tips on Today: one small card at a time in the page (never over the board, so nothing is covered), with
- * "Next", "Skip tips" and dots for how far along. Finishing or skipping calls onClose, which remembers it.
+ * The tips on Today: folded to one line ("Tip 1 of 6 · its title") until tapped, then one small card at a time in the
+ * page (never over the board, so nothing is covered), with "Next", "Skip tips" and dots for how far along. Finishing
+ * or skipping calls onClose, which remembers it. `startOpen` when asked for from Help.
  */
-export function Tips({ role, onClose }: { role: ShopRole; onClose: () => void }) {
+export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onClose: () => void; startOpen?: boolean }) {
   const t = useT()
   const tips = tipsFor(role)
   const [at, setAt] = useState(0)
+  const [open, setOpen] = useState(startOpen)
   const tip = tips[Math.min(at, tips.length - 1)]
   const last = at >= tips.length - 1
+  // Folded to one line until tapped, so + Walk-in and the day's bookings stay on a small phone's first screen
+  if (!open) {
+    return (
+      <section aria-label={t('guide.tipsLabel')}>
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-brand/40 bg-surface px-4 text-left text-sm"
+        >
+          <span className="shrink-0 text-xs text-muted">{t('guide.tipCount', { n: at + 1, total: tips.length })}</span>
+          <span className="min-w-0 flex-1 truncate font-semibold">{tip.title}</span>
+          <span aria-hidden className="shrink-0 text-link">▾</span>
+        </button>
+      </section>
+    )
+  }
   return (
     <Card className="flex flex-col gap-3 border-brand/40">
       <section aria-label={t('guide.tipsLabel')} className="flex flex-col gap-3">
@@ -152,19 +171,22 @@ export function Tips({ role, onClose }: { role: ShopRole; onClose: () => void })
           </Link>
         )}
         {tip.action === 'alerts' && <AlertsLine />}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex gap-1.5" aria-hidden data-testid="tip-dots">
             {tips.map((_, i) => (
               <span key={i} className={`h-2 w-2 rounded-full ${i === at ? 'bg-brand' : 'bg-line'}`} />
             ))}
           </span>
-          <span className="flex gap-2">
+          {/* Wraps under the dots when the words are long (Telugu), staying at the right */}
+          <span className="ml-auto flex flex-wrap justify-end gap-2">
             {!last && (
               <Button variant="ghost" className="min-h-11" onClick={onClose}>
                 {t('guide.skipTips')}
               </Button>
             )}
+            {/* Secondary: Today's one main button is + Walk-in */}
             <Button
+              variant="secondary"
               className="min-h-11"
               onClick={() => {
                 if (last) onClose()

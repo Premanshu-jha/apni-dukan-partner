@@ -124,7 +124,7 @@ export function PinMap({
             ? t('ui.mapMovableAria')
             : t('ui.mapFixedAria')
         }
-        className={`${onMove ? 'h-56' : 'h-40'} w-full overflow-hidden rounded-xl border border-line`}
+        className={`${onMove ? 'h-56' : 'h-40'} isolate w-full overflow-hidden rounded-xl border border-line`}
       />
       <span ref={said} aria-live="polite" className="sr-only" />
     </>

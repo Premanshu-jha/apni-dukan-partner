@@ -30,7 +30,7 @@ export const BUSINESS = {
   registeredOffice:
     '10-3-1 3 13, Flat No 303, Nirmal Towers, East Maredpally, Nehrunagar, Secunderabad, Hyderabad 500026, Telangana',
   email: SUPPORT_EMAIL,
-  phone: '+91 93812 51613',
+  phone: '+91 63016 47629',
   /** The contact address (not the registered office), shown on the Contact page */
   address: 'G-10, A Block, G.K. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087, India',
   website: 'https://partner.clozest.in',
@@ -40,17 +40,17 @@ export const BUSINESS = {
   salonPricePerMonth: 500,
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "9 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "11 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-09',
+  policiesUpdated: '2026-12-11',
 } as const
 
 /** "Clozest is operated by Clozest Network Private Limited." — the line every public page carries. */
 export const OPERATED_BY = `${BUSINESS.brand} is operated by ${BUSINESS.operator}.`
 
-/** The phone number as a dialler and WhatsApp take it: digits only, with the country code (919381251613). */
+/** The phone number as a dialler and WhatsApp take it: digits only, with the country code (916301647629). */
 const PHONE_DIGITS = BUSINESS.phone.replace(/\D/g, '')
 
 /** "Call us": opens the phone's dialler with our number (a plain link: it works outside the app's screens too). */

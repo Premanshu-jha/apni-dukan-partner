@@ -239,7 +239,7 @@ export function SalonVideo({
             <li>{t('shop.videoHowFaces')}</li>
           </ol>
           <div className="grid grid-cols-2 gap-2">
-            <Button disabled={busy} onClick={() => recordInput.current?.click()}>
+            <Button variant="secondary" disabled={busy} onClick={() => recordInput.current?.click()}>
               {t('shop.videoRecord')}
             </Button>
             <Button variant="secondary" disabled={busy} onClick={() => galleryInput.current?.click()}>

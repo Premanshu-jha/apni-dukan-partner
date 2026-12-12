@@ -1,7 +1,6 @@
-import { Link } from 'react-router'
 import { useClosures, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { Page } from '../../components/ui'
+import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
 import { licenceSummary } from '../shop/RegistrationDoc'
@@ -79,15 +78,12 @@ export function SetupHub() {
         {rows.map((r) => (
           <li key={r.to}>
             {/* Each screen's back arrow comes back here (they are opened from Today's setup card and More too) */}
-            <Link to={r.to} state={{ from: '/setup' }} className="flex items-center justify-between rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+            <LinkRow to={r.to} state={{ from: '/setup' }}>
               <span className="flex flex-col">
                 <span className="font-semibold">{r.title}</span>
                 <span className="text-sm text-muted">{r.sub}</span>
               </span>
-              <span aria-hidden className="text-muted">
-                ›
-              </span>
-            </Link>
+            </LinkRow>
           </li>
         ))}
       </ul>

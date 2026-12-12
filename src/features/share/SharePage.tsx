@@ -213,7 +213,7 @@ function LinkCard({ link, salon }: { link: string; salon: string }) {
         href={whatsappHref(message)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand bg-linear-to-br from-brand to-brand-deep px-5 font-semibold text-brand-ink shadow-lg shadow-brand/25 hover:brightness-110"
+        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-action px-5 font-semibold text-action-ink active:bg-action-deep"
       >
         <WhatsAppIcon />
         {t('share.whatsapp')}

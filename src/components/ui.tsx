@@ -8,13 +8,16 @@ import { LANGUAGES, useLanguage, useT } from '../i18n'
 import { GlobeIcon, LanguagePicker } from '../i18n/LanguagePicker'
 import { useSession } from '../store/session'
 import { SheetContext, type SheetState } from './sheetState'
+import { DateInput } from './DateInput'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand bg-linear-to-br from-brand to-brand-deep text-brand-ink font-semibold shadow-lg shadow-brand/25 hover:brightness-110',
+  // Disabled: grey, not a faded orange (navy on half-faded orange reads as brown); busy stays orange (see Button)
+  primary:
+    'bg-action text-action-ink font-semibold active:bg-action-deep disabled:opacity-60 disabled:bg-raised disabled:text-muted disabled:border disabled:border-line',
   secondary: 'bg-raised text-ink border border-line hover:bg-line',
-  danger: 'bg-bad/15 text-bad border border-bad/40 hover:bg-bad/25',
+  danger: 'bg-bad/15 text-bad border border-bad/40 hover:bg-bad/20',
   ghost: 'text-ink hover:bg-raised',
 }
 
@@ -32,13 +35,23 @@ export function Button({
       ref={ref}
       type="button"
       {...rest}
-      disabled={disabled || busy}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      // The main button stays orange while busy (with the spinner): the tap, and Enter in a form (it clicks the default
+      // button), are only blocked. Other buttons are disabled while busy, as before.
+      disabled={disabled || (busy && variant !== 'primary')}
+      aria-busy={busy || rest['aria-busy'] || undefined}
+      aria-disabled={(busy && variant === 'primary') || rest['aria-disabled'] || undefined}
+      onClick={busy && variant === 'primary' ? (e) => e.preventDefault() : rest.onClick}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
     >
       {busy && <Spinner small />}
       {children}
     </button>
   )
+}
+
+/** A date field's props for DateInput (it is a text box underneath, so not type="date"). */
+function withoutType<T extends { type?: unknown; value?: unknown }>({ type: _type, value: _value, ...rest }: T) {
+  return rest
 }
 
 export function Field({
@@ -53,13 +66,25 @@ export function Field({
       <label htmlFor={id} className="text-sm font-medium text-muted">
         {label}
       </label>
-      <input
-        id={id}
-        {...rest}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`min-h-12 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-line'}`}
-      />
+      {rest.type === 'date' ? (
+        // dd/mm/yyyy in every language, whatever the phone's own date format
+        <DateInput
+          id={id}
+          {...withoutType(rest)}
+          value={String(rest.value ?? '')}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          className={`min-h-12 min-w-0 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
+        />
+      ) : (
+        <input
+          id={id}
+          {...rest}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          className={`min-h-12 min-w-0 rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
+        />
+      )}
       {error ? (
         <p id={`${id}-error`} className="text-sm text-bad">
           {error}
@@ -70,6 +95,21 @@ export function Field({
         </p>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * A row that opens another screen: its words on the left (wrapping, however long the language makes them) and a
+ * "›" on the right that keeps its own room, with a gap, so the words never run into it.
+ */
+export function LinkRow({ to, state, children }: { to: string; state?: unknown; children: ReactNode }) {
+  return (
+    <Link to={to} state={state} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+      <span aria-hidden className="shrink-0 text-muted">
+        ›
+      </span>
+    </Link>
   )
 }
 
@@ -179,11 +219,15 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
   )
 }
 
+/** The short name in the tab screens' top bar: a letter or two in the language's own script */
+const SHORT_LANGUAGE: Record<string, string> = { en: 'EN', hi: 'हि', te: 'తె', mr: 'म', ta: 'த', kn: 'ಕ' }
+
 /**
  * The globe and the language showing (in its own script): opens the languages in a sheet. For screens where More, and
- * its language card, can't be opened yet (sign-up, registration, the wait for approval, the start).
+ * its language card, can't be opened yet (sign-up, registration, the wait for approval, the start), and the tab
+ * screens' top bar (`compact`: a round button with the globe and a short name; the full name is in its label).
  */
-export function LanguageButton({ className = '', stacked = false }: { className?: string; stacked?: boolean }) {
+export function LanguageButton({ className = '', stacked = false, compact = false }: { className?: string; stacked?: boolean; compact?: boolean }) {
   const t = useT()
   const lang = useLanguage()
   const [open, setOpen] = useState(false)
@@ -195,15 +239,17 @@ export function LanguageButton({ className = '', stacked = false }: { className?
         aria-label={t('language.button', { name })}
         onClick={() => setOpen(true)}
         className={
-          stacked
-            ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
-              `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
-            : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
+          compact
+            ? `inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
+            : stacked
+              ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
+                `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
+              : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
         }
       >
-        <GlobeIcon size={stacked ? 18 : undefined} />
-        <span lang={lang} className={stacked ? 'text-[11px] leading-tight' : undefined}>
-          {name}
+        <GlobeIcon size={compact ? 14 : stacked ? 18 : undefined} />
+        <span lang={lang} className={compact ? 'text-xs font-semibold' : stacked ? 'text-[11px] leading-tight' : undefined}>
+          {compact ? (SHORT_LANGUAGE[lang] ?? lang) : name}
         </span>
       </button>
       {/* Out of the header: its backdrop blur would hold a fixed panel inside it */}
@@ -220,6 +266,9 @@ export function LanguageButton({ className = '', stacked = false }: { className?
 
 /** Set by a layout (registration) whose every screen shows the language beside Help. */
 export const LanguageInHeader = createContext(false)
+
+/** True inside the tab screens (Shell): their top bar (AppHeader) carries Help, so Page shows its title as a heading. */
+export const InTabShell = createContext(false)
 
 /**
  * A screen with a title bar; `back` shows a back arrow. Every screen gets Help at the top right (HelpButton: not on
@@ -255,6 +304,21 @@ export function Page({
   const t = useT()
   const navigate = useNavigate()
   const withLanguage = useContext(LanguageInHeader) || language
+  const inTabShell = useContext(InTabShell)
+  if (inTabShell && !back)
+    return (
+      <div className="flex flex-1 flex-col">
+        <main className="flex flex-1 flex-col gap-4 px-4 py-4">
+          {title && <h1 className="font-display text-xl font-bold break-words">{title}</h1>}
+          {children}
+        </main>
+        {footer && (
+          <div className="sticky bottom-0 border-t border-line bg-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+            {footer}
+          </div>
+        )}
+      </div>
+    )
   return (
     <div className="flex flex-1 flex-col">
       {!(title || back) && !ownHelp && (
@@ -264,7 +328,7 @@ export function Page({
         </div>
       )}
       {(title || back) && (
-        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-line bg-bg/95 px-2 backdrop-blur">
+        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 bg-surface px-2 shadow-bar">
           {back && (
             <button
               type="button"
@@ -281,13 +345,14 @@ export function Page({
           )}
           {/* Takes the room left beside Help and wraps (a long salon name on a 360px phone) instead of pushing it off */}
           {title && <h1 className={`min-w-0 flex-1 font-display text-lg font-semibold break-words ${back ? '' : 'px-2'}`}>{title}</h1>}
+          {/* The compact globe; Help a round "?" below 390 px and the "? Help" pill from 390 px, as in the customer app */}
           {withLanguage ? (
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <LanguageButton />
-              <HelpButton topic={helpTopic} leaveWarning={leaveWarning} />
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <LanguageButton compact />
+              <HelpButton compact pillFrom390 topic={helpTopic} leaveWarning={leaveWarning} />
             </div>
           ) : (
-            <HelpButton topic={helpTopic} leaveWarning={leaveWarning} />
+            <HelpButton compact pillFrom390 topic={helpTopic} leaveWarning={leaveWarning} />
           )}
         </header>
       )}
@@ -422,7 +487,7 @@ export function Chip({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand text-brand-ink font-semibold' : 'border-line bg-surface text-ink hover:bg-raised'}`}
+      className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-line bg-surface text-ink hover:bg-raised'}`}
     >
       {children}
     </button>
@@ -447,7 +512,7 @@ export function TextArea({
         {...rest}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`rounded-xl border bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-line'}`}
+        className={`rounded-xl border bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/75 focus:border-brand focus:outline-none ${error ? 'border-bad' : 'border-edge'}`}
       />
       {error ? (
         <p id={`${id}-error`} className="text-sm text-bad">
@@ -497,9 +562,9 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition ${checked ? 'bg-brand' : 'bg-line'} disabled:opacity-50`}
+      className={`relative h-8 w-14 shrink-0 rounded-full transition ${checked ? 'border border-brand bg-brand' : 'border border-edge bg-raised'} disabled:opacity-50`}
     >
-      <span className={`absolute top-1 h-6 w-6 rounded-full bg-ink transition ${checked ? 'left-7' : 'left-1'}`} />
+      <span className={`absolute top-1 h-6 w-6 rounded-full transition ${checked ? 'left-7 bg-brand-ink' : 'left-1 bg-ink'}`} />
     </button>
   )
 }

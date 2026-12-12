@@ -76,7 +76,7 @@ function AllProducts({ search }: { search: string }) {
         body={t('kiranaProducts.noProductsBody')}
         action={
           <div className="flex w-full max-w-xs flex-col gap-2">
-            <Link to="/kirana/products/new" className="flex min-h-12 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-brand-ink">
+            <Link to="/kirana/products/new" className="flex min-h-12 items-center justify-center rounded-xl bg-action active:bg-action-deep px-4 font-semibold text-action-ink">
               {t('kiranaSetup.addFirstProduct')}
             </Link>
             {shop.status === 'PENDING_VISIT' && (

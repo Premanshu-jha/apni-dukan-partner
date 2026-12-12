@@ -56,7 +56,7 @@ test('someone without a shop accepts an invitation and opens the salon as its he
   await page.goto('/')
   await expect(page).toHaveURL(/\/start$/)
   await expect(page.getByText('Join Style Point?')).toBeVisible()
-  await expect(page.getByText(/Style Point \(shop code 10555, Sector 15, Noida\) invited you to join as a helper/)).toBeVisible()
+  await expect(page.getByText(/Style Point \(shop code 10555, Gachibowli, Hyderabad\) invited you to join as a helper/)).toBeVisible()
   await page.getByRole('button', { name: 'Accept', exact: true }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(page.getByText('Style Point')).toBeVisible()

@@ -75,6 +75,8 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   // Customers can book now: the needed steps are gone (the first-time tips come first, then only good-to-do steps)
   await page.goto('/salon/day')
   await expect(page.getByRole('region', { name: 'Tips for using the app' })).toBeVisible()
+  // Folded to one line: open, then skip
+  await page.getByRole('region', { name: 'Tips for using the app' }).getByRole('button', { expanded: false }).click()
   await page.getByRole('button', { name: 'Skip tips' }).click()
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
   await expect(page.getByText('Needed before customers can book')).toBeVisible()

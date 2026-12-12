@@ -47,9 +47,9 @@ describe('a kirana\'s messages (kirana switch on only)', () => {
 
 describe('Call us and WhatsApp us (one number, lib/business.ts)', () => {
   it('dials and chats with our number, the message typed in', () => {
-    expect(CALL_US).toBe('tel:+919381251613')
-    expect(whatsappUs()).toBe('https://wa.me/919381251613')
-    expect(whatsappUs('Screen: Today & more')).toBe('https://wa.me/919381251613?text=Screen%3A%20Today%20%26%20more')
+    expect(CALL_US).toBe('tel:+916301647629')
+    expect(whatsappUs()).toBe('https://wa.me/916301647629')
+    expect(whatsappUs('Screen: Today & more')).toBe('https://wa.me/916301647629?text=Screen%3A%20Today%20%26%20more')
   })
 
   it('an invited helper\'s 10-digit number gets India\'s code in front', () => {

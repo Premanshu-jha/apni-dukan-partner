@@ -18,7 +18,7 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   await expect(page.getByRole('button', { name: 'Agree and continue' })).toBeDisabled()
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
-  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-09', adult: true })
+  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-11', adult: true })
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()
@@ -269,7 +269,7 @@ test('Submit asks once more, with what is being sent; Not yet, Escape or a tap o
   const ask = page.getByRole('dialog', { name: 'Submit for the field visit?' })
   await expect(ask).toBeVisible()
   // What is going: the salon, its address, how many services and open days
-  await expect(ask.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
+  await expect(ask.getByText('Shop 12, Kondapur Main Road, Kondapur, Hyderabad 500084')).toBeVisible()
   await expect(ask.getByText(/3 services · open \d days? a week/)).toBeVisible()
   await expect(ask.getByText('our field team calls you to fix a time and visits Shine Unisex Salon', { exact: false })).toBeVisible()
   // Not yet has the focus: a held Enter can't submit

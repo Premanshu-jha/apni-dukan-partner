@@ -34,7 +34,7 @@ export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
 /** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
-export const POLICY_VERSION = '2026-12-09'
+export const POLICY_VERSION = '2026-12-11'
 
 export interface MockUser {
   id: string
@@ -551,7 +551,7 @@ export class MockApi {
     return {
       readable: true, tradeLicence: true, looksEdited: false, provisional: false, salonTrade: true,
       issuingBody: 'Greater Hyderabad Municipal Corporation', licenceNumber: 'TR-0934-422-0003', tradeName: 'Shine Unisex Salon',
-      ownerName: 'Ravi Kumar', address: 'Shop 12, Ithum Tower', pincode: '201309', tradeCategory: 'Saloon', validUntil: '2027-03-31', ...over,
+      ownerName: 'Ravi Kumar', address: 'Shop 12, Kondapur Main Road', pincode: '500084', tradeCategory: 'Saloon', validUntil: '2027-03-31', ...over,
     }
   }
 
@@ -572,10 +572,10 @@ export class MockApi {
       shopCode: 10234,
       name: 'Shine Unisex Salon',
       ownerName: 'Ravi Kumar',
-      addressLine: 'Shop 12, Ithum Tower',
-      area: 'Sector 62',
-      city: 'Noida',
-      pincode: '201309',
+      addressLine: 'Shop 12, Kondapur Main Road',
+      area: 'Kondapur',
+      city: 'Hyderabad',
+      pincode: '500084',
       latitude: 28.627,
       longitude: 77.372,
       gstin: null,
@@ -593,7 +593,7 @@ export class MockApi {
       registrationDocCheckedAt: '2026-10-01T05:00:00Z',
       licenceCheck: 'PASSED',
       licenceCheckReason: null,
-      licenceValidUntil: '2099-03-31',
+      licenceValidUntil: '2027-03-31',
       licenceCheckSince: '2026-10-01T04:59:00Z',
       licenceRead: null,
       recheckSince: null,
@@ -670,7 +670,7 @@ export class MockApi {
 
   /** The owner of another shop asks this person (by phone) to take it over (ShopOwnershipService.requestHandover). */
   offerHandover(over: Json = {}): Json {
-    const shop = MockApi.shopOf({ id: 'shop9', shopCode: 10777, name: 'Royal Cuts', ownerName: 'Suresh Rao', area: 'Sector 18', status: 'APPROVED', type: 'SALON', ...over })
+    const shop = MockApi.shopOf({ id: 'shop9', shopCode: 10777, name: 'Royal Cuts', ownerName: 'Suresh Rao', area: 'Madhapur', status: 'APPROVED', type: 'SALON', ...over })
     const now = Date.now()
     const view = {
       id: `h${++this.n}`, shopId: shop.id, shopCode: shop.shopCode, shopName: shop.name, type: shop.type, area: shop.area,
@@ -683,7 +683,7 @@ export class MockApi {
 
   /** Another shop's owner invites this person's phone (ShopInvitesService.inviteHelper / inviteBarber). */
   offerInvite(role: 'HELPER' | 'BARBER' = 'HELPER', over: Json = {}): Json {
-    const shop = MockApi.shopOf({ id: 'shop8', shopCode: 10555, name: 'Style Point', ownerName: 'Anil Gupta', area: 'Sector 15', status: 'APPROVED', type: 'SALON', ...over })
+    const shop = MockApi.shopOf({ id: 'shop8', shopCode: 10555, name: 'Style Point', ownerName: 'Anil Gupta', area: 'Gachibowli', status: 'APPROVED', type: 'SALON', ...over })
     const now = Date.now()
     const view = {
       id: `i${++this.n}`, shopId: shop.id, shopCode: shop.shopCode, shopName: shop.name, type: shop.type, area: shop.area,
@@ -2433,7 +2433,7 @@ export class MockApi {
       return ok(200, {
         keyId: 'rzp_test_e2e', subscriptionId: s.subscriptionId, name: 'Clozest',
         description: `Salon subscription: ₹500 a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
-        image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0B0F26',
+        image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44',
         prefill: { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }, firstChargeAt: first,
         testMode: !this.liveKeys,
       })
