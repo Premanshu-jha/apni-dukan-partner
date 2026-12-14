@@ -299,10 +299,11 @@ export function Counter() {
 
       {cart.lines.length > 0 && !cart.unsure && (
         <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] -mx-4 grid grid-cols-3 gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur">
-          <Button busy={busy} onClick={() => save('CASH')} aria-label={t('kiranaCounter.cashAria', { amount: rupees(total) })}>
+          {/* Cash, UPI and khata are the customer's choice, all alike; Scan stays the counter's one orange button */}
+          <Button variant="secondary" busy={busy} onClick={() => save('CASH')} aria-label={t('kiranaCounter.cashAria', { amount: rupees(total) })}>
             {t('kiranaCounter.cash')}
           </Button>
-          <Button busy={busy} onClick={() => save('UPI')} aria-label={t('kiranaCounter.upiAria', { amount: rupees(total) })}>
+          <Button variant="secondary" busy={busy} onClick={() => save('UPI')} aria-label={t('kiranaCounter.upiAria', { amount: rupees(total) })}>
             {t('kiranaCounter.upi')}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => setKhata(true)} aria-label={t('kiranaCounter.khataAria', { amount: rupees(total) })}>

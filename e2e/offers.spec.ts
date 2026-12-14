@@ -42,8 +42,8 @@ test('the owner makes an offer for some services and hours, sees both prices and
   const offers = page.getByRole('list', { name: 'Offers' })
   await expect(offers).toContainText('25% off')
   await expect(offers.getByText('25% off', { exact: true })).toHaveClass(/text-accent/)   // a coming-up deal is the logo's orange
-  // ...in its light shade (#ffc091), clearly not the main button's orange (#f58a07) just above it
-  await expect(offers.getByText('25% off', { exact: true })).toHaveCSS('color', 'rgb(255, 192, 145)')
+  // ...in its light shade (#ffbe7b), clearly not the main button's orange (#f58a07) just above it
+  await expect(offers.getByText('25% off', { exact: true })).toHaveCSS('color', 'rgb(255, 190, 123)')
   await expect(page.getByRole('link', { name: 'New offer' })).toHaveCSS('background-color', 'rgb(245, 138, 7)')
   await expect(offers).toContainText('Haircut, Beard trim')
   await expect(offers).toContainText('12:00 PM–4:00 PM')

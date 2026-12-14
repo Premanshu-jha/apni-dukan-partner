@@ -869,13 +869,20 @@ and keeps whatever was typed.
   (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
 - **The bell's count** is read every minute only while the app is in view (one query for the whole app).
-- **Two oranges that look different, as the two blues do:** `accent` is now the light orange (peach) **#ffc091**
-  (was #ff9a1a, which looked the same as the main button's #f58a07). The main button stays `action` #f58a07, the
-  strongest orange on a screen; pressed stays `action-deep` #e36a00 (the logo's own end stop). Offer prices, "% off",
-  stars, "New reply", the unread badge and the Help dot use the light orange (10.2:1 on navy, 8.2 on raised; navy on the
-  badge 10.2). Unread messages are tinted from the main orange (`border-action/40 bg-action/5`), because a light
-  orange tinted over navy turns grey. `src/theme.test.ts` checks the two oranges stay apart (1.55:1) and that nothing is
-  tinted from `accent`; e2e:offers checks the offer's colour next to the orange New offer button.
+- **Two oranges that look different, as the two blues do, and where each goes:** `accent` is now the light orange
+  (peach) **#ffbe7b** (was #ff9a1a, which looked the same as the main button's #f58a07: 1.16:1, now 1.51:1). The main
+  button stays `action` #f58a07, the only main-orange fill on a screen; pressed stays `action-deep` #e36a00. Peach is
+  for good news only: offer prices, "% off", stars, "New reply", the unread badge and the Help dot (9.98:1 on navy,
+  7.97 on raised). No orange alpha tints (over navy they mix to a muddy grey): unread messages are `bg-surface` with
+  `border-accent/45` and a 4 px solid peach strip on the left. The bell's badge is 18 px, peach with navy text. Audit
+  fixes, so a screen never has two orange buttons: on Today, "Add my salon to Google", "Share my salon" and a
+  hand-over request's "Accept" are secondary beside "+ Walk-in" (Accept stays orange on Start and Home); on the
+  address step, "Save and continue" is secondary until there is a pin ("Use my location" is the orange one); at the
+  kirana counter, "Cash" and "UPI" are secondary like "Khata", beside "Scan". The drawn kirana photo guides keep the main orange as a drawing colour
+  (the documented exception: pictures, never tapped). `src/theme.test.ts` enforces the rules (no orange tints in any
+  form or in CSS, action only as a main-button fill or in the guides, peach never a button, a large fill or behind
+  light text); `e2e/helpers.ts` checks the screen every e2e test ends on (one main-orange fill at most, no large peach
+  fill, navy text on peach).
 
 ### Unreleased — run by Clozest Network Private Limited
 
