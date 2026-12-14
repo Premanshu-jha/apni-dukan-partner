@@ -19,7 +19,7 @@ import { spaceBefore, useT } from '../../i18n'
 import { HelpIcon } from './HelpButton'
 import { HowToAnswers } from './HowTo'
 import { OpenRequestPicker } from './OpenRequestPicker'
-import { aboutClosed, CHECKING_MS, modeOf, screenKey, targetFrom, type Target, type Why } from './openRequests'
+import { aboutClosed, CHECKING_MS, modeOf, openRequests, screenKey, targetFrom, type Target, type Why } from './openRequests'
 import { addToOpen } from './addToOpen'
 import { safeFrom } from './links'
 import { unreadReplies, useHelpSeen } from './seen'
@@ -312,6 +312,11 @@ function MessageForm() {
     why,
     now,
   })
+  // The list came after the form had offered a new request and they already typed: it stays a new request ("It's
+  // about something else" chosen), so the subject stays and Send stays ready; the open ones are there to tap
+  if (slow && to === undefined && open.data && openRequests(open.data).length > 0 && (message.trim() || subject.trim())) {
+    setTo('new')
+  }
   const adding = mode.kind === 'add' ? mode.request : null
   // The one open request, chosen for them, is kept as their choice: if our team closes it while they write, the form
   // says so (and becomes a new request) instead of quietly changing under them
