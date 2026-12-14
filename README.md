@@ -790,6 +790,17 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — writing to support while a request is open, round 3 (review panel rechecks; needs backend #103 at V115)
+
+- **A slow list after they typed:** "It's about something else" is chosen for them, so the subject and Send stay as they were.
+- **Follow-up reads keep their 4 s limit** even when a call never ends (`within()` has its own timer; `helpApi.one(id, signal)`).
+- **Screen keys** keep an item's short code, never digits-only or dashed parts (no phone numbers), and anything the backend would refuse is sent as nothing.
+- **My request after it closes:** with `canAdd: false`, or after 409 TICKET_CLOSED / 429 TOO_MANY_REOPENS, "Resolved on {date}. Need more help? Start a new request" in place of "Write again", carrying "About CLZ-…" and what they typed. New `error.TICKET_CLOSED` / `error.TOO_MANY_REOPENS` texts in all 6 languages.
+- **Moved messages:** "Our team moved some of your messages to CLZ-…" with a link.
+- **App-wide:** after moving to another screen, its heading gets the focus (not on first load, not when the screen focused something itself).
+- The e2e mock answers a re-sent new question with the same files with the same ticket (201), as the backend does.
+- Not built: the optional "Not needed? Discard" link (scenario O31).
+
 ### Unreleased — writing to support while a request is open, round 2 (review panel; needs backend #103)
 
 - **Chosen for them only when it is safe:** one open request is chosen only if it is from this app, written on in the
