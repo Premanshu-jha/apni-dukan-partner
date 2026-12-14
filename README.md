@@ -799,7 +799,9 @@ and keeps whatever was typed.
 - **Moved messages:** "Our team moved some of your messages to CLZ-…" with a link.
 - **App-wide:** after moving to another screen, its heading gets the focus (not on first load, not when the screen focused something itself).
 - The e2e mock answers a re-sent new question with the same files with the same ticket (201), as the backend does.
-- Not built: the optional "Not needed? Discard" link (scenario O31).
+- **"Not needed? Discard"** after a request was resolved meanwhile: just after the warning (keyboard-reachable, 44 px), one confirm, then only this unsent draft is cleared (words, subject, files, saved draft); texts in all 6 languages (scenario O31).
+- **Several open, none chosen:** "Write to us" puts the focus on the first request card, as in the customer app (scenario O32).
+- Test-only: the kirana setup test waits for the last skip's answer before reading the fake backend (it read too early now and then).
 
 ### Unreleased — writing to support while a request is open, round 2 (review panel; needs backend #103)
 
