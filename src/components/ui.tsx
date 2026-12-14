@@ -275,6 +275,28 @@ export const InTabShell = createContext(false)
  * the help pages, nor a kirana's); a screen without a title bar (Today, sign-in, Start) gets it in a slim row above
  * its own top line, so it never sits on the screen's own buttons (Today's bell).
  */
+/** The path the last page opened on: null until the first page (the app's first load gets no focus move). */
+let lastPagePath: string | null = null
+
+/**
+ * After a move to another screen, its heading gets the focus, so a screen reader says where they are now (as a page
+ * load would on the web). Not on the first load, not for a change of the address's query alone, and never when the
+ * screen already put the focus somewhere in its content itself (a form field, a warning).
+ */
+function usePageHeading() {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const before = lastPagePath
+    lastPagePath = pathname
+    if (before === null || before === pathname) return
+    // The screen focused something of its own (inside its <main>): left there. A tab bar's link keeps no claim.
+    if (document.activeElement?.closest('main')) return
+    heading.current?.focus({ preventScroll: true })
+  }, [pathname])
+  return heading
+}
+
 export function Page({
   title,
   back,
@@ -303,13 +325,18 @@ export function Page({
 }) {
   const t = useT()
   const navigate = useNavigate()
+  const heading = usePageHeading()
   const withLanguage = useContext(LanguageInHeader) || language
   const inTabShell = useContext(InTabShell)
   if (inTabShell && !back)
     return (
       <div className="flex flex-1 flex-col">
         <main className="flex flex-1 flex-col gap-4 px-4 py-4">
-          {title && <h1 className="font-display text-xl font-bold break-words">{title}</h1>}
+          {title && (
+            <h1 ref={heading} tabIndex={-1} className="font-display text-xl font-bold break-words focus:outline-none">
+              {title}
+            </h1>
+          )}
           {children}
         </main>
         {footer && (
@@ -344,7 +371,15 @@ export function Page({
             </button>
           )}
           {/* Takes the room left beside Help and wraps (a long salon name on a 360px phone) instead of pushing it off */}
-          {title && <h1 className={`min-w-0 flex-1 font-display text-lg font-semibold break-words ${back ? '' : 'px-2'}`}>{title}</h1>}
+          {title && (
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className={`min-w-0 flex-1 font-display text-lg font-semibold break-words focus:outline-none ${back ? '' : 'px-2'}`}
+            >
+              {title}
+            </h1>
+          )}
           {/* The compact globe; Help a round "?" below 390 px and the "? Help" pill from 390 px, as in the customer app */}
           {withLanguage ? (
             <div className="ml-auto flex shrink-0 items-center gap-1">
