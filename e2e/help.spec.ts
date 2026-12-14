@@ -58,6 +58,7 @@ test('My requests: from You or Need help; support replies show; adding sends it 
   expect(t.messages.filter((m) => !m.fromSupport)).toHaveLength(2)
 
   t.status = 'RESOLVED'
+  t.resolvedAt = new Date().toISOString()
   await page.reload()
   await page.getByLabel('Write again (opens it again)').fill('It did not come on Monday.')
   await page.getByRole('button', { name: 'Send' }).click()
