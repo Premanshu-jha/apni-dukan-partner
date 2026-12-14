@@ -591,6 +591,10 @@ export interface MyRequest {
   source?: 'CUSTOMER' | 'PARTNER' | 'WHATSAPP' | 'EMAIL' | 'EMAIL_MANUAL'
   /** When the grievance promise says it is resolved by (15 days); null once resolved. Missing before V114. */
   dueBy?: string | null
+  /** When it was resolved; null while open. Missing before V115. */
+  resolvedAt?: string | null
+  /** Writing on it is taken (open, or resolved within 7 days); false: start a new request. Missing before V115. */
+  canAdd?: boolean
 }
 
 /** A message on my request: mine, or support's reply (with the support person's first name when known). */
@@ -624,6 +628,8 @@ export interface RequestFile {
 export interface MyRequestDetail {
   ticket: MyRequest
   messages: MyRequestMessage[]
+  /** Where some of their messages on it were moved by support (new requests), oldest first. Missing before V115. */
+  movedTo?: Array<{ ticketId: string; number: string; at: string }>
 }
 
 /**
