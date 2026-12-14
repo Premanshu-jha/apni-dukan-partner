@@ -177,7 +177,8 @@ export function Counter() {
       <SetupCard />
       {!owner && <HelperHint shopId={shop.id} shopName={shop.name} userId={userId} />}
       <div className="flex gap-2">
-        <Button className="flex-1" onClick={() => setScanning(true)} disabled={locked}>
+        {/* Outlined: Cash and UPI are the counter's main buttons (the owner's choice, Dec 2026) */}
+        <Button variant="secondary" className="flex-1" onClick={() => setScanning(true)} disabled={locked}>
           {t('kiranaCounter.scan')}
         </Button>
         <Button variant="secondary" className="flex-1" onClick={() => setOther({ name: '' })} disabled={locked}>
@@ -299,11 +300,12 @@ export function Counter() {
 
       {cart.lines.length > 0 && !cart.unsure && (
         <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] -mx-4 grid grid-cols-3 gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur">
-          {/* Cash, UPI and khata are the customer's choice, all alike; Scan stays the counter's one orange button */}
-          <Button variant="secondary" busy={busy} onClick={() => save('CASH')} aria-label={t('kiranaCounter.cashAria', { amount: rupees(total) })}>
+          {/* Cash and UPI are the counter's main action, one pair in the main orange (data-orange-pair: counted once by
+              the e2e placement check); Khata stays secondary. busy keeps a double tap to one sale. */}
+          <Button data-orange-pair="pay" busy={busy} onClick={() => save('CASH')} aria-label={t('kiranaCounter.cashAria', { amount: rupees(total) })}>
             {t('kiranaCounter.cash')}
           </Button>
-          <Button variant="secondary" busy={busy} onClick={() => save('UPI')} aria-label={t('kiranaCounter.upiAria', { amount: rupees(total) })}>
+          <Button data-orange-pair="pay" busy={busy} onClick={() => save('UPI')} aria-label={t('kiranaCounter.upiAria', { amount: rupees(total) })}>
             {t('kiranaCounter.upi')}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => setKhata(true)} aria-label={t('kiranaCounter.khataAria', { amount: rupees(total) })}>

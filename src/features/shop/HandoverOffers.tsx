@@ -20,7 +20,8 @@ import { LeaveShop } from '../profile/LeaveShop'
  * the start screen (no shop yet) and of the day board, and on its own page (/handover, where the message points).
  * Nothing is drawn while there are none, unless `page` (then it says so).
  */
-/** `quiet`: on Today, where + Walk-in is the screen's one orange button, Accept is secondary. */
+/** `quiet`: Accept is secondary where something else is the screen's one orange button (+ Walk-in on Today, an
+    invitation's Accept on Start and Home). */
 export function HandoverOffers({ page = false, quiet = false }: { page?: boolean; quiet?: boolean }) {
   const t = useT()
   const incoming = useIncomingHandovers()
