@@ -125,6 +125,9 @@ function NeedsEmail() {
 }
 
 /** The help page's top: the actions first (Call us / WhatsApp us, then Write to us), then the answers. */
+/** Write to us was tapped (not a link that opened the form): once the list is read, the choice gets the focus. */
+let focusChoiceNext = false
+
 function HelpHome() {
   const t = useT()
   const [params, setParams] = useSearchParams()
@@ -137,7 +140,8 @@ function HelpHome() {
   // No shop yet, but "What do you run?" was answered with a kirana: the early answers are a salon's
   const kiranaRegistering = (!ready || shop.data === null) && kiranaOn() && loadRegisterKind(user?.id) === 'KIRANA'
   // Opens the form in this same page, as a step of its own: Back comes back here
-  const write = (extra: { about?: string; text?: string } = {}) =>
+  const write = (extra: { about?: string; text?: string } = {}) => {
+    focusChoiceNext = true
     setParams((p) => {
       const next = new URLSearchParams(p)
       next.set('write', '1')
@@ -147,6 +151,7 @@ function HelpHome() {
       if (extra.text) next.set('text', extra.text)
       return next
     })
+  }
   return (
     <Page title={t('help.title')} back={from ? true : '/'} language={!ready}>
       <TalkToUs about={topic ?? from} shopCode={shop.data?.shopCode} />
@@ -336,6 +341,16 @@ function MessageForm() {
     warning?.focus()
   }, [fallbackSeen])
   useEffect(() => {
+    // Several open and none chosen, after a tap on Write to us: the first request card (the choice comes first).
+    // Inside the page's <main>, so the heading focus after a screen change leaves it there.
+    if (!focusChoiceNext || mode.kind === 'checking') return
+    focusChoiceNext = false
+    if (mode.kind !== 'choose') return
+    const first = document.querySelector<HTMLInputElement>('input[name="help-to"]')
+    first?.focus()
+    first?.scrollIntoView({ block: 'center' })
+  }, [mode.kind])
+  useEffect(() => {
     if (mode.kind !== 'checking') return
     const timer = setTimeout(() => setSlow(true), CHECKING_MS)
     return () => clearTimeout(timer)
@@ -395,6 +410,16 @@ function MessageForm() {
       // The banner adds "What you wrote is kept"; a file's answer says which file, and to add it again
       setError(isApiError(err, 'VALIDATION_FAILED') ? sendError(err.details, messageOf(err)) : messageOf(err))
     }
+  }
+
+  /** "Not needed? Discard" (after one confirm): this unsent draft only, never anything already sent. */
+  function discardDraft() {
+    setSubject('')
+    setMessage('')
+    setAuto(undefined)
+    files.clear()
+    storage.remove(DRAFT_KEY)
+    document.getElementById('help-message')?.focus()
   }
 
   async function send(e: React.FormEvent) {
@@ -537,7 +562,13 @@ function MessageForm() {
           </div>
         </Banner>
       )}
-      {open.data && mode.kind !== 'checking' && <OpenRequestPicker list={open.data} mode={mode} app="PARTNER" onChoose={setTo} />}
+      {open.data && mode.kind !== 'checking' && <OpenRequestPicker
+          list={open.data}
+          mode={mode}
+          app="PARTNER"
+          onChoose={setTo}
+          onDiscard={message.trim() || files.fileIds.length > 0 || files.sending || files.failed ? discardDraft : undefined}
+        />}
       <form onSubmit={send} className="flex flex-col gap-4" noValidate>
         {/* The subject box only for a new request (what is hidden is never sent); adding, the link's subject is a line */}
         {mode.kind === 'new' && (
