@@ -76,10 +76,13 @@ test('a new kirana: the counter says what to do, a page of the list is read, and
   await page.getByRole('button', { name: 'Bring back' }).click()
   await page.getByRole('link', { name: 'Check the line you brought back' }).click()
   await page.getByRole('button', { name: 'Skip this line' }).click()
+  // The skip's answer has come (the screen moved on) before the fake backend's state is read: the click alone
+  // returns as soon as the request is sent
+  await expect(page.getByText('All lines checked')).toBeVisible()
+  await expect.poll(() => api.kirana.lines.map((l) => l.status)).toEqual(['ADDED', 'ADDED', 'SKIPPED'])
 
   const made = api.kirana.products.map((p) => [p.name, p.stock, p.unit])
   expect(made).toEqual([['Tata Salt 1 kg', 12, 'PIECE'], ['Toor dal', 24.5, 'KG']])
-  expect(api.kirana.lines.map((l) => l.status)).toEqual(['ADDED', 'ADDED', 'SKIPPED'])
 })
 
 test('twenty lines at a time: the next twenty are read once these are done, never in a loop', async ({ page, context, api }) => {
