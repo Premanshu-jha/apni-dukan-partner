@@ -15,6 +15,7 @@ import { helpHref, safeFrom } from './links'
 import { useT } from '../../i18n'
 import { NeedOlder } from './NeedOlder'
 import { aboutClosed } from './openRequests'
+import { nextKey } from './drafts'
 
 /** The backend's limits for adding to a request (TicketService.addToMine). */
 const ADD_MIN = 2
@@ -141,6 +142,9 @@ export function RequestDetail() {
   const [closedNow, setClosedNow] = useState<string | null>(null)
   const navigate = useNavigate()
   const sending = useRef(false)
+  useEffect(() => {
+    if (closedNow) document.getElementById('help-start-new')?.focus()   // refused: the way on, read out with its reason
+  }, [closedNow])
 
   useEffect(() => {
     if (text.trim()) storage.setJson(key, text)
@@ -195,10 +199,10 @@ export function RequestDetail() {
 
   /** A new request about this one: its subject "About CLZ-1001: …" and what they typed, as Need help's draft. */
   function startNew() {
-    storage.setJson(`pd.helpDraft.${user.id}`, {
+    // Handed to Need help, which never replaces a draft of theirs with it (it asks)
+    storage.setJson(nextKey(user.id), {
       subject: aboutClosed(ticket.number, ticket.subject, t('help.aboutClosedPrefix')),
       message: text,
-      to: 'new',
     })
     storage.remove(key)
     navigate(helpHref({ write: true }))
@@ -261,7 +265,9 @@ export function RequestDetail() {
             {closedNow ?? (ticket.resolvedAt ? t('help.resolvedOn', { date: fullDate(dateOfIst(ticket.resolvedAt)) }) : t('help.closedNow'))}{' '}
             {t('help.needMoreHelp')}
           </p>
-          <Button onClick={startNew}>{t('help.startNewRequest')}</Button>
+          <Button id="help-start-new" onClick={startNew}>
+            {t('help.startNewRequest')}
+          </Button>
         </section>
       ) : (
       <form onSubmit={send} className="flex flex-col gap-2" noValidate>

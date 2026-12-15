@@ -19,6 +19,7 @@ import { spaceBefore, useT } from '../../i18n'
 import { HelpIcon } from './HelpButton'
 import { HowToAnswers } from './HowTo'
 import { OpenRequestPicker } from './OpenRequestPicker'
+import { nextKey } from './drafts'
 import { aboutClosed, CHECKING_MS, modeOf, openRequests, screenKey, targetFrom, type Target, type Why } from './openRequests'
 import { addToOpen } from './addToOpen'
 import { safeFrom } from './links'
@@ -258,7 +259,15 @@ function MessageForm() {
   const files = useAttachments()
   const from = safeFrom(params.get('from'))
   // What the link fills in (subject at most what the backend takes)
-  const [offered] = useState(() => ({ subject: (params.get('about') ?? '').slice(0, SUBJECT_MAX), message: params.get('text') ?? '' }))
+  const [next] = useState(() => storage.getJson<{ subject: string; message: string }>(nextKey(user.id)))
+  const [offered] = useState(() =>
+    next
+      ? { subject: next.subject.slice(0, SUBJECT_MAX), message: next.message }
+      : { subject: (params.get('about') ?? '').slice(0, SUBJECT_MAX), message: params.get('text') ?? '' },
+  )
+  useEffect(() => {
+    if (next) storage.remove(nextKey(user.id))   // once (removed here, not while reading: React may read twice)
+  }, [next, user.id])
   // A draft the person wrote is never replaced: it stays, and they are asked whether to start the linked one instead.
   // The same one again (back from a detour), or one that is only what the app filled in, isn't asked about.
   const [start] = useState(() => {
@@ -269,7 +278,8 @@ function MessageForm() {
       const sameText = !offered.message || draft!.message.includes(offered.message.trim())
       return { draft: draft!, ask: linked && !(same && sameText) }
     }
-    return { draft: linked ? { ...offered, auto: offered } : draft, ask: false }
+    // From a closed request: a new request, as they asked (nothing to choose)
+    return { draft: linked ? { ...offered, auto: offered, ...(next ? { to: 'new' } : {}) } : draft, ask: false }
   })
   const [asking, setAsking] = useState(start.ask)
   const [auto, setAuto] = useState(start.draft?.auto)
@@ -340,15 +350,26 @@ function MessageForm() {
     warning?.scrollIntoView({ block: 'center' })
     warning?.focus()
   }, [fallbackSeen])
+  /** Come from "Start a new request" on a closed request: the message box gets the focus once the form is ready. */
+  const focusNext = useRef(Boolean(next))
   useEffect(() => {
-    // Several open and none chosen, after a tap on Write to us: the first request card (the choice comes first).
-    // Inside the page's <main>, so the heading focus after a screen change leaves it there.
-    if (!focusChoiceNext || mode.kind === 'checking') return
+    // Once the form knows what it is (after a tap on Write to us, or from a closed request), as in the customer app:
+    // several open and none chosen, the first request card (the choice comes first); adding to one, the message box;
+    // a new request, the subject box. From a closed request, always the message box (their words, the subject set).
+    // All inside the page's <main>, so the heading focus after a screen change leaves it there.
+    if ((!focusChoiceNext && !focusNext.current) || mode.kind === 'checking') return
+    const fromClosed = focusNext.current
     focusChoiceNext = false
-    if (mode.kind !== 'choose') return
-    const first = document.querySelector<HTMLInputElement>('input[name="help-to"]')
-    first?.focus()
-    first?.scrollIntoView({ block: 'center' })
+    focusNext.current = false
+    const box = fromClosed
+      ? document.getElementById('help-message')
+      : mode.kind === 'choose'
+        ? document.querySelector<HTMLInputElement>('input[name="help-to"]')
+        : mode.kind === 'add'
+          ? document.getElementById('help-message')
+          : (document.getElementById('help-subject') ?? document.getElementById('help-message'))
+    box?.focus()
+    box?.scrollIntoView?.({ block: 'center' })
   }, [mode.kind])
   useEffect(() => {
     if (mode.kind !== 'checking') return
@@ -551,6 +572,7 @@ function MessageForm() {
                 setSubject(offered.subject)
                 setMessage(offered.message)
                 setAuto(offered)
+                if (next) setTo('new')
                 setAsking(false)
               }}
             >
