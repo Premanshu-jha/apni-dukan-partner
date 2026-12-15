@@ -928,6 +928,24 @@ and keeps whatever was typed.
   (walk-ins and the day's texts); a unit test checks every language.
 - **The language card** says "Tap 🌐 at the top any time.", and You no longer repeats the language button at its top.
 - **The bell's count** is read every minute only while the app is in view (one query for the whole app).
+- **Two oranges that look different, as the two blues do, and where each goes:** `accent` is now the light orange
+  (peach) **#ffbe7b** (was #ff9a1a, which looked the same as the main button's #f58a07: 1.16:1, now 1.51:1). The main
+  button stays `action` #f58a07, the only main-orange fill on a screen; pressed stays `action-deep` #e36a00. Peach is
+  for good news only: offer prices, "% off", stars, "New reply", the unread badge and the Help dot (9.98:1 on navy,
+  7.97 on raised). No orange alpha tints (over navy they mix to a muddy grey): unread messages are `bg-surface` with
+  `border-accent/45` and a 4 px solid peach strip on the left. The bell's badge is 18 px, peach with navy text. Audit
+  fixes, so a screen never has two orange buttons: on Today, "Add my salon to Google", "Share my salon" and a
+  hand-over request's "Accept" are secondary beside "+ Walk-in" (Accept stays orange on Start and Home); on the
+  address step, "Save and continue" is secondary until there is a pin ("Use my location" is the orange one); on Start
+  and the not-yet-live Home, "Register my salon" and "Check again" step back while a hand-over request or invitation
+  shows (its Accept is the orange one; the hand-over's only if no invitation; with several, only the first one's).
+  At the kirana counter (the owner's choice), "Cash" and "UPI" are the main-orange pair (`data-orange-pair`, counted once; still one sale per double
+  tap) and "Scan" is outlined, like "Khata". The drawn kirana photo guides keep the main orange as a drawing colour
+  (the documented exception: pictures, never tapped). `src/theme.test.ts` enforces the rules (no orange tints in any
+  form or in CSS, action only as a main-button fill or in the guides, peach never a button, a large fill or behind
+  light text; no raw orange hex in a utility or an inline style, alpha forms too); `e2e/helpers.ts` checks the screen every e2e test ends on, and
+  `e2e/orange-placement.spec.ts` / `e2e/kirana-orange-placement.spec.ts` check each screen the rules name (one
+  main-orange action at most, no large peach fill, navy text on peach).
 
 ### Unreleased — run by Clozest Network Private Limited
 

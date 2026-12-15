@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { refreshSession } from '../../api/client'
 import { messageOf } from '../../api/errors'
-import { fetchMyShop, shopApi, shopKeys, useMyShop } from '../../api/shop'
+import { fetchMyShop, shopApi, shopKeys, useMyShop, useOffersWaiting } from '../../api/shop'
 import { Banner, Button, Card, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { kiranaOn } from '../../lib/config'
@@ -45,6 +45,7 @@ export function Start() {
   const navigate = useNavigate()
   const user = useSession((s) => s.user)!
   const shop = useMyShop()
+  const offers = useOffersWaiting()
   const [worker, setWorker] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -90,7 +91,8 @@ export function Start() {
       {note && <Banner tone="info">{note}</Banner>}
       {shop.isError && <Banner tone="bad">{messageOf(shop.error)}</Banner>}
       <InviteOffers />
-      <HandoverOffers />
+      {/* One main-orange button: an Accept while a request or invitation shows (the hand-over's only if no invitation) */}
+      <HandoverOffers quiet={offers.invites > 0} />
       {!worker ? (
         <div className="flex flex-col gap-3">
           <Card className="flex flex-col gap-3">
@@ -98,7 +100,7 @@ export function Start() {
             <p className="text-sm text-muted">
               {t(w.ownBody)}
             </p>
-            <Button onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
+            <Button variant={offers.any ? 'secondary' : 'primary'} onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
           </Card>
           <Card className="flex flex-col gap-3">
             <p className="text-lg font-semibold">{t(w.workTitle)}</p>
@@ -116,7 +118,7 @@ export function Start() {
           </p>
           <p className="text-center text-2xl font-bold tracking-wide">+91 {formatPhone(user.phone)}</p>
           {notice && <Banner tone="info">{notice}</Banner>}
-          <Button busy={busy} onClick={checkAgain}>
+          <Button variant={offers.any ? 'secondary' : 'primary'} busy={busy} onClick={checkAgain}>
             {t('register.invitedCheckAgain')}
           </Button>
           <Button variant="ghost" onClick={() => setWorker(false)}>

@@ -874,7 +874,8 @@ export function RegisterDetails({
           {request ? t(kirana ? 'register.sentToFieldTeamKirana' : 'register.sentToFieldTeam') : t('register.saved')}
         </Banner>
       )}
-      <Button busy={busy} onClick={save}>
+      {/* One orange button at a time: Use my location until the salon has a pin, then this */}
+      <Button variant={pin ? 'primary' : 'secondary'} busy={busy} onClick={save}>
         {request ? (request.waiting ? t('register.sendChangedRequest') : t('register.sendToFieldTeam')) : edit ? (confirmRecheck ? t('register.saveAndRecheck') : t('common.save')) : t('register.saveAndContinue')}
       </Button>
       {!edit && !request && (
