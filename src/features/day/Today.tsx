@@ -240,7 +240,7 @@ export function Today() {
       {/* A live salon's changes wait for the field team (the owner's only: the backend sends recheckSince to him) */}
       <RecheckWaiting />
       {/* A request to take over a shop (this one, as its helper or barber, or another) */}
-      {shop.myRole !== 'OWNER' && <HandoverOffers />}
+      {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
       {kept && <Banner tone="good">{t('day.walkInKeptDone', kept)}</Banner>}

@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useSalonHours, useServices } from '../../api/salon'
 import { shopAsk } from './TeamReasons'
-import { useShop } from '../../api/shop'
+import { useOffersWaiting, useShop } from '../../api/shop'
 import { Button, Card, EmptyState, Loading, Page } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
 import { useT } from '../../i18n'
@@ -72,9 +72,11 @@ function NotLiveYet() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const recheck = useRecheckShop()
+  const offers = useOffersWaiting()
   return (
     <Page title={shop.name} language>
-      <HandoverOffers />
+      {/* One main-orange button: an Accept while a request or invitation shows (the hand-over's only if no invitation) */}
+      <HandoverOffers quiet={offers.invites > 0} />
       <InviteOffers />
       <EmptyState
         title={
@@ -87,7 +89,7 @@ function NotLiveYet() {
             ? t(shop.type === 'KIRANA' ? 'shop.notLiveRegisteredBodyKirana' : 'shop.notLiveRegisteredBody', { ownerName: shop.ownerName, name: shop.name })
             : t(shop.type === 'KIRANA' ? 'shop.notLiveRegisteringBodyKirana' : 'shop.notLiveRegisteringBody', { ownerName: shop.ownerName, name: shop.name })
         }
-        action={<Button onClick={() => recheck()}>{t('shop.checkAgain')}</Button>}
+        action={<Button variant={offers.any ? 'secondary' : 'primary'} onClick={() => recheck()}>{t('shop.checkAgain')}</Button>}
       />
       {/* Joined by mistake, or another salon's invitation to accept: More can't be opened yet, so Leave is here */}
       <LeaveShop />

@@ -67,12 +67,13 @@ export function InviteOffers({ page = false }: { page?: boolean }) {
       {note && <Banner tone="info">{note}</Banner>}
       {list.length === 0
         ? page && <EmptyState title={t('shop.invitesNoneTitle')} body={t('shop.invitesNoneBody')} />
-        : list.map((v) => <Invite key={v.id} invite={v} onNote={setNote} />)}
+        : list.map((v, i) => <Invite key={v.id} invite={v} onNote={setNote} quiet={i > 0} />)}
     </>
   )
 }
 
-function Invite({ invite, onNote }: { invite: IncomingInvite; onNote: (text: string | null) => void }) {
+/** `quiet`: a later invitation's Accept is secondary, so only the first one's is the screen's main-orange button. */
+function Invite({ invite, onNote, quiet }: { invite: IncomingInvite; onNote: (text: string | null) => void; quiet: boolean }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -156,7 +157,7 @@ function Invite({ invite, onNote }: { invite: IncomingInvite; onNote: (text: str
       {error && <Banner tone="bad">{error}</Banner>}
       {inAnother && mine && !moreOpensFor(mine) && <LeaveShop shop={mine} then="/invites" />}
       <div className="flex gap-2">
-        <Button className="flex-1" busy={busy === 'accept'} disabled={busy === 'decline'} onClick={() => answer('accept')}>
+        <Button variant={quiet ? 'secondary' : 'primary'} className="flex-1" busy={busy === 'accept'} disabled={busy === 'decline'} onClick={() => answer('accept')}>
           {t('shop.accept')}
         </Button>
         <Button variant="secondary" className="flex-1" busy={busy === 'decline'} disabled={busy === 'accept'} onClick={() => answer('decline')}>

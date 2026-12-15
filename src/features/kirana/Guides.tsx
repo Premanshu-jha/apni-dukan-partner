@@ -79,7 +79,7 @@ const shelves = (
       <g key={y}>
         <rect x="22" y={y} width="116" height="4" className="fill-line" />
         {[30, 46, 62, 78, 94, 110, 124].map((x, i) => (
-          <rect key={x} x={x} y={y - 16 + (i % 2) * 3} width="10" height={16 - (i % 2) * 3} rx="1.5" className={i % 3 === 0 ? 'fill-accent' : i % 3 === 1 ? 'fill-brand' : 'fill-good'} />
+          <rect key={x} x={x} y={y - 16 + (i % 2) * 3} width="10" height={16 - (i % 2) * 3} rx="1.5" className={i % 3 === 0 ? 'fill-action' : i % 3 === 1 ? 'fill-brand' : 'fill-good'} />
         ))}
       </g>
     ))}
@@ -92,7 +92,7 @@ const shopFront = (y: number) => (
     <rect x="26" y="12" width="108" height="24" rx="3" className="fill-brand" />
     {textLines(36, 19, 2, 88, 8)}
     {[0, 1, 2, 3, 4, 5].map((i) => (
-      <rect key={i} x={18 + i * 20.6} y="36" width="10.3" height="8" className="fill-accent" />
+      <rect key={i} x={18 + i * 20.6} y="36" width="10.3" height="8" className="fill-action" />
     ))}
     <rect x="66" y="58" width="28" height="46" className="fill-surface stroke-line" strokeWidth="2" />
     <rect x="28" y="56" width="28" height="22" className="fill-line" />
@@ -130,7 +130,7 @@ const DRAWINGS: Record<GuideKind, { good: ReactNode; bad: ReactNode }> = {
   pack: {
     good: (
       <g>
-        <rect x="56" y="14" width="48" height="84" rx="4" className="fill-accent" />
+        <rect x="56" y="14" width="48" height="84" rx="4" className="fill-action" />
         <rect x="60" y="34" width="40" height="22" rx="2" className="fill-ink" />
         {textLines(64, 39, 2, 32, 7)}
         <circle cx="80" cy="78" r="11" className="fill-ink stroke-good" strokeWidth="3" />
@@ -139,7 +139,7 @@ const DRAWINGS: Record<GuideKind, { good: ReactNode; bad: ReactNode }> = {
     ),
     bad: (
       <g>
-        <rect x="30" y="22" width="40" height="72" rx="4" className="fill-accent" transform="rotate(-12 50 58)" />
+        <rect x="30" y="22" width="40" height="72" rx="4" className="fill-action" transform="rotate(-12 50 58)" />
         <rect x="62" y="18" width="40" height="76" rx="4" className="fill-brand" />
         <rect x="94" y="26" width="38" height="70" rx="4" className="fill-good" transform="rotate(10 113 61)" />
         {shake}
@@ -150,7 +150,7 @@ const DRAWINGS: Record<GuideKind, { good: ReactNode; bad: ReactNode }> = {
     good: (
       <g>
         <path d="M44 100 Q36 60 52 42 L108 42 Q124 60 116 100 Z" className="fill-warn" />
-        <ellipse cx="80" cy="44" rx="30" ry="9" className="fill-accent" />
+        <ellipse cx="80" cy="44" rx="30" ry="9" className="fill-action" />
         {Array.from({ length: 14 }, (_, i) => (
           <circle key={i} cx={58 + (i % 7) * 7} cy={38 + Math.floor(i / 7) * 5} r="2.2" className="fill-ink" />
         ))}

@@ -20,7 +20,9 @@ import { LeaveShop } from '../profile/LeaveShop'
  * the start screen (no shop yet) and of the day board, and on its own page (/handover, where the message points).
  * Nothing is drawn while there are none, unless `page` (then it says so).
  */
-export function HandoverOffers({ page = false }: { page?: boolean }) {
+/** `quiet`: Accept is secondary where something else is the screen's one orange button (+ Walk-in on Today, an
+    invitation's Accept on Start and Home); with several requests only the first one's Accept is orange. */
+export function HandoverOffers({ page = false, quiet = false }: { page?: boolean; quiet?: boolean }) {
   const t = useT()
   const incoming = useIncomingHandovers()
   const [note, setNote] = useState<string | null>(null)
@@ -34,12 +36,12 @@ export function HandoverOffers({ page = false }: { page?: boolean }) {
       {note && <Banner tone="info">{note}</Banner>}
       {list.length === 0
         ? page && <EmptyState title={t('shop.offersNoneTitle')} body={t('shop.offersNoneBody')} />
-        : list.map((h) => <Offer key={h.id} offer={h} onNote={setNote} />)}
+        : list.map((h, i) => <Offer key={h.id} offer={h} onNote={setNote} quiet={quiet || i > 0} />)}
     </>
   )
 }
 
-function Offer({ offer, onNote }: { offer: IncomingHandover; onNote: (text: string | null) => void }) {
+function Offer({ offer, onNote, quiet }: { offer: IncomingHandover; onNote: (text: string | null) => void; quiet: boolean }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -132,7 +134,7 @@ function Offer({ offer, onNote }: { offer: IncomingHandover; onNote: (text: stri
       {error && !asking && <Banner tone="bad">{error}</Banner>}
       {inAnother && !asking && mine && !moreOpensFor(mine) && <LeaveShop shop={mine} then="/handover" />}
       <div className="flex gap-2">
-        <Button className="flex-1" onClick={() => setAsking(true)} disabled={busy !== null}>
+        <Button variant={quiet ? 'secondary' : 'primary'} className="flex-1" onClick={() => setAsking(true)} disabled={busy !== null}>
           {t('shop.accept')}
         </Button>
         <Button variant="secondary" className="flex-1" busy={busy === 'decline'} disabled={busy === 'accept'} onClick={() => answer('decline')}>
