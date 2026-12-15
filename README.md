@@ -879,12 +879,12 @@ and keeps whatever was typed.
   hand-over request's "Accept" are secondary beside "+ Walk-in" (Accept stays orange on Start and Home); on the
   address step, "Save and continue" is secondary until there is a pin ("Use my location" is the orange one); on Start
   and the not-yet-live Home, "Register my salon" and "Check again" step back while a hand-over request or invitation
-  shows (its Accept is the orange one; the hand-over's only if no invitation). At the kirana counter (the owner's
-  choice), "Cash" and "UPI" are the main-orange pair (`data-orange-pair`, counted once; still one sale per double
+  shows (its Accept is the orange one; the hand-over's only if no invitation; with several, only the first one's).
+  At the kirana counter (the owner's choice), "Cash" and "UPI" are the main-orange pair (`data-orange-pair`, counted once; still one sale per double
   tap) and "Scan" is outlined, like "Khata". The drawn kirana photo guides keep the main orange as a drawing colour
   (the documented exception: pictures, never tapped). `src/theme.test.ts` enforces the rules (no orange tints in any
   form or in CSS, action only as a main-button fill or in the guides, peach never a button, a large fill or behind
-  light text; no raw orange hex in a utility); `e2e/helpers.ts` checks the screen every e2e test ends on, and
+  light text; no raw orange hex in a utility or an inline style, alpha forms too); `e2e/helpers.ts` checks the screen every e2e test ends on, and
   `e2e/orange-placement.spec.ts` / `e2e/kirana-orange-placement.spec.ts` check each screen the rules name (one
   main-orange action at most, no large peach fill, navy text on peach).
 

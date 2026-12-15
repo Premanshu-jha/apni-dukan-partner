@@ -21,7 +21,7 @@ import { LeaveShop } from '../profile/LeaveShop'
  * Nothing is drawn while there are none, unless `page` (then it says so).
  */
 /** `quiet`: Accept is secondary where something else is the screen's one orange button (+ Walk-in on Today, an
-    invitation's Accept on Start and Home). */
+    invitation's Accept on Start and Home); with several requests only the first one's Accept is orange. */
 export function HandoverOffers({ page = false, quiet = false }: { page?: boolean; quiet?: boolean }) {
   const t = useT()
   const incoming = useIncomingHandovers()
@@ -36,7 +36,7 @@ export function HandoverOffers({ page = false, quiet = false }: { page?: boolean
       {note && <Banner tone="info">{note}</Banner>}
       {list.length === 0
         ? page && <EmptyState title={t('shop.offersNoneTitle')} body={t('shop.offersNoneBody')} />
-        : list.map((h) => <Offer key={h.id} offer={h} onNote={setNote} quiet={quiet} />)}
+        : list.map((h, i) => <Offer key={h.id} offer={h} onNote={setNote} quiet={quiet || i > 0} />)}
     </>
   )
 }

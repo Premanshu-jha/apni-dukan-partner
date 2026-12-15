@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import { addDays, todayIst, type MockApi } from './mockApi'
+import { addDays, istInstant, MockApi, todayIst } from './mockApi'
 import { atSalon, expect, expectOrangePlacement, languageKept, signedIn, test } from './helpers'
 
 /** Where each orange goes (design-spec), on every salon screen scenario row R.19a names, at 360 px. */
@@ -65,5 +65,60 @@ test('Start with an invitation and a hand-over request: one main-orange fill (th
   await page.goto('/')
   await expect(page).toHaveURL(/\/start$/)
   await expect(page.getByText('Take over Royal Cuts?')).toBeVisible()
+  await expectOrangePlacement(page)
+})
+
+test('Today on a quiet day: the share card\'s Share my salon is secondary beside + Walk-in', async ({ page, context, api }) => {
+  // 11 am, whatever the hour the test runs at: the share card is put away after 6 pm
+  const t = new Date(istInstant(todayIst(), '11:00'))
+  await page.clock.setFixedTime(t)
+  api.nowMs = t.getTime()
+  await atSalon(page, context, api)
+  await setupDone(page, context, api)
+  await expect(page.getByText('Few bookings today?')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Share my salon' })).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+})
+
+test('a walk-in at the offer price: one main-orange fill', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.offerNow = { percentOff: 25, serviceIds: ['v1'], until: null }
+  await page.goto('/salon/walk-in')
+  await page.getByRole('checkbox', { name: /Haircut/ }).check()
+  await expect(page.getByText('₹150').first()).toBeVisible()
+  await expectOrangePlacement(page)
+})
+
+test('the not-yet-live Home with an invitation showing: its Accept is the one orange, Check again steps back', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', myRole: 'HELPER' })
+  api.role = 'HELPER'
+  api.offerInvite('HELPER')
+  await page.goto('/')
+  await expect(page.getByText("Your salon isn't live yet")).toBeVisible()
+  await expect(page.getByText('Join Style Point?')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Accept', exact: true })).toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+})
+
+test('Register, the address step until a pin is set: Use my location is the one orange, Save and continue steps back', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await page.goto('/register')
+  await page.getByLabel('Salon name').fill('Shine Unisex Salon')
+  await expect(page.getByRole('button', { name: 'Use my location' })).toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expect(page.getByRole('button', { name: 'Save and continue' })).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+})
+
+test('Start with two invitations: only the first one\'s Accept is orange', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.offerInvite('BARBER')
+  api.offerInvite('HELPER', { id: 'shop7', name: 'Hair Studio', ownerName: 'Kiran' })
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/start$/)
+  const accepts = page.getByRole('button', { name: 'Accept', exact: true })
+  await expect(accepts).toHaveCount(2)
+  await expect(accepts.nth(0)).toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expect(accepts.nth(1)).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')
   await expectOrangePlacement(page)
 })
