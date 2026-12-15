@@ -116,6 +116,39 @@ test('a failed poll keeps the board and its seq; the next one carries on from th
   await expect(page.getByText("Couldn't refresh")).toHaveCount(0)
 })
 
+test('at 6:30 pm the glance reads tomorrow\'s board too; today\'s polls keep today\'s seq, and a failed one keeps the board', async ({ page, context, api }) => {
+  // The shared clock is 11 am (clock.ts); the evening glance needs its own time
+  const now = new Date(istInstant(todayIst(), '18:30'))
+  await page.clock.setFixedTime(now)
+  api.nowMs = now.getTime()
+  await signedIn(context, api)
+  api.approvedSalon()
+  const tomorrow = addDays(todayIst(), 1)
+  api.addBooking({ startsAt: istInstant(todayIst(), '19:00'), customerName: 'Riya Sharma' })
+  api.addBooking({ startsAt: istInstant(tomorrow, '10:30'), customerName: 'Tara Tomorrow' })
+  await page.goto('/salon/day')
+  await expect(page.getByText('Riya Sharma')).toBeVisible()
+  // Two boards: today's, and tomorrow's for the glance
+  await expect(page.getByText('Tomorrow: 1 booking')).toBeVisible()
+  expect(dayCalls(api).some((c) => c.path.includes(`date=${tomorrow}`))).toBe(true)
+  const seqs = [...api.daySeqs.keys()]
+  expect(seqs.some((s) => s.endsWith(tomorrow))).toBe(true)
+  const seq = seqs.filter((s) => s.endsWith(todayIst())).at(-1)!
+
+  api.failOnce.set('/salon/day', { status: 400, code: 'BAD', message: 'The board could not be read.' })
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText("Couldn't refresh: The board could not be read. Showing what we had.")).toBeVisible()
+  await expect(page.getByText('Riya Sharma')).toBeVisible()
+  await expect(page.getByText('Tomorrow: 1 booking')).toBeVisible()
+
+  api.addBooking({ startsAt: istInstant(todayIst(), '19:30'), customerName: 'After Arjun' })
+  await refresh(page, api)
+  // Today's poll carries on from today's seq, never tomorrow's
+  expect(api.deltas.at(-1)!.since).toBe(seq)
+  await expect(page.getByText('After Arjun')).toBeVisible()
+  await expect(page.getByText("Couldn't refresh")).toHaveCount(0)
+})
+
 test('a barber gets only his own column: other barbers\' rows never show, their ids are ignored', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon('BARBER')

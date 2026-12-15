@@ -53,6 +53,14 @@ describe('day board deltas', () => {
     expect(quiet.barbers[0]).toBe(before.barbers[0])
   })
 
+  it('starts written with different lengths stay in time order (the same millisecond: .120 before .120456)', () => {
+    const next = applyDelta(board(), delta({ changed: [
+      { ...appt('w2', 'b2', '06:00'), startsAt: '2026-11-07T06:00:00.120456Z' },
+      { ...appt('w1', 'b2', '06:00'), startsAt: '2026-11-07T06:00:00.120Z' },
+    ] }))!
+    expect(ids(next)[1]).toEqual(['a3', 'w1', 'w2'])
+  })
+
   it('same start: ordered by id, as the backend lists a column', () => {
     const next = applyDelta(board(), delta({ changed: [appt('a0', 'b1', '07:00')] }))!
     expect(ids(next)[0]).toEqual(['a1', 'a0', 'a2'])

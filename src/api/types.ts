@@ -584,6 +584,17 @@ export interface MyRequest {
    * RESOLVED. Missing from a backend before this round (then: the last message while it is WAITING).
    */
   lastReplyAt?: string | null
+  /**
+   * Where it came from: the customer app, this app (PARTNER), WHATSAPP, EMAIL or EMAIL_MANUAL (taken by our team by
+   * phone or letter). Only this app's are ever chosen for them in Write to us. Missing from a backend before V114.
+   */
+  source?: 'CUSTOMER' | 'PARTNER' | 'WHATSAPP' | 'EMAIL' | 'EMAIL_MANUAL'
+  /** When the grievance promise says it is resolved by (15 days); null once resolved. Missing before V114. */
+  dueBy?: string | null
+  /** When it was resolved; null while open. Missing before V115. */
+  resolvedAt?: string | null
+  /** Writing on it is taken (open, or resolved within 7 days); false: start a new request. Missing before V115. */
+  canAdd?: boolean
 }
 
 /** A message on my request: mine, or support's reply (with the support person's first name when known). */
@@ -617,6 +628,8 @@ export interface RequestFile {
 export interface MyRequestDetail {
   ticket: MyRequest
   messages: MyRequestMessage[]
+  /** Where some of their messages on it were moved by support (new requests), oldest first. Missing before V115. */
+  movedTo?: Array<{ ticketId: string; number: string; at: string }>
 }
 
 /**
