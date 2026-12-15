@@ -1,3 +1,4 @@
+import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'

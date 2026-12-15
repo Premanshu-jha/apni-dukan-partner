@@ -804,6 +804,7 @@ and keeps whatever was typed.
 - **Several open, none chosen:** "Write to us" puts the focus on the first request card, as in the customer app (scenario O32).
 - Test-only: the kirana setup test waits for the last skip's answer before reading the fake backend (it read too early now and then).
 - **Times in time order:** times the backend sends are compared with the part after the second made 9 digits long (`timeKey` / `compareTimes` in `src/lib/ist.ts`; the backend writes 0, 3, 6 or 9 digits, so `…00.120Z` used to sort after `…00.120456Z`): open requests (the same moment: the lower id first, as the backend), the day board's columns, Today's list, the day glance, and the "seen" marks and unread replies for My requests (which no longer lose microseconds to `Date.parse`). The e2e mock orders its open list and My requests (`last_message_at DESC, id`) the same way.
+- **e2e at a fixed hour:** every e2e test runs at 11 am India time on today's date, and the clock runs on from there, in the test, in the fake backend and on the page (`e2e/clock.ts`, loaded first by `mockApi.ts` and `helpers.ts`), so the suite passes whatever the hour: before, "now + 90 minutes" fell on tomorrow after 10:30 pm and Today showed the day after closing (8 pm) differently. A test that needs another time still sets it with `page.clock`. `first-screen.spec.ts` sets 11 am itself too.
 
 ### Unreleased — writing to support while a request is open, round 2 (review panel; needs backend #103)
 
