@@ -47,6 +47,8 @@ interface Draft {
   auto?: { subject: string; message: string }
   /** The open request it goes into, or 'new' ("It's about something else"), as they last chose */
   to?: unknown
+  /** The closed request's own draft these words came from (removed once they're sent, never before) */
+  from?: string
 }
 
 /** The person typed (or changed) something in it: never replaced without asking. */
@@ -259,15 +261,12 @@ function MessageForm() {
   const files = useAttachments()
   const from = safeFrom(params.get('from'))
   // What the link fills in (subject at most what the backend takes)
-  const [next] = useState(() => storage.getJson<{ subject: string; message: string }>(nextKey(user.id)))
+  const [next] = useState(() => storage.getJson<{ subject: string; message: string; from?: string }>(nextKey(user.id)))
   const [offered] = useState(() =>
     next
       ? { subject: next.subject.slice(0, SUBJECT_MAX), message: next.message }
       : { subject: (params.get('about') ?? '').slice(0, SUBJECT_MAX), message: params.get('text') ?? '' },
   )
-  useEffect(() => {
-    if (next) storage.remove(nextKey(user.id))   // once (removed here, not while reading: React may read twice)
-  }, [next, user.id])
   // A draft the person wrote is never replaced: it stays, and they are asked whether to start the linked one instead.
   // The same one again (back from a detour), or one that is only what the app filled in, isn't asked about.
   const [start] = useState(() => {
@@ -279,8 +278,24 @@ function MessageForm() {
       return { draft: draft!, ask: linked && !(same && sameText) }
     }
     // From a closed request: a new request, as they asked (nothing to choose)
-    return { draft: linked ? { ...offered, auto: offered, ...(next ? { to: 'new' } : {}) } : draft, ask: false }
+    return { draft: linked ? { ...offered, auto: offered, ...(next ? { to: 'new', from: next.from } : {}) } : draft, ask: false }
   })
+  /** The closed request's draft whose words are now in this one: removed only once this is sent. */
+  const [adoptedFrom, setAdoptedFrom] = useState<string | null>(() => start.draft?.from ?? null)
+  /** The words are safe in this draft now: the hand-over is done (until then it stays, through reloads). */
+  function tookOver(draftNow: Draft) {
+    storage.setJson(DRAFT_KEY, draftNow)
+    storage.remove(nextKey(user.id))
+  }
+  useEffect(() => {
+    // Nothing of theirs to keep: the form started with the closed request's words, kept as this draft
+    if (next && !start.ask && start.draft) tookOver(start.draft)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
+  /** Sent: the closed request's draft that these words came from goes too. */
+  function forgetAdopted() {
+    if (adoptedFrom?.startsWith('ad.requestDraft.')) storage.remove(adoptedFrom)
+  }
   const [asking, setAsking] = useState(start.ask)
   const [auto, setAuto] = useState(start.draft?.auto)
   const [subject, setSubject] = useState(start.draft?.subject || '')
@@ -382,9 +397,10 @@ function MessageForm() {
 
   useEffect(() => {
     if (done || added) return
-    if (subject.trim() || message.trim()) storage.setJson(DRAFT_KEY, { subject, message, auto, to } satisfies Draft)
-    else storage.remove(DRAFT_KEY)
-  }, [subject, message, auto, to, done, added, DRAFT_KEY])
+    if (subject.trim() || message.trim()) {
+      storage.setJson(DRAFT_KEY, { subject, message, auto, to, ...(adoptedFrom ? { from: adoptedFrom } : {}) } satisfies Draft)
+    } else storage.remove(DRAFT_KEY)
+  }, [subject, message, auto, to, done, added, DRAFT_KEY, adoptedFrom])
 
   useEffect(() => {
     if (done || added) heading.current?.focus()   // the form is gone: screen readers hear the ticket number
@@ -416,6 +432,7 @@ function MessageForm() {
     const outcome = await addToOpen(helpApi, request, message.trim(), files.fileIds, aboutRemoved ? null : screen)
     if (outcome.kind === 'added') {
       storage.remove(DRAFT_KEY)
+      forgetAdopted()
       files.clear()
       qc.setQueryData(helpKeys.one(request.id), outcome.detail)
       void qc.invalidateQueries({ queryKey: helpKeys.mine })
@@ -462,6 +479,7 @@ function MessageForm() {
     try {
       const ticket = await helpApi.ask(message.trim(), subject, files.fileIds, screen)
       storage.remove(DRAFT_KEY)
+      forgetAdopted()
       files.clear()
       void qc.invalidateQueries({ queryKey: helpKeys.mine })   // My requests shows it at once
       void qc.invalidateQueries({ queryKey: helpKeys.open })
@@ -572,13 +590,27 @@ function MessageForm() {
                 setSubject(offered.subject)
                 setMessage(offered.message)
                 setAuto(offered)
-                if (next) setTo('new')
+                if (next) {
+                  setTo('new')
+                  setAdoptedFrom(next.from ?? null)
+                  tookOver({ subject: offered.subject, message: offered.message, auto: offered, to: 'new', from: next.from })
+                }
                 setAsking(false)
+                document.getElementById('help-message')?.focus()
               }}
             >
               {offered.subject ? t('help.draftReplace', { about: offered.subject }) : t('help.draftReplacePlain')}
             </button>
-            <button type="button" className="min-h-11 text-link underline" onClick={() => setAsking(false)}>
+            <button
+              type="button"
+              className="min-h-11 text-link underline"
+              onClick={() => {
+                // Theirs stays; the closed request's words stay on its own page (its draft is never removed here)
+                if (next) storage.remove(nextKey(user.id))
+                setAsking(false)
+                document.getElementById('help-message')?.focus()
+              }}
+            >
               {t('help.draftKeep')}
             </button>
           </div>

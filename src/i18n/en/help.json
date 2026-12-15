@@ -245,5 +245,6 @@
   "discardKeep": "Keep it",
   "discardYes": "Discard",
   "openClosedNowDiscarded": "{number} is resolved now, so this will go as a new request.",
-  "openGoneDiscarded": "We couldn't find {number}, so this will go as a new request."
+  "openGoneDiscarded": "We couldn't find {number}, so this will go as a new request.",
+  "notSentYet": "What you wrote here (not sent yet):"
 }
