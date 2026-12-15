@@ -1,4 +1,4 @@
-import { addDays, clock12, dateOfIst, dayLabel, fullDate, nextDates, timeIst, todayIst, weekdayName } from './ist'
+import { addDays, clock12, compareTimes, dateOfIst, dayLabel, fullDate, nextDates, timeIst, timeKey, todayIst, weekdayName } from './ist'
 import { resetLanguageForTests, setLanguage, t } from '../i18n'
 import { duration, rupees } from './money'
 import { formatPhone, looksLikeEmail, normalizePhone } from './phone'
@@ -35,6 +35,15 @@ describe('India time', () => {
     expect(clock12('00:30')).toBe('12:30 AM')
     expect(weekdayName(1)).toBe('Mon')
     expect(weekdayName(7)).toBe('Sun')
+  })
+})
+
+describe('times the backend sent', () => {
+  it('compare in time order whatever their length (Instant.toString writes 0, 3, 6 or 9 digits after the second)', () => {
+    const times = ['2026-12-11T10:00:00.120456Z', '2026-12-11T10:00:00Z', '2026-12-11T10:00:00.120Z', '2026-12-11T09:59:59.999999Z']
+    expect([...times].sort(compareTimes)).toEqual(['2026-12-11T09:59:59.999999Z', '2026-12-11T10:00:00Z', '2026-12-11T10:00:00.120Z', '2026-12-11T10:00:00.120456Z'])
+    expect(compareTimes('2026-12-11T10:00:00.120Z', '2026-12-11T10:00:00.120000Z')).toBe(0)
+    expect(timeKey('2026-12-11T10:00:00.12Z')).toBe('2026-12-11T10:00:00.120000000Z')
   })
 })
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { MyRequest } from '../../api/types'
+import { compareTimes } from '../../lib/ist'
 import { storage } from '../../lib/storage'
 
 /**
@@ -31,11 +32,11 @@ export const useHelpSeen = create<SeenState>((set, get) => ({
     get().load(userId)
     const before = get().seen[id]
     // Only ever forward: a list read before the request was opened mustn't take the mark back
-    if (before && !(Date.parse(lastMessageAt) > Date.parse(before))) return
+    if (before && !(compareTimes(lastMessageAt, before) > 0)) return
     // Only the latest 30 requests ever come in the list: keep the newest 50 marks so this never grows without end
     const next = Object.fromEntries(
       Object.entries({ ...get().seen, [id]: lastMessageAt })
-        .sort((a, b) => b[1].localeCompare(a[1]))
+        .sort((a, b) => compareTimes(b[1], a[1]))
         .slice(0, 50),
     )
     storage.setJson(seenKey(userId), next)
@@ -58,6 +59,6 @@ export function unreadReplies(list: MyRequest[] | undefined, seen: Record<string
     const at = replyAt(r)
     if (!at) return false
     const opened = seen[r.id]
-    return !opened || Date.parse(at) > Date.parse(opened)
+    return !opened || compareTimes(at, opened) > 0
   })
 }

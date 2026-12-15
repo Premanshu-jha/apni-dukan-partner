@@ -6,6 +6,23 @@ import { resolve } from 'node:path'
 import type { BrowserContext, Route } from '@playwright/test'
 
 /**
+ * A time as the backend writes it (Instant.toString: 0, 3, 6 or 9 digits after the second) made the same length, so
+ * comparing the text keeps time order, as Postgres orders timestamptz ("…00.120Z" is earlier than "…00.120456Z").
+ */
+function timeKey(iso: string): string {
+  const m = /^(.*T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$/.exec(iso)
+  return m ? `${m[1]}.${(m[2] ?? '').padEnd(9, '0')}Z` : iso
+}
+/** Two times in time order (for sort), as the backend orders them. */
+function compareTimes(a: string, b: string): number {
+  const x = timeKey(a)
+  const y = timeKey(b)
+  return x < y ? -1 : x > y ? 1 : 0
+}
+/** Ids as Postgres orders them: character by character, not by locale. */
+const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+
+/**
  * A fake backend for the end-to-end tests. Shapes follow the backend's records (AuthResponses, ShopResponse,
  * SalonResponses, BookingResponses, InboxPage); errors follow ErrorResponse {code, message, details}, with the
  * backend's codes and rules (who may do what, versions, start window, conflicts). State lives per test.
@@ -1212,17 +1229,15 @@ export class MockApi {
         return fail(503, 'SERVICE_BUSY', "We're having a short problem. Try again in a few seconds.")
       }
       if (url.searchParams.get('open') === 'true') {
-        // Times compared as the backend orders them: the text made the same length first (Instant.toString writes 0, 3,
-        // 6 or 9 digits after the second, and "…00.120Z" is earlier than "…00.120456Z")
-        const at = (iso: string) => { const m = /^(.*T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$/.exec(iso); return m ? `${m[1]}.${(m[2] ?? '').padEnd(9, '0')}Z` : iso }
         const open = this.tickets.filter((t) => t.owner === this.user.id && t.status !== 'RESOLVED')
           // TicketStore.openOfRequester: ORDER BY created_at DESC, id (the same moment: the lower id first, compared as
           // Postgres does, character by character, not by locale)
-          .sort((a, b) => at(b.createdAt).localeCompare(at(a.createdAt)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, 100)
+          .sort((a, b) => compareTimes(b.createdAt, a.createdAt) || byId(a.id, b.id)).slice(0, 100)
         return ok(200, open.map(myTicket))
       }
       const mine = this.tickets.filter((t) => t.owner === this.user.id)
-        .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)).slice(0, 30)
+        // TicketStore.ofRequester: ORDER BY last_message_at DESC, id
+        .sort((a, b) => compareTimes(b.lastMessageAt, a.lastMessageAt) || byId(a.id, b.id)).slice(0, 30)
       return ok(200, mine.map(myTicket))
     }
     const help = p.match(/^\/helpdesk\/tickets\/([^/]+)(\/messages)?$/)

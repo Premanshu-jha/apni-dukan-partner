@@ -803,6 +803,7 @@ and keeps whatever was typed.
 - **"Not needed? Discard"** after a request was resolved meanwhile: just after the warning (keyboard-reachable, 44 px), one confirm, then only this unsent draft is cleared (words, subject, files, saved draft); texts in all 6 languages (scenario O31).
 - **Several open, none chosen:** "Write to us" puts the focus on the first request card, as in the customer app (scenario O32).
 - Test-only: the kirana setup test waits for the last skip's answer before reading the fake backend (it read too early now and then).
+- **Times in time order:** times the backend sends are compared with the part after the second made 9 digits long (`timeKey` / `compareTimes` in `src/lib/ist.ts`; the backend writes 0, 3, 6 or 9 digits, so `…00.120Z` used to sort after `…00.120456Z`): open requests (the same moment: the lower id first, as the backend), the day board's columns, Today's list, the day glance, and the "seen" marks and unread replies for My requests (which no longer lose microseconds to `Date.parse`). The e2e mock orders its open list and My requests (`last_message_at DESC, id`) the same way.
 
 ### Unreleased — writing to support while a request is open, round 2 (review panel; needs backend #103)
 

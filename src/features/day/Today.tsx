@@ -6,7 +6,7 @@ import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
 import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
-import { addDays, clock12, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
+import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
@@ -167,7 +167,7 @@ export function Today() {
   const { live, closed } = useMemo(() => {
     const all = shown
       .flatMap((c) => c.appointments.map((a) => ({ a, barber: c.name })))
-      .sort((x, y) => x.a.startsAt.localeCompare(y.a.startsAt))
+      .sort((x, y) => compareTimes(x.a.startsAt, y.a.startsAt))
     return { live: all.filter((x) => isLive(x.a)), closed: all.filter((x) => !isLive(x.a)) }
   }, [shown])
   const found = useMemo(() => {
