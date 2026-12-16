@@ -1,0 +1,44 @@
+{
+  "rowSub": "Who visits your salon, and when they last came",
+  "title": "Customers",
+  "search": "Search by name",
+  "show": "Show",
+  "filterAll": "All",
+  "filterRegular": "Regulars",
+  "filterNew": "New",
+  "filterAway": "Haven't come lately",
+  "count": {
+    "one": "{count} customer",
+    "other": "{count} customers"
+  },
+  "shown": {
+    "one": "{count} customer shown",
+    "other": "{count} customers shown"
+  },
+  "lastVisit": "Last visit {day}",
+  "visits": {
+    "one": "{count} visit",
+    "other": "{count} visits"
+  },
+  "usually": "Usually: {services}",
+  "lastTime": "Last time: {services}",
+  "pillRegular": "Regular",
+  "pillNew": "New",
+  "unnamedWalkIns": {
+    "one": "Walk-ins without a name: {count} visit",
+    "other": "Walk-ins without a name: {count} visits"
+  },
+  "unnamedHint": "Write a walk-in's name when you add them, and they show here by name.",
+  "emptyTitle": "No customers yet",
+  "emptyBody": "Customers who book you on Clozest show here after their visit. Walk-ins show too when you write their name.",
+  "noMatch": "No customer named “{query}”",
+  "noneRegular": "No regulars yet: customers with 3 or more visits show here.",
+  "visitsTitle": "Visits",
+  "withBarber": "with {name}",
+  "noPhone": "Phone numbers aren't shown here.",
+  "lastLabel": "Last visit",
+  "firstLabel": "First visit",
+  "noVisits": "No visits to show for this customer now.",
+  "noneNew": "No new customers in the last 30 days.",
+  "noneAway": "Everyone has come back in time. Customers who stay away longer than usual show here."
+}

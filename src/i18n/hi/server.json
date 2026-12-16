@@ -263,5 +263,6 @@
   "must be 2 to 80 characters": "2 से 80 अक्षर का होना चाहिए",
   "must be 2 to 200 characters": "2 से 200 अक्षर का होना चाहिए",
   "is too large": "बहुत बड़ा है",
-  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "एक दुकान में ज़्यादा से ज़्यादा 10 हेल्पर हो सकते हैं, बाकी इनवाइट मिलाकर। पहले किसी को हटाएँ या उसका इनवाइट रद्द करें।"
+  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "एक दुकान में ज़्यादा से ज़्यादा 10 हेल्पर हो सकते हैं, बाकी इनवाइट मिलाकर। पहले किसी को हटाएँ या उसका इनवाइट रद्द करें।",
+  "Too many customer pages at once. Wait a few seconds and try again.": "एक साथ बहुत सारे ग्राहक पेज खोले गए। कुछ सेकंड रुककर फिर कोशिश करें।"
 }
