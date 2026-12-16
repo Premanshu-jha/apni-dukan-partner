@@ -233,6 +233,22 @@ test('a server error and offline each say what to do; a gone customer says so', 
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
 })
 
+test('a busy server (503 SERVICE_BUSY with Retry-After) once: the app waits, tries again and shows the list, still signed in', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  sample(api)
+  api.customersBusy = 1
+  const lists = () => api.calls.filter((c) => c.path === '/api/v1/salon/customers').map((c) => c.at)
+  await page.goto('/salon/customers')
+  await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
+  const tries = lists()
+  expect(tries).toHaveLength(2)
+  // It waited as Retry-After said (2 s) before trying again
+  expect(tries[1] - tries[0]).toBeGreaterThanOrEqual(1900)
+  await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
+  // Still signed in (a 503 never ends the session)
+  expect(await page.evaluate(() => localStorage.getItem('adp.session'))).not.toBeNull()
+})
+
 test('offline on the list: the network words and Try again; what was typed stays', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   sample(api)
@@ -294,7 +310,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await page.getByLabel('Haircut').check()
   await page.getByRole('button', { name: /Ravi/ }).click()
   await page.getByLabel("Customer's name (optional)").fill('Venu')
-  const tick = page.getByLabel("The customer says it's OK to get reminders from this salon on WhatsApp")
+  const tick = page.getByLabel('Customer said yes to one WhatsApp message from Clozest for this salon')
   await expect(tick).toHaveCount(0)
   await page.getByLabel("Customer's mobile number (optional)").fill('12345')
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
@@ -303,7 +319,13 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await expect(page.getByLabel("Customer's mobile number (optional)")).toBeFocused()
 
   await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12345')
-  await expect(page.getByText('Ask them first, and tick only if they say yes.')).toBeVisible()
+  await expect(page.getByText('Ask first, with the words above. Tick only if they say yes. Never tick it for them.')).toBeVisible()
+  await expect(tick).not.toBeChecked()
+  // A changed number unticks it (the yes was for the number they gave)
+  await tick.check()
+  await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12346')
+  await expect(tick).not.toBeChecked()
+  await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12345')
   await tick.check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)

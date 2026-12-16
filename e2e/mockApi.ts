@@ -336,6 +336,8 @@ export class MockApi {
   customerVisits: Record<string, Json[]> = {}
   /** GET /salon/customers... answers 500 while set. */
   customersDown = false
+  /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
+  customersBusy = 0
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -1976,6 +1978,10 @@ export class MockApi {
     if (p === '/salon/customers' && method === 'GET') {
       if (!ownerOrHelper) return notAllowed()
       if (this.customersDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
+      if (this.customersBusy > 0) {
+        this.customersBusy--
+        return ok(503, { code: 'SERVICE_BUSY', message: "We're having a short problem. Try again in a few seconds.", details: {} }, { 'Retry-After': '2' })
+      }
       const afterAt = url.searchParams.get('afterAt')
       const afterId = url.searchParams.get('afterId')
       if ((afterAt === null) !== (afterId === null)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { afterId: 'send afterAt and afterId together' })
