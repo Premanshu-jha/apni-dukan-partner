@@ -36,10 +36,10 @@
   "visitsTitle": "Visits",
   "withBarber": "with {name}",
   "noPhoneWalkIn": "No number for this customer.",
-  "noPhoneOnline": "Numbers of customers who book on Clozest aren't shown.",
+  "noPhoneOnline": "Numbers of customers who book on Clozest aren't shown here yet.",
   "lastLabel": "Last visit",
   "firstLabel": "First visit",
   "noVisits": "No visits to show for this customer now.",
   "noneNew": "No new customers in the last 30 days.",
-  "noneAway": "Everyone has come back in time. Customers who stay away longer than usual show here."
+  "noneAway": "Everyone has come back as usual. Customers who stay away longer than usual show here."
 }

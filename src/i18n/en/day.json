@@ -187,7 +187,7 @@
   "walkInNameLabel": "Customer's name (optional)",
   "walkInPhoneLabel": "Customer's mobile number (optional)",
   "walkInWhatsappOk": "Customer is OK with WhatsApp reminders from Clozest for this salon",
-  "walkInWhatsappHint": "Ask them first. Tick only if they say yes.",
+  "walkInWhatsappHint": "Ask them first. Tick only if they say yes. Reminders start later.",
   "walkInHeld": "We couldn't tell if it was added. Try again: it won't be added twice.",
   "walkInCheckTotal": "Check the total below, then tap Start.",
   "closeSalonOn": "Close the salon on",
