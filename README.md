@@ -793,53 +793,58 @@ and keeps whatever was typed.
 
 ### Unreleased — Customers (Clozest Start), and walk-ins' numbers (needs backend #106 at V119)
 
-- **Review round 2 (Sneha, Pooja):**
-  - **The WhatsApp tick** names Clozest as the sender (Meta's opt-in rule; kept simple, Premanshu's rule): "Customer is
-    OK with WhatsApp reminders from Clozest for this salon", with "Ask them first. Tick only if they say yes." It is
-    never ticked by default, and a changed number unticks it. All six languages, **pending Lakshmi's review**.
-  - **Tests:** an e2e where Customers answers 503 `SERVICE_BUSY` once: the app waits as Retry-After says, tries again
-    and shows the list, still signed in.
-- **Review round (Sneha, Nikhil):**
-  - **What is typed stays:** what is typed in the search stays on the screen itself and goes into the address once typing pauses.
-    Before, every letter rewrote the address, so typing fast after tapping a chip could drop letters or bring the old chip
-    back; that was the CI flake.
-  - **Why there's no number:** a walk-in without a number says "No number for this customer."; an online customer says
-    "Numbers of customers who book on Clozest aren't shown." Both lines are in all six languages, **pending Lakshmi's
-    review**; they replace "Phone numbers aren't shown here."
-  - **Sign-out:** it forgets the screen to come back to after an update (`clozest.screens.resume`, which may hold a
-    searched name).
-  - **The mock:** `e2e/mockApi.ts` sends no online customer's number, as the backend does with the setting off.
-  - **Tests:** the one-request check really counts the search calls (and fails without the pause); the Walk-ins card
-    shows only on All with nothing typed; a reload keeps the search; `src/lib/ist.test.ts` covers `shortDateIst`.
-- **Customers** (`src/features/customers/`): a new row second in the Salon tab, "Customers · Who visits your salon, and
-  when they last came" (owner and helpers; barbers have no Salon tab and the route is `RoleOnly OWNER, HELPER`). The
-  list (`GET /salon/customers`): search by name (after typing pauses), chips All / Regulars / New / Haven't come lately,
-  "N customers" (the count is the focus target after Show more, with an `aria-live` "N customers shown"), 30 a page
-  with Show more, rows with the Regular / New / Walk-in pills, the last visit, how many, "Usually: …" (or "Last time:
-  …" after one visit) and a walk-in's number. Walk-ins without a name or number are one card ("Walk-ins without a
-  name: N visits"). The search and chip are in the address, so Back from a customer, or a reload, shows the same list
-  with what was typed. States: loading, a new salon (one orange "Share your salon"), each empty chip with its own words,
-  no match, server error and offline (Try again, Write to us), a failed Show more or refresh (the list stays).
-- **Customer detail** (`/salon/customers/:id`, `GET /salon/customers/{id}/visits`): visits, Regular / New, last and
-  first visit, usual services, then each visit newest first with the services and "with {barber}", 30 a page. A walk-in's
-  number has "Call …"; otherwise "Phone numbers aren't shown here." (online customers' numbers stay hidden: the
-  backend sends none while `CUSTOMERS_SHOW_PHONES` is off). A customer whose visits are all gone: "No visits to show
-  for this customer now." No main button, and no "Available on Grow/Pro" lines in this round.
-- **Walk-ins:** an optional "Customer's mobile number" (checked like the sign-in number; a wrong one is caught before
-  sending, with the focus on it) and, once it is a mobile number, the tick "The customer says it's OK to get
-  reminders from this salon on WhatsApp" with "Ask them first, and tick only if they say yes." Sent only when typed
-  (`phone` 10 digits, `whatsappOk` only with it). Nothing is sent to the customer.
-- **Salon tab hint (owner):** "Your salon on Clozest: what customers see, and who comes to you. Tap a row to open it."
-  An owner who already tapped Got it on the old hint doesn't see it again (the hint's key is unchanged).
-- **Words:** `src/i18n/*/customers.json` (new), from the design's strings with Lakshmi's (language reviewer) review in
-  all six languages; English "Haven't come lately" and the new hint as decided. Written in this round and **pending
-  her review**: `customers.noneNew`, `customers.noneAway`, `day.walkInPhoneLabel`, `day.walkInWhatsappOk`,
-  `day.walkInWhatsappHint`, `customers.noPhoneWalkIn`, `customers.noPhoneOnline`, and the backend's "Too many customer
-  pages at once…" in `server.json`.
-- `e2e/mockApi.ts` answers `/salon/customers` and `/visits` as the backend does (order, keyset pages of 30, counts with
-  the search, 403 for a barber, 404 `CUSTOMER_NOT_FOUND`) and checks a walk-in's `phone`/`whatsappOk` as it does
-  (it used to refuse `phone`). `e2e/customers.spec.ts` (14 tests); `day-help.spec.ts` and `guide.spec.ts` follow the
-  new field and hint. Scenario rows C1–C38 in `docs/scenarios.md`.
+The words below are the ones on the branch now.
+
+- **Salon tab:** a new row second, under Share your salon: "Customers · Who visits your salon, and when they last came"
+  (owner and helpers; barbers have no Salon tab, and the route is `RoleOnly OWNER, HELPER`). The owner's hint: "Your
+  salon on Clozest: what customers see, and who comes to you. Tap a row to open it." The helper's hint: "Your salon's
+  services, hours, barbers and customers. You can look; only the owner can change them." An owner who already tapped
+  Got it on the old hint doesn't see it again (the hint's key is unchanged). The Trade licence row is untouched.
+- **Customers** (`src/features/customers/Customers.tsx`, `GET /salon/customers`):
+  - Search by name. What is typed stays on the screen, and goes into the address (for Back and a reload) once typing
+    pauses: one request per pause, and no letter is lost however fast they type.
+  - Chips: All / Regulars / New / Haven't come lately.
+  - "N customers", which is the focus target after Show more. 30 a page with Show more.
+  - A polite live line that is always on the page says "N customers shown", or what an empty answer says.
+  - Rows: Regular / New / Walk-in pills, "Last visit 14 Dec · 7 visits", "Usually: …" (or "Last time: …" after one
+    visit), and a walk-in's number.
+  - "Walk-ins without a name: N visits" appears on All with nothing typed.
+  - Empty states: a new salon gets "No customers yet" and one orange Share your salon. A chip with nobody says "No
+    regulars yet: customers with 3 or more visits show here.", "No new customers in the last 30 days." or "Everyone
+    has come back as usual. Customers who stay away longer than usual show here.". No match says "No customer named
+    “…”".
+  - Errors: a server error or offline shows Try again and Write to us. A failed Show more or refresh keeps the list.
+    503 `SERVICE_BUSY` is waited out and tried again.
+- **Customer detail** (`CustomerDetail.tsx`, `GET /salon/customers/{id}/visits`):
+  - The summary: visits, Regular / New, last and first visit, usual services.
+  - Each visit, newest first, with its services and "with {barber}", 30 a page.
+  - A walk-in's number gets "Call 98480 12345". Without one: "No number for this customer." An online customer:
+    "Numbers of customers who book on Clozest aren't shown here yet." The backend sends none until
+    `CUSTOMERS_SHOW_PHONES` goes on with the new agreement and policy texts.
+  - All visits gone: "No visits to show for this customer now."
+  - No main button, and no "Available on Grow/Pro" lines.
+- **Walk-ins:**
+  - An optional "Customer's mobile number (optional)", checked like the sign-in number. A wrong one is caught before
+    sending, with the focus on it.
+  - Once it is a mobile number, the tick "Customer is OK with WhatsApp reminders from Clozest for this salon", with
+    "Ask them first. Tick only if they say yes. Reminders start later."
+  - The tick is never ticked by default, and a changed number unticks it.
+  - The fields are sent only when typed (`phone` 10 digits, `whatsappOk` only with it). Nothing is sent to the customer
+    in this round.
+- **Sign-out** forgets the screen to come back to after an update (`clozest.screens.resume`, which may hold a searched
+  name).
+- **Words:** `src/i18n/*/customers.json` (new), in all six languages, from the design's strings with Lakshmi's (language
+  reviewer) reviews, including her round-3 fixes (hi `noneAway`, hi and te `noPhoneOnline`). **Pending her review:**
+  - the new "here yet" in `customers.noPhoneOnline` and "Reminders start later." in `day.walkInWhatsappHint`;
+  - "and customers" in `guide.hintSalonHelper`;
+  - "as usual" in English `customers.noneAway` (the other languages keep her wording).
+- **Tests:**
+  - `e2e/mockApi.ts` answers `/salon/customers` and `/visits` as the backend does: order, keyset pages of 30, counts
+    with the search, 403 for a barber, 404 `CUSTOMER_NOT_FOUND`, 503 once on request, no online numbers. It checks a
+    walk-in's `phone`/`whatsappOk` the same way the backend does.
+  - `e2e/customers.spec.ts` (15 tests). `day-help.spec.ts` and `guide.spec.ts` follow the new field and hints.
+  - Unit: `src/lib/ist.test.ts`, `src/store/session.test.ts`.
+- **Scenario rows** C1–C38 in `docs/scenarios.md`.
 
 ### Unreleased — writing to support while a request is open, round 3 (review panel rechecks; needs backend #103 at V115)
 

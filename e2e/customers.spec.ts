@@ -55,6 +55,7 @@ test('the owner finds Customers second in the Salon tab, filters and searches, o
 
   await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
+  await expect(page.locator('p[aria-live="polite"]')).toHaveText('5 customers shown')
   const list = page.getByRole('region', { name: 'Customers' })
   const srini = list.getByRole('link', { name: /Srinivas Reddy/ })
   await expect(srini).toContainText('Regular')
@@ -98,7 +99,7 @@ test('the owner finds Customers second in the Salon tab, filters and searches, o
   await expect(page.getByRole('heading', { name: 'Srinivas Reddy' })).toBeVisible()
   await expect(page.getByText('with Imran')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Visits' })).toBeVisible()
-  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown.")).toBeVisible()
+  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown here yet.")).toBeVisible()
   await expect(page.getByRole('link', { name: /Call/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page.getByLabel('Search by name')).toHaveValue('sriniv')
@@ -108,9 +109,10 @@ test('the owner finds Customers second in the Salon tab, filters and searches, o
   await expect(page.getByLabel('Search by name')).toHaveValue('sriniv')
   await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
 
-  // Nobody by that name
+  // Nobody by that name: shown, and said to screen readers by the polite line that is always there
   await page.getByLabel('Search by name').fill('Zzz')
-  await expect(page.getByText('No customer named “Zzz”')).toBeVisible()
+  await expect(page.getByRole('paragraph').filter({ hasText: 'No customer named “Zzz”' }).first()).toBeVisible()
+  await expect(page.locator('p[aria-live="polite"]')).toHaveText('No customer named “Zzz”')
 })
 
 test('a walk-in with a number can be called from their page', async ({ page, context, api }) => {
@@ -121,7 +123,7 @@ test('a walk-in with a number can be called from their page', async ({ page, con
   await expect(page.getByRole('heading', { name: 'Raju' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Call 98480 12345' })).toHaveAttribute('href', 'tel:+919848012345')
   await expect(page.getByText('No number for this customer.')).toHaveCount(0)
-  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown.")).toHaveCount(0)
+  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown here yet.")).toHaveCount(0)
 })
 
 test('walk-ins without a name are one card, on All with nothing typed only; a walk-in without a number says so', async ({ page, context, api }) => {
@@ -147,18 +149,19 @@ test('walk-ins without a name are one card, on All with nothing typed only; a wa
 test('every empty chip says why; a new salon is sent to Share instead', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/salon/customers')
-  await expect(page.getByText('No customers yet')).toBeVisible()
+  await expect(page.getByText('No customers yet').first()).toBeVisible()
   await expect(page.getByLabel('Search by name')).toHaveCount(0)
   await page.getByRole('link', { name: 'Share your salon' }).click()
   await expect(page).toHaveURL(/\/salon\/share/)
 
   api.customers = [customer('c1', { visits: 1 })]
   await page.goto('/salon/customers?filter=REGULAR')
-  await expect(page.getByText('No regulars yet: customers with 3 or more visits show here.')).toBeVisible()
+  await expect(page.getByText('No regulars yet: customers with 3 or more visits show here.').first()).toBeVisible()
+  await expect(page.locator('p[aria-live="polite"]')).toHaveText('No regulars yet: customers with 3 or more visits show here.')
   await page.getByRole('button', { name: 'New' }).click()
-  await expect(page.getByText('No new customers in the last 30 days.')).toBeVisible()
+  await expect(page.getByText('No new customers in the last 30 days.').first()).toBeVisible()
   await page.getByRole('button', { name: "Haven't come lately" }).click()
-  await expect(page.getByText('Everyone has come back in time.')).toBeVisible()
+  await expect(page.getByText('Everyone has come back as usual.').first()).toBeVisible()
 })
 
 test('more than one page at 360 px with long Telugu names: Show more, focus on the first new one, nothing lost or repeated', async ({ page, context, api }) => {
@@ -229,7 +232,7 @@ test('a server error and offline each say what to do; a gone customer says so', 
 
   // Every visit gone (an account deleted, a walk-in renamed)
   await page.goto('/salon/customers/nobody')
-  await expect(page.getByText('No visits to show for this customer now.')).toBeVisible()
+  await expect(page.getByText('No visits to show for this customer now.').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
 })
 
@@ -282,6 +285,8 @@ test('a helper sees Customers too; a barber has no way in', async ({ page, conte
   await atSalon(page, context, api, 'HELPER')
   sample(api)
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
+  // The helper's hint names Customers too
+  await expect(page.getByTestId('first-time-hint')).toContainText('barbers and customers')
   await page.getByRole('link', { name: /^Customers/ }).click()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
   await expect(page.getByText('Available on')).toHaveCount(0)
@@ -319,7 +324,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await expect(page.getByLabel("Customer's mobile number (optional)")).toBeFocused()
 
   await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12345')
-  await expect(page.getByText('Ask them first. Tick only if they say yes.')).toBeVisible()
+  await expect(page.getByText('Ask them first. Tick only if they say yes. Reminders start later.')).toBeVisible()
   await expect(tick).not.toBeChecked()
   // A changed number unticks it (the yes was for the number they gave)
   await tick.check()
