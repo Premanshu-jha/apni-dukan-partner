@@ -1,5 +1,6 @@
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
+import { dashboardView, type DashboardState } from './dashboardMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -336,8 +337,16 @@ export class MockApi {
   customerVisits: Record<string, Json[]> = {}
   /** GET /salon/customers... answers 500 while set. */
   customersDown = false
+  /** The customers (by id) the DUE list holds, as the backend's CustomerFilter.DUE works them out. */
+  dueCustomerIds: string[] = []
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
+  /** The Dashboard (DASHBOARD_ENABLED): off by default, as on the backend (no tab, 404 DASHBOARD_OFF). */
+  dashboardOn = false
+  /** The Dashboard's salon: its plan and states (dashboardMock.ts: the design's sample, dated from today). */
+  dashboard: DashboardState = { plan: 'START', empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /** GET /salon/dashboard answers 500 while set. */
+  dashboardDown = false
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -1974,6 +1983,18 @@ export class MockApi {
       o.endedAt = new Date().toISOString()
       return ok(200, { ...o, state: offerState(o) })
     }
+    // SalonDashboard: the owner only, while DASHBOARD_ENABLED is on
+    if (p === '/salon/dashboard/status' && method === 'GET') {
+      const on = this.dashboardOn && owner
+      return ok(200, { enabled: on, plan: on ? this.dashboard.plan : null })
+    }
+    if (p === '/salon/dashboard' && method === 'GET') {
+      if (!this.dashboardOn) return fail(404, 'DASHBOARD_OFF', "The dashboard isn't open yet.")
+      if (!owner) return notAllowed()
+      if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
+      const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
+      return ok(view.status, view.body)
+    }
     // SalonCustomers: owner and helpers; 30 a page by (lastVisitAt, id) desc; counts with the search, on every page
     if (p === '/salon/customers' && method === 'GET') {
       if (!ownerOrHelper) return notAllowed()
@@ -1988,11 +2009,16 @@ export class MockApi {
       const q = (url.searchParams.get('q') ?? '').trim()
       if (q.length > 60) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { q: 'at most 60 characters' })
       const filter = url.searchParams.get('filter') ?? 'ALL'
-      if (!['ALL', 'REGULAR', 'NEW', 'AWAY'].includes(filter)) return fail(400, 'BAD_REQUEST', 'Bad request')
+      if (!['ALL', 'REGULAR', 'NEW', 'AWAY', 'DUE'].includes(filter)) return fail(400, 'BAD_REQUEST', 'Bad request')
       const sorted = [...this.customers].sort((a, b) => (b.lastVisitAt as string).localeCompare(a.lastVisitAt as string) || (b.id as string).localeCompare(a.id as string))
       const found = q ? sorted.filter((c) => typeof c.name === 'string' && c.name.toLowerCase().includes(q.toLowerCase())) : sorted
-      const counts = { all: found.length, regular: found.filter((c) => c.regular).length, newCustomer: found.filter((c) => c.newCustomer).length, away: found.filter((c) => c.away).length }
-      const chip = found.filter((c) => filter === 'ALL' || (filter === 'REGULAR' && c.regular) || (filter === 'NEW' && c.newCustomer) || (filter === 'AWAY' && c.away))
+      const isDue = (c: Json) => this.dueCustomerIds.includes(c.id as string)
+      // counts.due only on the DUE list (the backend leaves it out of every other answer)
+      const counts = {
+        all: found.length, regular: found.filter((c) => c.regular).length, newCustomer: found.filter((c) => c.newCustomer).length, away: found.filter((c) => c.away).length,
+        ...(filter === 'DUE' ? { due: found.filter(isDue).length } : {}),
+      }
+      const chip = found.filter((c) => filter === 'ALL' || (filter === 'REGULAR' && c.regular) || (filter === 'NEW' && c.newCustomer) || (filter === 'AWAY' && c.away) || (filter === 'DUE' && isDue(c)))
       const rest = afterAt ? chip.filter((c) => (c.lastVisitAt as string) < afterAt || (c.lastVisitAt === afterAt && (c.id as string) < afterId!)) : chip
       // As the backend with app.customers.show-phones off: an online customer's number is never sent
       const items = rest.slice(0, 30).map(hidePhone)
