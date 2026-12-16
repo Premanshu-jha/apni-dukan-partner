@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useShop } from '../api/shop'
+import { useDashboardOn } from '../api/salon'
 import { AppHeader } from '../components/AppHeader'
 import { LineIcon, type LineIconName } from '../components/LineIcon'
 import { InTabShell } from '../components/ui'
@@ -18,8 +19,9 @@ import { useSession } from '../store/session'
 /**
  * The bottom bar's tabs for a role: barbers have no Salon tab (setup is for the owner and helpers). A kirana's owner
  * and helpers (kirana switch on only; off, there are no kirana tabs): the counter, its bills, products and khata book.
+ * `dashboard`: the salon owner's Dashboard, second (only while the backend has it on: useDashboardOn).
  */
-export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON'): { to: string; label: string; icon: LineIconName }[] {
+export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON', dashboard = false): { to: string; label: string; icon: LineIconName }[] {
   if (kind === 'KIRANA' && kiranaOn()) {
     return [
       { to: '/kirana/counter', label: t('app.tabCounter'), icon: 'counter' },
@@ -31,6 +33,7 @@ export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON
   }
   return [
     { to: '/salon/day', label: t('app.tabToday'), icon: 'today' },
+    ...(dashboard && role === 'OWNER' ? [{ to: '/salon/dashboard', label: t('dash.tab'), icon: 'chart' as const }] : []),
     { to: '/salon/bookings', label: t('app.tabBookings'), icon: 'bookings' },
     ...(can(role).seeSetup ? [{ to: '/setup', label: t('app.tabSalon'), icon: 'salon' as const }] : []),
     { to: '/more', label: t('app.tabMore'), icon: 'you' },
@@ -42,7 +45,8 @@ export function Shell() {
   // Drawn again when the language changes, so tabsFor's words are in it
   const t = useT()
   const shop = useShop()
-  const tabs = tabsFor(shop.myRole, shop.type)
+  const dashboard = useDashboardOn(shop.type === 'SALON' && shop.myRole === 'OWNER')
+  const tabs = tabsFor(shop.myRole, shop.type, dashboard)
   useNoteScreen()
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
@@ -54,10 +58,14 @@ export function Shell() {
           <Outlet />
         </InTabShell>
       </div>
+      {/*
+        Columns as wide as their words (auto), 4 px apart and 4 px from the edges: a long word (Tamil's ப்ரொஃபைல் at
+        130% text on a 360 px phone) takes the room the short ones leave, and wraps rather than runs into its neighbour
+      */}
       <nav
         aria-label={t('app.navMain')}
-        className="sticky bottom-0 z-20 grid bg-surface pb-[env(safe-area-inset-bottom)] shadow-bar-up"
-        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+        className="sticky bottom-0 z-20 grid gap-x-1 bg-surface px-1 pb-[env(safe-area-inset-bottom)] shadow-bar-up"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, auto)` }}
       >
         {tabs.map((tab) => (
           <NavLink
@@ -70,7 +78,7 @@ export function Shell() {
             {({ isActive }) => (
               <>
                 <LineIcon name={tab.icon} />
-                <span className="flex flex-col items-center gap-0.5">
+                <span className="flex flex-col items-center gap-0.5 text-center leading-tight [overflow-wrap:anywhere]">
                   {tab.label}
                   <span aria-hidden className={`h-[3px] w-full rounded-full ${isActive ? 'bg-link' : 'bg-transparent'}`} />
                 </span>
