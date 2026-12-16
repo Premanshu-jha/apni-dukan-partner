@@ -793,6 +793,18 @@ and keeps whatever was typed.
 
 ### Unreleased — Customers (Clozest Start), and walk-ins' numbers (needs backend #106 at V119)
 
+- **Review round (Sneha, Nikhil):**
+  - **What is typed stays:** what is typed in the search stays on the screen itself and goes into the address once typing pauses.
+    Before, every letter rewrote the address, so typing fast after tapping a chip could drop letters or bring the old chip
+    back; that was the CI flake.
+  - **Why there's no number:** a walk-in without a number says "No number for this customer."; an online customer says
+    "Numbers of customers who book on Clozest aren't shown." Both lines are in all six languages, **pending Lakshmi's
+    review**; they replace "Phone numbers aren't shown here."
+  - **Sign-out:** it forgets the screen to come back to after an update (`clozest.screens.resume`, which may hold a
+    searched name).
+  - **The mock:** `e2e/mockApi.ts` sends no online customer's number, as the backend does with the setting off.
+  - **Tests:** the one-request check really counts the search calls (and fails without the pause); the Walk-ins card
+    shows only on All with nothing typed; a reload keeps the search; `src/lib/ist.test.ts` covers `shortDateIst`.
 - **Customers** (`src/features/customers/`): a new row second in the Salon tab, "Customers · Who visits your salon, and
   when they last came" (owner and helpers; barbers have no Salon tab and the route is `RoleOnly OWNER, HELPER`). The
   list (`GET /salon/customers`): search by name (after typing pauses), chips All / Regulars / New / Haven't come lately,
@@ -816,11 +828,12 @@ and keeps whatever was typed.
 - **Words:** `src/i18n/*/customers.json` (new), from the design's strings with Lakshmi's (language reviewer) review in
   all six languages; English "Haven't come lately" and the new hint as decided. Written in this round and **pending
   her review**: `customers.noneNew`, `customers.noneAway`, `day.walkInPhoneLabel`, `day.walkInWhatsappOk`,
-  `day.walkInWhatsappHint`, and the backend's "Too many customer pages at once…" in `server.json`.
+  `day.walkInWhatsappHint`, `customers.noPhoneWalkIn`, `customers.noPhoneOnline`, and the backend's "Too many customer
+  pages at once…" in `server.json`.
 - `e2e/mockApi.ts` answers `/salon/customers` and `/visits` as the backend does (order, keyset pages of 30, counts with
   the search, 403 for a barber, 404 `CUSTOMER_NOT_FOUND`) and checks a walk-in's `phone`/`whatsappOk` as it does
-  (it used to refuse `phone`). `e2e/customers.spec.ts` (13 tests); `day-help.spec.ts` and `guide.spec.ts` follow the
-  new field and hint. Scenario rows C1–C30 in `docs/scenarios.md`.
+  (it used to refuse `phone`). `e2e/customers.spec.ts` (14 tests); `day-help.spec.ts` and `guide.spec.ts` follow the
+  new field and hint. Scenario rows C1–C38 in `docs/scenarios.md`.
 
 ### Unreleased — writing to support while a request is open, round 3 (review panel rechecks; needs backend #103 at V115)
 
