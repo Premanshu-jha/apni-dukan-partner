@@ -225,6 +225,16 @@ export function useIncomingInvites() {
   return useQuery({ queryKey: shopKeys.incomingInvites, queryFn: shopApi.incomingInvites, refetchOnWindowFocus: true, staleTime: 30_000 })
 }
 
+/**
+ * How many hand-over requests and invitations are waiting (the same cached queries the cards read: no extra request).
+ * While one shows, its Accept is the screen's one main-orange button and the screen's own main button steps back.
+ */
+export function useOffersWaiting() {
+  const handovers = useIncomingHandovers().data?.length ?? 0
+  const invites = useIncomingInvites().data?.length ?? 0
+  return { handovers, invites, any: handovers + invites > 0 }
+}
+
 /** My shop's waiting invitations (owner screens). */
 export function useShopInvites() {
   return useQuery({ queryKey: shopKeys.invites, queryFn: shopApi.invites })
