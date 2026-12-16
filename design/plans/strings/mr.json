@@ -83,7 +83,8 @@
     "fallbackLaterNoAutoPay": "नाही केले, तर पुढे काहीही कापले जाणार नाही; तुमचा पैसे भरलेला महिना {day} ला संपतो.",
     "paidOtherPhone": "{plan} साठी ₹{amount} {time} ला दुसऱ्या फोनवर भरले. {plan} वर राहण्यासाठी टप्पा 2 पूर्ण करा.",
     "comesWithFrom": "{day} पासून तुमच्या {plan} सोबत मिळते",
-    "approveNext": "पुढच्या स्क्रीनवर नवीन AutoPay ला मंजुरी द्या."
+    "approveNext": "पुढच्या स्क्रीनवर नवीन AutoPay ला मंजुरी द्या.",
+    "step1PaidTooCloseNoAutoPay": "₹{amount} भरले: {day} पर्यंत {plan}, त्या दिवशी तुमचा पैसे भरलेला महिना संपतो. पुढे काहीही कापले जाणार नाही."
   },
   "customers": {
     "availableOn": "{plan} मध्ये मिळते"

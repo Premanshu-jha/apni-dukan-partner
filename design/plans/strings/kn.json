@@ -83,7 +83,8 @@
     "fallbackLaterNoAutoPay": "ಮಾಡದಿದ್ದರೆ, ಇನ್ನೇನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ; ನೀವು ಹಣ ಕಟ್ಟಿದ ತಿಂಗಳು {day} ರಂದು ಮುಗಿಯುತ್ತದೆ.",
     "paidOtherPhone": "{plan} ಗಾಗಿ ₹{amount} ಅನ್ನು {time} ಗೆ ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಕಟ್ಟಲಾಗಿದೆ. {plan} ನಲ್ಲೇ ಇರಲು ಹಂತ 2 ಮುಗಿಸಿ.",
     "comesWithFrom": "{day} ರಿಂದ ನಿಮ್ಮ {plan} ಜೊತೆ ಸಿಗುತ್ತದೆ",
-    "approveNext": "ಮುಂದಿನ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಹೊಸ AutoPay ಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ."
+    "approveNext": "ಮುಂದಿನ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಹೊಸ AutoPay ಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ.",
+    "step1PaidTooCloseNoAutoPay": "₹{amount} ಕಟ್ಟಲಾಗಿದೆ: {day} ವರೆಗೆ {plan}, ಅಂದು ನೀವು ಹಣ ಕಟ್ಟಿದ ತಿಂಗಳು ಮುಗಿಯುತ್ತದೆ. ಇನ್ನೇನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ."
   },
   "customers": {
     "availableOn": "{plan} ನಲ್ಲಿ ಸಿಗುತ್ತದೆ"

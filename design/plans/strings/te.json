@@ -84,7 +84,7 @@
     "paidOtherPhone": "{plan} కోసం ₹{amount} {time} కి ఇంకో ఫోన్‌లో కట్టారు. {plan} లో కొనసాగడానికి స్టెప్ 2 పూర్తి చేయండి.",
     "comesWithFrom": "{day} నుండి మీ {plan} తో వస్తుంది",
     "approveNext": "తర్వాతి స్క్రీన్‌లో కొత్త AutoPayని అప్రూవ్ చేయండి.",
-    "step1PaidTooCloseNoAutoPay": "₹{amount} వచ్చింది: {day} వరకు {plan}, ఆ రోజు మీరు కట్టిన నెల అయిపోతుంది. ఇంకేమీ కట్ అవదు."
+    "step1PaidTooCloseNoAutoPay": "₹{amount} కట్టారు: {day} వరకు {plan}, ఆ రోజు మీరు కట్టిన నెల అయిపోతుంది. ఇంకేమీ కట్ అవదు."
   },
   "customers": {
     "availableOn": "{plan} లో ఉంది"
