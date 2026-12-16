@@ -18,10 +18,15 @@ const FILTERS: { filter: CustomerFilter; label: string; count: keyof CustomersPa
   { filter: 'NEW', label: 'customers.filterNew', count: 'newCustomer' },
   { filter: 'AWAY', label: 'customers.filterAway', count: 'away' },
 ]
+/**
+ * Due (opened from the Dashboard's Due this week, "N more"): no chip of its own; while it is shown it is the selected
+ * chip, with the Dashboard card's title. Tapping another chip leaves it.
+ */
+const DUE = { filter: 'DUE' as const, label: 'dash.dueTitle', count: 'due' as const }
 /** Which count is the chip's. */
-const COUNT = Object.fromEntries(FILTERS.map((f) => [f.filter, f.count])) as Record<CustomerFilter, keyof CustomersPage['counts']>
+const COUNT = Object.fromEntries([...FILTERS, DUE].map((f) => [f.filter, f.count])) as Record<CustomerFilter, keyof CustomersPage['counts']>
 /** What an empty chip says (no search typed). */
-const NONE: Record<CustomerFilter, string> = {
+const NONE: Record<Exclude<CustomerFilter, 'DUE'>, string> = {
   ALL: 'customers.emptyTitle',
   REGULAR: 'customers.noneRegular',
   NEW: 'customers.noneNew',
@@ -41,7 +46,7 @@ function useSettled(value: string, ms = 350): string {
 }
 
 function isFilter(value: string | null): value is CustomerFilter {
-  return value === 'ALL' || value === 'REGULAR' || value === 'NEW' || value === 'AWAY'
+  return value === 'ALL' || value === 'REGULAR' || value === 'NEW' || value === 'AWAY' || value === 'DUE'
 }
 
 /**
@@ -82,7 +87,9 @@ export function Customers() {
     if (settled !== inAddress) set('q', settled)
   })
   // What an empty answer says: nobody by that name, or nobody on this chip
-  const emptyText = settled.trim() ? t('customers.noMatch', { query: settled.trim() }) : t(NONE[filter])
+  const emptyText = settled.trim()
+    ? t('customers.noMatch', { query: settled.trim() })
+    : filter === 'DUE' ? t('dash.dueCount', { count: 0 }) : t(NONE[filter])
   // A brand-new salon (nothing typed, every customer): no search or chips, one way to bring customers in
   const empty = first !== undefined && settled.trim() === '' && filter === 'ALL' && first.counts.all === 0
   const top = (
@@ -102,6 +109,11 @@ export function Customers() {
             {t(f.label)}
           </Chip>
         ))}
+        {filter === 'DUE' && (
+          <Chip selected onClick={() => {}}>
+            {t(DUE.label)}
+          </Chip>
+        )}
       </div>
     </>
   )
@@ -148,7 +160,7 @@ export function Customers() {
           ) : (
             <section aria-label={t('customers.title')} className="flex flex-col gap-3">
               <p ref={pager.countRef} tabIndex={-1} className="text-sm text-muted focus:outline-none">
-                {t('customers.count', { count: first ? first.counts[COUNT[filter]] : items.length })}
+                {t('customers.count', { count: first ? (first.counts[COUNT[filter]] ?? items.length) : items.length })}
               </p>
               <div ref={pager.listRef} aria-busy={list.isFetchingNextPage}>
                 <ul className="flex flex-col gap-2">
