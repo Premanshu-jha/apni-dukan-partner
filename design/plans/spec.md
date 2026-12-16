@@ -2,7 +2,10 @@
 
 Riya (product designer). Drawn from **partner main `ce9edb8`** and **backend main `c52178a`** (both checked with
 `git ls-remote` on 16 Dec 2026). Kavya's backend branch `feat/salon-dashboard` (`a47681b`, not on main) is quoted only
-where it names plans; it is not a source for what is live.
+where it names plans; it is not a source for what is live. Partner main has **no** Dashboard, no `plans.json`, no
+`customers.availableOn` and no lock icon yet: those are on Kavya's partner branch `feat/salon-dashboard`. This design
+copies the lock icon's path and her drafts of `plans.grow`, `plans.pro` and `customers.availableOn` (same keys, same
+words) so the two branches agree when both are merged.
 
 Files in this folder:
 - `all.html`: every screen (29) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
@@ -101,10 +104,11 @@ nothing beyond these exists in the code today. The About page also promises them
 
 **Not built yet** (named in his plans; showing them as plan features promises things the code doesn't do yet):
 smart reminders beyond 1 to 3, staff scheduling beyond 1 to 4, loyalty management, priority support, advanced
-insights. Customer analytics is Kavya's Dashboard (partner main has the screen, `src/features/dashboard/Dashboard.tsx`;
-the backend is on `feat/salon-dashboard`, off by default). Her split there: Start = Visits, Busy hours; Grow adds Your
+insights. Customer analytics is Kavya's Dashboard (not on main in either repo: partner and backend `feat/salon-dashboard`,
+off by default). Her split there: Start = Visits, Busy hours; Grow adds Your
 customers, Due this week, Who comes back; Pro adds Recorded income, Best services, Each barber
-(`Dashboard.tsx:772-773`; backend `a47681b` `salon/domain/SalonPlan.java`).
+(partner `feat/salon-dashboard` `src/features/dashboard/Dashboard.tsx`, `MoreGraphs`; backend `a47681b`
+`salon/domain/SalonPlan.java`).
 
 ## 4. Where "₹500" still appears (wording not changed here)
 
@@ -117,7 +121,7 @@ Policy and public pages (partner `ce9edb8`):
   salon, after a free trial of {days} days.") and `:15` (`priceNoGst` "₹{price} is the full price: no GST is added.").
   The same keys exist in all six languages.
 - Tests that assert ₹500: `src/features/legal/legal.test.tsx:51, 86, 151-154`.
-- A code comment: `src/api/types.ts:746`.
+- A code comment: `src/api/types.ts:682`.
 
 Related policy lines that bear on plan changes (not reworded): `Refunds.tsx:32` "Subscription payments are not
 refunded, including for a month that has already started" (fits D4 and the upgrade difference);
@@ -166,10 +170,10 @@ workspace). They should be searched for "500" before launch.
 | 26 | Helper or barber | Read-only plan, "Only the owner (Ravi Kumar) chooses the plan." |
 | 27 | You tab | "Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026" |
 | 28 | Today banner, last trial week | "Pick your plan and set up AutoPay …" |
-| 29 | Dashboard on Start | The existing locked card, unchanged (reference) |
+| 29 | A renewal on the new plan failed | Today's `autoPayFailedLong`, Pay ₹999, the plan kept |
 
 Rules kept everywhere: one orange button per screen; Change plan is secondary; locked features are one plain card at
-the end, owner only, never a pop-up (Dashboard's `MoreGraphs` look, `Dashboard.tsx:766-790`); no new settings or
+the end, owner only, never a pop-up (the look of Kavya's Dashboard `MoreGraphs` card on `feat/salon-dashboard`); no new settings or
 steps. Picking a plan → its summary → one button → Razorpay (or Google Play). The plan never appears in the customer
 app.
 
@@ -207,12 +211,12 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 26 | Play Store subscriber changes plan | Opens Google Play's own sheet; Google shows today's charge and the new price | 25 | P `googlePlayManage`; Google Play's plan change (not ours) |
 | 27 | Play Store subscriber reads "No refund" | Same Good to know with the Play stop line | 25 | P `goodStopGooglePlay` |
 | 28 | A helper or barber opens Subscription | Read-only plan; "Only the owner (Ravi Kumar) chooses the plan."; no locked card | 26 | P `subscription.onlyOwnerPaysNamed`; new line |
-| 29 | Owner on Grow looks for more | One plain locked card at the end: "Available on Clozest Pro …" + Change plan | 08, 24, 25 | P `Dashboard.tsx` MoreGraphs look |
+| 29 | Owner on Grow looks for more | One plain locked card at the end: "Available on Clozest Pro …" + Change plan | 08, 24, 25, 29 | Kavya's `MoreGraphs` look (`feat/salon-dashboard`) |
 | 30 | Owner on Pro | No locked card | 09, 23 | – |
 | 31 | Owner checks the plan from the You tab | "Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026" | 27 | P `Profile.tsx:326-345` |
 | 32 | Last week of the trial on Today | Banner asks to pick a plan and set up AutoPay | 28 | P `SubscriptionBanner.tsx` |
-| 33 | Dashboard on Start | Existing locked card; See plans opens Subscription | 29 | P `Dashboard.tsx:766-790` |
-| 34 | AutoPay renewal fails after a change | As today (`autoPayFailedLong`), at the new plan's price | – | P `SubscriptionPage.tsx` |
+| 33 | Dashboard on Start (Kavya's branch) | Her locked card's See plans opens Subscription, where the radios now are | – | partner `feat/salon-dashboard` `MoreGraphs` |
+| 34 | AutoPay renewal fails after a change | As today (`autoPayFailedLong`), Pay at the plan's own price, plan kept | 29 | P `SubscriptionPage.tsx` |
 | 35 | Telugu or Hindi at 360 px and 130% text | Everything wraps, nothing sticks out (checked by `build.mjs`) | all | screenshots/360-130 |
 | 36 | A customer looks at the salon | No plan shown anywhere; search order unchanged | – | Rule from the brief; nothing in the customer app changes |
 
@@ -243,12 +247,14 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 6. **Grace screen (06)**: the status card shows Start (the features in effect) while the radios keep Grow picked (his
    trial plan). That may read as two answers; an alternative is to preselect Start there.
 7. **Wording drafts**: "All of Start, plus:" renders his "All Start +". The Hindi and Telugu are my drafts.
-8. The tab screens (27, 28, 29) draw only the content: the top bar and the tab bar are left out.
+8. The tab screens (27, 28) draw only the content: the top bar and the tab bar are left out.
 9. The fonts in the screenshots are Noto Sans Telugu and Devanagari, standing in for the phone's own fonts.
 
 ## 9. New strings for Lakshmi (language reviewer)
 
-All in `plans` (the existing `src/i18n/<lang>/plans.json`, which has `grow` and `pro` today). English, Telugu and
+All in `plans` (a new `src/i18n/<lang>/plans.json`; main has none), plus `customers.availableOn`. `plans.grow`,
+`plans.pro` and `customers.availableOn` are Kavya's drafts on `feat/salon-dashboard` (her commit notes them as "not
+reviewed yet"), copied word for word so the branches don't clash. English, Telugu and
 Hindi are drafts in `strings/`. **Tamil, Kannada and Marathi still need translating.** Placeholders must stay as they
 are. `upNow` is a plural (`one` / `other`, with `{count}`).
 
@@ -258,14 +264,15 @@ approveOnce, payPrice, payNowThenMonthly, payNowThenMonthlyApp, inAppFrom, inApp
 checking, checkAgain, failedMoneyTaken, paymentFailed, autoPayNothingToDoNext, googlePlayManage,
 googlePlayManageButton, gracePayBy, endedTrial, hiddenUntilPaid, freeOnceApproved, nothingToPayYet,
 onlyOwnerPaysNamed, goodToKnow, goodFree, goodTold, goodStop, goodStopGooglePlay, goodNoRefund, refundPolicy, terms,
-askUs, summaryAutoPayNext), `plans.grow`, `plans.pro`, `customers.availableOn`, `customers.seePlans`,
-`dash.moreGraphs` and the dashboard titles, `error.NETWORK`, `profile.title`, `profile.subscription`, `profile.open`,
+askUs, summaryAutoPayNext, autoPayFailedLong, statePaid), `error.NETWORK`, `profile.title`, `profile.subscription`, `profile.open`,
 `help.button`, `common.back`.
 
 Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or screen in use today.
 
 | Key | English | Telugu (draft) | Hindi (draft) | ta, kn, mr |
 |---|---|---|---|---|
+| `plans.grow` | Clozest Grow | Clozest Grow | Clozest Grow | on Kavya's branch |
+| `plans.pro` | Clozest Pro | Clozest Pro | Clozest Pro | on Kavya's branch |
 | `plans.start` | Clozest Start | Clozest Start | Clozest Start | to translate |
 | `plans.forStart` | For single-chair and small businesses | ఒక్క కుర్చీ ఉన్నవాళ్లకి, చిన్న బిజినెస్‌లకి | एक कुर्सी वाले और छोटे कारोबार के लिए | to translate |
 | `plans.forGrow` | For established salons and parlours | బాగా నడుస్తున్న సెలూన్లు, పార్లర్లకి | जमे हुए सैलून और पार्लर के लिए | to translate |
@@ -323,5 +330,6 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.goodChange` | Change plan any time: a bigger plan starts today, a smaller one from your next payment. | ప్లాన్ ఎప్పుడైనా మార్చుకోండి: పెద్ద ప్లాన్ ఈరోజు నుండే, చిన్న ప్లాన్ మీ తర్వాతి పేమెంట్ నుండి. | प्लान कभी भी बदलें: बड़ा प्लान आज से शुरू होता है, छोटा अगले पेमेंट से। | to translate |
 | `plans.bannerTrialEnds` | Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (అప్పటి వరకు ఏమీ కట్ అవదు). | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
 | `plans.bannerTrialEndsApp` | Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే, అప్పటి నుండి మీ ప్లాన్ ఎంచుకుని ఇక్కడ కట్టండి. | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। उसके बाद अपना प्लान चुनकर यहाँ पेमेंट करें ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
+| `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | on Kavya's branch |
 
-57 new keys.
+60 new keys.

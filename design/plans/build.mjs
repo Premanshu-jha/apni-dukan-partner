@@ -106,6 +106,7 @@ const link = (label) => `<span class="text-link underline">${esc(label)}</span>`
 const SETTLED = new Set(['D1', 'D2', 'D4'])
 const pending = (id, inner) => (SETTLED.has(id) ? inner : `<div class="pending" data-pending="${id}">${inner}</div>`)
 const helpIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor" stroke="none"/></svg>`
+// The lock: src/components/LineIcon.tsx `lock` on feat/salon-dashboard (8f889d1); main ce9edb8 has no lock icon yet
 const lockIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`
 
 /** Page with a title bar (Page in ui.tsx): back arrow, title, Help ("?" below 390 px, the "? Help" pill from 390). */
@@ -151,7 +152,10 @@ function goodToKnow(L, { owner = true, googlePlay = false } = {}) {
 <li>${esc(L(googlePlay ? 'subscription.goodStopGooglePlay' : 'subscription.goodStop'))}</li><li>${pending('D4', esc(L('subscription.goodNoRefund')))}</li></ul>
 <div class="mt-1 flex flex-wrap gap-x-4">${link(L('subscription.refundPolicy'))}${link(L('subscription.terms'))}${link(L('subscription.askUs'))}</div>`, 'flex flex-col gap-1 text-sm')
 }
-/** The locked features: one plain card at the end, owner only (Dashboard's MoreGraphs, same look). */
+/**
+ * The locked features: one plain card at the end, owner only. The same look as Kavya's Dashboard MoreGraphs card and lock
+ * icon (feat/salon-dashboard, not on main yet): the icon's path is copied from there.
+ */
 function lockedCard(L, planKey, title = 'plans.moreHigher', linkKey = 'plans.changePlan') {
   const groups = ORDER.slice(ORDER.indexOf(planKey) + 1)
   if (!groups.length) return ''
@@ -328,12 +332,10 @@ screen('27', 'You tab · the subscription row names the plan', 'Profile.tsx Subs
 screen('28', 'Today · the trial-ends banner (owner, last week of the trial)', 'SubscriptionBanner: no single price any more; it asks him to pick a plan. Website line; the Play Store app has its own (bannerTrialEndsApp).', [], (L) =>
   tabPage(null, banner('info', `${esc(L('plans.bannerTrialEnds', { day: NEXT }))} <span class="font-medium underline">${esc(L('subscription.setUpAutoPay'))}</span>`)))
 
-screen('29', 'Dashboard · Start plan: the existing locked card (unchanged, for reference)', 'Dashboard.tsx MoreGraphs on main ce9edb8, as it is; its "See plans" opens Subscription, where the plans now are.', [], (L) =>
-  tabPage(L('dash.title'), `${card(`<p class="font-medium">${esc(L('dash.visitsTitle'))}</p><div class="graph-stub"></div>`, 'flex flex-col gap-2')}
-<section class="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4"><span class="mt-0.5 shrink-0 text-muted">${lockIcon}</span><div class="flex min-w-0 flex-1 flex-col gap-2 break-words"><h2 class="font-medium">${esc(L('dash.moreGraphs'))}</h2>
-<div><p class="text-sm text-muted">${esc(L('customers.availableOn', { plan: L('plans.grow') }))}</p><p class="text-sm">${['dash.customersTitle', 'dash.dueTitle', 'dash.backTitle'].map((k) => esc(L(k))).join(' · ')}</p></div>
-<div><p class="text-sm text-muted">${esc(L('customers.availableOn', { plan: L('plans.pro') }))}</p><p class="text-sm">${['dash.incomeTitle', 'dash.servicesTitle', 'dash.barbersTitle'].map((k) => esc(L(k))).join(' · ')}</p></div>
-<span class="inline-flex min-h-11 items-center self-start text-sm text-link underline">${esc(L('customers.seePlans'))}</span></div></section>`))
+screen('29', 'Subscription · a renewal on the new plan failed (AutoPay, Grow)', 'As today (autoPayFailedLong), at the plan\'s own price; paying another way keeps the plan.', [], (L, lang) =>
+  page(L, L('subscription.title'), `${banner('warn', esc(L('subscription.autoPayFailedLong')))}
+${statusCard(L, 'GROW', [[L('subscription.now'), L('subscription.statePaid')], [L('subscription.paidUntilLabel'), NEXT]])}
+<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS.GROW.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS.GROW.price }))}</p></div>${whatsIn(L, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
 
 // ---------- the page ----------
 const PENDING = {
@@ -360,7 +362,7 @@ function html(css) {
   }).join('\n')
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clozest partner app · Plans round (design)</title>
 <style>${css}</style></head><body data-w="360">
-<header class="doc"><h1>Clozest partner app · Plans round · design</h1><p>Riya (product designer). Drawn from partner main ce9edb8 and backend main c52178a. Plans exactly as Premanshu gave them. English, Telugu, Hindi. Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
+<header class="doc"><h1>Clozest partner app · Plans round · design</h1><p>Riya (product designer). Drawn from partner main ce9edb8 and backend main c52178a (the lock icon and the plan names come from Kavya's feat/salon-dashboard, not on main). Plans exactly as Premanshu gave them. English, Telugu, Hindi. Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
 <p>Decided by Premanshu (16 Dec 2026), drawn plainly:</p><ul>${DECIDED.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
 <p>Dashed yellow boxes are <b>still pending his decision</b>:</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
 ${langs}

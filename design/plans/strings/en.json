@@ -1,5 +1,7 @@
 {
   "plans": {
+    "grow": "Clozest Grow",
+    "pro": "Clozest Pro",
     "start": "Clozest Start",
     "forStart": "For single-chair and small businesses",
     "forGrow": "For established salons and parlours",
@@ -60,5 +62,8 @@
     "goodChange": "Change plan any time: a bigger plan starts today, a smaller one from your next payment.",
     "bannerTrialEnds": "Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you.",
     "bannerTrialEndsApp": "Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you."
+  },
+  "customers": {
+    "availableOn": "Available on {plan}"
   }
 }
