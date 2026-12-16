@@ -60,7 +60,12 @@ export function CustomerDetail() {
             onShowMore={() => pager.showMore(visits.fetchNextPage)}
             onRetryRefresh={() => void visits.refetch()}
           />
-          {!customer?.phone && <p className="text-sm text-muted">{t('customers.noPhone')}</p>}
+          {/* Why there's no number: a walk-in nobody wrote one for, or a customer who books on Clozest (not shown) */}
+          {customer && !customer.phone && (
+            <p className="text-sm text-muted">
+              {t(customer.kind === 'WALK_IN' ? 'customers.noPhoneWalkIn' : 'customers.noPhoneOnline')}
+            </p>
+          )}
         </>
       )}
     </Page>
