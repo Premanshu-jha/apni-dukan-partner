@@ -35,6 +35,8 @@ export function SetupHub() {
   const rows = [
     // First: how to bring customers in (also in More)
     { to: '/salon/share', title: t('share.title'), sub: t('share.setupRowSub') },
+    // Second: who came (Share brings them in, this shows who did); owner and helpers
+    { to: '/salon/customers', title: t('customers.title'), sub: t('customers.rowSub') },
     ...salonRows,
     {
       to: '/setup/services',

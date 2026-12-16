@@ -32,8 +32,8 @@ test('everyone busy: a barber’s next free time is kept for the walk-in custome
   await page.getByRole('button', { name: /Imran.*free at 4:30 PM.*Keep this time/ }).click()
   await expect(page.getByText('Imran is free at 4:30 PM. Tell the customer to come back then: the time is kept for them, so nobody can book it online.')).toBeVisible()
   await page.getByLabel("Customer's name (optional)").fill('Amit')
-  // Nothing to type for the customer: the salon tells them the time
-  await expect(page.getByLabel(/mobile/i)).toHaveCount(0)
+  // The salon tells them the time; their number is optional (for Customers), and left empty nothing goes with it
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveValue('')
   await page.getByRole('button', { name: 'Keep 4:30 PM with Imran' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   const add = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins').at(-1)!

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { API_URL } from '../api/client'
 import { AppSettings, type NativeInfo } from './appSettings'
 import { isApp } from './platform'
+import { RESUME_KEY } from './resumeKey'
 
 /**
  * The Play Store app keeping itself up to date (nothing on the website: its service worker does that, swUpdate.ts).
@@ -42,7 +43,7 @@ const WHILE_OPEN_MS = 10 * 60 * 1000
 /** Left this long (in the background) with new screens ready: switched to them when it comes back. */
 const LEFT_MS = 5 * 60 * 1000
 /** The screen to come back to after switching ({"path", "at"}): read once at start, within a minute. */
-const RESUME = 'clozest.screens.resume'
+const RESUME = RESUME_KEY
 /** Screens never switched under, whatever is on them (paying: the checkout's answer would be lost). */
 const HOLD_PATHS = ['/subscription']
 /** The quick look before switching at start: never longer than this. */

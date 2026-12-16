@@ -76,7 +76,7 @@ function NotLiveYet() {
   return (
     <Page title={shop.name} language>
       {/* One main-orange button: an Accept while a request or invitation shows (the hand-over's only if no invitation) */}
-      <HandoverOffers quiet={offers.invites > 0} />
+      <HandoverOffers quiet={offers.invites > 0 || !offers.invitesKnown} />
       <InviteOffers />
       <EmptyState
         title={
@@ -89,7 +89,7 @@ function NotLiveYet() {
             ? t(shop.type === 'KIRANA' ? 'shop.notLiveRegisteredBodyKirana' : 'shop.notLiveRegisteredBody', { ownerName: shop.ownerName, name: shop.name })
             : t(shop.type === 'KIRANA' ? 'shop.notLiveRegisteringBodyKirana' : 'shop.notLiveRegisteringBody', { ownerName: shop.ownerName, name: shop.name })
         }
-        action={<Button variant={offers.any ? 'secondary' : 'primary'} onClick={() => recheck()}>{t('shop.checkAgain')}</Button>}
+        action={<Button variant={offers.stepBack ? 'secondary' : 'primary'} onClick={() => recheck()}>{t('shop.checkAgain')}</Button>}
       />
       {/* Joined by mistake, or another salon's invitation to accept: More can't be opened yet, so Leave is here */}
       <LeaveShop />

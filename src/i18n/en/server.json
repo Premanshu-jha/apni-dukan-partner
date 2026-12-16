@@ -263,5 +263,6 @@
   "must be 2 to 80 characters": "must be 2 to 80 characters",
   "must be 2 to 200 characters": "must be 2 to 200 characters",
   "is too large": "is too large",
-  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first."
+  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.",
+  "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again."
 }

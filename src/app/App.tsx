@@ -36,6 +36,8 @@ import { RegisterServices } from '../features/shop/RegisterServices'
 import { RegisterReady } from '../features/shop/RegisterReady'
 import { SalonHoursPage } from '../features/setup/SalonHours'
 import { Ratings } from '../features/ratings/Ratings'
+import { Customers } from '../features/customers/Customers'
+import { CustomerDetail } from '../features/customers/CustomerDetail'
 import { NewOffer } from '../features/offers/NewOffer'
 import { Offers } from '../features/offers/Offers'
 import { ShopGate } from '../features/shop/ShopGate'
@@ -211,6 +213,8 @@ export function App() {
                 <Route path="/setup/rules" element={<Rules />} />
                 <Route path="/setup/hours" element={<SalonHoursPage />} />
                 <Route path="/salon/ratings" element={<Ratings />} />
+                <Route path="/salon/customers" element={<Customers />} />
+                <Route path="/salon/customers/:id" element={<CustomerDetail />} />
                 <Route path="/salon/offers" element={<Offers />} />
               </Route>
               <Route element={<RoleOnly roles={['OWNER']} />}>

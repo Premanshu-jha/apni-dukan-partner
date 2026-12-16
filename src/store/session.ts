@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Tokens, User } from '../api/types'
 import { storage } from '../lib/storage'
+import { RESUME_KEY } from '../lib/resumeKey'
 
 const KEY = 'adp.session'
 /** Set once anyone signs in on this browser; kept after sign-out, so a returning person isn't shown the front page. */
@@ -63,6 +64,8 @@ export const useSession = create<SessionState>((set, get) => ({
 
   signOut: () => {
     storage.remove(KEY)
+    // The screen to come back to after an update may name what they searched for (a customer): not for the next person
+    storage.remove(RESUME_KEY)
     set((s) => ({
       status: 'signedOut',
       user: null,

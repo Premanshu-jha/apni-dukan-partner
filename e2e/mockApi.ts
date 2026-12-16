@@ -87,6 +87,11 @@ export interface Call {
 
 type Json = Record<string, unknown>
 
+/** A customer as the backend sends them with app.customers.show-phones off: only a walk-in's number. */
+function hidePhone(c: Json): Json {
+  return c.kind === 'WALK_IN' ? c : { ...c, phone: null }
+}
+
 export function todayIst(): string {
   return new Date(Date.now() + IST).toISOString().slice(0, 10)
 }
@@ -319,6 +324,20 @@ export class MockApi {
   hours: Json[] = ALL_DAY.map((d) => ({ ...d }))
   /** The salon's ratings (GET /salon/ratings), newest first. */
   ratings: Json[] = []
+  /**
+   * The salon's customers as GET /salon/customers answers them (CustomerView: id, kind, name, phone, visits,
+   * firstVisitAt, lastVisitAt, usual, regular, newCustomer, away); the mock orders them latest visit first, then id,
+   * as CustomerStore does. Phones: a walk-in's only (an online customer's stays null, app.customers.show-phones off).
+   */
+  customers: Json[] = []
+  /** Visits of walk-ins with neither a name nor a number (only counted). */
+  unnamedWalkInVisits = 0
+  /** Each customer's visits (VisitView: id, at, services, barber), by customer id, newest first. */
+  customerVisits: Record<string, Json[]> = {}
+  /** GET /salon/customers... answers 500 while set. */
+  customersDown = false
+  /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
+  customersBusy = 0
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -1955,6 +1974,50 @@ export class MockApi {
       o.endedAt = new Date().toISOString()
       return ok(200, { ...o, state: offerState(o) })
     }
+    // SalonCustomers: owner and helpers; 30 a page by (lastVisitAt, id) desc; counts with the search, on every page
+    if (p === '/salon/customers' && method === 'GET') {
+      if (!ownerOrHelper) return notAllowed()
+      if (this.customersDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
+      if (this.customersBusy > 0) {
+        this.customersBusy--
+        return ok(503, { code: 'SERVICE_BUSY', message: "We're having a short problem. Try again in a few seconds.", details: {} }, { 'Retry-After': '2' })
+      }
+      const afterAt = url.searchParams.get('afterAt')
+      const afterId = url.searchParams.get('afterId')
+      if ((afterAt === null) !== (afterId === null)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { afterId: 'send afterAt and afterId together' })
+      const q = (url.searchParams.get('q') ?? '').trim()
+      if (q.length > 60) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { q: 'at most 60 characters' })
+      const filter = url.searchParams.get('filter') ?? 'ALL'
+      if (!['ALL', 'REGULAR', 'NEW', 'AWAY'].includes(filter)) return fail(400, 'BAD_REQUEST', 'Bad request')
+      const sorted = [...this.customers].sort((a, b) => (b.lastVisitAt as string).localeCompare(a.lastVisitAt as string) || (b.id as string).localeCompare(a.id as string))
+      const found = q ? sorted.filter((c) => typeof c.name === 'string' && c.name.toLowerCase().includes(q.toLowerCase())) : sorted
+      const counts = { all: found.length, regular: found.filter((c) => c.regular).length, newCustomer: found.filter((c) => c.newCustomer).length, away: found.filter((c) => c.away).length }
+      const chip = found.filter((c) => filter === 'ALL' || (filter === 'REGULAR' && c.regular) || (filter === 'NEW' && c.newCustomer) || (filter === 'AWAY' && c.away))
+      const rest = afterAt ? chip.filter((c) => (c.lastVisitAt as string) < afterAt || (c.lastVisitAt === afterAt && (c.id as string) < afterId!)) : chip
+      // As the backend with app.customers.show-phones off: an online customer's number is never sent
+      const items = rest.slice(0, 30).map(hidePhone)
+      const last = items.at(-1)
+      return ok(200, {
+        counts,
+        unnamedWalkInVisits: this.unnamedWalkInVisits,
+        items,
+        next: rest.length > 30 && last ? { afterAt: last.lastVisitAt, afterId: last.id } : null,
+      })
+    }
+    const customerVisits = p.match(/^\/salon\/customers\/([^/]+)\/visits$/)
+    if (customerVisits && method === 'GET') {
+      if (!ownerOrHelper) return notAllowed()
+      if (this.customersDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
+      const customer = this.customers.find((c) => c.id === customerVisits[1])
+      const all = this.customerVisits[customerVisits[1]] ?? []
+      if (!customer || all.length === 0) return fail(404, 'CUSTOMER_NOT_FOUND', 'No visits to show for this customer.')
+      const afterAt = url.searchParams.get('afterAt')
+      const afterId = url.searchParams.get('afterId')
+      const rest = afterAt ? all.filter((v) => (v.at as string) < afterAt || (v.at === afterAt && (v.id as string) < afterId!)) : all
+      const items = rest.slice(0, 30)
+      const last = items.at(-1)
+      return ok(200, { customer: afterAt ? null : hidePhone(customer), items, next: rest.length > 30 && last ? { afterAt: last.at, afterId: last.id } : null })
+    }
     if (p === '/salon/ratings' && method === 'GET') {
       if (!ownerOrHelper) return notAllowed()
       const afterAt = url.searchParams.get('afterAt')
@@ -2400,8 +2463,12 @@ export class MockApi {
       if (body.expectedPricePaise != null && body.expectedPricePaise !== total) {
         return fail(409, 'PRICE_CHANGED', 'The price changed just now. Check the new total with the customer, then add again.', { pricePaise: total })
       }
-      // SalonDayService.addWalkIn: a later time today (CONFIRMED, its time taken); a phone number isn't taken
-      if (body.phone !== undefined) return fail(400, 'UNKNOWN_FIELD', "'phone' is not a field of this request", { field: 'phone' })
+      // SalonDayService.addWalkIn: the number as the apps take it (walkInPhone), and the WhatsApp yes only with one
+      if (body.phone != null && body.phone !== '' && !/^[6-9]\d{9}$/.test(String(body.phone).replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''))) {
+        return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
+      }
+      if (body.whatsappOk === true && !body.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { whatsappOk: "needs the customer's phone number" })
+      // A later time today (CONFIRMED, its time taken)
       if (body.startAt != null) {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
         if (Date.parse(body.startAt) <= (this.nowMs ?? Date.now())) return fail(409, 'WALK_IN_TIME_PASSED', 'That time has just passed. Pick another time.')
