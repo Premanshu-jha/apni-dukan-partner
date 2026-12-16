@@ -136,3 +136,14 @@ export function compareTimes(a: string, b: string): number {
   const y = timeKey(b)
   return x < y ? -1 : x > y ? 1 : 0
 }
+
+/**
+ * "14 Dec" for an instant's India date this year, "14 Dec 2025" for another year (Customers: a last visit), in the
+ * app's language with the app's own month words.
+ */
+export function shortDateIst(instant: string, now: Date = new Date()): string {
+  const date = dateOfIst(instant)
+  if (date.slice(0, 4) !== todayIst(now).slice(0, 4)) return fullDate(date)
+  const [, m, d] = date.split('-').map(Number)
+  return t('shop.dayMonth', { day: d, month: t(`shop.monthShort${MONTHS[m - 1]}`) })
+}

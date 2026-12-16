@@ -1,5 +1,5 @@
 import type { ServiceIconName } from '../lib/serviceIcons'
-import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { api } from './client'
 import { isApiError } from './errors'
@@ -9,6 +9,9 @@ import { cursorQuery, type AfterCursor } from './pages'
 import type {
   Appointment,
   CatalogService,
+  CustomerFilter,
+  CustomersPage,
+  CustomerVisitsPage,
   OpenDay,
   RatingsPage,
   SalonHours,
@@ -36,6 +39,10 @@ export const salonKeys = {
   /** Each service's price for a walk-in now (with the salon's offer). */
   walkInPrices: ['salon', 'walk-in-prices'] as const,
   ratings: ['salon', 'ratings'] as const,
+  /** Customers: every search and chip (a prefix, so a new walk-in can mark them all stale). */
+  customers: ['salon', 'customers'] as const,
+  customerList: (q: string, filter: CustomerFilter) => ['salon', 'customers', 'list', q, filter] as const,
+  customerVisits: (id: string) => ['salon', 'customers', 'visits', id] as const,
   day: (date: string) => ['salon', 'day', date] as const,
   days: ['salon', 'day'] as const,
   upcoming: ['salon', 'upcoming'] as const,
@@ -125,6 +132,47 @@ export function useRatings() {
   })
 }
 
+const after = (a: { afterAt: string; afterId: string }) =>
+  `afterAt=${encodeURIComponent(a.afterAt)}&afterId=${encodeURIComponent(a.afterId)}`
+
+export const customersApi = {
+  /** One page of the salon's customers; `q` blank = everyone. */
+  page: (q: string, filter: CustomerFilter, next: { afterAt: string; afterId: string } | null) => {
+    const params = [q.trim() ? `q=${encodeURIComponent(q.trim())}` : '', filter !== 'ALL' ? `filter=${filter}` : '', next ? after(next) : '']
+      .filter(Boolean)
+      .join('&')
+    return api<CustomersPage>('GET', `${S}/customers${params ? `?${params}` : ''}`)
+  },
+  visits: (id: string, next: { afterAt: string; afterId: string } | null) =>
+    api<CustomerVisitsPage>('GET', `${S}/customers/${encodeURIComponent(id)}/visits${next ? `?${after(next)}` : ''}`),
+}
+
+/**
+ * The salon's customers for a search and chip, 30 a page ("Show more"). The last list stays on screen while the next
+ * search loads (placeholderData), so the field and chips never jump.
+ */
+export function useCustomers(q: string, filter: CustomerFilter) {
+  return useInfiniteQuery({
+    queryKey: salonKeys.customerList(q.trim().toLowerCase(), filter),
+    initialPageParam: null as { afterAt: string; afterId: string } | null,
+    queryFn: ({ pageParam }) => customersApi.page(q, filter, pageParam),
+    getNextPageParam: (last: CustomersPage) => last.next ?? undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  })
+}
+
+/** One customer's visits, newest first, 30 a page; the customer comes with the first page. */
+export function useCustomerVisits(id: string) {
+  return useInfiniteQuery({
+    queryKey: salonKeys.customerVisits(id),
+    initialPageParam: null as { afterAt: string; afterId: string } | null,
+    queryFn: ({ pageParam }) => customersApi.visits(id, pageParam),
+    getNextPageParam: (last: CustomerVisitsPage) => last.next ?? undefined,
+    staleTime: 60_000,
+  })
+}
+
 // ---------- the day's work ----------
 
 export const dayApi = {
@@ -167,7 +215,16 @@ export const dayApi = {
    */
   addWalkIn: (
     key: string,
-    body: { serviceIds: string[]; staffId: string; name: string | null; expectedPricePaise?: number; startAt?: string },
+    body: {
+      serviceIds: string[]
+      staffId: string
+      name: string | null
+      expectedPricePaise?: number
+      startAt?: string
+      /** The customer's mobile number (10 digits), only when typed; whatsappOk only with it. */
+      phone?: string
+      whatsappOk?: boolean
+    },
   ) => api<Appointment>('POST', `${S}/walk-ins`, { body, headers: { 'Idempotency-Key': key } }),
   /** The morning and evening day summaries: whether this person gets each. */
   summaries: () => api<{ morning: boolean; evening: boolean }>('GET', `${S}/summaries`),
