@@ -791,6 +791,88 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the owner's Dashboard (needs backend #108; off until the plans launch)
+
+Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. Stacked on Customers (#79).
+
+- **The tab:** "Dashboard" (`dash.tab`; Tamil நிலவரம்), second, with the new `chart` icon. It is for the salon owner
+  only, and only while `GET /salon/dashboard/status` says `enabled` (the backend's `DASHBOARD_ENABLED`, off by
+  default). Off, an error, or an older backend: no tab, and `/salon/dashboard` goes to Today. Helpers and barbers never
+  ask (`RoleOnly OWNER`).
+- **The bottom bar, for every role and kind:**
+  - columns `auto` (as wide as their words) with 4 px between them and at the edges (`gap-x-1 px-1`);
+  - labels may wrap (`[overflow-wrap:anywhere]`, centred).
+  - This is the design's row 31, which replaced round 1's `minmax(min-content, 1fr)`. Checked by an e2e at 360 px with
+    130% text in Tamil: five tabs, none running out of its column, neighbours at least 4 px apart.
+- **The screen** (`src/features/dashboard/Dashboard.tsx`, `GET /salon/dashboard?week=&month=`): the backend sends only
+  the plan's graphs.
+  - **Start:** Visits and Busy hours.
+  - **Grow** adds Your customers, Due this week and Who comes back.
+  - **Pro** adds Recorded income, the month bar, Best services and Each barber.
+  - **Locked graphs are previews** (Premanshu's decision): each graph a higher plan adds stands where it would, with its
+    title, its shape drawn from fixed made-up proportions (no number, name or label in it, so nothing reads as the
+    salon's own), blurred and dimmed, a padlock and "Available on {plan}". No tap, no pop-up. Then one plain card,
+    "More graphs" with "See plans" (to `/subscription`: there is no Plan screen yet). Pro has none, and neither has the
+    empty state.
+  - **Visits:**
+    - ‹ › by week, up to 12 back (or the week of approval). The arrows are `aria-disabled` at the ends and stay
+      focusable.
+    - The week's name and sentence are one polite live region. One number per bar.
+    - Booked bars, legend and column on this week only.
+    - Days before approval and closed days show "—" (the table says "Closed"). A past week is never closed by today's
+      weekly off (the backend keeps no history of the weekly hours): its days show the visits as they were.
+    - Tapping a day, or its link in the table, opens it on Today (`/salon/day?date=`).
+  - **Busy hours:** whole visits by hour, the emptiest window outlined, and Emptiest / Busiest lines.
+    - The one orange button is "Run an offer", which opens New offer as it is. There is no button when the hours are
+      about equally busy.
+    - Until 4 weeks and 100 visits: "Busy hours show after 4 weeks and 100 visits. N visits so far."
+  - **Your customers:**
+    - the ring, in the placing order New, Haven't come lately, Regulars coming as usual, Now and then;
+    - the table caption `dash.ringTableNote`;
+    - the 14-day line (once, only here), with "Set real times in Services and prices" linking to `/setup/services`;
+    - See them opens `/salon/customers?filter=AWAY`.
+  - **Due this week:** the first 4 (name, service, day) and how many Clozest reminds by itself (only the count: who is
+    reminded is never shown, as it would tell who turned the reminders off). "N more" opens Customers on the due
+    people (`/salon/customers?filter=DUE`, the backend's DUE list): a selected "Due this week" chip with the due
+    count, the other chips as ever, and Back returns to the Dashboard. No new screen.
+  - **Who comes back:** "{share} in 10…" and rows "14 of 22", oldest month first.
+  - **Recorded income:** 6 months, this month an outline "so far". It is compared with this day last month; without
+    that comparison (last month not all after approval), the sentence is "₹N so far".
+  - **The month bar** (above Best services, outside the cards) sets both Pro cards' month. Its live region holds the
+    month and both sentences (screen-reader only).
+  - **Each barber:** "from 10 Dec" when the barber was added inside the month shown.
+  - **States:**
+    - loading;
+    - empty: "Your graphs start with your first visit" and an orange Share your salon;
+    - an error with nothing kept: Try again and Write to us;
+    - a failed read with the graphs kept, for example offline: "You're offline. These are the graphs from {time}." (the
+      header says the same time);
+    - an arrow tapped while the phone is offline: "You're offline. Connect to the internet and tap Previous week
+      again.", and it stays put.
+  - The week and month are in the address, so Back from Today returns to the same week.
+- **Freshness:**
+  - The Dashboard is read when the tab opens (unless it was read in the last 30 seconds) and every 5 minutes while
+    open.
+  - A change to the salon's day (`refreshSalonWork`: a walk-in, a booking message) marks it out of date. On screen, it
+    is read again at most once every 30 seconds.
+  - The backend reads this week's Visits fresh every time.
+- **Words:** `src/i18n/*/dash.json` (93 keys, 6 languages), as reviewed by Lakshmi. Two kinds of change from her file:
+  - **Telugu spacing:** five te strings got a space between a filled-in value and the word after it ("{plan} లో",
+    "{time} కి", "{day} కి", "{total} లో", "{place} లో"). This is the app's rule, checked by `i18n.test.ts`.
+  - **Not reviewed:** `customers.availableOn`, `customers.seePlans`, `plans.grow` and `plans.pro` are Riya's drafts
+    from the Customers round 2 file, which Lakshmi has not reviewed yet.
+- **Fix, an e2e flake that was already on main:** `kirana-gate.spec.ts:7` failed 10 times in 20 on main.
+  - The kirana counter's own products read was still on its way when the test switched the shop to a salon, and got
+    counted as the salon's.
+  - The test now lets the counter's reads land first: 40 of 40 on this branch, and 20 of 20 against a build of main.
+- **Tests:**
+  - `e2e/dashboardMock.ts` answers `/salon/dashboard` and `/status` like the backend: owner only, off by default
+    (404 `DASHBOARD_OFF`), the plan's sections, and 400 for a week or month out of range. Its numbers are the design's
+    sample, dated from today.
+  - `e2e/dashboard.spec.ts` (11 tests, passed 40 times each with 4 workers).
+  - Unit: `src/features/dashboard/dashText.test.ts` and `src/partner.test.ts` (the tabs).
+- **Scenario rows** D1–D32 in `docs/scenarios.md`.
+
 ### Unreleased — Customers (Clozest Start), and walk-ins' numbers (needs backend #106 at V119)
 
 The words below are the ones on the branch now.
