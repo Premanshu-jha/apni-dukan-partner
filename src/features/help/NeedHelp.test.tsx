@@ -11,7 +11,8 @@ const state = vi.hoisted(() => ({ mine: vi.fn(), shop: null as Shop | null }))
 // GET /helpdesk/tickets (My requests); nothing else is asked for here
 vi.mock('../../api/client', async (orig) => ({
   ...(await orig<typeof import('../../api/client')>()),
-  api: (method: string, path: string) => (method === 'GET' && path === '/api/v1/helpdesk/tickets' ? state.mine() : Promise.reject(new Error(path))),
+  // (?open=true too: Write to us's open requests, the same list here)
+  api: (method: string, path: string) => (method === 'GET' && (path === '/api/v1/helpdesk/tickets' || path === '/api/v1/helpdesk/tickets?open=true') ? state.mine() : Promise.reject(new Error(path))),
 }))
 vi.mock('../../api/shop', async (orig) => ({
   ...(await orig<typeof import('../../api/shop')>()),
@@ -66,10 +67,10 @@ describe('the help page', () => {
     expect(screen.queryByLabelText('Your message')).not.toBeInTheDocument()
   })
 
-  it('Write to us opens the form with the screen as the subject', () => {
+  it('Write to us opens the form with the screen as the subject', async () => {
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
     fireEvent.click(screen.getByRole('button', { name: 'Write to us' }))
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('Walk-in')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Walk-in')
     expect(screen.getByTestId('where').textContent).toContain('write=1')
   })
 
@@ -91,7 +92,7 @@ describe('the help page', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/salon/closures')
   })
 
-  it('a helper is told the owner changes it; nothing matching offers to ask us with the words typed', () => {
+  it('a helper is told the owner changes it; nothing matching offers to ask us with the words typed', async () => {
     state.shop = shop('HELPER')
     open('/help')
     fireEvent.change(screen.getByLabelText('Search the answers'), { target: { value: 'opening hours' } })
@@ -100,7 +101,7 @@ describe('the help page', () => {
     expect(screen.getByText('No answer for “gst invoice” yet.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Ask us instead' }))
     // What they searched for is the subject; the message is theirs to write, so nothing is red before they do
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('gst invoice')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('gst invoice')
     expect(screen.getByLabelText('Your message')).toHaveValue('')
     expect(screen.queryByText(/at least|too short/i, { selector: '.text-bad' })).toBeNull()
     expect(screen.getByLabelText('Your message')).not.toHaveAttribute('aria-invalid')
@@ -236,33 +237,33 @@ describe('Call us and WhatsApp us, for everyone', () => {
 })
 
 describe('the form never loses what was typed', () => {
-  it('a link fills subject and message when nothing was typed', () => {
+  it('a link fills subject and message when nothing was typed', async () => {
     open('/help?about=Booking+SB7K3Q9X&text=SB7K3Q9X+%C2%B7+4%3A00+PM')
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('Booking SB7K3Q9X')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Booking SB7K3Q9X')
     expect(screen.getByLabelText('Your message')).toHaveValue('SB7K3Q9X · 4:00 PM')
   })
 
-  it('their own draft stays; they choose whether to start the linked one', () => {
+  it('their own draft stays; they choose whether to start the linked one', async () => {
     localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Payout', message: 'My payout has not come.' }))
     open('/help?about=Walk-in&write=1')
     expect(screen.getByLabelText('Your message')).toHaveValue('My payout has not come.')
     expect(screen.getByText("You had started a message before: it's kept below.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Start a new one about “Walk-in” (clears the one below)' }))
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('Walk-in')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Walk-in')
     expect(screen.getByLabelText('Your message')).toHaveValue('')
   })
 
-  it('Keep mine keeps it; a draft that is only what the app filled in is replaced without asking', () => {
+  it('Keep mine keeps it; a draft that is only what the app filled in is replaced without asking', async () => {
     localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Payout', message: 'My payout has not come.' }))
     const first = open('/help?about=Walk-in')
     fireEvent.click(screen.getByRole('button', { name: 'Keep mine' }))
     expect(screen.queryByText("You had started a message before: it's kept below.")).not.toBeInTheDocument()
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('Payout')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Payout')
     first.unmount()
 
     localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Walk-in', message: '', auto: { subject: 'Walk-in', message: '' } }))
     open('/help?about=Offers')
-    expect(screen.getByLabelText("What's it about? (optional)")).toHaveValue('Offers')
+    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Offers')
     expect(screen.queryByText("You had started a message before: it's kept below.")).not.toBeInTheDocument()
   })
 

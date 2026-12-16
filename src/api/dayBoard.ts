@@ -1,3 +1,4 @@
+import { compareTimes } from '../lib/ist'
 import type { Appointment, BarberColumn, DayView } from './types'
 
 /**
@@ -9,7 +10,7 @@ import type { Appointment, BarberColumn, DayView } from './types'
 
 /** A column's order, as the backend lists it: by start, then id. */
 function byStart(x: Appointment, y: Appointment): number {
-  return x.startsAt < y.startsAt ? -1 : x.startsAt > y.startsAt ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0
+  return compareTimes(x.startsAt, y.startsAt) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
 }
 
 /**

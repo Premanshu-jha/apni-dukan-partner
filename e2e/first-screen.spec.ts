@@ -1,18 +1,22 @@
-import { minutesFromNow } from './mockApi'
+import { istInstant, todayIst } from './mockApi'
 import { expect, signedIn, test } from './helpers'
 
 // Today on a small phone (360 × 640): + Walk-in and the day's first bookings on the first screen, without scrolling,
-// with the first-time tips up (folded to one line) and in the long languages too.
+// with the first-time tips up (folded to one line) and in the long languages too. At 11 am, on the page and in the fake
+// backend, whatever the hour the test runs at (after closing, the day shows more above the bookings).
 
 test.use({ viewport: { width: 360, height: 640 } })
 
 for (const lang of ['en', 'hi', 'te'] as const) {
   test(`360 × 640 in ${lang}: + Walk-in and the first booking show without scrolling, the tips one line`, async ({ page, context, api }) => {
+    const now = new Date(istInstant(todayIst(), '11:00'))
+    await page.clock.setFixedTime(now)
+    api.nowMs = now.getTime()
     await signedIn(context, api)
     api.approvedSalon()
     await context.addInitScript((l) => localStorage.setItem('language', l), lang)
-    api.addBooking({ startsAt: minutesFromNow(30), customerName: 'Riya Sharma' })
-    api.addBooking({ startsAt: minutesFromNow(90), customerName: 'Arjun' })
+    api.addBooking({ startsAt: istInstant(todayIst(), '11:30'), customerName: 'Riya Sharma' })
+    api.addBooking({ startsAt: istInstant(todayIst(), '12:30'), customerName: 'Arjun' })
     await page.goto('/salon/day')
     const first = page.getByRole('button', { name: /Riya Sharma/ }).first()
     await expect(first).toBeVisible()

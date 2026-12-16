@@ -8,7 +8,7 @@ import { CopyCode } from '../../components/CopyCode'
 import type { BarberColumn } from '../../api/types'
 import { Button, Card } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, timeIst, todayIst } from '../../lib/ist'
+import { addDays, compareTimes, timeIst, todayIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
 import { storage } from '../../lib/storage'
 import { isApp } from '../../lib/platform'
@@ -24,7 +24,7 @@ function stillToCome(columns: BarberColumn[], nowMs: number) {
       }
     }
   }
-  return out.sort((x, y) => x.startsAt.localeCompare(y.startsAt))
+  return out.sort((x, y) => compareTimes(x.startsAt, y.startsAt))
 }
 
 /** The hour of the day in India (0-23). */
