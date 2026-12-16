@@ -61,7 +61,6 @@
     "bannerTrialEnds": "आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें।",
     "bannerTrialEndsApp": "आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। उसके बाद अपना प्लान चुनकर यहाँ पेमेंट करें ताकि ग्राहक आपके यहाँ बुकिंग करते रहें।",
     "setUpAutoPayPrice": "AutoPay चालू करें: ₹{price} महीना",
-    "comingSoon": "जल्द आ रहा है",
     "summaryDownWaiting": "{day} तक {plan}, फिर {next}: AutoPay से ₹{price} महीना",
     "playOnWeb": "आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें।",
     "onlyOwner": "पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।",

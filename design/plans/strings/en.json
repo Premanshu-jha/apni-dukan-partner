@@ -61,7 +61,6 @@
     "bannerTrialEnds": "Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you.",
     "bannerTrialEndsApp": "Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you.",
     "setUpAutoPayPrice": "Set up AutoPay: ₹{price} a month",
-    "comingSoon": "Coming soon",
     "summaryDownWaiting": "{plan} until {day}, then {next}: ₹{price} a month by AutoPay",
     "playOnWeb": "Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store.",
     "onlyOwner": "Only the owner pays and chooses the plan. Helpers and barbers pay nothing.",

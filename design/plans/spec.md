@@ -8,9 +8,9 @@ copies the lock icon's path and her drafts of `plans.grow`, `plans.pro` and `cus
 words) so the two branches agree when both are merged.
 
 Files in this folder:
-- `all.html`: every screen (37) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
+- `all.html`: every screen (35) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
   at 130% text.
-- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 111 per width (37 screens x 3 languages), 444 in all.
+- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 105 per width (35 screens x 3 languages), 420 in all.
 - `build.mjs`: builds both. Every app word is looked up from `src/i18n/<lang>/*.json` or, for this round's new words,
   `strings/<lang>.json`; an unknown key, a new key clashing with an existing one, a key missing in a language or an
   unfilled `{placeholder}` stops the build. Classes are the app's own (`src/components/ui.tsx`), compiled with the
@@ -34,30 +34,28 @@ order. Prices are printed the app's way, ungrouped (`₹1999`; `src/features/sub
 
 ## 2. Decisions
 
-Decided by Premanshu on 16 Dec 2026 (~17:50), drawn plainly:
+Decided by Premanshu on 16 Dec 2026 (~17:50 and ~19:30), all drawn plainly (no pending marks left in `all.html`):
 - **D1** The 30-day free trial gives **Clozest Grow**.
 - **D2** An upgrade charges the pro-rated difference for the days left **now, rounded down**; the new features start
   today.
+- **D3** When the trial ends unpaid, the salon **drops to Start's features and keeps its data**. **Start costs ₹499**
+  (there is no free Start), so after the 3-day grace an unpaid salon is hidden as today (screen 07 stays).
 - **D4** A downgrade is **not refunded**: the higher plan runs to the next payment date, then the lower price starts.
-- **D3 (part)** When the trial ends unpaid, the salon **drops to Start's features and keeps its data**.
+- **D5** **Today's reminders and staff hours stay in every plan** (section 3 lists them). Grow's "Smart reminders" and
+  "Staff scheduling" are **new extras**, being defined by Fatima (data analyst), birthday wishes included. When they
+  are defined, What's in Grow and the locked card may need a line each; nothing on these screens changes before that.
+- **D6** **Every listed feature is built before launch.** No "Coming soon" (drawing B is gone), and Pro launches with
+  Start and Grow.
+- **D7** The Play Store app opens paying only 15 minutes before the trial ends (`inAppPayFrom` = the trial's end
+  minus `MIN_START_AHEAD`, backend `shops/service/SubscriptionService.java:686`, `:78`). So **Play Store app salons drop
+  to Start only after the 3-day grace**: during the grace they keep Grow (screen 05), and after it they are on Start
+  and hidden until they pay (07). Website salons drop to Start when the trial ends (06).
+- **Offers, walk-ins, ratings and Help stay in every plan.** The other live features his table doesn't name (the salon
+  page and share poster, closed days, trade licence alerts; partner `src/features/offers`, `day/WalkIn.tsx`,
+  `ratings`, `share`, `help`; backend `shops/service/LicenceExpiryJob.java`) are drawn the same way, in every plan:
+  my assumption from the same rule, to confirm.
 
-Still his (dashed yellow boxes in `all.html`):
-- **D3 (rest)** After an unpaid trial, does Start then need ₹499 (drawn: the same as today, pay by the 3rd day or
-  customers can't find the salon: screens 05, 06, 07), or does it stay usable for free? If it is free, screen 07
-  (hidden) goes, and screens 05 and 06 lose the "pay by" banner.
-- **D5** Which of today's reminders and staff hours stay in Start. Section 3 lists what is live today.
-- **D6** How to show plan features that aren't built yet (Customer analytics is on Kavya's branch, not main;
-  Advanced insights, Loyalty management and Priority support don't exist). Both versions are drawn: **drawing A**
-  (screens 01–35) lists his features plainly; **drawing B** (36, 37) adds a "Coming soon" pill to those four.
-  Smart reminders and Staff scheduling carry no pill because parts of them are live (section 3, D5).
-- **Features live today that his table doesn't name** (offers, walk-ins, ratings, the salon page and share poster,
-  Help, closed days, the trade licence alerts; partner `src/features/offers`, `day/WalkIn.tsx`, `ratings`, `share`, `help`;
-  backend `shops/service/LicenceExpiryJob.java`): drawn as staying in every plan, pending his OK.
-- **D7 The Play Store app opens paying only 15 minutes before the trial ends.** `inAppPayFrom` is the trial's end
-  minus `MIN_START_AHEAD` (15 minutes): backend `shops/service/SubscriptionService.java:686`, `:78`. So nearly every
-  owner who pays in the app can't pay before the trial ends: he drops to Start's features at once and sees the grace
-  banner (screen 05), even if he pays the same day. **Recommendation:** the drop to Start begins only after the 3-day
-  grace (when the salon would be hidden today), so a paying app owner never loses Grow for a day. Pending with Premanshu.
+Still open, not on these screens:
 - **Policy pages** still say ₹500. Section 4 lists every place; the wording isn't changed here.
 
 How the amount is worked out (D2), as drawn: `(new price − old price) × days left ÷ days in this paid month`,
@@ -79,9 +77,10 @@ losing anything: the amount, the days and the date are in the line above it.
 owner opens the checkout at 11:58 pm and approves at 12:03 am, he pays the amount he was shown; a new quote is made
 only for a new checkout (scenario 37).
 
-## 3. D5: what is live today that "Smart reminders" and "Staff scheduling" (Grow) would cover
+## 3. D5: what is live today (stays in every plan)
 
-All of this works for every salon today. Under his split, it would move to Grow unless he says which part stays in Start.
+All of this works for every salon today, and **stays in every plan** (D5, decided 16 Dec). Grow's "Smart reminders"
+and "Staff scheduling" are new extras on top, being defined by Fatima (data analyst).
 
 **Reminders (live today)**
 1. **The customer's booking reminder, 1 hour before**, only for bookings made more than 75 minutes ahead. Backend
@@ -164,9 +163,9 @@ workspace). They should be searched for "500" before launch.
 | 02 | Free trial (website) | trialPick above the cards; radios, Grow preselected with "In your free trial"; "Set up AutoPay: ₹999 a month" |
 | 03 | Same, Start picked | Only the radio and the prices in and under the button change |
 | 04 | Free trial, Play Store app | Plans to read only (no radios); "You can pay here from {day}" (as today) |
-| 05 | Play Store app, trial over | Status card: Start + afterTrialStart (D3); the same Grow pick, pill "Your trial plan"; Google's choice guide and Pay with its price (D7) |
-| 06 | Trial ended unpaid (website) | Same as 05 on the website: grace banner, Start + afterTrialStart, Grow picked ("Your trial plan"), "Pay ₹999" |
-| 07 | Hidden | Same pick as 05/06 (only if D3 says Start needs ₹499) |
+| 05 | Play Store app, trial over (grace) | Status card: still Grow during the 3-day grace (D7); the same Grow pick, pill "Your trial plan"; Google's choice guide and Pay with its price |
+| 06 | Trial ended unpaid (website) | Grace banner; status card Start + afterTrialStart (D3); Grow picked ("Your trial plan"), "Pay ₹999" |
+| 07 | Hidden, after the 3-day grace | Website and app alike: on Start, hidden until paid (D3: Start costs ₹499); same pick as 05/06 |
 | 08 | AutoPay on, Grow | Plan name, Change plan, What's in Grow, Good to know (with goodChange), locked card at the end |
 | 09 | AutoPay on, Pro | No locked card |
 | 10 | Change plan, opened | pickOther above the cards; own plan picked, "Your plan" pill, no main button |
@@ -195,8 +194,6 @@ workspace). They should be searched for "500" before launch.
 | 33 | Google Play subscriber on the website | No Change plan; plans.playOnWeb says where |
 | 34 | Suspended salon | Today's suspended line; no pay or plan buttons |
 | 35 | Paying not set up yet | Today's payingNotReady line; the plans to read only, no radios (as 04) |
-| 36 | Drawing B: trial (as 02) | "Coming soon" on Customer analytics, Advanced insights, Loyalty management, Priority support (D6) |
-| 37 | Drawing B: AutoPay on Grow (as 08) | The same in What's in Grow and the locked card (D6) |
 
 Rules kept everywhere: one orange button per screen; Change plan is secondary; locked features are one plain card at
 the end, owner only, never a pop-up (the look of Kavya's Dashboard `MoreGraphs` card on `feat/salon-dashboard`); no new settings or
@@ -240,8 +237,8 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 2 | In the trial, wants to see the plans | Radios, Grow preselected (D1), "In your free trial" pill | 02 | New; P `OpenRequestPicker.tsx:166-184` radio card |
 | 3 | In the trial, picks Start to pay less later | Button price ₹499; the trial keeps Grow until its end | 03 | New; P `subscription.approveOnce` with the picked price |
 | 4 | Trial in the Play Store app, paying not open yet | Plans to read only; "You can pay here from {day}"; the pick comes when paying opens | 04 | P `SubscriptionPage.tsx` `inAppFrom` branch |
-| 5 | Trial ends unpaid | Grace banner; Start's features, data kept (D3); pay any plan | 06 | P `subscription.gracePayBy`; D3 |
-| 6 | Still unpaid after 3 days | Hidden as today, only if Start needs ₹499 (D3) | 07 | P `subscription.hiddenUntilPaid`, B `application.properties:243-246` |
+| 5 | Trial ends unpaid | Website: grace banner; Start's features, data kept (D3); pay any plan. Play Store app: keeps Grow through the grace (D7) | 05, 06 | P `subscription.gracePayBy`; D3, D7 |
+| 6 | Still unpaid after 3 days | On Start and hidden as today until he pays any plan (D3: Start costs ₹499) | 07 | P `subscription.hiddenUntilPaid`, B `application.properties:243-246` |
 | 7 | Changes plan mid-month, upgrade | ₹433 now (13 of 30 days, rounded down), new features today, ₹1999 from 29 Dec | 11 | New; D2 |
 | 8 | Changes plan mid-month, downgrade | Nothing today; Grow until 29 Dec; ₹499 from then; no refund | 12 | New; D4; P `Refunds.tsx:32` |
 | 9 | Upgrades then downgrades the same day | The ₹433 stays paid; Pro until 29 Dec; Grow from then | 14 | New; D4 |
@@ -282,7 +279,7 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 44 | Google Play subscriber opens the website | No Change plan; says to use the app or the Play Store | 33 | P `googlePlay` |
 | 45 | Salon suspended | No pay or plan buttons, as today | 34 | P `SubscriptionPage.tsx` `suspended` |
 | 46 | Paying not set up yet (`paymentsReady` false) | Plans to read only; today's payingNotReady line in place of the button | 35 | P `subscription.payingNotReady` |
-| 47 | Live features his table doesn't name (offers, walk-ins, ratings, salon page, Help, closed days, licence alerts) | Stay in every plan, as drawn, pending his OK | – | Section 2 |
+| 47 | Live features his table doesn't name (offers, walk-ins, ratings, Help; also salon page, closed days, licence alerts) | Stay in every plan (offers, walk-ins, ratings, Help decided; the rest by the same rule) | – | Section 2 |
 | 48 | A screen reader user picks a plan | Hears "Clozest Pro, ₹1999 a month", then the features; after the pick the summary is read (live region) | 10–16 | Section 5 accessibility |
 
 ## 7. What the screens need from the backend (for the developers; not decided here)
@@ -315,8 +312,8 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
    may not see exactly our "rounded down" figure. Screen 25 lets Google's sheet show it. Check with Tanvi.
 3. **Play Store app with a Razorpay AutoPay**: under user choice billing, a plan change bought in the app may have to
    go through Google's choice screen again. Not drawn as a separate case. Check with Tanvi and Pooja (legal).
-4. **Features not built yet** shown as plan features (section 3): Pooja should check this against the
-   dark-pattern and e-commerce rules before launch.
+4. **Every listed feature must exist at launch** (D6). Until then the plan cards would promise features the code
+   doesn't have, so the plans must not go live before they are built (Pooja's check, at launch).
 5. **₹1,999 vs ₹1999**: the app prints numbers ungrouped. His table writes ₹1,999. The price is the same; only the
    printing differs. Kept the app's rule.
 6. **Grace screens (05, 06, 07)**: the status card names Start with "Until you pay, your salon has the features of
@@ -347,9 +344,10 @@ askUs, summaryAutoPayNext, autoPayFailedLong, statePaid), `day.clockPm` (the tim
 - Changed wording: `plans.goodChange` (now says an upgrade pays the difference for the days left), `plans.upMath`
   (plainer; placeholders now `{diff}`, `{count}`, `{cycle}`, `{exact}`), `plans.changeWaiting` (an approval in flight
   on another phone, with `{time}`).
-- New: `plans.setUpAutoPayPrice`, `plans.comingSoon`, `plans.summaryDownWaiting`, `plans.playOnWeb`,
+- New: `plans.setUpAutoPayPrice`, `plans.summaryDownWaiting`, `plans.playOnWeb`,
   `plans.onlyOwner`, `plans.onlyOwnerNamed`.
 - Removed: `plans.onlyOwnerChooses`, `plans.onlyOwnerChoosesNamed` (one owner line now).
+- Round 4 (his 19:30 decisions): removed `plans.comingSoon` (no "Coming soon", D6).
 - Round 3: new `plans.trialPlan` ("Your trial plan", the pill on Grow once the trial has ended, screens 05–07).
 
 Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or screen in use today.
@@ -414,7 +412,6 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.bannerTrialEnds` | Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (అప్పటి వరకు ఏమీ కట్ అవదు). | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
 | `plans.bannerTrialEndsApp` | Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే, అప్పటి నుండి మీ ప్లాన్ ఎంచుకుని ఇక్కడ కట్టండి. | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। उसके बाद अपना प्लान चुनकर यहाँ पेमेंट करें ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
 | `plans.setUpAutoPayPrice` | Set up AutoPay: ₹{price} a month | AutoPay సెట్ చేయండి: నెలకు ₹{price} | AutoPay चालू करें: ₹{price} महीना | to translate |
-| `plans.comingSoon` | Coming soon | త్వరలో వస్తుంది | जल्द आ रहा है | to translate |
 | `plans.summaryDownWaiting` | {plan} until {day}, then {next}: ₹{price} a month by AutoPay | {day} వరకు {plan}, తర్వాత {next}: AutoPayతో నెలకు ₹{price} | {day} तक {plan}, फिर {next}: AutoPay से ₹{price} महीना | to translate |
 | `plans.playOnWeb` | Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store. | మీ AutoPay Google Play ద్వారా ఉంది. ప్లాన్ మార్చడానికి మీ ఫోన్‌లో Clozest Partner యాప్ లేదా Play Store ఓపెన్ చేయండి. | आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें। | to translate |
 | `plans.onlyOwner` | Only the owner pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | to translate |
@@ -422,4 +419,4 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.trialPlan` | Your trial plan | మీ ట్రయల్ ప్లాన్ | आपके ट्रायल का प्लान | to translate |
 | `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | on Kavya's branch |
 
-65 new keys.
+64 new keys.
