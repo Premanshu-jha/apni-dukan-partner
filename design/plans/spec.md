@@ -8,9 +8,9 @@ copies the lock icon's path and her drafts of `plans.grow`, `plans.pro` and `cus
 words) so the two branches agree when both are merged.
 
 Files in this folder:
-- `all.html`: every screen (38) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
+- `all.html`: every screen (39) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
   at 130% text.
-- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 114 per width (38 screens x 3 languages), 456 in all.
+- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 117 per width (39 screens x 3 languages), 468 in all.
 - `build.mjs`: builds both. Every app word is looked up from `src/i18n/<lang>/*.json` or, for this round's new words,
   `strings/<lang>.json`; an unknown key, a new key clashing with an existing one, a key missing in a language or an
   unfilled `{placeholder}` stops the build. Classes are the app's own (`src/components/ui.tsx`), compiled with the
@@ -169,11 +169,11 @@ workspace). They should be searched for "500" before launch.
 | 08 | AutoPay on, Grow | Plan name, Change plan, What's in Grow, Good to know (with goodChange), locked card at the end |
 | 09 | AutoPay on, Pro | No locked card |
 | 10 | Change plan, opened | pickOther above the cards; own plan picked, "Your plan" pill, no main button |
-| 11 | Upgrade Grow → Pro | ₹433 now, the plain sum line, from 29 Dec ₹1999, one new approval |
+| 11 | Upgrade Grow → Pro (UPI, step 1 of 2) | ₹433, the plain sum line, from 29 Dec ₹1999; "Two steps …"; "Step 1 of 2: pay ₹433" |
 | 12 | Downgrade Grow → Start | From 29 Dec, nothing today, no refund, one new approval |
-| 13 | Upgrade on the last day a change can start | 27 Dec, 2 days left: ₹66 |
+| 13 | Upgrade on the last day a change can start | 27 Dec, 2 days left: "Step 1 of 2: pay ₹66" |
 | 14 | Upgraded today, now back to Grow | From 29 Dec; Pro stays; nothing refunded |
-| 15 | Downgrade waiting, upgrades instead | "This also cancels your change to Clozest Start from 29 Dec 2026." |
+| 15 | Downgrade waiting, upgrades instead | "This also cancels your change to Clozest Start from 29 Dec 2026."; step 1 of 2 |
 | 16 | Change during the trial (AutoPay set) | Nothing to pay now; trial goes on |
 | 17 | Approval left unfinished | "Nothing changed: you're still on Clozest Grow …"; same pick reopens the same checkout |
 | 18 | Declined or failed | Today's failure line + "Nothing changed" |
@@ -194,9 +194,10 @@ workspace). They should be searched for "500" before launch.
 | 33 | Google Play subscriber on the website | No Change plan; plans.playOnWeb says where |
 | 34 | Suspended salon | Today's suspended line; no pay or plan buttons |
 | 35 | Paying not set up yet | Today's payingNotReady line; the plans to read only, no radios (as 04) |
-| 36 | Fallback, step 1 of 2 | Only if Razorpay can't take the difference with the new AutoPay: "Step 1 of 2: pay ₹433" |
-| 37 | Fallback, step 2 of 2 | "₹433 paid: you're on Clozest Pro from today …"; "Step 2 of 2: set up AutoPay: ₹1999 a month"; what happens if left undone |
+| 36 | Card subscriber, upgrade in one step | Razorpay updates a card subscription directly: "Upgrade: pay ₹433", the card line, no UPI lines |
+| 37 | UPI step 2 of 2 | "₹433 paid: you're on Clozest Pro from today …"; "Step 2 of 2: set up AutoPay: ₹1999 a month"; what happens if left undone |
 | 38 | Within ~25 hours of the next charge | No change starts; "You can change your plan after that payment, from 30 Dec 2026." |
+| 39 | Card subscriber, downgrade | From 29 Dec; the card line in place of the UPI approval line; no UPI lines |
 
 Rules kept everywhere: one orange button per screen; Change plan is secondary; locked features are one plain card at
 the end, owner only, never a pop-up (the look of Kavya's Dashboard `MoreGraphs` card on `feat/salon-dashboard`); no new settings or
@@ -242,7 +243,7 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 4 | Trial in the Play Store app, paying not open yet | Plans to read only; "You can pay here from {day}"; the pick comes when paying opens | 04 | P `SubscriptionPage.tsx` `inAppFrom` branch |
 | 5 | Trial ends unpaid | Website: grace banner; Start's features, data kept (D3); pay any plan. Play Store app: keeps Grow through the grace (D7) | 05, 06 | P `subscription.gracePayBy`; D3, D7 |
 | 6 | Still unpaid after 3 days | On Start and hidden as today until he pays any plan (D3: Start costs ₹499) | 07 | P `subscription.hiddenUntilPaid`, B `application.properties:243-246` |
-| 7 | Changes plan mid-month, upgrade | ₹433 now (13 of 30 days, rounded down), new features today, ₹1999 from 29 Dec | 11 | New; D2 |
+| 7 | Changes plan mid-month, upgrade | UPI: two steps, ₹433 (13 of 30 days, rounded down) paid once, new features today, then the new AutoPay for ₹1999 from 29 Dec. Card: one step | 11, 37, 36 | New; D2 |
 | 8 | Changes plan mid-month, downgrade | Nothing today; Grow until 29 Dec; ₹499 from then; no refund | 12 | New; D4; P `Refunds.tsx:32` |
 | 9 | Upgrades then downgrades the same day | The ₹433 stays paid; Pro until 29 Dec; Grow from then | 14 | New; D4 |
 | 10 | Downgrades, then upgrades before the day | Pays Grow → Pro difference; the waiting downgrade is cancelled | 15 | New |
@@ -250,7 +251,7 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 12 | Changes within about 25 hours of the next charge (any direction) | No change starts: the bank's pre-debit notice for the old amount has gone. "You can change your plan after that payment, from 30 Dec 2026." Then a full new month (28–31 days left) | 38 | New; Tanvi (`claude/plans-payments-research.md`) |
 | 13 | Upgrade amount would be ₹0 | Can't happen with these prices (smallest: 500 × 2 ÷ 31 = ₹32, since no change starts in the last ~25 hours) | – | `build.mjs` prorate |
 | 14 | Changes plan in the trial with AutoPay already set | Nothing to pay now either way; trial goes on; new approval | 16 | New |
-| 15 | Every UPI change | One new AutoPay approval with the UPI PIN; the old mandate is cancelled only after the new one is approved | 11, 12, 23, 24 | New (backend order of calls) |
+| 15 | Every UPI change | One new AutoPay approval with the UPI PIN (an upgrade first pays the difference once); the old mandate is cancelled only after the new one is approved. A card change has no new approval (36, 39) | 11, 12, 23, 24 | New (backend order of calls) |
 | 16 | Closes Razorpay / leaves the UPI app without approving | "Nothing changed: you're still on Clozest Grow, and your AutoPay is as before."; same choice kept. Tapping again with the **same** pick reopens the same checkout (as today, for 1 hour); a **different** pick cancels it and makes a new one | 17 | P `CheckoutStopped` CLOSED; B `SubscriptionService.java:76` `REUSE_FOR`, `:710` |
 | 17 | Declines in the UPI app / payment fails | Today's `failedMoneyTaken` + "Nothing changed"; try again | 18 | P `SubscriptionPage.tsx` FAILED branch |
 | 18 | Presses Back mid-approval | Razorpay's sheet closes (CLOSED): as 16. If he had approved, coming back shows "Changing to …" read from the backend | 17, 22 | P `here.current` guard; new backend field |
@@ -283,8 +284,9 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 45 | Salon suspended | No pay or plan buttons, as today | 34 | P `SubscriptionPage.tsx` `suspended` |
 | 46 | Paying not set up yet (`paymentsReady` false) | Plans to read only; today's payingNotReady line in place of the button | 35 | P `subscription.payingNotReady` |
 | 47 | Live features his table doesn't name (offers, walk-ins, ratings, Help; also salon page, closed days, licence alerts) | Stay in every plan (offers, walk-ins, ratings, Help decided; the rest by the same rule) | – | Section 2 |
-| 49 | Razorpay can't take the difference in the same approval (fallback) | Two steps: one-off payment of the difference (Pro starts today), then the new AutoPay approval | 36, 37 | New; Tanvi: unconfirmed, asked Razorpay |
-| 50 | Fallback: pays step 1, never does step 2 | Pro stays until 29 Dec; the old AutoPay charges ₹999 on 29 Dec and the salon is back on Grow from then; step 2 stays offered until about 25 hours before the charge | 37 | New |
+| 49 | UPI upgrade (the main path) | Two steps: one-off payment of the difference (Pro starts today), then the new AutoPay approval. Razorpay's help: add-ons aren't available on UPI subscriptions, only cards | 11, 37 | New; ticket #22411531 still open |
+| 53 | Card subscriber changes plan | One step: Razorpay updates the card subscription (an upgrade takes the difference); no new AutoPay, no UPI lines | 36, 39 | New; Razorpay add-ons (cards) |
+| 50 | UPI: pays step 1, never does step 2 | Pro stays until 29 Dec; the old AutoPay charges ₹999 on 29 Dec and the salon is back on Grow from then; step 2 stays offered until about 25 hours before the charge | 37 | New |
 | 51 | Chose Razorpay inside the Play Store app, changes plan in the app | Change plan as on the website (Razorpay), without Google's choice screen again | 11 | Tanvi |
 | 52 | Set up AutoPay on the website, changes plan in the app | Goes to the website flow (Razorpay), not Google Play | 11 | Tanvi |
 | 48 | A screen reader user picks a plan | Hears "Clozest Pro, ₹1999 a month", then the features; after the pick the summary is read (live region) | 10–16 | Section 5 accessibility |
@@ -303,13 +305,19 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
     known, no change starts (screen 38); it opens again after the charge, as a full new month. A new mandate's first
     charge is always the old next-payment date, and the old one is cancelled before that date. If both ever charge,
     the second is refunded at once (and support is told).
-  - **Primary path: one approval.** The new mandate takes the upgrade difference at the same approval (Razorpay's
-    upfront amount). Tanvi: **unconfirmed** (the add-ons are marked deprecated; we have asked Razorpay).
-  - **Fallback path: two steps** (screens 36, 37), if Razorpay can't. Step 1: a one-off payment of the difference
-    (an ordinary Razorpay order: UPI, card or netbanking); the new plan starts when it is confirmed. Step 2: the new
-    AutoPay approval, first charge on the old next-payment date; the old mandate is cancelled only after it is
-    approved. If step 2 isn't done, the old mandate charges as before and the plan goes back from that date
-    (scenario 50). Nothing else on the screens changes.
+  - **UPI, the main path: two steps** (screens 11, 13, 15, 17–20, then 37). Razorpay's own help says add-ons aren't
+    available on UPI subscriptions, only on cards, so the difference can't ride on the new mandate. Step 1: a one-off
+    payment of the difference (an ordinary Razorpay order: UPI, card or netbanking); the new plan starts when it is
+    confirmed. Step 2: the new AutoPay approval, first charge on the old next-payment date; the old mandate is
+    cancelled only after it is approved. If step 2 isn't done, the old mandate charges as before and the plan goes back
+    from that date (scenario 50). Downgrades and trial changes have nothing to pay now, so they stay one approval.
+  - **Cards: one step** (screens 36, 39). Razorpay updates a card subscription directly (add-ons work on cards): an
+    upgrade takes the difference and changes the price; a downgrade changes the price from the next payment. No new
+    AutoPay to approve, so card screens never show the UPI lines (`plans.newApproval`, `plans.fallbackNote`,
+    `subscription.nextScreenEnglish`); they show `plans.cardUpdate` instead.
+  - **Open:** Razorpay ticket #22411531 asks whether an upfront amount at a **new** subscription's first approval
+    behaves differently on UPI. If it does, UPI goes back to one approval: screens 11–15 swap "Step 1 of 2: pay ₹…"
+    for "Upgrade: pay ₹…" and the two-step line for `plans.newApproval`, and screen 37 drops out. Nothing else changes.
   - The same pick reuses the open checkout (`REUSE_FOR`, 1 hour, as today); a different pick cancels it first.
   - A refusal while a change is approved but not yet confirmed (screen 20), with the time it was approved.
   - The quote is stored with the checkout, so a checkout opened before midnight charges what it showed.
@@ -323,11 +331,13 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 
 ## 8. Things I'm unsure of
 
-1. **Razorpay, one approval or two.** Answered by Tanvi (integrations consultant, project doc
-   `claude/plans-payments-research.md`, which I couldn't open here; I worked from the summary): UPI subscriptions
-   can't be updated, so every change is cancel-and-create (as designed). Whether the difference can be taken in the
-   same approval is **still unconfirmed** (asked Razorpay). Primary path: one approval (screens 11–16); fallback: two
-   steps (36, 37).
+1. **Razorpay, one approval or two.** UPI subscriptions can't be updated, so every UPI change is cancel-and-create.
+   Razorpay's help says add-ons aren't available on UPI subscriptions, so a UPI upgrade is two steps (the main path),
+   and a card subscription is updated in one step. Ticket #22411531 is still open on whether an upfront amount at a
+   new subscription's first approval behaves differently; if it does, UPI switches back to one approval (section 7).
+   Source: Tanvi (integrations consultant), `claude/plans-payments-research.md` (I couldn't open it here; I worked
+   from the summary). Also unsure: whether a card holder's bank asks to confirm a changed card mandate (the card line
+   says "may").
 2. **Google Play**: answered. Upgrades `CHARGE_PRORATED_PRICE`, downgrades `DEFERRED`; Google's own amount, so Play
    screens say Google shows it (25). Three separate products.
 3. **Play Store app with Razorpay**: answered. No second choice screen for a salon that chose Razorpay in the app; a
@@ -348,7 +358,9 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 All in `plans` (a new `src/i18n/<lang>/plans.json`; main has none), plus `customers.availableOn`. `plans.grow`,
 `plans.pro` and `customers.availableOn` are Kavya's drafts on `feat/salon-dashboard` (her commit notes them as "not
 reviewed yet"), copied word for word so the branches don't clash. English, Telugu and
-Hindi are drafts in `strings/`. **Tamil, Kannada and Marathi still need translating.** Placeholders must stay as they
+Hindi are in `strings/`, reviewed by Lakshmi (`fec41ab`), who also wrote Tamil, Kannada and Marathi
+(`strings/ta.json`, `kn.json`, `mr.json`). **New since her review: `plans.cardUpdate`** (en, te, hi drafts; ta, kn, mr to write).
+`plans.upNow` `one` can no longer appear (no change starts in the last ~25 hours); it stays as a harmless plural. Placeholders must stay as they
 are. `upNow` is a plural (`one` / `other`, with `{count}`).
 
 Existing keys reused unchanged (already reviewed): `subscription.*` (title, priceAMonth, forYourSalon, now,
@@ -368,83 +380,87 @@ askUs, summaryAutoPayNext, autoPayFailedLong, statePaid), `day.clockPm` (the tim
   `plans.onlyOwner`, `plans.onlyOwnerNamed`.
 - Removed: `plans.onlyOwnerChooses`, `plans.onlyOwnerChoosesNamed` (one owner line now).
 - Round 4 (his 19:30 decisions): removed `plans.comingSoon` (no "Coming soon", D6).
+- Round 6 (UPI two steps, cards one step): new `plans.cardUpdate`. No key changed meaning: `plans.fallback*` are
+  now the main UPI upgrade words (shown on more screens: 11, 13, 15, 17–20), and `plans.fallbackNote` now appears inside
+  the upgrade summary instead of `plans.newApproval`.
 - Round 5 (Tanvi's answers): new `plans.fallbackNote`, `plans.fallbackStep1`, `plans.fallbackPaid`,
   `plans.fallbackStep2`, `plans.fallbackLater`, `plans.tooClose`.
 - Round 3: new `plans.trialPlan` ("Your trial plan", the pill on Grow once the trial has ended, screens 05–07).
 
 Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or screen in use today.
 
-| Key | English | Telugu (draft) | Hindi (draft) | ta, kn, mr |
+| Key | English | Telugu | Hindi | ta, kn, mr |
 |---|---|---|---|---|
-| `plans.grow` | Clozest Grow | Clozest Grow | Clozest Grow | on Kavya's branch |
-| `plans.pro` | Clozest Pro | Clozest Pro | Clozest Pro | on Kavya's branch |
-| `plans.start` | Clozest Start | Clozest Start | Clozest Start | to translate |
-| `plans.forStart` | For single-chair and small businesses | ఒక్క కుర్చీ ఉన్నవాళ్లకి, చిన్న బిజినెస్‌లకి | एक कुर्सी वाले और छोटे कारोबार के लिए | to translate |
-| `plans.forGrow` | For established salons and parlours | బాగా నడుస్తున్న సెలూన్లు, పార్లర్లకి | जमे हुए सैलून और पार्लर के लिए | to translate |
-| `plans.forPro` | For larger and premium businesses | పెద్ద, ప్రీమియం బిజినెస్‌లకి | बड़े और प्रीमियम कारोबार के लिए | to translate |
-| `plans.fProfile` | Digital business profile | డిజిటల్ బిజినెస్ ప్రొఫైల్ | डिजिटल बिज़नेस प्रोफ़ाइल | to translate |
-| `plans.fCustomers` | Customer database | కస్టమర్ల లిస్ట్ (డేటాబేస్) | ग्राहकों की लिस्ट (डेटाबेस) | to translate |
-| `plans.fAppointments` | Online appointments | ఆన్‌లైన్ అపాయింట్‌మెంట్లు | ऑनलाइन अपॉइंटमेंट | to translate |
-| `plans.fVisits` | Basic visit history | వచ్చిన రికార్డ్ (బేసిక్) | आने-जाने का बेसिक रिकॉर्ड | to translate |
-| `plans.fAllStart` | All of Start, plus: | Startలో ఉన్నవన్నీ, ఇంకా: | Start का सब कुछ, और साथ में: | to translate |
-| `plans.fReminders` | Smart reminders | స్మార్ట్ రిమైండర్లు | स्मार्ट रिमाइंडर | to translate |
-| `plans.fStaff` | Staff scheduling | స్టాఫ్ షెడ్యూలింగ్ | स्टाफ़ का शेड्यूल | to translate |
-| `plans.fAnalytics` | Customer analytics | కస్టమర్ల అనాలిసిస్ | ग्राहकों का एनालिसिस | to translate |
-| `plans.fAllGrow` | All of Grow, plus: | Growలో ఉన్నవన్నీ, ఇంకా: | Grow का सब कुछ, और साथ में: | to translate |
-| `plans.fInsights` | Advanced insights | అడ్వాన్స్‌డ్ ఇన్‌సైట్స్ | एडवांस्ड इनसाइट्स | to translate |
-| `plans.fLoyalty` | Loyalty management | లాయల్టీ మేనేజ్‌మెంట్ | लॉयल्टी मैनेजमेंट | to translate |
-| `plans.fSupport` | Priority support | ప్రయారిటీ సపోర్ట్ | प्रायोरिटी सपोर्ट | to translate |
-| `plans.choose` | Choose your plan | మీ ప్లాన్ ఎంచుకోండి | अपना प्लान चुनें | to translate |
-| `plans.everyPlan` | Every plan takes online bookings, with your barbers' services, hours and leave. Customers don't see your plan. | ప్రతి ప్లాన్‌లో ఆన్‌లైన్ బుకింగ్‌లు వస్తాయి, మీ బార్బర్ల సర్వీసులు, టైమింగ్స్, లీవ్‌లతో సహా. మీ ప్లాన్ కస్టమర్లకు కనిపించదు. | हर प्लान में ऑनलाइन बुकिंग होती है, आपके बार्बरों की सर्विस, समय और छुट्टी के साथ। ग्राहकों को आपका प्लान नहीं दिखता। | to translate |
-| `plans.yourPlan` | Your plan | మీ ప్లాన్ | आपका प्लान | to translate |
-| `plans.inTrial` | In your free trial | మీ ఫ్రీ ట్రయల్‌లో | आपके फ़्री ट्रायल में | to translate |
-| `plans.trialPick` | Pick the plan to pay for after your trial. Until {day} you keep everything in {plan}. | ట్రయల్ తర్వాత ఏ ప్లాన్‌కి కట్టాలో ఎంచుకోండి. {day} వరకు మీకు {plan}లో ఉన్నవన్నీ ఉంటాయి. | ट्रायल के बाद किस प्लान का पेमेंट करना है, वह चुनें। {day} तक आपको {plan} का सब कुछ मिलता रहेगा। | to translate |
-| `plans.planLabel` | Plan | ప్లాన్ | प्लान | to translate |
-| `plans.fromPrice` | From ₹{price} a month | నెలకు ₹{price} నుండి | ₹{price} महीने से | to translate |
-| `plans.summaryNone` | Free for 30 days once our field team approves your salon, then from ₹{price} a month | మా ఫీల్డ్ టీమ్ మీ సెలూన్‌ని అప్రూవ్ చేశాక 30 రోజులు ఫ్రీ, తర్వాత నెలకు ₹{price} నుండి | हमारी फ़ील्ड टीम के सैलून मंज़ूर करने के बाद 30 दिन फ़्री, फिर ₹{price} महीने से | to translate |
-| `plans.summaryWithPlan` | {plan} · {summary} | {plan} · {summary} | {plan} · {summary} | to translate |
-| `plans.changePlan` | Change plan | ప్లాన్ మార్చండి | प्लान बदलें | to translate |
-| `plans.whatsIn` | What's in {plan} | {plan}లో ఏమున్నాయి | {plan} में क्या है | to translate |
-| `plans.moreHigher` | More with a bigger plan | పెద్ద ప్లాన్‌లో ఇంకా | बड़े प्लान में और भी | to translate |
-| `plans.pickOther` | This is your plan. Pick another to see what changes. | ఇది మీ ప్లాన్. ఇంకోటి ఎంచుకుంటే ఏం మారుతుందో కనిపిస్తుంది. | यह आपका प्लान है। दूसरा चुनें तो दिखेगा कि क्या बदलेगा। | to translate |
-| `plans.upTitle` | Upgrade to {plan} today | ఈరోజే {plan}కి అప్‌గ్రేడ్ చేయండి | आज ही {plan} में अपग्रेड करें | to translate |
-| `plans.upNow` | one: Pay ₹{amount} now: the difference for the 1 day left until {day}. / other: Pay ₹{amount} now: the difference for the {count} days left until {day}. | one: ఇప్పుడు ₹{amount} కట్టండి: {day} వరకు మిగిలిన 1 రోజు తేడా. / other: ఇప్పుడు ₹{amount} కట్టండి: {day} వరకు మిగిలిన {count} రోజుల తేడా. | one: अभी ₹{amount} दें: {day} तक बचे 1 दिन का फ़र्क। / other: अभी ₹{amount} दें: {day} तक बचे {count} दिनों का फ़र्क। | to translate |
-| `plans.upMath` | That is ₹{diff} a month more, for {count} of this month's {cycle} days: ₹{exact}, rounded down. | అంటే నెలకు ₹{diff} ఎక్కువ, ఈ నెల {cycle} రోజుల్లో {count} రోజులకి: ₹{exact}, కింది రూపాయికి. | यानी हर महीने ₹{diff} ज़्यादा, इस महीने के {cycle} में से {count} दिनों के लिए: ₹{exact}, नीचे के पूरे रुपये तक। | to translate |
-| `plans.upThen` | From {day}: ₹{price} a month by AutoPay. | {day} నుండి: AutoPayతో నెలకు ₹{price}. | {day} से: AutoPay से ₹{price} महीना। | to translate |
-| `plans.newApproval` | Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. | మీ UPI యాప్ కొత్త AutoPayని ఒకసారి మీ UPI PINతో అప్రూవ్ చేయమని అడుగుతుంది. కొత్తది అప్రూవ్ అయ్యాకే పాత AutoPay ఆగుతుంది. | आपका UPI ऐप एक बार नए AutoPay की मंज़ूरी माँगेगा, आपके UPI PIN से। पुराना AutoPay तभी रुकेगा जब नया मंज़ूर हो जाए। | to translate |
-| `plans.upButton` | Upgrade: pay ₹{amount} | అప్‌గ్రేడ్: ₹{amount} కట్టండి | अपग्रेड: ₹{amount} दें | to translate |
-| `plans.downTitle` | Change to {plan} from {day} | {day} నుండి {plan}కి మారండి | {day} से {plan} पर जाएँ | to translate |
-| `plans.downKeep` | Until then you keep everything in {plan}. Nothing is refunded. | అప్పటి వరకు మీకు {plan}లో ఉన్నవన్నీ ఉంటాయి. రీఫండ్ ఇవ్వము. | तब तक आपको {plan} का सब कुछ मिलता रहेगा। कोई रिफ़ंड नहीं होता। | to translate |
-| `plans.downThen` | Nothing is taken today. From {day}: ₹{price} a month by AutoPay. | ఈరోజు ఏమీ కట్ అవదు. {day} నుండి: AutoPayతో నెలకు ₹{price}. | आज कुछ नहीं कटेगा। {day} से: AutoPay से ₹{price} महीना। | to translate |
-| `plans.downButton` | Change from {day} | {day} నుండి మార్చండి | {day} से बदलें | to translate |
-| `plans.cancelsScheduled` | This also cancels your change to {plan} from {day}. | దీనితో {day} నుండి {plan}కి మారే మార్పు కూడా రద్దవుతుంది. | इससे {day} से {plan} पर जाने का बदलाव भी रद्द हो जाएगा। | to translate |
-| `plans.trialSwitchTitle` | Change to {plan} | {plan}కి మారండి | {plan} पर जाएँ | to translate |
-| `plans.trialSwitch` | Your free trial goes on as now until {day}. Nothing is taken today; then ₹{price} a month by AutoPay. | మీ ఫ్రీ ట్రయల్ {day} వరకు ఇలాగే ఉంటుంది. ఈరోజు ఏమీ కట్ అవదు; తర్వాత AutoPayతో నెలకు ₹{price}. | आपका फ़्री ट्रायल {day} तक ऐसे ही चलेगा। आज कुछ नहीं कटेगा; फिर AutoPay से ₹{price} महीना। | to translate |
-| `plans.trialSwitchButton` | Change to {plan} | {plan}కి మారండి | {plan} पर जाएँ | to translate |
-| `plans.nothingChanged` | Nothing changed: you're still on {plan}, and your AutoPay is as before. | ఏమీ మారలేదు: మీరు ఇంకా {plan}లోనే ఉన్నారు, మీ AutoPay ముందులాగే ఉంది. | कुछ नहीं बदला: आप अभी भी {plan} पर हैं, और आपका AutoPay पहले जैसा है। | to translate |
-| `plans.changeWaiting` | A change to {plan} was approved at {time} on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again. | {plan}కి మారే మార్పు {time}కి వేరే ఫోన్‌లో అప్రూవ్ అయింది, Razorpay ఇంకా దాన్ని కన్ఫర్మ్ చేస్తోంది. కొన్ని నిమిషాలు ఆగి మళ్లీ ప్రయత్నించండి. | {plan} पर जाने का बदलाव {time} बजे दूसरे फ़ोन से मंज़ूर हुआ है, और Razorpay अभी उसे पक्का कर रहा है। कुछ मिनट रुककर फिर कोशिश करें। | to translate |
-| `plans.changingTo` | Changing to {plan}: we're checking your approval with Razorpay. Please don't approve again. | {plan}కి మారుస్తున్నాము: మీ అప్రూవల్‌ని Razorpayతో చెక్ చేస్తున్నాము. దయచేసి మళ్లీ అప్రూవ్ చేయకండి. | {plan} पर जा रहे हैं: हम आपकी मंज़ूरी Razorpay से जाँच रहे हैं। कृपया दोबारा मंज़ूरी न दें। | to translate |
-| `plans.upDone` | Done: you're on {plan} from today. ₹{amount} paid now; the next ₹{price} on {day}. Your old AutoPay is stopped. | అయిపోయింది: ఈరోజు నుండి మీరు {plan}లో ఉన్నారు. ఇప్పుడు ₹{amount} కట్టారు; తర్వాతి ₹{price} {day} న. మీ పాత AutoPay ఆగిపోయింది. | हो गया: आज से आप {plan} पर हैं। अभी ₹{amount} दिए; अगले ₹{price} {day} को। आपका पुराना AutoPay रुक गया है। | to translate |
-| `plans.downDone` | Done: {plan} from {day}, ₹{price} a month. Until then you keep {current}. Your old AutoPay is stopped. | అయిపోయింది: {day} నుండి {plan}, నెలకు ₹{price}. అప్పటి వరకు మీకు {current} ఉంటుంది. మీ పాత AutoPay ఆగిపోయింది. | हो गया: {day} से {plan}, ₹{price} महीना। तब तक आपको {current} मिलता रहेगा। आपका पुराना AutoPay रुक गया है। | to translate |
-| `plans.fromDayLabel` | From {day} | {day} నుండి | {day} से | to translate |
-| `plans.planAndPrice` | {plan}, ₹{price} a month | {plan}, నెలకు ₹{price} | {plan}, ₹{price} महीना | to translate |
-| `plans.playChange` | Google Play shows the new price, and anything to pay today, before you confirm. | మీరు ఓకే చేసే ముందు Google Play కొత్త ధర, ఈరోజు ఏమైనా కట్టాలంటే అది కూడా చూపిస్తుంది. | पक्का करने से पहले Google Play नई कीमत दिखाता है, और आज कुछ देना हो तो वह भी। | to translate |
-| `plans.afterTrialStart` | Until you pay, your salon has the features of {plan}. Nothing is deleted. | మీరు కట్టే వరకు మీ సెలూన్‌కి {plan} ఫీచర్లు ఉంటాయి. ఏదీ డిలీట్ అవదు. | पेमेंट होने तक आपके सैलून में {plan} की सुविधाएँ हैं। कुछ भी डिलीट नहीं होता। | to translate |
-| `plans.goodChange` | Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment. | ప్లాన్ ఎప్పుడైనా మార్చుకోండి: పెద్ద ప్లాన్ ఈరోజు నుండే, మిగిలిన రోజుల తేడా మాత్రమే కడతారు; చిన్న ప్లాన్ మీ తర్వాతి పేమెంట్ నుండి. | प्लान कभी भी बदलें: बड़ा प्लान आज से शुरू होता है और आप सिर्फ़ बचे दिनों का फ़र्क देते हैं; छोटा प्लान अगले पेमेंट से। | to translate |
-| `plans.bannerTrialEnds` | Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (అప్పటి వరకు ఏమీ కట్ అవదు). | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
-| `plans.bannerTrialEndsApp` | Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే, అప్పటి నుండి మీ ప్లాన్ ఎంచుకుని ఇక్కడ కట్టండి. | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। उसके बाद अपना प्लान चुनकर यहाँ पेमेंट करें ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | to translate |
-| `plans.setUpAutoPayPrice` | Set up AutoPay: ₹{price} a month | AutoPay సెట్ చేయండి: నెలకు ₹{price} | AutoPay चालू करें: ₹{price} महीना | to translate |
-| `plans.summaryDownWaiting` | {plan} until {day}, then {next}: ₹{price} a month by AutoPay | {day} వరకు {plan}, తర్వాత {next}: AutoPayతో నెలకు ₹{price} | {day} तक {plan}, फिर {next}: AutoPay से ₹{price} महीना | to translate |
-| `plans.playOnWeb` | Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store. | మీ AutoPay Google Play ద్వారా ఉంది. ప్లాన్ మార్చడానికి మీ ఫోన్‌లో Clozest Partner యాప్ లేదా Play Store ఓపెన్ చేయండి. | आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें। | to translate |
-| `plans.onlyOwner` | Only the owner pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | to translate |
-| `plans.onlyOwnerNamed` | Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ ({name}) మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | पेमेंट और प्लान सिर्फ़ मालिक ({name}) चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | to translate |
-| `plans.trialPlan` | Your trial plan | మీ ట్రయల్ ప్లాన్ | आपके ट्रायल का प्लान | to translate |
-| `plans.fallbackNote` | Two steps: first pay the difference now, then approve the new AutoPay with your UPI PIN. | రెండు స్టెప్‌లు: ముందు ఇప్పుడు తేడా కట్టండి, తర్వాత మీ UPI PINతో కొత్త AutoPayని అప్రూవ్ చేయండి. | दो कदम: पहले अभी फ़र्क का पेमेंट करें, फिर अपने UPI PIN से नए AutoPay को मंज़ूरी दें। | to translate |
-| `plans.fallbackStep1` | Step 1 of 2: pay ₹{amount} | స్టెప్ 1/2: ₹{amount} కట్టండి | कदम 1/2: ₹{amount} दें | to translate |
-| `plans.fallbackPaid` | ₹{amount} paid: you're on {plan} from today. One more step: approve the new AutoPay so it goes on from {day}. | ₹{amount} వచ్చింది: ఈరోజు నుండి మీరు {plan}లో ఉన్నారు. ఇంకో స్టెప్: {day} నుండి కొనసాగడానికి కొత్త AutoPayని అప్రూవ్ చేయండి. | ₹{amount} मिल गए: आज से आप {plan} पर हैं। एक कदम और: नए AutoPay को मंज़ूरी दें ताकि {day} से यह चलता रहे। | to translate |
-| `plans.fallbackStep2` | Step 2 of 2: set up AutoPay: ₹{price} a month | స్టెప్ 2/2: AutoPay సెట్ చేయండి: నెలకు ₹{price} | कदम 2/2: AutoPay चालू करें: ₹{price} महीना | to translate |
-| `plans.fallbackLater` | If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}. | చేయకపోతే, మీ పాత AutoPay నెలకు ₹{oldPrice}తో కొనసాగుతుంది, {day} నుండి మీరు మళ్లీ {oldPlan}లో ఉంటారు. | अगर नहीं किया, तो आपका पुराना AutoPay ₹{oldPrice} महीना पर चलता रहेगा, और {day} से आप फिर {oldPlan} पर होंगे। | to translate |
-| `plans.tooClose` | Your next ₹{price} is taken on {day}, and your bank has already told you about it. You can change your plan after that payment, from {after}. | మీ తర్వాతి ₹{price} {day} న కట్ అవుతుంది, మీ బ్యాంక్ ఇప్పటికే మీకు చెప్పింది. ఆ పేమెంట్ తర్వాత, {after} నుండి, మీరు ప్లాన్ మార్చుకోవచ్చు. | आपके अगले ₹{price} {day} को कटेंगे, और बैंक आपको इसकी सूचना दे चुका है। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं। | to translate |
-| `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | on Kavya's branch |
+| `plans.grow` | Clozest Grow | Clozest Grow | Clozest Grow | written (Lakshmi) |
+| `plans.pro` | Clozest Pro | Clozest Pro | Clozest Pro | written (Lakshmi) |
+| `plans.start` | Clozest Start | Clozest Start | Clozest Start | written (Lakshmi) |
+| `plans.forStart` | For single-chair and small businesses | ఒక్క కుర్చీ ఉన్నవాళ్లకి, చిన్న బిజినెస్‌లకి | एक कुर्सी वाले और छोटे कारोबार के लिए | written (Lakshmi) |
+| `plans.forGrow` | For established salons and parlours | బాగా నడుస్తున్న సెలూన్లు, పార్లర్లకి | जमे हुए सैलून और पार्लर के लिए | written (Lakshmi) |
+| `plans.forPro` | For larger and premium businesses | పెద్ద, ప్రీమియం బిజినెస్‌లకి | बड़े और प्रीमियम कारोबार के लिए | written (Lakshmi) |
+| `plans.fProfile` | Digital business profile | డిజిటల్ బిజినెస్ పేజీ | डिजिटल बिज़नेस पेज | written (Lakshmi) |
+| `plans.fCustomers` | Customer database | కస్టమర్ల లిస్ట్ (డేటాబేస్) | ग्राहकों की लिस्ट (डेटाबेस) | written (Lakshmi) |
+| `plans.fAppointments` | Online appointments | ఆన్‌లైన్ అపాయింట్‌మెంట్లు | ऑनलाइन अपॉइंटमेंट | written (Lakshmi) |
+| `plans.fVisits` | Basic visit history | కస్టమర్లు వచ్చిన బేసిక్ రికార్డ్ | ग्राहकों के आने का बेसिक रिकॉर्ड | written (Lakshmi) |
+| `plans.fAllStart` | All of Start, plus: | Startలో ఉన్నవన్నీ, ఇంకా: | Start का सब कुछ, और साथ में: | written (Lakshmi) |
+| `plans.fReminders` | Smart reminders | స్మార్ట్ రిమైండర్లు | स्मार्ट रिमाइंडर | written (Lakshmi) |
+| `plans.fStaff` | Staff scheduling | స్టాఫ్ షెడ్యూలింగ్ | स्टाफ़ का शेड्यूल | written (Lakshmi) |
+| `plans.fAnalytics` | Customer analytics | కస్టమర్ల అనాలిసిస్ | ग्राहकों का एनालिसिस | written (Lakshmi) |
+| `plans.fAllGrow` | All of Grow, plus: | Growలో ఉన్నవన్నీ, ఇంకా: | Grow का सब कुछ, और साथ में: | written (Lakshmi) |
+| `plans.fInsights` | Advanced insights | అడ్వాన్స్‌డ్ ఇన్‌సైట్స్ | एडवांस्ड इनसाइट्स | written (Lakshmi) |
+| `plans.fLoyalty` | Loyalty management | లాయల్టీ మేనేజ్‌మెంట్ | लॉयल्टी मैनेजमेंट | written (Lakshmi) |
+| `plans.fSupport` | Priority support | ప్రయారిటీ సపోర్ట్ | प्रायोरिटी सपोर्ट | written (Lakshmi) |
+| `plans.choose` | Choose your plan | మీ ప్లాన్ ఎంచుకోండి | अपना प्लान चुनें | written (Lakshmi) |
+| `plans.everyPlan` | Every plan takes online bookings, with your barbers' services, hours and leave. Customers don't see your plan. | ప్రతి ప్లాన్‌లో ఆన్‌లైన్ బుకింగ్‌లు వస్తాయి, మీ బార్బర్ల సర్వీస్‌లు, టైమింగ్స్, సెలవులతో సహా. మీ ప్లాన్ కస్టమర్లకు కనిపించదు. | हर प्लान में ऑनलाइन बुकिंग होती है, आपके बार्बरों की सर्विस, समय और छुट्टी के साथ। ग्राहकों को आपका प्लान नहीं दिखता। | written (Lakshmi) |
+| `plans.yourPlan` | Your plan | మీ ప్లాన్ | आपका प्लान | written (Lakshmi) |
+| `plans.inTrial` | In your free trial | మీ ఫ్రీ ట్రయల్‌లో | आपके फ़्री ट्रायल में | written (Lakshmi) |
+| `plans.trialPick` | Pick the plan to pay for after your trial. Until {day} you keep everything in {plan}. | ట్రయల్ తర్వాత ఏ ప్లాన్‌కి కట్టాలో ఎంచుకోండి. {day} వరకు మీకు {plan} లో ఉన్నవన్నీ ఉంటాయి. | ट्रायल के बाद किस प्लान का पेमेंट करना है, वह चुनें। {day} तक आपको {plan} का सब कुछ मिलता रहेगा। | written (Lakshmi) |
+| `plans.planLabel` | Plan | ప్లాన్ | प्लान | written (Lakshmi) |
+| `plans.fromPrice` | From ₹{price} a month | నెలకు ₹{price} నుండి | ₹{price} महीना से शुरू | written (Lakshmi) |
+| `plans.summaryNone` | Free for 30 days once our field team approves your salon, then from ₹{price} a month | మా ఫీల్డ్ టీమ్ మీ సెలూన్‌ని అప్రూవ్ చేశాక 30 రోజులు ఫ్రీ, తర్వాత నెలకు ₹{price} నుండి | हमारी फ़ील्ड टीम के आपका सैलून मंज़ूर करने के बाद 30 दिन फ़्री, फिर ₹{price} महीना से शुरू | written (Lakshmi) |
+| `plans.summaryWithPlan` | {plan} · {summary} | {plan} · {summary} | {plan} · {summary} | written (Lakshmi) |
+| `plans.changePlan` | Change plan | ప్లాన్ మార్చండి | प्लान बदलें | written (Lakshmi) |
+| `plans.whatsIn` | What's in {plan} | {plan} లో ఏమున్నాయి | {plan} में क्या है | written (Lakshmi) |
+| `plans.moreHigher` | More with a bigger plan | పెద్ద ప్లాన్‌లో ఇంకా ఎక్కువ | बड़े प्लान में और भी | written (Lakshmi) |
+| `plans.pickOther` | This is your plan. Pick another to see what changes. | ఇది మీ ప్లాన్. ఇంకోటి ఎంచుకుంటే ఏం మారుతుందో కనిపిస్తుంది. | यह आपका प्लान है। दूसरा चुनें तो दिखेगा कि क्या बदलेगा। | written (Lakshmi) |
+| `plans.upTitle` | Upgrade to {plan} today | ఈరోజే {plan} కి అప్‌గ్రేడ్ చేయండి | आज ही {plan} पर अपग्रेड करें | written (Lakshmi) |
+| `plans.upNow` | one: Pay ₹{amount} now: the difference for the 1 day left until {day}. / other: Pay ₹{amount} now: the difference for the {count} days left until {day}. | one: ఇప్పుడు ₹{amount} కట్టండి: {day} వరకు మిగిలిన 1 రోజుకి తేడా. / other: ఇప్పుడు ₹{amount} కట్టండి: {day} వరకు మిగిలిన {count} రోజులకి తేడా. | one: अभी ₹{amount} दें: {day} तक बचे 1 दिन का फ़र्क। / other: अभी ₹{amount} दें: {day} तक बचे {count} दिनों का फ़र्क। | written (Lakshmi) |
+| `plans.upMath` | That is ₹{diff} a month more, for {count} of this month's {cycle} days: ₹{exact}, rounded down. | అంటే నెలకు ₹{diff} ఎక్కువ, ఈ నెల {cycle} రోజుల్లో {count} రోజులకి: ₹{exact}, పైసలు వదిలేసి. | यानी हर महीने ₹{diff} ज़्यादा, इस महीने के {cycle} दिनों में से {count} दिनों के लिए: ₹{exact}, पैसे छोड़कर। | written (Lakshmi) |
+| `plans.upThen` | From {day}: ₹{price} a month by AutoPay. | {day} నుండి: AutoPay ద్వారా నెలకు ₹{price}. | {day} से: AutoPay से ₹{price} महीना। | written (Lakshmi) |
+| `plans.newApproval` | Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. | మీ UPI యాప్ కొత్త AutoPayని ఒకసారి మీ UPI PINతో అప్రూవ్ చేయమని అడుగుతుంది. కొత్తది అప్రూవ్ అయ్యాకే పాత AutoPay ఆగుతుంది. | आपका UPI ऐप एक बार नए AutoPay की मंज़ूरी माँगेगा, आपके UPI PIN से। पुराना AutoPay तभी रुकेगा जब नया मंज़ूर हो जाए। | written (Lakshmi) |
+| `plans.upButton` | Upgrade: pay ₹{amount} | అప్‌గ్రేడ్: ₹{amount} కట్టండి | अपग्रेड: ₹{amount} दें | written (Lakshmi) |
+| `plans.downTitle` | Change to {plan} from {day} | {day} నుండి {plan} కి మారండి | {day} से {plan} पर जाएँ | written (Lakshmi) |
+| `plans.downKeep` | Until then you keep everything in {plan}. Nothing is refunded. | అప్పటి వరకు మీకు {plan} లో ఉన్నవన్నీ ఉంటాయి. కట్టిన డబ్బు రీఫండ్ ఇవ్వము. | तब तक आपको {plan} का सब कुछ मिलता रहेगा। पेमेंट का रिफ़ंड नहीं होता। | written (Lakshmi) |
+| `plans.downThen` | Nothing is taken today. From {day}: ₹{price} a month by AutoPay. | ఈరోజు ఏమీ కట్ అవదు. {day} నుండి: AutoPay ద్వారా నెలకు ₹{price}. | आज कुछ नहीं कटेगा। {day} से: AutoPay से ₹{price} महीना। | written (Lakshmi) |
+| `plans.downButton` | Change from {day} | {day} నుండి మార్చండి | {day} से बदलें | written (Lakshmi) |
+| `plans.cancelsScheduled` | This also cancels your change to {plan} from {day}. | దీనితో {day} నుండి {plan} కి మారే మార్పు కూడా రద్దవుతుంది. | इससे {day} से {plan} पर जाने का बदलाव भी रद्द हो जाएगा। | written (Lakshmi) |
+| `plans.trialSwitchTitle` | Change to {plan} | {plan} కి మారండి | {plan} पर जाएँ | written (Lakshmi) |
+| `plans.trialSwitch` | Your free trial goes on as now until {day}. Nothing is taken today; then ₹{price} a month by AutoPay. | మీ ఫ్రీ ట్రయల్ {day} వరకు ఇలాగే ఉంటుంది. ఈరోజు ఏమీ కట్ అవదు; తర్వాత AutoPay ద్వారా నెలకు ₹{price}. | आपका फ़्री ट्रायल {day} तक ऐसे ही चलेगा। आज कुछ नहीं कटेगा; फिर AutoPay से ₹{price} महीना। | written (Lakshmi) |
+| `plans.trialSwitchButton` | Change to {plan} | {plan} కి మారండి | {plan} पर जाएँ | written (Lakshmi) |
+| `plans.nothingChanged` | Nothing changed: you're still on {plan}, and your AutoPay is as before. | ఏమీ మారలేదు: మీరు ఇంకా {plan} లోనే ఉన్నారు, మీ AutoPay ముందులాగే ఉంది. | कुछ नहीं बदला: आप अभी भी {plan} पर हैं, और आपका AutoPay पहले जैसा है। | written (Lakshmi) |
+| `plans.changeWaiting` | A change to {plan} was approved at {time} on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again. | {plan} కి మారే మార్పు {time} కి ఇంకో ఫోన్‌లో అప్రూవ్ అయింది, Razorpay ఇంకా దాన్ని కన్ఫర్మ్ చేస్తోంది. కొన్ని నిమిషాలు ఆగి మళ్లీ ప్రయత్నించండి. | {plan} पर जाने का बदलाव {time} पर दूसरे फ़ोन से मंज़ूर हुआ है, और Razorpay अभी उसे पक्का कर रहा है। कुछ मिनट रुककर फिर कोशिश करें। | written (Lakshmi) |
+| `plans.changingTo` | Changing to {plan}: we're checking your approval with Razorpay. Please don't approve again. | {plan} కి మారుస్తున్నాము: మీ అప్రూవల్‌ని Razorpayతో చెక్ చేస్తున్నాము. దయచేసి మళ్లీ అప్రూవ్ చేయకండి. | {plan} पर जा रहे हैं: हम आपकी मंज़ूरी Razorpay से जाँच रहे हैं। कृपया दोबारा मंज़ूरी न दें। | written (Lakshmi) |
+| `plans.upDone` | Done: you're on {plan} from today. ₹{amount} paid now; the next ₹{price} on {day}. Your old AutoPay is stopped. | అయిపోయింది: ఈరోజు నుండి మీరు {plan} లో ఉన్నారు. ఇప్పుడు ₹{amount} కట్టారు; తర్వాతి ₹{price} {day} న. మీ పాత AutoPay ఆగిపోయింది. | हो गया: आज से आप {plan} पर हैं। अभी ₹{amount} दिए; अगले ₹{price} {day} को। आपका पुराना AutoPay रुक गया है। | written (Lakshmi) |
+| `plans.downDone` | Done: {plan} from {day}, ₹{price} a month. Until then you keep {current}. Your old AutoPay is stopped. | అయిపోయింది: {day} నుండి {plan}, నెలకు ₹{price}. అప్పటి వరకు మీకు {current} ఉంటుంది. మీ పాత AutoPay ఆగిపోయింది. | हो गया: {day} से {plan}, ₹{price} महीना। तब तक आपको {current} मिलता रहेगा। आपका पुराना AutoPay रुक गया है। | written (Lakshmi) |
+| `plans.fromDayLabel` | From {day} | {day} నుండి | {day} से | written (Lakshmi) |
+| `plans.planAndPrice` | {plan}, ₹{price} a month | {plan}, నెలకు ₹{price} | {plan}, ₹{price} महीना | written (Lakshmi) |
+| `plans.playChange` | Google Play shows the new price, and anything to pay today, before you confirm. | మీరు ఓకే చేసే ముందు Google Play కొత్త ధర, ఈరోజు ఏమైనా కట్టాలంటే అది కూడా చూపిస్తుంది. | पक्का करने से पहले Google Play नई कीमत दिखाता है, और आज कुछ देना हो तो वह भी। | written (Lakshmi) |
+| `plans.afterTrialStart` | Until you pay, your salon has the features of {plan}. Nothing is deleted. | మీరు కట్టే వరకు మీ సెలూన్‌కి {plan} ఫీచర్లు ఉంటాయి. ఏదీ డిలీట్ అవదు. | पेमेंट होने तक आपके सैलून में {plan} की सुविधाएँ हैं। कुछ भी डिलीट नहीं होता। | written (Lakshmi) |
+| `plans.goodChange` | Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment. | ప్లాన్ ఎప్పుడైనా మార్చుకోండి: పెద్ద ప్లాన్ ఈరోజే మొదలవుతుంది, మిగిలిన రోజులకి తేడా కడతారు; చిన్న ప్లాన్ మీ తర్వాతి పేమెంట్ నుండి. | प्लान कभी भी बदलें: बड़ा प्लान आज से शुरू होता है और आप बचे दिनों का फ़र्क देते हैं; छोटा प्लान अगले पेमेंट से। | written (Lakshmi) |
+| `plans.bannerTrialEnds` | Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (అప్పటి వరకు ఏమీ కట్ అవదు). | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | written (Lakshmi) |
+| `plans.bannerTrialEndsApp` | Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you. | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే, అప్పటి నుండి మీ ప్లాన్ ఎంచుకుని ఇక్కడ కట్టండి. | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। उसके बाद अपना प्लान चुनकर यहाँ पेमेंट करें ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | written (Lakshmi) |
+| `plans.setUpAutoPayPrice` | Set up AutoPay: ₹{price} a month | AutoPay సెట్ చేయండి: నెలకు ₹{price} | AutoPay चालू करें: ₹{price} महीना | written (Lakshmi) |
+| `plans.summaryDownWaiting` | {plan} until {day}, then {next}: ₹{price} a month by AutoPay | {day} వరకు {plan}, తర్వాత {next}: AutoPay ద్వారా నెలకు ₹{price} | {day} तक {plan}, फिर {next}: AutoPay से ₹{price} महीना | written (Lakshmi) |
+| `plans.playOnWeb` | Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store. | మీ AutoPay Google Play ద్వారా ఉంది. ప్లాన్ మార్చడానికి మీ ఫోన్‌లో Clozest Partner యాప్ లేదా Play Store ఓపెన్ చేయండి. | आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें। | written (Lakshmi) |
+| `plans.onlyOwner` | Only the owner pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | सिर्फ़ मालिक पेमेंट करते हैं और प्लान चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | written (Lakshmi) |
+| `plans.onlyOwnerNamed` | Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ ({name}) మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | सिर्फ़ मालिक ({name}) पेमेंट करते हैं और प्लान चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | written (Lakshmi) |
+| `plans.trialPlan` | Your trial plan | మీ ట్రయల్ ప్లాన్ | आपका ट्रायल वाला प्लान | written (Lakshmi) |
+| `plans.fallbackNote` | Two steps: first pay the difference now, then approve the new AutoPay with your UPI PIN. | రెండు స్టెప్‌లు: ముందు ఇప్పుడు తేడా కట్టండి, తర్వాత మీ UPI PINతో కొత్త AutoPayని అప్రూవ్ చేయండి. | दो कदम: पहले अभी फ़र्क का पेमेंट करें, फिर अपने UPI PIN से नए AutoPay को मंज़ूरी दें। | written (Lakshmi) |
+| `plans.fallbackStep1` | Step 1 of 2: pay ₹{amount} | స్టెప్ 1/2: ₹{amount} కట్టండి | कदम 1/2: ₹{amount} दें | written (Lakshmi) |
+| `plans.fallbackPaid` | ₹{amount} paid: you're on {plan} from today. One more step: approve the new AutoPay to stay on {plan} from {day}. | ₹{amount} కట్టారు: ఈరోజు నుండి మీరు {plan} లో ఉన్నారు. ఇంకో స్టెప్: {day} నుండి కూడా {plan} లో ఉండాలంటే కొత్త AutoPayని అప్రూవ్ చేయండి. | ₹{amount} मिल गए: आज से आप {plan} पर हैं। एक कदम और: {day} से भी {plan} पर रहने के लिए नए AutoPay को मंज़ूरी दें। | written (Lakshmi) |
+| `plans.fallbackStep2` | Step 2 of 2: set up AutoPay: ₹{price} a month | స్టెప్ 2/2: AutoPay సెట్ చేయండి: నెలకు ₹{price} | कदम 2/2: AutoPay चालू करें: ₹{price} महीना | written (Lakshmi) |
+| `plans.fallbackLater` | If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}. | చేయకపోతే, మీ పాత AutoPay నెలకు ₹{oldPrice} తో కొనసాగుతుంది, {day} నుండి మీరు మళ్లీ {oldPlan} లో ఉంటారు. | अगर नहीं किया, तो आपका पुराना AutoPay ₹{oldPrice} महीने के हिसाब से चलता रहेगा, और {day} से आप फिर {oldPlan} पर होंगे। | written (Lakshmi) |
+| `plans.tooClose` | Your next ₹{price} is taken on {day}, so a plan change can't start now. You can change your plan after that payment, from {after}. | మీ తర్వాతి ₹{price} {day} న కట్ అవుతుంది, అందుకే ఇప్పుడు ప్లాన్ మార్చలేరు. ఆ పేమెంట్ తర్వాత, {after} నుండి ప్లాన్ మార్చుకోవచ్చు. | आपके अगले ₹{price} {day} को कटेंगे, इसलिए अभी प्लान नहीं बदल सकते। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं। | written (Lakshmi) |
+| `plans.cardUpdate` | Your card's AutoPay changes to the new price: there is no new AutoPay to approve. Your bank may ask you to confirm. | మీ కార్డ్ AutoPay కొత్త ధరకు మారుతుంది: కొత్త AutoPay అప్రూవ్ చేయాల్సిన అవసరం లేదు. మీ బ్యాంక్ కన్ఫర్మ్ చేయమని అడగవచ్చు. | आपके कार्ड का AutoPay नई कीमत पर बदल जाएगा: कोई नया AutoPay मंज़ूर नहीं करना है। आपका बैंक पुष्टि करने को कह सकता है। | to write |
+| `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | written (Lakshmi) |
 
-70 new keys.
+71 new keys.

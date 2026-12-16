@@ -198,11 +198,17 @@ const payNow = (L, lang, k) =>
 const timeAt = (L, lang, hm) => (lang === 'en' ? `${hm} PM` : L('day.clockPm', { time: hm }))
 
 /**
+ * UPI (the main path): Razorpay can't add the difference to a UPI subscription (add-ons are for cards only), so an
+ * upgrade is two steps: step 1 pays the difference once (this screen's button), step 2 approves the new AutoPay (37).
+ * A card subscription is updated directly in one step (36).
+ */
+const upStep1 = (L, lang, u, problem = '') => actions(L, lang, L('plans.fallbackStep1', { amount: u.p.amount }), problem)
+/**
  * The Change plan screen's summary for the plan picked: a polite live region, scrolled into view after each pick, so a
  * screen reader hears it and a small phone sees it under the cards.
  */
 const summaryRegion = (inner) => `<div aria-live="polite" class="summary">${inner}</div>`
-function upgradeSummary(L, from, to, daysLeft, { scheduled = null } = {}) {
+function upgradeSummary(L, from, to, daysLeft, { scheduled = null, card: byCard = false } = {}) {
   const p = prorate(from, to, daysLeft, CYCLE)
   return {
     p,
@@ -211,14 +217,14 @@ function upgradeSummary(L, from, to, daysLeft, { scheduled = null } = {}) {
 <p class="text-xs text-muted">${esc(L('plans.upMath', { diff: PLANS[to].price - PLANS[from].price, count: daysLeft, cycle: CYCLE, exact: p.exact }))}</p>
 <p class="text-sm">${esc(L('plans.upThen', { day: NEXT, price: PLANS[to].price }))}</p>
 ${scheduled ? `<p class="text-sm">${esc(L('plans.cancelsScheduled', { plan: L(PLANS[scheduled].name), day: NEXT }))}</p>` : ''}
-<p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2')),
+${byCard ? `<p class="text-sm text-muted">${esc(L('plans.cardUpdate'))}</p>` : `<p class="text-sm text-muted">${esc(L('plans.fallbackNote'))}</p>`}`, 'flex flex-col gap-2')),
   }
 }
-function downgradeSummary(L, from, to) {
+function downgradeSummary(L, from, to, { card: byCard = false } = {}) {
   return summaryRegion(card(`<p class="font-medium">${esc(L('plans.downTitle', { plan: L(PLANS[to].name), day: NEXT }))}</p>
 <p class="text-sm">${esc(L('plans.downKeep', { plan: L(PLANS[from].name) }))}</p>
 <p class="text-sm">${esc(L('plans.downThen', { day: NEXT, price: PLANS[to].price }))}</p>
-<p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2'))
+<p class="text-sm text-muted">${esc(L(byCard ? 'plans.cardUpdate' : 'plans.newApproval'))}</p>`, 'flex flex-col gap-2'))
 }
 const currentPill = (L, current) => (k) => (k === current ? [['brand', L('plans.yourPlan')]] : [])
 function changePage(L, lang, current, picked, below, pills = currentPill(L, current), above = '') {
@@ -227,7 +233,7 @@ function changePage(L, lang, current, picked, below, pills = currentPill(L, curr
 const actions = (L, lang, label, problem = '') => `<div class="flex flex-col gap-2">${problem}${english(L, lang)}${button(label)}</div>`
 const upChange = (L, lang, extra = '', problem = '') => {
   const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${extra}${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }), problem)}`)
+  return changePage(L, lang, 'GROW', 'PRO', `${extra}${u.html}${upStep1(L, lang, u, problem)}`)
 }
 
 // ---------- the screens ----------
@@ -278,14 +284,14 @@ screen('09', 'Subscription · AutoPay on, Clozest Pro, owner', 'The biggest plan
 screen('10', 'Change plan · opened (own plan picked)', 'New screen /subscription/plan, Back to Subscription. pickOther sits above the cards; no main button until another plan is picked. After a pick the summary below is a polite live region and scrolls into view.', [], (L) =>
   changePage(L, null, 'GROW', 'GROW', '', currentPill(L, 'GROW'), muted(L('plans.pickOther'))))
 
-screen('11', 'Change plan · upgrade Grow → Pro mid-month (13 of 30 days left)', '(1999 − 999) × 13 ÷ 30 = 433.33 → ₹433 now; from 29 Dec ₹1999 by the new AutoPay. The amount is the backend\'s quote, fixed when the checkout opens.', [], (L, lang) => upChange(L, lang))
+screen('11', 'Change plan · upgrade Grow → Pro mid-month (13 of 30 days left)', 'UPI, the main path: two steps. Step 1 pays (1999 − 999) × 13 ÷ 30 = 433.33 → ₹433 once; step 2 (37) approves the new AutoPay, ₹1999 from 29 Dec. The amount is the backend\'s quote, fixed when the checkout opens.', [], (L, lang) => upChange(L, lang))
 
 screen('12', 'Change plan · downgrade Grow → Start (from the next payment)', 'Nothing taken today; Grow stays until 29 Dec; a new AutoPay for ₹499 starting 29 Dec is approved once.', [], (L, lang) =>
   changePage(L, lang, 'GROW', 'START', `${downgradeSummary(L, 'GROW', 'START')}${actions(L, lang, L('plans.downButton', { day: NEXT }))}`))
 
 screen('13', 'Change plan · upgrade on the last day a change can start (2 days left)', 'Today 27 Dec, next payment 29 Dec: (1999 − 999) × 2 ÷ 30 = 66.67 → ₹66. From about 25 hours before the charge a change waits (screen 38).', [], (L, lang) => {
   const u = upgradeSummary(L, 'GROW', 'PRO', LAST)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`)
+  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${upStep1(L, lang, u)}`)
 })
 
 screen('14', 'Change plan · upgraded to Pro today, now picks Grow again (same day)', 'The ₹433 paid this morning is not refunded; Pro stays until 29 Dec, then Grow ₹999. One more AutoPay approval.', [], (L, lang) =>
@@ -294,7 +300,7 @@ screen('14', 'Change plan · upgraded to Pro today, now picks Grow again (same d
 screen('15', 'Change plan · a downgrade is waiting, owner upgrades instead', 'On Grow with Start due from 29 Dec; picks Pro: pays the Grow → Pro difference, and the change to Start is cancelled.', [], (L, lang) => {
   const u = upgradeSummary(L, 'GROW', 'PRO', MID, { scheduled: 'START' })
   const pills = (k) => (k === 'GROW' ? [['brand', L('plans.yourPlan')]] : k === 'START' ? [['muted', L('plans.fromDayLabel', { day: NEXT })]] : [])
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`, pills)
+  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${upStep1(L, lang, u)}`, pills)
 })
 
 screen('16', 'Change plan · during the free trial, AutoPay already set up', 'State AUTOPAY with the first payment at the trial\'s end: nothing to pay now in either direction; one new AutoPay approval.', [], (L, lang) =>
@@ -370,12 +376,13 @@ screen('34', 'Subscription · salon suspended by our team (owner)', 'As today: t
 screen('35', 'Subscription · free trial, paying not set up yet (payingNotReady)', 'paymentsReady false: nothing can be paid, so the plans are to read only (as 04), and the line from today stands in for the button.', [], (L) =>
   page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}${banner('info', esc(L('subscription.payingNotReady')))}${readOnlyPlans(L)}${goodToKnow(L)}`))
 
-screen('36', 'Change plan · fallback, step 1 of 2: pay the difference', 'Only if Razorpay can\'t take the difference in the same approval as the new AutoPay (Tanvi: unconfirmed). Step 1 is a one-off payment of the difference (UPI, card or netbanking); the summary says there are two steps.', [], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${muted(L('plans.fallbackNote'))}${actions(L, lang, L('plans.fallbackStep1', { amount: u.p.amount }))}`)
+screen('36', 'Change plan · card subscriber: upgrade in one step', 'AutoPay by card only: Razorpay updates the card subscription directly (add-ons work on cards), so the difference is taken and the price changes in one step, with no new AutoPay to approve.', [], (L, lang) => {
+  const u = upgradeSummary(L, 'GROW', 'PRO', MID, { card: true })
+  // No "the next screen is in English: choose UPI" line: a card change has no UPI step
+  return changePage(L, lang, 'GROW', 'PRO', `${u.html}<div class="flex flex-col gap-2">${button(L('plans.upButton', { amount: u.p.amount }))}</div>`)
 })
 
-screen('37', 'Change plan · fallback, step 2 of 2: approve the new AutoPay', 'After step 1 the salon is on Pro from today. Step 2 approves the new AutoPay for ₹1999 from 29 Dec; the old ₹999 one is cancelled only after it is approved. Left undone, the old AutoPay goes on and the salon is back on Grow from 29 Dec.', [], (L, lang) => {
+screen('37', 'Change plan · UPI step 2 of 2: approve the new AutoPay', 'After step 1 the salon is on Pro from today. Step 2 approves the new AutoPay for ₹1999 from 29 Dec; the old ₹999 one is cancelled only after it is approved. Left undone, the old AutoPay goes on and the salon is back on Grow from 29 Dec.', [], (L, lang) => {
   const p = prorate('GROW', 'PRO', MID, CYCLE)
   return page(L, L('plans.changePlan'), `${banner('good', esc(L('plans.fallbackPaid', { amount: p.amount, plan: L(PLANS.PRO.name), day: NEXT })))}
 <div class="flex flex-col gap-2">${english(L, lang)}${button(L('plans.fallbackStep2', { price: PLANS.PRO.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS.PRO.price, day: NEXT }))}</p></div>
@@ -384,6 +391,9 @@ ${muted(L('plans.fallbackLater', { oldPrice: PLANS.GROW.price, oldPlan: L(PLANS.
 
 screen('38', 'Change plan · within about 25 hours of the next charge', 'Today 28 Dec, the ₹999 is taken on 29 Dec and the bank\'s pre-debit notice has gone: no change starts now (Tanvi). The cards can still be read (his own plan stays picked); no main button; it opens again after the charge, as a full new month.', [], (L) =>
   changePage(L, null, 'GROW', 'GROW', banner('info', esc(L('plans.tooClose', { price: PLANS.GROW.price, day: NEXT, after: '30 Dec 2026' })))))
+
+screen('39', 'Change plan · card subscriber: downgrade', 'Card AutoPay: Razorpay updates the card subscription from the next payment; no new AutoPay to approve, and no UPI lines.', [], (L) =>
+  changePage(L, null, 'GROW', 'START', `${downgradeSummary(L, 'GROW', 'START', { card: true })}<div class="flex flex-col gap-2">${button(L('plans.downButton', { day: NEXT }))}</div>`))
 
 // ---------- the page ----------
 const PENDING = {}
