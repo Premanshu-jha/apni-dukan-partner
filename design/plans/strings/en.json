@@ -83,7 +83,8 @@
     "fallbackLaterNoAutoPay": "If you don't, nothing more is taken; your paid month ends on {day}.",
     "paidOtherPhone": "₹{amount} was paid for {plan} at {time} on another phone. Finish step 2 to stay on {plan}.",
     "comesWithFrom": "Comes with your {plan} from {day}",
-    "approveNext": "Approve the new AutoPay on the next screen."
+    "approveNext": "Approve the new AutoPay on the next screen.",
+    "step1PaidTooCloseNoAutoPay": "₹{amount} paid: {plan} until {day}, when your paid month ends. Nothing more is taken."
   },
   "customers": {
     "availableOn": "Available on {plan}"

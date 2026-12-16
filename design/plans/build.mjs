@@ -443,6 +443,11 @@ screen('38p', 'Change plan · past the cutoff after step 1 was paid', 'Step 1 pa
   return changePage(L, null, 'PRO', 'PRO', banner('info', esc(L('plans.step1PaidTooClose', { amount: p.amount, plan: L(PLANS.PRO.name), day: NEXT, oldPlan: L(PLANS.GROW.name), oldPrice: PLANS.GROW.price, after: '30 Dec 2026' }))))
 })
 
+screen('38q', 'Change plan · past the cutoff after step 1 was paid, paid month without AutoPay', 'As 38p for a salon that paid its month once (37p): there is no old AutoPay, so nothing more is taken; the paid month ends on 29 Dec.', [], (L) => {
+  const p = prorate('GROW', 'PRO', MID, CYCLE)
+  return changePage(L, null, 'PRO', 'PRO', banner('info', esc(L('plans.step1PaidTooCloseNoAutoPay', { amount: p.amount, plan: L(PLANS.PRO.name), day: NEXT }))))
+})
+
 screen('39', 'Change plan · card subscriber: downgrade', 'Card AutoPay: Razorpay updates the card subscription from the next payment; no new AutoPay to approve, and no UPI lines.', [], (L) =>
   changePage(L, null, 'GROW', 'START', `${downgradeSummary(L, 'GROW', 'START', { card: true })}<div class="flex flex-col gap-2">${button(L('plans.downButton', { day: NEXT }))}</div>`))
 
