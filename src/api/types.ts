@@ -331,7 +331,8 @@ export interface RatingsPage {
 }
 
 /** The Customers chips (GET /salon/customers?filter=). */
-export type CustomerFilter = 'ALL' | 'REGULAR' | 'NEW' | 'AWAY'
+/** DUE has no chip: it is opened from the Dashboard's Due this week ("N more"). */
+export type CustomerFilter = 'ALL' | 'REGULAR' | 'NEW' | 'AWAY' | 'DUE'
 
 /**
  * A customer of the salon (GET /salon/customers): worked out from completed visits. `id` is their first visit's id
@@ -356,7 +357,8 @@ export interface Customer {
 
 /** GET /salon/customers: counts (with the search applied) on every page. */
 export interface CustomersPage {
-  counts: { all: number; regular: number; newCustomer: number; away: number }
+  /** due: on the DUE list only (how many are due). */
+  counts: { all: number; regular: number; newCustomer: number; away: number; due?: number }
   unnamedWalkInVisits: number
   items: Customer[]
   next: { afterAt: string; afterId: string } | null
@@ -374,6 +376,71 @@ export interface CustomerVisitsPage {
   customer: Customer | null
   items: CustomerVisit[]
   next: { afterAt: string; afterId: string } | null
+}
+
+// ---------- Dashboard (GET /salon/dashboard, owner only; SalonDashboardResponses) ----------
+
+/** The salon's plan: which Dashboard sections the backend sends (Start, then Grow, then Pro). */
+export type SalonPlan = 'START' | 'GROW' | 'PRO'
+
+/** GET /salon/dashboard/status: the tab shows only while `enabled` (the owner, with the backend's setting on). */
+export interface DashboardStatus {
+  enabled: boolean
+  plan: SalonPlan | null
+}
+
+/** One day on Visits (India date). `booked`: this week only. */
+export interface DashboardDay {
+  date: string
+  done: number
+  booked: number
+  closed: boolean
+  beforeApproval: boolean
+}
+
+/** weekday: 1 = Monday; from and to: hours of the day, [from, to). */
+export interface BusyWindow {
+  weekday: number
+  from: number
+  to: number
+  visits: number
+}
+
+export interface DashboardView {
+  plan: SalonPlan
+  readAt: string
+  approvedOn: string | null
+  hasAny: boolean
+  default14: boolean
+  visits: { week: string; thisWeek: string; earliestWeek: string; days: DashboardDay[] }
+  busy: {
+    ready: boolean
+    visits: number
+    fromHour: number | null
+    toHour: number | null
+    /** 7 rows, Monday first; one cell per hour from fromHour, null where closed. */
+    days: (number | null)[][]
+    emptiest: BusyWindow | null
+    busiest: BusyWindow | null
+    even: boolean
+  }
+  /** Grow and Pro; null on Start. */
+  customers: { ready: boolean; total: number; fresh: number; away: number; regular: number; other: number } | null
+  /** auto: how many Clozest reminds by itself (only the count: no item says who). */
+  due: { count: number; auto: number; items: { name: string | null; service: string | null; dueOn: string }[] } | null
+  back: { ready: boolean; months: { month: string; back: number; total: number }[] } | null
+  /** Pro only. */
+  income: { months: { month: string; paise: number; soFar: boolean; beforeApproval: boolean }[]; lastMonthByNowPaise: number | null } | null
+  month: {
+    month: string
+    thisMonth: string
+    earliestMonth: string
+    ready: boolean
+    visits: number
+    services: { name: string | null; count: number; paise: number }[]
+    other: { name: string | null; count: number; paise: number } | null
+    barbers: { name: string; visits: number; paise: number; from: string | null }[]
+  } | null
 }
 
 export interface Shift {
