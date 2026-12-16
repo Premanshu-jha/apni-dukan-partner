@@ -1,0 +1,137 @@
+{
+  "tab": "Dashboard",
+  "title": "Dashboard",
+  "updated": "Updated {time} · India time",
+  "seeNumbers": "See the numbers",
+  "colDay": "Day",
+  "colHour": "Time",
+  "colVisits": "Visits",
+  "colIncome": "Income",
+  "visitsTitle": "Visits",
+  "visitsDone": {
+    "one": "1 visit so far this week",
+    "other": "{count} visits so far this week"
+  },
+  "visitsBooked": {
+    "one": "and 1 more booked",
+    "other": "and {count} more booked"
+  },
+  "visitsNote": "Bookings and walk-ins done in the app, Monday to Sunday. Tap a day to open it on Today.",
+  "busyTitle": "Busy hours",
+  "busyEmptiest": "{day} {part} are your emptiest time",
+  "partMorning": "mornings",
+  "partAfternoon": "afternoons",
+  "partEvening": "evenings",
+  "dayFullMon": "Monday",
+  "dayFullTue": "Tuesday",
+  "dayFullWed": "Wednesday",
+  "dayFullThu": "Thursday",
+  "dayFullFri": "Friday",
+  "dayFullSat": "Saturday",
+  "dayFullSun": "Sunday",
+  "busyWhat": "Visits starting in each hour, in the last 4 weeks.",
+  "busyFewer": "Fewer",
+  "busyMore": "More",
+  "busyBusiest": "Busiest: {when}",
+  "busyQuietest": "Emptiest: {when}",
+  "closed": "Closed",
+  "runOffer": "Run an offer",
+  "runOfferSub": "Pick a time and a discount. You check it before anything is sent.",
+  "customersTitle": "Your customers",
+  "ringAwayCount": {
+    "one": "1 customer hasn't come lately",
+    "other": "{count} customers haven't come lately"
+  },
+  "ringTotal": {
+    "one": "1 customer",
+    "other": "{count} customers"
+  },
+  "ringRegular": "Regulars, coming as usual",
+  "ringNew": "New (first visit in the last 30 days)",
+  "ringAway": "Haven't come lately",
+  "ringOther": "Now and then",
+  "seeThem": "See them",
+  "dueTitle": "Due this week",
+  "dueCount": {
+    "one": "1 customer is due for a visit in the next 7 days",
+    "other": "{count} customers are due for a visit in the next 7 days"
+  },
+  "dueOn": "Due {day}",
+  "dueAuto": "Gets Clozest's reminder",
+  "dueAutoCount": {
+    "one": "1 of them gets Clozest's reminder by itself.",
+    "other": "{count} of them get Clozest's reminder by themselves."
+  },
+  "dueMore": {
+    "one": "1 more",
+    "other": "{count} more"
+  },
+  "backTitle": "Who comes back",
+  "backSentence": "{share} in 10 new customers came back for a second visit",
+  "backRow": "{back} of {total}",
+  "backWhat": "New customers of each month who came again within 60 days.",
+  "colMonth": "First came in",
+  "colBack": "Came back",
+  "incomeTitle": "Recorded income",
+  "incomeMore": "₹{amount} so far this month, ₹{diff} more than by this day last month",
+  "incomeLess": "₹{amount} so far this month, ₹{diff} less than by this day last month",
+  "incomeSoFar": "so far",
+  "incomeWhat": "Visits done in the app, at their booked price (the offer price inside an offer's hours; \"from\" prices at their starting price). Not the cash in your drawer.",
+  "servicesTitle": "Best services",
+  "servicesSentence": "{name} brings in the most: ₹{amount} this month",
+  "servicesRow": {
+    "one": "{name} · 1 time",
+    "other": "{name} · {count} times"
+  },
+  "servicesOther": "Other services",
+  "servicesWhat": "Recorded income for the month shown.",
+  "barbersTitle": "Each barber",
+  "barbersSentence": {
+    "one": "{name} did the most this month: 1 visit",
+    "other": "{name} did the most this month: {count} visits"
+  },
+  "barbersRow": {
+    "one": "{name} · 1 visit",
+    "other": "{name} · {count} visits"
+  },
+  "barbersWhat": "Visits and recorded income for the month shown.",
+  "emptyTitle": "Your graphs start with your first visit",
+  "emptyBody": "Every booking and walk-in done in the app shows here: visits each day, then your busy hours.",
+  "waitBusy": {
+    "one": "Busy hours show after 4 weeks and 100 visits. 1 visit so far.",
+    "other": "Busy hours show after 4 weeks and 100 visits. {count} visits so far."
+  },
+  "waitCustomers": {
+    "one": "Shows once 10 customers have come. 1 so far.",
+    "other": "Shows once 10 customers have come. {count} so far."
+  },
+  "waitBack": "Shows 2 months after your first 10 new customers.",
+  "offlineKept": "You're offline. These are the graphs from {time}.",
+  "colMonthPlain": "Month",
+  "busyEven": "Your open hours are about equally busy",
+  "waitMonth": "Shows once 10 visits are done this month",
+  "default14": "Counted with “come back after 14 days” for every service.",
+  "default14Set": "Set real times in {place}",
+  "ringTableNote": "Each customer is counted once, in this order: New, Haven't come lately, Regulars coming as usual, Now and then. On Customers, one person can be under both Regulars and Haven't come lately. Walk-ins without a name or number aren't counted.",
+  "colGroup": "Group",
+  "moreGraphs": "More graphs",
+  "busyTotalNote": "Emptiest and busiest first, then every hour.",
+  "weekThis": "This week",
+  "weekLast": "Last week",
+  "weekPrev": "Previous week",
+  "weekNext": "Next week",
+  "visitsThatWeek": {
+    "one": "1 visit that week",
+    "other": "{count} visits that week"
+  },
+  "monthThis": "This month",
+  "monthLast": "Last month",
+  "monthPrev": "Previous month",
+  "monthNext": "Next month",
+  "servicesSentenceThat": "{name} brought in the most: ₹{amount} that month",
+  "barbersSentenceThat": {
+    "one": "{name} did the most that month: 1 visit",
+    "other": "{name} did the most that month: {count} visits"
+  },
+  "barberFrom": "from {day}"
+}
