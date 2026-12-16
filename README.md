@@ -811,7 +811,7 @@ The words below are the ones on the branch now.
   - "Walk-ins without a name: N visits" appears on All with nothing typed.
   - Empty states: a new salon gets "No customers yet" and one orange Share your salon. A chip with nobody says "No
     regulars yet: customers with 3 or more visits show here.", "No new customers in the last 30 days." or "Everyone
-    has come back as usual. Customers who stay away longer than usual show here.". No match says "No customer named
+    has come back as usual. Customers who stay away longer than they usually do show here.". No match says "No customer named
     “…”".
   - Errors: a server error or offline shows Try again and Write to us. A failed Show more or refresh keeps the list.
     503 `SERVICE_BUSY` is waited out and tried again.
@@ -833,11 +833,9 @@ The words below are the ones on the branch now.
     in this round.
 - **Sign-out** forgets the screen to come back to after an update (`clozest.screens.resume`, which may hold a searched
   name).
-- **Words:** `src/i18n/*/customers.json` (new), in all six languages, from the design's strings with Lakshmi's (language
-  reviewer) reviews, including her round-3 fixes (hi `noneAway`, hi and te `noPhoneOnline`). **Pending her review:**
-  - the new "here yet" in `customers.noPhoneOnline` and "Reminders start later." in `day.walkInWhatsappHint`;
-  - "and customers" in `guide.hintSalonHelper`;
-  - "as usual" in English `customers.noneAway` (the other languages keep her wording).
+- **Words:** `src/i18n/*/customers.json` (new) and every new or changed text in `day.json`, `guide.json` and
+  `server.json`, in all six languages: **all reviewed by Lakshmi** (language reviewer), the last round on #79 included
+  ("as usual" in every language, "for now" in Tamil and Kannada).
 - **Tests:**
   - `e2e/mockApi.ts` answers `/salon/customers` and `/visits` as the backend does: order, keyset pages of 30, counts
     with the search, 403 for a barber, 404 `CUSTOMER_NOT_FOUND`, 503 once on request, no online numbers. It checks a
