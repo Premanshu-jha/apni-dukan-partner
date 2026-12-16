@@ -345,8 +345,7 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
    and a card subscription is updated in one step. Ticket #22411531 is still open on whether an upfront amount at a
    new subscription's first approval behaves differently; if it does, UPI switches back to one approval (section 7).
    Source: Tanvi (integrations consultant), `claude/plans-payments-research.md` (I couldn't open it here; I worked
-   from the summary). Also unsure: whether a card holder's bank asks to confirm a changed card mandate (the card line
-   says "may").
+   from the summary).
 2. **Google Play**: answered. Upgrades `CHARGE_PRORATED_PRICE`, downgrades `DEFERRED`; Google's own amount, so Play
    screens say Google shows it (25). Three separate products.
 3. **Play Store app with Razorpay**: answered. No second choice screen for a salon that chose Razorpay in the app; a
@@ -368,7 +367,7 @@ All in `plans` (a new `src/i18n/<lang>/plans.json`; main has none), plus `custom
 `plans.pro` and `customers.availableOn` are Kavya's drafts on `feat/salon-dashboard` (her commit notes them as "not
 reviewed yet"), copied word for word so the branches don't clash. English, Telugu and
 Hindi are in `strings/`, reviewed by Lakshmi (`fec41ab`), who also wrote Tamil, Kannada and Marathi
-(`strings/ta.json`, `kn.json`, `mr.json`). Lakshmi reviewed `plans.cardUpdate` at `1a21afa`. **New since then: `plans.cardUpgrade`** (en, te, hi drafts; ta, kn, mr to write).
+(`strings/ta.json`, `kn.json`, `mr.json`). All 72 keys are final in all six languages (Lakshmi, `79e11fd`); `plans.cardUpdate` no longer has the bank sentence.
 `plans.upNow` `one` can no longer appear (no change starts in the last ~25 hours); it stays as a harmless plural. Placeholders must stay as they
 are. `upNow` is a plural (`one` / `other`, with `{count}`).
 
@@ -472,8 +471,8 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.fallbackStep2` | Step 2 of 2: set up AutoPay: ₹{price} a month | స్టెప్ 2/2: AutoPay సెట్ చేయండి: నెలకు ₹{price} | कदम 2/2: AutoPay चालू करें: ₹{price} महीना | written (Lakshmi) |
 | `plans.fallbackLater` | If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}. | చేయకపోతే, మీ పాత AutoPay నెలకు ₹{oldPrice} తో కొనసాగుతుంది, {day} నుండి మీరు మళ్లీ {oldPlan} లో ఉంటారు. | अगर नहीं किया, तो आपका पुराना AutoPay ₹{oldPrice} महीने के हिसाब से चलता रहेगा, और {day} से आप फिर {oldPlan} पर होंगे। | written (Lakshmi) |
 | `plans.tooClose` | Your next ₹{price} is taken on {day}, so a plan change can't start now. You can change your plan after that payment, from {after}. | మీ తర్వాతి ₹{price} {day} న కట్ అవుతుంది, అందుకే ఇప్పుడు ప్లాన్ మార్చలేరు. ఆ పేమెంట్ తర్వాత, {after} నుండి ప్లాన్ మార్చుకోవచ్చు. | आपके अगले ₹{price} {day} को कटेंगे, इसलिए अभी प्लान नहीं बदल सकते। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं। | written (Lakshmi) |
-| `plans.cardUpdate` | Your card's AutoPay changes to the new price: there is no new AutoPay to approve. Your bank may ask you to confirm. | మీ కార్డ్ AutoPay కొత్త ధరకు మారుతుంది: కొత్త AutoPay అప్రూవ్ చేయాల్సిన అవసరం లేదు. మీ బ్యాంక్ కన్ఫర్మ్ చేయమని అడగవచ్చు. | आपके कार्ड का AutoPay नई कीमत पर बदल जाएगा: कोई नया AutoPay मंज़ूर नहीं करना है। आपका बैंक पक्का करने को कह सकता है। | written (Lakshmi) |
-| `plans.cardUpgrade` | You pay the difference on the next screen, like any payment (card, UPI or netbanking). Then your card's AutoPay changes to the new price by itself: nothing new to set up. | తేడాని తర్వాతి స్క్రీన్‌లో మామూలు పేమెంట్‌లాగే కట్టండి (కార్డ్, UPI లేదా నెట్‌బ్యాంకింగ్). ఆ తర్వాత మీ కార్డ్ AutoPay దానంతట అదే కొత్త ధరకు మారుతుంది: కొత్తగా ఏమీ సెట్ చేయాల్సిన అవసరం లేదు. | फ़र्क का पेमेंट अगली स्क्रीन पर करें, किसी भी आम पेमेंट की तरह (कार्ड, UPI या नेटबैंकिंग)। फिर आपके कार्ड का AutoPay अपने-आप नई कीमत पर बदल जाएगा: कुछ नया चालू नहीं करना। | to write |
+| `plans.cardUpdate` | Your card's AutoPay changes to the new price: there is no new AutoPay to approve. | మీ కార్డ్ AutoPay కొత్త ధరకు మారుతుంది: కొత్త AutoPay అప్రూవ్ చేయాల్సిన అవసరం లేదు. | आपके कार्ड का AutoPay नई कीमत पर बदल जाएगा: कोई नया AutoPay मंज़ूर नहीं करना है। | written (Lakshmi) |
+| `plans.cardUpgrade` | You pay the difference on the next screen, like any payment (card, UPI or netbanking). Then your card's AutoPay changes to the new price by itself: nothing new to set up. | తేడాని తర్వాతి స్క్రీన్‌లో మామూలు పేమెంట్‌లాగే కట్టండి (కార్డ్, UPI లేదా నెట్‌బ్యాంకింగ్). ఆ తర్వాత మీ కార్డ్ AutoPay దానంతట అదే కొత్త ధరకు మారుతుంది: కొత్తగా ఏమీ సెట్ చేయాల్సిన అవసరం లేదు. | फ़र्क का पेमेंट अगली स्क्रीन पर करें, किसी भी आम पेमेंट की तरह (कार्ड, UPI या नेटबैंकिंग)। फिर आपके कार्ड का AutoPay अपने-आप नई कीमत पर बदल जाएगा: कुछ नया चालू नहीं करना। | written (Lakshmi) |
 | `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | written (Lakshmi) |
 
 72 new keys.
