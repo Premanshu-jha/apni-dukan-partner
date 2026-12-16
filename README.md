@@ -794,10 +794,9 @@ and keeps whatever was typed.
 ### Unreleased — Customers (Clozest Start), and walk-ins' numbers (needs backend #106 at V119)
 
 - **Review round 2 (Sneha, Pooja):**
-  - **The WhatsApp tick** names Clozest as the sender (Meta's opt-in rule), from Pooja's (legal) draft (d): "Customer
-    said yes to one WhatsApp message from Clozest for this salon", with "Ask first, with the words above. Tick only if
-    they say yes. Never tick it for them." It is never ticked by default, and a changed number unticks it. All six
-    languages, **pending Lakshmi's review**. The counter script that "the words above" points to isn't in this round.
+  - **The WhatsApp tick** names Clozest as the sender (Meta's opt-in rule; kept simple, Premanshu's rule): "Customer is
+    OK with WhatsApp reminders from Clozest for this salon", with "Ask them first. Tick only if they say yes." It is
+    never ticked by default, and a changed number unticks it. All six languages, **pending Lakshmi's review**.
   - **Tests:** an e2e where Customers answers 503 `SERVICE_BUSY` once: the app waits as Retry-After says, tries again
     and shows the list, still signed in.
 - **Review round (Sneha, Nikhil):**

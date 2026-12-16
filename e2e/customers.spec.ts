@@ -310,7 +310,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await page.getByLabel('Haircut').check()
   await page.getByRole('button', { name: /Ravi/ }).click()
   await page.getByLabel("Customer's name (optional)").fill('Venu')
-  const tick = page.getByLabel('Customer said yes to one WhatsApp message from Clozest for this salon')
+  const tick = page.getByLabel('Customer is OK with WhatsApp reminders from Clozest for this salon')
   await expect(tick).toHaveCount(0)
   await page.getByLabel("Customer's mobile number (optional)").fill('12345')
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
@@ -319,7 +319,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await expect(page.getByLabel("Customer's mobile number (optional)")).toBeFocused()
 
   await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12345')
-  await expect(page.getByText('Ask first, with the words above. Tick only if they say yes. Never tick it for them.')).toBeVisible()
+  await expect(page.getByText('Ask them first. Tick only if they say yes.')).toBeVisible()
   await expect(tick).not.toBeChecked()
   // A changed number unticks it (the yes was for the number they gave)
   await tick.check()
