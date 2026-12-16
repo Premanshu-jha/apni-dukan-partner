@@ -75,6 +75,9 @@ dependencies {
     implementation project(':capacitor-android')
     // Sign-out tells Firebase to drop this phone's token and waits for its answer (AppSettingsPlugin.dropPushToken)
     implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
+    // Filling the SMS code from the SMS (SmsCodePlugin): Google's SMS User Consent and SMS Retriever APIs, which need
+    // no SMS permission
+    implementation "com.google.android.gms:play-services-auth-api-phone:$playServicesAuthApiPhoneVersion"
     // Paying the subscription in the app: Google's choice screen (user choice billing) and Google Play's payment
     implementation "com.android.billingclient:billing:$playBillingVersion"
     testImplementation "junit:junit:$junitVersion"

@@ -10,6 +10,7 @@ import { Banner, Button, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { timeIst } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
+import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
 import { useSession } from '../../store/session'
 
 export const editKeys = { unlock: ['auth', 'edit-unlock'] as const }
@@ -157,6 +158,9 @@ function UnlockSheet({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [, tick] = useState(0)
+  // The Android app: the code from the SMS goes into the box (kept while the sheet is closed, like a typed one);
+  // turning editing on still needs the tap. A full code typed stays
+  useSmsCode(6, (sms) => setCode((typed) => (typed.length === 6 ? typed : sms)))
 
   // "Send again" becomes available after a while
   useEffect(() => {
@@ -169,6 +173,7 @@ function UnlockSheet({
     setBusy(true)
     setError(null)
     try {
+      await listenForSmsCode()
       await authApi.sendEditCode()
       setSentAt(Date.now())   // a code typed meanwhile (the SMS can be quicker than this answer) stays
     } catch (e) {

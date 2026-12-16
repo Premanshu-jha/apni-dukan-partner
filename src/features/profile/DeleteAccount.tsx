@@ -7,6 +7,7 @@ import { shopKeys, useMyShop } from '../../api/shop'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Loading, Page } from '../../components/ui'
 import { formatPhone } from '../../lib/phone'
+import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
 import { useSession } from '../../store/session'
 import { signOutHere } from './signOut'
 import { useT } from '../../i18n'
@@ -30,6 +31,8 @@ export function DeleteAccount() {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // The Android app: the code from the SMS goes into the box; deleting still needs the tap. A full code typed stays
+  useSmsCode(6, (sms) => setCode((typed) => (typed.length === 6 ? typed : sms)))
 
   function refused(e: unknown) {
     setError(messageOf(e))
@@ -41,6 +44,7 @@ export function DeleteAccount() {
     setBusy(true)
     setError(null)
     try {
+      await listenForSmsCode()
       await authApi.sendDeleteCode()
       setSent(true)
     } catch (e) {

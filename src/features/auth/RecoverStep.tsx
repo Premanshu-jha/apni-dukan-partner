@@ -8,6 +8,7 @@ import { keepShownLanguage, useT } from '../../i18n'
 import { TURNSTILE_SITE_KEY } from '../../lib/config'
 import { Banner, Button, Field, Page } from '../../components/ui'
 import { formatPhone, looksLikeEmail, normalizePhone } from '../../lib/phone'
+import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
 import { useSession } from '../../store/session'
 import { nextAfterSignIn } from './flow'
 
@@ -32,12 +33,16 @@ export function RecoverStep() {
   const newPhone = normalizePhone(phone)
   const canStart = looksLikeEmail(email) && Boolean(newPhone) && (!TURNSTILE_SITE_KEY || Boolean(captcha))
 
+  // The Android app: the SMS code from the SMS (when the new number's SIM is in this phone); a full code typed stays
+  useSmsCode(6, (sms) => setPhoneCode((typed) => (typed.length === 6 ? typed : sms)))
+
   async function start(e: React.FormEvent) {
     e.preventDefault()
     if (!canStart || !newPhone) return
     setBusy(true)
     setError(null)
     try {
+      await listenForSmsCode()
       await authApi.startRecovery(email.trim(), newPhone, captcha)
       setStarted({ email: email.trim(), phone: newPhone })
     } catch (err) {
