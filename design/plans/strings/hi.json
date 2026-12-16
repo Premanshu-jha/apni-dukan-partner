@@ -65,7 +65,8 @@
     "summaryDownWaiting": "{day} तक {plan}, फिर {next}: AutoPay से ₹{price} महीना",
     "playOnWeb": "आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें।",
     "onlyOwner": "पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।",
-    "onlyOwnerNamed": "पेमेंट और प्लान सिर्फ़ मालिक ({name}) चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।"
+    "onlyOwnerNamed": "पेमेंट और प्लान सिर्फ़ मालिक ({name}) चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।",
+    "trialPlan": "आपके ट्रायल का प्लान"
   },
   "customers": {
     "availableOn": "{plan} में मिलता है"

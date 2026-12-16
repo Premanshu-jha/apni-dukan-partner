@@ -65,7 +65,8 @@
     "summaryDownWaiting": "{plan} until {day}, then {next}: ₹{price} a month by AutoPay",
     "playOnWeb": "Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store.",
     "onlyOwner": "Only the owner pays and chooses the plan. Helpers and barbers pay nothing.",
-    "onlyOwnerNamed": "Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing."
+    "onlyOwnerNamed": "Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing.",
+    "trialPlan": "Your trial plan"
   },
   "customers": {
     "availableOn": "Available on {plan}"
