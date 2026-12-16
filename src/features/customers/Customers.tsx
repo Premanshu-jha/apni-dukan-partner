@@ -54,10 +54,13 @@ export function Customers() {
   const t = useT()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const typed = params.get('q') ?? ''
+  // What is typed lives here, so no letter is lost however fast they type; it goes into the address (for Back and a
+  // reload) once typing pauses, together with the search itself
+  const [typed, setTyped] = useState(() => params.get('q') ?? '')
   const chosen = params.get('filter')
   const filter: CustomerFilter = isFilter(chosen) ? chosen : 'ALL'
   const settled = useSettled(typed)
+  const inAddress = params.get('q') ?? ''
   const list = useCustomers(settled, filter)
   const pages = list.data?.pages ?? []
   const items = pages.flatMap((p) => p.items)
@@ -75,6 +78,9 @@ export function Customers() {
       },
       { replace: true },
     )
+  useEffect(() => {
+    if (settled !== inAddress) set('q', settled)
+  })
   // A brand-new salon (nothing typed, every customer): no search or chips, one way to bring customers in
   const empty = first !== undefined && settled.trim() === '' && filter === 'ALL' && first.counts.all === 0
   const top = (
@@ -86,7 +92,7 @@ export function Customers() {
         value={typed}
         maxLength={MAX_SEARCH}
         autoComplete="off"
-        onChange={(e) => set('q', e.target.value)}
+        onChange={(e) => setTyped(e.target.value)}
       />
       <div role="group" aria-label={t('customers.show')} className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
