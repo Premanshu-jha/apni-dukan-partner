@@ -190,7 +190,7 @@ test('first-time hints: one line at the top of each screen, once per account, Go
   await expect(hint).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  await expect(hint).toContainText('Everything customers see about your salon.')
+  await expect(hint).toContainText('Your salon on Clozest: what customers see, and who comes to you.')
 
   const other = await context.newPage()
   await other.goto('/setup')

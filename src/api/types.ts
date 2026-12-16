@@ -330,6 +330,52 @@ export interface RatingsPage {
   next: { afterAt: string; afterId: string } | null
 }
 
+/** The Customers chips (GET /salon/customers?filter=). */
+export type CustomerFilter = 'ALL' | 'REGULAR' | 'NEW' | 'AWAY'
+
+/**
+ * A customer of the salon (GET /salon/customers): worked out from completed visits. `id` is their first visit's id
+ * (for /salon/customers/{id}/visits). `name` null: an account deleted or without a name, or a walk-in with only a
+ * number ("Customer"). `phone`: a walk-in's number typed at the counter; an online customer's only while the backend's
+ * app.customers.show-phones is on (off), else null.
+ */
+export interface Customer {
+  id: string
+  kind: 'ONLINE' | 'WALK_IN'
+  name: string | null
+  phone: string | null
+  visits: number
+  firstVisitAt: string
+  lastVisitAt: string
+  /** At most 2 service names, most frequent first. */
+  usual: string[]
+  regular: boolean
+  newCustomer: boolean
+  away: boolean
+}
+
+/** GET /salon/customers: counts (with the search applied) on every page. */
+export interface CustomersPage {
+  counts: { all: number; regular: number; newCustomer: number; away: number }
+  unnamedWalkInVisits: number
+  items: Customer[]
+  next: { afterAt: string; afterId: string } | null
+}
+
+export interface CustomerVisit {
+  id: string
+  at: string
+  services: string[]
+  barber: string | null
+}
+
+/** GET /salon/customers/{id}/visits: the customer on the first page only (null after). */
+export interface CustomerVisitsPage {
+  customer: Customer | null
+  items: CustomerVisit[]
+  next: { afterAt: string; afterId: string } | null
+}
+
 export interface Shift {
   /** 1 = Monday … 7 = Sunday */
   weekday: number

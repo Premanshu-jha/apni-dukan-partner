@@ -101,6 +101,39 @@ test('the not-yet-live Home with an invitation showing: its Accept is the one or
   await expectOrangePlacement(page)
 })
 
+test('the not-yet-live Home while the invitations load: Check again never flashes orange beside the Accept', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', myRole: 'HELPER' })
+  api.role = 'HELPER'
+  api.offerInvite('HELPER')
+  // The invitations answer late (a slow phone network): until they do, nobody knows whether an Accept is coming
+  await page.route('**/api/v1/me/invites', async (r) => {
+    await new Promise((done) => setTimeout(done, 800))
+    await r.fallback()
+  })
+  await page.goto('/')
+  await expect(page.getByText("Your salon isn't live yet")).toBeVisible()
+  const checkAgain = page.getByRole('button', { name: 'Check again' })
+  // Read at once, while the invitations are still on their way (a retrying assertion would wait for them)
+  expect(await page.getByText('Join Style Point?').count()).toBe(0)
+  expect(await checkAgain.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+  await expect(page.getByText('Join Style Point?')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Accept', exact: true })).toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expect(checkAgain).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+})
+
+test('the not-yet-live Home with no invitation: once the lists have answered, Check again is the one orange', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', myRole: 'HELPER' })
+  api.role = 'HELPER'
+  await page.goto('/')
+  await expect(page.getByText("Your salon isn't live yet")).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Check again' })).toHaveCSS('background-color', 'rgb(245, 138, 7)')
+  await expectOrangePlacement(page)
+})
+
 test('Register, the address step until a pin is set: Use my location is the one orange, Save and continue steps back', async ({ page, context, api }) => {
   await signedIn(context, api)
   await page.goto('/register')

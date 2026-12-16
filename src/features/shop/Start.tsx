@@ -92,7 +92,7 @@ export function Start() {
       {shop.isError && <Banner tone="bad">{messageOf(shop.error)}</Banner>}
       <InviteOffers />
       {/* One main-orange button: an Accept while a request or invitation shows (the hand-over's only if no invitation) */}
-      <HandoverOffers quiet={offers.invites > 0} />
+      <HandoverOffers quiet={offers.invites > 0 || !offers.invitesKnown} />
       {!worker ? (
         <div className="flex flex-col gap-3">
           <Card className="flex flex-col gap-3">
@@ -100,7 +100,7 @@ export function Start() {
             <p className="text-sm text-muted">
               {t(w.ownBody)}
             </p>
-            <Button variant={offers.any ? 'secondary' : 'primary'} onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
+            <Button variant={offers.stepBack ? 'secondary' : 'primary'} onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
           </Card>
           <Card className="flex flex-col gap-3">
             <p className="text-lg font-semibold">{t(w.workTitle)}</p>
@@ -118,7 +118,7 @@ export function Start() {
           </p>
           <p className="text-center text-2xl font-bold tracking-wide">+91 {formatPhone(user.phone)}</p>
           {notice && <Banner tone="info">{notice}</Banner>}
-          <Button variant={offers.any ? 'secondary' : 'primary'} busy={busy} onClick={checkAgain}>
+          <Button variant={offers.stepBack ? 'secondary' : 'primary'} busy={busy} onClick={checkAgain}>
             {t('register.invitedCheckAgain')}
           </Button>
           <Button variant="ghost" onClick={() => setWorker(false)}>

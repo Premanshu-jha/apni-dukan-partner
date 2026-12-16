@@ -263,5 +263,6 @@
   "must be 2 to 80 characters": "2 முதல் 80 எழுத்துகள் இருக்க வேண்டும்",
   "must be 2 to 200 characters": "2 முதல் 200 எழுத்துகள் இருக்க வேண்டும்",
   "is too large": "மிகப் பெரியது",
-  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ஒரு கடையில் அதிகபட்சம் 10 உதவியாளர்கள் இருக்கலாம், இன்னும் காத்திருக்கும் அழைப்புகளையும் சேர்த்து. முதலில் ஒருவரை நீக்குங்கள் அல்லது அழைப்பை ரத்துசெய்யுங்கள்."
+  "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ஒரு கடையில் அதிகபட்சம் 10 உதவியாளர்கள் இருக்கலாம், இன்னும் காத்திருக்கும் அழைப்புகளையும் சேர்த்து. முதலில் ஒருவரை நீக்குங்கள் அல்லது அழைப்பை ரத்துசெய்யுங்கள்.",
+  "Too many customer pages at once. Wait a few seconds and try again.": "ஒரே நேரத்தில் அதிக கஸ்டமர் பக்கங்கள் திறக்கப்பட்டுள்ளன. சில வினாடிகள் காத்திருந்து மீண்டும் முயலுங்கள்."
 }

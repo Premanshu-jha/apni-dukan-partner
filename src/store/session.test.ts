@@ -1,5 +1,6 @@
 import { nextAfterSignIn } from '../features/auth/flow'
-import { missingSteps } from './session'
+import { missingSteps, useSession } from './session'
+import { RESUME_KEY } from '../lib/resumeKey'
 
 const base = { id: 'u', phone: '9848012345', admin: false }
 
@@ -28,5 +29,13 @@ describe('agreeing to the privacy policy', () => {
     expect(missingSteps({ ...user, consentNeeded: false })).toEqual([])
     // An older backend (no consentNeeded): nothing to ask
     expect(missingSteps({ ...base, name: 'Riya', email: 'r@x.in', emailVerified: true })).toEqual([])
+  })
+})
+
+describe('signing out', () => {
+  it('forgets the screen to come back to after an update (it may name a customer they searched for)', () => {
+    localStorage.setItem(RESUME_KEY, JSON.stringify({ path: '/salon/customers?q=Raju', at: Date.now() }))
+    useSession.getState().signOut()
+    expect(localStorage.getItem(RESUME_KEY)).toBeNull()
   })
 })
