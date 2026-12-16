@@ -179,6 +179,7 @@ there, and reviews walk the list against the code.
 | Team | `/team` | Owner |
 | Closed days | `/salon/closures` | Owner |
 | Offers: the list, a new offer | `/salon/offers`, `/salon/offers/new` | Owner makes and ends them; helper looks |
+| Customers: who came (search, chips), one customer's visits | `/salon/customers?q=&filter=`, `/salon/customers/:id` | Owner and helpers (second row in the Salon tab) |
 | More (profile, help, sign out, leave) | `/more` | Everyone |
 | Delete account | `/profile/delete` | Helpers, barbers, and anyone without a shop (an owner sees "Close or hand over your shop first", with links) |
 | Close the shop | `/shop/close` | Owner (any status) |
@@ -789,6 +790,37 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — Customers (Clozest Start), and walk-ins' numbers (needs backend #106 at V119)
+
+- **Customers** (`src/features/customers/`): a new row second in the Salon tab, "Customers · Who visits your salon, and
+  when they last came" (owner and helpers; barbers have no Salon tab and the route is `RoleOnly OWNER, HELPER`). The
+  list (`GET /salon/customers`): search by name (after typing pauses), chips All / Regulars / New / Haven't come lately,
+  "N customers" (the count is the focus target after Show more, with an `aria-live` "N customers shown"), 30 a page
+  with Show more, rows with the Regular / New / Walk-in pills, the last visit, how many, "Usually: …" (or "Last time:
+  …" after one visit) and a walk-in's number. Walk-ins without a name or number are one card ("Walk-ins without a
+  name: N visits"). The search and chip are in the address, so Back from a customer, or a reload, shows the same list
+  with what was typed. States: loading, a new salon (one orange "Share your salon"), each empty chip with its own words,
+  no match, server error and offline (Try again, Write to us), a failed Show more or refresh (the list stays).
+- **Customer detail** (`/salon/customers/:id`, `GET /salon/customers/{id}/visits`): visits, Regular / New, last and
+  first visit, usual services, then each visit newest first with the services and "with {barber}", 30 a page. A walk-in's
+  number has "Call …"; otherwise "Phone numbers aren't shown here." (online customers' numbers stay hidden: the
+  backend sends none while `CUSTOMERS_SHOW_PHONES` is off). A customer whose visits are all gone: "No visits to show
+  for this customer now." No main button, and no "Available on Grow/Pro" lines in this round.
+- **Walk-ins:** an optional "Customer's mobile number" (checked like the sign-in number; a wrong one is caught before
+  sending, with the focus on it) and, once it is a mobile number, the tick "The customer says it's OK to get
+  reminders from this salon on WhatsApp" with "Ask them first, and tick only if they say yes." Sent only when typed
+  (`phone` 10 digits, `whatsappOk` only with it). Nothing is sent to the customer.
+- **Salon tab hint (owner):** "Your salon on Clozest: what customers see, and who comes to you. Tap a row to open it."
+  An owner who already tapped Got it on the old hint doesn't see it again (the hint's key is unchanged).
+- **Words:** `src/i18n/*/customers.json` (new), from the design's strings with Lakshmi's (language reviewer) review in
+  all six languages; English "Haven't come lately" and the new hint as decided. Written in this round and **pending
+  her review**: `customers.noneNew`, `customers.noneAway`, `day.walkInPhoneLabel`, `day.walkInWhatsappOk`,
+  `day.walkInWhatsappHint`, and the backend's "Too many customer pages at once…" in `server.json`.
+- `e2e/mockApi.ts` answers `/salon/customers` and `/visits` as the backend does (order, keyset pages of 30, counts with
+  the search, 403 for a barber, 404 `CUSTOMER_NOT_FOUND`) and checks a walk-in's `phone`/`whatsappOk` as it does
+  (it used to refuse `phone`). `e2e/customers.spec.ts` (13 tests); `day-help.spec.ts` and `guide.spec.ts` follow the
+  new field and hint. Scenario rows C1–C30 in `docs/scenarios.md`.
 
 ### Unreleased — writing to support while a request is open, round 3 (review panel rechecks; needs backend #103 at V115)
 
