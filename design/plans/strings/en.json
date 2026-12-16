@@ -49,7 +49,7 @@
     "trialSwitch": "Your free trial goes on as now until {day}. Nothing is taken today; then ₹{price} a month by AutoPay.",
     "trialSwitchButton": "Change to {plan}",
     "nothingChanged": "Nothing changed: you're still on {plan}, and your AutoPay is as before.",
-    "changeWaiting": "A change to {plan} was approved at {time} on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again.",
+    "changeWaiting": "A change to {plan} was made at {time} on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again.",
     "changingTo": "Changing to {plan}: we're checking your approval with Razorpay. Please don't approve again.",
     "upDone": "Done: you're on {plan} from today. ₹{amount} paid now; the next ₹{price} on {day}. Your old AutoPay is stopped.",
     "downDone": "Done: {plan} from {day}, ₹{price} a month. Until then you keep {current}. Your old AutoPay is stopped.",
