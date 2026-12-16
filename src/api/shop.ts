@@ -228,11 +228,19 @@ export function useIncomingInvites() {
 /**
  * How many hand-over requests and invitations are waiting (the same cached queries the cards read: no extra request).
  * While one shows, its Accept is the screen's one main-orange button and the screen's own main button steps back.
+ * `stepBack`: the screen's own main button is not orange, also while either list is still loading. Otherwise it was
+ * orange first and an invitation's Accept turned orange beside it when the list came (two oranges until its 0.15 s
+ * fade ended: a flash on the phone, and the e2e orange check's flake). `invitesKnown`: the invitations have answered
+ * (a hand-over's Accept waits for that too, for the same reason).
  */
 export function useOffersWaiting() {
-  const handovers = useIncomingHandovers().data?.length ?? 0
-  const invites = useIncomingInvites().data?.length ?? 0
-  return { handovers, invites, any: handovers + invites > 0 }
+  const handoverList = useIncomingHandovers()
+  const inviteList = useIncomingInvites()
+  const handovers = handoverList.data?.length ?? 0
+  const invites = inviteList.data?.length ?? 0
+  const any = handovers + invites > 0
+  const settled = !handoverList.isPending && !inviteList.isPending
+  return { handovers, invites, any, stepBack: any || !settled, invitesKnown: !inviteList.isPending }
 }
 
 /** My shop's waiting invitations (owner screens). */

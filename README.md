@@ -833,6 +833,12 @@ The words below are the ones on the branch now.
     in this round.
 - **Sign-out** forgets the screen to come back to after an update (`clozest.screens.resume`, which may hold a searched
   name).
+- **Fix, the not-yet-live Home and Start (an e2e flake that was a real flash):** while the invitations and hand-over
+  requests were still loading, the screen's own button (Check again, or the register step) was orange; when an
+  invitation came, its Accept turned orange beside it until the 0.15 s fade ended. Now the screen's button steps back
+  until both lists have answered (`useOffersWaiting().stepBack`), and a hand-over's Accept waits for the invitations
+  too. A new e2e reads the colours while the invitations are still on their way (it fails without the fix); the three
+  not-yet-live Home tests passed 40 times each with 4 workers.
 - **Words:** `src/i18n/*/customers.json` (new) and every new or changed text in `day.json`, `guide.json` and
   `server.json`, in all six languages: **all reviewed by Lakshmi** (language reviewer), the last round on #79 included
   ("as usual" in every language, "for now" in Tamil and Kannada).
