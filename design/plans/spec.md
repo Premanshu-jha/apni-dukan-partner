@@ -8,9 +8,9 @@ copies the lock icon's path and her drafts of `plans.grow`, `plans.pro` and `cus
 words) so the two branches agree when both are merged.
 
 Files in this folder:
-- `all.html`: every screen (35) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
+- `all.html`: every screen (38) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
   at 130% text.
-- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 105 per width (35 screens x 3 languages), 420 in all.
+- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 114 per width (38 screens x 3 languages), 456 in all.
 - `build.mjs`: builds both. Every app word is looked up from `src/i18n/<lang>/*.json` or, for this round's new words,
   `strings/<lang>.json`; an unknown key, a new key clashing with an existing one, a key missing in a language or an
   unfilled `{placeholder}` stops the build. Classes are the app's own (`src/components/ui.tsx`), compiled with the
@@ -67,7 +67,7 @@ means that month's own length (28 to 31). Example month: paid 29 Nov 2026, next 
 | Grow → Pro | 16 Dec | 13 | (1999 − 999) × 13 ÷ 30 = 433.33 | ₹433 |
 | Start → Grow | 16 Dec | 13 | (999 − 499) × 13 ÷ 30 = 216.67 | ₹216 |
 | Start → Pro | 16 Dec | 13 | (1999 − 499) × 13 ÷ 30 = 650.00 | ₹650 |
-| Grow → Pro, last day | 28 Dec | 1 | 1000 × 1 ÷ 30 = 33.33 | ₹33 |
+| Grow → Pro, last day a change can start | 27 Dec | 2 | 1000 × 2 ÷ 30 = 66.67 | ₹66 |
 
 `build.mjs` checks these four. The screens show it in one plain small line under the amount (screens 11, 13):
 "That is ₹1000 a month more, for 13 of this month's 30 days: ₹433.33, rounded down." The line can be dropped without
@@ -171,7 +171,7 @@ workspace). They should be searched for "500" before launch.
 | 10 | Change plan, opened | pickOther above the cards; own plan picked, "Your plan" pill, no main button |
 | 11 | Upgrade Grow → Pro | ₹433 now, the plain sum line, from 29 Dec ₹1999, one new approval |
 | 12 | Downgrade Grow → Start | From 29 Dec, nothing today, no refund, one new approval |
-| 13 | Upgrade on the last day | ₹33 |
+| 13 | Upgrade on the last day a change can start | 27 Dec, 2 days left: ₹66 |
 | 14 | Upgraded today, now back to Grow | From 29 Dec; Pro stays; nothing refunded |
 | 15 | Downgrade waiting, upgrades instead | "This also cancels your change to Clozest Start from 29 Dec 2026." |
 | 16 | Change during the trial (AutoPay set) | Nothing to pay now; trial goes on |
@@ -183,7 +183,7 @@ workspace). They should be searched for "500" before launch.
 | 22 | Back after leaving mid-approval | plans.changingTo (from the backend) |
 | 23 | Upgrade done | "Done: you're on Clozest Pro from today. ₹433 paid now …"; Change plan was replaced in history |
 | 24 | Downgrade waiting for its day | "From 29 Dec 2026: Clozest Start, ₹499 a month" row; next ₹499; Change plan stays |
-| 25 | Google Play subscriber in the app | Change plan opens Google Play's own sheet (not drawn); no goodChange |
+| 25 | Google Play subscriber in the app | Change plan opens Google Play's own sheet (not drawn); Google shows the amount, never our figure; no goodChange |
 | 26 | Helper or barber | Read-only plan, one owner line: "Only the owner (Ravi Kumar) pays and chooses the plan. …" |
 | 27 | You tab | "Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026" |
 | 28 | Today banner, last trial week | "Pick your plan and set up AutoPay …" |
@@ -194,6 +194,9 @@ workspace). They should be searched for "500" before launch.
 | 33 | Google Play subscriber on the website | No Change plan; plans.playOnWeb says where |
 | 34 | Suspended salon | Today's suspended line; no pay or plan buttons |
 | 35 | Paying not set up yet | Today's payingNotReady line; the plans to read only, no radios (as 04) |
+| 36 | Fallback, step 1 of 2 | Only if Razorpay can't take the difference with the new AutoPay: "Step 1 of 2: pay ₹433" |
+| 37 | Fallback, step 2 of 2 | "₹433 paid: you're on Clozest Pro from today …"; "Step 2 of 2: set up AutoPay: ₹1999 a month"; what happens if left undone |
+| 38 | Within ~25 hours of the next charge | No change starts; "You can change your plan after that payment, from 30 Dec 2026." |
 
 Rules kept everywhere: one orange button per screen; Change plan is secondary; locked features are one plain card at
 the end, owner only, never a pop-up (the look of Kavya's Dashboard `MoreGraphs` card on `feat/salon-dashboard`); no new settings or
@@ -243,9 +246,9 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 8 | Changes plan mid-month, downgrade | Nothing today; Grow until 29 Dec; ₹499 from then; no refund | 12 | New; D4; P `Refunds.tsx:32` |
 | 9 | Upgrades then downgrades the same day | The ₹433 stays paid; Pro until 29 Dec; Grow from then | 14 | New; D4 |
 | 10 | Downgrades, then upgrades before the day | Pays Grow → Pro difference; the waiting downgrade is cancelled | 15 | New |
-| 11 | Changes plan on the cycle's last day | 1 day left: ₹33 | 13 | New; D2 |
-| 12 | Changes on the payment day itself, before the day's charge has landed | Refused for that window (see section 7, no double charge): "wait a few minutes" style line, then a full new month (28–31 days left) once the charge is in | – | New; to confirm with Tanvi (Razorpay) |
-| 13 | Upgrade amount would be ₹0 | Can't happen with these prices (smallest: 500 × 1 ÷ 31 = ₹16) | – | `build.mjs` prorate |
+| 11 | Changes plan on the last day a change can start | 2 days left: ₹66 | 13 | New; D2 |
+| 12 | Changes within about 25 hours of the next charge (any direction) | No change starts: the bank's pre-debit notice for the old amount has gone. "You can change your plan after that payment, from 30 Dec 2026." Then a full new month (28–31 days left) | 38 | New; Tanvi (`claude/plans-payments-research.md`) |
+| 13 | Upgrade amount would be ₹0 | Can't happen with these prices (smallest: 500 × 2 ÷ 31 = ₹32, since no change starts in the last ~25 hours) | – | `build.mjs` prorate |
 | 14 | Changes plan in the trial with AutoPay already set | Nothing to pay now either way; trial goes on; new approval | 16 | New |
 | 15 | Every UPI change | One new AutoPay approval with the UPI PIN; the old mandate is cancelled only after the new one is approved | 11, 12, 23, 24 | New (backend order of calls) |
 | 16 | Closes Razorpay / leaves the UPI app without approving | "Nothing changed: you're still on Clozest Grow, and your AutoPay is as before."; same choice kept. Tapping again with the **same** pick reopens the same checkout (as today, for 1 hour); a **different** pick cancels it and makes a new one | 17 | P `CheckoutStopped` CLOSED; B `SubscriptionService.java:76` `REUSE_FOR`, `:710` |
@@ -258,7 +261,7 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 23 | Upgrade confirmed | "Done: you're on Clozest Pro from today. ₹433 paid now; the next ₹1999 on 29 Dec 2026. Your old AutoPay is stopped." | 23 | New |
 | 24 | Downgrade confirmed | Done banner + "From 29 Dec 2026" row; Grow stays until then | 24 | New |
 | 25 | Wants to undo a waiting downgrade | Change plan → pick Grow: one more approval (no special Undo button) | 24 → 10 | New; keeps it simple |
-| 26 | Play Store subscriber changes plan | Opens Google Play's own sheet; Google shows today's charge and the new price | 25 | P `googlePlayManage`; Google Play's plan change (not ours) |
+| 26 | Play Store subscriber changes plan | Opens Google Play's own sheet. Upgrade: Google charges its own pro-rated amount at once (CHARGE_PRORATED_PRICE); downgrade: from the renewal (DEFERRED). Our screen never shows a figure | 25 | P `googlePlayManage`; Google Play's plan change (not ours) |
 | 27 | Play Store subscriber reads "No refund" | Same Good to know with the Play stop line | 25 | P `goodStopGooglePlay` |
 | 28 | A helper or barber opens Subscription | Read-only plan; one line: "Only the owner (Ravi Kumar) pays and chooses the plan. Helpers and barbers pay nothing."; no locked card | 26 | New line (replaces `subscription.onlyOwnerPaysNamed` there) |
 | 29 | Owner on Grow looks for more | One plain locked card at the end: "Available on Clozest Pro …" + Change plan | 08, 24, 25, 29 | Kavya's `MoreGraphs` look (`feat/salon-dashboard`) |
@@ -280,6 +283,10 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 45 | Salon suspended | No pay or plan buttons, as today | 34 | P `SubscriptionPage.tsx` `suspended` |
 | 46 | Paying not set up yet (`paymentsReady` false) | Plans to read only; today's payingNotReady line in place of the button | 35 | P `subscription.payingNotReady` |
 | 47 | Live features his table doesn't name (offers, walk-ins, ratings, Help; also salon page, closed days, licence alerts) | Stay in every plan (offers, walk-ins, ratings, Help decided; the rest by the same rule) | – | Section 2 |
+| 49 | Razorpay can't take the difference in the same approval (fallback) | Two steps: one-off payment of the difference (Pro starts today), then the new AutoPay approval | 36, 37 | New; Tanvi: unconfirmed, asked Razorpay |
+| 50 | Fallback: pays step 1, never does step 2 | Pro stays until 29 Dec; the old AutoPay charges ₹999 on 29 Dec and the salon is back on Grow from then; step 2 stays offered until about 25 hours before the charge | 37 | New |
+| 51 | Chose Razorpay inside the Play Store app, changes plan in the app | Change plan as on the website (Razorpay), without Google's choice screen again | 11 | Tanvi |
+| 52 | Set up AutoPay on the website, changes plan in the app | Goes to the website flow (Razorpay), not Google Play | 11 | Tanvi |
 | 48 | A screen reader user picks a plan | Hears "Clozest Pro, ₹1999 a month", then the features; after the pick the summary is read (live region) | 10–16 | Section 5 accessibility |
 
 ## 7. What the screens need from the backend (for the developers; not decided here)
@@ -291,27 +298,40 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
   Razorpay can't change the plan of a UPI subscription, so a new mandate per change is the only way.
   - **NEW: the old mandate is cancelled only after the new one is approved and confirmed** (webhook or confirm call).
     Today's code has no such step.
-  - **NEW: no double charge near the payment date.** Both mandates must never charge for the same month. From a few
-    hours before the old mandate's charge until that charge's result is known, a change is refused (or waits). A new
-    mandate's first charge is always the old next-payment date, and the old one is cancelled before that date. If
-    both ever charge, the second is refunded at once (and support is told).
+  - **NEW: no double charge near the payment date.** Both mandates must never charge for the same month. **From about
+    25 hours before the old mandate's next charge** (its pre-debit notice has gone) until that charge's result is
+    known, no change starts (screen 38); it opens again after the charge, as a full new month. A new mandate's first
+    charge is always the old next-payment date, and the old one is cancelled before that date. If both ever charge,
+    the second is refunded at once (and support is told).
+  - **Primary path: one approval.** The new mandate takes the upgrade difference at the same approval (Razorpay's
+    upfront amount). Tanvi: **unconfirmed** (the add-ons are marked deprecated; we have asked Razorpay).
+  - **Fallback path: two steps** (screens 36, 37), if Razorpay can't. Step 1: a one-off payment of the difference
+    (an ordinary Razorpay order: UPI, card or netbanking); the new plan starts when it is confirmed. Step 2: the new
+    AutoPay approval, first charge on the old next-payment date; the old mandate is cancelled only after it is
+    approved. If step 2 isn't done, the old mandate charges as before and the plan goes back from that date
+    (scenario 50). Nothing else on the screens changes.
   - The same pick reuses the open checkout (`REUSE_FOR`, 1 hour, as today); a different pick cancels it first.
   - A refusal while a change is approved but not yet confirmed (screen 20), with the time it was approved.
   - The quote is stored with the checkout, so a checkout opened before midnight charges what it showed.
-- Three Razorpay plans, and **one Google Play in-app product (or base plan) per plan**, three in all. Today there is
+- Google Play: upgrades with `CHARGE_PRORATED_PRICE` (Google charges its own amount at once), downgrades with
+  `DEFERRED` (from the renewal). The app never shows our figure for a Play subscriber (screen 25).
+- In the Play Store app: a salon that chose Razorpay there changes plan without Google's choice screen again; a salon
+  whose AutoPay was set up on the website changes plan through the website flow (Razorpay).
+- Three Razorpay plans, and **three separate Google Play products**, one per plan. Today there is
   one: `GOOGLE_PLAY_PRODUCT_ID` (B `application.properties:254`), and `inAppProductId` in the view becomes one per plan.
 - The backend refuses unknown JSON fields: the backend goes live first (lesson 13).
 
 ## 8. Things I'm unsure of
 
-1. **Razorpay**: can a new UPI AutoPay mandate take a one-time "upfront" amount (the upgrade difference) at the same
-   approval, with its first monthly charge on the old next-payment date? Not checked against Razorpay's docs. Tanvi
-   (integrations) should confirm before this is built. If not, the upgrade may need a separate one-time payment,
-   which is a second step.
-2. **Google Play**: Google works out its own amount for a plan change (its replacement modes), so a Play subscriber
-   may not see exactly our "rounded down" figure. Screen 25 lets Google's sheet show it. Check with Tanvi.
-3. **Play Store app with a Razorpay AutoPay**: under user choice billing, a plan change bought in the app may have to
-   go through Google's choice screen again. Not drawn as a separate case. Check with Tanvi and Pooja (legal).
+1. **Razorpay, one approval or two.** Answered by Tanvi (integrations consultant, project doc
+   `claude/plans-payments-research.md`, which I couldn't open here; I worked from the summary): UPI subscriptions
+   can't be updated, so every change is cancel-and-create (as designed). Whether the difference can be taken in the
+   same approval is **still unconfirmed** (asked Razorpay). Primary path: one approval (screens 11–16); fallback: two
+   steps (36, 37).
+2. **Google Play**: answered. Upgrades `CHARGE_PRORATED_PRICE`, downgrades `DEFERRED`; Google's own amount, so Play
+   screens say Google shows it (25). Three separate products.
+3. **Play Store app with Razorpay**: answered. No second choice screen for a salon that chose Razorpay in the app; a
+   website AutoPay changes plan through the website flow.
 4. **Every listed feature must exist at launch** (D6). Until then the plan cards would promise features the code
    doesn't have, so the plans must not go live before they are built (Pooja's check, at launch).
 5. **₹1,999 vs ₹1999**: the app prints numbers ungrouped. His table writes ₹1,999. The price is the same; only the
@@ -348,6 +368,8 @@ askUs, summaryAutoPayNext, autoPayFailedLong, statePaid), `day.clockPm` (the tim
   `plans.onlyOwner`, `plans.onlyOwnerNamed`.
 - Removed: `plans.onlyOwnerChooses`, `plans.onlyOwnerChoosesNamed` (one owner line now).
 - Round 4 (his 19:30 decisions): removed `plans.comingSoon` (no "Coming soon", D6).
+- Round 5 (Tanvi's answers): new `plans.fallbackNote`, `plans.fallbackStep1`, `plans.fallbackPaid`,
+  `plans.fallbackStep2`, `plans.fallbackLater`, `plans.tooClose`.
 - Round 3: new `plans.trialPlan` ("Your trial plan", the pill on Grow once the trial has ended, screens 05–07).
 
 Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or screen in use today.
@@ -417,6 +439,12 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.onlyOwner` | Only the owner pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | to translate |
 | `plans.onlyOwnerNamed` | Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing. | ఓనర్ ({name}) మాత్రమే కడతారు, ప్లాన్ ఎంచుకుంటారు. హెల్పర్లు, బార్బర్లు ఏమీ కట్టాల్సిన అవసరం లేదు. | पेमेंट और प्लान सिर्फ़ मालिक ({name}) चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना। | to translate |
 | `plans.trialPlan` | Your trial plan | మీ ట్రయల్ ప్లాన్ | आपके ट्रायल का प्लान | to translate |
+| `plans.fallbackNote` | Two steps: first pay the difference now, then approve the new AutoPay with your UPI PIN. | రెండు స్టెప్‌లు: ముందు ఇప్పుడు తేడా కట్టండి, తర్వాత మీ UPI PINతో కొత్త AutoPayని అప్రూవ్ చేయండి. | दो कदम: पहले अभी फ़र्क का पेमेंट करें, फिर अपने UPI PIN से नए AutoPay को मंज़ूरी दें। | to translate |
+| `plans.fallbackStep1` | Step 1 of 2: pay ₹{amount} | స్టెప్ 1/2: ₹{amount} కట్టండి | कदम 1/2: ₹{amount} दें | to translate |
+| `plans.fallbackPaid` | ₹{amount} paid: you're on {plan} from today. One more step: approve the new AutoPay so it goes on from {day}. | ₹{amount} వచ్చింది: ఈరోజు నుండి మీరు {plan}లో ఉన్నారు. ఇంకో స్టెప్: {day} నుండి కొనసాగడానికి కొత్త AutoPayని అప్రూవ్ చేయండి. | ₹{amount} मिल गए: आज से आप {plan} पर हैं। एक कदम और: नए AutoPay को मंज़ूरी दें ताकि {day} से यह चलता रहे। | to translate |
+| `plans.fallbackStep2` | Step 2 of 2: set up AutoPay: ₹{price} a month | స్టెప్ 2/2: AutoPay సెట్ చేయండి: నెలకు ₹{price} | कदम 2/2: AutoPay चालू करें: ₹{price} महीना | to translate |
+| `plans.fallbackLater` | If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}. | చేయకపోతే, మీ పాత AutoPay నెలకు ₹{oldPrice}తో కొనసాగుతుంది, {day} నుండి మీరు మళ్లీ {oldPlan}లో ఉంటారు. | अगर नहीं किया, तो आपका पुराना AutoPay ₹{oldPrice} महीना पर चलता रहेगा, और {day} से आप फिर {oldPlan} पर होंगे। | to translate |
+| `plans.tooClose` | Your next ₹{price} is taken on {day}, and your bank has already told you about it. You can change your plan after that payment, from {after}. | మీ తర్వాతి ₹{price} {day} న కట్ అవుతుంది, మీ బ్యాంక్ ఇప్పటికే మీకు చెప్పింది. ఆ పేమెంట్ తర్వాత, {after} నుండి, మీరు ప్లాన్ మార్చుకోవచ్చు. | आपके अगले ₹{price} {day} को कटेंगे, और बैंक आपको इसकी सूचना दे चुका है। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं। | to translate |
 | `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | on Kavya's branch |
 
-64 new keys.
+70 new keys.

@@ -79,12 +79,12 @@ function prorate(from, to, daysLeft, cycle) {
 const NEXT = '29 Dec 2026'
 const CYCLE = 30
 const MID = 13
-const LAST = 1 // today 28 Dec 2026, the cycle's last day
+const LAST = 2 // today 27 Dec 2026: the last day a change can start (Tanvi: none within ~25 hours of the next charge)
 const checks = [
   [prorate('GROW', 'PRO', MID, CYCLE), 433, '433.33'],
   [prorate('START', 'GROW', MID, CYCLE), 216, '216.67'],
   [prorate('START', 'PRO', MID, CYCLE), 650, '650.00'],
-  [prorate('GROW', 'PRO', LAST, CYCLE), 33, '33.33'],
+  [prorate('GROW', 'PRO', LAST, CYCLE), 66, '66.67'],
 ]
 for (const [got, amount, exact] of checks) if (got.amount !== amount || got.exact !== exact) throw new Error(`prorate: ${JSON.stringify(got)}`)
 
@@ -283,7 +283,7 @@ screen('11', 'Change plan · upgrade Grow → Pro mid-month (13 of 30 days left)
 screen('12', 'Change plan · downgrade Grow → Start (from the next payment)', 'Nothing taken today; Grow stays until 29 Dec; a new AutoPay for ₹499 starting 29 Dec is approved once.', [], (L, lang) =>
   changePage(L, lang, 'GROW', 'START', `${downgradeSummary(L, 'GROW', 'START')}${actions(L, lang, L('plans.downButton', { day: NEXT }))}`))
 
-screen('13', 'Change plan · upgrade on the last day of the month (1 day left)', 'Today 28 Dec, next payment 29 Dec: (1999 − 999) × 1 ÷ 30 = 33.33 → ₹33.', [], (L, lang) => {
+screen('13', 'Change plan · upgrade on the last day a change can start (2 days left)', 'Today 27 Dec, next payment 29 Dec: (1999 − 999) × 2 ÷ 30 = 66.67 → ₹66. From about 25 hours before the charge a change waits (screen 38).', [], (L, lang) => {
   const u = upgradeSummary(L, 'GROW', 'PRO', LAST)
   return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`)
 })
@@ -328,7 +328,7 @@ screen('24', 'Subscription · downgrade waiting for its day', 'The status card g
 ${statusCard(L, 'GROW', [...autoPayRows(L), [L('plans.fromDayLabel', { day: NEXT }), L('plans.planAndPrice', { plan: L(PLANS.START.name), price: PLANS.START.price })]])}
 ${ownerAutoPay(L, 'START')}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}${lockedCard(L, 'GROW')}`))
 
-screen('25', 'Subscription · Google Play subscriber in the app: Change plan opens Google Play\'s own sheet', 'googlePlay true. Change plan opens Google Play\'s plan-change sheet (not drawn: Google\'s screen). No plan-change line in Good to know until Tanvi confirms Google\'s replacement modes.', [], (L) =>
+screen('25', 'Subscription · Google Play subscriber in the app: Change plan opens Google Play\'s own sheet', 'googlePlay true. Change plan opens Google Play\'s plan-change sheet (not drawn: Google\'s screen). Google charges an upgrade at once with its own pro-rated amount (CHARGE_PRORATED_PRICE) and starts a downgrade at the renewal (DEFERRED), so the screen never shows our figure: Google\'s sheet shows the amount. Good to know has no plan-change line here, as it speaks of our rule.', [], (L) =>
   page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}
 ${card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.GROW.price, day: NEXT }))}${muted(L('plans.playChange'))}${button(L('plans.changePlan'), 'secondary')}${muted(L('subscription.googlePlayManage'))}<span class="text-link font-medium underline">${esc(L('subscription.googlePlayManageButton'))}</span>`, 'flex flex-col gap-2')}
 <div class="google-sheet">Google Play's own plan-change sheet opens over the app here (Google's screen, not ours)</div>${whatsIn(L, 'GROW')}${goodToKnow(L, { googlePlay: true })}${lockedCard(L, 'GROW')}`))
@@ -369,6 +369,21 @@ screen('34', 'Subscription · salon suspended by our team (owner)', 'As today: t
 
 screen('35', 'Subscription · free trial, paying not set up yet (payingNotReady)', 'paymentsReady false: nothing can be paid, so the plans are to read only (as 04), and the line from today stands in for the button.', [], (L) =>
   page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}${banner('info', esc(L('subscription.payingNotReady')))}${readOnlyPlans(L)}${goodToKnow(L)}`))
+
+screen('36', 'Change plan · fallback, step 1 of 2: pay the difference', 'Only if Razorpay can\'t take the difference in the same approval as the new AutoPay (Tanvi: unconfirmed). Step 1 is a one-off payment of the difference (UPI, card or netbanking); the summary says there are two steps.', [], (L, lang) => {
+  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
+  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${muted(L('plans.fallbackNote'))}${actions(L, lang, L('plans.fallbackStep1', { amount: u.p.amount }))}`)
+})
+
+screen('37', 'Change plan · fallback, step 2 of 2: approve the new AutoPay', 'After step 1 the salon is on Pro from today. Step 2 approves the new AutoPay for ₹1999 from 29 Dec; the old ₹999 one is cancelled only after it is approved. Left undone, the old AutoPay goes on and the salon is back on Grow from 29 Dec.', [], (L, lang) => {
+  const p = prorate('GROW', 'PRO', MID, CYCLE)
+  return page(L, L('plans.changePlan'), `${banner('good', esc(L('plans.fallbackPaid', { amount: p.amount, plan: L(PLANS.PRO.name), day: NEXT })))}
+<div class="flex flex-col gap-2">${english(L, lang)}${button(L('plans.fallbackStep2', { price: PLANS.PRO.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS.PRO.price, day: NEXT }))}</p></div>
+${muted(L('plans.fallbackLater', { oldPrice: PLANS.GROW.price, oldPlan: L(PLANS.GROW.name), day: NEXT }))}`)
+})
+
+screen('38', 'Change plan · within about 25 hours of the next charge', 'Today 28 Dec, the ₹999 is taken on 29 Dec and the bank\'s pre-debit notice has gone: no change starts now (Tanvi). The cards can still be read (his own plan stays picked); no main button; it opens again after the charge, as a full new month.', [], (L) =>
+  changePage(L, null, 'GROW', 'GROW', banner('info', esc(L('plans.tooClose', { price: PLANS.GROW.price, day: NEXT, after: '30 Dec 2026' })))))
 
 // ---------- the page ----------
 const PENDING = {}

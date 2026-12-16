@@ -65,7 +65,13 @@
     "playOnWeb": "Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store.",
     "onlyOwner": "Only the owner pays and chooses the plan. Helpers and barbers pay nothing.",
     "onlyOwnerNamed": "Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing.",
-    "trialPlan": "Your trial plan"
+    "trialPlan": "Your trial plan",
+    "fallbackNote": "Two steps: first pay the difference now, then approve the new AutoPay with your UPI PIN.",
+    "fallbackStep1": "Step 1 of 2: pay ₹{amount}",
+    "fallbackPaid": "₹{amount} paid: you're on {plan} from today. One more step: approve the new AutoPay so it goes on from {day}.",
+    "fallbackStep2": "Step 2 of 2: set up AutoPay: ₹{price} a month",
+    "fallbackLater": "If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}.",
+    "tooClose": "Your next ₹{price} is taken on {day}, and your bank has already told you about it. You can change your plan after that payment, from {after}."
   },
   "customers": {
     "availableOn": "Available on {plan}"

@@ -65,7 +65,13 @@
     "playOnWeb": "आपका AutoPay Google Play से है। प्लान बदलने के लिए अपने फ़ोन पर Clozest Partner ऐप या Play Store खोलें।",
     "onlyOwner": "पेमेंट और प्लान सिर्फ़ मालिक चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।",
     "onlyOwnerNamed": "पेमेंट और प्लान सिर्फ़ मालिक ({name}) चुनते हैं। हेल्पर और बार्बर को कुछ नहीं देना।",
-    "trialPlan": "आपके ट्रायल का प्लान"
+    "trialPlan": "आपके ट्रायल का प्लान",
+    "fallbackNote": "दो कदम: पहले अभी फ़र्क का पेमेंट करें, फिर अपने UPI PIN से नए AutoPay को मंज़ूरी दें।",
+    "fallbackStep1": "कदम 1/2: ₹{amount} दें",
+    "fallbackPaid": "₹{amount} मिल गए: आज से आप {plan} पर हैं। एक कदम और: नए AutoPay को मंज़ूरी दें ताकि {day} से यह चलता रहे।",
+    "fallbackStep2": "कदम 2/2: AutoPay चालू करें: ₹{price} महीना",
+    "fallbackLater": "अगर नहीं किया, तो आपका पुराना AutoPay ₹{oldPrice} महीना पर चलता रहेगा, और {day} से आप फिर {oldPlan} पर होंगे।",
+    "tooClose": "आपके अगले ₹{price} {day} को कटेंगे, और बैंक आपको इसकी सूचना दे चुका है। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं।"
   },
   "customers": {
     "availableOn": "{plan} में मिलता है"
