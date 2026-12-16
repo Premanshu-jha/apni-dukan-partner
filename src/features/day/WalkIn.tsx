@@ -358,6 +358,8 @@ export function WalkIn() {
                 disabled={held}
                 error={phoneError ?? undefined}
                 onChange={(e) => {
+                  // The yes was for the number they gave: a changed number unticks it (Pooja's rule)
+                  if (normalizePhone(e.target.value) !== mobile) setWhatsappOk(false)
                   setPhone(e.target.value)
                   setPhoneError(null)
                 }}
