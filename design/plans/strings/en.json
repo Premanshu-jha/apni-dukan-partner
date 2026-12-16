@@ -36,7 +36,7 @@
       "one": "Pay ₹{amount} now: the difference for the 1 day left until {day}.",
       "other": "Pay ₹{amount} now: the difference for the {count} days left until {day}."
     },
-    "upMath": "(₹{newPrice} − ₹{oldPrice}) × {count} ÷ {cycle} days = ₹{exact}, rounded down.",
+    "upMath": "That is ₹{diff} a month more, for {count} of this month's {cycle} days: ₹{exact}, rounded down.",
     "upThen": "From {day}: ₹{price} a month by AutoPay.",
     "newApproval": "Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved.",
     "upButton": "Upgrade: pay ₹{amount}",
@@ -49,19 +49,23 @@
     "trialSwitch": "Your free trial goes on as now until {day}. Nothing is taken today; then ₹{price} a month by AutoPay.",
     "trialSwitchButton": "Change to {plan}",
     "nothingChanged": "Nothing changed: you're still on {plan}, and your AutoPay is as before.",
-    "changeWaiting": "A change to {plan} is waiting for your approval in your UPI app. Approve it there, or wait a few minutes and try again.",
+    "changeWaiting": "A change to {plan} was approved at {time} on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again.",
     "changingTo": "Changing to {plan}: we're checking your approval with Razorpay. Please don't approve again.",
     "upDone": "Done: you're on {plan} from today. ₹{amount} paid now; the next ₹{price} on {day}. Your old AutoPay is stopped.",
     "downDone": "Done: {plan} from {day}, ₹{price} a month. Until then you keep {current}. Your old AutoPay is stopped.",
     "fromDayLabel": "From {day}",
     "planAndPrice": "{plan}, ₹{price} a month",
     "playChange": "Google Play shows the new price, and anything to pay today, before you confirm.",
-    "onlyOwnerChooses": "Only the owner chooses the plan.",
-    "onlyOwnerChoosesNamed": "Only the owner ({name}) chooses the plan.",
     "afterTrialStart": "Until you pay, your salon has the features of {plan}. Nothing is deleted.",
-    "goodChange": "Change plan any time: a bigger plan starts today, a smaller one from your next payment.",
+    "goodChange": "Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment.",
     "bannerTrialEnds": "Your free trial ends on {day}. Pick your plan and set up AutoPay (nothing taken before then) so customers can keep booking you.",
-    "bannerTrialEndsApp": "Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you."
+    "bannerTrialEndsApp": "Your free trial ends on {day}. From then, pick your plan and pay here so customers can keep booking you.",
+    "setUpAutoPayPrice": "Set up AutoPay: ₹{price} a month",
+    "comingSoon": "Coming soon",
+    "summaryDownWaiting": "{plan} until {day}, then {next}: ₹{price} a month by AutoPay",
+    "playOnWeb": "Your AutoPay is through Google Play. To change your plan, open the Clozest Partner app on your phone, or the Play Store.",
+    "onlyOwner": "Only the owner pays and chooses the plan. Helpers and barbers pay nothing.",
+    "onlyOwnerNamed": "Only the owner ({name}) pays and chooses the plan. Helpers and barbers pay nothing."
   },
   "customers": {
     "availableOn": "Available on {plan}"

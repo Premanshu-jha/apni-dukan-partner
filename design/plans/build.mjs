@@ -64,6 +64,12 @@ const PLANS = {
   PRO: { name: 'plans.pro', price: 1999, for: 'plans.forPro', lead: 'plans.fAllGrow', feats: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport'] },
 }
 const ORDER = ['START', 'GROW', 'PRO']
+/**
+ * D6 (drawing B, screens 36-37): features in his table that partner and backend main don't have yet. Customer analytics
+ * is Kavya's Dashboard (feat/salon-dashboard, not on main). Smart reminders and staff scheduling exist in part today
+ * (spec §3, D5), so they carry no pill.
+ */
+const SOON = new Set(['plans.fAnalytics', 'plans.fInsights', 'plans.fLoyalty', 'plans.fSupport'])
 /** D1, decided 16 Dec 2026: the 30-day free trial gives Grow */
 const TRIAL_PLAN = 'GROW'
 
@@ -123,222 +129,260 @@ ${back ? `<button type="button" class="flex h-11 w-11 items-center justify-cente
 const tabPage = (title, body) =>
   `<div class="flex flex-1 flex-col"><div class="tabbar-note">top bar (not drawn)</div><main class="flex flex-1 flex-col gap-4 px-4 py-4">${title ? `<h1 class="font-display text-xl font-bold break-words">${esc(title)}</h1>` : ''}${body}</main><div class="tabbar-note">tab bar (not drawn)</div></div>`
 
-/** One plan as a radio card (OpenRequestPicker's Choice: border-2, brand when picked) or as a plain card. */
-function planCard(L, key, { checked = false, radio = true, pills = [] } = {}) {
+/**
+ * One plan as a radio (the shared PlanChoice: OpenRequestPicker's Choice look, border-2, brand when picked) or as a
+ * plain card to read. The radio's accessible name is the plan and its price; the "for" line and the features are its
+ * description (aria-describedby). `soon`: features not built yet get a "Coming soon" pill (drawing B).
+ */
+let uid = 0
+function featList(L, p, soon) {
+  return `${p.lead ? `<p class="text-sm text-muted">${esc(L(p.lead))}</p>` : ''}<ul class="ml-5 list-disc text-sm">${p.feats
+    .map((f) => `<li>${esc(L(f))}${soon && SOON.has(f) ? ` ${pill('muted', L('plans.comingSoon'))}` : ''}</li>`)
+    .join('')}</ul>`
+}
+function planCard(L, key, { checked = false, radio = true, pills = [], soon = false } = {}) {
   const p = PLANS[key]
-  const feats = `${p.lead ? `<p class="text-sm text-muted">${esc(L(p.lead))}</p>` : ''}<ul class="ml-5 list-disc text-sm">${p.feats.map((f) => `<li>${esc(L(f))}</li>`).join('')}</ul>`
-  const head = `<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="font-semibold">${esc(L(p.name))}</p>${pills.map(([tone, label]) => pill(tone, label)).join('')}</div>
-<p class="text-lg font-bold">${esc(L('subscription.priceAMonth', { price: p.price }))}</p>
-<p class="text-sm text-muted">${esc(L(p.for))}</p>${feats}`
+  const id = `p${++uid}`
+  const head = `<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="font-semibold" id="${id}-n">${esc(L(p.name))}</p>${pills.map(([tone, label]) => pill(tone, label)).join('')}</div>
+<p class="text-lg font-bold" id="${id}-p">${esc(L('subscription.priceAMonth', { price: p.price }))}</p>
+<div id="${id}-d" class="flex flex-col gap-1"><p class="text-sm text-muted">${esc(L(p.for))}</p>${featList(L, p, soon)}</div>`
   if (!radio) return card(`<div class="flex min-w-0 flex-col gap-1 break-words">${head}</div>`)
   return `<label class="relative flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${checked ? 'border-brand bg-brand/10' : 'border-line bg-surface'}">
+<input type="radio" name="plan-${id}" ${checked ? 'checked' : ''} aria-labelledby="${id}-n ${id}-p" aria-describedby="${id}-d" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
 <span aria-hidden="true" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${checked ? 'border-brand' : 'border-muted'}">${checked ? '<span class="h-3 w-3 rounded-full bg-brand"></span>' : ''}</span>
 <span class="flex min-w-0 flex-1 flex-col gap-1 break-words">${head}</span></label>`
 }
-function planGroup(L, picked, pillsFor = () => [], { intro = true } = {}) {
+/** The radio group; `above`: one line between the heading and the cards (what picking does here). */
+function planGroup(L, picked, pillsFor = () => [], { intro = true, above = '', soon = false } = {}) {
   return `<fieldset class="flex flex-col gap-3"><legend class="mb-2 font-medium">${esc(L('plans.choose'))}</legend>
-${intro ? `<p class="-mt-1 text-sm text-muted">${esc(L('plans.everyPlan'))}</p>` : ''}
-${ORDER.map((k) => planCard(L, k, { checked: k === picked, pills: pillsFor(k) })).join('')}</fieldset>`
+${intro ? `<p class="-mt-1 text-sm text-muted">${esc(L('plans.everyPlan'))}</p>` : ''}${above}
+${ORDER.map((k) => planCard(L, k, { checked: k === picked, pills: pillsFor(k), soon })).join('')}</fieldset>`
 }
-/** The status card (SubscriptionPage's first Card), with the plan's name in place of the single price. */
-function statusCard(L, planKey, rows, { trialPending = false } = {}) {
-  const name = `<p class="text-2xl font-bold">${esc(L(PLANS[planKey].name))}</p>`
+const readOnlyPlans = (L, { soon = false } = {}) =>
+  `<p class="-mb-2 font-medium">${esc(L('plans.planLabel'))}</p>${muted(L('plans.everyPlan'))}${ORDER.map((k) => planCard(L, k, { radio: false, soon })).join('')}`
+const trialPill = (L) => (k) => (k === TRIAL_PLAN ? [['brand', L('plans.inTrial')]] : [])
+/** The status card (SubscriptionPage's first Card): the plan in effect and its price, or a line in place of the price. */
+function statusCard(L, planKey, rows, { line = null } = {}) {
   const dl = `<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">${rows.map(([dt, dd]) => `<dt class="text-muted">${esc(dt)}</dt><dd class="font-medium">${esc(dd)}</dd>`).join('')}</dl>`
-  return card(`<p class="text-sm text-muted">${esc(L('subscription.forYourSalon'))}</p>${trialPending ? pending('D1', name) : name}<p class="text-sm text-muted">${esc(L('subscription.priceAMonth', { price: PLANS[planKey].price }))}</p>${dl}`, 'flex flex-col gap-2')
+  return card(`<p class="text-sm text-muted">${esc(L('subscription.forYourSalon'))}</p><p class="text-2xl font-bold">${esc(L(PLANS[planKey].name))}</p>${line ?? `<p class="text-sm text-muted">${esc(L('subscription.priceAMonth', { price: PLANS[planKey].price }))}</p>`}${dl}`, 'flex flex-col gap-2')
 }
-function goodToKnow(L, { owner = true, googlePlay = false } = {}) {
+/** Good to know. `change`: the plan-change line, for a paying owner (not in the trial, not for Google Play for now). */
+function goodToKnow(L, { change = false, googlePlay = false } = {}) {
   return card(`<p class="font-medium">${esc(L('subscription.goodToKnow'))}</p>
-<ul class="ml-5 list-disc text-muted"><li>${esc(L('subscription.goodFree'))}</li>${owner ? `<li>${esc(L('plans.goodChange'))}</li>` : ''}<li>${esc(L('subscription.goodTold'))}</li>
-<li>${esc(L(googlePlay ? 'subscription.goodStopGooglePlay' : 'subscription.goodStop'))}</li><li>${pending('D4', esc(L('subscription.goodNoRefund')))}</li></ul>
+<ul class="ml-5 list-disc text-muted"><li>${esc(L('subscription.goodFree'))}</li>${change ? `<li>${esc(L('plans.goodChange'))}</li>` : ''}<li>${esc(L('subscription.goodTold'))}</li>
+<li>${esc(L(googlePlay ? 'subscription.goodStopGooglePlay' : 'subscription.goodStop'))}</li><li>${esc(L('subscription.goodNoRefund'))}</li></ul>
 <div class="mt-1 flex flex-wrap gap-x-4">${link(L('subscription.refundPolicy'))}${link(L('subscription.terms'))}${link(L('subscription.askUs'))}</div>`, 'flex flex-col gap-1 text-sm')
 }
 /**
  * The locked features: one plain card at the end, owner only. The same look as Kavya's Dashboard MoreGraphs card and lock
  * icon (feat/salon-dashboard, not on main yet): the icon's path is copied from there.
  */
-function lockedCard(L, planKey, title = 'plans.moreHigher', linkKey = 'plans.changePlan') {
+function lockedCard(L, planKey, { soon = false } = {}) {
   const groups = ORDER.slice(ORDER.indexOf(planKey) + 1)
   if (!groups.length) return ''
   return `<section class="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4"><span class="mt-0.5 shrink-0 text-muted">${lockIcon}</span>
-<div class="flex min-w-0 flex-1 flex-col gap-2 break-words"><h2 class="font-medium">${esc(L(title))}</h2>
-${groups.map((g) => `<div><p class="text-sm text-muted">${esc(L('customers.availableOn', { plan: L(PLANS[g].name) }))}</p><p class="text-sm">${PLANS[g].feats.map((f) => esc(L(f))).join(' · ')}</p></div>`).join('')}
-<span class="inline-flex min-h-11 items-center self-start text-sm text-link underline">${esc(L(linkKey))}</span></div></section>`
+<div class="flex min-w-0 flex-1 flex-col gap-2 break-words"><h2 class="font-medium">${esc(L('plans.moreHigher'))}</h2>
+${groups.map((g) => `<div><p class="text-sm text-muted">${esc(L('customers.availableOn', { plan: L(PLANS[g].name) }))}</p><p class="text-sm">${PLANS[g].feats.map((f) => esc(L(f)) + (soon && SOON.has(f) ? ` (${esc(L('plans.comingSoon'))})` : '')).join(' · ')}</p></div>`).join('')}
+<span class="inline-flex min-h-12 items-center self-start text-sm text-link underline">${esc(L('plans.changePlan'))}</span></div></section>`
 }
-const whatsIn = (L, k) =>
-  card(`<p class="font-medium">${esc(L('plans.whatsIn', { plan: L(PLANS[k].name) }))}</p>${PLANS[k].lead ? `<p class="text-sm text-muted">${esc(L(PLANS[k].lead))}</p>` : ''}<ul class="ml-5 list-disc text-sm">${PLANS[k].feats.map((f) => `<li>${esc(L(f))}</li>`).join('')}</ul>`, 'flex flex-col gap-1')
+const whatsIn = (L, k, { soon = false } = {}) => card(`<p class="font-medium">${esc(L('plans.whatsIn', { plan: L(PLANS[k].name) }))}</p>${featList(L, PLANS[k], soon)}`, 'flex flex-col gap-1')
 const muted = (s, cls = '') => `<p class="text-sm text-muted ${cls}">${esc(s)}</p>`
 const english = (L, lang) => (lang !== 'en' ? `<p class="text-sm">${esc(L('subscription.nextScreenEnglish'))}</p>` : '')
 const autoPayRows = (L) => [[L('subscription.now'), L('subscription.stateAutoPay')], [L('subscription.paidUntilLabel'), NEXT]]
 const trialRows = (L) => [[L('subscription.now'), L('subscription.stateTrial')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: NEXT })]]
-const ownerAutoPay = (L, k) =>
-  card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS[k].price, day: NEXT }))}${button(L('plans.changePlan'), 'secondary')}`, 'flex flex-col gap-2')
+const ownerAutoPay = (L, k, day = NEXT) =>
+  card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS[k].price, day }))}${button(L('plans.changePlan'), 'secondary')}`, 'flex flex-col gap-2')
+/** The trial's own pay block: the picked plan's price in the button and the line under it. */
+const trialPay = (L, lang, k) =>
+  `<div class="flex flex-col gap-2">${english(L, lang)}${button(L('plans.setUpAutoPayPrice', { price: PLANS[k].price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS[k].price, day: NEXT }))}</p></div>`
+const payNow = (L, lang, k) =>
+  `<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS[k].price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS[k].price }))}</p></div>`
+const timeAt = (L, lang, hm) => (lang === 'en' ? `${hm} PM` : L('day.clockPm', { time: hm }))
 
-/** The Change plan screen's summary for one choice. */
+/**
+ * The Change plan screen's summary for the plan picked: a polite live region, scrolled into view after each pick, so a
+ * screen reader hears it and a small phone sees it under the cards.
+ */
+const summaryRegion = (inner) => `<div aria-live="polite" class="summary">${inner}</div>`
 function upgradeSummary(L, from, to, daysLeft, { scheduled = null } = {}) {
   const p = prorate(from, to, daysLeft, CYCLE)
   return {
     p,
-    html: pending('D2', card(`<p class="font-medium">${esc(L('plans.upTitle', { plan: L(PLANS[to].name) }))}</p>
+    html: summaryRegion(card(`<p class="font-medium">${esc(L('plans.upTitle', { plan: L(PLANS[to].name) }))}</p>
 <p class="text-sm">${esc(L('plans.upNow', { amount: p.amount, count: daysLeft, day: NEXT }))}</p>
-<p class="text-xs text-muted">${esc(L('plans.upMath', { newPrice: PLANS[to].price, oldPrice: PLANS[from].price, count: daysLeft, cycle: CYCLE, exact: p.exact }))}</p>
+<p class="text-xs text-muted">${esc(L('plans.upMath', { diff: PLANS[to].price - PLANS[from].price, count: daysLeft, cycle: CYCLE, exact: p.exact }))}</p>
 <p class="text-sm">${esc(L('plans.upThen', { day: NEXT, price: PLANS[to].price }))}</p>
 ${scheduled ? `<p class="text-sm">${esc(L('plans.cancelsScheduled', { plan: L(PLANS[scheduled].name), day: NEXT }))}</p>` : ''}
 <p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2')),
   }
 }
 function downgradeSummary(L, from, to) {
-  return pending('D4', card(`<p class="font-medium">${esc(L('plans.downTitle', { plan: L(PLANS[to].name), day: NEXT }))}</p>
+  return summaryRegion(card(`<p class="font-medium">${esc(L('plans.downTitle', { plan: L(PLANS[to].name), day: NEXT }))}</p>
 <p class="text-sm">${esc(L('plans.downKeep', { plan: L(PLANS[from].name) }))}</p>
 <p class="text-sm">${esc(L('plans.downThen', { day: NEXT, price: PLANS[to].price }))}</p>
 <p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2'))
 }
 const currentPill = (L, current) => (k) => (k === current ? [['brand', L('plans.yourPlan')]] : [])
-function changePage(L, lang, current, picked, below, pills = currentPill(L, current)) {
-  return page(L, L('plans.changePlan'), `${planGroup(L, picked, pills, { intro: false })}${below}`)
+function changePage(L, lang, current, picked, below, pills = currentPill(L, current), above = '') {
+  return page(L, L('plans.changePlan'), `${planGroup(L, picked, pills, { intro: false, above })}${below}`)
 }
 const actions = (L, lang, label, problem = '') => `<div class="flex flex-col gap-2">${problem}${english(L, lang)}${button(label)}</div>`
+const upChange = (L, lang, extra = '', problem = '') => {
+  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
+  return changePage(L, lang, 'GROW', 'PRO', `${extra}${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }), problem)}`)
+}
 
 // ---------- the screens ----------
 const S = []
 const screen = (id, name, note, pend, draw) => S.push({ id, name, note, pend, draw })
+const graceRows = (L, day, trialEnd) => [[L('subscription.now'), L('subscription.stateNotPaidPayBy', { day })], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: trialEnd })]]
+const afterTrial = (L) => pending('D3', `<p class="text-sm text-muted">${esc(L('plans.afterTrialStart', { plan: L(PLANS.START.name) }))}</p>`)
 
-screen('01', 'Subscription · before approval (owner)', 'State NONE. The three plans are shown to read, without radios: nothing to choose or pay yet. "From ₹499" is the smallest plan.', [], (L) =>
+screen('01', 'Subscription · before approval (owner)', 'State NONE. The three plans to read, without radios: nothing to choose or pay yet. "From ₹499" is the smallest plan.', [], (L) =>
   page(L, L('subscription.title'), `${card(`<p class="text-sm text-muted">${esc(L('subscription.forYourSalon'))}</p><p class="text-2xl font-bold">${esc(L('plans.fromPrice', { price: 499 }))}</p>${muted(L('subscription.freeOnceApproved'))}`, 'flex flex-col gap-2')}
-${card(muted(L('subscription.nothingToPayYet')))}
-<p class="-mb-2 font-medium">${esc(L('plans.planLabel'))}</p>${muted(L('plans.everyPlan'))}${ORDER.map((k) => planCard(L, k, { radio: false })).join('')}${goodToKnow(L)}`))
+${card(muted(L('subscription.nothingToPayYet')))}${readOnlyPlans(L)}${goodToKnow(L)}`))
 
-screen('02', 'Subscription · free trial, owner, website: three radio cards, the trial plan preselected', 'State TRIAL. The radio group replaces the single "₹500 a month" card; the button and the line under it show the picked plan\'s price. Payment through Razorpay as today (nothing taken before the trial ends).', ['D1'], (L, lang) => {
-  const k = TRIAL_PLAN
-  return page(L, L('subscription.title'), `${statusCard(L, k, trialRows(L), { trialPending: true })}
-${pending('D1', planGroup(L, k, (x) => (x === TRIAL_PLAN ? [['brand', L('plans.inTrial')]] : [])))}
-${muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) }))}
-<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.setUpAutoPay'))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS[k].price, day: NEXT }))}</p></div>${goodToKnow(L)}`)
-})
+screen('02', 'Subscription · free trial, owner, website: three radio cards, Grow preselected', 'State TRIAL. trialPick sits above the cards; the button carries the picked plan\'s price. Payment through Razorpay as today (nothing taken before the trial ends).', [], (L, lang) =>
+  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}
+${planGroup(L, TRIAL_PLAN, trialPill(L), { above: muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) })) })}
+${trialPay(L, lang, TRIAL_PLAN)}${goodToKnow(L)}`))
 
-screen('03', 'Subscription · free trial, owner picked Clozest Start', 'Only the picked radio and the price under the button change. The trial keeps the trial plan until its end.', ['D1'], (L, lang) =>
-  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L), { trialPending: true })}
-${planGroup(L, 'START', (x) => (x === TRIAL_PLAN ? [['brand', L('plans.inTrial')]] : []))}
-${muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) }))}
-<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.setUpAutoPay'))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS.START.price, day: NEXT }))}</p></div>${goodToKnow(L)}`))
+screen('03', 'Subscription · free trial, owner picked Clozest Start', 'Only the picked radio and the price in the button and under it change. The trial keeps Grow until its end.', [], (L, lang) =>
+  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}
+${planGroup(L, 'START', trialPill(L), { above: muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) })) })}
+${trialPay(L, lang, 'START')}${goodToKnow(L)}`))
 
-screen('04', 'Subscription · free trial, Play Store app (paying opens when the trial ends)', 'isApp() and inAppPayFrom in the future: as today, nothing to pay yet; the owner can already pick the plan to pay for later (kept on the phone until paying opens).', ['D1'], (L) =>
-  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L), { trialPending: true })}
-${planGroup(L, TRIAL_PLAN, (x) => (x === TRIAL_PLAN ? [['brand', L('plans.inTrial')]] : []))}
-${card(muted(L('subscription.inAppFrom', { day: NEXT })))}${goodToKnow(L)}`))
+screen('04', 'Subscription · free trial, Play Store app (paying opens when the trial ends)', 'isApp() and inAppPayFrom in the future: nothing to pay yet, so the plans are to read only, without radios; the pick comes when paying opens (screen 05).', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}${card(muted(L('subscription.inAppFrom', { day: NEXT })))}${readOnlyPlans(L)}${goodToKnow(L)}`))
 
-screen('05', 'Subscription · Play Store app, trial over: Google\'s choice screen next', 'As today: the guide line before Google\'s choice screen (Razorpay or Google Play), with the picked plan\'s price. Each plan is its own Google Play product (backend).', ['D3'], (L) =>
+screen('05', 'Subscription · Play Store app, trial over: Google\'s choice screen next', 'The same pick as on the website (Grow, "In your free trial"); the guide line and the button carry its price. One Google Play product per plan (spec §7).', ['D3'], (L) =>
   page(L, L('subscription.title'), `${banner('warn', esc(L('subscription.gracePayBy', { what: L('subscription.endedTrial'), day: '1 Jan 2027' })))}
-${statusCard(L, 'START', [[L('subscription.now'), L('subscription.stateNotPaidPayBy', { day: '1 Jan 2027' })], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: NEXT })]])}
-${pending('D3', muted(L('plans.afterTrialStart', { plan: L(PLANS.START.name) })))}
-${planGroup(L, TRIAL_PLAN)}
+${statusCard(L, 'START', graceRows(L, '1 Jan 2027', NEXT), { line: afterTrial(L) })}
+${planGroup(L, TRIAL_PLAN, trialPill(L))}
 <div class="flex flex-col gap-2"><p class="text-sm">${esc(L('subscription.inAppChoiceGuide', { price: PLANS[TRIAL_PLAN].price }))}</p>${button(L('subscription.payPrice', { price: PLANS[TRIAL_PLAN].price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthlyApp', { price: PLANS[TRIAL_PLAN].price }))}</p></div>${goodToKnow(L)}`))
 
-screen('06', 'Subscription · trial ended unpaid (grace), owner, website', 'State GRACE. Until he pays the salon has Start\'s features; nothing is deleted. The radios keep the trial plan picked; Pay shows its price.', ['D1', 'D3'], (L, lang) =>
+screen('06', 'Subscription · trial ended unpaid (grace), owner, website', 'State GRACE. The card names what is in effect (Start\'s features, data kept); the pick stays Grow, "In your free trial", and Pay carries its price.', ['D3'], (L, lang) =>
   page(L, L('subscription.title'), `${banner('warn', esc(L('subscription.gracePayBy', { what: L('subscription.endedTrial'), day: '16 Dec 2026' })))}
-${statusCard(L, 'START', [[L('subscription.now'), L('subscription.stateNotPaidPayBy', { day: '16 Dec 2026' })], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: '13 Dec 2026' })]])}
-${pending('D3', muted(L('plans.afterTrialStart', { plan: L(PLANS.START.name) })))}
-${planGroup(L, TRIAL_PLAN)}
-<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS[TRIAL_PLAN].price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS[TRIAL_PLAN].price }))}</p></div>${goodToKnow(L)}`))
+${statusCard(L, 'START', graceRows(L, '16 Dec 2026', '13 Dec 2026'), { line: afterTrial(L) })}
+${planGroup(L, TRIAL_PLAN, trialPill(L))}${payNow(L, lang, TRIAL_PLAN)}${goodToKnow(L)}`))
 
-screen('07', 'Subscription · hidden (not paid), owner', 'State HIDDEN, enforced. Same as today plus the radios; paying any plan makes the salon visible again. This screen exists only if Start after the trial needs ₹499 (D3, being confirmed); if Start is free, an unpaid salon stays visible on Start and this screen goes.', ['D3'], (L, lang) =>
+screen('07', 'Subscription · hidden (not paid), owner', 'State HIDDEN, enforced. Exists only if Start after the trial needs ₹499 (D3); if Start is free, an unpaid salon stays visible on Start and this screen goes. Same pick as 05 and 06.', ['D3'], (L, lang) =>
   page(L, L('subscription.title'), `${pending('D3', banner('bad', esc(L('subscription.hiddenUntilPaid'))))}
-${statusCard(L, 'START', [[L('subscription.now'), L('subscription.stateHidden')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: '13 Dec 2026' })]])}
-${pending('D3', muted(L('plans.afterTrialStart', { plan: L(PLANS.START.name) })))}
-${planGroup(L, 'START')}
-<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS.START.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS.START.price }))}</p></div>${goodToKnow(L)}`))
+${statusCard(L, 'START', [[L('subscription.now'), L('subscription.stateHidden')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: '13 Dec 2026' })]], { line: afterTrial(L) })}
+${planGroup(L, TRIAL_PLAN, trialPill(L))}${payNow(L, lang, TRIAL_PLAN)}${goodToKnow(L)}`))
 
-screen('08', 'Subscription · AutoPay on (UPI), Clozest Grow, owner', 'State AUTOPAY. "Change plan" (secondary) on the AutoPay card. What\'s in the plan, then the locked features as one plain card at the end (owner only).', [], (L) =>
-  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${ownerAutoPay(L, 'GROW')}${whatsIn(L, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
+screen('08', 'Subscription · AutoPay on (UPI), Clozest Grow, owner', 'State AUTOPAY. "Change plan" (secondary, min-h-12) on the AutoPay card. What\'s in the plan, Good to know with the plan-change line, then the locked features as one plain card at the end (owner only).', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${ownerAutoPay(L, 'GROW')}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}${lockedCard(L, 'GROW')}`))
 
 screen('09', 'Subscription · AutoPay on, Clozest Pro, owner', 'The biggest plan: no locked card.', [], (L) =>
-  page(L, L('subscription.title'), `${statusCard(L, 'PRO', autoPayRows(L))}${ownerAutoPay(L, 'PRO')}${whatsIn(L, 'PRO')}${goodToKnow(L)}`))
+  page(L, L('subscription.title'), `${statusCard(L, 'PRO', autoPayRows(L))}${ownerAutoPay(L, 'PRO')}${whatsIn(L, 'PRO')}${goodToKnow(L, { change: true })}`))
 
-screen('10', 'Change plan · opened (own plan picked)', 'New screen /subscription/plan, back to Subscription. No main button until another plan is picked.', [], (L) =>
-  changePage(L, null, 'GROW', 'GROW', muted(L('plans.pickOther'))))
+screen('10', 'Change plan · opened (own plan picked)', 'New screen /subscription/plan, Back to Subscription. pickOther sits above the cards; no main button until another plan is picked. After a pick the summary below is a polite live region and scrolls into view.', [], (L) =>
+  changePage(L, null, 'GROW', 'GROW', '', currentPill(L, 'GROW'), muted(L('plans.pickOther'))))
 
-screen('11', 'Change plan · upgrade Grow → Pro mid-month (13 of 30 days left)', '(1999 − 999) × 13 ÷ 30 = 433.33 → ₹433 now; from 29 Dec ₹1999 by the new AutoPay.', ['D2'], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`)
-})
+screen('11', 'Change plan · upgrade Grow → Pro mid-month (13 of 30 days left)', '(1999 − 999) × 13 ÷ 30 = 433.33 → ₹433 now; from 29 Dec ₹1999 by the new AutoPay. The amount is the backend\'s quote, fixed when the checkout opens.', [], (L, lang) => upChange(L, lang))
 
-screen('12', 'Change plan · downgrade Grow → Start (from the next payment)', 'Nothing taken today; Grow stays until 29 Dec; a new AutoPay for ₹499 starting 29 Dec is approved once.', ['D4'], (L, lang) =>
+screen('12', 'Change plan · downgrade Grow → Start (from the next payment)', 'Nothing taken today; Grow stays until 29 Dec; a new AutoPay for ₹499 starting 29 Dec is approved once.', [], (L, lang) =>
   changePage(L, lang, 'GROW', 'START', `${downgradeSummary(L, 'GROW', 'START')}${actions(L, lang, L('plans.downButton', { day: NEXT }))}`))
 
-screen('13', 'Change plan · upgrade on the last day of the month (1 day left)', 'Today 28 Dec, next payment 29 Dec: (1999 − 999) × 1 ÷ 30 = 33.33 → ₹33.', ['D2'], (L, lang) => {
+screen('13', 'Change plan · upgrade on the last day of the month (1 day left)', 'Today 28 Dec, next payment 29 Dec: (1999 − 999) × 1 ÷ 30 = 33.33 → ₹33.', [], (L, lang) => {
   const u = upgradeSummary(L, 'GROW', 'PRO', LAST)
   return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`)
 })
 
-screen('14', 'Change plan · upgraded to Pro today, now picks Grow again (same day)', 'The ₹433 paid this morning is not refunded; Pro stays until 29 Dec, then Grow ₹999. One more AutoPay approval.', ['D4'], (L, lang) =>
+screen('14', 'Change plan · upgraded to Pro today, now picks Grow again (same day)', 'The ₹433 paid this morning is not refunded; Pro stays until 29 Dec, then Grow ₹999. One more AutoPay approval.', [], (L, lang) =>
   changePage(L, lang, 'PRO', 'GROW', `${downgradeSummary(L, 'PRO', 'GROW')}${actions(L, lang, L('plans.downButton', { day: NEXT }))}`))
 
-screen('15', 'Change plan · a downgrade is waiting, owner upgrades instead', 'On Grow with Start due from 29 Dec; picks Pro: pays the Grow → Pro difference, and the change to Start is cancelled.', ['D2'], (L, lang) => {
+screen('15', 'Change plan · a downgrade is waiting, owner upgrades instead', 'On Grow with Start due from 29 Dec; picks Pro: pays the Grow → Pro difference, and the change to Start is cancelled.', [], (L, lang) => {
   const u = upgradeSummary(L, 'GROW', 'PRO', MID, { scheduled: 'START' })
   const pills = (k) => (k === 'GROW' ? [['brand', L('plans.yourPlan')]] : k === 'START' ? [['muted', L('plans.fromDayLabel', { day: NEXT })]] : [])
   return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`, pills)
 })
 
-screen('16', 'Change plan · during the free trial, AutoPay already set up', 'State AUTOPAY with the first payment at the trial\'s end: nothing to pay now in either direction; one new AutoPay approval.', ['D1'], (L, lang) =>
-  changePage(L, lang, 'GROW', 'PRO', `${card(`<p class="font-medium">${esc(L('plans.trialSwitchTitle', { plan: L(PLANS.PRO.name) }))}</p><p class="text-sm">${esc(L('plans.trialSwitch', { day: NEXT, price: PLANS.PRO.price }))}</p><p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2')}${actions(L, lang, L('plans.trialSwitchButton', { plan: L(PLANS.PRO.name) }))}`))
+screen('16', 'Change plan · during the free trial, AutoPay already set up', 'State AUTOPAY with the first payment at the trial\'s end: nothing to pay now in either direction; one new AutoPay approval.', [], (L, lang) =>
+  changePage(L, lang, 'GROW', 'PRO', `${summaryRegion(card(`<p class="font-medium">${esc(L('plans.trialSwitchTitle', { plan: L(PLANS.PRO.name) }))}</p><p class="text-sm">${esc(L('plans.trialSwitch', { day: NEXT, price: PLANS.PRO.price }))}</p><p class="text-sm text-muted">${esc(L('plans.newApproval'))}</p>`, 'flex flex-col gap-2'))}${actions(L, lang, L('plans.trialSwitchButton', { plan: L(PLANS.PRO.name) }))}`))
 
-screen('17', 'Change plan · approval left unfinished (Razorpay closed, UPI app abandoned, Back pressed)', 'CheckoutStopped CLOSED: back on the same screen with the same choice; nothing changed and the old AutoPay runs on.', [], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${banner('info', esc(L('plans.nothingChanged', { plan: L(PLANS.GROW.name) })))}${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }))}`)
-})
+screen('17', 'Change plan · approval left unfinished (Razorpay closed, UPI app abandoned, Back pressed)', 'CheckoutStopped CLOSED: the same choice stays; nothing changed and the old AutoPay runs on. Tapping again with the same pick reopens the same checkout (REUSE_FOR, 1 hour); another pick cancels it and makes a new one.', [], (L, lang) =>
+  upChange(L, lang, banner('info', esc(L('plans.nothingChanged', { plan: L(PLANS.GROW.name) })))))
 
-screen('18', 'Change plan · declined in the UPI app / payment failed', 'CheckoutStopped FAILED: the existing failure line, then "Nothing changed". Try again stays one tap away.', [], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  const prob = banner('bad', `<p>${esc(L('subscription.failedMoneyTaken', { reason: L('subscription.paymentFailed') }))}</p><p class="mt-1">${esc(L('plans.nothingChanged', { plan: L(PLANS.GROW.name) }))}</p>`)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }), prob)}`)
-})
+screen('18', 'Change plan · declined in the UPI app / payment failed', 'CheckoutStopped FAILED: the existing failure line, then "Nothing changed". Try again stays one tap away.', [], (L, lang) =>
+  upChange(L, lang, '', banner('bad', `<p>${esc(L('subscription.failedMoneyTaken', { reason: L('subscription.paymentFailed') }))}</p><p class="mt-1">${esc(L('plans.nothingChanged', { plan: L(PLANS.GROW.name) }))}</p>`)))
 
-screen('19', 'Change plan · offline', 'The plans come from the page already loaded; the tap fails before Razorpay opens with the app\'s own NETWORK words. Nothing changed.', [], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }), banner('bad', esc(L('error.NETWORK'))))}`)
-})
+screen('19', 'Change plan · offline', 'The plans come from the page already loaded; the tap fails before Razorpay opens, with the app\'s own NETWORK words. Nothing changed.', [], (L, lang) =>
+  upChange(L, lang, '', banner('bad', esc(L('error.NETWORK')))))
 
-screen('20', 'Change plan · a change already waiting (another phone or tab)', 'The backend refuses a second change while one waits for its approval (new error code); the screen says which and what to do.', [], (L, lang) => {
-  const u = upgradeSummary(L, 'GROW', 'PRO', MID)
-  return changePage(L, lang, 'GROW', 'PRO', `${u.html}${actions(L, lang, L('plans.upButton', { amount: u.p.amount }), banner('bad', esc(L('plans.changeWaiting', { plan: L(PLANS.PRO.name) }))))}`)
-})
+screen('20', 'Change plan · an approval already in flight from another phone', 'Only when a change was approved (UPI PIN entered) on another phone and Razorpay hasn\'t confirmed it yet: the backend refuses a second change (new error code) and says when it was approved. An unfinished, unapproved checkout is not this case (see 17).', [], (L, lang) =>
+  upChange(L, lang, '', banner('bad', esc(L('plans.changeWaiting', { plan: L(PLANS.PRO.name), time: timeAt(L, lang, '4:12') })))))
 
-screen('21', 'Subscription · approved, being checked (right after the UPI PIN)', 'As today\'s "checking" outcome, with Check again. The old AutoPay is still on until the new one is confirmed.', [], (L) =>
-  page(L, L('subscription.title'), `${banner('info', `<p>${esc(L('subscription.checking'))}</p>${button(L('subscription.checkAgain'), 'secondary', 'mt-2')}`)}${statusCard(L, 'GROW', autoPayRows(L))}${whatsIn(L, 'GROW')}${goodToKnow(L)}`))
+screen('21', 'Subscription · approved, being checked (right after the UPI PIN)', 'Names the change (plans.changingTo) with Check again. The old AutoPay stays on until the new one is confirmed.', [], (L) =>
+  page(L, L('subscription.title'), `${banner('info', `<p>${esc(L('plans.changingTo', { plan: L(PLANS.PRO.name) }))}</p>${button(L('subscription.checkAgain'), 'secondary', 'mt-2')}`)}${statusCard(L, 'GROW', autoPayRows(L))}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}`))
 
 screen('22', 'Subscription · came back after leaving mid-approval', 'The page reads the waiting change from the backend (new field), so leaving or Back never loses it and Change plan is not offered twice.', [], (L) =>
-  page(L, L('subscription.title'), `${banner('info', esc(L('plans.changingTo', { plan: L(PLANS.PRO.name) })))}${statusCard(L, 'GROW', autoPayRows(L))}${card(muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.GROW.price, day: NEXT })))}${whatsIn(L, 'GROW')}${goodToKnow(L)}`))
+  page(L, L('subscription.title'), `${banner('info', esc(L('plans.changingTo', { plan: L(PLANS.PRO.name) })))}${statusCard(L, 'GROW', autoPayRows(L))}${card(muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.GROW.price, day: NEXT })))}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}`))
 
-screen('23', 'Subscription · upgrade done', 'Pro from today; ₹433 taken; next ₹1999 on 29 Dec; old ₹999 AutoPay cancelled after the new one was approved.', ['D2'], (L) => {
+screen('23', 'Subscription · upgrade done', 'Pro from today; ₹433 taken; next ₹1999 on 29 Dec; old ₹999 AutoPay cancelled after the new one was approved. The Change plan screen was replaced by this one (navigate replace), so Back goes to where he came from, not to Change plan.', [], (L) => {
   const p = prorate('GROW', 'PRO', MID, CYCLE)
-  return page(L, L('subscription.title'), `${banner('good', esc(L('plans.upDone', { plan: L(PLANS.PRO.name), amount: p.amount, price: PLANS.PRO.price, day: NEXT })))}${statusCard(L, 'PRO', autoPayRows(L))}${ownerAutoPay(L, 'PRO')}${whatsIn(L, 'PRO')}${goodToKnow(L)}`)
+  return page(L, L('subscription.title'), `${banner('good', esc(L('plans.upDone', { plan: L(PLANS.PRO.name), amount: p.amount, price: PLANS.PRO.price, day: NEXT })))}${statusCard(L, 'PRO', autoPayRows(L))}${ownerAutoPay(L, 'PRO')}${whatsIn(L, 'PRO')}${goodToKnow(L, { change: true })}`)
 })
 
-screen('24', 'Subscription · downgrade waiting for its day', 'The status card gets a "From 29 Dec" row; Grow stays until then. Change plan stays (a new change needs one more approval).', ['D4'], (L) =>
+screen('24', 'Subscription · downgrade waiting for its day', 'The status card gets a "From 29 Dec" row; Grow stays until then. Change plan stays (a new change needs one more approval).', [], (L) =>
   page(L, L('subscription.title'), `${banner('good', esc(L('plans.downDone', { plan: L(PLANS.START.name), day: NEXT, price: PLANS.START.price, current: L(PLANS.GROW.name) })))}
 ${statusCard(L, 'GROW', [...autoPayRows(L), [L('plans.fromDayLabel', { day: NEXT }), L('plans.planAndPrice', { plan: L(PLANS.START.name), price: PLANS.START.price })]])}
-${card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.START.price, day: NEXT }))}${button(L('plans.changePlan'), 'secondary')}`, 'flex flex-col gap-2')}${whatsIn(L, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
+${ownerAutoPay(L, 'START')}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}${lockedCard(L, 'GROW')}`))
 
-screen('25', 'Subscription · Google Play subscriber: Change plan opens Google Play\'s own sheet', 'googlePlay true. Change plan opens Google Play\'s plan-change sheet (not drawn: Google\'s screen); Google works out what is paid today.', [], (L) =>
+screen('25', 'Subscription · Google Play subscriber in the app: Change plan opens Google Play\'s own sheet', 'googlePlay true. Change plan opens Google Play\'s plan-change sheet (not drawn: Google\'s screen). No plan-change line in Good to know until Tanvi confirms Google\'s replacement modes.', [], (L) =>
   page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}
 ${card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.GROW.price, day: NEXT }))}${muted(L('plans.playChange'))}${button(L('plans.changePlan'), 'secondary')}${muted(L('subscription.googlePlayManage'))}<span class="text-link font-medium underline">${esc(L('subscription.googlePlayManageButton'))}</span>`, 'flex flex-col gap-2')}
 <div class="google-sheet">Google Play's own plan-change sheet opens over the app here (Google's screen, not ours)</div>${whatsIn(L, 'GROW')}${goodToKnow(L, { googlePlay: true })}${lockedCard(L, 'GROW')}`))
 
-screen('26', 'Subscription · helper or barber (not the owner)', 'Read-only: the plan\'s name and what\'s in it; no Change plan, no radios, no locked card.', [], (L) =>
-  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${card(`${muted(L('subscription.onlyOwnerPaysNamed', { name: 'Ravi Kumar' }))}${muted(L('plans.onlyOwnerChoosesNamed', { name: 'Ravi Kumar' }))}`, 'flex flex-col gap-1')}${whatsIn(L, 'GROW')}${goodToKnow(L, { owner: false })}`))
+screen('26', 'Subscription · helper or barber (not the owner)', 'Read-only: the plan\'s name and what\'s in it; one owner line; no Change plan, no radios, no locked card.', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${card(muted(L('plans.onlyOwnerNamed', { name: 'Ravi Kumar' })))}${whatsIn(L, 'GROW')}${goodToKnow(L)}`))
 
-screen('27', 'You tab · the subscription row names the plan', 'Profile.tsx SubscriptionRow: the plan\'s name before today\'s one-line summary.', [], (L) =>
-  tabPage(L('profile.title'), `<div class="block">${card(`<div class="min-w-0"><p class="font-medium">${esc(L('profile.subscription'))}</p><p class="text-sm text-muted">${esc(L('plans.summaryWithPlan', { plan: L(PLANS.GROW.name), summary: L('subscription.summaryAutoPayNext', { price: PLANS.GROW.price, day: NEXT }) }))}</p></div><span aria-hidden="true" class="shrink-0 text-link">${esc(L('profile.open'))}</span>`, 'flex items-center justify-between gap-3')}</div>`))
+const youRow = (L, summary) =>
+  tabPage(L('profile.title'), `<div class="block">${card(`<div class="min-w-0"><p class="font-medium">${esc(L('profile.subscription'))}</p><p class="text-sm text-muted">${esc(summary)}</p></div><span aria-hidden="true" class="shrink-0 text-link">${esc(L('profile.open'))}</span>`, 'flex items-center justify-between gap-3')}</div>`)
+screen('27', 'You tab · the subscription row names the plan', 'Profile.tsx SubscriptionRow: the plan\'s name before today\'s one-line summary. The link\'s name is its own text (no aria-label over it).', [], (L) =>
+  youRow(L, L('plans.summaryWithPlan', { plan: L(PLANS.GROW.name), summary: L('subscription.summaryAutoPayNext', { price: PLANS.GROW.price, day: NEXT }) })))
 
 screen('28', 'Today · the trial-ends banner (owner, last week of the trial)', 'SubscriptionBanner: no single price any more; it asks him to pick a plan. Website line; the Play Store app has its own (bannerTrialEndsApp).', [], (L) =>
   tabPage(null, banner('info', `${esc(L('plans.bannerTrialEnds', { day: NEXT }))} <span class="font-medium underline">${esc(L('subscription.setUpAutoPay'))}</span>`)))
 
-screen('29', 'Subscription · a renewal on the new plan failed (AutoPay, Grow)', 'As today (autoPayFailedLong), at the plan\'s own price; paying another way keeps the plan.', [], (L, lang) =>
+screen('29', 'Subscription · a renewal on the new plan failed (AutoPay, Grow)', 'As today (autoPayFailedLong), at the plan\'s own price; paying another way keeps the plan. Change plan is not offered until the month is paid (spec §6).', [], (L, lang) =>
   page(L, L('subscription.title'), `${banner('warn', esc(L('subscription.autoPayFailedLong')))}
 ${statusCard(L, 'GROW', [[L('subscription.now'), L('subscription.statePaid')], [L('subscription.paidUntilLabel'), NEXT]])}
-<div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS.GROW.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS.GROW.price }))}</p></div>${whatsIn(L, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
+${payNow(L, lang, 'GROW')}${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}${lockedCard(L, 'GROW')}`))
+
+screen('30', 'Subscription · paid one month (no AutoPay), Grow', 'State PAID: a one-off payment by card or netbanking. Set up AutoPay carries the plan\'s price and starts after the paid month; Change plan works as with AutoPay (an upgrade pays the difference now and sets up the new AutoPay in the same approval).', [], (L, lang) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', [[L('subscription.now'), L('subscription.statePaid')], [L('subscription.paidUntilLabel'), NEXT]])}
+<div class="flex flex-col gap-2">${english(L, lang)}${button(L('plans.setUpAutoPayPrice', { price: PLANS.GROW.price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.approveOnce', { price: PLANS.GROW.price, day: NEXT }))}</p>${button(L('plans.changePlan'), 'secondary')}</div>
+${whatsIn(L, 'GROW')}${goodToKnow(L, { change: true })}${lockedCard(L, 'GROW')}`))
+
+screen('31', 'Subscription · free trial with AutoPay set up for Start', 'State AUTOPAY before the first charge: Grow until the trial ends, then Start, ₹499 on 29 Dec. The "From" row says so; Change plan as on 16.', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', [[L('subscription.now'), L('subscription.stateAutoPay')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: NEXT })], [L('plans.fromDayLabel', { day: NEXT }), L('plans.planAndPrice', { plan: L(PLANS.START.name), price: PLANS.START.price })]], { line: muted(L('plans.inTrial')) })}
+${ownerAutoPay(L, 'START')}${whatsIn(L, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
+
+screen('32', 'You tab · a downgrade is waiting', 'The one line says both: Grow until 29 Dec, then Start at ₹499 by AutoPay.', [], (L) =>
+  youRow(L, L('plans.summaryDownWaiting', { plan: L(PLANS.GROW.name), day: NEXT, next: L(PLANS.START.name), price: PLANS.START.price })))
+
+screen('33', 'Subscription · Google Play subscriber on the website', 'googlePlay true on partner.clozest.in: the website can\'t change a Google Play subscription, so no Change plan; one line says where.', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS.GROW.price, day: NEXT }))}${muted(L('plans.playOnWeb'))}`, 'flex flex-col gap-2')}${whatsIn(L, 'GROW')}${goodToKnow(L, { googlePlay: true })}${lockedCard(L, 'GROW')}`))
+
+screen('34', 'Subscription · salon suspended by our team (owner)', 'As today: the suspended line and no payment or plan buttons (SubscriptionPage hides OwnerActions); the plan shows to read.', [], (L) =>
+  page(L, L('subscription.title'), `${banner('warn', `${esc(L('subscription.suspendedBefore'))} <span class="underline">${esc(L('subscription.suspendedLink'))}</span> ${esc(L('subscription.suspendedAfter'))}`)}${statusCard(L, 'GROW', autoPayRows(L))}${whatsIn(L, 'GROW')}${goodToKnow(L)}`))
+
+screen('35', 'Subscription · free trial, paying not set up yet (payingNotReady)', 'paymentsReady false: the plans can be read and picked, and the line from today replaces the button.', [], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}${planGroup(L, TRIAL_PLAN, trialPill(L), { above: muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) })) })}${banner('info', esc(L('subscription.payingNotReady')))}${goodToKnow(L)}`))
+
+screen('36', 'Drawing B · free trial (as 02) with "Coming soon" on features not built yet', 'Until Premanshu decides how to show them (D6): the features not on main today carry "Coming soon". Everything else as 02.', ['D6'], (L, lang) =>
+  page(L, L('subscription.title'), `${statusCard(L, TRIAL_PLAN, trialRows(L))}
+${pending('D6', planGroup(L, TRIAL_PLAN, trialPill(L), { above: muted(L('plans.trialPick', { day: NEXT, plan: L(PLANS[TRIAL_PLAN].name) })), soon: true }))}
+${trialPay(L, lang, TRIAL_PLAN)}${goodToKnow(L)}`))
+
+screen('37', 'Drawing B · AutoPay on Grow (as 08) with "Coming soon"', 'The same rule in What\'s in Grow and in the locked card.', ['D6'], (L) =>
+  page(L, L('subscription.title'), `${statusCard(L, 'GROW', autoPayRows(L))}${ownerAutoPay(L, 'GROW')}${pending('D6', whatsIn(L, 'GROW', { soon: true }))}${goodToKnow(L, { change: true })}${pending('D6', lockedCard(L, 'GROW', { soon: true }))}`))
 
 // ---------- the page ----------
 const PENDING = {
+  D6: 'How to show plan features not built yet: drawing A (screens 02-35) lists them plainly as he gave them; drawing B (36-37) marks them "Coming soon"',
   D3: 'After an unpaid trial the salon drops to Start\'s features and keeps its data (decided). Still being confirmed: does Start then need ₹499 (drawn: as today, pay by the 3rd day or customers can\'t find the salon) or stay usable for free',
   D5: 'Which part of today\'s reminders and staff hours stays in Start (see spec.md)',
 }
@@ -421,7 +465,7 @@ fs.writeFileSync(path.join(OUT, 'all.html'), page1)
 const added = JSON.parse(fs.readFileSync(path.join(HERE, 'strings/en.json'), 'utf8'))
 for (const [ns, keys] of Object.entries(added))
   for (const k of Object.keys(keys)) {
-    if (!used.has(`${ns}.${k}`) && !['plans.bannerTrialEndsApp', 'plans.onlyOwnerChooses', 'plans.summaryNone'] /* not drawn: the Play Store app's banner, the unnamed owner, the You tab before approval */.includes(`${ns}.${k}`)) console.warn(`not drawn: ${ns}.${k}`)
+    if (!used.has(`${ns}.${k}`) && !['plans.bannerTrialEndsApp', 'plans.onlyOwner', 'plans.summaryNone'] /* not drawn: the Play Store app's banner, the unnamed owner, the You tab before approval */.includes(`${ns}.${k}`)) console.warn(`not drawn: ${ns}.${k}`)
     for (const lang of LANGS) if (dicts[lang][ns][k] === undefined) throw new Error(`${ns}.${k} missing in ${lang}`)
   }
 console.log(`all.html: ${S.length} screens × ${LANGS.length} languages`)
