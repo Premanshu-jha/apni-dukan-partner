@@ -64,11 +64,11 @@ const PLANS = {
   PRO: { name: 'plans.pro', price: 1999, for: 'plans.forPro', lead: 'plans.fAllGrow', feats: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport'] },
 }
 const ORDER = ['START', 'GROW', 'PRO']
-/** PENDING D1: the plan the 30-day free trial gives (recommendation: Grow) */
+/** D1, decided 16 Dec 2026: the 30-day free trial gives Grow */
 const TRIAL_PLAN = 'GROW'
 
 /**
- * PENDING D2: an upgrade pays the difference for the days left, rounded down to the rupee. Days left count today and
+ * D2, decided 16 Dec 2026: an upgrade pays the difference for the days left, rounded down to the rupee. Days left count today and
  * end the day before the next payment; the cycle is the paid month's own length in days.
  */
 function prorate(from, to, daysLeft, cycle) {
@@ -102,7 +102,9 @@ const button = (label, v = 'primary', cls = '') =>
 const pillTones = { brand: 'bg-brand/15 text-link', good: 'bg-good/15 text-good', warn: 'bg-warn/15 text-warn', muted: 'bg-raised text-muted' }
 const pill = (tone, label) => `<span class="inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTones[tone]}">${esc(label)}</span>`
 const link = (label) => `<span class="text-link underline">${esc(label)}</span>`
-const pending = (id, inner) => `<div class="pending" data-pending="${id}">${inner}</div>`
+/** Settled by Premanshu on 16 Dec 2026 (~17:50): drawn plainly, no longer marked */
+const SETTLED = new Set(['D1', 'D2', 'D4'])
+const pending = (id, inner) => (SETTLED.has(id) ? inner : `<div class="pending" data-pending="${id}">${inner}</div>`)
 const helpIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor" stroke="none"/></svg>`
 const lockIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`
 
@@ -162,7 +164,7 @@ const whatsIn = (L, k) =>
   card(`<p class="font-medium">${esc(L('plans.whatsIn', { plan: L(PLANS[k].name) }))}</p>${PLANS[k].lead ? `<p class="text-sm text-muted">${esc(L(PLANS[k].lead))}</p>` : ''}<ul class="ml-5 list-disc text-sm">${PLANS[k].feats.map((f) => `<li>${esc(L(f))}</li>`).join('')}</ul>`, 'flex flex-col gap-1')
 const muted = (s, cls = '') => `<p class="text-sm text-muted ${cls}">${esc(s)}</p>`
 const english = (L, lang) => (lang !== 'en' ? `<p class="text-sm">${esc(L('subscription.nextScreenEnglish'))}</p>` : '')
-const autoPayRows = (L) => [[L('subscription.now'), L('subscription.stateAutoPay')], [L('subscription.paidUntilLabel'), '28 Dec 2026']]
+const autoPayRows = (L) => [[L('subscription.now'), L('subscription.stateAutoPay')], [L('subscription.paidUntilLabel'), NEXT]]
 const trialRows = (L) => [[L('subscription.now'), L('subscription.stateTrial')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: NEXT })]]
 const ownerAutoPay = (L, k) =>
   card(`${muted(L('subscription.autoPayNothingToDoNext', { price: PLANS[k].price, day: NEXT }))}${button(L('plans.changePlan'), 'secondary')}`, 'flex flex-col gap-2')
@@ -234,8 +236,8 @@ ${pending('D3', muted(L('plans.afterTrialStart', { plan: L(PLANS.START.name) }))
 ${planGroup(L, TRIAL_PLAN)}
 <div class="flex flex-col gap-2">${english(L, lang)}${button(L('subscription.payPrice', { price: PLANS[TRIAL_PLAN].price }))}<p class="text-center text-sm text-muted">${esc(L('subscription.payNowThenMonthly', { price: PLANS[TRIAL_PLAN].price }))}</p></div>${goodToKnow(L)}`))
 
-screen('07', 'Subscription · hidden (not paid), owner', 'State HIDDEN, enforced. Same as today plus the radios; paying any plan makes the salon visible again.', ['D3'], (L, lang) =>
-  page(L, L('subscription.title'), `${banner('bad', esc(L('subscription.hiddenUntilPaid')))}
+screen('07', 'Subscription · hidden (not paid), owner', 'State HIDDEN, enforced. Same as today plus the radios; paying any plan makes the salon visible again. This screen exists only if Start after the trial needs ₹499 (D3, being confirmed); if Start is free, an unpaid salon stays visible on Start and this screen goes.', ['D3'], (L, lang) =>
+  page(L, L('subscription.title'), `${pending('D3', banner('bad', esc(L('subscription.hiddenUntilPaid'))))}
 ${statusCard(L, 'START', [[L('subscription.now'), L('subscription.stateHidden')], [L('subscription.freeTrialLabel'), L('subscription.untilDay', { day: '13 Dec 2026' })]])}
 ${pending('D3', muted(L('plans.afterTrialStart', { plan: L(PLANS.START.name) })))}
 ${planGroup(L, 'START')}
@@ -335,12 +337,15 @@ screen('29', 'Dashboard · Start plan: the existing locked card (unchanged, for 
 
 // ---------- the page ----------
 const PENDING = {
-  D1: 'Which plan the 30-day free trial gives (drawn: Clozest Grow, the recommendation)',
-  D2: 'Upgrade charges the pro-rated difference now, rounded down to the rupee',
-  D3: 'After an unpaid trial: Start\'s features, data kept',
-  D4: 'Downgrades (and the rest of an upgraded month) are not refunded',
+  D3: 'After an unpaid trial the salon drops to Start\'s features and keeps its data (decided). Still being confirmed: does Start then need ₹499 (drawn: as today, pay by the 3rd day or customers can\'t find the salon) or stay usable for free',
   D5: 'Which part of today\'s reminders and staff hours stays in Start (see spec.md)',
 }
+const DECIDED = [
+  'D1 The 30-day free trial gives Clozest Grow',
+  'D2 An upgrade charges the pro-rated difference for the days left now, rounded down; the new features start today',
+  'D4 A downgrade is not refunded: the higher plan runs to the next payment date, then the lower price starts',
+  'D3 (part) An unpaid trial drops to Start\'s features, data kept',
+]
 function font(file, family, weight, range) {
   const b64 = fs.readFileSync(path.join(TOOLS, 'node_modules/@fontsource', file)).toString('base64')
   return `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;font-display:block;src:url(data:font/woff2;base64,${b64}) format('woff2')${range ? `;unicode-range:${range}` : ''}}`
@@ -348,17 +353,18 @@ function font(file, family, weight, range) {
 function html(css) {
   const langs = LANGS.map((lang) => {
     const L = (k, v) => tr(lang, k, v)
-    return `<section class="lang" lang="${lang}"><h2 class="lang-title">${lang}</h2><div class="grid">${S.map(
-      (s) => `<figure class="shot" id="${lang}-${s.id}" data-id="${s.id}" data-lang="${lang}"><figcaption><b>${s.id}</b> ${esc(s.name)}${s.pend.length ? ` <i>pending: ${s.pend.join(', ')}</i>` : ''}<br><small>${esc(s.note)}</small></figcaption>
+    return `<section class="lang" lang="${lang}"><h2 class="lang-title">${lang}</h2><div class="doc-grid">${S.map(
+      (s) => `<figure class="shot" id="${lang}-${s.id}" data-id="${s.id}" data-lang="${lang}"><figcaption><b>${s.id}</b> ${esc(s.name)}${s.pend.filter((p) => !SETTLED.has(p)).length ? ` <i>pending: ${s.pend.filter((p) => !SETTLED.has(p)).join(', ')}</i>` : ''}<br><small>${esc(s.note)}</small></figcaption>
 <div class="phone" lang="${lang}">${s.draw(L, lang)}</div></figure>`,
     ).join('\n')}</div></section>`
   }).join('\n')
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clozest partner app · Plans round (design)</title>
 <style>${css}</style></head><body data-w="360">
 <header class="doc"><h1>Clozest partner app · Plans round · design</h1><p>Riya (product designer). Drawn from partner main ce9edb8 and backend main c52178a. Plans exactly as Premanshu gave them. English, Telugu, Hindi. Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
-<p>Dashed yellow boxes are <b>pending Premanshu's decision</b>:</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
+<p>Decided by Premanshu (16 Dec 2026), drawn plainly:</p><ul>${DECIDED.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
+<p>Dashed yellow boxes are <b>still pending his decision</b>:</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
 ${langs}
-<script>document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set;document.body.dataset.w=v==='130'?'360':v;document.documentElement.classList.toggle('big',v==='130')})</script>
+<script>function bigText(on){const all=[...document.querySelectorAll('.phone, .phone *')];all.forEach(e=>{if(e.dataset.fs===undefined)e.dataset.fs=getComputedStyle(e).fontSize});all.forEach(e=>{e.style.fontSize=on?(parseFloat(e.dataset.fs)*1.3)+'px':''})}document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set;document.body.dataset.w=v==='130'?'360':v;bigText(v==='130')})</script>
 </body></html>`
 }
 
@@ -378,7 +384,7 @@ body{font-family:system-ui,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif}
 header.doc{padding:16px 24px;max-width:1100px}header.doc h1{font-size:22px;font-weight:700}header.doc p,header.doc li{font-size:14px;color:var(--color-muted)}
 header.doc button{border:1px solid var(--color-line);border-radius:8px;padding:2px 10px;color:var(--color-link)}
 .lang-title{font-size:20px;font-weight:700;padding:8px 24px;text-transform:uppercase;border-top:1px solid var(--color-line)}
-.grid{display:flex;flex-wrap:wrap;gap:24px;padding:16px 24px;align-items:flex-start}
+.doc-grid{display:flex;flex-wrap:wrap;gap:24px;padding:16px 24px;align-items:flex-start}
 .shot{display:flex;flex-direction:column;gap:8px;width:min-content}
 .shot figcaption{font-size:12px;color:var(--color-muted);width:var(--w)}.shot figcaption i{color:var(--color-warn)}
 body{--w:360px}body[data-w="390"]{--w:390px}body[data-w="412"]{--w:412px}
@@ -391,7 +397,6 @@ body{--w:360px}body[data-w="390"]{--w:390px}body[data-w="412"]{--w:412px}
 .help-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 body[data-w="390"] .help-word,body[data-w="412"] .help-word{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 body[data-w="390"] .help-pill,body[data-w="412"] .help-pill{border:1px solid var(--color-line);background:var(--color-surface);padding:0 12px;gap:6px}
-html.big .phone{font-size:130%}
 `
 
 // Tailwind with the app's theme: src/index.css as it is, scanning all.html
@@ -430,16 +435,17 @@ for (const [label, w, big] of [...WIDTHS.map((w) => [String(w), w, false]), ['36
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 })
   const tab = await ctx.newPage()
   await tab.goto('file://' + path.join(OUT, 'all.html'))
+  await tab.evaluate(() => document.fonts.ready)
+  // 130%: the text grows and the spacing stays, as with Android's font size setting
   await tab.evaluate(([w, big]) => {
     document.body.dataset.w = String(w)
-    document.documentElement.classList.toggle('big', big)
+    window.bigText(big)
   }, [w, big])
-  await tab.evaluate(() => document.fonts.ready)
   // Nothing may stick out of a phone: any element wider than its frame is a finding
   const over = await tab.evaluate(() =>
     [...document.querySelectorAll('.phone')].flatMap((p) => {
       const r = p.getBoundingClientRect()
-      return [...p.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > r.right + 0.5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && !['svg','path','rect','circle'].includes(e.tagName.toLowerCase()) && false).map((e) => p.closest('.shot').id + ' ' + e.tagName + ' ' + (e.textContent || '').slice(0, 40))
+      return [...p.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > r.right + 0.5).map((e) => p.closest('.shot').id + ' ' + e.tagName + ' ' + (e.textContent || '').slice(0, 40))
     }),
   )
   bad.push(...over.map((o) => `${label}: ${o}`))
