@@ -8,9 +8,9 @@ copies the lock icon's path and her drafts of `plans.grow`, `plans.pro` and `cus
 words) so the two branches agree when both are merged.
 
 Files in this folder:
-- `all.html`: every screen (40) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
+- `all.html`: every screen (48) in English, Telugu and Hindi. Buttons at the top switch 360 / 390 / 412 px and 360 px
   at 130% text.
-- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 120 per width (40 screens x 3 languages), 480 in all.
+- `screenshots/<360|390|412|360-130>/<lang>-<nn>.png`: 144 per width (48 screens x 3 languages), 576 in all.
 - `build.mjs`: builds both. Every app word is looked up from `src/i18n/<lang>/*.json` or, for this round's new words,
   `strings/<lang>.json`; an unknown key, a new key clashing with an existing one, a key missing in a language or an
   unfilled `{placeholder}` stops the build. Classes are the app's own (`src/components/ui.tsx`), compiled with the
@@ -188,7 +188,7 @@ workspace). They should be searched for "500" before launch.
 | 27 | You tab | "Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026" |
 | 28 | Today banner, last trial week | "Pick your plan and set up AutoPay …" |
 | 29 | A renewal on the new plan failed | Today's `autoPayFailedLong`, Pay ₹999, the plan kept |
-| 30 | Paid one month (no AutoPay) | "Set up AutoPay: ₹999 a month" + Change plan |
+| 30 | Paid one month (no AutoPay) | "Set up AutoPay: ₹999 a month" + Change plan (an upgrade is two steps: 37p) |
 | 31 | Trial with AutoPay set for Start | Grow until 29 Dec; "From 29 Dec 2026: Clozest Start, ₹499 a month"; next ₹499 |
 | 31b | Trial with AutoPay set for Pro | Still Grow until 29 Dec (the trial is Grow); "From 29 Dec 2026: Clozest Pro, ₹1999 a month"; next ₹1999; the locked card still lists Pro |
 | 32 | You tab, downgrade waiting | "Clozest Grow until 29 Dec 2026, then Clozest Start: ₹499 a month by AutoPay" |
@@ -199,11 +199,26 @@ workspace). They should be searched for "500" before launch.
 | 37 | UPI step 2 of 2 | "₹433 paid: you're on Clozest Pro from today …"; "Step 2 of 2: set up AutoPay: ₹1999 a month"; what happens if left undone |
 | 38 | Within ~25 hours of the next charge | No change starts; "You can change your plan after that payment, from 30 Dec 2026." |
 | 39 | Card subscriber, downgrade | From 29 Dec; the card line in place of the UPI approval line; no UPI lines |
+| 16c | During the trial, card AutoPay | As 16 with the neutral line "Approve the new AutoPay on the next screen." (no UPI PIN) |
+| 20b | Step 1 paid on another phone | "₹433 was paid for Clozest Pro at 4:12 PM on another phone. Finish step 2 …" + Step 2 button and deadline |
+| 36d | Card upgrade done | "Done: you're on Clozest Pro from today. ₹433 paid now; your card's AutoPay now takes ₹1999 from 29 Dec 2026." |
+| 37 (updated) | UPI step 2 of 2 | Adds "Approve by 9:00 AM on 28 Dec 2026." (the backend's deadline); the paid box is `role="status"` |
+| 37p | Step 2 for a paid month without AutoPay | As 37 with "If you don't, nothing more is taken; your paid month ends on 29 Dec 2026." |
+| 37w | Subscription, step 1 paid, step 2 waiting | Banner "₹433 paid. One more step: approve the new AutoPay to stay on Clozest Pro from 29 Dec 2026." + deadline + Step 2 button |
+| 37t | Step 2 approval came too late | Says it wasn't used and took nothing; Pro until 29 Dec, Grow from then; upgrade again from 30 Dec |
+| 38p | Past the cutoff after step 1 was paid | "₹433 paid: Clozest Pro until 29 Dec 2026, then Clozest Grow at ₹999 a month. You can upgrade again from 30 Dec 2026." |
+| 39d | Card downgrade done | "Done: Clozest Start from 29 Dec 2026. Your card's AutoPay now takes ₹499 from 29 Dec 2026. …" |
 
 Rules kept everywhere: one orange button per screen; Change plan is secondary; locked features are one plain card at
 the end, owner only, never a pop-up (the look of Kavya's Dashboard `MoreGraphs` card on `feat/salon-dashboard`); no new settings or
 steps. Picking a plan → its summary → one button → Razorpay (or Google Play). The plan never appears in the customer
 app.
+
+For the build:
+- **The status card names the plan the backend sends** (`plan` in the view), never one worked out from the platform
+  or the price.
+- Every result banner shown after a payment sheet closes (Done, step 1 paid, too late) has `role="status"`, so it is
+  read out once without moving the focus.
 
 For the build (accessibility):
 - One shared radio component (`PlanChoice`, the look of `OpenRequestPicker.tsx:167-184`) for both the trial and
@@ -288,6 +303,17 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
 | 47 | Live features his table doesn't name (offers, walk-ins, ratings, Help; also salon page, closed days, licence alerts) | Stay in every plan (offers, walk-ins, ratings, Help decided; the rest by the same rule) | – | Section 2 |
 | 49 | UPI upgrade (the main path) | Two steps: one-off payment of the difference (Pro starts today), then the new AutoPay approval. Razorpay's help: add-ons aren't available on UPI subscriptions, only cards | 11, 37 | New; ticket #22411531 still open |
 | 53 | Card subscriber changes plan | One step for the owner. Upgrade: the difference through our own one-off checkout, then the backend updates the card AutoPay. Downgrade: the card AutoPay is updated from the next payment. No new AutoPay, no UPI lines | 36, 39 | New; Razorpay add-ons (cards) |
+| 54 | Card change done | Says the card's AutoPay now takes the new price from the day; never "old AutoPay stopped" | 36d, 39d | New |
+| 55 | Leaves after step 1, comes back later | Subscription shows step 1 paid and Step 2 with its deadline (status PAID waiting, from the backend) | 37w | New backend state (Arjun) |
+| 56 | Step 1 paid on another phone | No second step 1; Step 2 continues it here | 20b | New |
+| 57 | Step 2 deadline | 37 and 37w show "Approve by {time} on {day}", sent by the backend (about 25 hours before the next charge) | 37, 37w | New (Arjun) |
+| 58 | Approves step 2 after the deadline | The new AutoPay isn't used (cancelled; it took nothing); Pro until 29 Dec, then Grow by the old AutoPay; upgrade again after that charge | 37t | New |
+| 59 | Step 1 paid, the cutoff passes | Change plan says Pro until 29 Dec, then Grow; upgrade again from 30 Dec | 38p | New |
+| 60 | Starts an upgrade within about 1 hour of the cutoff | No two-step upgrade starts (there wouldn't be time for step 2); screen 38's words | 38 | New rule |
+| 61 | Paid month without AutoPay, leaves step 2 undone | Nothing more is taken; the month ends on 29 Dec | 37p | New |
+| 62 | AutoPay failed, looks for more | The locked card has no Change plan and Good to know no plan-change line until the month is paid | 29 | New |
+| 63 | Trial with AutoPay set for Pro | The locked card says "Comes with your Clozest Pro from 29 Dec 2026", no Change plan | 31b | New |
+| 64 | Card AutoPay that the backend must replace by a new one, or a card trial change | Neutral words: "Approve the new AutoPay on the next screen." | 16c | New |
 | 50 | UPI: pays step 1, never does step 2 | Pro stays until 29 Dec; the old AutoPay charges ₹999 on 29 Dec and the salon is back on Grow from then; step 2 stays offered until about 25 hours before the charge | 37 | New |
 | 51 | Chose Razorpay inside the Play Store app, changes plan in the app | Change plan as on the website (Razorpay), without Google's choice screen again | 11 | Tanvi |
 | 52 | Set up AutoPay on the website, changes plan in the app | Goes to the website flow (Razorpay), not Google Play | 11 | Tanvi |
@@ -326,6 +352,13 @@ Source: P = partner `ce9edb8`, B = backend `c52178a`. "New" means it needs build
     for "Upgrade: pay ₹…" and the two-step line for `plans.newApproval`, and screen 37 drops out. Nothing else changes.
   - The same pick reuses the open checkout (`REUSE_FOR`, 1 hour, as today); a different pick cancels it first.
   - A refusal while a change is approved but not yet confirmed (screen 20), with the time it was approved.
+  - **Step 2 deadline (NEW, Arjun):** the view sends the waiting state after step 1 (status PAID, waiting for step 2)
+    and step 2's deadline (about 25 hours before the next charge). The app shows it as "Approve by {time} on {day}".
+  - **Don't start a two-step upgrade with under about 1 hour to the cutoff**: screen 38 instead.
+  - **An approval after the deadline isn't used:** the backend cancels that new mandate (it charged nothing), keeps the
+    old one, and the view says so once (37t).
+  - **Cards:** if the backend ever has to replace a card AutoPay with a new one (or for a trial change), the screen
+    uses the neutral `plans.approveNext`, never the UPI lines.
   - The quote is stored with the checkout, so a checkout opened before midnight charges what it showed.
 - Google Play: upgrades with `CHARGE_PRORATED_PRICE` (Google charges its own amount at once), downgrades with
   `DEFERRED` (from the renewal). The app never shows our figure for a Play subscriber (screen 25).
@@ -367,7 +400,7 @@ All in `plans` (a new `src/i18n/<lang>/plans.json`; main has none), plus `custom
 `plans.pro` and `customers.availableOn` are Kavya's drafts on `feat/salon-dashboard` (her commit notes them as "not
 reviewed yet"), copied word for word so the branches don't clash. English, Telugu and
 Hindi are in `strings/`, reviewed by Lakshmi (`fec41ab`), who also wrote Tamil, Kannada and Marathi
-(`strings/ta.json`, `kn.json`, `mr.json`). All 72 keys are final in all six languages (Lakshmi, `79e11fd`); `plans.cardUpdate` no longer has the bank sentence.
+(`strings/ta.json`, `kn.json`, `mr.json`). The 72 keys of `79e11fd` are final in all six languages (Lakshmi); `plans.cardUpdate` no longer has the bank sentence. **Ten new keys since then** (round 8 below).
 `plans.upNow` `one` can no longer appear (no change starts in the last ~25 hours); it stays as a harmless plural. Placeholders must stay as they
 are. `upNow` is a plural (`one` / `other`, with `{count}`).
 
@@ -388,6 +421,10 @@ askUs, summaryAutoPayNext, autoPayFailedLong, statePaid), `day.clockPm` (the tim
   `plans.onlyOwner`, `plans.onlyOwnerNamed`.
 - Removed: `plans.onlyOwnerChooses`, `plans.onlyOwnerChoosesNamed` (one owner line now).
 - Round 4 (his 19:30 decisions): removed `plans.comingSoon` (no "Coming soon", D6).
+- Round 8 (Ananya's final check): new `plans.upDoneCard`, `plans.downDoneCard`, `plans.step2Waiting`,
+  `plans.approveBy`, `plans.step1PaidTooClose`, `plans.approvedTooLate`, `plans.fallbackLaterNoAutoPay`,
+  `plans.paidOtherPhone`, `plans.comesWithFrom`, `plans.approveNext` (en, te, hi drafts; ta, kn, mr to write). No
+  existing key changed.
 - Round 7 (Arjun's backend): new `plans.cardUpgrade` (screen 36: pay the difference in an ordinary checkout, then
   the card AutoPay changes by itself). `plans.cardUpdate` keeps its words and is now used only for the card downgrade
   (39). No other key changed.
@@ -473,6 +510,16 @@ Check for clashes: `plans.changePlan` "Change plan" doesn't name any tab or scre
 | `plans.tooClose` | Your next ₹{price} is taken on {day}, so a plan change can't start now. You can change your plan after that payment, from {after}. | మీ తర్వాతి ₹{price} {day} న కట్ అవుతుంది, అందుకే ఇప్పుడు ప్లాన్ మార్చలేరు. ఆ పేమెంట్ తర్వాత, {after} నుండి ప్లాన్ మార్చుకోవచ్చు. | आपके अगले ₹{price} {day} को कटेंगे, इसलिए अभी प्लान नहीं बदल सकते। उस पेमेंट के बाद, {after} से, आप प्लान बदल सकते हैं। | written (Lakshmi) |
 | `plans.cardUpdate` | Your card's AutoPay changes to the new price: there is no new AutoPay to approve. | మీ కార్డ్ AutoPay కొత్త ధరకు మారుతుంది: కొత్త AutoPay అప్రూవ్ చేయాల్సిన అవసరం లేదు. | आपके कार्ड का AutoPay नई कीमत पर बदल जाएगा: कोई नया AutoPay मंज़ूर नहीं करना है। | written (Lakshmi) |
 | `plans.cardUpgrade` | You pay the difference on the next screen, like any payment (card, UPI or netbanking). Then your card's AutoPay changes to the new price by itself: nothing new to set up. | తేడాని తర్వాతి స్క్రీన్‌లో మామూలు పేమెంట్‌లాగే కట్టండి (కార్డ్, UPI లేదా నెట్‌బ్యాంకింగ్). ఆ తర్వాత మీ కార్డ్ AutoPay దానంతట అదే కొత్త ధరకు మారుతుంది: కొత్తగా ఏమీ సెట్ చేయాల్సిన అవసరం లేదు. | फ़र्क का पेमेंट अगली स्क्रीन पर करें, किसी भी आम पेमेंट की तरह (कार्ड, UPI या नेटबैंकिंग)। फिर आपके कार्ड का AutoPay अपने-आप नई कीमत पर बदल जाएगा: कुछ नया चालू नहीं करना। | written (Lakshmi) |
+| `plans.upDoneCard` | Done: you're on {plan} from today. ₹{amount} paid now; your card's AutoPay now takes ₹{price} from {day}. | అయిపోయింది: ఈరోజు నుండి మీరు {plan}లో ఉన్నారు. ఇప్పుడు ₹{amount} కట్టారు; ఇక మీ కార్డ్ AutoPay {day} నుండి ₹{price} తీసుకుంటుంది. | हो गया: आज से आप {plan} पर हैं। अभी ₹{amount} दिए; अब आपके कार्ड का AutoPay {day} से ₹{price} लेगा। | to write |
+| `plans.downDoneCard` | Done: {plan} from {day}. Your card's AutoPay now takes ₹{price} from {day}. Until then you keep {current}. | అయిపోయింది: {day} నుండి {plan}. ఇక మీ కార్డ్ AutoPay {day} నుండి ₹{price} తీసుకుంటుంది. అప్పటి వరకు మీకు {current} ఉంటుంది. | हो गया: {day} से {plan}। अब आपके कार्ड का AutoPay {day} से ₹{price} लेगा। तब तक आपको {current} मिलता रहेगा। | to write |
+| `plans.step2Waiting` | ₹{amount} paid. One more step: approve the new AutoPay to stay on {plan} from {day}. | ₹{amount} వచ్చింది. ఇంకో స్టెప్: {day} నుండి {plan}లో కొనసాగడానికి కొత్త AutoPayని అప్రూవ్ చేయండి. | ₹{amount} मिल गए। एक कदम और: {day} से {plan} पर बने रहने के लिए नए AutoPay को मंज़ूरी दें। | to write |
+| `plans.approveBy` | Approve by {time} on {day}. | {day} న {time} లోపు అప్రూవ్ చేయండి. | {day} को {time} तक मंज़ूरी दें। | to write |
+| `plans.step1PaidTooClose` | ₹{amount} paid: {plan} until {day}, then {oldPlan} at ₹{oldPrice} a month. You can upgrade again from {after}. | ₹{amount} వచ్చింది: {day} వరకు {plan}, తర్వాత {oldPlan} నెలకు ₹{oldPrice}. మీరు {after} నుండి మళ్లీ అప్‌గ్రేడ్ చేయవచ్చు. | ₹{amount} मिल गए: {day} तक {plan}, फिर {oldPlan} ₹{oldPrice} महीना। आप {after} से फिर अपग्रेड कर सकते हैं। | to write |
+| `plans.approvedTooLate` | Your AutoPay approval came after {time} on {deadline}, too close to the next payment, so it wasn't used and nothing was taken by it. {plan} stays until {day}; you can upgrade again from {after}. | మీ AutoPay అప్రూవల్ {deadline} న {time} తర్వాత వచ్చింది, తర్వాతి పేమెంట్‌కి చాలా దగ్గరగా, అందుకే దాన్ని వాడలేదు, దానితో ఏమీ కట్ అవలేదు. {day} వరకు {plan} ఉంటుంది; మీరు {after} నుండి మళ్లీ అప్‌గ్రేడ్ చేయవచ్చు. | आपकी AutoPay मंज़ूरी {deadline} को {time} के बाद आई, अगले पेमेंट के बहुत क़रीब, इसलिए वह इस्तेमाल नहीं हुई और उससे कुछ नहीं कटा। {day} तक {plan} रहेगा; आप {after} से फिर अपग्रेड कर सकते हैं। | to write |
+| `plans.fallbackLaterNoAutoPay` | If you don't, nothing more is taken; your paid month ends on {day}. | చేయకపోతే, ఇంకేమీ కట్ అవదు; మీరు కట్టిన నెల {day} న అయిపోతుంది. | अगर नहीं किया, तो आगे कुछ नहीं कटेगा; आपका पेमेंट वाला महीना {day} को ख़त्म होगा। | to write |
+| `plans.paidOtherPhone` | ₹{amount} was paid for {plan} at {time} on another phone. Finish step 2 to stay on {plan}. | {plan} కోసం ₹{amount} {time}కి వేరే ఫోన్‌లో కట్టారు. {plan}లో కొనసాగడానికి స్టెప్ 2 పూర్తి చేయండి. | {plan} के लिए ₹{amount} {time} बजे दूसरे फ़ोन से दिए गए। {plan} पर बने रहने के लिए कदम 2 पूरा करें। | to write |
+| `plans.comesWithFrom` | Comes with your {plan} from {day} | {day} నుండి మీ {plan}తో వస్తుంది | {day} से आपके {plan} के साथ मिलेगा | to write |
+| `plans.approveNext` | Approve the new AutoPay on the next screen. | తర్వాతి స్క్రీన్‌లో కొత్త AutoPayని అప్రూవ్ చేయండి. | अगली स्क्रीन पर नए AutoPay को मंज़ूरी दें। | to write |
 | `customers.availableOn` | Available on {plan} | {plan} లో ఉంది | {plan} में मिलता है | written (Lakshmi) |
 
-72 new keys.
+82 new keys.

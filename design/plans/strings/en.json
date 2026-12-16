@@ -73,7 +73,17 @@
     "fallbackLater": "If you don't, your old AutoPay goes on at ₹{oldPrice} a month, and you're back on {oldPlan} from {day}.",
     "tooClose": "Your next ₹{price} is taken on {day}, so a plan change can't start now. You can change your plan after that payment, from {after}.",
     "cardUpdate": "Your card's AutoPay changes to the new price: there is no new AutoPay to approve.",
-    "cardUpgrade": "You pay the difference on the next screen, like any payment (card, UPI or netbanking). Then your card's AutoPay changes to the new price by itself: nothing new to set up."
+    "cardUpgrade": "You pay the difference on the next screen, like any payment (card, UPI or netbanking). Then your card's AutoPay changes to the new price by itself: nothing new to set up.",
+    "upDoneCard": "Done: you're on {plan} from today. ₹{amount} paid now; your card's AutoPay now takes ₹{price} from {day}.",
+    "downDoneCard": "Done: {plan} from {day}. Your card's AutoPay now takes ₹{price} from {day}. Until then you keep {current}.",
+    "step2Waiting": "₹{amount} paid. One more step: approve the new AutoPay to stay on {plan} from {day}.",
+    "approveBy": "Approve by {time} on {day}.",
+    "step1PaidTooClose": "₹{amount} paid: {plan} until {day}, then {oldPlan} at ₹{oldPrice} a month. You can upgrade again from {after}.",
+    "approvedTooLate": "Your AutoPay approval came after {time} on {deadline}, too close to the next payment, so it wasn't used and nothing was taken by it. {plan} stays until {day}; you can upgrade again from {after}.",
+    "fallbackLaterNoAutoPay": "If you don't, nothing more is taken; your paid month ends on {day}.",
+    "paidOtherPhone": "₹{amount} was paid for {plan} at {time} on another phone. Finish step 2 to stay on {plan}.",
+    "comesWithFrom": "Comes with your {plan} from {day}",
+    "approveNext": "Approve the new AutoPay on the next screen."
   },
   "customers": {
     "availableOn": "Available on {plan}"
