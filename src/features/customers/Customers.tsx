@@ -81,6 +81,8 @@ export function Customers() {
   useEffect(() => {
     if (settled !== inAddress) set('q', settled)
   })
+  // What an empty answer says: nobody by that name, or nobody on this chip
+  const emptyText = settled.trim() ? t('customers.noMatch', { query: settled.trim() }) : t(NONE[filter])
   // A brand-new salon (nothing typed, every customer): no search or chips, one way to bring customers in
   const empty = first !== undefined && settled.trim() === '' && filter === 'ALL' && first.counts.all === 0
   const top = (
@@ -136,15 +138,17 @@ export function Customers() {
       ) : (
         <>
           {top}
+          {/* Said to screen readers whatever the result, nothing found included (it stays in the page, so each new
+              answer is read out) */}
+          <p aria-live="polite" className="sr-only">
+            {items.length > 0 ? t('customers.shown', { count: items.length }) : emptyText}
+          </p>
           {items.length === 0 ? (
-            <EmptyState title={settled.trim() ? t('customers.noMatch', { query: settled.trim() }) : t(NONE[filter])} />
+            <EmptyState title={emptyText} />
           ) : (
             <section aria-label={t('customers.title')} className="flex flex-col gap-3">
               <p ref={pager.countRef} tabIndex={-1} className="text-sm text-muted focus:outline-none">
                 {t('customers.count', { count: first ? first.counts[COUNT[filter]] : items.length })}
-              </p>
-              <p aria-live="polite" className="sr-only">
-                {t('customers.shown', { count: items.length })}
               </p>
               <div ref={pager.listRef} aria-busy={list.isFetchingNextPage}>
                 <ul className="flex flex-col gap-2">
