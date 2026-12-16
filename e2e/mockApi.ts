@@ -87,6 +87,11 @@ export interface Call {
 
 type Json = Record<string, unknown>
 
+/** A customer as the backend sends them with app.customers.show-phones off: only a walk-in's number. */
+function hidePhone(c: Json): Json {
+  return c.kind === 'WALK_IN' ? c : { ...c, phone: null }
+}
+
 export function todayIst(): string {
   return new Date(Date.now() + IST).toISOString().slice(0, 10)
 }
@@ -1983,7 +1988,8 @@ export class MockApi {
       const counts = { all: found.length, regular: found.filter((c) => c.regular).length, newCustomer: found.filter((c) => c.newCustomer).length, away: found.filter((c) => c.away).length }
       const chip = found.filter((c) => filter === 'ALL' || (filter === 'REGULAR' && c.regular) || (filter === 'NEW' && c.newCustomer) || (filter === 'AWAY' && c.away))
       const rest = afterAt ? chip.filter((c) => (c.lastVisitAt as string) < afterAt || (c.lastVisitAt === afterAt && (c.id as string) < afterId!)) : chip
-      const items = rest.slice(0, 30)
+      // As the backend with app.customers.show-phones off: an online customer's number is never sent
+      const items = rest.slice(0, 30).map(hidePhone)
       const last = items.at(-1)
       return ok(200, {
         counts,
@@ -2004,7 +2010,7 @@ export class MockApi {
       const rest = afterAt ? all.filter((v) => (v.at as string) < afterAt || (v.at === afterAt && (v.id as string) < afterId!)) : all
       const items = rest.slice(0, 30)
       const last = items.at(-1)
-      return ok(200, { customer: afterAt ? null : customer, items, next: rest.length > 30 && last ? { afterAt: last.at, afterId: last.id } : null })
+      return ok(200, { customer: afterAt ? null : hidePhone(customer), items, next: rest.length > 30 && last ? { afterAt: last.at, afterId: last.id } : null })
     }
     if (p === '/salon/ratings' && method === 'GET') {
       if (!ownerOrHelper) return notAllowed()

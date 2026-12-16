@@ -80,20 +80,31 @@ test('the owner finds Customers second in the Salon tab, filters and searches, o
   await page.getByRole('button', { name: "Haven't come lately" }).click()
   await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'All' }).click()
+  await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
 
   // Search: one request after typing pauses, and the words stay through a customer and back
-  const before = api.calls.filter((c) => c.path === '/api/v1/salon/customers').length
+  const lists = () => api.calls.filter((c) => c.path.startsWith('/api/v1/salon/customers?') || c.path === '/api/v1/salon/customers').length
+  const before = lists()
   await page.getByLabel('Search by name').pressSequentially('sriniv', { delay: 40 })
+  await expect(page.getByLabel('Search by name')).toHaveValue('sriniv')
+  // The list for the search, settled: exactly Srinivas
+  await expect(list.getByRole('link')).toHaveCount(1)
+  await expect(list.getByRole('link')).toContainText('Srinivas Reddy')
   await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
   // Six letters, one request once typing paused (not one per letter)
-  expect(api.calls.filter((c) => c.path === '/api/v1/salon/customers').length - before).toBeLessThanOrEqual(2)
+  expect(lists() - before).toBe(1)
+  expect(api.calls.at(-1)?.path).toContain('q=sriniv')
   await list.getByRole('link', { name: /Srinivas Reddy/ }).click()
   await expect(page.getByRole('heading', { name: 'Srinivas Reddy' })).toBeVisible()
   await expect(page.getByText('with Imran')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Visits' })).toBeVisible()
-  await expect(page.getByText("Phone numbers aren't shown here.")).toBeVisible()
+  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown.")).toBeVisible()
   await expect(page.getByRole('link', { name: /Call/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByLabel('Search by name')).toHaveValue('sriniv')
+  await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
+  // A reload keeps the search too
+  await page.reload()
   await expect(page.getByLabel('Search by name')).toHaveValue('sriniv')
   await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
 
@@ -109,7 +120,28 @@ test('a walk-in with a number can be called from their page', async ({ page, con
   await page.getByRole('link', { name: /Raju/ }).click()
   await expect(page.getByRole('heading', { name: 'Raju' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Call 98480 12345' })).toHaveAttribute('href', 'tel:+919848012345')
-  await expect(page.getByText("Phone numbers aren't shown here.")).toHaveCount(0)
+  await expect(page.getByText('No number for this customer.')).toHaveCount(0)
+  await expect(page.getByText("Numbers of customers who book on Clozest aren't shown.")).toHaveCount(0)
+})
+
+test('walk-ins without a name are one card, on All with nothing typed only; a walk-in without a number says so', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  sample(api)
+  api.customers.push(customer('c6', { name: 'Venu', kind: 'WALK_IN', phone: null, lastVisitAt: daysAgo(50) }))
+  api.customerVisits.c6 = [{ id: 'v6', at: daysAgo(50), services: ['Haircut'], barber: 'Ravi' }]
+  await page.goto('/salon/customers')
+  const card = page.getByText('Walk-ins without a name: 9 visits')
+  await expect(card).toBeVisible()
+  await page.getByRole('button', { name: 'Regulars' }).click()
+  await expect(page.getByText('3 customers', { exact: true })).toBeVisible()
+  await expect(card).toHaveCount(0)
+  await page.getByRole('button', { name: 'All' }).click()
+  await expect(card).toBeVisible()
+  await page.getByLabel('Search by name').fill('raj')
+  await expect(page.getByText('1 customer', { exact: true })).toBeVisible()
+  await expect(card).toHaveCount(0)
+  await page.goto('/salon/customers/c6')
+  await expect(page.getByText('No number for this customer.')).toBeVisible()
 })
 
 test('every empty chip says why; a new salon is sent to Share instead', async ({ page, context, api }) => {
