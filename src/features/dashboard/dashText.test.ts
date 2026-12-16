@@ -1,5 +1,5 @@
 import { resetLanguageForTests, setLanguage } from '../../i18n'
-import { amount, backShare, dayMonth, dayShort, hourClock, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
+import { amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
 
 describe('the Dashboard words', () => {
   beforeEach(() => resetLanguageForTests())
@@ -28,6 +28,8 @@ describe('the Dashboard words', () => {
     expect(hourClock(13)).toBe('1:00 PM')
     expect(hourClock(24)).toBe('midnight')
     expect(windowText({ weekday: 2, from: 13, to: 15, visits: 2 })).toBe('Tue 1:00 PM–3:00 PM')
+    // The heat strip's short hour labels carry am/pm
+    expect([9, 11, 12, 14, 0].map(hourShort)).toEqual(['9a', '11a', '12p', '2p', '12a'])
   })
 
   it('names the emptiest time by its middle hour', () => {

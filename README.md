@@ -831,7 +831,12 @@ Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. St
     - the table caption `dash.ringTableNote`;
     - the 14-day line (once, only here), with "Set real times in Services and prices" linking to `/setup/services`;
     - See them opens `/salon/customers?filter=AWAY`.
-  - **Due this week:** the first 4 (name, service, day) and how many Clozest reminds by itself (only the count: who is
+  - **Round 3 (16 Dec):** one tap, one plain result, no pop-ups (Premanshu): a busy hour's line under the strip, a
+    ring group opens Customers on its chip, a due person opens their page, an income month sets the month below.
+    Today opened from Visits shows "‹ Dashboard". Chart words follow the phone's text size; links are 48 px; hour
+    labels "10a"/"2p"; the heat key on one line; heat step 0 a little lighter. Lakshmi's words: "Due in the next 7
+    days", "Nobody is due…", "₹N so far this month"; `dash.dueAuto` deleted. `dash.busyCell` is a draft for her.
+  - **Due (in the next 7 days):** the first 4 (name, service, day) and how many Clozest reminds by itself (only the count: who is
     reminded is never shown, as it would tell who turned the reminders off). "N more" opens Customers on the due
     people (`/salon/customers?filter=DUE`, the backend's DUE list): a selected "Due this week" chip with the due
     count, the other chips as ever, and Back returns to the Dashboard. No new screen.

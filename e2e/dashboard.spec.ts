@@ -63,17 +63,20 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   // plan; no figure in it at all (nothing to mistake for the salon's own), no button, no pop-up
   const previews = page.locator('[data-preview]')
   await expect(previews.getByRole('heading', { level: 2 })).toHaveText([
-    'Your customers', 'Due this week', 'Who comes back', 'Recorded income', 'Best services', 'Each barber',
+    'Your customers', 'Due in the next 7 days', 'Who comes back', 'Recorded income', 'Best services', 'Each barber',
   ])
   for (const [i, plan] of ['Grow', 'Grow', 'Grow', 'Pro', 'Pro', 'Pro'].entries()) {
     const card = previews.nth(i)
     await expect(card).toHaveText(new RegExp(`Available on Clozest ${plan}$`))
-    await expect(card).not.toHaveText(/\d/)
-    await expect(card.locator('svg text')).toHaveCount(0)
+    // The drawn shape holds no words or figures at all (the title may have a number, as "7 days")
     const art = card.locator('[aria-hidden="true"]').filter({ has: page.locator('svg') })
+    await expect(art).toHaveText('')
+    await expect(card.locator('svg text')).toHaveCount(0)
     await expect(art).toHaveCSS('filter', /blur/)
     await expect(card.getByRole('button')).toHaveCount(0)
-    await expect(card.getByRole('link')).toHaveCount(0)
+    // The plan line is a plain link to the plans (no pop-up)
+    await expect(card.getByRole('link')).toHaveText([`Available on Clozest ${plan}`])
+    await expect(card.getByRole('link')).toHaveAttribute('href', '/subscription')
   }
   // Then one plain card with See plans, at the end
   const more = page.getByRole('region', { name: 'More graphs' })
@@ -155,7 +158,7 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(page.getByText('Counted with “come back after 14 days” for every service.')).toHaveCount(1)
   await expect(ring.getByRole('link', { name: 'Set real times in Services and prices' })).toHaveAttribute('href', '/setup/services')
 
-  const due = page.getByRole('region', { name: 'Due this week' })
+  const due = page.getByRole('region', { name: 'Due in the next 7 days' })
   await expect(due).toContainText('9 customers are due for a visit in the next 7 days')
   await expect(due.getByRole('listitem')).toHaveCount(4)
   await expect(due.getByRole('listitem').nth(0)).toContainText('Srinivas Reddy')
@@ -193,11 +196,14 @@ test('Due: "5 more" opens Customers on the due people (no new screen), and Back 
   api.dueCustomerIds = ['c1', 'c2']
   await atSalon(page, context, api)
   await openDashboard(page)
-  await page.getByRole('region', { name: 'Due this week' }).getByRole('link', { name: '5 more' }).click()
+  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: '5 more' }).click()
   await expect(page).toHaveURL(/\/salon\/customers\?filter=DUE$/)
   // The due chip is the one selected, with the card's title; the list holds only the due people, with their count
+  // A plain label with the card's title says what this list is (not a button); no chip is pressed
   const chips = page.getByRole('group', { name: 'Show' })
-  await expect(chips.getByRole('button', { pressed: true })).toHaveText(['Due this week'])
+  await expect(chips.locator('[data-due-label]')).toHaveText('Due in the next 7 days')
+  await expect(chips.getByRole('button', { name: 'Due in the next 7 days' })).toHaveCount(0)
+  await expect(chips.getByRole('button', { pressed: true })).toHaveCount(0)
   await expect(page.getByText('Srinivas Reddy')).toBeVisible()
   await expect(page.getByText('Raju')).toBeVisible()
   await expect(page.getByText('Not due')).toHaveCount(0)
@@ -206,10 +212,75 @@ test('Due: "5 more" opens Customers on the due people (no new screen), and Back 
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(/\/salon\/dashboard$/)
   // Another chip leaves it (and the due chip goes)
-  await page.getByRole('region', { name: 'Due this week' }).getByRole('link', { name: '5 more' }).click()
+  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: '5 more' }).click()
   await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'All' }).click()
   await expect(page.getByText('Not due')).toBeVisible()
-  await expect(page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Due this week' })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Show' }).locator('[data-due-label]')).toHaveCount(0)
+})
+
+test('taps, each with one plain result: a busy hour, a group of customers, a due person, an income month, a day (and back to the Dashboard)', async ({ page, context, api }) => {
+  api.dashboardOn = true
+  api.dashboard.plan = 'PRO'
+  api.customers = [{
+    id: 'due-1', kind: 'ONLINE', name: 'Srinivas Reddy', phone: null, visits: 3, firstVisitAt: new Date(Date.now() - 90 * 86_400_000).toISOString(),
+    lastVisitAt: new Date(Date.now() - 20 * 86_400_000).toISOString(), usual: ['Haircut'], regular: true, newCustomer: false, away: false,
+  }]
+  await atSalon(page, context, api)
+  await openDashboard(page)
+
+  // Busy hours: a cell shows its hour and visits in one line under the strip; the hour labels say am/pm
+  const busy = page.getByRole('region', { name: 'Busy hours' })
+  await busy.locator('[data-cell="2-13"]').click()
+  await expect(busy.getByText(/^Tue 1:00 PM–2:00 PM: \d+ visits? in the last 4 weeks$/)).toBeVisible()
+  await expect(busy.locator('svg text').filter({ hasText: /^\d+[ap]$/ }).first()).toBeAttached()
+
+  // Your customers: a group opens Customers on its chip; Back comes back; "Now and then" has no chip and no link
+  const ring = page.getByRole('region', { name: 'Your customers' })
+  await expect(ring.getByRole('link', { name: /Now and then/ })).toHaveCount(0)
+  await ring.getByRole('link', { name: /^New/ }).click()
+  await expect(page).toHaveURL(/\/salon\/customers\?filter=NEW$/)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL(/\/salon\/dashboard$/)
+  // See them, the same way back
+  await page.getByRole('region', { name: 'Your customers' }).getByRole('button', { name: 'See them' }).click()
+  await expect(page).toHaveURL(/\/salon\/customers\?filter=AWAY$/)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL(/\/salon\/dashboard$/)
+
+  // Due: a person opens their page; Back comes back
+  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: /Srinivas Reddy/ }).click()
+  await expect(page).toHaveURL(/\/salon\/customers\/due-1$/)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL(/\/salon\/dashboard$/)
+
+  // Recorded income: a month's bar sets the month below to it
+  const { thisMonth } = calendar()
+  const twoBack = shiftMonth(thisMonth, -2)
+  await page.getByRole('region', { name: 'Recorded income' }).locator(`g[data-month="${twoBack}"] rect[fill="transparent"]`).click()
+  await expect(page).toHaveURL(new RegExp(`month=${twoBack}`))
+  const longMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  await expect(page.locator('#month-bar')).toContainText(`${longMonths[Number(twoBack.slice(5, 7)) - 1]} ${twoBack.slice(0, 4)}`)
+
+  // Visits: a day opens Today with "‹ Dashboard", which comes back to the same week and month
+  await visits(page).getByRole('button', { name: 'Previous week' }).click()
+  await expect(page).toHaveURL(/week=/)
+  const here = new URL(page.url())
+  await visits(page).getByText('See the numbers').click()
+  await visits(page).getByRole('row').nth(1).getByRole('link').click()
+  await expect(page).toHaveURL(/\/salon\/day\?date=/)
+  await page.getByRole('link', { name: /Dashboard/ }).filter({ hasText: '‹' }).click()
+  await expect(page).toHaveURL(`${here.pathname}${here.search}`)
+})
+
+test('nobody due says so plainly', async ({ page, context, api }) => {
+  api.dashboardOn = true
+  api.dashboard.plan = 'GROW'
+  api.dashboard.dueNone = true
+  await atSalon(page, context, api)
+  await openDashboard(page)
+  const due = page.getByRole('region', { name: 'Due in the next 7 days' })
+  await expect(due).toContainText('Nobody is due for a visit in the next 7 days')
+  await expect(due.getByRole('listitem')).toHaveCount(0)
 })
 
 test('Pro: recorded income against this day last month, one month bar for services and barbers, no More graphs', async ({ page, context, api }) => {

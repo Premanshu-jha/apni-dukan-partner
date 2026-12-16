@@ -68,6 +68,8 @@ export interface DashboardState {
   busyWaiting: number | null
   /** The salon's approval day (null: 1 May of the year before, long ago). */
   approvedOn: string | null
+  /** Nobody due in the next 7 days (Due's count 0, no items). */
+  dueNone?: boolean
 }
 
 export function dashboardView(state: DashboardState, week: string | null, month: string | null): { status: number; body: Json } {
@@ -136,16 +138,19 @@ export function dashboardView(state: DashboardState, week: string | null, month:
         ? { ready: false, visits: state.busyWaiting ?? 0, fromHour: BUSY_FROM, toHour: BUSY_FROM + 11, days: [], emptiest: null, busiest: null, even: false }
         : { ready: true, visits: busyVisits, fromHour: BUSY_FROM, toHour: BUSY_FROM + 11, days: BUSY, emptiest, busiest, even: false },
       customers: grow ? { ready: true, total: 186, fresh: 21, away: 63, regular: 54, other: 48 } : null,
-      due: grow
+      due: grow && state.dueNone
+        ? { count: 0, auto: 0, items: [] }
+        : grow
         ? {
             count: 9,
             auto: 6,
             items: [
               // As the backend: no item says whether that customer gets the reminder (only the count does)
-              { name: 'Srinivas Reddy', service: 'Haircut', dueOn: addDays(cal.today, 1) },
-              { name: 'Raju', service: 'Haircut', dueOn: addDays(cal.today, 2) },
-              { name: 'Mohammed Irfan', service: 'Clean shave', dueOn: addDays(cal.today, 2) },
-              { name: null, service: 'Beard trim', dueOn: addDays(cal.today, 4) },
+              // id: their id on Customers (the first completed visit's), as the backend sends it
+              { id: 'due-1', name: 'Srinivas Reddy', service: 'Haircut', dueOn: addDays(cal.today, 1) },
+              { id: 'due-2', name: 'Raju', service: 'Haircut', dueOn: addDays(cal.today, 2) },
+              { id: 'due-3', name: 'Mohammed Irfan', service: 'Clean shave', dueOn: addDays(cal.today, 2) },
+              { id: 'due-4', name: null, service: 'Beard trim', dueOn: addDays(cal.today, 4) },
             ],
           }
         : null,

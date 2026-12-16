@@ -19,8 +19,8 @@ const FILTERS: { filter: CustomerFilter; label: string; count: keyof CustomersPa
   { filter: 'AWAY', label: 'customers.filterAway', count: 'away' },
 ]
 /**
- * Due (opened from the Dashboard's Due this week, "N more"): no chip of its own; while it is shown it is the selected
- * chip, with the Dashboard card's title. Tapping another chip leaves it.
+ * Due (opened from the Dashboard's Due card, "N more"): no chip of its own; while it is shown, a plain label with the
+ * card's title says what the list is (not a button). Tapping a chip leaves it.
  */
 const DUE = { filter: 'DUE' as const, label: 'dash.dueTitle', count: 'due' as const }
 /** Which count is the chip's. */
@@ -89,7 +89,7 @@ export function Customers() {
   // What an empty answer says: nobody by that name, or nobody on this chip
   const emptyText = settled.trim()
     ? t('customers.noMatch', { query: settled.trim() })
-    : filter === 'DUE' ? t('dash.dueCount', { count: 0 }) : t(NONE[filter])
+    : filter === 'DUE' ? t('dash.dueNone') : t(NONE[filter])
   // A brand-new salon (nothing typed, every customer): no search or chips, one way to bring customers in
   const empty = first !== undefined && settled.trim() === '' && filter === 'ALL' && first.counts.all === 0
   const top = (
@@ -109,10 +109,11 @@ export function Customers() {
             {t(f.label)}
           </Chip>
         ))}
+        {/* Not a button (it has no chip to tap): a label saying what this list is; another chip leaves it */}
         {filter === 'DUE' && (
-          <Chip selected onClick={() => {}}>
+          <span data-due-label className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-brand bg-brand-deep px-4 text-sm font-semibold text-brand-deep-ink">
             {t(DUE.label)}
-          </Chip>
+          </span>
         )}
       </div>
     </>

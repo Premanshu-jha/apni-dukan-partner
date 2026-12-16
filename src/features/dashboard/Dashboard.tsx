@@ -33,7 +33,18 @@ const C = {
   away: '#d28e05',
   other: '#4d6491',
 }
-const HEAT = ['#16335f', '#1d4b8a', '#2667b8', '#3d8ae6', '#7ab8ff', '#c4e0ff']
+// Step 0 a little lighter than the card (#0f2752) so an hour with few visits still reads as a cell
+const HEAT = ['#1b3d6e', '#1f4f90', '#2667b8', '#3d8ae6', '#7ab8ff', '#c4e0ff']
+
+/**
+ * How much the phone's text is scaled (the root font size over 16 px: 1.3 at 130%). The graphs' own words and numbers
+ * are drawn this much bigger, with room made for them, so they follow the phone's text size like the rest of the app.
+ */
+function rootScale(): number {
+  if (typeof document === 'undefined') return 1
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  return Number.isFinite(px) && px > 0 ? px / 16 : 1
+}
 
 const isMonth = (s: string | null): s is string => s !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(s)
 
@@ -123,7 +134,19 @@ export function Dashboard() {
       {data.customers && <RingCard ring={data.customers} default14={data.default14} />}
       {data.due && <DueCard due={data.due} />}
       {data.back && <BackCard back={data.back} />}
-      {data.income && <IncomeCard income={data.income} />}
+      {data.income && (
+        <IncomeCard
+          income={data.income}
+          onMonth={data.month
+            ? (m) => {
+              set('month', m === data.month?.thisMonth ? null : m)
+              // The month bar below shows it: bring it into view (no animation when motion is reduced)
+              const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+              document.getElementById('month-bar')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+            }
+            : null}
+        />
+      )}
       {data.month && (
         <MonthPart month={data.month} asked={askedMonth} onMonth={(m) => set('month', m === data.month?.thisMonth ? null : m)} />
       )}
@@ -176,7 +199,7 @@ function Numbers({ id, caption, head, rows }: { id: string; caption?: string; he
   const t = useT()
   return (
     <details className="rounded-xl border border-line bg-raised/40 px-3">
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-link">{t('dash.seeNumbers')}</summary>
+      <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium text-link">{t('dash.seeNumbers')}</summary>
       <table className="mb-3 w-full text-sm" aria-labelledby={id}>
         {caption && <caption className="py-1 text-left text-muted">{caption}</caption>}
         <thead>
@@ -270,11 +293,15 @@ function VisitsCard({ data, asked, onWeek }: { data: DashboardView; asked: strin
     ? `${t('dash.visitsDone', { count: done })}, ${t('dash.visitsBooked', { count: booked })}`
     : t('dash.visitsThatWeek', { count: done })
   const today = todayIst()
-  const open = (d: DashboardDay) => navigate(`/salon/day?date=${d.date}`)
+  const location = useLocation()
+  // Today on that day, with "‹ Dashboard" back to this week (Today reads state.from)
+  const from = { from: location.pathname + location.search }
+  const open = (d: DashboardDay) => navigate(`/salon/day?date=${d.date}`, { state: from })
+  const k = rootScale()
 
   const W = 300
-  const H = 150
   const base = 118
+  const H = base + 32 * k
   const max = Math.max(4, ...days.map((d) => d.done + d.booked))
   const colW = W / 7
   const bw = 24
@@ -297,11 +324,11 @@ function VisitsCard({ data, asked, onWeek }: { data: DashboardView; asked: strin
               <rect x={x + 0.75} y={base - hd - (d.done ? 2 : 0) - hb + 0.75} width={bw - 1.5} height={Math.max(0, hb - 1.5)} rx="4"
                 fill={C.bar} fillOpacity="0.12" stroke={C.bar} strokeWidth="1.5" />
             )}
-            <text x={cx} y={labelY} textAnchor="middle" fontSize="13" fontWeight={d.done ? 600 : 400} fill={d.done ? C.ink : C.muted}>{label}</text>
-            <text x={cx} y={base + 18} textAnchor="middle" fontSize="12" fontWeight={isToday ? 700 : 400} fill={isToday ? C.ink : C.muted}>
+            <text x={cx} y={labelY} textAnchor="middle" fontSize={13 * k} fontWeight={d.done ? 600 : 400} fill={d.done ? C.ink : C.muted}>{label}</text>
+            <text x={cx} y={base + 18 * k} textAnchor="middle" fontSize={12 * k} fontWeight={isToday ? 700 : 400} fill={isToday ? C.ink : C.muted}>
               {weekdayShort(i + 1)}
             </text>
-            {isToday && <rect x={cx - 10} y={base + 25} width="20" height="3" rx="1.5" fill={C.ink} />}
+            {isToday && <rect x={cx - 10} y={base + 25 * k} width="20" height="3" rx="1.5" fill={C.ink} />}
             {/* The whole column opens that day on Today (the table's links do the same for screen readers) */}
             {!blank(d) && (
               <rect x={colW * i} y="0" width={colW} height={H} fill="transparent" style={{ cursor: 'pointer' }} onClick={() => open(d)} />
@@ -326,7 +353,7 @@ function VisitsCard({ data, asked, onWeek }: { data: DashboardView; asked: strin
   const rows = days.map((d) => {
     const name = dayShort(d.date)
     const cells: ReactNode[] = [
-      blank(d) ? name : <Link to={`/salon/day?date=${d.date}`} className="inline-flex min-h-11 items-center text-link underline">{name}</Link>,
+      blank(d) ? name : <Link to={`/salon/day?date=${d.date}`} state={from} className="inline-flex min-h-12 items-center text-link underline">{name}</Link>,
       d.beforeApproval ? '—' : d.closed && d.done === 0 ? t('dash.closed') : String(d.done),
     ]
     if (isThisWeek) cells.push(d.beforeApproval ? '—' : String(d.booked))
@@ -363,6 +390,8 @@ function VisitsCard({ data, asked, onWeek }: { data: DashboardView; asked: strin
 function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
   const t = useT()
   const navigate = useNavigate()
+  // The cell tapped: one plain line under the strip says its hour and visits (no pop-up)
+  const [picked, setPicked] = useState<{ d: number; i: number } | null>(null)
   if (!busy.ready || busy.fromHour === null || busy.toHour === null) {
     return <WaitCard title={t('dash.busyTitle')} text={t('dash.waitBusy', { count: busy.visits })} />
   }
@@ -370,11 +399,12 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
   const hours = Array.from({ length: busy.toHour - from }, (_, i) => from + i)
   const emptiest = busy.even ? null : busy.emptiest
   const busiest = busy.busiest
+  const k = rootScale()
   const W = 300
-  const labelW = 40
+  const labelW = 40 * k
   const cw = (W - labelW) / hours.length
   const ch = 24
-  const top = 18
+  const top = 18 * k
   const max = Math.max(1, ...busy.days.flat().map((v) => v ?? 0))
   const inWindow = (w: BusyWindow | null, weekday: number, hour: number) => w !== null && w.weekday === weekday && hour >= w.from && hour < w.to
   const hatch = (id: string) => (
@@ -387,21 +417,24 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
     <svg viewBox={`0 0 ${W} ${top + 7 * (ch + 2)}`} width="100%" style={{ display: 'block' }}>
       <defs>{hatch('busy-closed')}</defs>
       {hours.map((h, i) => (i % 2 === 0 ? (
-        <text key={h} x={labelW + i * cw + cw / 2} y="11" textAnchor="middle" fontSize="11" fill={C.muted}>{hourShort(h)}</text>
+        <text key={h} x={labelW + i * cw + cw / 2} y={11 * k} textAnchor="middle" fontSize={11 * k} fill={C.muted}>{hourShort(h)}</text>
       ) : null))}
       {busy.days.map((row, d) => (
         <g key={d}>
-          <text x="0" y={top + d * (ch + 2) + ch / 2 + 4} fontSize="12" fill={C.muted}>{weekdayShort(d + 1)}</text>
+          <text x="0" y={top + d * (ch + 2) + ch / 2 + 4 * k} fontSize={12 * k} fill={C.muted}>{weekdayShort(d + 1)}</text>
           {row.map((v, i) => {
             const x = labelW + i * cw + 1
             const yy = top + d * (ch + 2)
             if (v === null) return <rect key={i} x={x} y={yy} width={cw - 2} height={ch} rx="3" fill="url(#busy-closed)" />
             const step = Math.min(HEAT.length - 1, Math.floor((v / max) * HEAT.length))
             return (
-              <g key={i}>
+              <g key={i} data-cell={`${d + 1}-${hours[i]}`} style={{ cursor: 'pointer' }} onClick={() => setPicked({ d, i })}>
                 <rect x={x} y={yy} width={cw - 2} height={ch} rx="3" fill={HEAT[step]} />
                 {inWindow(emptiest, d + 1, hours[i]) && (
                   <rect x={x + 1} y={yy + 1} width={cw - 4} height={ch - 2} rx="2.5" fill="none" stroke={C.ink} strokeWidth="2" />
+                )}
+                {picked?.d === d && picked.i === i && (
+                  <rect x={x + 0.5} y={yy + 0.5} width={cw - 3} height={ch - 1} rx="3" fill="none" stroke={C.ink} strokeWidth="1" strokeDasharray="3 2" />
                 )}
               </g>
             )
@@ -412,10 +445,10 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
   )
   const scale = (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted" aria-hidden="true">
-      {/* Wraps as a whole line when the words are long (Tamil at 130% on a 360 px phone) */}
-      <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {/* "Fewer ■■■ More" stays on one line (smaller squares at 360 px); the Closed key may go under it */}
+      <span className="inline-flex min-w-0 flex-nowrap items-center gap-x-1.5 whitespace-nowrap">
         <span>{t('dash.busyFewer')}</span>
-        {HEAT.map((c) => <span key={c} className="inline-block h-3 w-5 shrink-0 rounded-sm" style={{ background: c }} />)}
+        {HEAT.map((c) => <span key={c} className="inline-block h-3 w-3.5 shrink-0 rounded-sm" style={{ background: c }} />)}
         <span>{t('dash.busyMore')}</span>
       </span>
       <span className="ml-auto inline-flex items-center gap-1">
@@ -443,6 +476,15 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
       table={<Numbers id="g-busy" caption={t('dash.busyTotalNote')} head={[t('dash.colHour'), t('dash.colVisits')]} rows={rows} />}
     >
       <div aria-hidden="true" className="w-full">{svg}</div>
+      {/* The tapped cell's line (every cell's number is in the table for screen readers) */}
+      <p aria-live="polite" className="min-h-6 text-sm font-medium empty:hidden">
+        {picked && busy.days[picked.d][picked.i] !== null
+          ? t('dash.busyCell', {
+            when: windowText({ weekday: picked.d + 1, from: hours[picked.i], to: hours[picked.i] + 1, visits: 0 }),
+            count: busy.days[picked.d][picked.i] ?? 0,
+          })
+          : ''}
+      </p>
       {scale}
       <ul className="flex flex-col gap-1 text-sm">
         {emptiest && (
@@ -475,13 +517,17 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
 function RingCard({ ring, default14 }: { ring: NonNullable<DashboardView['customers']>; default14: boolean }) {
   const t = useT()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Customers on a group's chip, and Back comes here again ("Now and then" has no chip: not a link)
+  const from = { from: location.pathname + location.search }
+  const k = rootScale()
   if (!ring.ready) return <WaitCard title={t('dash.customersTitle')} text={t('dash.waitCustomers', { count: ring.total })} />
   // The order each customer is placed in (one group each)
   const parts = [
-    { key: 'fresh', label: t('customers.filterNew'), n: ring.fresh, colour: C.fresh },
-    { key: 'away', label: t('dash.ringAway'), n: ring.away, colour: C.away },
-    { key: 'regular', label: t('dash.ringRegular'), n: ring.regular, colour: C.regular },
-    { key: 'other', label: t('dash.ringOther'), n: ring.other, colour: C.other },
+    { key: 'fresh', label: t('customers.filterNew'), n: ring.fresh, colour: C.fresh, chip: 'NEW' },
+    { key: 'away', label: t('dash.ringAway'), n: ring.away, colour: C.away, chip: 'AWAY' },
+    { key: 'regular', label: t('dash.ringRegular'), n: ring.regular, colour: C.regular, chip: 'REGULAR' },
+    { key: 'other', label: t('dash.ringOther'), n: ring.other, colour: C.other, chip: null },
   ]
   const R = 52
   const L = 2 * Math.PI * R
@@ -511,30 +557,44 @@ function RingCard({ ring, default14 }: { ring: NonNullable<DashboardView['custom
         <div aria-hidden="true" className="mx-auto shrink-0">
           <svg viewBox="0 0 140 140" width="140" height="140" style={{ display: 'block' }}>
             {arcs}
-            <text x="70" y="72" textAnchor="middle" fontSize="26" fontWeight="700" fill={C.ink}>{ring.total}</text>
-            <text x="70" y="90" textAnchor="middle" fontSize="11" fill={C.muted}>{totalWords}</text>
+            <text x="70" y={72 + 3 * (k - 1)} textAnchor="middle" fontSize={26 * k} fontWeight="700" fill={C.ink}>{ring.total}</text>
+            <text x="70" y={90 + 6 * (k - 1)} textAnchor="middle" fontSize={11 * k} fill={C.muted}>{totalWords}</text>
           </svg>
         </div>
         <ul className="flex min-w-0 flex-col gap-2 text-sm">
-          {parts.map((p) => (
-            <li key={p.key} className="flex items-start gap-2">
-              <span aria-hidden="true" className="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm" style={{ background: p.colour }} />
-              <span className="min-w-0 flex-1 break-words">{p.label}</span>
-              <span className="shrink-0 font-semibold tabular-nums">{p.n}</span>
-            </li>
-          ))}
+          {parts.map((p) => {
+            const row = (
+              <>
+                <span aria-hidden="true" className="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm" style={{ background: p.colour }} />
+                <span className="min-w-0 flex-1 break-words">{p.label}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{p.n}</span>
+              </>
+            )
+            return (
+              <li key={p.key}>
+                {p.chip ? (
+                  <Link to={`/salon/customers?filter=${p.chip}`} state={from}
+                    className="flex min-h-12 items-start gap-2 rounded-lg py-2 text-link underline-offset-2 hover:underline">
+                    {row}
+                  </Link>
+                ) : (
+                  <div className="flex min-h-12 items-start gap-2 py-2">{row}</div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </div>
       {/* Once, here (not on Due): every service still has the default "come back after 14 days" */}
       {default14 && (
         <div className="flex flex-col text-sm">
           <p className="text-muted">{t('dash.default14')}</p>
-          <Link to="/setup/services" className="inline-flex min-h-11 items-center self-start text-link underline">
+          <Link to="/setup/services" className="inline-flex min-h-12 items-center self-start text-link underline">
             {t('dash.default14Set', { place: t('setup.servicesTitle') })}
           </Link>
         </div>
       )}
-      <Button variant="secondary" className="w-full" onClick={() => navigate('/salon/customers?filter=AWAY')}>{t('dash.seeThem')}</Button>
+      <Button variant="secondary" className="w-full" onClick={() => navigate('/salon/customers?filter=AWAY', { state: from })}>{t('dash.seeThem')}</Button>
     </GraphCard>
   )
 }
@@ -549,22 +609,26 @@ function DueCard({ due }: { due: NonNullable<DashboardView['due']> }) {
   const here = location.pathname + location.search
   const more = due.count - due.items.length
   return (
-    <GraphCard id="g-due" title={t('dash.dueTitle')} sentence={t('dash.dueCount', { count: due.count })}>
+    <GraphCard id="g-due" title={t('dash.dueTitle')} sentence={due.count === 0 ? t('dash.dueNone') : t('dash.dueCount', { count: due.count })}>
       {due.items.length > 0 && (
         <ul className="flex flex-col gap-2">
           {due.items.map((d, i) => (
-            <li key={`${d.dueOn}-${i}`} className="flex flex-col gap-0.5 rounded-xl border border-line bg-raised/40 px-3 py-2">
-              <span className="font-semibold break-words">{d.name ?? t('day.customer')}</span>
-              <span className="text-sm text-muted">
-                {[d.service ? serviceName(d.service) : null, t('dash.dueOn', { day: dayShort(d.dueOn) })].filter(Boolean).join(' · ')}
-              </span>
+            <li key={`${d.id}-${i}`}>
+              {/* Their page (visits, number), and Back comes here again */}
+              <Link to={`/salon/customers/${d.id}`} state={{ from: here, name: d.name }}
+                className="flex min-h-12 flex-col gap-0.5 rounded-xl border border-line bg-raised/40 px-3 py-2 hover:bg-raised">
+                <span className="font-semibold text-link break-words">{d.name ?? t('day.customer')}</span>
+                <span className="text-sm text-muted">
+                  {[d.service ? serviceName(d.service) : null, t('dash.dueOn', { day: dayShort(d.dueOn) })].filter(Boolean).join(' · ')}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
       )}
       {/* The due people on Customers (the same rule as this card), and Back comes here again */}
       {more > 0 && (
-        <Link to="/salon/customers?filter=DUE" state={{ from: here }} className="inline-flex min-h-11 min-w-11 items-center self-start text-sm text-link underline">
+        <Link to="/salon/customers?filter=DUE" state={{ from: here }} className="inline-flex min-h-12 min-w-12 items-center self-start text-sm text-link underline">
           {t('dash.dueMore', { count: more })}
         </Link>
       )}
@@ -608,31 +672,36 @@ function BackCard({ back }: { back: NonNullable<DashboardView['back']> }) {
 
 // ---------- Pro ----------
 
-function IncomeCard({ income }: { income: NonNullable<DashboardView['income']> }) {
+/**
+ * onMonth: a tap on a month's bar sets Best services and Each barber to that month (null: no month view on this plan).
+ */
+function IncomeCard({ income, onMonth }: { income: NonNullable<DashboardView['income']>; onMonth: ((m: string) => void) | null }) {
   const t = useT()
+  const k = rootScale()
   const months = income.months
   const now = months[months.length - 1]
   const byNow = income.lastMonthByNowPaise
   const sentence = byNow === null
-    ? `₹${amount(now.paise)} ${t('dash.incomeSoFar')}`
+    ? t('dash.incomeThisMonth', { amount: amount(now.paise) })
     : t(now.paise >= byNow ? 'dash.incomeMore' : 'dash.incomeLess', { amount: amount(now.paise), diff: amount(Math.abs(now.paise - byNow)) })
   const W = 300
-  const left = 30
+  // The axis words' column grows with the text size, so "40K" is never cut at 130%
+  const left = 30 * k
   const base = 128
   const topRupees = niceTop(Math.max(...months.map((m) => m.paise / 100)))
   const colW = (W - left - 14) / months.length
   const bw = 24
   const y = (rupeesValue: number) => (rupeesValue / topRupees) * (base - 26)
   const svg = (
-    <svg viewBox={`0 0 ${W} ${base + 36}`} width="100%" style={{ display: 'block' }}>
+    <svg viewBox={`0 0 ${W} ${base + 36 * k}`} width="100%" style={{ display: 'block' }}>
       {[topRupees / 3, (2 * topRupees) / 3].map((v) => (
         <g key={v}>
           <line x1={left} x2={W} y1={base - y(v) + 0.5} y2={base - y(v) + 0.5} stroke={C.axis} strokeOpacity="0.6" />
-          <text x={left - 6} y={base - y(v) + 4} textAnchor="end" fontSize="11" fill={C.muted}>{shortRupees(v)}</text>
+          <text x={left - 6} y={base - y(v) + 4} textAnchor="end" fontSize={11 * k} fill={C.muted}>{shortRupees(v)}</text>
         </g>
       ))}
       <line x1={left} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={C.axis} />
-      <text x={left - 6} y={base + 4} textAnchor="end" fontSize="11" fill={C.muted}>0</text>
+      <text x={left - 6} y={base + 4} textAnchor="end" fontSize={11 * k} fill={C.muted}>0</text>
       {months.map((m, i) => {
         const cx = left + colW * i + colW / 2
         const x = cx - bw / 2
@@ -643,15 +712,20 @@ function IncomeCard({ income }: { income: NonNullable<DashboardView['income']> }
         const lx = last ? W : cx
         const anchor = last ? 'end' : 'middle'
         return (
-          <g key={m.month}>
+          <g key={m.month} data-month={m.month}>
             {!m.beforeApproval && h > 0 && (m.soFar
               ? <path d={`M${x + 0.75} ${base}v${-Math.max(0, h - 4.75)}a4 4 0 0 1 4-4h${bw - 9.5}a4 4 0 0 1 4 4v${Math.max(0, h - 4.75)}`} fill={C.bar} fillOpacity="0.12" stroke={C.bar} strokeWidth="1.5" />
               : <path d={`M${x} ${base}v${-Math.max(0, h - 4)}a4 4 0 0 1 4-4h${bw - 8}a4 4 0 0 1 4 4v${Math.max(0, h - 4)}z`} fill={hi ? C.bar : C.barMuted} />)}
             {hi && !m.beforeApproval && (
-              <text x={lx} y={base - h - 7} textAnchor={anchor} fontSize="12" fontWeight="600" fill={C.ink}>{rupees(Math.round(m.paise / 100) * 100)}</text>
+              <text x={lx} y={base - h - 7} textAnchor={anchor} fontSize={12 * k} fontWeight="600" fill={C.ink}>{rupees(Math.round(m.paise / 100) * 100)}</text>
             )}
-            <text x={cx} y={base + 17} textAnchor="middle" fontSize="12" fontWeight={m.soFar ? 700 : 400} fill={hi ? C.ink : C.muted}>{monthShort(m.month)}</text>
-            {m.soFar && <text x={lx} y={base + 31} textAnchor={anchor} fontSize="11" fill={C.muted}>{t('dash.incomeSoFar')}</text>}
+            <text x={cx} y={base + 17 * k} textAnchor="middle" fontSize={12 * k} fontWeight={m.soFar ? 700 : 400} fill={hi ? C.ink : C.muted}>{monthShort(m.month)}</text>
+            {m.soFar && <text x={lx} y={base + 31 * k} textAnchor={anchor} fontSize={11 * k} fill={C.muted}>{t('dash.incomeSoFar')}</text>}
+            {/* The whole column sets the month below (the month bar's arrows do the same for screen readers) */}
+            {onMonth && (
+              <rect x={left + colW * i} y="0" width={colW} height={base + 36 * k} fill="transparent" style={{ cursor: 'pointer' }}
+                onClick={() => onMonth(m.month)} />
+            )}
           </g>
         )
       })}
@@ -714,7 +788,7 @@ function MonthPart({ month, asked, onMonth }: { month: NonNullable<DashboardView
     : t('dash.waitMonth')
   return (
     <>
-      <div aria-live="polite">
+      <div id="month-bar" aria-live="polite" className="scroll-mt-4">
         <PeriodBar
           name={monthName(month.month, month.thisMonth)}
           prevLabel={t('dash.monthPrev')}
@@ -881,7 +955,7 @@ function PreviewArt({ shape }: { shape: PreviewShape }) {
   )
 }
 
-/** A graph of a higher plan: its title, its shape blurred and dimmed, a lock and the plan it comes with. No tap. */
+/** A graph of a higher plan: its title, its shape blurred and dimmed, and a plain link with a lock and its plan. */
 function PreviewCard({ id, title, plan, shape }: { id: string; title: string; plan: string; shape: PreviewShape }) {
   const t = useT()
   return (
@@ -891,9 +965,12 @@ function PreviewCard({ id, title, plan, shape }: { id: string; title: string; pl
         <div aria-hidden="true" className="pointer-events-none select-none opacity-40 blur-[3px]">
           <PreviewArt shape={shape} />
         </div>
-        <p className="absolute inset-0 flex items-center justify-center gap-2 px-2 text-center text-sm font-medium break-words">
-          <span className="shrink-0 text-muted"><LineIcon name="lock" size={18} /></span>
-          <span>{t('customers.availableOn', { plan })}</span>
+        {/* A plain link to the plans (no pop-up); the subscription until the Plan screen exists */}
+        <p className="absolute inset-0 flex items-center justify-center px-2 text-center text-sm font-medium break-words">
+          <Link to="/subscription" className="inline-flex min-h-12 items-center gap-2 text-link underline">
+            <span className="shrink-0"><LineIcon name="lock" size={18} /></span>
+            <span>{t('customers.availableOn', { plan })}</span>
+          </Link>
         </p>
       </div>
     </section>
@@ -920,7 +997,7 @@ function MoreGraphs({ plan }: { plan: SalonPlan }) {
         <div className="flex min-w-0 flex-1 flex-col gap-2 break-words">
           <h2 id="more-graphs" className="font-medium">{t('dash.moreGraphs')}</h2>
           {/* No Plan screen yet: the subscription is where the plans will be */}
-          <Link to="/subscription" className="inline-flex min-h-11 items-center self-start text-sm text-link underline">{t('customers.seePlans')}</Link>
+          <Link to="/subscription" className="inline-flex min-h-12 min-w-12 items-center self-start text-sm text-link underline">{t('customers.seePlans')}</Link>
         </div>
       </section>
     </>

@@ -62,7 +62,8 @@ export function shiftMonth(month: string, by: number): string {
 export const hourClock = (hour: number) => clock12(`${String(hour).padStart(2, '0')}:00`)
 
 /** The short hour on the heat strip's top axis: "10", "12", "2" (AM and PM are in the lines and the table). */
-export const hourShort = (hour: number) => String(hour % 12 === 0 ? 12 : hour % 12)
+/** The heat strip's hour labels with am/pm, short: "10a", "2p" (every app language writes AM/PM). */
+export const hourShort = (hour: number) => `${hour % 12 === 0 ? 12 : hour % 12}${hour < 12 ? 'a' : 'p'}`
 
 /** "Tue 1:00 PM–3:00 PM" for a window of hours. */
 export function windowText(w: BusyWindow): string {

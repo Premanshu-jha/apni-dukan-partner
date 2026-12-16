@@ -427,7 +427,8 @@ export interface DashboardView {
   /** Grow and Pro; null on Start. */
   customers: { ready: boolean; total: number; fresh: number; away: number; regular: number; other: number } | null
   /** auto: how many Clozest reminds by itself (only the count: no item says who). */
-  due: { count: number; auto: number; items: { name: string | null; service: string | null; dueOn: string }[] } | null
+  /** id: the customer's id as on Customers (their page: /salon/customers/{id}). */
+  due: { count: number; auto: number; items: { id: string; name: string | null; service: string | null; dueOn: string }[] } | null
   back: { ready: boolean; months: { month: string; back: number; total: number }[] } | null
   /** Pro only. */
   income: { months: { month: string; paise: number; soFar: boolean; beforeApproval: boolean }[]; lastMonthByNowPaise: number | null } | null

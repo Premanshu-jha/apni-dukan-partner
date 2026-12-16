@@ -34,6 +34,10 @@
   "busyMore": "More",
   "busyBusiest": "Busiest: {when}",
   "busyQuietest": "Emptiest: {when}",
+  "busyCell": {
+    "one": "{when}: 1 visit in the last 4 weeks",
+    "other": "{when}: {count} visits in the last 4 weeks"
+  },
   "closed": "Closed",
   "runOffer": "Run an offer",
   "runOfferSub": "Pick a time and a discount. You check it before anything is sent.",
@@ -51,13 +55,13 @@
   "ringAway": "Haven't come lately",
   "ringOther": "Now and then",
   "seeThem": "See them",
-  "dueTitle": "Due this week",
+  "dueTitle": "Due in the next 7 days",
   "dueCount": {
     "one": "1 customer is due for a visit in the next 7 days",
     "other": "{count} customers are due for a visit in the next 7 days"
   },
+  "dueNone": "Nobody is due for a visit in the next 7 days",
   "dueOn": "Due {day}",
-  "dueAuto": "Gets Clozest's reminder",
   "dueAutoCount": {
     "one": "1 of them gets Clozest's reminder by itself.",
     "other": "{count} of them get Clozest's reminder by themselves."
@@ -76,6 +80,7 @@
   "incomeMore": "₹{amount} so far this month, ₹{diff} more than by this day last month",
   "incomeLess": "₹{amount} so far this month, ₹{diff} less than by this day last month",
   "incomeSoFar": "so far",
+  "incomeThisMonth": "₹{amount} so far this month",
   "incomeWhat": "Visits done in the app, at their booked price (the offer price inside an offer's hours; \"from\" prices at their starting price). Not the cash in your drawer.",
   "servicesTitle": "Best services",
   "servicesSentence": "{name} brings in the most: ₹{amount} this month",
