@@ -1365,6 +1365,8 @@ export class MockApi {
         userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
         plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
       }
+      // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
+      this.growPro.roster.host = this
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
