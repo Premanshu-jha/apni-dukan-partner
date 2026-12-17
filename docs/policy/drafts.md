@@ -355,8 +355,13 @@ action").
 
 **The first WhatsApp to a number** (one line added once, to the first message; the notice for a walk-in, who has no
 app; DPDP Rules r. 3(c) asks for a link):
-> You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy:
-> clozest.in/privacy?lang={lang}#walk-in. Reply STOP to stop all WhatsApp from Clozest.
+> You get this because you said yes at {salon}.
+> See {salon} on Clozest: clozest.in/?from={salonCode}
+> Privacy: clozest.in/privacy?lang={lang}#walk-in
+> Reply STOP to stop all WhatsApp from Clozest.
+
+(Four lines: each link ends its own line with nothing after it, because some phones take a following full stop into
+the address. In section 3.6, `<br>` marks these line breaks.)
 
 Round 5 (Aman; the salon link is the founder's decision): the START line moves to the reply to STOP (3.6), so the
 first message stays short and START is told at the moment it is needed. `{lang}` is the template's own language
@@ -476,11 +481,11 @@ with the first-message line in place of the last sentence. Values in braces are 
 
 | Kind | Category | Usual form | First form |
 |---|---|---|---|
-| T1 `REMINDER` (salon, time, barber) | Utility | Reminder: your time at {salon} is today at {time}, with {barber}. Reply STOP to stop messages. | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| T2 `COME_BACK` (service, salon) | Marketing | Time for your next {service} at {salon}? Reply STOP to stop messages. | Time for your next {service} at {salon}? You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| T3 `BIRTHDAY` (name, salon) | Marketing | Happy birthday, {name}! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| T3 `BIRTHDAY_NO_NAME` (salon) | Marketing | Happy birthday! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| T4 `STARTED` (none) | Utility | You'll get WhatsApp messages from Clozest again. Reply STOP to stop messages. | You'll get WhatsApp messages from Clozest again. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T1 `REMINDER` (salon, time, barber) | Utility | Reminder: your time at {salon} is today at {time}, with {barber}. Reply STOP to stop messages. | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| T2 `COME_BACK` (service, salon) | Marketing | Time for your next {service} at {salon}? Reply STOP to stop messages. | Time for your next {service} at {salon}? You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| T3 `BIRTHDAY` (name, salon) | Marketing | Happy birthday, {name}! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| T3 `BIRTHDAY_NO_NAME` (salon) | Marketing | Happy birthday! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| T4 `STARTED` (none) | Utility | You'll get WhatsApp messages from Clozest again. Reply STOP to stop messages. | You'll get WhatsApp messages from Clozest again.<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
 | T5 `STOPPED`, the reply to STOP (none; new) | Utility | Done. You won't get WhatsApp messages from Clozest any more. To get them again, send START to this number. | — (never a first message: the number wrote to us) |
 
 Notes:
