@@ -13,6 +13,10 @@ test("a kirana's people see only kirana screens, and a salon's only salon screen
   }
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Khata' })).toBeVisible()
   expect(api.calls.some((c) => c.path.startsWith('/api/v1/salon'))).toBe(false)
+  // The counter's own reads land first: a kirana call of this page still on its way would be counted below as the
+  // salon's (it was a flake, 10 in 20 on main: the counter's products read arriving after `before`)
+  await expect.poll(() => api.calls.some((c) => c.path === '/api/v1/kirana/products')).toBe(true)
+  await page.waitForLoadState('networkidle')
 
   api.approvedSalon('OWNER')
   const before = api.calls.length

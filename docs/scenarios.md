@@ -1246,3 +1246,64 @@ The Salon tab's second row opens Customers (`src/features/customers/Customers.ts
 | C36 | Shared phone | Signing out after searching a customer, then an app update | — | The screen to come back to after an update (it can hold "?q=Raju") is forgotten at sign-out | — | unit session.test "signing out…" | OK-tested |
 | C37 | Many at once | A server busy with big salons' lists | 503 `SERVICE_BUSY` with `Retry-After: 2` (backend 18.30) | Waits as Retry-After says, tries again and shows the list; still signed in | SCT `aBurstOfListsOnOneServer…` | e2e:customers "a busy server (503 SERVICE_BUSY…)" (once, then the list; the wait ≥ 2 s) | OK-tested |
 | C38 | Pages | A customer completes a visit while the owner is on page 2 | Keyset: not on this load's later pages (backend 18.31) | A reload, or coming back after a minute, shows them at the top | — | — | Accepted (by design) |
+
+## The owner's Dashboard — 2026-12-16 (backend #108, V120; off until the plans launch)
+
+The spec, and the table of what an owner will obviously try on every graph (with the NOT handled list), are in `docs/dashboard/spec.md`.
+
+The owner's second tab, while `GET /api/v1/salon/dashboard/status` says `enabled` (`src/features/dashboard/Dashboard.tsx`, `GET /api/v1/salon/dashboard?week=&month=`). Rows D1–D32 are the design's 32 scenarios (round 2b); D33 on are the app's own. Backend tests: `DIT` = SalonDashboardIntegrationTest, `DT` = SalonDashboardTest (backend `docs/scenarios.md` section 19). App tests: e2e:dashboard = `e2e/dashboard.spec.ts`, unit dashText = `src/features/dashboard/dashText.test.ts`.
+
+| # | Journey | Scenario | API behaviour (status + code, from the code) | App behaviour (screen, from the code) | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| D1 | Visits | Go back in time | `week=` a Monday, 12 back or the week of approval | ‹ › with "Last week", "30 Nov–6 Dec"; ‹ `aria-disabled` at the furthest week | DIT `anEarlierWeek…` | e2e:dashboard "earlier weeks by the arrows…", unit dashText | OK-tested |
+| D2 | Busy hours | Go back | No (always the last 4 open days of each weekday) | "Visits starting in each hour, on the last 4 days of each weekday the salon was open." | DIT `busyHoursCount…` | e2e:dashboard "the owner finds…" | OK-tested |
+| D3 | Grow | Go back on customers / due / who comes back | No: "now", and 3 months | — | DIT Grow tests | e2e:dashboard "Grow…" | OK-tested |
+| D4 | Income | Go back | 6 months in one answer | No arrows | DIT `recordedIncome…` | e2e:dashboard "Pro…" | OK-tested |
+| D5 | Services, barbers | Last month | `month=`, 5 back | One month bar above Best services for both cards; "…that month" sentences | DIT `bestServices…` | e2e:dashboard "Pro…" | OK-tested |
+| D6 | Visits | Tap a bar | Each day's `date` | Opens Today on that day (bar, or the table's link); not for closed days or days before approval | — | e2e:dashboard "earlier weeks…" (the table link; Back keeps the week) | OK-tested (the bar's tap: by code, the same navigate) |
+| D7 | Visits | One barber only | Everyone only | — | — | — | Decision (Pro's Each barber) |
+| D8 | Income | This month vs last | `lastMonthByNowPaise` | "₹28,450 so far this month, ₹2,350 more than by this day last month" | DIT `recordedIncome…` | e2e:dashboard "Pro…" | OK-tested |
+| D9 | Visits | Monday morning | This week from Monday (backend 19.9) | "N visits so far this week, and M more booked" | DT `mondayMorningIsThisWeeksFirstDay` | e2e:dashboard "the owner finds…" runs on whatever weekday CI runs (the mock's week is always the real one) | OK-tested (backend) / OK-untested (app on a Monday specifically: the same sentence) |
+| D10 | Month | The 1st of a month | Not ready (under 10 visits) | Both cards' wait text; ‹ gives last month | DIT `bestServices…` (November) | — | OK-tested (backend) / OK-untested (app: the same WaitCard as Busy hours) |
+| D11 | Income | 31st vs a 30-day month | Capped at last month's end | — | DT `lastMonthByThisDay…` | — | OK-tested (backend) |
+| D12 | Any | Midnight | India dates; the kept core per India day (backend 19.12) | "Updated 4:05 PM · India time" | DT `crossingMidnightInIndiaReadsDueFromTheNewDay`, DIT `aVisitNearMidnightInIndia…` | e2e:dashboard "the owner finds…" (the India-time header only) | OK-tested (backend) / OK-untested (app across midnight: it reads again every 5 minutes) |
+| D13 | Visits, busy | Closed on Sundays | `closed` this week; a past week never closed by today's weekly off (no hours history); dated closed days always | This week "—" and no bar; a past Sunday its visits (0) with its link; hatched cells "Closed" | DIT `thisWeeksVisits…`, `aPastWeekIsNeverClosedByTodaysWeeklyOff` | e2e:dashboard "earlier weeks…" (the closed Thursday only; the past Sunday 0 with a link) | OK-tested |
+| D14 | Busy | A holiday week | Each weekday's last 4 open days | — | DIT `busyHoursCount…` | — | OK-tested (backend) |
+| D15 | Visits | A barber on leave | True numbers | — | — | — | OK-untested (nothing special) |
+| D16 | Barbers | A barber added mid-month | `from` | "Suresh · 31 visits · from 10 Dec" | DIT `bestServices…` | e2e:dashboard "Pro…" | OK-tested |
+| D17 | Barbers | A barber removed | Stays | His row | DIT `bestServices…` | — | OK-tested (backend) |
+| D18 | Barbers | A visit given to another barber | The barber it ended with | — | — | — | OK-untested (by design) |
+| D19 | Any | Walk-ins only | Counted; in customers only with a name or number | — | DIT `yourCustomers…` | — | OK-tested (backend) |
+| D20 | Any | Nobody taps Start | No-shows count nowhere | "done in the app" in the notes | DIT `thisWeeksVisits…` | e2e:dashboard "the owner finds…" (the note) | OK-tested |
+| D21 | Visits | A booking moved | Fresh this week | Booked bars change on the next read | DIT `thisWeekIsReadFresh…` | e2e:dashboard "a walk-in added marks…" (read again) | OK-tested |
+| D22 | Visits | A booking cancelled | Leaves `booked` | — | DIT `thisWeeksVisits…` | — | OK-tested (backend) |
+| D23 | Services | Price changed or renamed | Booked price; name now | — | DIT `bestServices…` | — | OK-tested (backend) |
+| D24 | Services | A service switched off | Still listed | — | DIT `bestServices…` | — | OK-tested (backend) |
+| D25 | Visits | Weeks before approval | `beforeApproval`; 400 before its week | "—" | DIT `anEarlierWeek…` | — | OK-tested (backend) |
+| D26 | Offline | Offline, then ‹ | (no call) | "You're offline. Connect to the internet and tap Previous week again."; the graphs stay; nothing asked | — | e2e:dashboard "offline…" | OK-tested |
+| D27 | Plans | A lower plan | Only its sections | Each higher plan's graphs as blurred previews where they would stand (made-up shapes, no figures), then one See plans card (Start: Grow's and Pro's; Grow: Pro's; Pro: none) | DT `theDefaultPlan…` | e2e:dashboard "the owner finds…", "Grow…", "Pro…" | OK-tested |
+| D28 | Roles | A helper or barber | `/status` enabled false; 403 `NOT_ALLOWED` | No tab; the address goes to Home (`RoleOnly OWNER`), nothing asked | DIT `onlyTheOwnerHas…` | e2e:dashboard "helpers and barbers…", unit partner.test (tabs) | OK-tested |
+| D29 | Freshness | A walk-in added while the Dashboard is open | This week fresh | Marked out of date by `refreshSalonWork`; read again on opening, at most every 30 s while on screen | DIT `thisWeekIsReadFresh…` | e2e:dashboard "a walk-in added marks…" | OK-tested |
+| D30 | Visits | Tap a future day this week | Its date | Today on that day | — | e2e:dashboard "earlier weeks…" (same link) | OK-tested |
+| D31 | Bar | 130% text in Tamil at 360 px | — | Five tabs, labels wrap, ≥ 4 px apart, none past its column or the screen; the Dashboard past no edge (the heat strip's key wraps) | — | e2e:dashboard "at 360 px with 130% text in Tamil…" | OK-tested |
+| D32 | Barbers | A barber added mid-month | As D16 | As D16 | DIT | e2e:dashboard "Pro…" | OK-tested |
+| D33 | Switch | The backend off (default) | 404 `DASHBOARD_OFF`; `/status` enabled false | No tab; the address goes to Today | DT `offTheDashboard…` | e2e:dashboard "with the backend off…" | OK-tested |
+| D34 | Empty | No visit and no booking yet | `hasAny: false` | "Your graphs start with your first visit", one orange Share your salon; no More graphs | DIT `aSalonWithNothingYet…` | e2e:dashboard "a salon with nothing yet…" | OK-tested |
+| D35 | Errors | Offline at the first open | — | Try again and Write to us; Try again shows the graphs | — | e2e:dashboard "offline…" | OK-tested |
+| D36 | Errors | A read fails with graphs on screen | — | The graphs stay with "You're offline. These are the graphs from {time}." (the header's time); another error: the red line and Write to us | — | e2e:dashboard "offline…" | OK-tested (offline) / OK-untested (other errors: the same ErrorBanner as elsewhere) |
+| D37 | a11y | The arrows at their ends | — | `aria-disabled="true"`, no `disabled`, still focusable; Enter does nothing | — | e2e:dashboard "earlier weeks…" | OK-tested |
+| D38 | a11y | A new week or month | — | One polite region with the week's name and sentence; the month bar's holds the month and both sentences | — | e2e:dashboard "earlier weeks…", "Pro…" | OK-tested |
+| D39 | Busy | Not ready | `ready: false`, `visits` | "Busy hours show after 4 weeks and 100 visits. N visits so far."; no Run an offer | DIT `busyHoursWait…` | e2e:dashboard "busy hours wait…" | OK-tested |
+| D40 | Orange | Where each orange goes | — | Run an offer is the one orange (Share your salon on the empty state) | — | e2e:dashboard (expectOrangePlacement) | OK-tested |
+| D41 | Words | 6 languages | — | `dash.json` 93 keys as Lakshmi reviewed (Telugu spacing per the app's rule); 4 reused keys (`customers.availableOn`, `customers.seePlans`, `plans.grow`, `plans.pro`) are Riya's drafts, not reviewed | — | i18n.test (keys, blanks, spacing) | OK-tested / review open for the 4 keys |
+| D42 | Old backend | The new app against a backend without the Dashboard | `/status` 404 | No tab, the bar exactly as before (equal columns), the address goes to Today | — | e2e:dashboard "an older backend without the Dashboard (404 on /status)…" | OK-tested |
+| D43 | Due | "N more" | `GET /salon/customers?filter=DUE` (backend 19.49): the card's people, `counts.due` | Customers with a plain "Due in the next 7 days" label (not a button; no chip pressed), the due people and their count; another chip leaves it; Back returns to the Dashboard | DIT `dueThisWeek…` | e2e:dashboard "Due: the card and N more show the same people…" (the card built from the same people as the list) | OK-tested |
+| D44 | Due | Who gets the reminder | Only `due.auto` (a count); no per-item flag (backend 19.48) | "N of them get Clozest's reminder by themselves."; no item says it | DIT `dueThisWeek…` | e2e:dashboard "Grow…" | OK-tested |
+| D45 | Plans | Previews hold no real figure | — | The drawn art has no text, no svg text, is `aria-hidden` and blurred; no button; each preview has one plain link, "Available on {plan}", to `/subscription` | — | e2e:dashboard "the owner finds…" | OK-tested |
+| D46 | Customers | The other chips after the DUE list exists | Their answers unchanged (no `due` field) | As before | SalonCustomersIntegrationTest (exact counts), DIT `dueThisWeek…` (`due` only on DUE) | e2e:customers (all 15 unchanged) | OK-tested |
+| D47 | Taps | A busy hour, a ring group, a due person, an income month | Due items carry `id` (backend 19.53); `month=` within 5 back | One plain result each: a line under the strip; Customers on the chip; their page; the month below set; Back returns to the Dashboard each time; no pop-ups; "Now and then", Who comes back, services and barbers not tappable | DIT `dueThisWeek…` | e2e:dashboard "taps, each with one plain result…" | OK-tested |
+| D48 | Visits | A day opened from the Dashboard | — | Today shows "‹ Dashboard", back to the same week and month (kept while the date changes there) | — | e2e:dashboard "taps…" | OK-tested |
+| D49 | Due | Nobody due | `due.count` 0 | "Nobody is due for a visit in the next 7 days" (card and DUE list) | — | e2e:dashboard "nobody due says so plainly" | OK-tested |
+| D50 | a11y | 130% text and tap sizes | — | Chart words follow the root font size; links and summaries ≥ 48 px; heat key "Fewer ■■■ More" on one line; hour labels "10a", "2p" | — | e2e:dashboard "at 360 px…", unit dashText (hourShort) | OK-tested |
+| D51 | Bar | The switch off | — | The bottom bar exactly as before the Dashboard (`minmax(0, 1fr)` columns, no extra gaps or wrapping); the five-tab layout only with the Dashboard's tab | — | e2e:dashboard "an older backend…", "with the backend off…", "at 360 px…" | OK-tested |
+| D52 | Switch | Switched off while the tab is open | 404 `DASHBOARD_OFF` | Goes to Today, and the status is read again so the tab goes too | — | e2e:dashboard "switched off while the tab is shown…" | OK-tested |
