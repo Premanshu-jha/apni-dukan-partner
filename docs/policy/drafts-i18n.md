@@ -527,11 +527,11 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 ## Account-deletion web pages (drafts.md 6, for the websites)
 
-Lakshmi, 17 Dec 2026. drafts.md 6.1 and 6.2 (`db8dcd4`) in Telugu, Hindi, Tamil, Kannada and Marathi, exactly as they
+Lakshmi, 17 Dec 2026. drafts.md 6.1 and 6.2 (`f1d934e`) in Telugu, Hindi, Tamil, Kannada and Marathi, exactly as they
 stand on `clozest.in/delete-account` and `partner.clozest.in/delete-account` (clozest-websites
 `websites-i18n-play-pages`). **Drafts for approval**, like 6 itself. The route is each app's own words (customer
 `app.tabProfile` → `profile.deleteAccount`, partner `app.tabMore` → `profile.deleteMyAccount`); the locked copy is
-partner `privacy.keepLocked`'s reviewed sentence, the support messages and security log as `keepClose` and `keepLog`
+partner `privacy.keepLocked`'s reviewed sentence, the owner's quoted line is partner `profile.deleteFirst*` joined as the app shows it, and the pause is each app's own word for it (customer `server.json`, online booking paused); the support messages and security log as `keepClose` and `keepLog`
 word them. Checked by script in every language: the numbers (15, 8, 8(3)), the email, the phone, Razorpay, Google
 Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
@@ -580,6 +580,19 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
 | Language | Before | After |
 |---|---|---|
+| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after missed bookings, you can delete once the pause ends. |
+| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. బుకింగ్‌లకు రాకపోవడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
+| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। बुकिंग छोड़ने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
+| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். புக்கிங்குகளைத் தவறவிட்டதால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
+| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
+| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. बुकिंग चुकवल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
+
+### `clozest.in/delete-account` · `block 4`
+
+6.1
+
+| Language | Before | After |
+|---|---|---|
 | en | — | **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call +91 63016 47629 from your account's number, and say "Delete my Clozest account". If we can't tell that it is you, we send a code to your account's number first. We delete it within 15 days and tell you when it is done. |
 | te | — | **యాప్ లేకుండా:** మీ అకౌంట్‌లో ఉన్న ఈమెయిల్ నుంచి support@clozest.in కి రాయండి, లేదా మీ అకౌంట్ నంబర్ నుంచి +91 63016 47629 కి WhatsApp మెసేజ్ పంపండి లేదా కాల్ చేయండి, “నా Clozest అకౌంట్ డిలీట్ చేయండి” అని చెప్పండి. అది మీరేనని మాకు తెలియకపోతే, ముందు మీ అకౌంట్ నంబర్‌కి ఒక కోడ్ పంపుతాం. 15 రోజుల్లోపు డిలీట్ చేసి, అయిపోయాక మీకు చెబుతాం. |
 | hi | — | **ऐप के बिना:** अपने अकाउंट वाले ईमेल से support@clozest.in पर लिखें, या अपने अकाउंट वाले नंबर से +91 63016 47629 पर WhatsApp मैसेज भेजें या कॉल करें, और कहें “मेरा Clozest अकाउंट डिलीट करें”। अगर हम पक्का न कर पाएँ कि यह आप ही हैं, तो पहले आपके अकाउंट वाले नंबर पर एक कोड भेजते हैं। हम 15 दिन के अंदर इसे डिलीट कर देते हैं और हो जाने पर आपको बताते हैं। |
@@ -587,7 +600,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಆ್ಯಪ್ ಇಲ್ಲದೆ:** ನಿಮ್ಮ ಅಕೌಂಟ್‌ನಲ್ಲಿರುವ ಇಮೇಲ್‌ನಿಂದ support@clozest.in ಗೆ ಬರೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮ ಅಕೌಂಟ್ ನಂಬರ್‌ನಿಂದ +91 63016 47629 ಗೆ WhatsApp ಮೆಸೇಜ್ ಕಳುಹಿಸಿ ಅಥವಾ ಕಾಲ್ ಮಾಡಿ, “ನನ್ನ Clozest ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡಿ” ಎಂದು ಹೇಳಿ. ಅದು ನೀವೇ ಎಂದು ನಮಗೆ ಖಚಿತವಾಗದಿದ್ದರೆ, ಮೊದಲು ನಿಮ್ಮ ಅಕೌಂಟ್ ನಂಬರ್‌ಗೆ ಒಂದು ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ. 15 ದಿನಗಳ ಒಳಗೆ ಡಿಲೀಟ್ ಮಾಡಿ, ಮುಗಿದಾಗ ನಿಮಗೆ ತಿಳಿಸುತ್ತೇವೆ. |
 | mr | — | **ॲपशिवाय:** तुमच्या अकाउंटवरील ईमेलवरून support@clozest.in वर लिहा, किंवा तुमच्या अकाउंटच्या नंबरवरून +91 63016 47629 वर WhatsApp मेसेज पाठवा किंवा कॉल करा, आणि सांगा “माझे Clozest अकाउंट डिलीट करा”. ते तुम्हीच आहात हे आम्हाला कळले नाही, तर आधी तुमच्या अकाउंटच्या नंबरवर एक कोड पाठवतो. आम्ही 15 दिवसांच्या आत ते डिलीट करतो आणि झाल्यावर तुम्हाला सांगतो. |
 
-### `clozest.in/delete-account` · `block 4`
+### `clozest.in/delete-account` · `block 5`
 
 6.1
 
@@ -600,7 +613,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ತಕ್ಷಣ ಅಳಿಸಲಾಗುವುದು:** ನಿಮ್ಮ ಹೆಸರು, ನಂಬರ್, ಇಮೇಲ್, ಹುಟ್ಟುಹಬ್ಬ ಮತ್ತು ಉಳಿಸಿದ ವಿಳಾಸಗಳು, ನಿಮ್ಮ ರೇಟಿಂಗ್‌ಗಳ ಕಾಮೆಂಟ್‌ಗಳು, ಮತ್ತು ನಿಮ್ಮ ಲಾಯಲ್ಟಿ ಭೇಟಿಗಳು ಹಾಗೂ ಇನ್ನೂ ಬಳಸದ ರಿವಾರ್ಡ್‌ಗಳು. |
 | mr | — | **लगेच काय काढले जाते:** तुमचे नाव, नंबर, ईमेल, वाढदिवस आणि सेव्ह केलेले पत्ते, तुमच्या रेटिंगच्या कमेंट, आणि तुमच्या लॉयल्टी भेटी व अजून न वापरलेली बक्षिसं. |
 
-### `clozest.in/delete-account` · `block 5`
+### `clozest.in/delete-account` · `block 6`
 
 6.1
 
@@ -613,7 +626,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಯಾವುದು ಉಳಿಯುತ್ತದೆ, ಎಷ್ಟು ಕಾಲ:** |
 | mr | — | **काय राहते, आणि किती काळ:** |
 
-### `clozest.in/delete-account` · `block 6, item 1`
+### `clozest.in/delete-account` · `block 7, item 1`
 
 6.1 (list)
 
@@ -626,7 +639,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ನಿಮ್ಮ ಹಿಂದಿನ ಬುಕಿಂಗ್‌ಗಳು ಸಲೂನ್‌ಗಳ ದಾಖಲೆಗಾಗಿ ನಿಮ್ಮ ಹೆಸರು, ನಂಬರ್ ಅಥವಾ ಇಮೇಲ್ ಇಲ್ಲದೆ ಉಳಿಯುತ್ತವೆ. ನಿಮ್ಮ ರೇಟಿಂಗ್‌ಗಳ ಸ್ಟಾರ್‌ಗಳು ಸಲೂನ್‌ಗಳ ಒಟ್ಟು ರೇಟಿಂಗ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ, ನಿಮ್ಮ ಹೆಸರು ಇಲ್ಲದೆ. |
 | mr | — | तुमच्या जुन्या बुकिंग सलूनच्या नोंदींसाठी तुमचे नाव, नंबर किंवा ईमेल न ठेवता राहतात. तुमच्या रेटिंगचे स्टार सलूनच्या एकूण रेटिंगमध्ये राहतात, तुमच्या नावाशिवाय. |
 
-### `clozest.in/delete-account` · `block 6, item 2`
+### `clozest.in/delete-account` · `block 7, item 2`
 
 6.1 (list)
 
@@ -639,7 +652,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಸಹಾಯಕ್ಕೆ ನೀವು ಕಳುಹಿಸಿದ ಸಂದೇಶಗಳು ಅವುಗಳ ಟಿಕೆಟ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ, ಆದರೆ ನಿಮ್ಮ ಹೆಸರು, ನಂಬರ್ ಅಥವಾ ಇಮೇಲ್ ಇಲ್ಲದೆ. |
 | mr | — | मदतीसाठी पाठवलेले तुमचे संदेश त्यांच्या टिकिटावर राहतात, पण तुमचे नाव, नंबर किंवा ईमेल न ठेवता. |
 
-### `clozest.in/delete-account` · `block 6, item 3`
+### `clozest.in/delete-account` · `block 7, item 3`
 
 6.1 (list)
 
@@ -652,7 +665,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಕಾನೂನಿನ ಪ್ರಕಾರ (DPDP ನಿಯಮಗಳು, ನಿಯಮ 8(3)), ತೆಗೆದದ್ದರ ಲಾಕ್ ಮಾಡಿದ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಒಂದು ಪ್ರತಿ ಒಂದು ವರ್ಷ ಇಡಲಾಗುತ್ತದೆ, ಯಾರಿಗೂ ಸಿಗದಂತೆ, ಕಾನೂನು ಕೇಳಿದರೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ; ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. |
 | mr | — | कायद्यानुसार (DPDP नियम, नियम 8(3)), जे काढले त्याची एक लॉक केलेली, एन्क्रिप्ट केलेली प्रत एक वर्ष ठेवली जाते, कोणाच्याही आवाक्याबाहेर, आणि फक्त कायद्याने मागितल्यास वापरली जाते; नंतर ती पुसली जाते. |
 
-### `clozest.in/delete-account` · `block 6, item 4`
+### `clozest.in/delete-account` · `block 7, item 4`
 
 6.1 (list)
 
@@ -665,7 +678,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಭದ್ರತಾ ದಾಖಲೆಯನ್ನು (ಸೈನ್-ಇನ್‌ಗಳು ಮತ್ತು ಸಾಧನದ ನೆಟ್‌ವರ್ಕ್ ವಿಳಾಸ) ಒಂದು ವರ್ಷ ಇಟ್ಟು, ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. |
 | mr | — | सुरक्षा लॉग (साइन-इन आणि डिव्हाइसचा नेटवर्क पत्ता) एक वर्ष ठेवला जातो, नंतर पुसला जातो. |
 
-### `clozest.in/delete-account` · `block 7`
+### `clozest.in/delete-account` · `block 8`
 
 6.1
 
@@ -678,7 +691,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಹುಟ್ಟುಹಬ್ಬ ಮಾತ್ರ:** ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡದೆಯೇ, ಆ್ಯಪ್‌ನ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಅದನ್ನು ತೆಗೆಯಬಹುದು, ಅಥವಾ ಮೇಲೆ ಹೇಳಿದಂತೆ ನಮ್ಮನ್ನು ಕೇಳಬಹುದು. |
 | mr | — | **फक्त वाढदिवस:** अकाउंट डिलीट न करता, ॲपच्या प्रोफाइलमध्ये तो कधीही काढू शकता, किंवा वर सांगितल्याप्रमाणे आम्हाला सांगू शकता. |
 
-### `clozest.in/delete-account` · `block 8`
+### `clozest.in/delete-account` · `block 9`
 
 6.1
 
@@ -723,12 +736,12 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | **First, if you own a salon:** close it or hand it over (the app asks you to, under You → Delete my account). Closing stops your AutoPay at Razorpay and stops a Google Play subscription renewing. Days already paid are not refunded (refund policy). If you can't use the app, ask us as below and we close the salon for you first. |
-| te | — | **ముందు, మీరు సెలూన్ యజమాని అయితే:** దాన్ని మూసివేయండి లేదా అప్పగించండి (యాప్ ప్రొఫైల్ → నా అకౌంట్ డిలీట్ చేయండి లో ఇదే అడుగుతుంది). మూసివేస్తే Razorpay లో మీ AutoPay ఆగిపోతుంది, Google Play సబ్‌స్క్రిప్షన్ మళ్లీ రిన్యూ అవ్వదు. ఇప్పటికే కట్టిన రోజులకు రిఫండ్ ఉండదు (రిఫండ్ పాలసీ). మీరు యాప్ వాడలేకపోతే, కింద చెప్పినట్టు మమ్మల్ని అడగండి, ముందు మేమే మీ కోసం సెలూన్ మూసివేస్తాం. |
-| hi | — | **पहले, अगर आप सैलून के मालिक हैं:** उसे बंद करें या किसी को सौंप दें (ऐप आपसे यही कहता है, प्रोफ़ाइल → मेरा अकाउंट डिलीट करें में)। बंद करने से Razorpay पर आपका AutoPay रुक जाता है और Google Play सब्सक्रिप्शन आगे रिन्यू नहीं होता। जिन दिनों का पेमेंट हो चुका है, उनका रिफ़ंड नहीं होता (रिफ़ंड पॉलिसी)। अगर आप ऐप इस्तेमाल नहीं कर सकते, तो नीचे बताए तरीके से हमसे कहें, हम पहले आपके लिए सैलून बंद कर देंगे। |
-| ta | — | **முதலில், நீங்கள் சலூன் உரிமையாளர் என்றால்:** அதை மூடுங்கள் அல்லது ஒப்படையுங்கள் (ஆப் ப்ரொஃபைல் → என் அக்கவுண்டை நீக்கு என்பதில் இதைக் கேட்கும்). மூடினால் Razorpay-இல் உங்கள் AutoPay நிற்கும், Google Play சப்ஸ்கிரிப்ஷன் மீண்டும் புதுப்பிக்கப்படாது. ஏற்கனவே கட்டிய நாட்களுக்கு ரீஃபண்ட் கிடையாது (ரீஃபண்ட் பாலிசி). ஆப்பைப் பயன்படுத்த முடியாவிட்டால், கீழே சொன்னபடி எங்களிடம் கேளுங்கள், முதலில் நாங்களே உங்களுக்காக சலூனை மூடுவோம். |
-| kn | — | **ಮೊದಲು, ನೀವು ಸಲೂನ್ ಮಾಲೀಕರಾಗಿದ್ದರೆ:** ಅದನ್ನು ಮುಚ್ಚಿ ಅಥವಾ ಹಸ್ತಾಂತರಿಸಿ (ಆ್ಯಪ್ ಪ್ರೊಫೈಲ್ → ನನ್ನ ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡಿ ಯಲ್ಲಿ ಇದನ್ನೇ ಕೇಳುತ್ತದೆ). ಮುಚ್ಚಿದರೆ Razorpay ನಲ್ಲಿ ನಿಮ್ಮ AutoPay ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು Google Play ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಮತ್ತೆ ರಿನ್ಯೂ ಆಗುವುದಿಲ್ಲ. ಈಗಾಗಲೇ ಕಟ್ಟಿದ ದಿನಗಳಿಗೆ ರೀಫಂಡ್ ಇಲ್ಲ (ರೀಫಂಡ್ ಪಾಲಿಸಿ). ನೀವು ಆ್ಯಪ್ ಬಳಸಲು ಆಗದಿದ್ದರೆ, ಕೆಳಗೆ ಹೇಳಿದಂತೆ ನಮ್ಮನ್ನು ಕೇಳಿ, ಮೊದಲು ನಾವೇ ನಿಮಗಾಗಿ ಸಲೂನ್ ಮುಚ್ಚುತ್ತೇವೆ. |
-| mr | — | **आधी, तुम्ही सलूनचे मालक असाल तर:** ते बंद करा किंवा सोपवा (ॲप प्रोफाइल → माझे अकाउंट डिलीट करा इथे हेच सांगते). बंद केल्याने Razorpay वरचे तुमचे AutoPay थांबते आणि Google Play सबस्क्रिप्शन पुन्हा रिन्यू होत नाही. आधीच भरलेल्या दिवसांचा रिफंड मिळत नाही (रिफंड पॉलिसी). तुम्हाला ॲप वापरता येत नसेल, तर खाली सांगितल्याप्रमाणे आम्हाला सांगा, आम्ही आधी तुमच्यासाठी सलून बंद करू. |
+| en | — | **First, if you own a salon:** close it or hand it over. Under You, the app says "To delete your account, close or hand over your shop first.", with the links to do it. Closing stops your AutoPay at Razorpay and stops a Google Play subscription renewing. Days already paid are not refunded (refund policy). If you can't use the app, ask us as below and we close the salon for you first. |
+| te | — | **ముందు, మీరు సెలూన్ యజమాని అయితే:** దాన్ని మూసివేయండి లేదా అప్పగించండి. ప్రొఫైల్‌లో యాప్ “మీ అకౌంట్ డిలీట్ చేయాలంటే, ముందు మీ షాప్‌ని మూసివేయడం లేదా అప్పగించడం చేయాలి.” అని చూపిస్తుంది, అది చేయడానికి లింక్‌లతో సహా. మూసివేస్తే Razorpay లో మీ AutoPay ఆగిపోతుంది, Google Play సబ్‌స్క్రిప్షన్ మళ్లీ రిన్యూ అవ్వదు. ఇప్పటికే కట్టిన రోజులకు రిఫండ్ ఉండదు (రిఫండ్ పాలసీ). మీరు యాప్ వాడలేకపోతే, కింద చెప్పినట్టు మమ్మల్ని అడగండి, ముందు మేమే మీ కోసం సెలూన్ మూసివేస్తాం. |
+| hi | — | **पहले, अगर आप सैलून के मालिक हैं:** उसे बंद करें या किसी को सौंप दें। प्रोफ़ाइल में ऐप कहता है “अकाउंट डिलीट करने के लिए पहले अपनी दुकान बंद करें या किसी और को सौंप दें — उसके बाद ही अकाउंट डिलीट हो पाएगा।”, और साथ में ऐसा करने के लिंक होते हैं। बंद करने से Razorpay पर आपका AutoPay रुक जाता है और Google Play सब्सक्रिप्शन आगे रिन्यू नहीं होता। जिन दिनों का पेमेंट हो चुका है, उनका रिफ़ंड नहीं होता (रिफ़ंड पॉलिसी)। अगर आप ऐप इस्तेमाल नहीं कर सकते, तो नीचे बताए तरीके से हमसे कहें, हम पहले आपके लिए सैलून बंद कर देंगे। |
+| ta | — | **முதலில், நீங்கள் சலூன் உரிமையாளர் என்றால்:** அதை மூடுங்கள் அல்லது ஒப்படையுங்கள். ப்ரொஃபைலில் ஆப் “அக்கவுண்டை நீக்க, முதலில் உங்கள் கடையை மூடுங்கள் அல்லது ஒப்படையுங்கள் — அதன் பிறகு நீக்கலாம்.” என்று காட்டும், அதைச் செய்வதற்கான லிங்குகளுடன். மூடினால் Razorpay-இல் உங்கள் AutoPay நிற்கும், Google Play சப்ஸ்கிரிப்ஷன் மீண்டும் புதுப்பிக்கப்படாது. ஏற்கனவே கட்டிய நாட்களுக்கு ரீஃபண்ட் கிடையாது (ரீஃபண்ட் பாலிசி). ஆப்பைப் பயன்படுத்த முடியாவிட்டால், கீழே சொன்னபடி எங்களிடம் கேளுங்கள், முதலில் நாங்களே உங்களுக்காக சலூனை மூடுவோம். |
+| kn | — | **ಮೊದಲು, ನೀವು ಸಲೂನ್ ಮಾಲೀಕರಾಗಿದ್ದರೆ:** ಅದನ್ನು ಮುಚ್ಚಿ ಅಥವಾ ಹಸ್ತಾಂತರಿಸಿ. ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಆ್ಯಪ್ “ನಿಮ್ಮ ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡಲು, ಮೊದಲು ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಮುಚ್ಚಿ ಅಥವಾ ಬೇರೆಯವರಿಗೆ ವಹಿಸಿಕೊಡಿ — ಆಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು.” ಎಂದು ತೋರಿಸುತ್ತದೆ, ಅದನ್ನು ಮಾಡುವ ಲಿಂಕ್‌ಗಳ ಜೊತೆಗೆ. ಮುಚ್ಚಿದರೆ Razorpay ನಲ್ಲಿ ನಿಮ್ಮ AutoPay ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು Google Play ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಮತ್ತೆ ರಿನ್ಯೂ ಆಗುವುದಿಲ್ಲ. ಈಗಾಗಲೇ ಕಟ್ಟಿದ ದಿನಗಳಿಗೆ ರೀಫಂಡ್ ಇಲ್ಲ (ರೀಫಂಡ್ ಪಾಲಿಸಿ). ನೀವು ಆ್ಯಪ್ ಬಳಸಲು ಆಗದಿದ್ದರೆ, ಕೆಳಗೆ ಹೇಳಿದಂತೆ ನಮ್ಮನ್ನು ಕೇಳಿ, ಮೊದಲು ನಾವೇ ನಿಮಗಾಗಿ ಸಲೂನ್ ಮುಚ್ಚುತ್ತೇವೆ. |
+| mr | — | **आधी, तुम्ही सलूनचे मालक असाल तर:** ते बंद करा किंवा सोपवा. प्रोफाइलमध्ये ॲप “आधी तुमचे दुकान बंद करा किंवा दुसऱ्याला सोपवा — मग अकाउंट डिलीट करता येईल.” असे सांगते, ते करण्याच्या लिंकसह. बंद केल्याने Razorpay वरचे तुमचे AutoPay थांबते आणि Google Play सबस्क्रिप्शन पुन्हा रिन्यू होत नाही. आधीच भरलेल्या दिवसांचा रिफंड मिळत नाही (रिफंड पॉलिसी). तुम्हाला ॲप वापरता येत नसेल, तर खाली सांगितल्याप्रमाणे आम्हाला सांगा, आम्ही आधी तुमच्यासाठी सलून बंद करू. |
 
 ### `partner.clozest.in/delete-account` · `block 3`
 
@@ -749,6 +762,19 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
 | Language | Before | After |
 |---|---|---|
+| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after missed bookings, you can delete once the pause ends. |
+| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. బుకింగ్‌లకు రాకపోవడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
+| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। बुकिंग छोड़ने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
+| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். புக்கிங்குகளைத் தவறவிட்டதால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
+| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
+| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. बुकिंग चुकवल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
+
+### `partner.clozest.in/delete-account` · `block 5`
+
+6.2
+
+| Language | Before | After |
+|---|---|---|
 | en | — | **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call +91 63016 47629 from your account's number, and say "Delete my Clozest Partner account". If we can't tell that it is you, we send a code to your account's number first. We delete it within 15 days and tell you when it is done. |
 | te | — | **యాప్ లేకుండా:** మీ అకౌంట్‌లో ఉన్న ఈమెయిల్ నుంచి support@clozest.in కి రాయండి, లేదా మీ అకౌంట్ నంబర్ నుంచి +91 63016 47629 కి WhatsApp మెసేజ్ పంపండి లేదా కాల్ చేయండి, “నా Clozest Partner అకౌంట్ డిలీట్ చేయండి” అని చెప్పండి. అది మీరేనని మాకు తెలియకపోతే, ముందు మీ అకౌంట్ నంబర్‌కి ఒక కోడ్ పంపుతాం. 15 రోజుల్లోపు డిలీట్ చేసి, అయిపోయాక మీకు చెబుతాం. |
 | hi | — | **ऐप के बिना:** अपने अकाउंट वाले ईमेल से support@clozest.in पर लिखें, या अपने अकाउंट वाले नंबर से +91 63016 47629 पर WhatsApp मैसेज भेजें या कॉल करें, और कहें “मेरा Clozest Partner अकाउंट डिलीट करें”। अगर हम पक्का न कर पाएँ कि यह आप ही हैं, तो पहले आपके अकाउंट वाले नंबर पर एक कोड भेजते हैं। हम 15 दिन के अंदर इसे डिलीट कर देते हैं और हो जाने पर आपको बताते हैं। |
@@ -756,7 +782,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಆ್ಯಪ್ ಇಲ್ಲದೆ:** ನಿಮ್ಮ ಅಕೌಂಟ್‌ನಲ್ಲಿರುವ ಇಮೇಲ್‌ನಿಂದ support@clozest.in ಗೆ ಬರೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮ ಅಕೌಂಟ್ ನಂಬರ್‌ನಿಂದ +91 63016 47629 ಗೆ WhatsApp ಮೆಸೇಜ್ ಕಳುಹಿಸಿ ಅಥವಾ ಕಾಲ್ ಮಾಡಿ, “ನನ್ನ Clozest Partner ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡಿ” ಎಂದು ಹೇಳಿ. ಅದು ನೀವೇ ಎಂದು ನಮಗೆ ಖಚಿತವಾಗದಿದ್ದರೆ, ಮೊದಲು ನಿಮ್ಮ ಅಕೌಂಟ್ ನಂಬರ್‌ಗೆ ಒಂದು ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ. 15 ದಿನಗಳ ಒಳಗೆ ಡಿಲೀಟ್ ಮಾಡಿ, ಮುಗಿದಾಗ ನಿಮಗೆ ತಿಳಿಸುತ್ತೇವೆ. |
 | mr | — | **ॲपशिवाय:** तुमच्या अकाउंटवरील ईमेलवरून support@clozest.in वर लिहा, किंवा तुमच्या अकाउंटच्या नंबरवरून +91 63016 47629 वर WhatsApp मेसेज पाठवा किंवा कॉल करा, आणि सांगा “माझे Clozest Partner अकाउंट डिलीट करा”. ते तुम्हीच आहात हे आम्हाला कळले नाही, तर आधी तुमच्या अकाउंटच्या नंबरवर एक कोड पाठवतो. आम्ही 15 दिवसांच्या आत ते डिलीट करतो आणि झाल्यावर तुम्हाला सांगतो. |
 
-### `partner.clozest.in/delete-account` · `block 5`
+### `partner.clozest.in/delete-account` · `block 6`
 
 6.2
 
@@ -769,7 +795,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ತಕ್ಷಣ ಅಳಿಸಲಾಗುವುದು:** ನಿಮ್ಮ ಹೆಸರು, ನಂಬರ್ ಮತ್ತು ಇಮೇಲ್. ಸಲೂನ್ ಮುಚ್ಚಿದಾಗ: ಮಾಲೀಕರ ಹೆಸರು, ವಿಳಾಸ, ದಾಖಲೆಗಳು, ಫೋಟೋ ಮತ್ತು ವೀಡಿಯೊ, ಸಿಬ್ಬಂದಿಯ ಹೆಸರು, ಫೋಟೋಗಳು, ಮತ್ತು ವಾಕ್-ಇನ್ ಗ್ರಾಹಕರ ನಂಬರ್‌ಗಳು, ಹುಟ್ಟುಹಬ್ಬಗಳು. |
 | mr | — | **लगेच काय काढले जाते:** तुमचे नाव, नंबर आणि ईमेल. सलून बंद झाल्यावर: मालकाचे नाव, पत्ता, दस्तऐवज, फोटो आणि व्हिडिओ, स्टाफची नावे व फोटो, आणि वॉक-इन ग्राहकांचे नंबर व वाढदिवस. |
 
-### `partner.clozest.in/delete-account` · `block 6`
+### `partner.clozest.in/delete-account` · `block 7`
 
 6.2
 
@@ -782,7 +808,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಯಾವುದು ಉಳಿಯುತ್ತದೆ, ಎಷ್ಟು ಕಾಲ:** |
 | mr | — | **काय राहते, आणि किती काळ:** |
 
-### `partner.clozest.in/delete-account` · `block 7, item 1`
+### `partner.clozest.in/delete-account` · `block 8, item 1`
 
 6.2 (list)
 
@@ -795,7 +821,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಸಲೂನ್‌ನ ಹೆಸರು, ಏರಿಯಾ, ನಗರ ಮತ್ತು ಪಿನ್‌ಕೋಡ್ ಉಳಿಯುತ್ತವೆ, ಹೀಗಾಗಿ ಗ್ರಾಹಕರ ಹಿಂದಿನ ಬುಕಿಂಗ್‌ಗಳು ಎಲ್ಲಿ ಆಗಿದ್ದವು ಎಂದು ಇನ್ನೂ ಕಾಣುತ್ತದೆ. |
 | mr | — | सलूनचे नाव, भाग, शहर आणि पिनकोड राहतात, म्हणजे ग्राहकांच्या जुन्या बुकिंग कुठे होत्या ते अजूनही दिसते. |
 
-### `partner.clozest.in/delete-account` · `block 7, item 2`
+### `partner.clozest.in/delete-account` · `block 8, item 2`
 
 6.2 (list)
 
@@ -808,7 +834,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಸಹಾಯಕ್ಕೆ ನೀವು ಕಳುಹಿಸಿದ ಸಂದೇಶಗಳು ಅವುಗಳ ಟಿಕೆಟ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ, ಆದರೆ ನಿಮ್ಮ ಹೆಸರು, ನಂಬರ್ ಅಥವಾ ಇಮೇಲ್ ಇಲ್ಲದೆ. |
 | mr | — | मदतीसाठी पाठवलेले तुमचे संदेश त्यांच्या टिकिटावर राहतात, पण तुमचे नाव, नंबर किंवा ईमेल न ठेवता. |
 
-### `partner.clozest.in/delete-account` · `block 7, item 3`
+### `partner.clozest.in/delete-account` · `block 8, item 3`
 
 6.2 (list)
 
@@ -821,7 +847,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಪಾವತಿ ದಾಖಲೆಗಳನ್ನು (ಮೊತ್ತಗಳು, ದಿನಾಂಕಗಳು, ಪ್ಲಾನ್ ಮತ್ತು ಪೇಮೆಂಟ್ ID ಗಳು; ಕಾರ್ಡ್ ನಂಬರ್ ಅಥವಾ UPI PIN ಎಂದಿಗೂ ಇಲ್ಲ) ತೆರಿಗೆ ಮತ್ತು ಕಂಪನಿ ಕಾನೂನು ಕೇಳುವಷ್ಟು ಕಾಲ ಇಡಲಾಗುತ್ತದೆ: 8 ವರ್ಷ. |
 | mr | — | पेमेंटच्या नोंदी (रक्कम, तारखा, प्लान आणि पेमेंट ID; कार्ड नंबर किंवा UPI PIN कधीच नाही) कर आणि कंपनी कायदा मागतो तितका काळ ठेवल्या जातात: 8 वर्षे. |
 
-### `partner.clozest.in/delete-account` · `block 7, item 4`
+### `partner.clozest.in/delete-account` · `block 8, item 4`
 
 6.2 (list)
 
@@ -834,7 +860,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಕಾನೂನಿನ ಪ್ರಕಾರ (DPDP ನಿಯಮಗಳು, ನಿಯಮ 8(3)), ತೆಗೆದದ್ದರ ಲಾಕ್ ಮಾಡಿದ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಒಂದು ಪ್ರತಿ ಒಂದು ವರ್ಷ ಇಡಲಾಗುತ್ತದೆ, ಯಾರಿಗೂ ಸಿಗದಂತೆ, ಕಾನೂನು ಕೇಳಿದರೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ; ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. |
 | mr | — | कायद्यानुसार (DPDP नियम, नियम 8(3)), जे काढले त्याची एक लॉक केलेली, एन्क्रिप्ट केलेली प्रत एक वर्ष ठेवली जाते, कोणाच्याही आवाक्याबाहेर, आणि फक्त कायद्याने मागितल्यास वापरली जाते; नंतर ती पुसली जाते. |
 
-### `partner.clozest.in/delete-account` · `block 7, item 5`
+### `partner.clozest.in/delete-account` · `block 8, item 5`
 
 6.2 (list)
 
@@ -847,7 +873,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | ಭದ್ರತಾ ದಾಖಲೆಯನ್ನು (ಸೈನ್-ಇನ್‌ಗಳು ಮತ್ತು ಸಾಧನದ ನೆಟ್‌ವರ್ಕ್ ವಿಳಾಸ) ಒಂದು ವರ್ಷ ಇಟ್ಟು, ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. |
 | mr | — | सुरक्षा लॉग (साइन-इन आणि डिव्हाइसचा नेटवर्क पत्ता) एक वर्ष ठेवला जातो, नंतर पुसला जातो. |
 
-### `partner.clozest.in/delete-account` · `block 8`
+### `partner.clozest.in/delete-account` · `block 9`
 
 6.2
 
@@ -860,7 +886,7 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 | kn | — | **ಹೆಲ್ಪರ್ ಅಥವಾ ಬಾರ್ಬರ್:** ನಿಮ್ಮ ಅಕೌಂಟ್ ಡಿಲೀಟ್ ಮಾಡಿದರೆ ನೀವು ಸಲೂನ್‌ನಿಂದ ಹೊರಗೆ ಹೋಗುತ್ತೀರಿ; ಸಲೂನ್‌ನ ಸ್ವಂತ ದಾಖಲೆಗಳು ಉಳಿಯುತ್ತವೆ. |
 | mr | — | **हेल्पर किंवा बार्बर:** तुमचे अकाउंट डिलीट केल्यावर तुम्ही सलूनमधून निघता; सलूनच्या स्वतःच्या नोंदी राहतात. |
 
-### `partner.clozest.in/delete-account` · `block 9`
+### `partner.clozest.in/delete-account` · `block 10`
 
 6.2
 
