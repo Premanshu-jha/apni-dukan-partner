@@ -1,0 +1,467 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import type { PlansView, PlanWaiting, SubscriptionView } from '../../api/types'
+import { ApiError } from '../../api/errors'
+import { CheckoutStopped } from '../../lib/razorpay'
+import { ChangePlanPage } from './ChangePlanPage'
+import { settled } from './planChange'
+import { exact, quote } from './plans'
+import { SubscriptionPage } from './SubscriptionPage'
+import { summary } from './text'
+
+const state = vi.hoisted(() => ({
+  sub: null as SubscriptionView | null,
+  role: 'OWNER' as 'OWNER' | 'HELPER',
+  app: false,
+  change: vi.fn(),
+  difference: vi.fn(),
+  approval: vi.fn(),
+  checkout: vi.fn(),
+  pay: vi.fn(),
+  payOrder: vi.fn(),
+  changeInPlay: vi.fn(),
+  googlePlay: vi.fn(),
+}))
+
+vi.mock('../../lib/platform', () => ({ isApp: () => state.app }))
+vi.mock('../../lib/playBilling', async (orig) => ({
+  ...(await orig<typeof import('../../lib/playBilling')>()),
+  unconfirmedPurchases: async () => [],
+  onLatePurchase: () => () => {},
+  changeInPlay: (...a: unknown[]) => state.changeInPlay(...a),
+}))
+vi.mock('../../api/shop', async (orig) => ({
+  ...(await orig<typeof import('../../api/shop')>()),
+  useShop: () => ({ id: 'shop1', name: 'Style Studio', ownerName: 'Ravi Kumar', myRole: state.role, status: 'APPROVED' }),
+}))
+vi.mock('../../api/subscription', async (orig) => {
+  const { useQuery } = await import('@tanstack/react-query')
+  return {
+    ...(await orig<typeof import('../../api/subscription')>()),
+    useSubscription: () => useQuery({ queryKey: ['shop', 'subscription'], queryFn: async () => state.sub, initialData: state.sub ?? undefined }),
+    readSubscription: async () => state.sub,
+    startCheckout: (...a: unknown[]) => state.checkout(...a),
+    changePlan: (plan: string) => state.change(plan),
+    confirmDifference: (a: unknown) => state.difference(a),
+    confirmPlanApproval: (a: unknown) => state.approval(a),
+    confirmGooglePlay: (token: string) => state.googlePlay(token),
+  }
+})
+vi.mock('../../lib/razorpay', async (orig) => ({
+  ...(await orig<typeof import('../../lib/razorpay')>()),
+  payWithRazorpay: (c: unknown) => state.pay(c),
+  payOrderWithRazorpay: (c: unknown) => state.payOrder(c),
+}))
+
+// The spec's month: paid 29 Nov 2026, next payment 29 Dec 2026 at 10:00 AM India time; today 16 Dec, 11:00 AM
+const NEXT = '2026-12-29T04:30:00Z'
+const BY = '2026-12-28T03:30:00Z'
+const TODAY = new Date('2026-12-16T05:30:00Z')
+
+function plans(over: Partial<PlansView> = {}): PlansView {
+  return {
+    plan: 'GROW', trialPlan: 'GROW', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: 'GROW', scheduledPlan: null, scheduledFrom: null,
+    inAppProducts: {}, change: null, changeBlocked: null, changesFrom: null, ...over,
+  }
+}
+
+const waiting = (over: Partial<PlanWaiting>): PlanWaiting => ({
+  id: 'c1', plan: 'PRO', status: 'PAID', amountRupees: 433, daysLeft: 13, cycleDays: 30, from: NEXT, approveBy: BY, startedAt: '2026-12-16T10:42:00Z', card: false, ...over,
+})
+
+/** AutoPay on, Grow, a paid month (29 Nov to 29 Dec), unless changed. */
+function sub(over: Partial<SubscriptionView> = {}, p: Partial<PlansView> = {}): SubscriptionView {
+  return {
+    state: 'AUTOPAY', trialEndsAt: '2026-11-29T04:30:00Z', paidUntil: NEXT, accessUntil: NEXT, hiddenFrom: '2027-01-01T18:30:00Z',
+    razorpayStatus: 'ACTIVE', pricePerMonth: 999, enforced: true, canPay: false, paymentsReady: true, testMode: false,
+    plans: plans(p), ...over,
+  }
+}
+
+const trialSub = (p: Partial<PlansView> = {}) =>
+  sub({ state: 'TRIAL', trialEndsAt: NEXT, paidUntil: null, accessUntil: NEXT, razorpayStatus: null, canPay: true }, { autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', ...p })
+
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>
+}
+
+function show(path = '/subscription') {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={['/subscription', path]} initialIndex={1}>
+        <Routes>
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/subscription/plan" element={<ChangePlanPage />} />
+        </Routes>
+        <Where />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+function checkout(over: Record<string, unknown> = {}) {
+  return {
+    changeId: 'c1', plan: 'PRO', kind: 'UPGRADE', step: 'PAY_DIFFERENCE', amountRupees: 433, diffRupees: 1000, daysLeft: 13, cycleDays: 30, exact: '433.33',
+    from: NEXT, priceRupees: 1999, approveBy: BY, difference: { keyId: 'k', orderId: 'order_1', amountPaise: 43300 }, autoPay: null, ...over,
+  }
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(TODAY)
+  state.app = false
+  state.role = 'OWNER'
+  for (const f of [state.change, state.difference, state.approval, state.checkout, state.pay, state.payOrder, state.changeInPlay, state.googlePlay]) f.mockReset()
+})
+afterEach(() => vi.useRealTimers())
+
+describe('the upgrade amount (the backend’s PlanQuote)', () => {
+  it('is the spec’s four examples: 13 of 30 days, and 1 day left', () => {
+    expect(quote(999, 1999, NEXT, TODAY.getTime())).toEqual({ amount: 433, diff: 1000, daysLeft: 13, cycle: 30, exact: '433.33' })
+    expect(quote(499, 999, NEXT, TODAY.getTime())).toMatchObject({ amount: 216, exact: '216.67' })
+    expect(quote(499, 1999, NEXT, TODAY.getTime())).toMatchObject({ amount: 650, exact: '650.00' })
+    expect(quote(999, 1999, NEXT, Date.parse('2026-12-28T03:00:00Z'))).toMatchObject({ amount: 33, daysLeft: 1, exact: '33.33' })
+  })
+
+  it('counts today in India time (past midnight IST is the next day), and the month its own length', () => {
+    expect(quote(999, 1999, NEXT, Date.parse('2026-12-16T18:15:00Z')).daysLeft).toBe(13)
+    expect(quote(999, 1999, NEXT, Date.parse('2026-12-16T18:35:00Z')).daysLeft).toBe(12)
+    // Next payment 31 Mar 2027: the month is 28 Feb to 31 Mar (Java's minusMonths), 31 days; 1 Mar: from 1 Feb, 28
+    expect(quote(999, 1999, '2027-03-31T04:30:00Z', Date.parse('2027-03-30T04:30:00Z')).cycle).toBe(31)
+    expect(quote(999, 1999, '2027-03-01T04:30:00Z', Date.parse('2027-02-27T04:30:00Z')).cycle).toBe(28)
+  })
+
+  it('nothing to pay for a smaller plan; the exact sum rounds half up as the backend', () => {
+    expect(quote(1999, 999, NEXT, TODAY.getTime()).amount).toBe(0)
+    expect(exact(1000, 1, 8)).toBe('125.00')
+    expect(exact(1, 1, 8)).toBe('0.13')
+  })
+})
+
+describe('the Subscription page', () => {
+  it('before approval: the three plans to read, "From ₹499", nothing to pay', () => {
+    state.sub = sub({ state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null }, { plan: 'START', autoPayPlan: null })
+    show()
+    expect(screen.getByText('From ₹499 a month')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Clozest (Start|Grow|Pro)$/)).toHaveLength(3)
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Pay|AutoPay|Change plan/ })).toBeNull()
+  })
+
+  it('in the trial: one radio group, Grow picked "In your free trial"; picking Start changes the price in and under the button', async () => {
+    state.sub = trialSub()
+    state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1', firstChargeAt: NEXT })
+    state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
+    show()
+    const radios = screen.getAllByRole('radio')
+    expect(radios).toHaveLength(3)
+    expect(new Set(radios.map((r) => r.getAttribute('name'))).size).toBe(1)
+    expect(screen.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+    expect(screen.getByText('In your free trial')).toBeInTheDocument()
+    expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Grow.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
+    expect(screen.getByText(/the first ₹499 on 29 Dec 2026/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
+    await waitFor(() => expect(state.checkout).toHaveBeenCalledWith(undefined, 'START'))
+    expect(screen.queryByText('More with a bigger plan')).toBeNull()
+  })
+
+  it('AutoPay on Grow: the plan, Change plan, What’s in Grow, the change line, the locked card at the end', () => {
+    state.sub = sub()
+    show()
+    expect(screen.getByText('Clozest Grow', { selector: 'p.text-2xl' })).toBeInTheDocument()
+    expect(screen.getByText('AutoPay is on: nothing to do. The next ₹999 is taken on 29 Dec 2026.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change plan' })).toBeInTheDocument()
+    expect(screen.getByText("What's in Clozest Grow")).toBeInTheDocument()
+    expect(screen.getByText(/^Change plan any time: a bigger plan starts today/)).toBeInTheDocument()
+    const locked = screen.getByRole('region', { name: 'More with a bigger plan' })
+    expect(within(locked).getByText('Available on Clozest Pro')).toBeInTheDocument()
+    expect(within(locked).getByRole('link', { name: 'Change plan' })).toHaveAttribute('href', '/subscription/plan')
+  })
+
+  it('on Pro: no locked card', () => {
+    state.sub = sub({}, { plan: 'PRO', autoPayPlan: 'PRO' })
+    show()
+    expect(screen.queryByText('More with a bigger plan')).toBeNull()
+  })
+
+  it('a downgrade waiting: the "From" row, the next charge at the lower price; the You line names both', () => {
+    state.sub = sub({}, { autoPayPlan: 'START', scheduledPlan: 'START', scheduledFrom: NEXT })
+    show()
+    expect(screen.getByText('From 29 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText('Clozest Start, ₹499 a month')).toBeInTheDocument()
+    expect(screen.getByText('AutoPay is on: nothing to do. The next ₹499 is taken on 29 Dec 2026.')).toBeInTheDocument()
+    expect(summary(state.sub)).toBe('Clozest Grow until 29 Dec 2026, then Clozest Start: ₹499 a month by AutoPay')
+    expect(summary(sub())).toBe('Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026')
+  })
+
+  it('the trial with AutoPay set for Pro: Grow now, Pro from the trial’s end; the locked card says when, no link', () => {
+    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null }, { autoPayPlan: 'PRO', scheduledPlan: 'PRO', scheduledFrom: NEXT })
+    show()
+    expect(screen.getByText('In your free trial', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('Clozest Pro, ₹1999 a month')).toBeInTheDocument()
+    const locked = screen.getByRole('region', { name: 'More with a bigger plan' })
+    expect(within(locked).getByText('Comes with your Clozest Pro from 29 Dec 2026')).toBeInTheDocument()
+    expect(within(locked).queryByRole('link')).toBeNull()
+    expect(screen.queryByText(/^Change plan any time/)).toBeNull()
+  })
+
+  it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {
+    state.sub = sub({ state: 'PAID', autoPayFailed: true, razorpayStatus: 'HALTED', canPay: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
+    show()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Change plan' })).toBeNull()
+    expect(screen.queryByText(/^Change plan any time/)).toBeNull()
+    expect(screen.getByRole('region', { name: 'More with a bigger plan' })).toBeInTheDocument()
+  })
+
+  it('a paid month without AutoPay: Set up AutoPay at the plan’s price, and Change plan', () => {
+    state.sub = sub({ state: 'PAID', razorpayStatus: null, canPay: true }, { autoPayPlan: null })
+    show()
+    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change plan' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+  })
+
+  it('after the trial ended unpaid (website): Start’s features, data kept; Grow picked, "Your trial plan", Pay ₹999', () => {
+    state.sub = sub(
+      { state: 'GRACE', paidUntil: null, trialEndsAt: '2026-12-13T04:30:00Z', accessUntil: '2026-12-13T04:30:00Z', hiddenFrom: '2026-12-16T18:30:00Z', razorpayStatus: null, canPay: true },
+      { plan: 'START', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
+    )
+    show()
+    expect(screen.getByText('Clozest Start', { selector: 'p.text-2xl' })).toBeInTheDocument()
+    expect(screen.getByText('Until you pay, your salon has the features of Clozest Start. Nothing is deleted.')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+    expect(screen.getByText('Your trial plan')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeInTheDocument()
+  })
+
+  it('a helper: the plan to read and one owner line; no radios, no Change plan, no locked card', () => {
+    state.role = 'HELPER'
+    state.sub = sub()
+    show()
+    expect(screen.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    expect(screen.queryByText('More with a bigger plan')).toBeNull()
+  })
+
+  it('paying not set up yet: the plans to read only, today’s line in place of the button', () => {
+    state.sub = { ...trialSub(), paymentsReady: false }
+    show()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
+    expect(screen.getByRole('region', { name: 'Plan' })).toBeInTheDocument()
+  })
+
+  it('the Play Store app in the trial: the plans to read, and from which day it can pay', () => {
+    state.app = true
+    state.sub = { ...trialSub({ inAppProducts: { GROW: 'clozest_grow' } }), inAppProductId: 'clozest_grow', inAppPayFrom: '2026-12-29T04:15:00Z' }
+    show()
+    expect(screen.getByText(/You can pay here from 29 Dec 2026/)).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Plan' })).toBeInTheDocument()
+  })
+
+  it('a Google Play subscriber on the website: no Change plan, it says where', () => {
+    state.sub = sub({ googlePlay: true, inAppProductId: 'clozest_grow' }, { changeBlocked: 'PLAN_CHANGE_IN_GOOGLE_PLAY', inAppProducts: { GROW: 'clozest_grow' } })
+    show()
+    expect(screen.getByText(/To change your plan, open the Clozest Partner app on your phone, or the Play Store\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Change plan' })).toBeNull()
+  })
+
+  it('step 1 paid, step 2 waiting (came back later): the banner, the deadline and the Step 2 button', async () => {
+    state.sub = sub({}, { plan: 'PRO', change: waiting({}) })
+    state.change.mockResolvedValue(checkout({ step: 'APPROVE_AUTOPAY', difference: null, autoPay: { keyId: 'k', subscriptionId: 'sub_new' } }))
+    state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
+    show()
+    expect(screen.getByText('₹433 paid. One more step: approve the new AutoPay to stay on Clozest Pro from 29 Dec 2026.')).toBeInTheDocument()
+    expect(screen.getByText('Approve by 9:00 AM on 28 Dec 2026.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' }))
+    await waitFor(() => expect(state.change).toHaveBeenCalledWith('PRO'))
+    expect(await screen.findByText("Nothing changed: you're still on Clozest Pro, and your AutoPay is as before.")).toBeInTheDocument()
+  })
+
+  it('a change approved (another phone, or left mid-way), being confirmed: says so; no Change plan meanwhile', () => {
+    state.sub = sub({}, { change: waiting({ status: 'APPROVED', amountRupees: 0 }) })
+    show()
+    expect(screen.getByText("Changing to Clozest Pro: we're checking your approval with Razorpay. Please don't approve again.")).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    expect(screen.queryByText('More with a bigger plan')).toBeNull()
+  })
+})
+
+describe('Change plan', () => {
+  it('opens on his own plan, "Your plan", with no button until another is picked', () => {
+    state.sub = sub()
+    show('/subscription/plan')
+    expect(screen.getByRole('heading', { name: 'Change plan' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+    expect(screen.getByText('Your plan')).toBeInTheDocument()
+    expect(screen.getByText('This is your plan. Pick another to see what changes.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Step|Change from|Upgrade/ })).toBeNull()
+  })
+
+  it('UPI upgrade Grow → Pro: ₹433 for 13 of 30 days; step 1 pays it and step 2 follows on the same screen', async () => {
+    state.sub = sub()
+    state.change.mockResolvedValue(checkout())
+    state.payOrder.mockResolvedValue({ razorpay_payment_id: 'pay_1', razorpay_order_id: 'order_1', razorpay_signature: 'sig' })
+    state.difference.mockImplementation(async () => (state.sub = sub({}, { plan: 'PRO', change: waiting({ startedAt: '2026-12-16T05:31:00Z' }) })))
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    const region = screen.getByText('Upgrade to Clozest Pro today').closest('[aria-live="polite"]') as HTMLElement
+    expect(within(region).getByText('Pay ₹433 now: the difference for the 13 days left until 29 Dec 2026.')).toBeInTheDocument()
+    expect(within(region).getByText("That is ₹1000 a month more, for 13 of this month's 30 days: ₹433.33, rounded down.")).toBeInTheDocument()
+    expect(within(region).getByText('From 29 Dec 2026: ₹1999 a month by AutoPay.')).toBeInTheDocument()
+    expect(within(region).getByText(/^Two steps: first pay the difference now/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Step 1 of 2: pay ₹433' }))
+    await waitFor(() => expect(state.difference).toHaveBeenCalledWith({ changeId: 'c1', razorpayPaymentId: 'pay_1', razorpayOrderId: 'order_1', razorpaySignature: 'sig' }))
+    expect(await screen.findByText("₹433 paid: you're on Clozest Pro from today. One more step: approve the new AutoPay to stay on Clozest Pro from 29 Dec 2026.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' })).toBeInTheDocument()
+    expect(screen.getByText('Approve by 9:00 AM on 28 Dec 2026.')).toBeInTheDocument()
+    expect(screen.getByText("If you don't, your old AutoPay goes on at ₹999 a month, and you're back on Clozest Grow from 29 Dec 2026.")).toBeInTheDocument()
+  })
+
+  it('step 1 was paid on another phone: no second step 1; step 2 continues here', () => {
+    state.sub = sub({}, { plan: 'PRO', change: waiting({}) })
+    show('/subscription/plan')
+    expect(screen.getByText('₹433 was paid for Clozest Pro at 4:12 PM on another phone. Finish step 2 to stay on Clozest Pro.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+  })
+
+  it('the backend’s quote differs from the one shown (past midnight): no payment opens; its figure shows, tap again', async () => {
+    state.sub = sub()
+    state.change.mockResolvedValue(checkout({ amountRupees: 400, daysLeft: 12, exact: '400.00' }))
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Step 1 of 2: pay ₹433' }))
+    expect(await screen.findByRole('button', { name: 'Step 1 of 2: pay ₹400' })).toBeInTheDocument()
+    expect(state.payOrder).not.toHaveBeenCalled()
+  })
+
+  it('closed, declined, offline, or approved on another phone: each says so, the pick stays, nothing changed', async () => {
+    state.sub = sub()
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    const tap = () => fireEvent.click(screen.getByRole('button', { name: 'Step 1 of 2: pay ₹433' }))
+    state.change.mockResolvedValue(checkout())
+
+    state.payOrder.mockRejectedValueOnce(new CheckoutStopped('CLOSED', 'Closed'))
+    tap()
+    expect(await screen.findByText("Nothing changed: you're still on Clozest Grow, and your AutoPay is as before.")).toBeInTheDocument()
+
+    state.payOrder.mockRejectedValueOnce(new CheckoutStopped('FAILED', 'Your bank declined it.'))
+    tap()
+    expect(await screen.findByText(/^Your bank declined it\. If money was taken anyway/)).toBeInTheDocument()
+
+    state.change.mockRejectedValueOnce(ApiError.network())
+    tap()
+    expect(await screen.findByText(/offline/)).toBeInTheDocument()
+
+    state.change.mockRejectedValueOnce(new ApiError(409, { code: 'PLAN_CHANGE_WAITING', message: 'x', details: { plan: 'PRO', status: 'APPROVED', startedAt: '2026-12-16T10:42:00Z' } }))
+    tap()
+    expect(await screen.findByText('A change to Clozest Pro was made at 4:12 PM on another phone, and Razorpay is still confirming it. Wait a few minutes, then try again.')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
+  })
+
+  it('a card upgrade is one step: our own payment, then Done on Subscription in place of Change plan', async () => {
+    state.sub = sub({}, { change: waiting({ status: 'OPEN', startedAt: null, card: true }) })
+    state.change.mockResolvedValue(checkout())
+    state.payOrder.mockResolvedValue({ razorpay_payment_id: 'pay_1', razorpay_order_id: 'order_1', razorpay_signature: 'sig' })
+    state.difference.mockImplementation(async () => (state.sub = sub({}, { plan: 'PRO', autoPayPlan: 'PRO' })))
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByText(/^You pay the difference on the next screen, like any payment/)).toBeInTheDocument()
+    expect(screen.queryByText(/Two steps/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Upgrade: pay ₹433' }))
+    expect(await screen.findByText("Done: you're on Clozest Pro from today. ₹433 paid now; your card's AutoPay now takes ₹1999 from 29 Dec 2026.")).toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
+  })
+
+  it('a UPI downgrade: nothing today, Grow until the day; approved, then being confirmed on Subscription', async () => {
+    state.sub = sub()
+    state.change.mockResolvedValue(checkout({ plan: 'START', kind: 'DOWNGRADE', step: 'APPROVE_AUTOPAY', amountRupees: 0, priceRupees: 499, difference: null, autoPay: { keyId: 'k', subscriptionId: 'sub_2' } }))
+    state.pay.mockResolvedValue({ razorpay_payment_id: 'pay_2', razorpay_subscription_id: 'sub_2', razorpay_signature: 'sig2' })
+    state.approval.mockImplementation(async () => (state.sub = sub({}, { change: waiting({ plan: 'START', status: 'APPROVED', amountRupees: 0 }) })))
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
+    expect(screen.getByText('Change to Clozest Start from 29 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText('Until then you keep everything in Clozest Grow. Nothing is refunded.')).toBeInTheDocument()
+    expect(screen.getByText('Nothing is taken today. From 29 Dec 2026: ₹499 a month by AutoPay.')).toBeInTheDocument()
+    expect(screen.getByText(/^Your UPI app asks you to approve a new AutoPay once/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Change from 29 Dec 2026' }))
+    await waitFor(() => expect(state.approval).toHaveBeenCalledWith({ changeId: 'c1', razorpayPaymentId: 'pay_2', razorpaySubscriptionId: 'sub_2', razorpaySignature: 'sig2' }))
+    expect(await screen.findByText(/^Changing to Clozest Start: we're checking your approval/)).toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
+  })
+
+  it('a waiting downgrade, then an upgrade: the downgrade is cancelled, and says so', () => {
+    state.sub = sub({}, { autoPayPlan: 'START', scheduledPlan: 'START', scheduledFrom: NEXT })
+    show('/subscription/plan')
+    expect(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' })).toBeChecked()
+    expect(screen.getByText('From 29 Dec 2026')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByText('This also cancels your change to Clozest Start from 29 Dec 2026.')).toBeInTheDocument()
+  })
+
+  it('within about 25 hours of the next charge: no change starts, it says from when', () => {
+    vi.setSystemTime(new Date('2026-12-28T08:00:00Z'))
+    state.sub = sub({}, { changeBlocked: 'PLAN_CHANGE_TOO_CLOSE', changesFrom: '2026-12-30T04:30:00Z' })
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByText("Your next ₹999 is taken on 29 Dec 2026, so a plan change can't start now. You can change your plan after that payment, from 30 Dec 2026.")).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Step|Upgrade|Change from/ })).toBeNull()
+  })
+
+  it('in the trial with AutoPay set: nothing to pay now either way', () => {
+    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null })
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByText('Your free trial goes on as now until 29 Dec 2026. Nothing is taken today; then ₹1999 a month by AutoPay.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change to Clozest Pro' })).toBeInTheDocument()
+  })
+
+  it('not for a helper, nor while a month is unpaid: back to Subscription', () => {
+    state.role = 'HELPER'
+    state.sub = sub()
+    const { unmount } = show('/subscription/plan')
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
+    unmount()
+    state.role = 'OWNER'
+    state.sub = sub({ state: 'PAID', autoPayFailed: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
+    show('/subscription/plan')
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
+  })
+
+  it('a Google Play subscriber in the app: Google Play’s own sheet, never our figure', async () => {
+    state.app = true
+    state.sub = sub({ googlePlay: true, inAppProductId: 'clozest_grow' }, { changeBlocked: 'PLAN_CHANGE_IN_GOOGLE_PLAY', inAppProducts: { START: 'clozest_start', GROW: 'clozest_grow', PRO: 'clozest_pro' } })
+    state.changeInPlay.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'tok2' })
+    state.googlePlay.mockResolvedValue(sub({ googlePlay: true }, { plan: 'PRO', autoPayPlan: 'PRO', changeBlocked: 'PLAN_CHANGE_IN_GOOGLE_PLAY' }))
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByText('Google Play shows the new price, and anything to pay today, before you confirm.')).toBeInTheDocument()
+    expect(screen.queryByText(/₹433/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Change to Clozest Pro' }))
+    await waitFor(() => expect(state.changeInPlay).toHaveBeenCalledWith('clozest_pro', 'shop1', ['clozest_start', 'clozest_grow'], true))
+    expect(state.googlePlay).toHaveBeenCalledWith('tok2')
+  })
+})
+
+describe('how a change waiting for Razorpay’s word ended', () => {
+  const made = { kind: 'UPGRADE' as const, plan: 'PRO' as const, amount: 433, price: 1999, from: NEXT, current: 'GROW' as const, card: false, approveBy: BY }
+  it('through, too late, or not at all', () => {
+    expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'PRO' }))).toBe("Done: you're on Clozest Pro from today. ₹433 paid now; the next ₹1999 on 29 Dec 2026. Your old AutoPay is stopped.")
+    expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'GROW', changesFrom: '2026-12-30T04:30:00Z' }), Date.parse('2026-12-28T04:00:00Z'))).toBe(
+      "Your AutoPay approval came after 9:00 AM on 28 Dec 2026, too close to the next payment, so we cancelled it: it won't take any payment. Clozest Pro stays until 29 Dec 2026; you can upgrade again from 30 Dec 2026.",
+    )
+    expect(settled(made, sub())).toBe("Nothing changed: you're still on Clozest Grow, and your AutoPay is as before.")
+    expect(settled(made, sub({}, { change: waiting({ status: 'APPROVED' }) })) ).toBeNull()
+  })
+})
