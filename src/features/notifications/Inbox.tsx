@@ -44,6 +44,7 @@ const icons: Record<string, string> = {
   SALON_LEAVE_APPROVED: '✓',
   SALON_LEAVE_DECLINED: '✕',
   SALON_LEAVE_CLOSED: '!',
+  SALON_LEAVE_LAPSED: '!',
   SALON_WEEK_SUMMARY: '↗',
   SHOP_APPROVED: '✓',
   SHOP_RECHECKED: '✓',

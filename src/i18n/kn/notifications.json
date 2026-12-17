@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಬೇಡ ಅಂದಿದ್ದಾರೆ",
   "typeSALON_WEEK_SUMMARY": "ಹೋದ ವಾರ",
   "weekSummaryBody": "{visits} ಭೇಟಿಗಳು (ಅದರ ಹಿಂದಿನ ವಾರ: {before}), ₹{income} ದಾಖಲಾಗಿದೆ, {newCustomers} ಹೊಸ ಗ್ರಾಹಕರು.",
-  "typeSALON_LEAVE_CLOSED": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ."
+  "typeSALON_LEAVE_CLOSED": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ.",
+  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
 }
