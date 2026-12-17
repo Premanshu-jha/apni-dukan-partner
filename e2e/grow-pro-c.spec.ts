@@ -228,16 +228,25 @@ test('Pro owner: Call me back once; the request shows with the time and their nu
   await atSalon(page, context, api)
   api.onPlan('PRO')
   api.growPro.pro.now = () => Date.parse('2026-12-17T09:42:00Z') // 3:12 PM India time
+  // The phone's clock pinned to 4 PM India time that day (follow-process §3a): the request is "today"
+  await page.clock.setFixedTime(new Date('2026-12-17T10:30:00Z'))
   await page.goto('/help')
   await expect(page.getByText('We reply to Pro salons first.')).toBeVisible()
   await expect(page.getByText("We'll call you on 98480 12345. Our call hours are 10 AM–7 PM.")).toBeVisible()
   // The Pro card (the rest of Help is as today)
   expect(await smallTargets(page, 'main > div:first-child')).toEqual([])
   await page.getByRole('button', { name: 'Call me back' }).click()
-  await expect(page.getByText(/^Asked (today|yesterday|on .+) at 3:12 PM\. We'll call you on 98480 12345\. Our call hours are 10 AM–7 PM\.$/)).toBeVisible()
+  await expect(page.getByText("Asked today at 3:12 PM. We'll call you on 98480 12345. Our call hours are 10 AM–7 PM.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Call me back' })).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText(/^Asked (today|yesterday|on .+) at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked today at 3:12 PM\./)).toBeVisible()
+  // The next morning the same request reads "yesterday"; days later, its date
+  await page.clock.setFixedTime(new Date('2026-12-18T03:30:00Z'))
+  await page.reload()
+  await expect(page.getByText(/^Asked yesterday at 3:12 PM\./)).toBeVisible()
+  await page.clock.setFixedTime(new Date('2026-12-20T05:30:00Z'))
+  await page.reload()
+  await expect(page.getByText(/^Asked on Thu 17 Dec at 3:12 PM\./)).toBeVisible()
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/help/callback'))).toHaveLength(1)
 })
 
@@ -245,9 +254,11 @@ test('asked after 7 PM: we call you after 10 AM (P03)', async ({ page, context, 
   await atSalon(page, context, api)
   api.onPlan('PRO')
   api.growPro.pro.now = () => Date.parse('2026-12-17T16:10:00Z') // 9:40 PM India time
+  // The phone's clock pinned to 9:45 PM India time that night: "today"
+  await page.clock.setFixedTime(new Date('2026-12-17T16:15:00Z'))
   await page.goto('/help')
   await page.getByRole('button', { name: 'Call me back' }).click()
-  await expect(page.getByText(/^Asked (today|yesterday|on .+) at 9:40 PM\. We'll call you on 98480 12345 after 10 AM\. Our call hours are 10 AM–7 PM\.$/)).toBeVisible()
+  await expect(page.getByText("Asked today at 9:40 PM. We'll call you on 98480 12345 after 10 AM. Our call hours are 10 AM–7 PM.")).toBeVisible()
 })
 
 test('too many requests: says so, nothing asked, the button stays', async ({ page, context, api }) => {
