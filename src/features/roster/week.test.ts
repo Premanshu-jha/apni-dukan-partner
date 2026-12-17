@@ -87,7 +87,7 @@ describe('Ask for leave: the form’s checks and the last answer', () => {
 
   it('says how the last request ended, for a week after its last day; nothing for waiting or taken back', () => {
     expect(lastOutcome(r({ status: 'APPROVED' }), today)).toEqual({ tone: 'good', text: 'Your leave is approved' })
-    expect(lastOutcome(r({ status: 'DECLINED' }), today)?.text).toBe('Your leave request got a no')
+    expect(lastOutcome(r({ status: 'DECLINED' }), today)?.text).toBe("Your leave request wasn't approved.")
     expect(lastOutcome(r({ status: 'CLOSED' }), today)?.text).toBe('Your leave request was closed. Ask the owner.')
     expect(lastOutcome(r({ status: 'LAPSED', from: '2026-12-15', to: '2026-12-16' }), today)).toEqual({ tone: 'warn', text: "Your leave request wasn't answered in time. Ask the owner." })
     expect(lastOutcome(r({ status: 'APPROVED', to: '2026-12-09' }), today)).toBeNull()

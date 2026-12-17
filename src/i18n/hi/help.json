@@ -249,7 +249,10 @@
   "notSentYet": "आपने यहाँ जो लिखा है (अभी भेजा नहीं गया):",
   "proFirst": "Pro सैलून को हम पहले जवाब देते हैं।",
   "callMeBack": "मुझे वापस कॉल करें",
-  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
-  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
-  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
+  "callBackHint": "हम आपको {phone} पर कॉल करेंगे। हमारे कॉल का समय सुबह 10 से शाम 7 बजे तक है।",
+  "callBackAsked": "Asked {when}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked {when}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM.",
+  "callBackWhenToday": "today at {time}",
+  "callBackWhenYesterday": "yesterday at {time}",
+  "callBackWhenOn": "on {day} at {time}"
 }
