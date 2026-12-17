@@ -31,7 +31,7 @@
   "keepTitle": "How long we keep it",
   "keepOpen": "While your account and salon are open.",
   "keepClose": "When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers and birthdays are removed from Clozest at once. When you delete your account ({tab} → {delete}; an owner closes or hands over the salon first), your name, number and email are removed at once. Your support messages stay on the ticket without your name, number or email after you delete your account.",
-  "keepLocked": "As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was removed is kept for one year, out of everyone's reach and used only if the law asks for it; then it is erased. Payment records are kept for as long as tax law requires.",
+  "keepLocked": "As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was removed is kept for one year, out of everyone's reach and used only if the law asks for it; then it is erased. Payment records are kept for 8 years, as tax and company law require, then erased.",
   "keepLog": "The security log is kept for one year, then erased.",
   "rightsTitle": "Your rights",
   "rights1": "See and correct your details in the app, and delete your account at any time (an owner closes or hands over the salon first).",
