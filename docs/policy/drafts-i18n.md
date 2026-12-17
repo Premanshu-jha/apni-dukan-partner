@@ -527,11 +527,11 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 ## Account-deletion web pages (drafts.md 6, for the websites)
 
-Lakshmi, 17 Dec 2026. drafts.md 6.1 and 6.2 (`f1d934e`) in Telugu, Hindi, Tamil, Kannada and Marathi, exactly as they
+Lakshmi, 17 Dec 2026. drafts.md 6.1 and 6.2 (`d99be07`) in Telugu, Hindi, Tamil, Kannada and Marathi, exactly as they
 stand on `clozest.in/delete-account` and `partner.clozest.in/delete-account` (clozest-websites
 `websites-i18n-play-pages`). **Drafts for approval**, like 6 itself. The route is each app's own words (customer
 `app.tabProfile` → `profile.deleteAccount`, partner `app.tabMore` → `profile.deleteMyAccount`); the locked copy is
-partner `privacy.keepLocked`'s reviewed sentence, the owner's quoted line is partner `profile.deleteFirst*` joined as the app shows it, and the pause is each app's own word for it (customer `server.json`, online booking paused); the support messages and security log as `keepClose` and `keepLog`
+partner `privacy.keepLocked`'s reviewed sentence, the owner's quoted line is partner `profile.deleteFirst*` joined as the app shows it, and the pause is each app's own word for it (customer `server.json`, online booking paused, with its "3 missed or late-cancelled bookings"); the support messages and security log as `keepClose` and `keepLog`
 word them. Checked by script in every language: the numbers (15, 8, 8(3)), the email, the phone, Razorpay, Google
 Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
@@ -580,12 +580,12 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after missed bookings, you can delete once the pause ends. |
-| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. బుకింగ్‌లకు రాకపోవడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
-| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। बुकिंग छोड़ने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
-| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். புக்கிங்குகளைத் தவறவிட்டதால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
-| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
-| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. बुकिंग चुकवल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
+| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after 3 missed or late-cancelled bookings, you can delete once the pause ends. |
+| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. 3 బుకింగ్‌లకు రాకపోవడం లేదా ఆలస్యంగా క్యాన్సిల్ చేయడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
+| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। 3 बार बुकिंग छोड़ने या देर से कैंसल करने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
+| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். 3 புக்கிங்களைத் தவறவிட்டதால் அல்லது கடைசி நேரத்தில் ரத்து செய்ததால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
+| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. 3 ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ಅಥವಾ ತಡವಾಗಿ ರದ್ದು ಮಾಡಿದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
+| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. 3 बुकिंग चुकवल्यामुळे किंवा उशिरा रद्द केल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
 
 ### `clozest.in/delete-account` · `block 4`
 
@@ -762,12 +762,12 @@ Play, AutoPay, UPI, DPDP and the bold labels. A list is one row per item.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after missed bookings, you can delete once the pause ends. |
-| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. బుకింగ్‌లకు రాకపోవడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
-| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। बुकिंग छोड़ने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
-| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். புக்கிங்குகளைத் தவறவிட்டதால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
-| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
-| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. बुकिंग चुकवल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
+| en | — | If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after 3 missed or late-cancelled bookings, you can delete once the pause ends. |
+| te | — | ఏదైనా బుకింగ్ మొదలవబోతుంటే లేదా జరుగుతుంటే, అది అయిపోయాక డిలీట్ చేయవచ్చు. 3 బుకింగ్‌లకు రాకపోవడం లేదా ఆలస్యంగా క్యాన్సిల్ చేయడం వల్ల మీకు ఆన్‌లైన్ బుకింగ్ పాజ్ అయి ఉంటే, పాజ్ ముగిశాక డిలీట్ చేయవచ్చు. |
+| hi | — | अगर कोई बुकिंग शुरू होने वाली है या चल रही है, तो उसके बाद डिलीट कर सकते हैं। 3 बार बुकिंग छोड़ने या देर से कैंसल करने की वजह से अगर आपके लिए ऑनलाइन बुकिंग रोक दी गई है, तो रोक हटने के बाद डिलीट कर सकते हैं। |
+| ta | — | ஏதாவது ஒரு புக்கிங் தொடங்கப்போகிறது அல்லது நடந்துகொண்டிருக்கிறது என்றால், அது முடிந்த பிறகு நீக்கலாம். 3 புக்கிங்களைத் தவறவிட்டதால் அல்லது கடைசி நேரத்தில் ரத்து செய்ததால் உங்களுக்கு ஆன்லைன் புக்கிங் நிறுத்தி வைக்கப்பட்டிருந்தால், அந்த நிறுத்தம் முடிந்த பிறகு நீக்கலாம். |
+| kn | — | ಯಾವುದಾದರೂ ಬುಕಿಂಗ್ ಶುರುವಾಗಲಿದ್ದರೆ ಅಥವಾ ನಡೆಯುತ್ತಿದ್ದರೆ, ಅದು ಮುಗಿದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. 3 ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಬರದೇ ಇದ್ದದ್ದರಿಂದ ಅಥವಾ ತಡವಾಗಿ ರದ್ದು ಮಾಡಿದ್ದರಿಂದ ನಿಮಗೆ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದ್ದರೆ, ಅದು ಮತ್ತೆ ಶುರುವಾದ ಮೇಲೆ ಡಿಲೀಟ್ ಮಾಡಬಹುದು. |
+| mr | — | एखादी बुकिंग सुरू होणार असेल किंवा चालू असेल, तर ती झाल्यावर डिलीट करू शकता. 3 बुकिंग चुकवल्यामुळे किंवा उशिरा रद्द केल्यामुळे तुमच्यासाठी ऑनलाइन बुकिंग थांबवले असेल, तर ते पुन्हा सुरू झाल्यावर डिलीट करू शकता. |
 
 ### `partner.clozest.in/delete-account` · `block 5`
 
