@@ -58,5 +58,5 @@
   "typeSALON_WEEK_SUMMARY": "पिछला हफ़्ता",
   "weekSummaryBody": "{visits} विज़िट (उससे पहले का हफ़्ता: {before}), ₹{income} दर्ज, {newCustomers} नए ग्राहक।",
   "typeSALON_LEAVE_CLOSED": "आपकी छुट्टी की रिक्वेस्ट बंद हो गई। मालिक से पूछें।",
-  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
+  "typeSALON_LEAVE_LAPSED": "आपकी छुट्टी की रिक्वेस्ट का जवाब समय पर नहीं आया। मालिक से पूछें।"
 }

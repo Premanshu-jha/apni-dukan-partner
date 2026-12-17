@@ -15,6 +15,6 @@
   "approved": "{name} ची सुट्टी सेव्ह झाली. त्यांना मेसेज जातो.",
   "declined": "{name} ला \"नाही\" असा मेसेज जातो.",
   "requestGone": "{name} ने ही विनंती मागे घेतली.",
-  "requestDone": "{name}'s request was already answered or closed.",
-  "askTooFar": "You can ask for leave up to {days} days ahead."
+  "requestDone": "{name} च्या विनंतीला आधीच उत्तर दिलं आहे, किंवा ती बंद झाली आहे.",
+  "askTooFar": "तुम्ही {days} दिवस पुढपर्यंतची सुट्टी मागू शकता."
 }
