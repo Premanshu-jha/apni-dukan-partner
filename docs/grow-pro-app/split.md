@@ -94,12 +94,12 @@ Built by me on `feat/grow-pro-app` before you start (README "Grow and Pro featur
 | `docs/scenarios.md` | everyone, additive | Your rows under your stream's heading in "Grow and Pro features" (GA1…, GB1…, GC1…), one per scenario in design spec §4 that your screens cover, plus loading, error, offline, roles, 360 px 130%. |
 | `README.md` | everyone, additive | Your lines under your stream's heading in "Unreleased — Grow and Pro features". |
 
-## 4. Points the contract leaves open (asked of the backend, 17 Dec)
+## 4. Points settled with the backend (17 Dec)
 
-- `SALON_WEEK_SUMMARY` opens `/dashboard` in api.md 5; the app's Dashboard is `/salon/dashboard` (and a message opens
-  only `/salon/...` and a few known screens). Asked to send `/salon/dashboard`.
-- The leave messages' links are not in api.md 3.2: asked for `/salon/week` (`SALON_LEAVE_REQUESTED`) and `/salon/leave`
-  (the barber's three).
+- Message links (api.md, backend `81a7c90`): `SALON_WEEK_SUMMARY` opens `/salon/dashboard`; `SALON_LEAVE_REQUESTED`
+  opens `/salon/week`; the barber's `SALON_LEAVE_APPROVED`, `_DECLINED`, `_LAPSED`, `_CLOSED` open `/salon/leave`.
+- Stream B's contract (backend `d12b872`): a past week has `hours` and `off` null (only leave, breaks and holidays);
+  `SALON_LEAVE_LAPSED` is a message of its own ("Your leave request wasn't answered in time. Ask the owner."; its
+  `notifications.typeSALON_LEAVE_LAPSED` key and Inbox icon are in the shared pieces).
 - The Dashboard's "Due this week" and the Customers "Due" filter still use the services' days (api.md 2, open on the
   backend's stream C): nothing changes in the app for it.
-- Until answered, build to api.md as written; I tell you if it changes.

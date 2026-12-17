@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "तुमच्या सुट्टीच्या विनंतीला नाही म्हटलं",
   "typeSALON_WEEK_SUMMARY": "मागचा आठवडा",
   "weekSummaryBody": "{visits} भेटी (त्याआधीचा आठवडा: {before}), ₹{income} नोंद, {newCustomers} नवीन ग्राहक.",
-  "typeSALON_LEAVE_CLOSED": "तुमची सुट्टीची विनंती बंद झाली. मालकाला विचारा."
+  "typeSALON_LEAVE_CLOSED": "तुमची सुट्टीची विनंती बंद झाली. मालकाला विचारा.",
+  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
 }
