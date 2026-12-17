@@ -249,7 +249,7 @@
   "notSentYet": "మీరు ఇక్కడ రాసింది (ఇంకా పంపలేదు):",
   "proFirst": "Pro సెలూన్లకు మేము ముందు జవాబు ఇస్తాం.",
   "callMeBack": "నాకు తిరిగి కాల్ చేయండి",
-  "callBackHint": "కాల్ సమయంలో, ఉదయం 10 నుంచి సాయంత్రం 7 వరకు, మీకు {phone} కి కాల్ చేస్తాం.",
-  "callBackAsked": "{time} కి అడిగారు. కాల్ సమయంలో, ఉదయం 10 నుంచి సాయంత్రం 7 వరకు, మీకు {phone} కి కాల్ చేస్తాం.",
-  "callBackTomorrow": "{time} కి అడిగారు. ఉదయం 10 తర్వాత మీకు {phone} కి కాల్ చేస్తాం."
+  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
 }

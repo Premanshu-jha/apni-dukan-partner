@@ -9,7 +9,7 @@
   "percentHint": "10 முதல் 100 வரை. 100 = அந்த வருகை இலவசம்.",
   "startsFrom": "உங்கள் சலூன் Pro-வுக்கு வந்த நாளிலிருந்து வருகைகள் எண்ணப்படும். வாக்-இன்கள் அவர்களின் நம்பர் டைப் செய்தால் மட்டுமே எண்ணப்படும்.",
   "customersSee": "கஸ்டமர்களுக்குத் தெரிவது",
-  "terms": "இந்த சலூனில் ஒவ்வொரு {every}-வது வருகைக்கும் {percent}% தள்ளுபடி. வருகை முடிந்த பிறகுதான் எண்ணப்படும், நாளுக்கு ஒன்று. உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை வருகைகள் கணக்கில் இருக்கும். மற்ற ஆஃபர்களுடன் சேர்ந்து வராது: இரண்டில் எது நல்லதோ அது உங்களுக்குக் கிடைக்கும். இந்த சலூனில் இந்த ரிவார்டு நின்றுவிட்டால், நீங்கள் பெற்ற ரிவார்டு 30 நாட்கள் இருக்கும்.",
+  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days. If the salon closes on Clozest, its rewards end.",
   "save": "சேமி",
   "saved": "சேமிக்கப்பட்டது. ஒவ்வொரு {every}-வது வருகைக்கும் {percent}% தள்ளுபடி.",
   "changeNote": "மாற்றம் புதிய வருகைகளுக்கு மட்டும். ஏற்கனவே எண்ணிய வருகைகள் அப்படியே இருக்கும், ஏற்கனவே பெற்ற ரிவார்டின் தள்ளுபடி மாறாது.",

@@ -96,7 +96,7 @@
   "upgradeTooClose": "आपके अगले ₹{price} {day} को कटेंगे, इसलिए अभी अपग्रेड शुरू नहीं हो सकता। उस पेमेंट के बाद, {after} से, आप अपग्रेड कर सकते हैं।",
   "droppedRefunding": "{plan} के लिए दिए ₹{amount} बदलाव ख़त्म होने के बाद आए, इसलिए पूरे पैसे रिफ़ंड हो रहे हैं। आप {current} पर ही रहेंगे।",
   "droppedRefunded": "{plan} के लिए दिए ₹{amount} बदलाव ख़त्म होने के बाद आए, इसलिए पूरे पैसे रिफ़ंड हो गए। आप {current} पर ही रहेंगे।",
-  "fWhatsApp": "हाँ कहने वाले वॉक-इन को महीने में {cap} WhatsApp मैसेज तक, ख़र्च Clozest का। उसके बाद सिर्फ़ ऐप नोटिफ़िकेशन (Clozest ऐप वाले ग्राहकों को)।",
+  "fWhatsAppCaps": "Up to {grow} WhatsApp messages a month (Pro: {pro}). After that, none until the 1st.",
   "waUsed": "इस महीने WhatsApp: {cap} में से {used} इस्तेमाल",
   "waUsedUp": "इस महीने के {cap} WhatsApp मैसेज ख़त्म हो गए। ऐप नोटिफ़िकेशन जाते रहते हैं। {day} से WhatsApp फिर शुरू होगा।"
 }

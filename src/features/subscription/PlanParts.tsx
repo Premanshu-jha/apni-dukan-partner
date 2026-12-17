@@ -32,7 +32,10 @@ function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
         ))}
       </ul>
       {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
-      {capOf(caps, plan) > 0 && <p className="text-sm text-muted">{t('plans.fWhatsApp', { cap: capOf(caps, plan) })}</p>}
+      {/* The WhatsApp caps, under Grow's and Pro's lists (S01, S03): Pooja's line, the numbers from the backend */}
+      {capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && (
+        <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
+      )}
     </>
   )
 }

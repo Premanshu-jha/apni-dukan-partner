@@ -9,7 +9,7 @@
   "percentHint": "From 10 to 100. 100 = that visit is free.",
   "startsFrom": "Visits count from the day your salon is on Pro. Walk-ins count only when their number is typed.",
   "customersSee": "What customers see",
-  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If this reward ends at the salon, a reward you've earned stays for 30 days.",
+  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days. If the salon closes on Clozest, its rewards end.",
   "save": "Save",
   "saved": "Saved. Every {every}th visit is {percent}% off.",
   "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",

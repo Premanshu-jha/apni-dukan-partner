@@ -284,7 +284,7 @@ test('S01–S03: the cap in each plan’s details, this month’s count, and use
   api.onPlan('GROW')
   api.growPro.walkIns.used = 42
   await page.goto('/subscription')
-  await expect(page.getByText('Up to 150 WhatsApp messages a month to walk-ins who said yes, paid by Clozest.', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('Up to 150 WhatsApp messages a month (Pro: 300). After that, none until the 1st.').first()).toBeVisible()
   await expect(page.getByText('WhatsApp this month: 42 of 150 used')).toBeVisible()
   api.growPro.walkIns.used = 150
   await page.reload()

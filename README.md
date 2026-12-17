@@ -864,6 +864,11 @@ locked card names them (owner only). No feature switches.
   A filled-in value is set apart from the Telugu, Hindi, Kannada and Marathi word after it, as the app's other words
   are (25 places, for Lakshmi to check).
 - e2e: `e2e/growPro/` (a part per stream behind `MockApi.growPro`) and `MockApi.onPlan(plan)`.
+- After the streams (Pooja's final drafts, `design/policy-plans` d9937c9; copy decision #13; Deepak): `loyalty.terms`
+  word for word (12 months for an earned reward too, the lower price per service, the salon closing); the plans' cap line
+  `plans.fWhatsAppCaps` ("Up to {grow} … (Pro: {pro}). After that, none until the 1st.") from `plans.whatsAppCaps`, none
+  without them (it replaces `plans.fWhatsApp`); Call me back's lines say the day and the time ("Asked at {day}, {time}.
+  We'll call you on {phone}. Our call hours are 10 AM–7 PM."). English in all six until Lakshmi.
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):

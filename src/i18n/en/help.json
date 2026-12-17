@@ -249,7 +249,7 @@
   "notSentYet": "What you wrote here (not sent yet):",
   "proFirst": "We reply to Pro salons first.",
   "callMeBack": "Call me back",
-  "callBackHint": "We call you on {phone} in call hours, 10 AM–7 PM.",
-  "callBackAsked": "Asked at {time}. We call you on {phone} in call hours, 10 AM–7 PM.",
-  "callBackTomorrow": "Asked at {time}. We call you on {phone} after 10 AM."
+  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
 }

@@ -8,7 +8,7 @@ import type { Shop } from '../../api/types'
 import { readSubscription, subscriptionKeys } from '../../api/subscription'
 import { Banner, Button, Card } from '../../components/ui'
 import { useT } from '../../i18n'
-import { timeIst } from '../../lib/ist'
+import { dateOfIst, dayLabel, timeIst } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
 import { sees } from '../subscription/features'
 
@@ -31,7 +31,7 @@ function waitingOf(e: unknown): Callback | null {
 /**
  * Priority support (P01–P04): one card at the top of Help, for the owner of a Pro salon only: "We reply to Pro salons
  * first." and Call me back (their sign-in number; asked once, and no button again until support marks it called).
- * Asked between 7 PM and 10 AM India time it says "We call you … after 10 AM" (the backend's `inCallHours`). No hour
+ * Asked between 7 PM and 10 AM India time it says "We'll call you … after 10 AM"; the request says its day as well as its time (after a few days a bare time reads like a broken promise) (the backend's `inCallHours`). No hour
  * is promised (legal M9). Offline, too many requests (429 TOO_MANY_TICKETS) or no verified email (403
  * PROFILE_INCOMPLETE): the app's words for it, nothing asked. Start and Grow, helpers and barbers, and
  * anyone signed out: nothing here, Help as today.
@@ -82,7 +82,7 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
       <p className="font-semibold">{t('help.proFirst')}</p>
       {asked ? (
         <p ref={done} tabIndex={-1} role="status" className="text-sm text-muted outline-none">
-          {t(asked.inCallHours ? 'help.callBackAsked' : 'help.callBackTomorrow', { time: timeIst(asked.askedAt), phone: formatPhone(asked.phone) })}
+          {t(asked.inCallHours ? 'help.callBackAsked' : 'help.callBackTomorrow', { day: dayLabel(dateOfIst(asked.askedAt)), time: timeIst(asked.askedAt), phone: formatPhone(asked.phone) })}
         </p>
       ) : waiting.isPending ? null : (
         <>
