@@ -1,6 +1,6 @@
 # Policy drafts in six languages (te, hi, ta, kn, mr)
 
-Lakshmi (language reviewer), 17 Dec 2026. The *After* texts of `docs/policy/drafts.md` (Pooja, round 5, `d9937c9`) for
+Lakshmi (language reviewer), 17 Dec 2026. The *After* texts of `docs/policy/drafts.md` (Pooja, round 5, `d9937c9`, links as `710cad7`) for
 every key that the apps show in six languages, in Telugu, Hindi, Tamil, Kannada and Marathi. **Drafts for approval**,
 like drafts.md: no live file changes on this branch. Terms (`Terms.tsx`) and Refunds (`Refunds.tsx`) are English only
 and are not here. The website pages that copy these keys take the same translations.
@@ -27,8 +27,8 @@ link names its own language (`lang=te` …); no "1999" without the comma; the En
 - **Templates (3.6) go per language** (A13: in the language of whoever ticked), so each of the five has every form,
   and the first-message line inside them. Meta numbers the values {{1}}, {{2}} … per template, and the order of the
   values in a sentence differs between languages, so map them by name for each language's template.
-- **Hindi links:** a link is never followed by a glued "।" (a phone may take it into the address); the Hindi forms put
-  a space before it. The other languages end the link with "." as the English does.
+- **Links:** as in drafts.md (710cad7), each link ends its own line with nothing after it, in every language; `<br>`
+  marks the line breaks.
 - `{release date}` in the F5 notice is written as the app writes days in that language.
 - Terms (`Terms.tsx`, including the round-5 cap and lapsed-month lines) and Refunds stay English only.
 
@@ -181,16 +181,16 @@ link names its own language (`lang=te` …); no "1999" without the comma; the En
 
 ### `first message to a number` · `first-message line`
 
-3.2 (round 5, Aman): the line added to the first message; START moves to the reply to STOP (T5). Each language has its own fixed privacy link (`lang=te` …).
+3.2 (round 5, Aman): the line added to the first message; START moves to the reply to STOP (T5). Each language has its own fixed privacy link (`lang=te` …); `<br>` marks the line breaks, and each link ends its line.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang={lang}#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang={lang}#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది.<br>Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था।<br>Clozest पर {salon} देखें: clozest.in/?from={salonCode}<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது.<br>Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ## Customer app
 
@@ -401,12 +401,12 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | రిమైండర్: {salon} లో మీ టైమ్ ఈరోజు {time} కి, {barber} తో. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | रिमाइंडर: {salon} में आपका समय आज {time} पर है, {barber} के साथ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | நினைவூட்டல்: {salon}-இல் உங்கள் நேரம் இன்று {time}, {barber} உடன். {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | ರಿಮೈಂಡರ್: {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಸಮಯ ಇಂದು {time} ಕ್ಕೆ, {barber} ಜೊತೆ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | रिमाइंडर: {salon} मध्ये तुमची वेळ आज {time} ला आहे, {barber} सोबत. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | రిమైండర్: {salon} లో మీ టైమ్ ఈరోజు {time} కి, {barber} తో. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది.<br>Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | रिमाइंडर: {salon} में आपका समय आज {time} पर है, {barber} के साथ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था।<br>Clozest पर {salon} देखें: clozest.in/?from={salonCode}<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | நினைவூட்டல்: {salon}-இல் உங்கள் நேரம் இன்று {time}, {barber} உடன். {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது.<br>Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ರಿಮೈಂಡರ್: {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಸಮಯ ಇಂದು {time} ಕ್ಕೆ, {barber} ಜೊತೆ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | रिमाइंडर: {salon} मध्ये तुमची वेळ आज {time} ला आहे, {barber} सोबत. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ### `Meta / 360dialog, one template per language` · `T2 COME_BACK · usual form`
 
@@ -427,12 +427,12 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Time for your next {service} at {salon}? You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | {salon} లో మీ తర్వాతి {service} కి టైమ్ అయిందా? మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | {salon} में फिर से {service} कराने का समय हो गया? आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | {salon}-இல் உங்கள் அடுத்த {service}-க்கு நேரம் ஆகிவிட்டதா? {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಮುಂದಿನ {service} ಗೆ ಸಮಯ ಆಯಿತೇ? ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | {salon} मध्ये पुढच्या {service} ची वेळ झाली का? तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | Time for your next {service} at {salon}? You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | {salon} లో మీ తర్వాతి {service} కి టైమ్ అయిందా? మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది.<br>Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | {salon} में फिर से {service} कराने का समय हो गया? आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था।<br>Clozest पर {salon} देखें: clozest.in/?from={salonCode}<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | {salon}-இல் உங்கள் அடுத்த {service}-க்கு நேரம் ஆகிவிட்டதா? {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது.<br>Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಮುಂದಿನ {service} ಗೆ ಸಮಯ ಆಯಿತೇ? ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | {salon} मध्ये पुढच्या {service} ची वेळ झाली का? तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY · usual form`
 
@@ -453,12 +453,12 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | పుట్టినరోజు శుభాకాంక్షలు, {name}! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | जन्मदिन मुबारक, {name}! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | பிறந்தநாள் வாழ்த்துகள், {name}! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು, {name}! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा, {name}! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు, {name}! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది.<br>Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक, {name}! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था।<br>Clozest पर {salon} देखें: clozest.in/?from={salonCode}<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள், {name}! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது.<br>Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು, {name}! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा, {name}! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY_NO_NAME · usual form`
 
@@ -479,12 +479,12 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | పుట్టినరోజు శుభాకాంక్షలు! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | जन्मदिन मुबारक! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | பிறந்தநாள் வாழ்த்துகள்! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}.<br>See {salon} on Clozest: clozest.in/?from={salonCode}<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది.<br>Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था।<br>Clozest पर {salon} देखें: clozest.in/?from={salonCode}<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள்! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது.<br>Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ### `Meta / 360dialog, one template per language` · `T4 STARTED · usual form`
 
@@ -505,12 +505,12 @@ Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is t
 
 | Language | Before | After |
 |---|---|---|
-| en | — | You'll get WhatsApp messages from Clozest again. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
-| te | — | Clozest నుంచి మీకు మళ్లీ WhatsApp మెసేజ్‌లు వస్తాయి. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
-| hi | — | आपको Clozest से फिर से WhatsApp मैसेज मिलेंगे। प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
-| ta | — | Clozest-இலிருந்து உங்களுக்கு மீண்டும் WhatsApp மெசேஜ்கள் வரும். பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
-| kn | — | Clozest ನಿಂದ ನಿಮಗೆ ಮತ್ತೆ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಬರುತ್ತವೆ. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
-| mr | — | तुम्हाला Clozest कडून पुन्हा WhatsApp मेसेज येतील. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+| en | — | You'll get WhatsApp messages from Clozest again.<br>Privacy: clozest.in/privacy?lang=en#walk-in<br>Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | Clozest నుంచి మీకు మళ్లీ WhatsApp మెసేజ్‌లు వస్తాయి.<br>ప్రైవసీ: clozest.in/privacy?lang=te#walk-in<br>Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | आपको Clozest से फिर से WhatsApp मैसेज मिलेंगे।<br>प्राइवेसी: clozest.in/privacy?lang=hi#walk-in<br>Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | Clozest-இலிருந்து உங்களுக்கு மீண்டும் WhatsApp மெசேஜ்கள் வரும்.<br>பிரைவசி: clozest.in/privacy?lang=ta#walk-in<br>Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | Clozest ನಿಂದ ನಿಮಗೆ ಮತ್ತೆ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಬರುತ್ತವೆ.<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | तुम्हाला Clozest कडून पुन्हा WhatsApp मेसेज येतील.<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ### `Meta / 360dialog, one template per language` · `T5 STOPPED · the reply to STOP (new)`
 
