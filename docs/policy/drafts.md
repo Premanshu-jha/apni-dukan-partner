@@ -7,12 +7,16 @@ translates the keys that are shown in every language. I am an AI reviewer, not a
 **Read from (each head checked with `git ls-remote` on 17 Dec 2026, again at 10:58 after the founder's "pull fresh
 main"):** partner `main` `2ca86ba`, customer `main` `8b18d9f`, admin `main` `a1ff709`, backend `main` `1ae0b1b`,
 clozest-websites `main` `33c377d`, partner `design/plans` `67cffe5` (`design/plans/spec.md` §1, §2, §4;
-`strings/en.json`), partner `design/plan-features` `b4d275c` (`docs/plans/legal-check.md`, unchanged since `57213e6`;
+`strings/en.json`), partner `design/plan-features` `8cac6c8` (`docs/plans/legal-check.md`, unchanged since `57213e6`;
 `design/features/strings/en.json`, Riya's walk-in and Customers words).
 
 **Round 2 (17 Dec, after an independent check of `19ce5f6`):** one version of each line, written for what ships (no
 "if switched on" texts); Riya's key names; START to resume; netbanking is two steps like UPI; the no-AutoPay and
 trial-without-AutoPay cases; "once your payments are up to date"; the missed ₹500 places (1a row 8, 1b); F9, F10.
+
+**Round 3 (17 Dec):** Riya's `8cac6c8` (no salon-side stop button); the founder's 16 Dec decision quoted for
+`getOneApp`, F12 for what it leaves out; online customers' numbers as the code shows them (F11); M5 must ship, with
+F1's fallback; F2 means removing the switch; Clozest's one WhatsApp number, +91 63016 47629, in the START lines.
 
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
@@ -206,10 +210,12 @@ refunded in full at once … so is a difference paid after its change was replac
 | `priceChange` (new, after `priceCancel`) | — | Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment. |
 
 `priceChange` is the design's `plans.goodChange` word for word (design/plans `strings/en.json`), so the screen and the
-page promise the same thing; reuse its reviewed translations. `getOneApp` stays: barbers' shifts and leave stay in every plan
-(D5), and walk-ins, holidays and closed days, services, prices and offers stay in every plan by Premanshu's 16 Dec
-decision (project doc `claude/clozest-what-we-want.md` §0, as the independent check quoted it; I can't open project
-docs from here; spec.md §2 lists the same features).
+page promise the same thing; reuse its reviewed translations. `getOneApp` ("Walk-ins, barbers' shifts and leave, holidays,
+services, prices and offers, in one app.") stays. Source: project doc `claude/clozest-what-we-want.md` §0, "Decided
+16 Dec 19:30: Offers, walk-ins, ratings and Help stay in every plan. Today's reminders and staff hours stay in every
+plan."; services and prices are the basics bookings need, kept in every plan (spec.md §1). **Holidays and closed days
+are not in his decision** (nor the salon page and share poster, nor licence alerts): open item F12. The line stays true
+only if F12 is yes.
 
 ### 2.5 Websites (clozest-websites; marketing copy, for the web designer, same facts)
 
@@ -258,13 +264,17 @@ until the booking is over" while the number is kept is a false statement about t
 > (to call them if they are late). Use it only for that, and don't copy it out of the app.
 
 After:
-> You see a customer's name and visits so you can serve them, and their mobile number: an online customer's when they
-> book you, and a walk-in's when they give it to you, until 12 months after their last visit at your salon. Use them
-> only to serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and
-> never for anyone under 18.
+> You see a customer's name and visits so you can serve them, and their mobile number. An online customer's number
+> shows on their booking, and afterwards for as long as they have a Clozest account and have visited your salon. A
+> walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon. Use them only to
+> serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and never for
+> anyone under 18.
 
-Written for what ships: salons see online customers' numbers (F2) and the 12-month rule (F1, with its delete job,
-M5). If Premanshu decides otherwise on F1 or F2, I rewrite this line once to match; there is no second version.
+Written for what ships: salons see online customers' numbers (F2: the Customers list reads the number from the
+customer's account, only for customers with a completed visit at that salon, backend `CustomerStore.java:145-165`; a
+deleted account's number is removed) and the 12-month rule for walk-ins only (F1, which needs the M5 delete job). If
+F1's job doesn't ship, the walk-in sentence becomes: "A walk-in's number, if they give it to you, shows for as long as
+your salon is on Clozest." One version ships, never both.
 
 **`privacy.json` `keepClose`** — Before (first sentence):
 > When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and
@@ -305,7 +315,7 @@ After:
 | `walkInWaHint` (replaces live `walkInWhatsappHint`) | Ask them first. Tick only if they say yes. Reminders start later. | Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18. |
 | `walkInBirthday` (new; shown only once the tick is ticked) | — | Birthday (day and month, optional) |
 
-Key names and the After words are Riya's (`design/plan-features` `b4d275c`, `design/features/strings/en.json`), so the
+Key names and the After words are Riya's (`design/plan-features` `8cac6c8`, `design/features/strings/en.json`), so the
 design and the policy use one key set; they match the legal-check drafts W1–W3. The birthday field opens only after
 the tick: no tick, no birthday stored. Never pre-ticked (E-Commerce Rules r. 4(9); DPDP s. 6(1) "clear affirmative
 action").
@@ -313,7 +323,7 @@ action").
 **The first WhatsApp to a number** (one line added once, to the first message; the notice for a walk-in, who has no
 app; DPDP Rules r. 3(c) asks for a link):
 > You get this because you said yes at {salon}. Privacy: {customer privacy link}. Reply STOP to stop all WhatsApp from
-> Clozest. To get them again, send START to {phone}.
+> Clozest. To get them again, send START to +91 63016 47629.
 
 ### 3.3 Customer app (`privacy.json`, all six languages, and the website's `customer/privacy.html`)
 
@@ -322,8 +332,8 @@ app; DPDP Rules r. 3(c) asks for a link):
 > you are late).
 
 After (salons see the numbers of customers who book them, F2):
-> To let the salons you book see your name, your bookings and your mobile number, so they can serve you and call you
-> about your visits.
+> To let the salons you book see your name, your bookings and your mobile number while you have a Clozest account, so
+> they can serve you and call you about your visits.
 
 **Customer `auth.json` `agreePoint2`** — Before:
 > The salon you book sees your name, and your number only until the booking is over.
@@ -363,11 +373,14 @@ After:
 > - When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into
 >   Clozest to keep a record of your visits. Only that salon sees them. They are kept until 12 months after your last
 >   visit at that salon.
+
+(F1 fallback, only if the M5 job doesn't ship: "They are kept for as long as the salon is on Clozest.")
+
 > - If you say yes at the salon, and you are 18 or older, Clozest sends you WhatsApp messages for that salon: visit
 >   reminders, birthday wishes and offers. They pass through Meta (WhatsApp) and our WhatsApp provider (360dialog), and
 >   Meta may process them outside India.
 > - Reply STOP to stop all WhatsApp messages from Clozest. We then also delete the birthday we hold for your number.
->   To get them again, send START to {phone}.
+>   To get them again, send START to +91 63016 47629.
 
 The rights section
 (write to us; complain to the Data Protection Board) already applies to walk-ins and stays as it is.
@@ -387,8 +400,8 @@ proposal, not yet confirmed by Premanshu (F8). Removing the field is the withdra
 | M1 | Partner policy, partner agreement and customer policy change in the same release as the features, with the new date; search tests and e2e for the old wording and date | drafts above |
 | M2 | The tick stores the version of its words (sent by the app); ticks under the old words cover visit reminders only | unchanged |
 | M3 | The tick confirms 18 or older | unchanged, now inside the one line |
-| M4 | STOP from the new sending number goes into `whatsapp_opt_outs`; every send checks it just before sending; STOP deletes that number's walk-in birthdays; an untick at a later walk-in is a no (already true, `CustomerStore.java:417-423`, `whatsAppYes`); START from the number removes its opt-out | **simpler:** no salon "Stop WhatsApp messages" button (Riya's `customers.waStop*` in `b4d275c`; the coordinator has asked her to drop it, and this text is written without it) |
-| M5 | A delete job: a walk-in's number, tick and birthday go 12 months after their last visit at that salon (the policy lines above say so) | F1 |
+| M4 | STOP from the new sending number goes into `whatsapp_opt_outs`; every send checks it just before sending; STOP deletes that number's walk-in birthdays; an untick at a later walk-in is a no (already true, `CustomerStore.java:417-423`, `whatsAppYes`); START from the number removes its opt-out | **simpler:** no salon "Stop WhatsApp messages" button (Riya dropped it in `8cac6c8`; only `customers.waStopped` remains) |
+| M5 | **Must ship in this release:** a delete job, so a walk-in's number, tick and birthday go 12 months after their last visit at that salon. It doesn't exist today (`WalkInContactPurgeJob` deletes only cancelled or no-show walk-ins). If it can't ship, use F1's fallback wording (3.2 and 3.3) | F1 |
 | M6 | Convert numbers to one format before checking STOP (10 digits vs `91…`) | unchanged |
 | M7 | No SMS fallback for birthday wishes or come-back nudges (TCCCPR) | unchanged |
 | M8 | 360dialog's and Meta's data-processing terms on file (DPDP s. 8(2)) | unchanged |
@@ -430,7 +443,9 @@ New for this release:
 | # | Decision | Recommendation |
 |---|---|---|
 | F1 | Walk-in numbers, ticks and birthdays are deleted 12 months after the last visit at that salon (needs a small delete job, M5): yes or no? | **Yes** (the drafts are written this way): it matches the 12-month birthday rule, and DPDP s. 8(7) needs an end date. If no, the lines become "for as long as your salon is on Clozest", which is true today |
-| F2 | Salons see the numbers of online customers who book them, in this release: yes or no? | **Yes** (the drafts are written this way), with the booking-screen line in 3.3; it was already decided as the plan (backend `application.properties:400-404`) |
+| F2 | Salons see the numbers of online customers who book them, in this release: yes or no? | **Yes** (the drafts are written this way). Under the no-switches rule a yes means `CUSTOMERS_SHOW_PHONES` is removed and the numbers always show, with the partner and customer texts and the booking-screen line changing in the same release (backend `application.properties:400-404`) |
+| F11 | The same 12-month rule for online customers' numbers too? | **No**: keep the code as it is (shown while they have an account and a visit at that salon); they can delete their account any time |
+| F12 | Holidays and closed days, the salon page and share poster, and trade licence alerts in every plan? Not in your 16 Dec decision (spec.md §2 drew them that way as an assumption) | **Yes**, every plan: the About line `getOneApp` and the Terms' "The service" already promise them to every salon |
 | F3 | Customer policy: change "do not use it for advertising" (3.3) | **Yes**, as drafted; otherwise the birthday offers make the policy untrue |
 | F4 | Price format on policy pages: "₹1,999" (as you gave it) or "₹1999" (as the app prints it, spec.md §1) | **₹1,999** on policy and website pages (easier to read); the screens can stay as designed |
 | F5 | Tell existing salons about the three plans with one in-app notice and the new policy date (the Terms promise it) | **Yes**, one notice at launch (A8) |
