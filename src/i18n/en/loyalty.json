@@ -1,0 +1,21 @@
+{
+  "rowTitle": "Loyalty",
+  "rule": "Every {every}th visit {percent}% off",
+  "title": "Loyalty",
+  "intro": "Customers who keep coming get a reward. Clozest counts their visits for you.",
+  "everyLabel": "Which visit gets the reward",
+  "everyHint": "From 4 to 10, e.g. 6 = every 6th visit.",
+  "percentLabel": "Discount on that visit (%)",
+  "percentHint": "From 10 to 100. 100 = that visit is free.",
+  "startsFrom": "Visits count from the day your salon is on Pro. Walk-ins count only when their number is typed.",
+  "customersSee": "What customers see",
+  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If this reward ends at the salon, a reward you've earned stays for 30 days.",
+  "save": "Save",
+  "saved": "Saved. Every {every}th visit is {percent}% off.",
+  "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",
+  "rewardsTitle": "Rewards given",
+  "rewardRow": "{name} · {percent}% off · ₹{amount}",
+  "rewardsNone": "No rewards given yet.",
+  "badEvery": "Pick a number from 4 to 10.",
+  "badPercent": "Pick a discount from 10 to 100."
+}

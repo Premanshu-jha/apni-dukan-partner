@@ -95,5 +95,8 @@
   "paidShowsSoon": "If you paid, it shows here in a minute.",
   "upgradeTooClose": "Your next ₹{price} is taken on {day}, so an upgrade can't start now. You can upgrade after that payment, from {after}.",
   "droppedRefunding": "₹{amount} paid for {plan} came after the change had ended, so all of it is being refunded. You stay on {current}.",
-  "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}."
+  "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}.",
+  "fWhatsApp": "Up to {cap} WhatsApp messages a month to walk-ins who said yes, paid by Clozest. After that, only app notifications (for customers with the Clozest app).",
+  "waUsed": "WhatsApp this month: {used} of {cap} used",
+  "waUsedUp": "This month's {cap} WhatsApp messages are used up. App notifications still go. WhatsApp starts again on {day}."
 }

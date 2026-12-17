@@ -1,0 +1,18 @@
+{
+  "rowTitle": "Barbers' week",
+  "rowSub": "Who works which day",
+  "rowRequests": {"one": "1 leave request to answer", "other": "{count} leave requests to answer"},
+  "title": "Barbers' week",
+  "range": "{from} – {to}",
+  "off": "Off",
+  "breaks": {"one": "1 break", "other": "{count} breaks"},
+  "busyHint": {"one": "{when} is your busiest time. Only 1 of your {total} barbers works then.", "other": "{when} is your busiest time. Only {count} of your {total} barbers work then."},
+  "requestTitle": "{name} asks for leave",
+  "requestDays": {"one": "{from} (1 day)", "other": "{from} to {to} ({count} days)"},
+  "requestAsked": "Asked {day}",
+  "approve": "Approve",
+  "sayNo": "Say no",
+  "approved": "Leave saved for {name}. They get a message.",
+  "declined": "{name} gets a message that it's a no.",
+  "requestGone": "{name} took this request back."
+}

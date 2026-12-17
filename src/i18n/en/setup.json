@@ -184,5 +184,7 @@
   "minutesHint": "How long one customer takes. The barber is kept free for them that long.",
   "tellHim": "Now tell him: install the Clozest Partner app (get it from {site}) and sign in with +91 {phone}.",
   "rowTeam": "Team (helpers)",
-  "rowTeamSub": "Invite helpers who run the day with you"
+  "rowTeamSub": "Invite helpers who run the day with you",
+  "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
+  "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap (7–180 days). 0 here means no reminder for anyone."
 }

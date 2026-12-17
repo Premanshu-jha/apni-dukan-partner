@@ -246,5 +246,10 @@
   "discardYes": "Discard",
   "openClosedNowDiscarded": "{number} is resolved now, so this will go as a new request.",
   "openGoneDiscarded": "We couldn't find {number}, so this will go as a new request.",
-  "notSentYet": "What you wrote here (not sent yet):"
+  "notSentYet": "What you wrote here (not sent yet):",
+  "proFirst": "We reply to Pro salons first.",
+  "callMeBack": "Call me back",
+  "callBackHint": "We call you on {phone} in call hours, 10 AM–7 PM.",
+  "callBackAsked": "Asked at {time}. We call you on {phone} in call hours, 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {time}. We call you on {phone} after 10 AM."
 }

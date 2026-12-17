@@ -95,5 +95,8 @@
   "paidShowsSoon": "If you paid, it shows here in a minute.",
   "upgradeTooClose": "Your next ₹{price} is taken on {day}, so an upgrade can't start now. You can upgrade after that payment, from {after}.",
   "droppedRefunding": "₹{amount} paid for {plan} came after the change had ended, so all of it is being refunded. You stay on {current}.",
-  "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}."
+  "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}.",
+  "fWhatsApp": "ಸರಿ ಅಂದ ವಾಕ್-ಇನ್‌ಗಳಿಗೆ ತಿಂಗಳಿಗೆ {cap} WhatsApp ಮೆಸೇಜ್‌ಗಳವರೆಗೆ, ಖರ್ಚು Clozest ನದ್ದು. ಅದರ ನಂತರ ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಮಾತ್ರ (Clozest ಆ್ಯಪ್ ಇರುವ ಗ್ರಾಹಕರಿಗೆ).",
+  "waUsed": "ಈ ತಿಂಗಳ WhatsApp: {cap} ರಲ್ಲಿ {used} ಬಳಸಲಾಗಿದೆ",
+  "waUsedUp": "ಈ ತಿಂಗಳ {cap} WhatsApp ಮೆಸೇಜ್‌ಗಳು ಮುಗಿದಿವೆ. ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಹೋಗುತ್ತಲೇ ಇರುತ್ತವೆ. {day} ರಿಂದ WhatsApp ಮತ್ತೆ ಶುರುವಾಗುತ್ತದೆ."
 }
