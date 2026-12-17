@@ -246,5 +246,10 @@
   "discardYes": "ತೆಗೆದುಹಾಕಿ",
   "openClosedNowDiscarded": "{number} ಈಗ ಬಗೆಹರಿದಿದೆ, ಆದ್ದರಿಂದ ಇದು ಹೊಸ ರಿಕ್ವೆಸ್ಟ್ ಆಗಿ ಹೋಗುತ್ತದೆ.",
   "openGoneDiscarded": "ನಮಗೆ {number} ಸಿಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಹೊಸ ರಿಕ್ವೆಸ್ಟ್ ಆಗಿ ಹೋಗುತ್ತದೆ.",
-  "notSentYet": "ನೀವು ಇಲ್ಲಿ ಬರೆದದ್ದು (ಇನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ):"
+  "notSentYet": "ನೀವು ಇಲ್ಲಿ ಬರೆದದ್ದು (ಇನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ):",
+  "proFirst": "Pro ಸಲೂನ್‌ಗಳಿಗೆ ನಾವು ಮೊದಲು ಉತ್ತರಿಸುತ್ತೇವೆ.",
+  "callMeBack": "ನನಗೆ ವಾಪಸ್ ಕಾಲ್ ಮಾಡಿ",
+  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
 }

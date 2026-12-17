@@ -1,0 +1,21 @@
+{
+  "rowTitle": "लॉयल्टी",
+  "rule": "हर {every}वीं विज़िट पर {percent}% छूट",
+  "title": "लॉयल्टी",
+  "intro": "बार-बार आने वाले ग्राहकों को इनाम मिलता है। उनकी विज़िट Clozest आपके लिए गिनता है।",
+  "everyLabel": "किस विज़िट पर इनाम",
+  "everyHint": "4 से 10 तक, जैसे 6 = हर 6वीं विज़िट।",
+  "percentLabel": "उस विज़िट पर छूट (%)",
+  "percentHint": "10 से 100 तक। 100 = वह विज़िट मुफ़्त।",
+  "startsFrom": "जिस दिन से आपका सैलून Pro पर है, उस दिन से विज़िट गिनी जाती हैं। वॉक-इन तभी गिने जाते हैं जब उनका नंबर लिखा हो।",
+  "customersSee": "ग्राहकों को क्या दिखता है",
+  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days. If the salon closes on Clozest, its rewards end.",
+  "save": "सेव करें",
+  "saved": "सेव हो गया। हर {every}वीं विज़िट पर {percent}% छूट।",
+  "changeNote": "बदलाव नई विज़िट पर लागू होता है। गिनी जा चुकी विज़िट रहती हैं, और कमाए हुए इनाम की छूट वही रहती है।",
+  "rewardsTitle": "दिए गए इनाम",
+  "rewardRow": "{name} · {percent}% छूट · ₹{amount}",
+  "rewardsNone": "अभी तक कोई इनाम नहीं दिया।",
+  "badEvery": "4 से 10 के बीच कोई नंबर चुनें।",
+  "badPercent": "10 से 100 के बीच छूट चुनें।"
+}

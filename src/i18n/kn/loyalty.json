@@ -1,0 +1,21 @@
+{
+  "rowTitle": "ಲಾಯಲ್ಟಿ",
+  "rule": "ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ",
+  "title": "ಲಾಯಲ್ಟಿ",
+  "intro": "ಮತ್ತೆ ಮತ್ತೆ ಬರುವ ಗ್ರಾಹಕರಿಗೆ ರಿವಾರ್ಡ್. ಅವರ ಭೇಟಿಗಳನ್ನು Clozest ನಿಮಗಾಗಿ ಎಣಿಸುತ್ತದೆ.",
+  "everyLabel": "ಯಾವ ಭೇಟಿಗೆ ರಿವಾರ್ಡ್",
+  "everyHint": "4 ರಿಂದ 10 ರವರೆಗೆ, ಉದಾ. 6 = ಪ್ರತಿ 6ನೇ ಭೇಟಿ.",
+  "percentLabel": "ಆ ಭೇಟಿಗೆ ಡಿಸ್ಕೌಂಟ್ (%)",
+  "percentHint": "10 ರಿಂದ 100 ರವರೆಗೆ. 100 = ಆ ಭೇಟಿ ಉಚಿತ.",
+  "startsFrom": "ನಿಮ್ಮ ಸಲೂನ್ Pro ಗೆ ಬಂದ ದಿನದಿಂದ ಭೇಟಿಗಳನ್ನು ಎಣಿಸಲಾಗುತ್ತದೆ. ವಾಕ್-ಇನ್‌ಗಳ ನಂಬರ್ ಟೈಪ್ ಮಾಡಿದರೆ ಮಾತ್ರ ಅವು ಎಣಿಕೆಯಾಗುತ್ತವೆ.",
+  "customersSee": "ಗ್ರಾಹಕರಿಗೆ ಕಾಣುವುದು",
+  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days. If the salon closes on Clozest, its rewards end.",
+  "save": "ಸೇವ್ ಮಾಡಿ",
+  "saved": "ಸೇವ್ ಆಗಿದೆ. ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
+  "changeNote": "ಬದಲಾವಣೆ ಹೊಸ ಭೇಟಿಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. ಈಗಾಗಲೇ ಎಣಿಸಿದ ಭೇಟಿಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ, ಈಗಾಗಲೇ ಗಳಿಸಿದ ರಿವಾರ್ಡ್‌ನ ಡಿಸ್ಕೌಂಟ್ ಬದಲಾಗುವುದಿಲ್ಲ.",
+  "rewardsTitle": "ಕೊಟ್ಟ ರಿವಾರ್ಡ್‌ಗಳು",
+  "rewardRow": "{name} · {percent}% ಕಡಿಮೆ · ₹{amount}",
+  "rewardsNone": "ಇನ್ನೂ ಯಾವುದೇ ರಿವಾರ್ಡ್ ಕೊಟ್ಟಿಲ್ಲ.",
+  "badEvery": "4 ರಿಂದ 10 ರೊಳಗೆ ಒಂದು ನಂಬರ್ ಆರಿಸಿ.",
+  "badPercent": "10 ರಿಂದ 100 ರೊಳಗೆ ಡಿಸ್ಕೌಂಟ್ ಆರಿಸಿ."
+}

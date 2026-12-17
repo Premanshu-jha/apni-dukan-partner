@@ -246,5 +246,10 @@
   "discardYes": "நீக்கவும்",
   "openClosedNowDiscarded": "{number} இப்போது தீர்க்கப்பட்டது, அதனால் இது புதிய கோரிக்கையாகப் போகும்.",
   "openGoneDiscarded": "எங்களுக்கு {number} கிடைக்கவில்லை, அதனால் இது புதிய கோரிக்கையாகப் போகும்.",
-  "notSentYet": "நீங்கள் இங்கே எழுதியது (இன்னும் அனுப்பவில்லை):"
+  "notSentYet": "நீங்கள் இங்கே எழுதியது (இன்னும் அனுப்பவில்லை):",
+  "proFirst": "Pro சலூன்களுக்கு நாங்கள் முதலில் பதில் சொல்வோம்.",
+  "callMeBack": "என்னைத் திரும்ப அழையுங்கள்",
+  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
 }

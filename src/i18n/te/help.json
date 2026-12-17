@@ -246,5 +246,10 @@
   "discardYes": "తీసివేయండి",
   "openClosedNowDiscarded": "{number} ఇప్పుడు పరిష్కారం అయింది, అందుకే ఇది కొత్త రిక్వెస్ట్‌గా వెళ్తుంది.",
   "openGoneDiscarded": "మాకు {number} దొరకలేదు, అందుకే ఇది కొత్త రిక్వెస్ట్‌గా వెళ్తుంది.",
-  "notSentYet": "మీరు ఇక్కడ రాసింది (ఇంకా పంపలేదు):"
+  "notSentYet": "మీరు ఇక్కడ రాసింది (ఇంకా పంపలేదు):",
+  "proFirst": "Pro సెలూన్లకు మేము ముందు జవాబు ఇస్తాం.",
+  "callMeBack": "నాకు తిరిగి కాల్ చేయండి",
+  "callBackHint": "We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackAsked": "Asked at {day}, {time}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked at {day}, {time}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM."
 }

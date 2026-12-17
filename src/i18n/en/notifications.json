@@ -51,5 +51,12 @@
   "aboutMessage": "That message is about: {title}",
   "olderFailed": "Couldn't load older messages. Check your connection and try again.",
   "refreshFailed": "Couldn't refresh your messages. What you see may be a little out of date.",
-  "markFailed": "Couldn't mark them read. Try again."
+  "markFailed": "Couldn't mark them read. Try again.",
+  "typeSALON_LEAVE_REQUESTED": "Leave request",
+  "typeSALON_LEAVE_APPROVED": "Your leave is approved",
+  "typeSALON_LEAVE_DECLINED": "Your leave request got a no",
+  "typeSALON_WEEK_SUMMARY": "Last week",
+  "weekSummaryBody": "{visits} visits (the week before: {before}), ₹{income} recorded, {newCustomers} new customers.",
+  "typeSALON_LEAVE_CLOSED": "Your leave request was closed. Ask the owner.",
+  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
 }

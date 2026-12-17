@@ -61,5 +61,9 @@
   "endExplain": "New bookings will be at the normal price. Bookings already made keep the offer price.",
   "endYes": "Yes, end it",
   "endKeep": "Keep it",
-  "latest100": "Showing the latest 100 offers."
+  "latest100": "Showing the latest 100 offers.",
+  "resultCount": {"one": "1 visit in its hours. Usually {usual}.", "other": "{count} visits in its hours. Usually {usual}."},
+  "resultOnly": {"one": "1 visit in its hours.", "other": "{count} visits in its hours."},
+  "resultWhat": "Usually: the same days and hours in the same number of days just before it.",
+  "resultTooNew": "No “usually” yet: your salon wasn't on Clozest long enough before this offer."
 }

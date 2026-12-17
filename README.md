@@ -874,6 +874,131 @@ that isn't the live text; the tests hold the drafts' After word for word.
   "WhatsApp us" at 130% text on a 360 px phone ran into their padding).
 - The walk-in form's words (`day.walkInWaOk`, `walkInWaHint`, `walkInBirthday`) ship with the Grow and Pro features.
 
+### Unreleased — Grow and Pro features (needs backend `feat/grow-pro`; design `design/plan-features` 7479d12)
+
+The App department's round (Kavya, lead; Sana, Varun, Megha): `docs/grow-pro-app/split.md` says who builds what.
+Contract: backend `docs/grow-pro/api.md`. A lower plan doesn't show a higher plan's rows, lines or buttons; only the
+locked card names them (owner only). No feature switches.
+
+**Shared pieces (Kavya):**
+- `src/features/subscription/features.ts`: which plan and role sees each feature (`sees`, `usePlanFeatures`), from the
+  backend's `plans.plan` (the trial is Grow); nothing of Grow or Pro shows while the plan is read or its read failed.
+- `PlanOnly` (`src/app/guards.tsx`): `/salon/week` and `/salon/loyalty` (owner and helpers), `/salon/leave` (a
+  barber) open only on a plan that has them; anyone else goes home.
+- Salon tab: Barbers' week under Barbers (Grow), Loyalty next to Offers (Pro).
+- The design's 102 new words in all six languages (`roster` and `loyalty` are new areas); the leave and Monday summary
+  messages are `notifications.typeSALON_LEAVE_*` and `typeSALON_WEEK_SUMMARY` (the app shows only `SALON_` types).
+  A filled-in value is set apart from the Telugu, Hindi, Kannada and Marathi word after it, as the app's other words
+  are (25 places, for Lakshmi to check).
+- e2e: `e2e/growPro/` (a part per stream behind `MockApi.growPro`) and `MockApi.onPlan(plan)`.
+- After the streams (Pooja's final drafts, `design/policy-plans` d9937c9; copy decision #13; Deepak): `loyalty.terms`
+  word for word (12 months for an earned reward too, the lower price per service, the salon closing); the plans' cap line
+  `plans.fWhatsAppCaps` ("Up to {grow} … (Pro: {pro}). After that, none until the 1st.") from `plans.whatsAppCaps`, none
+  without them (it replaces `plans.fWhatsApp`); Call me back's lines say the day and the time ("Asked at {day}, {time}.
+  We'll call you on {phone}. Our call hours are 10 AM–7 PM."). English in all six until Lakshmi.
+
+**Stream A (Sana):**
+- The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
+  the new tick (W01; the old `walkInWhatsapp*` keys gone), a yes here as a line (W12, W14), the old words' line and
+  the tick (W13), STOP's line (W05), used up (W04), nothing on Start (W06) or while the plan or the number isn't
+  read. `whatsappOk: true` only when the tick is shown and ticked (with `waWords` 2026-12-17), never false; birthdays month first, only after the
+  tick or under a yes without one (`src/features/customers/Birthday.tsx`).
+- Today: "They get a WhatsApp reminder 1 hour before." for a kept time with `whatsAppReminderAt` (W07).
+- Customer page: WhatsApp and Birthday rows, Add (a sheet) and Remove birthday, an online customer's own birthday
+  (`CustomerWhatsApp.tsx`, C01–C07).
+- The WhatsApp cap under Grow's and Pro's lists (`plans.whatsAppCaps`), this month's count or used up in What's in (S01–S03); Services'
+  own-gap lines (V01). New calls: `src/api/whatsapp.ts`. New words: `error.PLAN_FEATURE`, `error.BIRTHDAY_NEEDS_YES`
+  (English in all six, for Lakshmi).
+
+**Stream B (Varun):**
+- Barbers' week (`/salon/week`, R01–R06; `src/features/roster/BarbersWeek.tsx`, `week.ts`): a card per day Monday to
+  Sunday (weeks start Monday 00:00 India time), a line per barber (his times, Off, Leave, breaks; a past week only Leave
+  and breaks, as backend #114 keeps no history of who was off), Closed on weekly closed days and holidays, ‹ › a week (12 weeks back to 90 days ahead, the arrows
+  greyed at the ends, the week kept in `?monday=`), a day card opens that day on Today, the busy-hour line. The owner
+  answers the oldest waiting leave request at the top (Approve / Say no; bookings in the way listed as today's leave
+  lists them; taken back says so). The Salon tab row says how many requests wait (`roster/rows.ts`).
+- Ask for leave (`/salon/leave`, L01–L04; `AskLeave.tsx`, `AskLeaveParts.tsx`): the barber's own button beside Add break
+  on Today, two dates and no reason, one at a time (the waiting card with Take back under the action row), the owner's
+  answer or a closed request said on the screen.
+- API: `src/api/roster.ts` (api.md §3); fake backend `e2e/growPro/rosterMock.ts` (MockApi hands itself over, so the
+  week comes from the same barbers, hours, closed days and board). New word: `roster.requestDone` (English in all six
+  languages, for Lakshmi).
+
+**Stream C (Megha):**
+- Loyalty (`/salon/loyalty`, Pro; `src/features/loyalty/Loyalty.tsx`): the rule (every 6th visit 50% off from the
+  first day of Pro), the terms customers see, and the rewards given (who, how much, which day, which barber; 30 a page,
+  Show more). The owner changes the two numbers (4–10 visits, 10–100%), checked in the field; Save appears after a
+  change, a change not saved asks before leaving; helpers read. The Salon tab row says the rule.
+- At the counter and on the Customer page (`src/features/loyalty/counter.tsx`, one line each in `WalkIn.tsx` and
+  `CustomerDetail.tsx`): with a typed number the form's prices come from POST /salon/walk-ins/prices (the backend
+  prices the reward; the app computes no money): the visit ("this is visit 4 of 6"), the reward this visit (own price
+  struck, "loyalty reward"), or "the reward stays" when an offer is lower; no number: it counts only with one. An
+  earned reward is still shown in the 30 days after leaving Pro. The Customer page: count, the reward, rewards given.
+- "Did my offer work?" on each ended offer (Pro, owner and helpers): visits in its hours and the usual, or only the
+  count when the salon is too new. One batch read per 30 ended offers, kept (an ended offer's result doesn't change).
+- The Monday summary: a third switch beside the morning and evening ones, the Pro owner only (`weekly`).
+- Priority support (Pro owner): "We reply to Pro salons first." and Call me back at the top of Help; asked once (a
+  second phone sees the same request), the time and their number, "after 10 AM" from 7 PM to 10 AM.
+- The locked card at the end of the Salon tab (owner only): Start names Grow and Pro, Grow names Pro, Pro none;
+  Change plan opens Subscription.
+- Calls in `src/api/pro.ts`; the fake backend's part in `e2e/growPro/proMock.ts`; `weekly` in MockApi's summaries.
+
+### Unreleased — the plans: Clozest Start, Grow and Pro (needs backend #109 and #111; native level 5)
+
+Riya's design (`design/plans` 67cffe5, words by Lakshmi). The three plans replace the ₹500 single subscription, always
+on (no switch). Start ₹499, Grow ₹999, Pro ₹1,999 a month (printed ₹1999, the app's rule); prices come from the
+backend's `plans.prices`, never from the app.
+
+- **Subscription** (`SubscriptionPage.tsx`): the status card names the plan the backend says is in effect
+  (`plans.plan`). In the trial, and once the trial or a month ended unpaid, the plans are one radio group (Grow picked:
+  "In your free trial" / "Your trial plan"); the button and the line under it carry the picked plan's price, and the
+  checkout is for it (`POST /checkout {plan}`). Before approval, before paying opens in the Play Store app, and while
+  payments aren't set up: the plans to read only. With AutoPay or a paid month: What's in {plan}, **Change plan**, the
+  plan-change line in Good to know, and the bigger plans as **one plain card at the end, owner only** (no pop-ups, no
+  "Coming soon"). A waiting change shows itself: a downgrade's "From {day}" row and the next charge at its price;
+  step 2 to finish with its deadline; "Changing to {plan}" while Razorpay confirms.
+- **Change plan** (`/subscription/plan`, `ChangePlanPage.tsx`, the flow in `planChange.ts`): pick, read what changes
+  (a polite live region), one button.
+  - Upgrade: the pro-rated difference for the days left, rounded down (`plans.ts quote`, the backend's PlanQuote:
+    today in India counts, the month its own 28–31 days), shown before the tap; the backend's quote is the one charged,
+    and if it differs (past midnight) no payment opens: its figure shows and the tap is asked again.
+  - UPI: step 1 pays the difference (Razorpay order, `POST /plan/difference`), then step 2 approves the new AutoPay
+    (`POST /plan/confirm`); the old one is cancelled only once Razorpay confirms the new one. A card: one step (our
+    payment, then the card's AutoPay changes by itself). Downgrade: nothing today, from the next payment, no refund.
+  - Done replaces Change plan in history (Back never returns to a finished change); results are `role="status"`.
+  - Every refusal says what happened and keeps the pick: closed, declined, offline, approved on another phone
+    (`PLAN_CHANGE_WAITING`), too close to the next charge (`PLAN_CHANGE_TOO_CLOSE`), an answer lost on the way
+    (Check again sends the same answer).
+- **Google Play subscribers:** in the Play Store app, Change plan opens Google Play's own sheet (`changeInPlay`, native
+  `PlayBilling.changePlan`: an upgrade at once with Google's own amount, a downgrade from the renewal; **native level
+  5**); our screen never shows a figure for them. On the website: where to change it. Every subscription read from the
+  Play Store app sends `?app=play`.
+- **You and Today:** "{plan} · {summary}", or both plans while a downgrade waits; the You row is named by its own words.
+  The trial's last-week banner asks to pick a plan (`plans.bannerTrialEnds*`, no one price).
+- **The Dashboard is always on for the owner** (backend #111 removed `DASHBOARD_ENABLED`): no `DASHBOARD_OFF`
+  handling any more (the app, `e2e/mockApi.ts`, and the switch's e2e tests).
+- **Words:** `src/i18n/<lang>/plans.json`, 82 keys in 6 languages exactly as Lakshmi reviewed them.
+- **Tests:** unit `src/features/subscription/Plans.test.tsx` (31) and the updated `Subscription.test.tsx`; e2e
+  `e2e/plans.spec.ts` (13) and the updated `subscription.spec.ts`. `e2e/mockApi.ts` answers the plans as the backend
+  does (`plansView`, `planRules`, `planQuote`, `/plan`, `/plan/difference`, `/plan/confirm`, the card path,
+  `razorpayConfirmsChange` for the webhook) and refuses unknown JSON fields on these calls. The fake Razorpay sheet
+  takes orders too, and sits over the page as Razorpay's does.
+- **Review round (Neha, payments; Ananya, UX):** the card words come from the backend's `plans.autoPayCard` before the
+  first tap; every refusal at the tap has its words (`plans.err*`, en; the other five languages wait for Lakshmi) and
+  the subscription is read again; no payment or AutoPay opens for another amount or price than the screen showed (any
+  branch); a closed difference payment says "If you paid, it shows here in a minute." and the page watches; Google
+  Play charged but not confirmed goes to Subscription's "checking" for that same purchase; 38p/38q from
+  `plans.dropped`; an upgrade in the hour before the cutoff is refused before the tap (`plans.upgradeBlocked`); the
+  plan calls send `?app=play` in the Play Store app, and POST `/plan` there carries Google Play's
+  `externalTransactionToken` for a salon paying with Razorpay in the app (`PlayBilling.changeExternal`, native level 5,
+  `setOriginalExternalTransactionId`, from the view's `plans.originalExternalTransactionId`, backend feat/grow-pro 7a3cd1c);
+  an upgrade-only cutoff has its own line (`plans.upgradeTooClose`), and a difference refunded for coming too late says
+  so (`plans.droppedRefunding` / `droppedRefunded`); one live region under the radios, pills in their descriptions,
+  48 px links and header buttons; no "Free trial until" row once paid past it.
+- **Scenario rows** P1–P49 in `docs/scenarios.md`.
+- **The policy pages** (About, Terms, Refunds, Privacy) name the three plans: see "the policies for the three plans"
+  above (`src/lib/business.ts` `plans`, `planPrice()`).
+
 ### Unreleased — the owner's Dashboard (needs backend #108; off until the plans launch)
 
 Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. Stacked on Customers (#79).
@@ -954,8 +1079,8 @@ Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. St
     counted as the salon's.
   - The test now lets the counter's reads land first: 40 of 40 on this branch, and 20 of 20 against a build of main.
 - **Tests:**
-  - `e2e/dashboardMock.ts` answers `/salon/dashboard` and `/status` like the backend: owner only, off by default
-    (404 `DASHBOARD_OFF`), the plan's sections, and 400 for a week or month out of range. Its numbers are the design's
+  - `e2e/dashboardMock.ts` answers `/salon/dashboard` and `/status` like the backend: owner only (always on since
+    backend #111), the plan's sections, and 400 for a week or month out of range. Its numbers are the design's
     sample, dated from today.
   - `e2e/dashboard.spec.ts` (11 tests, passed 40 times each with 4 workers).
   - Unit: `src/features/dashboard/dashText.test.ts` and `src/partner.test.ts` (the tabs).
