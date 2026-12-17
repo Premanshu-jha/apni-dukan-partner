@@ -24,7 +24,9 @@
     "askLeaveWaiting": "మీరు {from} నుంచి {to} వరకు సెలవు అడిగారు. ఓనర్ జవాబు కోసం చూస్తున్నాం.",
     "askLeaveTakeBack": "రిక్వెస్ట్ వెనక్కి తీసుకోండి",
     "askLeaveOne": "ఒక్కసారికి ఒక రిక్వెస్ట్ మాత్రమే: వేరే రోజులు అడగడానికి పంపినదాన్ని వెనక్కి తీసుకోండి.",
-    "walkInAboutReward": "సుమారు {duration} · లాయల్టీ రివార్డ్‌తో"
+    "walkInAboutReward": "సుమారు {duration} · లాయల్టీ రివార్డ్‌తో",
+    "walkInWaAlready": "{day}న WhatsApp కి సరే అన్నారు. ఆపాలంటే కస్టమర్ WhatsApp లో STOP అని రిప్లై చేయాలి.",
+    "walkInBirthdayKnown": "పుట్టినరోజు: {day}"
   },
   "customers": {
     "waLabel": "WhatsApp",
@@ -32,12 +34,6 @@
     "waYesOld": "{day}న రిమైండర్లకు మాత్రమే సరే అన్నారు",
     "waNo": "లేదు: ఏమీ పంపము",
     "waStopped": "{day}న STOP అని రిప్లై చేశారు: ఏమీ పంపము",
-    "waStop": "WhatsApp మెసేజ్‌లు ఆపండి",
-    "waStopQuestion": "ఈ నంబర్‌కి Clozest నుంచి అన్ని WhatsApp లు ఆపాలా?",
-    "waStopExplain": "వాళ్ల పుట్టినరోజు కూడా తీసేస్తాం. మళ్లీ మెసేజ్‌లు కావాలంటే వాళ్లు {phone} కి START అని పంపాలి.",
-    "waStopYes": "అవును, ఆపండి",
-    "waStopKeep": "ఆపవద్దు",
-    "waStoppedDone": "ఆపేశాం. ఈ నంబర్‌కి WhatsApp వెళ్లదు.",
     "birthdayLabel": "పుట్టినరోజు",
     "birthdayNone": "యాడ్ చేయలేదు",
     "birthdayAdd": "పుట్టినరోజు యాడ్ చేయండి",

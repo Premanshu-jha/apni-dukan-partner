@@ -24,7 +24,9 @@
     "askLeaveWaiting": "आपने {from} से {to} तक छुट्टी माँगी है। मालिक के जवाब का इंतज़ार है।",
     "askLeaveTakeBack": "अनुरोध वापस लें",
     "askLeaveOne": "एक बार में एक ही अनुरोध: दूसरे दिन माँगने के लिए भेजा हुआ अनुरोध वापस लें।",
-    "walkInAboutReward": "लगभग {duration} · लॉयल्टी इनाम के साथ"
+    "walkInAboutReward": "लगभग {duration} · लॉयल्टी इनाम के साथ",
+    "walkInWaAlready": "{day} को WhatsApp के लिए हाँ कहा। रोकने के लिए ग्राहक WhatsApp पर STOP लिखें।",
+    "walkInBirthdayKnown": "जन्मदिन: {day}"
   },
   "customers": {
     "waLabel": "WhatsApp",
@@ -32,12 +34,6 @@
     "waYesOld": "{day} को सिर्फ़ रिमाइंडर के लिए हाँ कहा",
     "waNo": "नहीं: कुछ नहीं भेजा जाता",
     "waStopped": "{day} को STOP लिखा: कुछ नहीं भेजा जाता",
-    "waStop": "WhatsApp मैसेज रोकें",
-    "waStopQuestion": "इस नंबर पर Clozest के सारे WhatsApp रोकें?",
-    "waStopExplain": "उनका जन्मदिन भी हटा दिया जाता है। फिर से मैसेज चाहिए तो वे {phone} पर START भेजें।",
-    "waStopYes": "हाँ, रोकें",
-    "waStopKeep": "न रोकें",
-    "waStoppedDone": "रोक दिया। इस नंबर पर WhatsApp नहीं जाता।",
     "birthdayLabel": "जन्मदिन",
     "birthdayNone": "नहीं जोड़ा",
     "birthdayAdd": "जन्मदिन जोड़ें",

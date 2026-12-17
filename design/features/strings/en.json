@@ -24,7 +24,9 @@
     "askLeaveWaiting": "You asked for leave {from} to {to}. Waiting for the owner.",
     "askLeaveTakeBack": "Take back request",
     "askLeaveOne": "One request at a time: take back the one you sent to ask for other days.",
-    "walkInAboutReward": "About {duration} · with the loyalty reward"
+    "walkInAboutReward": "About {duration} · with the loyalty reward",
+    "walkInWaAlready": "Said yes to WhatsApp on {day}. To stop, the customer replies STOP on WhatsApp.",
+    "walkInBirthdayKnown": "Birthday: {day}"
   },
   "customers": {
     "waLabel": "WhatsApp",
@@ -32,12 +34,6 @@
     "waYesOld": "Said yes to reminders only, on {day}",
     "waNo": "No: nothing is sent",
     "waStopped": "Replied STOP on {day}: nothing is sent",
-    "waStop": "Stop WhatsApp messages",
-    "waStopQuestion": "Stop all WhatsApp from Clozest to this number?",
-    "waStopExplain": "Their birthday is deleted too. To get messages again, they send START to {phone}.",
-    "waStopYes": "Yes, stop",
-    "waStopKeep": "Don't stop",
-    "waStoppedDone": "Stopped. No WhatsApp goes to this number.",
     "birthdayLabel": "Birthday",
     "birthdayNone": "Not added",
     "birthdayAdd": "Add birthday",
