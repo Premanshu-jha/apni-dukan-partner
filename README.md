@@ -879,6 +879,18 @@ locked card names them (owner only). No feature switches.
   (English in all six, for Lakshmi).
 
 **Stream B (Varun):**
+- Barbers' week (`/salon/week`, R01–R06; `src/features/roster/BarbersWeek.tsx`, `week.ts`): a card per day Monday to
+  Sunday (weeks start Monday 00:00 India time), a line per barber (his times, Off, Leave, breaks; a past week only Leave
+  and breaks, as backend #114 keeps no history of who was off), Closed on weekly closed days and holidays, ‹ › a week (12 weeks back to 90 days ahead, the arrows
+  greyed at the ends, the week kept in `?monday=`), a day card opens that day on Today, the busy-hour line. The owner
+  answers the oldest waiting leave request at the top (Approve / Say no; bookings in the way listed as today's leave
+  lists them; taken back says so). The Salon tab row says how many requests wait (`roster/rows.ts`).
+- Ask for leave (`/salon/leave`, L01–L04; `AskLeave.tsx`, `AskLeaveParts.tsx`): the barber's own button beside Add break
+  on Today, two dates and no reason, one at a time (the waiting card with Take back under the action row), the owner's
+  answer or a closed request said on the screen.
+- API: `src/api/roster.ts` (api.md §3); fake backend `e2e/growPro/rosterMock.ts` (MockApi hands itself over, so the
+  week comes from the same barbers, hours, closed days and board). New word: `roster.requestDone` (English in all six
+  languages, for Lakshmi).
 
 **Stream C (Megha):**
 

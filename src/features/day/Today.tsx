@@ -30,6 +30,7 @@ import { Tips, tipsKey } from '../guide/Tips'
 import { useSeen } from '../guide/storage'
 import { useLanguageOffer } from '../guide/languageOffer'
 import { PriceLine } from './PriceLine'
+import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
 
 /**
  * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
@@ -258,6 +259,8 @@ export function Today() {
           {kept.wa && <p className="mt-1">{t('day.walkInKeptWa')}</p>}
         </Banner>
       )}
+      {/* Grow: a barber's leave request just sent (L04) */}
+      <LeaveSentBanner />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
@@ -330,6 +333,8 @@ export function Today() {
             </div>
           )}
           {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} />}
+          {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
+          {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {live.length === 0 ? (
             <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
           ) : (
@@ -425,6 +430,8 @@ function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; dat
           {t('day.addBreak')}
         </Button>
       )}
+      {/* Grow: a barber asks the owner for leave, its own button beside Add break (L01); gone while one waits */}
+      {barber && <AskLeaveButton />}
     </div>
   )
 }
