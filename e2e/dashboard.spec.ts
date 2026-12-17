@@ -36,7 +36,6 @@ async function openDashboard(page: Page) {
 const visits = (page: Page) => page.getByRole('region', { name: 'Visits' })
 
 test('the owner finds the Dashboard second in the bar, with Visits, Busy hours and the graphs higher plans add', async ({ page, context, api }) => {
-  api.dashboardOn = true
   await atSalon(page, context, api)
   const tabs = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
   await expect(tabs).toHaveText(['Today', 'Dashboard', 'Bookings', 'Salon', 'You'])
@@ -91,7 +90,6 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
 })
 
 test('earlier weeks by the arrows: the ends are aria-disabled but focusable, a closed day says so, a day opens on Today', async ({ page, context, api }) => {
-  api.dashboardOn = true
   await atSalon(page, context, api)
   await openDashboard(page)
   const { thisWeek } = calendar()
@@ -144,7 +142,6 @@ test('earlier weeks by the arrows: the ends are aria-disabled but focusable, a c
 })
 
 test('Grow: your customers (each once), the 14-day line once, who is due, who comes back; More graphs names Pro only', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.plan = 'GROW'
   api.dashboard.default14 = true
   await atSalon(page, context, api)
@@ -185,7 +182,6 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
 })
 
 test('Due: the card and "N more" show the same people: Customers on the due people (no new screen), and Back comes to the Dashboard', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.plan = 'GROW'
   const iso = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
   const person = (id: string, name: string, days: number) => ({
@@ -223,7 +219,6 @@ test('Due: the card and "N more" show the same people: Customers on the due peop
 })
 
 test('taps, each with one plain result: a busy hour, a group of customers, a due person, an income month, a day (and back to the Dashboard)', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.plan = 'PRO'
   api.customers = [{
     id: 'due-1', kind: 'ONLINE', name: 'Srinivas Reddy', phone: null, visits: 3, firstVisitAt: new Date(Date.now() - 90 * 86_400_000).toISOString(),
@@ -277,7 +272,6 @@ test('taps, each with one plain result: a busy hour, a group of customers, a due
 })
 
 test('nobody due says so plainly', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.plan = 'GROW'
   api.dashboard.dueNone = true
   await atSalon(page, context, api)
@@ -288,7 +282,6 @@ test('nobody due says so plainly', async ({ page, context, api }) => {
 })
 
 test('Pro: recorded income against this day last month, one month bar for services and barbers, no More graphs', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.plan = 'PRO'
   await atSalon(page, context, api)
   await openDashboard(page)
@@ -317,7 +310,6 @@ test('Pro: recorded income against this day last month, one month bar for servic
 })
 
 test('a salon with nothing yet: the empty state with Share your salon, and no More graphs', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.empty = true
   await atSalon(page, context, api)
   await openDashboard(page)
@@ -331,7 +323,6 @@ test('a salon with nothing yet: the empty state with Share your salon, and no Mo
 })
 
 test('busy hours wait for 4 weeks and 100 visits, saying how many so far', async ({ page, context, api }) => {
-  api.dashboardOn = true
   api.dashboard.busyWaiting = 42
   await atSalon(page, context, api)
   await openDashboard(page)
@@ -340,7 +331,6 @@ test('busy hours wait for 4 weeks and 100 visits, saying how many so far', async
 })
 
 test('offline: nothing kept says so with Try again; kept graphs stay with their time; an arrow offline stays put', async ({ page, context, api }) => {
-  api.dashboardOn = true
   await atSalon(page, context, api)
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' })).toBeVisible()
   api.offline = true
@@ -373,7 +363,6 @@ test('offline: nothing kept says so with Try again; kept graphs stay with their 
 })
 
 test('a walk-in added marks the Dashboard out of date: it is read again when it opens', async ({ page, context, api }) => {
-  api.dashboardOn = true
   await atSalon(page, context, api)
   await openDashboard(page)
   // Counted once the first read is in (the heading is drawn while it loads)
@@ -391,25 +380,13 @@ test('a walk-in added marks the Dashboard out of date: it is read again when it 
   await expect.poll(reads).toBe(first + 1)
 })
 
-test('helpers and barbers have no Dashboard, and with the backend off nobody does', async ({ page, context, api }) => {
-  api.dashboardOn = true
+test('helpers and barbers have no Dashboard', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'HELPER')
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Today', 'Bookings', 'Salon', 'You'])
   // Not even by its address: the owner's screen (Home says who can open it)
   await page.goto('/salon/dashboard')
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toHaveCount(0)
   expect(api.calls.some((c) => c.path.startsWith('/api/v1/salon/dashboard'))).toBe(false)
-})
-
-test('switched off while the tab is shown: the Dashboard goes to Today, and the tab goes too', async ({ page, context, api }) => {
-  api.dashboardOn = true
-  await atSalon(page, context, api)
-  const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(nav.getByRole('link')).toHaveText(['Today', 'Dashboard', 'Bookings', 'Salon', 'You'])
-  api.dashboardOn = false
-  await nav.getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  await expect(nav.getByRole('link')).toHaveText(['Today', 'Bookings', 'Salon', 'You'])
 })
 
 test('an older backend without the Dashboard (404 on /status): no tab, and the bar exactly as before', async ({ page, context, api }) => {
@@ -421,21 +398,10 @@ test('an older backend without the Dashboard (404 on /status): no tab, and the b
   await expect(nav).toHaveCSS('grid-template-columns', /^(\d+(\.\d+)?px ?){4}$/)
   const widths = await nav.getByRole('link').evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().width)))
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
-  await page.goto('/salon/dashboard')
-  await expect(page).toHaveURL(/\/salon\/day$/)
-})
-
-test('with the backend off the owner has no tab, and the address goes to Today', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Today', 'Bookings', 'Salon', 'You'])
-  await page.goto('/salon/dashboard')
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
-  await expect(page).toHaveURL(/\/salon\/day$/)
 })
 
 test('at 360 px with 130% text in Tamil, the five tabs fit, 4 px apart, and the Dashboard runs past no edge', async ({ page, context, api }) => {
   await page.setViewportSize({ width: 360, height: 780 })
-  api.dashboardOn = true
   api.dashboard.plan = 'PRO'
   await signedIn(context, api)
   await context.addInitScript(() => {
