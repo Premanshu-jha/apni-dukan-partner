@@ -182,7 +182,7 @@ test('You: help right under the salon card; the setup screens are in the Salon t
     await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toHaveCount(0)
   }
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Barbers/, /\/setup\/staff$/]] as const) {
+  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Barbers \d/, /\/setup\/staff$/]] as const) {
     await page.getByRole('link', { name }).click()
     await expect(page).toHaveURL(url)
     await page.goBack()
