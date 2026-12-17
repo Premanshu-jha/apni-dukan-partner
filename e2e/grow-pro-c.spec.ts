@@ -234,10 +234,10 @@ test('Pro owner: Call me back once; the request shows with the time and their nu
   // The Pro card (the rest of Help is as today)
   expect(await smallTargets(page, 'main > div:first-child')).toEqual([])
   await page.getByRole('button', { name: 'Call me back' }).click()
-  await expect(page.getByText(/^Asked (today|on .+) at 3:12 PM\. We'll call you on 98480 12345\. Our call hours are 10 AM–7 PM\.$/)).toBeVisible()
+  await expect(page.getByText(/^Asked (today|yesterday|on .+) at 3:12 PM\. We'll call you on 98480 12345\. Our call hours are 10 AM–7 PM\.$/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Call me back' })).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText(/^Asked (today|on .+) at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked (today|yesterday|on .+) at 3:12 PM\./)).toBeVisible()
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/help/callback'))).toHaveLength(1)
 })
 

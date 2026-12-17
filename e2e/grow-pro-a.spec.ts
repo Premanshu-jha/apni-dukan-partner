@@ -449,3 +449,25 @@ test('SUBSCRIPTION_NEW_PLANS (backend #129): its message opens the terms page; i
   await page.getByRole('button', { name: /New plans/ }).click()
   await expect(page).toHaveURL(/\/terms$/)
 })
+
+for (const lang of ['te', 'ta'] as const) {
+  test(`at 360 px with 130% text in ${lang}: "WhatsApp aren't on yet" and Google Play "being stopped" fit`, async ({ page, context, api }) => {
+    const plans = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/plans.json`), 'utf8')) as Record<string, string>
+    const sub = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/subscription.json`), 'utf8')) as Record<string, string>
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    api.approvedSalon('OWNER')
+    api.onPlan('GROW')
+    api.growPro.walkIns.live = false
+    api.googlePlayStopPending = true
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    await page.goto('/subscription')
+    await expect(page.getByText(plans.waNotLive)).toBeVisible()
+    await expect(page.getByText(sub.googlePlayStopPending)).toBeVisible()
+    expect(await past()).toEqual([])
+  })
+}
