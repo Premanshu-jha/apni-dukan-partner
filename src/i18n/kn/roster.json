@@ -15,6 +15,6 @@
   "approved": "{name} ಅವರಿಗೆ ರಜೆ ಸೇವ್ ಆಗಿದೆ. ಅವರಿಗೆ ಮೆಸೇಜ್ ಹೋಗುತ್ತದೆ.",
   "declined": "ಬೇಡ ಎಂದು {name} ಅವರಿಗೆ ಮೆಸೇಜ್ ಹೋಗುತ್ತದೆ.",
   "requestGone": "{name} ಈ ರಿಕ್ವೆಸ್ಟ್ ಹಿಂಪಡೆದಿದ್ದಾರೆ.",
-  "requestDone": "{name}'s request was already answered or closed.",
-  "askTooFar": "You can ask for leave up to {days} days ahead."
+  "requestDone": "{name} ಅವರ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಈಗಾಗಲೇ ಉತ್ತರಿಸಲಾಗಿದೆ, ಅಥವಾ ಅದನ್ನು ಮುಚ್ಚಲಾಗಿದೆ.",
+  "askTooFar": "{days} ದಿನ ಮುಂಚಿತವಾಗಿ ಮಾತ್ರ ರಜೆ ಕೇಳಬಹುದು."
 }

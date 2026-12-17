@@ -15,6 +15,6 @@
   "approved": "{name}-க்கு லீவு சேமிக்கப்பட்டது. அவருக்கு மெசேஜ் போகும்.",
   "declined": "வேண்டாம் என்று {name}-க்கு மெசேஜ் போகும்.",
   "requestGone": "{name} இந்தக் கோரிக்கையைத் திரும்பப் பெற்றார்.",
-  "requestDone": "{name}'s request was already answered or closed.",
-  "askTooFar": "You can ask for leave up to {days} days ahead."
+  "requestDone": "{name}-இன் கோரிக்கைக்கு ஏற்கனவே பதில் சொல்லப்பட்டது, அல்லது அது மூடப்பட்டது.",
+  "askTooFar": "{days} நாட்கள் முன்பு வரை மட்டுமே லீவு கேட்கலாம்."
 }
