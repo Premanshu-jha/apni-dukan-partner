@@ -422,6 +422,8 @@ export class MockApi {
         priceIsFrom: v.priceIsFrom,
         listPricePaise: covered ? v.pricePaise : null,
         offerUntil: covered ? (o.until ?? null) : null,
+        // api.md §4.3: every item says how it is priced (GET has no number: an offer or the own price)
+        pricedAs: covered ? 'OFFER' : 'LIST',
       }
     })
   }
@@ -1371,6 +1373,8 @@ export class MockApi {
       }
       // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
       this.growPro.roster.host = this
+      // Stream C: the walk-in prices a number's loyalty is priced from (Megha)
+      this.growPro.pro.basePrices = () => (this.walkInPricesDown ? null : this.walkInPricesNow())
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
@@ -2748,7 +2752,8 @@ export class MockApi {
       }
       this.walkInRequests.push(body)
       // SalonDayService.addWalkIn: the total the screen showed must still be the price now (nothing added otherwise)
-      const total = this.walkInPricesNow().filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
+      // Priced for the number (a Pro loyalty reward: api.md §4.3, e2e/growPro/proMock.ts), as the screen showed
+      const total = this.growPro.pro.pricedFor(this.walkInPricesNow(), body.phone, (this.plansView().plan as PlanName) ?? 'START').prices.filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
         .reduce((t, x) => t + (x.pricePaise as number), 0)
       if (body.expectedPricePaise != null && body.expectedPricePaise !== total) {
         return fail(409, 'PRICE_CHANGED', 'The price changed just now. Check the new total with the customer, then add again.', { pricePaise: total })

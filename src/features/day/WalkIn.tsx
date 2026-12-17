@@ -20,6 +20,8 @@ import { usePlanFeatures } from '../subscription/features'
 import { useNumberState, whatsAppKeys } from '../../api/whatsapp'
 import { NO_PICK, type BirthdayPick } from '../customers/Birthday'
 import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
+import { walkInPricing } from '../../api/pro'
+import { byReward, CounterLoyaltyLine, useCounterLoyalty } from '../loyalty/counter'
 
 /**
  * A customer at the door without a booking: pick the services, then a barber who is free now, and start (it is in
@@ -80,9 +82,10 @@ export function WalkIn() {
   const later = option && !option.freeNow && option.startAt ? option.startAt : null
   // Prices now (or at the kept time), with the salon's offer: read again every minute (an offer's hours start or end
   // while the screen is open)
+  // With a typed number: priced for that number (Pro's loyalty reward included, worked out by the backend)
   const prices = useQuery({
-    queryKey: [...salonKeys.walkInPrices, later ?? 'now'],
-    queryFn: () => dayApi.walkInPrices(later ?? undefined),
+    queryKey: [...salonKeys.walkInPrices, later ?? 'now', mobile ?? ''],
+    queryFn: () => walkInPricing(mobile, later ?? undefined),
     enabled: active.length > 0,
     refetchInterval: 60_000,
     retry: false,
@@ -90,11 +93,13 @@ export function WalkIn() {
   const notAllowed = isApiError(options.error, 'WALK_INS_NOT_ALLOWED') || isApiError(prices.error, 'WALK_INS_NOT_ALLOWED')
   const nobody = isApiError(options.error, 'NO_BARBER_FOR_SERVICES')
   // Prices that couldn't be read again aren't shown as "now": the own prices, with a note saying the offer wasn't checked
-  const pricesNow = prices.isError ? undefined : prices.data
+  const pricesNow = prices.isError ? undefined : prices.data?.prices
   const pricesUnknown = !notAllowed && (prices.isError || (prices.isPending && prices.fetchStatus !== 'idle'))
   const chosen = active.filter((s) => picked.includes(s.id))
   const total = walkInTotal(chosen, pricesNow)
   const full = picked.length >= MAX_SERVICES
+  // Pro: loyalty at the counter (W08–W11)
+  const loyalty = useCounterLoyalty(mobile, prices.data?.reward ?? null, pricesNow, picked)
   // Its "4:15 PM" (the option's India time "16:15")
   const laterTime = later && option?.time ? clock12(option.time) : ''
 
@@ -205,6 +210,8 @@ export function WalkIn() {
                   <p className="text-sm text-muted">
                     {total.listPricePaise == null
                       ? t('day.walkInAbout', { duration: duration(total.minutes) })
+                      : loyalty.used
+                        ? t('day.walkInAboutReward', { duration: duration(total.minutes) })
                       : total.offerUntil
                         ? t('day.walkInAboutOfferTill', { duration: duration(total.minutes), time: clock12(total.offerUntil) })
                         : t('day.walkInAboutOfferToday', { duration: duration(total.minutes) })}
@@ -294,7 +301,7 @@ export function WalkIn() {
                         <span className="sr-only">{t('day.srNow')} </span>
                         {rupees(p.pricePaise, s.priceIsFrom)}
                       </span>
-                      <span className="block text-xs text-muted">{p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
+                      <span className="block text-xs text-muted">{byReward(pricesNow, s.id) ? t('day.rewardPrice') : p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
                     </span>
                   ) : (
                     <span className="font-semibold">{rupees(p.pricePaise, s.priceIsFrom)}</span>
@@ -382,6 +389,7 @@ export function WalkIn() {
                   setPhoneError(null)
                 }}
               />
+              <CounterLoyaltyLine {...loyalty} />
               {/* Only with a number, on Grow and Pro: the customer's own yes, asked first (none on Start) */}
               {mobile && wa && (
                 <WalkInWhatsApp

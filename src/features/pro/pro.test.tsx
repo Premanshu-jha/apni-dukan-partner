@@ -3,14 +3,14 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { ApiError } from '../../api/errors'
-import type { Customer, PlanName, ServiceItem, Shop, ShopRole, SubscriptionView, WalkInPrice } from '../../api/types'
+import type { Customer, PlanName, Shop, ShopRole, SubscriptionView } from '../../api/types'
 import { resetLanguageForTests } from '../../i18n'
 import { useSession } from '../../store/session'
-import { CounterLoyaltyLine, CustomerLoyaltyRow, rewardPricePaise, withReward } from '../loyalty/counter'
+import { byReward, CounterLoyaltyLine, CustomerLoyaltyRow } from '../loyalty/counter'
 import { Loyalty, ruleNumber } from '../loyalty/Loyalty'
 import { useLoyaltyRow } from '../loyalty/rows'
 import { SummariesRow } from '../profile/Notifications'
-import { OfferResultLine } from './OfferResult'
+import { batchOf, OfferResultLine } from './OfferResult'
 import { ProHelpCard } from './ProHelp'
 import { SalonLockedCard } from './SalonLocked'
 
@@ -215,43 +215,15 @@ describe('the Salon tab’s Loyalty row (H04)', () => {
 
 // ---------- the counter (W08–W11) and the Customer page (C08, C09) ----------
 
-const haircut = { id: 's1', name: 'Haircut', pricePaise: 20_000, priceIsFrom: false, durationMinutes: 30, active: true } as ServiceItem
-const beard = { id: 's2', name: 'Beard trim', pricePaise: 10_000, priceIsFrom: false, durationMinutes: 15, active: true } as ServiceItem
-
-describe('the reward price', () => {
-  it('as the backend prices an offer: to the nearest rupee, half up, never below ₹1; 100% is free', () => {
-    expect(rewardPricePaise(20_000, 50)).toBe(10_000)
-    expect(rewardPricePaise(14_900, 50)).toBe(7_500) // ₹74.50 → ₹75
-    expect(rewardPricePaise(150, 90)).toBe(100) // never below ₹1
-    expect(rewardPricePaise(20_000, 100)).toBe(0)
-    expect(rewardPricePaise(0, 50)).toBe(0)
-  })
-
-  it('W09: no offer: every picked service gets the reward price, its own price struck', () => {
-    const r = withReward([haircut, beard], undefined, [haircut], 50)
-    expect(r.prices?.find((p) => p.serviceId === 's1')).toMatchObject({ pricePaise: 10_000, listPricePaise: 20_000 })
-    expect(r.loyaltyIds.has('s1')).toBe(true)
-    expect(r.kept).toBe(false)
-  })
-
-  it('W10: an offer lower than the reward: the offer price, and the reward stays for the next visit', () => {
-    const prices: WalkInPrice[] = [{ serviceId: 's1', pricePaise: 14_000, listPricePaise: 20_000, priceIsFrom: false, offerUntil: '17:00' }]
-    const r = withReward([haircut], prices, [haircut], 20)
-    expect(r.prices?.[0]).toMatchObject({ pricePaise: 14_000, offerUntil: '17:00' })
-    expect(r.loyaltyIds.size).toBe(0)
-    expect(r.kept).toBe(true)
-  })
-
-  it('never both: a reward better than the offer is taken from the own price, not the offer price', () => {
-    const prices: WalkInPrice[] = [{ serviceId: 's1', pricePaise: 16_000, listPricePaise: 20_000, priceIsFrom: false, offerUntil: null }]
-    const r = withReward([haircut], prices, [haircut], 50)
-    expect(r.prices?.[0]).toMatchObject({ pricePaise: 10_000, listPricePaise: 20_000 })
-    expect(r.kept).toBe(false)
-  })
-
-  it('no reward: the prices exactly as read', () => {
-    const prices: WalkInPrice[] = [{ serviceId: 's1', pricePaise: 20_000, listPricePaise: null, priceIsFrom: false }]
-    expect(withReward([haircut], prices, [haircut], null).prices).toBe(prices)
+describe('the backend’s prices at the counter', () => {
+  it('a service priced with the reward is the backend’s LOYALTY line; the app computes no money', () => {
+    const prices = [
+      { serviceId: 's1', pricePaise: 10_000, listPricePaise: 20_000, priceIsFrom: false, offerUntil: null, pricedAs: 'LOYALTY' as const },
+      { serviceId: 's2', pricePaise: 8_000, listPricePaise: 10_000, priceIsFrom: false, offerUntil: '17:00', pricedAs: 'OFFER' as const },
+    ]
+    expect(byReward(prices, 's1')).toBe(true)
+    expect(byReward(prices, 's2')).toBe(false)
+    expect(byReward(undefined, 's1')).toBe(false)
   })
 })
 
@@ -285,34 +257,35 @@ describe('the Customer page’s Loyalty row', () => {
     ({ id: 'c1', name: 'Ravi', kind: 'WALK_IN', phone: '9848012345', visits: 7, regular: true, newCustomer: false, usual: [], firstVisitAt: '2026-06-02T06:00:00Z', lastVisitAt: '2026-12-12T06:00:00Z', ...over }) as Customer
   const dl = (c: Customer) => wrap(<dl><CustomerLoyaltyRow customer={c} /></dl>)
 
-  it('C08: 5 of 6 visits, next visit is 50% off; the number in the body, never the address', async () => {
-    state.routes['POST /api/v1/salon/loyalty/number'] = () => ({ available: true, count: 5, every: 6, percent: 50, reward: { percent: 50 } })
+  it('C08: the reward earned: next visit is 50% off and the rewards given (no "0 of 6")', async () => {
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: true, count: 0, every: 6, percent: 50, reward: { percent: 50 }, given: 1 })
     dl(customer({}))
-    expect(await screen.findByText('5 of 6 visits')).toBeInTheDocument()
-    expect(screen.getByText('Next visit is 50% off')).toBeInTheDocument()
-    expect(state.calls.find((c) => c.method === 'POST')).toMatchObject({ path: '/api/v1/salon/loyalty/number', body: { phone: '9848012345' } })
+    expect(await screen.findByText('Next visit is 50% off')).toBeInTheDocument()
+    expect(screen.getByText('1 reward given')).toBeInTheDocument()
+    expect(screen.queryByText('0 of 6 visits')).toBeNull()
   })
-  it('C09: a walk-in by name only: they count only with their number; nothing asked', async () => {
+  it('on the way: 4 of 6 visits, 2 rewards given; an online customer too', async () => {
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: true, count: 4, every: 6, percent: 50, reward: null, given: 2 })
+    dl(customer({ kind: 'ONLINE', phone: null }))
+    expect(await screen.findByText('4 of 6 visits')).toBeInTheDocument()
+    expect(screen.getByText('2 rewards given')).toBeInTheDocument()
+  })
+  it('C09: a walk-in by name only: they count only with their number', async () => {
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null })
     dl(customer({ phone: null, name: 'Raju (walk-in)' }))
     expect(await screen.findByText('Walk-ins count for loyalty only with their number.')).toBeInTheDocument()
-    expect(state.calls.some((c) => c.method === 'POST')).toBe(false)
   })
-  it('Grow: no Loyalty row; an online customer: none either', async () => {
+  it('Grow: no Loyalty row and nothing asked; a refusal (409 PLAN_FEATURE): no row', async () => {
     state.plan = 'GROW'
     const { unmount } = dl(customer({}))
     await act(async () => {})
     expect(screen.queryByText('Loyalty')).toBeNull()
+    expect(state.calls.some((c) => c.path.endsWith('/loyalty'))).toBe(false)
     unmount()
     state.plan = 'PRO'
-    dl(customer({ kind: 'ONLINE', phone: null }))
-    await act(async () => {})
-    expect(screen.queryByText('Loyalty')).toBeNull()
-  })
-  it('a helper without walk-in access is refused the read: no row, no error', async () => {
-    state.role = 'HELPER'
-    state.routes['POST /api/v1/salon/loyalty/number'] = fail(403, 'WALK_INS_NOT_ALLOWED')
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = fail(409, 'PLAN_FEATURE')
     dl(customer({}))
-    await waitFor(() => expect(state.calls.some((c) => c.method === 'POST')).toBe(true))
+    await waitFor(() => expect(state.calls.some((c) => c.path.endsWith('/c1/loyalty'))).toBe(true))
     expect(screen.queryByText('Loyalty')).toBeNull()
   })
 })
@@ -320,21 +293,37 @@ describe('the Customer page’s Loyalty row', () => {
 // ---------- "Did my offer work?" (O01, O02) ----------
 
 describe('the offer result', () => {
-  it('O01: visits in its hours and the usual, with what usual means', async () => {
-    state.routes['GET /api/v1/salon/offers/o1/result'] = () => ({ visits: 34, usual: 18 })
-    wrap(<OfferResultLine offerId="o1" />)
+  const ended = (id: string) => ({ offer: { id, percentOff: 20, allServices: true, serviceIds: [], startsOn: '2026-12-01', endsOn: '2026-12-07', from: null, until: null }, state: 'ENDED', createdAt: '2026-11-30T00:00:00Z', endedAt: null, notified: 3, bookings: 1 })
+  const running = (id: string) => ({ ...ended(id), state: 'RUNNING' })
+  const results = (r: unknown[]) => () => ({ results: r })
+  beforeEach(() => {
+    state.routes['GET /api/v1/salon/offers'] = () => [running('r1'), ended('o1'), ended('o2')]
+  })
+  it('O01: visits in its hours and the usual; one batch read for the ended offers only', async () => {
+    state.routes['GET /api/v1/salon/offers/results?ids=o1,o2'] = results([{ offerId: 'o1', visits: 34, usual: 18 }, { offerId: 'o2', visits: 1, usual: null }])
+    wrap(<><OfferResultLine offerId="o1" /><OfferResultLine offerId="o2" /><OfferResultLine offerId="r1" /></>)
     expect(await screen.findByText('34 visits in its hours. Usually 18.')).toBeInTheDocument()
     expect(screen.getByText('Usually: the same days and hours in the same number of days just before it.')).toBeInTheDocument()
-  })
-  it('O02: too early for usually: only the count, never a made-up comparison; one visit is singular', async () => {
-    state.routes['GET /api/v1/salon/offers/o1/result'] = () => ({ visits: 1, usual: null })
-    wrap(<OfferResultLine offerId="o1" />)
-    expect(await screen.findByText('1 visit in its hours.')).toBeInTheDocument()
+    // O02: too early for usually: only the count, never a made-up comparison; one visit is singular
+    expect(screen.getByText('1 visit in its hours.')).toBeInTheDocument()
     expect(screen.getByText(/No “usually” yet/)).toBeInTheDocument()
-    expect(screen.queryByText(/Usually \d/)).toBeNull()
+    expect(state.calls.filter((c) => c.path.includes('/results'))).toHaveLength(1)
+  })
+  it('31 ended offers: two batches, 30 and 1', () => {
+    const ids = Array.from({ length: 31 }, (_, i) => `o${i}`)
+    expect(batchOf(ids, 'o0')).toHaveLength(30)
+    expect(batchOf(ids, 'o29')).toEqual(ids.slice(0, 30))
+    expect(batchOf(ids, 'o30')).toEqual(['o30'])
+    expect(batchOf(ids, 'nope')).toEqual([])
+  })
+  it('an offer the backend leaves out: no line', async () => {
+    state.routes['GET /api/v1/salon/offers/results?ids=o1,o2'] = results([{ offerId: 'o2', visits: 5, usual: 4 }])
+    wrap(<><OfferResultLine offerId="o1" /><OfferResultLine offerId="o2" /></>)
+    expect(await screen.findByText('5 visits in its hours. Usually 4.')).toBeInTheDocument()
+    expect(screen.queryAllByText(/visits? in its hours/)).toHaveLength(1)
   })
   it('offline: the network words and Try again', async () => {
-    state.routes['GET /api/v1/salon/offers/o1/result'] = () => {
+    state.routes['GET /api/v1/salon/offers/results?ids=o1,o2'] = () => {
       throw ApiError.network()
     }
     wrap(<OfferResultLine offerId="o1" />)
@@ -345,7 +334,7 @@ describe('the offer result', () => {
     const { container } = wrap(<OfferResultLine offerId="o1" />)
     await act(async () => {})
     expect(container).toHaveTextContent('')
-    expect(state.calls.some((c) => c.path.includes('/result'))).toBe(false)
+    expect(state.calls.some((c) => c.path.includes('/results'))).toBe(false)
   })
 })
 
@@ -421,6 +410,14 @@ describe('Call me back', () => {
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
     expect(await screen.findByText(/offline/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Call me back' })).toBeInTheDocument()
+  })
+
+  it('too many requests (429 TOO_MANY_TICKETS): says so, nothing asked', async () => {
+    state.routes['POST /api/v1/help/callback'] = fail(429, 'TOO_MANY_TICKETS')
+    wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
+    expect(await screen.findByText(/TOO_MANY_TICKETS/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Call me back' })).toBeInTheDocument()
   })
 

@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import type { WalkInPrice } from './types'
 
 /**
  * Pro (stream C): loyalty, "Did my offer work?", the Monday summary and priority support. Backend feat/grow-pro
@@ -44,7 +45,7 @@ export interface RewardsPage {
 /** POST /salon/loyalty/number: a typed number's visits since the last reward, and an earned reward. */
 export interface LoyaltyNumber {
   available: boolean
-  /** Counted visits since the last reward (done visits; the one being added isn't counted yet) */
+  /** Visits already counted since the last reward, not this one (this visit is count + 1); 0 when `reward` is set */
   count: number | null
   every: number | null
   percent: number | null
@@ -56,10 +57,33 @@ export interface LoyaltyNumber {
 export const LOYALTY_EVERY = { min: 4, max: 10 } as const
 export const LOYALTY_PERCENT = { min: 10, max: 100 } as const
 
+/** How a service is priced for this visit (api.md §4.3): the offer, the loyalty reward, or its own price. */
+export type PricedAs = 'OFFER' | 'LOYALTY' | 'LIST'
+
+/** A walk-in price as the backend now sends it (GET and POST /salon/walk-ins/prices): with `pricedAs`. */
+export type PricedWalkInPrice = WalkInPrice & { pricedAs?: PricedAs }
+
+/** The walk-in's prices: for a typed number (POST, with its earned reward), else as GET answers (no reward). */
+export interface WalkInPricing {
+  prices: PricedWalkInPrice[]
+  reward: { percent: number } | null
+}
+
+/** GET /salon/customers/{id}/loyalty (C08, C09). A walk-in known only by name: countsForLoyalty false, the rest null. */
+export interface CustomerLoyalty {
+  countsForLoyalty: boolean
+  count: number | null
+  every: number | null
+  percent: number | null
+  reward: { percent: number } | null
+  given: number | null
+}
+
 export const proKeys = {
   loyalty: ['salon', 'loyalty'] as const,
   loyaltyNumber: (phone: string) => ['salon', 'loyalty', 'number', phone] as const,
-  offerResult: (id: string) => ['salon', 'offers', 'result', id] as const,
+  offerResults: (ids: string[]) => ['salon', 'offers', 'results', ...ids] as const,
+  customerLoyalty: (id: string) => ['salon', 'customers', 'loyalty', id] as const,
   summaries: ['salon', 'summaries'] as const,
   callback: ['help', 'callback'] as const,
 }
@@ -72,6 +96,26 @@ export const loyaltyApi = {
     api<RewardsPage>('GET', `${S}/loyalty/rewards?afterAt=${encodeURIComponent(after.afterAt)}&afterId=${encodeURIComponent(after.afterId)}`),
   /** The number in the body, never in the address (api.md §0). */
   number: (phone: string) => api<LoyaltyNumber>('POST', `${S}/loyalty/number`, { body: { phone } }),
+  /** A customer's loyalty (owner and helpers, Pro; 409 PLAN_FEATURE below Pro and in the 30 days after it). */
+  customer: (id: string) => api<CustomerLoyalty>('GET', `${S}/customers/${encodeURIComponent(id)}/loyalty`),
+}
+
+/**
+ * The walk-in form's prices (api.md §4.3): with a typed number, POST /walk-ins/prices `{phone, at}` prices every
+ * service for that number (an earned reward included: `pricedAs` LOYALTY) and says the reward; without one, GET as
+ * before. The backend works every price out: the app shows its numbers and sends their sum.
+ */
+export async function walkInPricing(phone: string | null, at: string | undefined): Promise<WalkInPricing> {
+  if (!phone) {
+    const q = at ? `?at=${encodeURIComponent(at)}` : ''
+    return { prices: await api<PricedWalkInPrice[]>('GET', `${S}/walk-ins/prices${q}`), reward: null }
+  }
+  return api<WalkInPricing>('POST', `${S}/walk-ins/prices`, { body: at ? { phone, at } : { phone } })
+}
+
+/** A customer's Loyalty row (C08, C09): read once the plan and role show it. */
+export function useCustomerLoyalty(id: string, enabled: boolean) {
+  return useQuery({ queryKey: proKeys.customerLoyalty(id), queryFn: () => loyaltyApi.customer(id), enabled, staleTime: 60_000, retry: false })
 }
 
 /**
@@ -112,20 +156,31 @@ export interface OfferResult {
   usual: number | null
 }
 
+export interface OfferResultItem extends OfferResult {
+  offerId: string
+}
+
+/** The most ids one GET /salon/offers/results takes (else 400 VALIDATION_FAILED details.ids). */
+export const OFFER_RESULTS_MAX = 30
+
 export const offerResultApi = {
-  /** Owner and helpers, Pro, ended offers only (else 409 WRONG_STATUS). */
-  get: (offerId: string) => api<OfferResult>('GET', `${S}/offers/${encodeURIComponent(offerId)}/result`),
+  /**
+   * Owner and helpers, Pro (else 409 PLAN_FEATURE). 1–30 ids; the results in the order asked, offers still running or
+   * not this salon's left out.
+   */
+  batch: (ids: string[]) =>
+    api<{ results: OfferResultItem[] }>('GET', `${S}/offers/results?ids=${ids.map(encodeURIComponent).join(',')}`),
 }
 
 /**
- * An ended offer's result. It never changes once the offer has ended, so it is read once and kept (no refetch on
- * focus); `enabled` only when the card is on screen and the plan has it, so a list of 100 offers doesn't ask 100 times.
+ * The results of one batch of ended offers (up to 30 ids, the same ids for every card of that batch, so the cards
+ * share one read). An ended offer's result doesn't change: read once and kept.
  */
-export function useOfferResult(offerId: string, enabled: boolean) {
+export function useOfferResults(ids: string[], enabled: boolean) {
   return useQuery({
-    queryKey: proKeys.offerResult(offerId),
-    queryFn: () => offerResultApi.get(offerId),
-    enabled,
+    queryKey: proKeys.offerResults(ids),
+    queryFn: () => offerResultApi.batch(ids),
+    enabled: enabled && ids.length > 0,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
@@ -158,9 +213,12 @@ export interface Callback {
 }
 
 export const callbackApi = {
-  /** The waiting request, or null. */
+  /** The waiting request, or JSON null when none. */
   get: () => api<Callback | null>('GET', '/api/v1/help/callback'),
-  /** The owner of a Pro salon. 409 CALLBACK_WAITING (details: the waiting one), 409 PLAN_FEATURE. */
+  /**
+   * The owner of a Pro salon. 409 CALLBACK_WAITING (details: the waiting one), 409 PLAN_FEATURE, 403 OWNER_ONLY; made
+   * as Need help makes a ticket: 403 PROFILE_INCOMPLETE (no verified email), 429 TOO_MANY_TICKETS.
+   */
   ask: () => api<Callback>('POST', '/api/v1/help/callback', { body: {} }),
 }
 

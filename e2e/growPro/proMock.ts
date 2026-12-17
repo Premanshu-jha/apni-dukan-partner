@@ -4,9 +4,10 @@ import { includes, planFeature, type Answer, type Caller, type Fail, type GrowPr
  * Stream C (Megha owns this file): loyalty, the offer result, the Monday summary choice, priority support (api.md §4,
  * §5, §6).
  *
- * Endpoints: GET and PUT /salon/loyalty; GET /salon/loyalty/rewards; POST /salon/loyalty/number; GET
- * /salon/offers/{id}/result; `weekly` in GET and PUT /salon/summaries (in MockApi's own summaries handler); GET and
- * POST /help/callback.
+ * Endpoints: GET and PUT /salon/loyalty; GET /salon/loyalty/rewards; POST /salon/loyalty/number; POST
+ * /salon/walk-ins/prices (a number's prices, `pricedFor`, which MockApi's walk-in price check uses too); GET
+ * /salon/customers/{id}/loyalty; GET /salon/offers/{id}/result and /salon/offers/results?ids=; `weekly` in GET and PUT
+ * /salon/summaries (in MockApi's own summaries handler); GET and POST /help/callback.
  *
  * As the backend: who may (owner, helpers, barbers; walk-in access), which plan (409 PLAN_FEATURE on a write, reads
  * say `available: false`), the limits (400 VALIDATION_FAILED with the field in `details`), paging (30 a page, newest
@@ -24,10 +25,28 @@ export interface MockReward {
   barber: string | null
 }
 
-/** A typed number's loyalty at this salon: counted visits since the last reward, and an earned reward's percent. */
+/**
+ * A typed number's loyalty at this salon: the visits already counted since the last reward (not this one; 0 once a
+ * reward is earned), and an earned reward's percent.
+ */
 export interface MockLoyaltyNumber {
   count: number
   reward: number | null
+}
+
+/** A customer's loyalty as GET /salon/customers/{id}/loyalty answers it. */
+export interface MockCustomerLoyalty {
+  countsForLoyalty: boolean
+  count: number | null
+  reward: number | null
+  given: number | null
+}
+
+/** The reward's price of a list price (api.md §4.3): SalonOffer.priceOf, except 100% = ₹0. */
+export function rewardPrice(listPaise: number, percent: number): number {
+  if (listPaise <= 0) return listPaise
+  if (percent >= 100) return 0
+  return Math.max(1, Math.floor((listPaise * (100 - percent) + 5_000) / 10_000)) * 100
 }
 
 const PAGE = 30
@@ -63,8 +82,14 @@ export class ProMock implements GrowProPart {
   rewards: MockReward[] = []
   /** Typed numbers' loyalty, by the 10 digits */
   numbers: Record<string, MockLoyaltyNumber> = {}
-  /** Ended offers' results, by offer id (any other id: 409 WRONG_STATUS, as a running or coming offer) */
+  /** Ended offers' results, by offer id (any other id: running or not this salon's; one by one 409 WRONG_STATUS) */
   results: Record<string, { visits: number; usual: number | null }> = {}
+  /** Customers' loyalty by customer id (any other: counted, nothing yet) */
+  customers: Record<string, MockCustomerLoyalty> = {}
+  /** The prices GET /salon/walk-ins/prices answers now (MockApi.walkInPricesNow, set by MockApi before each call); null while MockApi.walkInPricesDown */
+  basePrices: () => Json[] | null = () => []
+  /** The next POST /help/callback is refused so (403 PROFILE_INCOMPLETE, 429 TOO_MANY_TICKETS), then answers again */
+  callbackRefusal: { status: number; code: string } | null = null
   /** The waiting call-back request, or null */
   callback: Json | null = null
   /** The owner's sign-in number, as the backend writes it in the answer */
@@ -73,6 +98,8 @@ export class ProMock implements GrowProPart {
   now: () => number = () => Date.now()
   /** Every PUT /salon/loyalty body, as sent */
   loyaltySaves: Json[] = []
+  /** The ids of every GET /salon/offers/results, as asked */
+  resultReads: string[][] = []
 
   /** {@code count} rewards, one a day back from 15 Dec 2026, newest first (two pages and more for 31+). */
   giveRewards(count: number) {
@@ -100,6 +127,30 @@ export class ProMock implements GrowProPart {
       rewards: items.map(({ name, percent, offPaise, day, barber }) => ({ name, percent, offPaise, day, barber })),
       rewardsNext: more && last ? { afterAt: last.at, afterId: last.id } : null,
     }
+  }
+
+  /** A number's earned reward usable now: on Pro, or within 30 days after it. */
+  private rewardOf(phone: string | null, plan: Caller['plan']): number | null {
+    const n = phone ? this.numbers[phone] : undefined
+    if (!n || n.reward == null) return null
+    if (includes(plan, 'PRO')) return n.reward
+    return this.leftProDaysAgo !== null && this.leftProDaysAgo <= 30 ? n.reward : null
+  }
+
+  /**
+   * Every service priced for {@code phone} (api.md §4.3): the lower of the offer price and the reward price (equal: the
+   * offer), `pricedAs` OFFER / LOYALTY / LIST; the reward said when there is one.
+   */
+  pricedFor(base: Json[], phoneInput: unknown, plan: Caller['plan']): { prices: Json[]; reward: { percent: number } | null } {
+    const reward = this.rewardOf(mockPhone(phoneInput), plan)
+    const prices = base.map((b) => {
+      const list = (b.listPricePaise as number | null) ?? (b.pricePaise as number)
+      const own = { ...b, pricedAs: b.listPricePaise != null ? 'OFFER' : 'LIST' }
+      if (reward == null) return own
+      const withIt = rewardPrice(list, reward)
+      return withIt < (b.pricePaise as number) ? { ...b, pricePaise: withIt, listPricePaise: list, offerUntil: null, pricedAs: 'LOYALTY' } : own
+    })
+    return { prices, reward: reward != null ? { percent: reward } : null }
   }
 
   private view(me: Caller): Json {
@@ -153,7 +204,38 @@ export class ProMock implements GrowProPart {
       }), true)
     }
 
+    // ---------- the walk-in form's prices for a number (api.md §4.3) ----------
+    if (p === '/salon/walk-ins/prices' && method === 'POST') {
+      if (!me.walkIns) return (await fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.'), true)
+      const extra = unknownField(body, ['phone', 'at'])
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
+      if (!mockPhone(body?.phone)) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
+      const base = this.basePrices()
+      if (!base) return (await fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.'), true)
+      return (await ok(200, this.pricedFor(base, body?.phone, me.plan)), true)
+    }
+
+    // ---------- a customer's loyalty (api.md §4.4) ----------
+    const customer = /^\/salon\/customers\/([^/]+)\/loyalty$/.exec(p)
+    if (customer && method === 'GET') {
+      if (me.role === 'BARBER') return (await fail(403, 'NOT_ALLOWED', 'This is for the owner and helpers.'), true)
+      if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
+      const c = this.customers[decodeURIComponent(customer[1])] ?? { countsForLoyalty: true, count: 0, reward: null, given: 0 }
+      if (!c.countsForLoyalty) return (await ok(200, { countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null }), true)
+      return (await ok(200, {
+        countsForLoyalty: true, count: c.count, every: this.loyalty.every, percent: this.loyalty.percent, reward: c.reward != null ? { percent: c.reward } : null, given: c.given,
+      }), true)
+    }
+
     // ---------- "Did my offer work?" (api.md §5) ----------
+    if (p === '/salon/offers/results' && method === 'GET') {
+      if (me.role === 'BARBER') return (await fail(403, 'NOT_ALLOWED', 'This is for the owner and helpers.'), true)
+      if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
+      const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean)
+      if (ids.length < 1 || ids.length > 30) return (await fail(400, 'VALIDATION_FAILED', 'Ask for 1 to 30 offers.', { ids: 'from 1 to 30' }), true)
+      this.resultReads.push(ids)
+      return (await ok(200, { results: ids.filter((id) => this.results[id]).map((id) => ({ offerId: id, ...this.results[id] })) }), true)
+    }
     const result = /^\/salon\/offers\/([^/]+)\/result$/.exec(p)
     if (result && method === 'GET') {
       if (me.role === 'BARBER') return (await fail(403, 'NOT_ALLOWED', 'This is for the owner and helpers.'), true)
@@ -165,12 +247,18 @@ export class ProMock implements GrowProPart {
 
     // ---------- priority support (api.md §6) ----------
     if (p === '/help/callback' && (method === 'GET' || method === 'POST')) {
+      // None waiting: JSON null (200)
       if (method === 'GET') return (await ok(200, this.callback ? { ...this.callback } : null), true)
       const extra = unknownField(body, [])
       if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
       if (me.role !== 'OWNER') return (await fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.'), true)
       if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
       if (this.callback) return (await fail(409, 'CALLBACK_WAITING', 'We will call you back soon.', { ...this.callback }), true)
+      if (this.callbackRefusal) {
+        const r = this.callbackRefusal
+        this.callbackRefusal = null
+        return (await fail(r.status, r.code, r.code === 'TOO_MANY_TICKETS' ? 'You have sent many requests. Please try again later.' : 'Add and verify your email first.'), true)
+      }
       const now = this.now()
       const h = istHour(now)
       this.callback = { askedAt: new Date(now).toISOString(), phone: this.callbackPhone, inCallHours: h >= 10 && h < 19 }

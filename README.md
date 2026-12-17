@@ -897,12 +897,13 @@ locked card names them (owner only). No feature switches.
   first day of Pro), the terms customers see, and the rewards given (who, how much, which day, which barber; 30 a page,
   Show more). The owner changes the two numbers (4–10 visits, 10–100%), checked in the field; Save appears after a
   change, a change not saved asks before leaving; helpers read. The Salon tab row says the rule.
-- At the counter and on the Customer page (`src/features/loyalty/counter.tsx`, mounted in `WalkIn.tsx` and
-  `CustomerDetail.tsx` once stream A is in): a typed number's visit ("this is visit 4 of 6"), the reward this visit
-  (priced as an offer: the own price struck, "loyalty reward"), or "the reward stays" when an offer is lower (never
-  both); no number: it counts only with one. An earned reward is still shown in the 30 days after leaving Pro.
+- At the counter and on the Customer page (`src/features/loyalty/counter.tsx`, one line each in `WalkIn.tsx` and
+  `CustomerDetail.tsx`): with a typed number the form's prices come from POST /salon/walk-ins/prices (the backend
+  prices the reward; the app computes no money): the visit ("this is visit 4 of 6"), the reward this visit (own price
+  struck, "loyalty reward"), or "the reward stays" when an offer is lower; no number: it counts only with one. An
+  earned reward is still shown in the 30 days after leaving Pro. The Customer page: count, the reward, rewards given.
 - "Did my offer work?" on each ended offer (Pro, owner and helpers): visits in its hours and the usual, or only the
-  count when the salon is too new. Read only for the offers scrolled to, once (an ended offer's result doesn't change).
+  count when the salon is too new. One batch read per 30 ended offers, kept (an ended offer's result doesn't change).
 - The Monday summary: a third switch beside the morning and evening ones, the Pro owner only (`weekly`).
 - Priority support (Pro owner): "We reply to Pro salons first." and Call me back at the top of Help; asked once (a
   second phone sees the same request), the time and their number, "after 10 AM" from 7 PM to 10 AM.

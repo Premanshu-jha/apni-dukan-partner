@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { authApi } from '../../api/auth'
+import { useSession } from '../../store/session'
 import { useRef, useState } from 'react'
 import { isApiError, messageOf, type ApiError } from '../../api/errors'
 import { callbackApi, proKeys, useCallbackRequest, type Callback } from '../../api/pro'
@@ -30,7 +32,8 @@ function waitingOf(e: unknown): Callback | null {
  * Priority support (P01–P04): one card at the top of Help, for the owner of a Pro salon only: "We reply to Pro salons
  * first." and Call me back (their sign-in number; asked once, and no button again until support marks it called).
  * Asked between 7 PM and 10 AM India time it says "We call you … after 10 AM" (the backend's `inCallHours`). No hour
- * is promised (legal M9). Offline: the app's network words, nothing asked. Start and Grow, helpers and barbers, and
+ * is promised (legal M9). Offline, too many requests (429 TOO_MANY_TICKETS) or no verified email (403
+ * PROFILE_INCOMPLETE): the app's words for it, nothing asked. Start and Grow, helpers and barbers, and
  * anyone signed out: nothing here, Help as today.
  *
  * {@code shop}: Help's own read of the shop (Help is open to everyone, so it isn't inside the shop gate).
@@ -45,6 +48,7 @@ export function ProHelpCard({ shop, myPhone }: { shop: Shop | null | undefined; 
 function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
   const t = useT()
   const qc = useQueryClient()
+  const setUser = useSession((s) => s.setUser)
   const waiting = useCallbackRequest(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,6 +66,12 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
       const w = waitingOf(e)
       if (w) qc.setQueryData(proKeys.callback, w)
       else setError(messageOf(e))
+      // The email stopped being verified meanwhile (another device): read the profile again, so Help shows what
+      // writing and a call-back need (its "Add my email" card) instead of this button
+      if (isApiError(e, 'PROFILE_INCOMPLETE')) {
+        const fresh = await authApi.me().catch(() => null)
+        if (fresh) setUser(fresh)
+      }
     } finally {
       setBusy(false)
     }

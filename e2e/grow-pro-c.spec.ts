@@ -183,8 +183,8 @@ test('Pro: an ended offer says its visits and the usual; a too-new one only the 
   await expect(page.getByText('Usually: the same days and hours in the same number of days just before it.')).toBeVisible()
   await expect(page.getByText('1 visit in its hours.', { exact: true })).toBeVisible()
   await expect(page.getByText(/No “usually” yet/)).toBeVisible()
-  // The running offer asked nothing
-  expect(api.calls.filter((c) => c.path.includes('/offers/run/result'))).toHaveLength(0)
+  // One read for the ended offers only (the running one isn't asked)
+  expect(api.growPro.pro.resultReads).toEqual([['old', 'new']])
 
   api.onPlan('GROW')
   await page.reload()
@@ -250,6 +250,17 @@ test('asked after 7 PM: we call you after 10 AM (P03)', async ({ page, context, 
   await expect(page.getByText('Asked at 9:40 PM. We call you on 98480 12345 after 10 AM.')).toBeVisible()
 })
 
+test('too many requests: says so, nothing asked, the button stays', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.growPro.pro.callbackRefusal = { status: 429, code: 'TOO_MANY_TICKETS' }
+  await page.goto('/help')
+  await page.getByRole('button', { name: 'Call me back' }).click()
+  await expect(page.getByText(/many requests/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Call me back' })).toBeVisible()
+  expect(api.growPro.pro.callback).toBeNull()
+})
+
 test('offline: the network words, nothing asked, the button stays (P04)', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('PRO')
@@ -299,6 +310,127 @@ for (const lang of ['te', 'hi'] as const) {
     api.onPlan('START')
     await page.goto('/setup')
     await expect(page.locator('main section[aria-labelledby]').last()).toBeVisible()
+    expect(await pastEdge(page)).toEqual([])
+  })
+}
+
+// ---------- loyalty at the counter (W08–W11) and on the Customer page (C08, C09) ----------
+
+/** The walk-in form up to the number: Haircut ticked, the free barber picked. */
+async function walkInTo(page: Page) {
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: '+ Walk-in' }).click()
+  await page.getByLabel(/Haircut/).check()
+  await page.getByRole('button', { name: /Free now/ }).first().click()
+}
+const phoneBox = (page: Page) => page.getByLabel("Customer's mobile number (optional)")
+const total = (page: Page) => page.getByLabel('Total')
+
+test('W11 and W08: no number, a number makes the visit count; a regular with 3 counted visits: this is visit 4 of 6', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.growPro.pro.numbers['9848011111'] = { count: 3, reward: null }
+  await walkInTo(page)
+  await expect(page.getByText('With their number, this visit counts for loyalty.')).toBeVisible()
+  await phoneBox(page).fill('98480 11111')
+  await expect(page.getByText('Loyalty: this is visit 4 of 6. Visit 6 is 50% off.')).toBeVisible()
+  await expect(total(page)).toContainText('₹200')
+  // The number went in the body, never the address
+  const priced = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins/prices')
+  expect(priced.at(-1)?.body).toEqual({ phone: '9848011111' })
+})
+
+test('W09: the reward visit is priced by the backend: own price struck, "loyalty reward", the total sent is what it checks', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.growPro.pro.numbers['9848022222'] = { count: 0, reward: 50 }
+  await walkInTo(page)
+  await phoneBox(page).fill('9848022222')
+  await expect(page.getByText('Loyalty reward: 50% off this visit.')).toBeVisible()
+  const haircut = page.getByLabel(/Haircut/).locator('xpath=ancestor::label')
+  await expect(haircut).toContainText('loyalty reward')
+  await expect(total(page)).toContainText('was ₹200 now ₹100')
+  await expect(total(page)).toContainText('with the loyalty reward')
+  await page.getByRole('button', { name: /^Start now with/ }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  const add = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins').at(-1)
+  expect((add?.body as { expectedPricePaise: number }).expectedPricePaise).toBe(10_000)
+})
+
+test('W10: an offer lower than the reward: the offer price, and the reward stays for the next visit', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.offerNow = { percentOff: 30, serviceIds: ['v1'] }
+  api.growPro.pro.numbers['9848033333'] = { count: 0, reward: 20 }
+  await walkInTo(page)
+  await phoneBox(page).fill('9848033333')
+  await expect(page.getByText('The offer price is lower today, so the loyalty reward stays for the next visit.')).toBeVisible()
+  await expect(total(page)).toContainText('now ₹140')
+  await expect(total(page)).not.toContainText('with the loyalty reward')
+})
+
+test('the 30 days after leaving Pro: an earned reward is still given; no counting lines (Grow)', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('GROW')
+  api.growPro.pro.leftProDaysAgo = 10
+  api.growPro.pro.numbers['9848022222'] = { count: 0, reward: 50 }
+  await walkInTo(page)
+  await expect(page.getByText('With their number, this visit counts for loyalty.')).toHaveCount(0)
+  await phoneBox(page).fill('9848022222')
+  await expect(page.getByText('Loyalty reward: 50% off this visit.')).toBeVisible()
+  await expect(total(page)).toContainText('now ₹100')
+})
+
+test('C08 and C09 on the Customer page: visits and rewards given; the reward earned; a walk-in by name only; Grow: no row', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  const at = new Date(Date.now() - 3 * 86_400_000).toISOString()
+  const c = (id: string, over: Record<string, unknown>) => ({ id, kind: 'WALK_IN', name: `Customer ${id}`, phone: '9848012345', visits: 7, firstVisitAt: at, lastVisitAt: at, usual: ['Haircut'], regular: true, newCustomer: false, away: false, ...over })
+  api.customers = [c('c1', {}), c('c2', {}), c('c3', { phone: null, name: 'Raju (walk-in)' })]
+  for (const id of ['c1', 'c2', 'c3']) api.customerVisits[id] = [{ id: `v-${id}`, at, services: ['Haircut'], barber: 'Ravi' }]
+  api.growPro.pro.customers = {
+    c1: { countsForLoyalty: true, count: 4, reward: null, given: 2 },
+    c2: { countsForLoyalty: true, count: 0, reward: 50, given: 1 },
+    c3: { countsForLoyalty: false, count: null, reward: null, given: null },
+  }
+  await page.goto('/salon/customers/c1')
+  await expect(page.getByText('4 of 6 visits')).toBeVisible()
+  await expect(page.getByText('2 rewards given')).toBeVisible()
+  await page.goto('/salon/customers/c2')
+  await expect(page.getByText('Next visit is 50% off')).toBeVisible()
+  await expect(page.getByText('0 of 6 visits')).toHaveCount(0)
+  await page.goto('/salon/customers/c3')
+  await expect(page.getByText('Walk-ins count for loyalty only with their number.')).toBeVisible()
+  api.onPlan('GROW')
+  await page.goto('/salon/customers/c1')
+  await expect(page.getByText(/7 visits/)).toBeVisible()
+  await expect(page.getByText('4 of 6 visits')).toHaveCount(0)
+})
+
+for (const lang of ['te', 'hi'] as const) {
+  test(`at 360 px with 130% text in ${lang}: the walk-in's reward and the Customer page's Loyalty row run past no edge`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    api.onPlan('PRO')
+    api.growPro.pro.numbers['9848022222'] = { count: 0, reward: 50 }
+    await page.goto('/salon/walk-in')
+    await page.locator('main input[type="checkbox"]').first().check()
+    await page.locator('main section').nth(1).getByRole('button').first().click()
+    await page.locator('#guest-phone').fill('9848022222')
+    await expect(page.locator('main [role="status"], main .rounded-xl').first()).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    expect(await pastEdge(page)).toEqual([])
+    const at = new Date(Date.now() - 3 * 86_400_000).toISOString()
+    api.customers = [{ id: 'c1', kind: 'WALK_IN', name: 'Srinivas Reddy Venkata', phone: '9848012345', visits: 7, firstVisitAt: at, lastVisitAt: at, usual: ['Haircut'], regular: true, newCustomer: false, away: false }]
+    api.customerVisits.c1 = [{ id: 'v1', at, services: ['Haircut'], barber: 'Ravi' }]
+    api.growPro.pro.customers = { c1: { countsForLoyalty: true, count: 4, reward: null, given: 12 } }
+    await page.goto('/salon/customers/c1')
+    await page.waitForLoadState('networkidle')
     expect(await pastEdge(page)).toEqual([])
   })
 }

@@ -13,6 +13,7 @@ import { cameFrom } from '../shop/Register'
 import { usePlanFeatures } from '../subscription/features'
 import { useCustomerWhatsApp } from '../../api/whatsapp'
 import { useCustomerWhatsAppParts } from './CustomerWhatsApp'
+import { CustomerLoyaltyRow } from '../loyalty/counter'
 
 /**
  * One customer (owner and helpers): how often and when they came, their usual services, and every visit, newest first,
@@ -103,6 +104,7 @@ function Summary({ id, customer: c }: { id: string; customer: Customer }) {
             <dd className="min-w-0 break-words">{r.value}</dd>
           </Fragment>
         ))}
+        <CustomerLoyaltyRow customer={c} />
       </dl>
       {c.usual.length > 0 && (
         <p className="text-sm">
