@@ -230,8 +230,10 @@ test('26 and helpers: a barber who switched off "Working here" isn’t listed; a
 
 test('Start: no Barbers’ week row, its address goes home', async ({ page, context, api }) => {
   await atSalon(page, context, api)
+  // The trial's Today reads the week for its leave-requests card: wait for that read before the salon drops to Start
+  await expect.poll(() => api.calls.some((c) => c.path.startsWith('/api/v1/salon/week'))).toBe(true)
   api.onPlan('START')
-  // From here on Start: the week is never read (the trial's Today before it read it for its leave-requests card)
+  // From here on Start: the week is never read
   const before = api.calls.length
   await page.goto('/setup')
   await expect(page.getByRole('link', { name: /Services and prices/ })).toBeVisible()
