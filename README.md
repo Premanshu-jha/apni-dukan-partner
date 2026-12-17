@@ -871,6 +871,12 @@ locked card names them (owner only). No feature switches.
   We'll call you on {phone}. Our call hours are 10 AM–7 PM."). hi, te, ta, kn, mr by Lakshmi
   (`feat/grow-pro-app-i18n-3`); fit checked at 360 px with 130% text in all five (Loyalty, the plan screen, Help asked
   in and out of call hours).
+- Then (Claude's English decisions from Lakshmi's notes): Call me back reads "Asked today at 3:12 PM", "yesterday at"
+  or "on Mon 14 Dec at" (`help.callBackWhen*`, a `{when}` phrase); the cap line names both plans ("WhatsApp: up to
+  {grow} messages a month on Grow, {pro} on Pro. The count starts again on the 1st of each month."). Inbox's own titles
+  for the leave notices follow the backend's English (`notices/en.properties`, feat/grow-pro cb4de1d); the Ask for leave
+  screen has its own sentences (`roster.leave*`); the unused `notifications.weekSummaryBody` is gone. The changed
+  English stands in the five other languages until Lakshmi writes them.
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
