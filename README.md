@@ -868,7 +868,7 @@ that isn't the live text; the tests hold the drafts' After word for word.
 - **Privacy (six languages):** who sees a customer's number and when (online: on the booking while it is ahead or in
   progress, then the owner only; walk-ins: until 12 months after the last visit), owner-only birthdays, walk-ins'
   numbers and birthdays removed when a salon closes, the Pro owner's view of each barber, Meta/360dialog for customers'
-  WhatsApp. **Agree screen** (`auth.agreePoint2`): "You see the number of a customer who books you, or of a walk-in who
+  WhatsApp. `keepLocked`: payment records are kept for 8 years, as tax and company law require, then erased. **Agree screen** (`auth.agreePoint2`): "You see the number of a customer who books you, or of a walk-in who
   gives it to you."
 - **Contact us buttons:** side by side while both fit; otherwise each takes the whole row (Tamil "Call us" and
   "WhatsApp us" at 130% text on a 360 px phone ran into their padding).
