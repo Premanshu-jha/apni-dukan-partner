@@ -343,8 +343,6 @@ export class MockApi {
   dashboardMissing = false
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
-  /** The Dashboard (DASHBOARD_ENABLED): off by default, as on the backend (no tab, 404 DASHBOARD_OFF). */
-  dashboardOn = false
   /** The Dashboard's salon: its plan and states (dashboardMock.ts: the design's sample, dated from today). */
   dashboard: DashboardState = { plan: 'START', empty: false, default14: false, busyWaiting: null, approvedOn: null }
   /** GET /salon/dashboard answers 500 while set. */
@@ -373,7 +371,27 @@ export class MockApi {
    * The salon's subscription (salon_subscriptions): null before approval (NONE). approvedSalon() starts a trial that
    * ends in 20 days. status is Razorpay's (null, CREATED, AUTHENTICATED, ACTIVE, HALTED, ...).
    */
-  subscription: { trialEndsAt: string; paidUntil: string | null; status: string | null; subscriptionId: string | null; madeAt: number } | null = null
+  subscription: {
+    trialEndsAt: string; paidUntil: string | null; status: string | null; subscriptionId: string | null; madeAt: number
+    /** The plan the AutoPay (or the open checkout) is on (salon_subscriptions.plan); null: the trial's */
+    plan?: string | null
+    /** The plan the paid month was paid for (paid_plan); null: the trial's */
+    paidPlan?: string | null
+    /** Razorpay says the AutoPay is a card's (changed in place, no new approval) */
+    card?: boolean
+  } | null = null
+  /** The plans on sale and their prices (PlanCatalog: a plan without its Razorpay plan isn't listed). */
+  planPrices: Record<string, number> = { START: 499, GROW: 999, PRO: 1999 }
+  /** The salon's waiting change of plan (salon_plan_changes: OPEN, PAID, APPROVED; then DONE, DROPPED, REPLACED). */
+  planChange: {
+    id: string; fromPlan: string | null; toPlan: string; status: string; amountPaise: number; daysLeft: number; cycleDays: number
+    periodEnd: string; orderId: string | null; subscriptionId: string | null; startedAt: string | null; createdAt: number; card: boolean
+  } | null = null
+  /** A change dropped this month with money on it (PlanChanges.Dropped), as the view sends it. */
+  planDropped: Json | null = null
+  /** Razorpay orders and subscriptions made for changes of plan, and the card AutoPays changed in place. */
+  planOrdersMade = 0
+  cardUpdates: string[] = []
   /** Razorpay's keys and plan are set (else 503 SUBSCRIPTIONS_OFF); and whether lapsed salons are really hidden. */
   paymentsReady = true
   subscriptionsEnforced = true
@@ -820,15 +838,206 @@ export class MockApi {
     return (day + 1) * 86_400_000 - ist
   }
 
+  /** PlanQuote.of: the pro-rated difference for the days left (today in India counts), rounded down. */
+  static planQuote(fromPrice: number, toPrice: number, nextPay: string, now = Date.now()) {
+    const day = (ms: number) => { const d = new Date(ms + IST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) }
+    const next = day(Date.parse(nextPay))
+    const n = new Date(next)
+    const back = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1))
+    const lastOfBack = new Date(Date.UTC(back.getUTCFullYear(), back.getUTCMonth() + 1, 0)).getUTCDate()
+    const prev = Date.UTC(back.getUTCFullYear(), back.getUTCMonth(), Math.min(n.getUTCDate(), lastOfBack))
+    const cycle = Math.round((next - prev) / 86_400_000)
+    const left = Math.max(0, Math.min(cycle, Math.round((next - day(now)) / 86_400_000)))
+    const diff = toPrice - fromPrice
+    const amount = diff <= 0 || left === 0 ? 0 : Math.floor((diff * left) / cycle)
+    return { amount, diff, left, cycle, exact: amount === 0 && (diff <= 0 || left === 0) ? '0.00' : ((diff * left) / cycle).toFixed(2) }
+  }
+
+  /** PlanRules, as the backend works them out from the subscription row. */
+  planRules() {
+    const s = this.subscription!
+    const now = Date.now()
+    const trialEnd = Date.parse(s.trialEndsAt)
+    const access = Math.max(trialEnd, s.paidUntil ? Date.parse(s.paidUntil) : 0)
+    const hidden = MockApi.bookableAfter(access)
+    const setUp = s.status === 'AUTHENTICATED' || s.status === 'ACTIVE'
+    const autoPayOn = setUp && now < Math.max(access, s.madeAt) + 86_400_000
+    const trial = !s.paidUntil || Date.parse(s.paidUntil) <= trialEnd
+    const autoPayPlan = s.plan ?? 'GROW'
+    const paidPlan = s.paidPlan ?? 'GROW'
+    const inEffect = now < access ? (trial ? 'GROW' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
+    let blocked: string | null = null
+    if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
+    else if (now >= access) blocked = setUp && autoPayOn ? 'PLAN_CHANGE_TOO_CLOSE' : 'PLAN_CHANGE_UNPAID'
+    else if (now >= access - 25 * 3_600_000) blocked = 'PLAN_CHANGE_TOO_CLOSE'
+    else if (!setUp && trial) blocked = 'PLAN_CHANGE_NEEDS_AUTOPAY'
+    return { now, access, trial, setUp, autoPayPlan: setUp ? autoPayPlan : null, paidPlan, inEffect, blocked }
+  }
+
+  /** SubscriptionService.PlansView */
+  plansView(): Json {
+    const prices = { ...this.planPrices }
+    if (!this.subscription) {
+      return { plan: 'START', trialPlan: 'GROW', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+    }
+    const r = this.planRules()
+    const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
+    const c = this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status) ? this.planChange : null
+    // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
+    const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
+    return {
+      plan: r.inEffect, trialPlan: 'GROW', prices, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
+      change: c && {
+        id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
+        from: c.periodEnd, approveBy: new Date(Date.parse(c.periodEnd) - 25 * 3_600_000).toISOString(), startedAt: c.startedAt, card: c.card,
+      },
+      changeBlocked: r.blocked,
+      changesFrom: r.blocked === 'PLAN_CHANGE_TOO_CLOSE' ? new Date(r.access + 86_400_000).toISOString() : null,
+      // Razorpay's payment method of the live AutoPay (null: none, or not known yet)
+      autoPayCard: r.setUp && this.subscription!.subscriptionId ? Boolean(this.subscription!.card) : null,
+      dropped: this.planDropped,
+      upgradeBlocked: r.blocked ?? (upgradesUntil != null && r.now >= upgradesUntil ? 'PLAN_CHANGE_TOO_CLOSE' : null),
+      upgradesUntil: upgradesUntil == null ? null : new Date(upgradesUntil).toISOString(),
+    }
+  }
+
+  /** Razorpay's webhook for a change's new AutoPay (subscription.authenticated): it becomes the salon's, the old one cancelled. */
+  razorpayConfirmsChange() {
+    const c = this.planChange!
+    const s = this.subscription!
+    if (c.status !== 'APPROVED') throw new Error(`change is ${c.status}`)
+    if (Date.now() >= Date.parse(c.periodEnd) - 25 * 3_600_000) {
+      // Approved too late: cancelled, never two AutoPays for one month
+      this.razorpayCancelled.push(c.subscriptionId!)
+      c.status = 'DROPPED'
+      return
+    }
+    if (s.subscriptionId) this.razorpayCancelled.push(s.subscriptionId)
+    s.subscriptionId = c.subscriptionId
+    s.plan = c.toPlan
+    s.status = 'AUTHENTICATED'
+    c.status = 'DONE'
+  }
+
+  /** SubscriptionController's plan calls (PlanChanges): change, the difference's answer, the new AutoPay's answer. */
+  private planCall(p: string, b: Json | undefined, ok: (status: number, json?: unknown) => Promise<void>, fail: (status: number, code: string, message: string, details?: Json) => Promise<void>) {
+    if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
+    if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
+    const s = this.subscription
+    if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+    const label = (x: string) => ({ START: 'Clozest Start', GROW: 'Clozest Grow', PRO: 'Clozest Pro' } as Record<string, string>)[x]
+    const day = (iso: string) => new Date(Date.parse(iso) + IST).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    const notConfirmed = () => fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
+    const waiting = this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status) ? this.planChange : null
+    const inProgress = (w: NonNullable<MockApi['planChange']>) => fail(409, 'PLAN_CHANGE_WAITING',
+      'A change to your plan was made on another phone and is still being confirmed. Wait a few minutes, then try again.',
+      { plan: w.toPlan, status: w.status, startedAt: w.startedAt ?? new Date(w.createdAt).toISOString(), approveBy: new Date(Date.parse(w.periodEnd) - 25 * 3_600_000).toISOString() })
+    if (p === '/shops/me/subscription/plan') {
+      const to = String(b?.plan ?? '')
+      if (!['START', 'GROW', 'PRO'].includes(to)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
+      if (this.planPrices[to] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
+      const r = this.planRules()
+      if (r.blocked) {
+        const messages: Record<string, string> = {
+          PLAN_CHANGE_TOO_CLOSE: `Your next payment is too close. You can change your plan after it, from ${day(new Date(r.access + 86_400_000).toISOString())}.`,
+          PLAN_CHANGE_UNPAID: 'Please pay this month first; then you can change your plan.',
+          PLAN_CHANGE_NEEDS_AUTOPAY: 'Set up AutoPay with the plan you pick.',
+        }
+        return fail(409, r.blocked, messages[r.blocked] ?? '', r.blocked === 'PLAN_CHANGE_TOO_CLOSE' ? { chargeOn: new Date(r.access).toISOString(), changesFrom: new Date(r.access + 86_400_000).toISOString() } : {})
+      }
+      let c = waiting
+      if (c) {
+        if (c.startedAt && c.toPlan !== to) return inProgress(c)
+        if (c.toPlan === to && c.status === 'APPROVED') return inProgress(c)
+        if (!(c.toPlan === to && (c.status === 'PAID' || Date.now() - c.createdAt < 3_600_000))) {
+          if (c.subscriptionId) this.razorpayCancelled.push(c.subscriptionId)
+          c.status = 'REPLACED'
+          c = null
+        }
+      }
+      const paid = r.trial ? null : r.paidPlan
+      if (!c) {
+        if (r.setUp && r.autoPayPlan === to && (r.trial || ['START', 'GROW', 'PRO'].indexOf(paid!) >= ['START', 'GROW', 'PRO'].indexOf(to))) {
+          return fail(409, 'PLAN_UNCHANGED', 'This is your plan already.')
+        }
+        const q = paid ? MockApi.planQuote(this.planPrices[paid], this.planPrices[to], new Date(r.access).toISOString()) : { amount: 0, left: 0, cycle: 0 }
+        const card = Boolean(s.card && s.subscriptionId && r.setUp)
+        if (q.amount > 0 && !card && Date.now() >= r.access - 26 * 3_600_000) {
+          return fail(409, 'PLAN_CHANGE_TOO_CLOSE', 'Your next payment is too close.', { chargeOn: new Date(r.access).toISOString(), changesFrom: new Date(r.access + 86_400_000).toISOString() })
+        }
+        c = this.planChange = {
+          id: `00000000-0000-4000-8000-${String(++this.planOrdersMade).padStart(12, '0')}`, fromPlan: paid, toPlan: to, status: 'OPEN',
+          amountPaise: q.amount * 100, daysLeft: q.left, cycleDays: q.cycle, periodEnd: new Date(r.access).toISOString(),
+          orderId: null, subscriptionId: null, startedAt: null, createdAt: Date.now(), card,
+        }
+      }
+      const diffDue = c.status === 'OPEN' && c.amountPaise > 0
+      const step = c.card ? (diffDue ? 'PAY_DIFFERENCE' : 'DONE') : diffDue ? 'PAY_DIFFERENCE' : 'APPROVE_AUTOPAY'
+      if (step === 'PAY_DIFFERENCE' && !c.orderId) c.orderId = `order_E2E${this.planOrdersMade}`
+      if (step === 'APPROVE_AUTOPAY' && !c.subscriptionId) c.subscriptionId = `sub_E2EP${this.planOrdersMade}`
+      if (step === 'DONE') {
+        // A card's AutoPay changed in place, from its next charge
+        this.cardUpdates.push(to)
+        s.plan = to
+        c.status = 'DONE'
+      }
+      const diff = c.fromPlan ? this.planPrices[to] - this.planPrices[c.fromPlan] : 0
+      const amount = c.amountPaise / 100
+      const prefill = { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }
+      return ok(200, {
+        changeId: c.id, plan: to, kind: !c.fromPlan ? 'TRIAL' : diff > 0 ? 'UPGRADE' : diff < 0 ? 'DOWNGRADE' : 'SAME', step,
+        amountRupees: amount, diffRupees: diff, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
+        exact: c.amountPaise === 0 ? '0.00' : ((diff * c.daysLeft) / c.cycleDays).toFixed(2), from: c.periodEnd, priceRupees: this.planPrices[to],
+        approveBy: new Date(Date.parse(c.periodEnd) - 25 * 3_600_000).toISOString(),
+        difference: step === 'PAY_DIFFERENCE' ? {
+          keyId: 'rzp_test_e2e', orderId: c.orderId, amountPaise: c.amountPaise, name: 'Clozest', description: `Upgrade to ${label(to)}: ₹${amount} for the rest of this month`,
+          image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44', prefill, testMode: !this.liveKeys,
+        } : null,
+        autoPay: step === 'APPROVE_AUTOPAY' ? {
+          keyId: 'rzp_test_e2e', subscriptionId: c.subscriptionId, name: 'Clozest', description: `${label(to)}: ₹${this.planPrices[to]} a month, first payment on ${day(c.periodEnd)}`,
+          image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44', prefill, firstChargeAt: c.periodEnd, testMode: !this.liveKeys,
+        } : null,
+      })
+    }
+    if (p === '/shops/me/subscription/plan/difference') {
+      const c = this.planChange
+      if (!c || c.id !== b?.changeId || b?.razorpayOrderId !== c.orderId || b?.razorpaySignature !== `sig:${String(b?.razorpayPaymentId)}|${String(b?.razorpayOrderId)}`) return notConfirmed()
+      if (c.status === 'OPEN') {
+        c.status = 'PAID'
+        c.startedAt = new Date().toISOString()
+        s.paidPlan = c.toPlan
+        if (!s.paidUntil || Date.parse(s.paidUntil) <= Date.parse(s.trialEndsAt)) s.paidUntil = c.periodEnd
+        if (c.card) {
+          // The card's AutoPay then moves to the new plan (no new approval)
+          this.cardUpdates.push(c.toPlan)
+          s.plan = c.toPlan
+          c.status = 'DONE'
+        }
+      }
+      return ok(200, this.subscriptionView())
+    }
+    if (p === '/shops/me/subscription/plan/confirm') {
+      const c = this.planChange
+      if (!c || c.id !== b?.changeId || b?.razorpaySubscriptionId !== c.subscriptionId || b?.razorpaySignature !== `sig:${String(b?.razorpayPaymentId)}|${String(b?.razorpaySubscriptionId)}`) return notConfirmed()
+      if (['OPEN', 'PAID'].includes(c.status)) {
+        c.status = 'APPROVED'
+        c.startedAt ??= new Date().toISOString()
+      }
+      return ok(200, this.subscriptionView())
+    }
+    return fail(404, 'NOT_FOUND', `No mock for POST ${p}`)
+  }
+
   /** SubscriptionService.view: the salon's subscription as the partner app gets it. */
   subscriptionView(): Json {
     const s = this.subscription
     const base = {
-      pricePerMonth: 500, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false,
+      pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(),
     }
     if (!s) {
-      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base }
+      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }
     }
     const trial = Date.parse(s.trialEndsAt)
     const access = Math.max(trial, s.paidUntil ? Date.parse(s.paidUntil) : 0)
@@ -1985,14 +2194,12 @@ export class MockApi {
       o.endedAt = new Date().toISOString()
       return ok(200, { ...o, state: offerState(o) })
     }
-    // SalonDashboard: the owner only, while DASHBOARD_ENABLED is on
+    // SalonDashboard: the owner only (always on: no switch)
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
-      const on = this.dashboardOn && owner
-      return ok(200, { enabled: on, plan: on ? this.dashboard.plan : null })
+      return ok(200, { enabled: owner, plan: owner ? this.dashboard.plan : null })
     }
     if (p === '/salon/dashboard' && method === 'GET') {
-      if (!this.dashboardOn) return fail(404, 'DASHBOARD_OFF', "The dashboard isn't open yet.")
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
       const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
@@ -2637,6 +2844,19 @@ export class MockApi {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       return ok(200, this.subscriptionView())
     }
+    // The backend refuses unknown JSON fields (fail-on-unknown-properties): only what each call takes
+    const takes: Record<string, string[]> = {
+      '/shops/me/subscription/checkout': ['externalTransactionToken', 'plan'],
+      '/shops/me/subscription/confirm': ['razorpayPaymentId', 'razorpaySubscriptionId', 'razorpaySignature'],
+      '/shops/me/subscription/plan': ['plan', 'externalTransactionToken'],
+      '/shops/me/subscription/plan/difference': ['changeId', 'razorpayPaymentId', 'razorpayOrderId', 'razorpaySignature'],
+      '/shops/me/subscription/plan/confirm': ['changeId', 'razorpayPaymentId', 'razorpaySubscriptionId', 'razorpaySignature'],
+    }
+    if (method === 'POST' && takes[p] && body && typeof body === 'object') {
+      const unknown = Object.keys(body as Json).find((k) => !takes[p].includes(k))
+      if (unknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${unknown}"`)
+    }
+    if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail)
     if (p === '/shops/me/subscription/checkout' && method === 'POST') {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
@@ -2644,14 +2864,23 @@ export class MockApi {
       const s = this.subscription
       if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
       if (this.subscriptionView().state === 'AUTOPAY') return fail(409, 'ALREADY_SUBSCRIBED', 'AutoPay is already on for your salon. Nothing more to do.')
-      // The same one again within the hour (a closed checkout, a second tap); else a new one, any old one still live
-      // at Razorpay cancelled first
-      if (!(s.subscriptionId && s.status === 'CREATED' && Date.now() - s.madeAt < 3_600_000)) {
+      const asked = (body as Json | undefined)?.plan as string | undefined
+      if (asked !== undefined && !['START', 'GROW', 'PRO'].includes(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
+      const plan = asked ?? s.plan ?? 'GROW'
+      if (this.planPrices[plan] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
+      if (this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status)) {
+        if (this.planChange.startedAt) return fail(409, 'PLAN_CHANGE_WAITING', 'A change to your plan was made on another phone and is still being confirmed. Wait a few minutes, then try again.', { plan: this.planChange.toPlan, status: this.planChange.status, startedAt: this.planChange.startedAt })
+        this.planChange.status = 'REPLACED'
+      }
+      // The same one again within the hour (a closed checkout, a second tap) for the same plan; else a new one, any
+      // old one still live at Razorpay cancelled first
+      if (!(s.subscriptionId && s.status === 'CREATED' && Date.now() - s.madeAt < 3_600_000 && (s.plan ?? 'GROW') === plan)) {
         if (s.subscriptionId && !['CANCELLED', 'COMPLETED', 'EXPIRED'].includes(s.status ?? '')) this.razorpayCancelled.push(s.subscriptionId)
         this.razorpaySubscriptionsMade++
         s.subscriptionId = `sub_E2E${this.razorpaySubscriptionsMade}`
         s.status = 'CREATED'
         s.madeAt = Date.now()
+        s.plan = plan
       }
       const v = this.subscriptionView()
       const first = Date.parse(v.accessUntil as string) > Date.now() + 15 * 60_000 ? (v.accessUntil as string) : null
@@ -2659,7 +2888,7 @@ export class MockApi {
       const day = (iso: string) => new Date(Date.parse(iso) + IST).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
       return ok(200, {
         keyId: 'rzp_test_e2e', subscriptionId: s.subscriptionId, name: 'Clozest',
-        description: `Salon subscription: ₹500 a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
+        description: `${({ START: 'Clozest Start', GROW: 'Clozest Grow', PRO: 'Clozest Pro' } as Json)[plan]}: ₹${this.planPrices[plan]} a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
         image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44',
         prefill: { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }, firstChargeAt: first,
         testMode: !this.liveKeys,
