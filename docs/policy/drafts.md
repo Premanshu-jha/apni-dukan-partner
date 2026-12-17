@@ -605,3 +605,167 @@ Round 5, Aman's words plus the trial line:
   least" is exact: a salon approved in the last 30 days keeps its own, later end. The release must go live on the day
   payments are set up, or the date in the notice is wrong.
 - "[read them]" opens the Terms page; the refund and privacy pages are linked from it.
+
+---
+
+## 6. Drafts: the account-deletion web pages Google requires (for his one approval)
+
+Asked for by Karthik's Play launch plan (partner `docs/play-launch` `59cf566`, `docs/play/launch.md` §6c, G2). Meera
+builds `clozest.in/delete-account` and `partner.clozest.in/delete-account` from these words; the URL then goes in
+Data safety › Data deletion. English here; Lakshmi translates after his approval. Every "what goes" line reuses the
+privacy drafts above (3.2, 3.3) and the live `keepClose`, `keepDelete`, `keepLocked`, `keepLog` (partner `main`
+`2ca86ba`, customer `main` `8b18d9f`), so the page never promises more or less than the policy.
+
+**Google's rules for the page** ([answer/13327111](https://support.google.com/googleplay/android-developer/answer/13327111)):
+it names the app or developer as on the store listing; the user can ask for deletion from the page itself (a link,
+a customer service email or a form), without being sent back to the app; steps needed first (such as cancelling a
+subscription) are clearly set out; and data kept for security, fraud prevention or legal reasons is told, with how
+long.
+
+### 6.1 Customer page (`clozest.in/delete-account`)
+
+> **Delete your Clozest account**
+>
+> This page is for the Clozest app (by Clozest Network Private Limited).
+>
+> **In the app (at once):** You → Delete my account. We send a code to your phone; enter it, and your account is
+> deleted. Your upcoming bookings are cancelled.
+>
+> **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
+> +91 63016 47629 from your account's number, and say "Delete my Clozest account". If we can't tell that it is you,
+> we send a code to your account's number first. We delete it within 15 days and tell you when it is done.
+>
+> **What is deleted at once:** your name, number, email, birthday and saved addresses, the comments of your ratings,
+> and your loyalty visits and rewards not yet used.
+>
+> **What stays, and for how long:**
+> - Your past bookings stay without your name, number or email, for the salons' records. Your ratings' stars stay in
+>   the salons' totals, without your name.
+> - Your support messages stay on their ticket without your name, number or email.
+> - As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was deleted is kept for one year,
+>   out of everyone's reach and used only if the law asks for it; then it is erased.
+> - The security log (sign-ins and the device's network address) is kept for one year, then erased.
+>
+> **Only your birthday:** you can remove it any time in the app's profile, or ask us as above, without deleting your
+> account.
+>
+> Our privacy policy: clozest.in/privacy
+
+### 6.2 Partner page (`partner.clozest.in/delete-account`)
+
+> **Delete your Clozest Partner account**
+>
+> This page is for the Clozest Partner app (by Clozest Network Private Limited), for salon owners, helpers and barbers.
+>
+> **First, if you own a salon:** close it or hand it over (the app asks you to, under You → Delete my account).
+> Closing stops your AutoPay
+> at Razorpay and stops a Google Play subscription renewing. Days already paid are not refunded (refund policy). If
+> you can't use the app, ask us as below and we close the salon for you first.
+>
+> **In the app (at once):** You → Delete my account. We send a code to your phone; enter it, and your account is
+> deleted. Bookings you made as a customer are cancelled.
+>
+> **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
+> +91 63016 47629 from your account's number, and say "Delete my Clozest Partner account". If we can't tell that it
+> is you, we send a code to your account's number first. We delete it within 15 days and tell you when it is done.
+>
+> **What is deleted at once:** your name, number and email. When a salon is closed: the owner's name, the address, the
+> documents, the photos and video, the staff's names and photos, and walk-ins' numbers and birthdays.
+>
+> **What stays, and for how long:**
+> - The salon's name, area, city and pincode stay, so customers' past bookings still show where they were.
+> - Your support messages stay on their ticket without your name, number or email.
+> - Payment records (amounts, dates, plan and payment ids; never card numbers or UPI PINs) are kept for as long as
+>   tax and company law require: 8 years.
+> - As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was deleted is kept for one year,
+>   out of everyone's reach and used only if the law asks for it; then it is erased.
+> - The security log (sign-ins and the device's network address) is kept for one year, then erased.
+>
+> **A helper or barber:** deleting your account takes you off the salon; the salon's own records stay.
+>
+> Our privacy policy: partner.clozest.in/privacy
+
+### 6.3 Sources, law, and what must be built first
+
+- The app's own words: partner and customer `profile.json` `deleteMyAccount`, `deleteWarning*` (mains above): "You",
+  "Delete my account", upcoming bookings cancelled. Meera takes them from the i18n files, not retyped (lessons §2).
+- Deleted at once: partner `keepClose`, customer `keepDelete` (live) with the drafts' birthday (3.3); backend README
+  "What an account deletion takes" (`AuthService.deleteAccount` and its listeners: places, rating comments, helpdesk
+  names); loyalty `LoyaltyStore.forget` (visits and unused rewards). Ratings' stars stay: backend README ("its stars
+  stay in the totals"). Closing: README "Closing or handing over" (AutoPay cancelled at Razorpay; Google Play "stops
+  renewing"); `ShopRetirement` (name, area, city, pincode stay).
+- **"8 years"** (recommendation, a change from the live "as long as tax law requires"): a company keeps its books of
+  account for eight financial years (Companies Act 2013 s. 128(5)); GST records, once registered, 72 months from the
+  annual return's due date (CGST Act s. 36). Google asks for the period, so the page names it. If the founder takes
+  this, the partner `keepLocked` last sentence changes to the same words in the same release; our CA confirms.
+- **"Within 15 days"**: the same as our support promise (M9: "the 15 days is our promise"); DPDP Rules r. 14(3) lets
+  us publish "a reasonable period not exceeding ninety days" for grievances, so 15 is inside it. Recommendation, not law.
+- **Proving it's you** (recommendation): the account's email or number, else a code to the number, as the app's own
+  delete needs a code (`POST /me/delete-code`). A request from anyone else is not acted on.
+- **M13 (must be built before the URL goes in Data safety):** support has **no way today** to delete an account or
+  close a salon for someone who asks without the app (no admin endpoint: `AuthController.java:188` is the user's own;
+  `ShopAdminController` has reject and suspend only). Backend and admin: a support action that closes the salon and
+  deletes the account on a verified request, logged like M11 (who, when; never the number). Until it exists, the page's
+  "without the app" route would be a promise we can't keep.
+
+---
+
+## 7. Notes: Karthik's Data safety answers (`launch.md` §6b), checked
+
+Google's definitions ([answer/10787469](https://support.google.com/googleplay/android-developer/answer/10787469)):
+"collect" is data sent off the device by the app; service providers acting for us, user-initiated transfers and
+transfers required by law are not "sharing".
+
+- **His open question 1: yes, declare them.** Walk-ins' names, numbers and birthdays that salons type in leave the
+  device through our app, so they are collected. Partner app: Personal info › Name (add "walk-ins' names typed by the
+  salon"), Phone number (add "walk-ins' numbers, optional"), Other info (add "birthday, day and month, optional");
+  purposes App functionality (and the WhatsApp reminders and wishes are part of that functionality, not
+  "Advertising or marketing", since there are no offers at launch, 3.3 `noSell`). **Recommendation.**
+- **His open question 2: agreed.** A salon's public details shown to customers are published by the owner's own
+  action: not sharing.
+- **Customer app, add:** Personal info › Other info: birthday (optional, App functionality). Precise and approximate
+  location (he has them). The customer's name and number seen by the salon they book: a user-initiated transfer the
+  booking screen tells them about ("The salon sees your name and number."), so "Shared: none" stays true.
+- **Shared: none, both apps:** agreed. Meta and 360dialog (WhatsApp to walk-ins), Razorpay, Google (maps, Play),
+  Firebase and our hosting act for us (service providers); the processing terms on file are M8.
+- **Encrypted in transit: yes; deletion: yes** only once section 6's pages and M13 exist.
+- **Check before submitting:** the security log keeps the network address. If Google's form treats an IP address as
+  approximate location in our use, it is declared there; we use it for security only (Fraud prevention, security and
+  compliance). His "Device or other IDs" row already names it; keep it there unless the form says otherwise.
+- **Purchase history** for the partner app's subscription: agreed (Razorpay or Google Play; never card or UPI details).
+
+---
+
+## 8. Notes: GST and Google Play prices (`launch.md` §8)
+
+**Law and Google's rules** (Google, *Understanding Google Play's tax*,
+[answer/138000](https://support.google.com/googleplay/android-developer/answer/138000)):
+- India is on Google's list of **tax-inclusive** countries: "prices shown to buyers on search and detail pages must
+  equal the amount paid at the time of payment."
+- For a developer **located outside** India, Google charges and remits GST. For a developer **located in India** (us),
+  Google says: "it is your responsibility to determine whether you need to obtain a Goods and Services Tax
+  Identification Number (GSTIN) and to determine any applicable tax", and Google, as a marketplace intermediary,
+  deducts "withholding tax and GST TCS (Tax Collection at Source), if any" from what it pays us. It also says we are
+  responsible for any tax on Google's own service fee.
+
+**So, what a salon pays in the Play app:** exactly the India price we enter, if no tax rate is set for India in
+our Play Console payments profile. Google adds no GST for an Indian developer. Karthik's "Google enters prices
+tax-exclusive and taxes are applied automatically" is Google's rule for other set-ups; for us the check is:
+- enter ₹499, ₹999 and ₹1,999 as the India prices, with no Indian tax rate set (Clozest has no GSTIN), and confirm on
+  the price page that the buyer's price is ₹499, ₹999 and ₹1,999;
+- then "These are the full prices: no GST is added" (About, website, store listing) is true in the Play app too, and
+  the listing needs no other words.
+- Our income is less than the price: Google keeps its service fee, and deducts TCS and income-tax withholding (if any)
+  before paying us. That is our cost, not the salon's, and the policy says nothing about it.
+
+**When our CA is needed (before the first Play sale, not after):**
+1. Whether selling through Google Play (an "e-commerce operator") makes GST registration compulsory for us (CGST Act
+   s. 24), or whether the exemption for service suppliers under the threshold applies (CGST Act s. 22, ₹20 lakh for
+   services in Telangana); my reading is the exemption applies, but it is for the CA.
+2. What Google deducts (GST TCS, CGST Act s. 52; income-tax withholding on e-commerce sales) and how we get it back
+   without a GSTIN.
+3. Tax on Google's service fee charged to us.
+4. **The day we register for GST:** "no GST is added" stops being true. Either the prices stay ₹499/₹999/₹1,999
+   including GST (we absorb 18%) or GST is added on top (₹589/₹1,179/₹2,359); that is the founder's choice then, and
+   About, the websites, Terms, the store listing and the Play and Razorpay prices change in the same release. Already
+   noted for the CA in section 4.
