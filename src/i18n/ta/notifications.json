@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "உங்கள் லீவு கோரிக்கைக்கு வேண்டாம் என்றார்கள்",
   "typeSALON_WEEK_SUMMARY": "போன வாரம்",
   "weekSummaryBody": "{visits} வருகைகள் (அதற்கு முந்தைய வாரம்: {before}), ₹{income} பதிவானது, {newCustomers} புதிய கஸ்டமர்கள்.",
-  "typeSALON_LEAVE_CLOSED": "உங்கள் லீவு கோரிக்கை மூடப்பட்டது. ஓனரிடம் கேளுங்கள்."
+  "typeSALON_LEAVE_CLOSED": "உங்கள் லீவு கோரிக்கை மூடப்பட்டது. ஓனரிடம் கேளுங்கள்.",
+  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
 }
