@@ -439,6 +439,12 @@ function Details({
           {spaceBefore(t('subscription.suspendedAfter'))}{t('subscription.suspendedAfter')}
         </Banner>
       )}
+      {s.autoPayStopPending && (
+        // Razorpay was asked to cancel the AutoPay and hasn't said it did (it is asked again until it does): not "stopped"
+        <Banner tone="info" live={false}>
+          {t('subscription.autoPayStopPending')}
+        </Banner>
+      )}
       {s.state === 'HIDDEN' && s.enforced && (
         <Banner tone="bad" live={false}>
           {t('subscription.hiddenUntilPaid')}

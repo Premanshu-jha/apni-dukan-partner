@@ -1,6 +1,7 @@
 import { useCustomerLoyalty, useLoyaltyNumber, type LoyaltyNumber, type PricedWalkInPrice } from '../../api/pro'
 import type { Customer } from '../../api/types'
 import { Banner } from '../../components/ui'
+import { isApiError } from '../../api/errors'
 import { useT } from '../../i18n'
 import { usePlanFeatures } from '../subscription/features'
 
@@ -30,6 +31,9 @@ export function useCounterLoyalty(mobile: string | null, reward: { percent: numb
     /** Any picked service priced with the reward: the footer says "with the loyalty reward" */
     used,
     typed: mobile !== null,
+    /** The lookup was refused as busy (503 SERVICE_BUSY, after its retries): said plainly, the number kept */
+    busy: Boolean(mobile) && isApiError(q.error, 'SERVICE_BUSY'),
+    retry: () => void q.refetch(),
   }
 }
 
@@ -39,12 +43,25 @@ export function useCounterLoyalty(mobile: string | null, reward: { percent: numb
  * reward this visit (W09); or, when the offer is lower on every picked service, that the reward stays (W10). An earned
  * reward shows on any plan (the 30 days after Pro); the counting lines only on Pro.
  */
-export function CounterLoyaltyLine({ counter, number, reward, kept, typed }: { counter: boolean; number: LoyaltyNumber | null; reward: number | null; kept: boolean; typed: boolean }) {
+export function CounterLoyaltyLine({ counter, number, reward, kept, typed, busy = false, retry }: { counter: boolean; number: LoyaltyNumber | null; reward: number | null; kept: boolean; typed: boolean; busy?: boolean; retry?: () => void }) {
   const t = useT()
   if (reward != null) {
     return kept ? <Banner tone="info">{t('day.walkInRewardKept')}</Banner> : <Banner tone="good">{t('day.walkInRewardToday', { percent: reward })}</Banner>
   }
   if (!counter) return null
+  // Busy (never "no number"): what was typed stays, and Try again asks once more
+  if (busy) {
+    return (
+      <p className="text-sm text-warn">
+        {t('day.numberBusy')}{' '}
+        {retry && (
+          <button type="button" className="inline-flex min-h-12 items-center font-medium text-link underline" onClick={retry}>
+            {t('common.retry')}
+          </button>
+        )}
+      </p>
+    )
+  }
   if (number?.available && number.count != null && number.every != null && number.percent != null) {
     return <p className="text-sm text-muted">{t('day.walkInLoyaltyCount', { count: number.count + 1, every: number.every, percent: number.percent })}</p>
   }

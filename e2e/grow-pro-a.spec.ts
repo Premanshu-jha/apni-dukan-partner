@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { MockApi } from './mockApi'
 import { atSalon, expect, signedIn, test } from './helpers'
 
@@ -138,7 +140,12 @@ test('W13: a yes under the old words shows its line and the normal tick; W05: ST
   await expect(page).toHaveURL(/\/salon\/day$/)
   expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: '2026-12-17' })
 
+  // A STOP shows only at a salon where the number has a completed walk-in (backend d5bd0d2, N5): elsewhere it is NO
   api.growPro.walkIns.setNumber('9848012347', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
+  await walkInFor(page, '9848012347')
+  await expect(tick(page)).toBeVisible()
+  await expect(page.getByText(/This number replied STOP/)).toHaveCount(0)
+  api.growPro.walkIns.completedHere.add('9848012347')
   await walkInFor(page, '9848012347')
   await expect(page.getByText('This number replied STOP, so no WhatsApp goes to it. To get messages again, the customer sends START to +91 63016 47629.')).toBeVisible()
   await expect(tick(page)).toHaveCount(0)
@@ -245,6 +252,7 @@ test('C05, C06, C07: STOP, an old-words yes, an online customer’s own birthday
   await atSalon(page, context, api)
   customers(api)
   api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
+  api.growPro.walkIns.completedHere.add('9848012345')
   await page.goto('/salon/customers/c4')
   await expect(page.getByText('Replied STOP on 16 Dec 2026: nothing is sent')).toBeVisible()
   await expect(page.getByRole('button', { name: /birthday/ })).toHaveCount(0)
@@ -332,6 +340,59 @@ for (const lang of ['te', 'hi'] as const) {
     await page.goto('/salon/customers/c4')
     await expect(page.locator('dl')).toBeVisible()
     await expect(page.getByRole('button').filter({ hasText: /\S/ }).last()).toBeVisible()
+    expect(await past()).toEqual([])
+  })
+}
+
+test('the number lookups are busy (503 SERVICE_BUSY): tried again; still busy, one plain line, the number kept, never "no number"', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  // Once busy: tried again after its Retry-After, and the tick comes
+  api.numberReadsBusy = 1
+  await walkInFor(page, '9848012347')
+  await expect(tick(page)).toBeVisible({ timeout: 15_000 })
+  // Busy for longer than the retries: one line (not two), the number stays, no tick and no "count only with a number"
+  api.numberReadsBusy = 20
+  await walkInFor(page, '9848012348')
+  await expect(page.getByText("We're busy right now: we couldn't look this number up. Try again in a moment.")).toHaveCount(1, { timeout: 30_000 })
+  await expect(page.getByLabel(PHONE)).toHaveValue('9848012348')
+  await expect(tick(page)).toHaveCount(0)
+  await expect(page.getByText("With their number, this visit counts for loyalty.")).toHaveCount(0)
+  // Try again once it answers: the tick comes, the number as typed
+  api.numberReadsBusy = 0
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(tick(page)).toBeVisible()
+  await expect(page.getByLabel(PHONE)).toHaveValue('9848012348')
+  // Nothing about the busy lookups goes with the walk-in: no whatsappOk, the number as typed
+  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+})
+
+for (const lang of ['te', 'ta'] as const) {
+  test(`at 360 px with 130% text in ${lang}: the busy lookup line and AutoPay "being stopped" fit`, async ({ page, context, api }) => {
+    const words = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/day.json`), 'utf8')) as Record<string, string>
+    const sub = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/subscription.json`), 'utf8')) as Record<string, string>
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    api.approvedSalon('OWNER')
+    api.onPlan('PRO')
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    api.numberReadsBusy = 50
+    await page.goto('/salon/walk-in')
+    await page.locator('input[type=checkbox]').first().check()
+    await page.getByRole('button').filter({ hasText: 'Ravi' }).first().click()
+    await page.locator('#guest-phone').fill('9848012346')
+    const busy = page.getByText(words.numberBusy, { exact: false })
+    await expect(busy).toHaveCount(1, { timeout: 30_000 })
+    expect(await past()).toEqual([])
+
+    api.autoPayStopPending = true
+    await page.goto('/subscription')
+    await expect(page.getByText(sub.autoPayStopPending)).toBeVisible()
     expect(await past()).toEqual([])
   })
 }

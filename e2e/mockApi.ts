@@ -397,6 +397,16 @@ export class MockApi {
    * it only with ?app=play (PlansView.originalExternalTransactionId); null: the website's AutoPay, or not reported yet.
    */
   playOriginalId: string | null = null
+  /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
+  autoPayStopPending = false
+  /** The counter's number lookups (POST /salon/walk-ins/number and /salon/loyalty/number): one count, 120 an hour. */
+  numberReads: number[] = []
+  /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
+  numberReadsBusy = 0
+  /** The next this many POST /salon/walk-ins/prices (a typed number's prices) answer 503 SERVICE_BUSY. */
+  pricesBusy = 0
+  /** Numbers a shop is never handed over to (the Play review number, test phones and accounts): 409 HANDOVER_NOT_ALLOWED. */
+  handoverNotAllowed = new Set<string>()
   /** The externalTransactionToken each POST /plan carried, as the backend keeps it: only with ?app=play, else null. */
   planTokens: Array<string | null> = []
   /** A change dropped this month with money on it (PlanChanges.Dropped), as the view sends it. */
@@ -1065,7 +1075,7 @@ export class MockApi {
     const s = this.subscription
     const base = {
       pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp),
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending,
     }
     if (!s) {
       return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }
@@ -1388,6 +1398,25 @@ export class MockApi {
       this.growPro.roster.host = this
       // Stream C: the walk-in prices a number's loyalty is priced from (Megha)
       this.growPro.pro.basePrices = () => (this.walkInPricesDown ? null : this.walkInPricesNow())
+      // The counter's two number lookups share one count of 120 an hour per person; 503 SERVICE_BUSY while it can't be
+      // checked (api.md §1.2, backend d5bd0d2: never let through)
+      // POST /salon/walk-ins/prices with a number counts too (backend f91e838, 21R.23); the next this.pricesBusy of them are busy
+      if (method === 'POST' && p === '/salon/walk-ins/prices' && this.pricesBusy > 0) {
+        this.pricesBusy--
+        return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
+      }
+      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number' || p === '/salon/walk-ins/prices')) {
+        if (this.numberReadsBusy > 0) {
+          this.numberReadsBusy--
+          return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
+        }
+        const hourAgo = Date.now() - 3_600_000
+        this.numberReads = this.numberReads.filter((t) => t > hourAgo)
+        if (this.numberReads.length >= 120) {
+          return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.ceil((this.numberReads[0] + 3_600_000 - Date.now()) / 1000)) })
+        }
+        this.numberReads.push(Date.now())
+      }
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
@@ -2008,6 +2037,7 @@ export class MockApi {
       }
       if (body.version !== this.shop.version) return shopChanged()
       if (phone === this.user.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'is your own number' })
+      if (this.handoverNotAllowed.has(phone)) return fail(409, 'HANDOVER_NOT_ALLOWED', "A shop can't be handed over to this number. Ask Clozest support if you need help.")
       if (this.ownHandover) return fail(409, 'HANDOVER_PENDING', 'You already asked someone to take over this shop. Cancel that request first.')
       const now = Date.now()
       this.ownHandover = { id: `h${++this.n}`, phone, createdAt: new Date(now).toISOString(), expiresAt: new Date(now + 7 * 86400_000).toISOString() }
@@ -2031,6 +2061,7 @@ export class MockApi {
         h.status = 'DECLINED'
         return ok(204)
       }
+      if (this.handoverNotAllowed.has(this.user.phone)) return fail(409, 'HANDOVER_NOT_ALLOWED', "A shop can't be handed over to this number. Ask Clozest support if you need help.")
       if (this.shop && this.shop.id !== h.shop.id) return fail(409, 'ALREADY_IN_A_SHOP', 'You work in another shop. Leave it first, then accept.')
       h.status = 'ACCEPTED'
       // A helper or barber of this shop is promoted (a barber's own sign-in on his profile goes); anyone else joins as owner

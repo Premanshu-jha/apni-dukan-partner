@@ -460,3 +460,23 @@ for (const lang of ['te', 'hi'] as const) {
     expect(await pastEdge(page)).toEqual([])
   })
 }
+
+test('a number’s prices refused as busy (503; one count with the lookups, 21R.23): the last prices stay, "may be a minute old", Start works', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  await walkInTo(page)
+  await expect(total(page)).toContainText('₹200')
+  api.pricesBusy = 1
+  await phoneBox(page).fill('9848022223')
+  await expect(page.getByText('Prices may be a minute old.')).toBeVisible()
+  await expect(total(page)).toContainText('₹200')
+  await expect(total(page)).not.toContainText("Couldn't check")
+  const start = page.getByRole('button', { name: /^Start now with/ })
+  await expect(start).toBeEnabled()
+  await start.click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  const adds = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins')
+  expect(adds.map((a) => (a.body as { expectedPricePaise: number }).expectedPricePaise)).toEqual([20_000])
+  // One read for the number, never a burst: the refused one only
+  expect(api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins/prices')).toHaveLength(1)
+})

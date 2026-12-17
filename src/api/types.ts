@@ -799,6 +799,8 @@ export interface SubscriptionView {
   inAppPayFrom?: string | null
   /** The plans (Start, Grow, Pro): the salon's plan, the prices, and any change of plan waiting */
   plans: PlansView
+  /** Razorpay was asked to cancel the AutoPay and hasn't confirmed yet (an admin's stop, a closing): "being stopped" */
+  autoPayStopPending?: boolean
 }
 
 /** The salon plans, from the smallest. */

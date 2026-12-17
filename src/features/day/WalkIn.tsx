@@ -20,8 +20,19 @@ import { usePlanFeatures } from '../subscription/features'
 import { useNumberState, whatsAppKeys } from '../../api/whatsapp'
 import { NO_PICK, type BirthdayPick } from '../customers/Birthday'
 import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
-import { walkInPricing } from '../../api/pro'
+import { walkInPricing, type WalkInPricing } from '../../api/pro'
 import { byReward, CounterLoyaltyLine, useCounterLoyalty } from '../loyalty/counter'
+
+/**
+ * How the walk-in prices are read again: every minute, and only while the form is on screen (not while the app is in
+ * the background or the tab hidden), never more than once a minute (coming back to the app reads only prices older
+ * than that). With a number typed each read counts on the person's 120 number reads an hour (backend f91e838, 21R.23).
+ */
+export const WALK_IN_PRICES_REFRESH = {
+  refetchInterval: 60_000,
+  refetchIntervalInBackground: false,
+  staleTime: 60_000,
+} as const
 
 /**
  * A customer at the door without a booking: pick the services, then a barber who is free now, and start (it is in
@@ -81,28 +92,36 @@ export function WalkIn() {
   // A barber busy now with a free time later today: that time is kept for the customer
   const later = option && !option.freeNow && option.startAt ? option.startAt : null
   // Prices now (or at the kept time), with the salon's offer: read again every minute (an offer's hours start or end
-  // while the screen is open)
+  // while the screen is open), only while the form is on screen
   // With a typed number: priced for that number (Pro's loyalty reward included, worked out by the backend)
   const prices = useQuery({
     queryKey: [...salonKeys.walkInPrices, later ?? 'now', mobile ?? ''],
     queryFn: () => walkInPricing(mobile, later ?? undefined),
+    ...WALK_IN_PRICES_REFRESH,
     // A number typed (or a later time picked): the last prices stay on screen while that number's come, so the total
     // doesn't jump; Start waits for them (it would send the other total and get 409 PRICE_CHANGED)
     placeholderData: keepPreviousData,
     enabled: active.length > 0,
-    refetchInterval: 60_000,
     retry: false,
   })
+  // The last prices read (and for which number), kept for when a refresh is refused for the lookups' count (429) or
+  // busy (503): the number's reads share one count of 120 an hour (backend f91e838), so a refresh may be turned away
+  const lastPrices = useRef<{ mobile: string | null; at: string | null; pricing: WalkInPricing } | null>(null)
+  if (prices.data && !prices.isError && !prices.isPlaceholderData) lastPrices.current = { mobile, at: later, pricing: prices.data }
+  const refused = isApiError(prices.error, 'TOO_MANY_REQUESTS') || isApiError(prices.error, 'SERVICE_BUSY')
+  // Refused: the last prices for this time stay, said to be maybe a minute old (another number's reward never carries over)
+  const stale = refused && lastPrices.current && lastPrices.current.at === later ? lastPrices.current : null
+  const pricing = prices.isError ? (stale ? { prices: stale.pricing.prices, reward: stale.mobile === mobile ? stale.pricing.reward : null } : undefined) : prices.data
   const notAllowed = isApiError(options.error, 'WALK_INS_NOT_ALLOWED') || isApiError(prices.error, 'WALK_INS_NOT_ALLOWED')
   const nobody = isApiError(options.error, 'NO_BARBER_FOR_SERVICES')
   // Prices that couldn't be read again aren't shown as "now": the own prices, with a note saying the offer wasn't checked
-  const pricesNow = prices.isError ? undefined : prices.data?.prices
-  const pricesUnknown = !notAllowed && (prices.isError || prices.isPlaceholderData || (prices.isPending && prices.fetchStatus !== 'idle'))
+  const pricesNow = pricing?.prices
+  const pricesUnknown = !notAllowed && !stale && (prices.isError || prices.isPlaceholderData || (prices.isPending && prices.fetchStatus !== 'idle'))
   const chosen = active.filter((s) => picked.includes(s.id))
   const total = walkInTotal(chosen, pricesNow)
   const full = picked.length >= MAX_SERVICES
   // Pro: loyalty at the counter (W08–W11)
-  const loyalty = useCounterLoyalty(mobile, prices.data?.reward ?? null, pricesNow, picked)
+  const loyalty = useCounterLoyalty(mobile, pricing?.reward ?? null, pricesNow, picked)
   // Its "4:15 PM" (the option's India time "16:15")
   const laterTime = later && option?.time ? clock12(option.time) : ''
 
@@ -223,6 +242,7 @@ export function WalkIn() {
               ) : (
                 <p className="text-sm text-muted">{t('day.walkInTickHint')}</p>
               )}
+              {stale && <p className="text-sm text-muted">{t('day.pricesMayBeOld')}</p>}
               {pricesUnknown &&
                 (prices.isError ? (
                   <p className="text-sm text-warn">
@@ -392,11 +412,12 @@ export function WalkIn() {
                   setPhoneError(null)
                 }}
               />
-              <CounterLoyaltyLine {...loyalty} />
+              {/* Busy lookups (one count for both): one line, under the WhatsApp part when it shows; its Try again asks both */}
+              <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && wa && isApiError(number.error, 'SERVICE_BUSY'))} />
               {/* Only with a number, on Grow and Pro: the customer's own yes, asked first (none on Start) */}
               {mobile && wa && (
                 <WalkInWhatsApp
-                  number={number}
+                  number={{ data: number.data, isPending: number.isPending, isError: number.isError, error: number.error, refetch: () => { void number.refetch(); if (loyalty.busy) loyalty.retry() } }}
                   ticked={whatsappOk}
                   onTick={(on) => {
                     setWhatsappOk(on)

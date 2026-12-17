@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import { retryBusy, retryDelay } from './errors'
 
 /**
  * Grow and Pro stream A (backend feat/grow-pro docs/grow-pro/api.md §1): a walk-in number's WhatsApp yes, birthdays
@@ -83,7 +84,9 @@ export function useNumberState(phone: string | null, enabled: boolean) {
     enabled: enabled && phone != null,
     // Read once per number while the form is open: typing it again doesn't ask again for a minute
     staleTime: 60_000,
-    retry: false,
+    // 503 SERVICE_BUSY (the lookups' count couldn't be checked): tried again after its Retry-After, then said plainly
+    retry: retryBusy,
+    retryDelay,
   })
 }
 

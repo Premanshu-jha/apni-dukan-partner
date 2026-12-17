@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import { retryBusy, retryDelay } from './errors'
 import type { WalkInPrice } from './types'
 
 /**
@@ -144,7 +145,9 @@ export function useLoyaltyNumber(phone: string | null, enabled: boolean) {
     queryFn: () => loyaltyApi.number(phone!),
     enabled: enabled && phone !== null,
     staleTime: 60_000,
-    retry: false,
+    // 503 SERVICE_BUSY (one count with the WhatsApp state): tried again after its Retry-After, then said plainly
+    retry: retryBusy,
+    retryDelay,
   })
 }
 
