@@ -126,7 +126,7 @@ describe('a busy number lookup (503 SERVICE_BUSY)', () => {
     const refetch = vi.fn()
     const error = new ApiError(503, { code: 'SERVICE_BUSY', message: 'Busy', details: {} }, 5)
     render(<WalkInWhatsApp number={{ data: undefined, isPending: false, isError: true, error, refetch }} ticked={false} onTick={() => {}} pick={NO_PICK} onPick={() => {}} disabled={false} />)
-    expect(screen.getByText(/^Busy right now: we couldn't look this number up\. Try again in a moment\./)).toBeInTheDocument()
+    expect(screen.getByText(/^We're busy right now: we couldn't look this number up\. Try again in a moment\./)).toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(refetch).toHaveBeenCalled()

@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { MockApi } from './mockApi'
 import { atSalon, expect, signedIn, test } from './helpers'
 
@@ -352,7 +354,7 @@ test('the number lookups are busy (503 SERVICE_BUSY): tried again; still busy, o
   // Busy for longer than the retries: one line (not two), the number stays, no tick and no "count only with a number"
   api.numberReadsBusy = 20
   await walkInFor(page, '9848012348')
-  await expect(page.getByText("Busy right now: we couldn't look this number up. Try again in a moment.")).toHaveCount(1, { timeout: 30_000 })
+  await expect(page.getByText("We're busy right now: we couldn't look this number up. Try again in a moment.")).toHaveCount(1, { timeout: 30_000 })
   await expect(page.getByLabel(PHONE)).toHaveValue('9848012348')
   await expect(tick(page)).toHaveCount(0)
   await expect(page.getByText("With their number, this visit counts for loyalty.")).toHaveCount(0)
@@ -365,3 +367,32 @@ test('the number lookups are busy (503 SERVICE_BUSY): tried again; still busy, o
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
 })
+
+for (const lang of ['te', 'ta'] as const) {
+  test(`at 360 px with 130% text in ${lang}: the busy lookup line and AutoPay "being stopped" fit`, async ({ page, context, api }) => {
+    const words = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/day.json`), 'utf8')) as Record<string, string>
+    const sub = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/subscription.json`), 'utf8')) as Record<string, string>
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    api.approvedSalon('OWNER')
+    api.onPlan('PRO')
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    api.numberReadsBusy = 50
+    await page.goto('/salon/walk-in')
+    await page.locator('input[type=checkbox]').first().check()
+    await page.getByRole('button').filter({ hasText: 'Ravi' }).first().click()
+    await page.locator('#guest-phone').fill('9848012346')
+    const busy = page.getByText(words.numberBusy, { exact: false })
+    await expect(busy).toHaveCount(1, { timeout: 30_000 })
+    expect(await past()).toEqual([])
+
+    api.autoPayStopPending = true
+    await page.goto('/subscription')
+    await expect(page.getByText(sub.autoPayStopPending)).toBeVisible()
+    expect(await past()).toEqual([])
+  })
+}

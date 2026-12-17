@@ -403,6 +403,8 @@ export class MockApi {
   numberReads: number[] = []
   /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
   numberReadsBusy = 0
+  /** The next this many POST /salon/walk-ins/prices (a typed number's prices) answer 503 SERVICE_BUSY. */
+  pricesBusy = 0
   /** Numbers a shop is never handed over to (the Play review number, test phones and accounts): 409 HANDOVER_NOT_ALLOWED. */
   handoverNotAllowed = new Set<string>()
   /** The externalTransactionToken each POST /plan carried, as the backend keeps it: only with ?app=play, else null. */
@@ -1398,7 +1400,12 @@ export class MockApi {
       this.growPro.pro.basePrices = () => (this.walkInPricesDown ? null : this.walkInPricesNow())
       // The counter's two number lookups share one count of 120 an hour per person; 503 SERVICE_BUSY while it can't be
       // checked (api.md §1.2, backend d5bd0d2: never let through)
-      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number')) {
+      // POST /salon/walk-ins/prices with a number counts too (backend f91e838, 21R.23); the next this.pricesBusy of them are busy
+      if (method === 'POST' && p === '/salon/walk-ins/prices' && this.pricesBusy > 0) {
+        this.pricesBusy--
+        return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
+      }
+      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number' || p === '/salon/walk-ins/prices')) {
         if (this.numberReadsBusy > 0) {
           this.numberReadsBusy--
           return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
