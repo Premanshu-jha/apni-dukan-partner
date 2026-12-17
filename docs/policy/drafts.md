@@ -320,6 +320,21 @@ After:
 (True today for numbers: `V118` "ShopRetirement moves the numbers to the locked copy and deletes the rows". The
 birthday must go the same way: M10 below.)
 
+**`privacy.json` `keepLocked`** (partner; round 6, **part of his one approval**) — Before:
+> As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was removed is kept for one year, out
+> of everyone's reach and used only if the law asks for it; then it is erased. Payment records are kept for as long as
+> tax law requires.
+
+After:
+> As the law requires (DPDP Rules, rule 8(3)), a locked, encrypted copy of what was removed is kept for one year, out
+> of everyone's reach and used only if the law asks for it; then it is erased. Payment records are kept for 8 years,
+> as tax and company law require, then erased.
+
+Only the last sentence changes, to the same period as the partner delete page (6.2, "8 years"; law and sources in
+6.3: Companies Act 2013 s. 128(5), CGST Act s. 36; our CA confirms). **Revert note:** if Premanshu says no to "8
+years", this key goes back to the Before text and the delete page's line goes back to "kept for as long as tax law
+requires", together, in the apps (six languages) and on `partner/privacy.html` and `partner/delete-account.html`.
+
 **`privacy.json`, new key `ownerSees`** (under `collectSalon`; the Pro Dashboard's "Each barber", legal-check P2):
 > On Clozest Pro, the owner sees each barber's visits and recorded income.
 
