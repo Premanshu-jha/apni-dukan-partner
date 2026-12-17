@@ -524,6 +524,11 @@ export interface Appointment {
   noShowFrom: string | null
   /** The person looking added it (a barber removes only the breaks he added; fixes only walk-ins he added). */
   addedByMe: boolean
+  /**
+   * A walk-in kept for later whose WhatsApp reminder is waiting: when it goes (Grow; api.md 1.6); null otherwise, and
+   * once it went or was cancelled. Optional: an older backend leaves it out.
+   */
+  whatsAppReminderAt?: string | null
 }
 
 export interface HoursBlock {
