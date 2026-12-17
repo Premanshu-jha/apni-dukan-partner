@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Copy the policy "After" texts into the partner and customer apps, and check the English-only pages.
 
-Sources: docs/policy/drafts.md (English, before/after) and docs/policy/drafts-i18n.md (6 languages), both from
-partner design/policy-plans. Fails loudly on: an unknown or duplicate key, a "Before" that doesn't match the live
+Sources: docs/policy/drafts.md (English, before/after; partner design/policy-plans) and docs/policy/drafts-i18n.md
+(6 languages; design/policy-plans, or its i18n branch while Lakshmi's update is not merged back). Fails loudly on: an unknown or duplicate key, a "Before" that doesn't match the live
 file (i18n JSON on the branch's base, and Terms/Refunds on origin/main), an i18n English "After" that differs from
 drafts.md, a placeholder set that differs from English, "1999" without its comma, a missing language, or a
 Terms/Refunds section whose text on the branch is not exactly the draft's After.
@@ -151,6 +151,11 @@ class JsonFile:
     def value(self, key):
         return json.loads('{' + self.lines[self._find(key)].rstrip(',') + '}')[key]
 
+    def base_value(self, key):
+        """The key's text on origin/main (the live app), read from the file's own repo."""
+        repo, rel = self.path.split('/src/i18n/')
+        return json.loads(git_show(repo, 'origin/main', 'src/i18n/' + rel)).get(key)
+
     def has(self, key):
         return any(l.startswith(f'  {jstr(key)}: ') for l in self.lines)
 
@@ -159,6 +164,9 @@ class JsonFile:
         if check:
             if live != after:
                 die(f'{self.path}: {key} is not the After\n  file:  {live}\n  after: {after}')
+            main = self.base_value(key)
+            if main != before:
+                die(f'{self.path}: {key} Before does not match origin/main\n  main:   {main}\n  before: {before}')
             return
         if live != before:
             die(f'{self.path}: {key} Before does not match the live text\n  live:   {live}\n  before: {before}')
@@ -170,6 +178,8 @@ class JsonFile:
         if check:
             if self.value(key) != value:
                 die(f'{self.path}: {key} is not the After')
+            if self.base_value(key) is not None:
+                die(f'{self.path}: new key {key} already exists on origin/main')
             return
         if self.has(key):
             die(f'{self.path}: new key {key} already exists')
@@ -297,6 +307,7 @@ def main():
         ('Partner app', 'privacy.json', 'keepClose'): md.text('**`privacy.json` `keepClose`**', 1),
         ('Partner app', 'privacy.json', 'ownerSees'): md.text('new key `ownerSees`', 0),
         ('Partner app', 'privacy.json', 'shareWhatsApp'): md.text('**`privacy.json` `shareWhatsApp`**', 1),
+        ('Partner app', 'privacy.json', 'keepLocked'): md.text('**`privacy.json` `keepLocked`**', 1),
         ('Partner app', 'auth.json', 'agreePoint2'): md.text('**`auth.json` `agreePoint2`** (partner)', 1),
         ('Partner app', 'day.json', 'walkInWaOk'): md.table_after('walkInWaOk'),
         ('Partner app', 'day.json', 'walkInWaHint'): md.table_after('walkInWaHint'),
@@ -333,6 +344,7 @@ def main():
         ('privacy.json', 'keepClose', None, None),
         ('privacy.json', 'ownerSees', None, 'collectSalon'),
         ('privacy.json', 'shareWhatsApp', None, None),
+        ('privacy.json', 'keepLocked', None, None),
         ('auth.json', 'agreePoint2', None, None),
     ], check)
     changed += apply(t, customer, 'Customer app', [

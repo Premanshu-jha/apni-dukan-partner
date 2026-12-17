@@ -284,6 +284,7 @@ describe('public pages', () => {
     expect(text).toContain("On Clozest Pro, the owner sees each barber's visits and recorded income.")
     expect(text).toContain("and when we send your customers' reminders and birthday wishes for your salon:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
+    expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')
     expect(text).toMatch(/only for people aged 18 or over/)
     expect(text).toMatch(/Data Protection Board of India as soon as we can/)
     expect(text).toMatch(/You → Delete my account/)
