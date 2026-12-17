@@ -39,6 +39,12 @@ const icons: Record<string, string> = {
   SALON_BOOKING_REASSIGNED: '⇄',
   SALON_CANCELLED_BY_SALON: '✕',
   SALON_WALK_IN_CANCELLED: '✕',
+  // Grow: leave requests (the owner is asked; the barber is answered) and Pro's Monday summary
+  SALON_LEAVE_REQUESTED: '?',
+  SALON_LEAVE_APPROVED: '✓',
+  SALON_LEAVE_DECLINED: '✕',
+  SALON_LEAVE_CLOSED: '!',
+  SALON_WEEK_SUMMARY: '↗',
   SHOP_APPROVED: '✓',
   SHOP_RECHECKED: '✓',
   SHOP_FIX_ASKED: '!',

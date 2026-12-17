@@ -6,6 +6,9 @@ import { can } from '../../lib/roles'
 import { licenceSummary } from '../shop/RegistrationDoc'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SkippedStepsRow } from '../guide/SkippedStepsRow'
+import { useBarbersWeekRow } from '../roster/rows'
+import { useLoyaltyRow } from '../loyalty/rows'
+import { usePlanFeatures } from '../subscription/features'
 
 /** The salon's setup: what it offers, who works, and the booking rules. Owner edits; helpers look. */
 export function SetupHub() {
@@ -20,6 +23,10 @@ export function SetupHub() {
   const edit = rights.editSetup
   const sub = (q: { isError: boolean }, text: string | null) => (text ?? (q.isError ? t('setup.couldntLoadOpen') : '…'))
   const owner = shop.myRole === 'OWNER'
+  // Grow and Pro rows: only on a plan that has them (a lower plan doesn't show them; the locked card names them)
+  const features = usePlanFeatures()
+  const week = useBarbersWeekRow(features.sees('BARBERS_WEEK'))
+  const loyalty = useLoyaltyRow(features.sees('LOYALTY'))
   // What the owner gave at registration: his to change any time (helpers don't see these)
   const salonRows = owner
     ? [
@@ -59,10 +66,14 @@ export function SetupHub() {
         ]
       : []),
     { to: '/setup/staff', title: t('setup.barbersTitle'), sub: sub(staff, staff.data ? t('setup.barbersWorking', { count: staff.data.filter((s) => s.active).length }) : null) },
+    // Grow: who works which day, under the barbers (R01); its sub says when leave requests wait (H01)
+    ...(week ? [{ to: '/salon/week', title: t('roster.rowTitle'), sub: week.sub, warn: week.warn }] : []),
     // Helpers next to the barbers, where an owner looks to "add my staff" (also in More)
     ...(rights.team ? [{ to: '/team', title: t('setup.rowTeam'), sub: t('setup.rowTeamSub') }] : []),
     // Next to the services and prices they are about (also in More)
     { to: '/salon/offers', title: t('setup.offersTitle'), sub: t('setup.rowOffersSub') },
+    // Pro: next to the offers, the other discount (H04)
+    ...(loyalty ? [{ to: '/salon/loyalty', title: t('loyalty.rowTitle'), sub: loyalty.sub, warn: false }] : []),
     { to: '/salon/ratings', title: t('setup.rowRatings'), sub: t('setup.rowRatingsSub') },
     {
       to: '/setup/rules',
@@ -83,7 +94,7 @@ export function SetupHub() {
             <LinkRow to={r.to} state={{ from: '/setup' }}>
               <span className="flex flex-col">
                 <span className="font-semibold">{r.title}</span>
-                <span className="text-sm text-muted">{r.sub}</span>
+                <span className={'warn' in r && r.warn ? 'text-sm font-medium text-warn' : 'text-sm text-muted'}>{r.sub}</span>
               </span>
             </LinkRow>
           </li>
