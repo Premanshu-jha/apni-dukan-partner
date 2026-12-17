@@ -28,12 +28,14 @@ export function ContactUs({ screen, shopCode, heading }: { screen: string; shopC
   const text = shopCode
     ? t('help.whatsappTextShop', { screen, code: String(shopCode) })
     : t('help.whatsappText', { screen })
+  // Side by side while both fit on their words' own width; when one doesn't (Tamil at 130% text on a 360 px phone),
+  // each takes the whole row instead of squeezing its words into the padding
   const button =
-    'inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-line bg-raised px-3 text-center text-base font-semibold text-ink hover:bg-line'
+    'inline-flex min-h-14 grow basis-auto items-center justify-center gap-2 rounded-xl border border-line bg-raised px-3 text-center text-base font-semibold text-ink hover:bg-line'
   return (
     <section aria-label={t('help.talkToUs')} className="flex flex-col gap-2">
       {heading && <p className="text-center text-sm font-medium text-muted">{heading}</p>}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-wrap gap-2">
         <a href={CALL_US} className={button}>
           <PhoneIcon />
           {t('help.callUs')}

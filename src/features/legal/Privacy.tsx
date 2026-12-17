@@ -31,6 +31,7 @@ export function Privacy() {
         <ul>
           <li>{t('privacy.collectAccount')}</li>
           <li>{t('privacy.collectSalon')}</li>
+          <li>{t('privacy.ownerSees')}</li>
           <li>{t('privacy.collectWork')}</li>
           <li>{t('privacy.collectPayments')}</li>
           <li>{t('privacy.collectTechnical')}</li>

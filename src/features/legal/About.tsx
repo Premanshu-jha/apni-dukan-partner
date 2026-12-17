@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { spaceBefore, useT } from '../../i18n'
 import { LanguagePicker } from '../../i18n/LanguagePicker'
-import { BUSINESS } from '../../lib/business'
+import { BUSINESS, planPrice } from '../../lib/business'
 import { useSession } from '../../store/session'
 import { Brand } from '../auth/Brand'
 import { LegalPage, Section } from './LegalPage'
@@ -18,7 +18,7 @@ export function About() {
   const start = signedIn
     ? { to: '/', label: t('about.openSalon') }
     : { to: '/signin', label: t('about.signInOrUp') }
-  const price = BUSINESS.salonPricePerMonth
+  const prices = { start: planPrice('start'), grow: planPrice('grow'), pro: planPrice('pro') }
   return (
     <LegalPage path="/about" title={t('about.title')}>
       <Brand />
@@ -45,13 +45,14 @@ export function About() {
 
       <Section title={t('about.priceTitle')}>
         <p>
-          <strong>{t('about.priceLine', { price, days: BUSINESS.trialDays })}</strong>
+          <strong>{t('about.priceLine', { ...prices, days: BUSINESS.trialDays })}</strong>
         </p>
         <ul>
           <li>{t('about.priceTrialStarts')}</li>
           <li>{t('about.pricePay')}</li>
           <li>{t('about.priceCancel')}</li>
-          <li>{t('about.priceNoGst', { price })}</li>
+          <li>{t('about.priceChange')}</li>
+          <li>{t('about.priceNoGst')}</li>
           <li>{t('about.priceWhen')}</li>
         </ul>
         <p>
