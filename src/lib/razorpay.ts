@@ -1,5 +1,5 @@
 import { isApp } from './platform'
-import type { SubscriptionCheckout } from '../api/types'
+import type { OrderCheckout, SubscriptionCheckout } from '../api/types'
 import { language, t } from '../i18n'
 
 /** Razorpay's checkout script (Standard Checkout). Allowed by the CSP (security-headers.ts). */
@@ -9,6 +9,13 @@ export const CHECKOUT_SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js'
 export interface CheckoutAnswer {
   razorpay_payment_id: string
   razorpay_subscription_id: string
+  razorpay_signature: string
+}
+
+/** What Razorpay's checkout gives the app when a one-off payment (an order: an upgrade's difference) went through. */
+export interface OrderAnswer {
+  razorpay_payment_id: string
+  razorpay_order_id: string
   razorpay_signature: string
 }
 
@@ -64,15 +71,31 @@ export function loadCheckout(): Promise<RazorpayConstructor> {
  * Opens Razorpay's checkout for the salon's subscription, in the app's name, logo and colour. Resolves with the
  * signed answer when the owner approves it; rejects with CheckoutStopped when it is closed or fails.
  */
-export async function payWithRazorpay(c: SubscriptionCheckout, stillWanted: () => boolean = () => true): Promise<CheckoutAnswer> {
+export function payWithRazorpay(c: SubscriptionCheckout, stillWanted: () => boolean = () => true): Promise<CheckoutAnswer> {
+  return open<CheckoutAnswer>(c, { subscription_id: c.subscriptionId }, stillWanted)
+}
+
+/**
+ * Opens Razorpay's checkout for a one-off payment (an upgrade's difference: an order, card, UPI or netbanking), as
+ * above. Resolves with the signed answer; rejects with CheckoutStopped.
+ */
+export function payOrderWithRazorpay(c: OrderCheckout, stillWanted: () => boolean = () => true): Promise<OrderAnswer> {
+  return open<OrderAnswer>(c, { order_id: c.orderId, amount: c.amountPaise, currency: 'INR' }, stillWanted)
+}
+
+async function open<A>(
+  c: Pick<SubscriptionCheckout, 'keyId' | 'name' | 'description' | 'image' | 'prefill' | 'themeColor'>,
+  what: Record<string, unknown>,
+  stillWanted: () => boolean,
+): Promise<A> {
   const Razorpay = await loadCheckout()
   // The first load can take a while: if the owner has left the screen meanwhile, the sheet doesn't open over another
   if (!stillWanted()) throw new CheckoutStopped('CLOSED', 'Left the page')
-  return new Promise<CheckoutAnswer>((resolve, reject) => {
+  return new Promise<A>((resolve, reject) => {
     let failure: string | null = null
     const checkout = new Razorpay({
       key: c.keyId,
-      subscription_id: c.subscriptionId,
+      ...what,
       name: c.name,
       description: c.description,
       image: c.image,
@@ -81,7 +104,7 @@ export async function payWithRazorpay(c: SubscriptionCheckout, stillWanted: () =
       // Inside the Play Store app: UPI apps (GPay, PhonePe...) open by intent for the AutoPay PIN (Razorpay's "UPI
       // intent in WebView"; the app's UpiIntentsPlugin starts them)
       ...(isApp() ? { webview_intent: true } : {}),
-      handler: (answer: CheckoutAnswer) => resolve(answer),
+      handler: (answer: A) => resolve(answer),
       modal: {
         // Closed by the owner, or after a failure (Razorpay leaves its own error on screen until then)
         ondismiss: () => reject(new CheckoutStopped(failure ? 'FAILED' : 'CLOSED', failure ?? 'Closed')),

@@ -5,6 +5,7 @@ import { Banner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
 import { dayIst, daysLeft, payByDay, whatEnded } from './text'
+import { priceOf } from './plans'
 
 /**
  * On Today: the owner's reminder in the last week of the trial or paid month (nothing while AutoPay is on), a failed
@@ -29,8 +30,8 @@ export function SubscriptionBanner() {
     ) : null
   }
   const who = shop.ownerName
-  // Printed as it is ("₹1500"), not grouped
-  const price = String(s.pricePerMonth)
+  // Printed as it is ("₹1500"), not grouped: the plan to pay for (after the trial, the trial's; after a month, its own)
+  const price = priceOf(s.plans, s.paidUntil ? s.plans.plan : s.plans.trialPlan)
   // The Play Store app before in-app paying is set up (Google Play's rules), or before its paying starts (the free or
   // paid time is over): the link only shows the details
   const app = isApp() && (!s.inAppProductId || (s.inAppPayFrom != null && Date.parse(s.inAppPayFrom) > Date.now()))
@@ -78,15 +79,16 @@ export function SubscriptionBanner() {
     )
   }
   if (daysLeft(s.accessUntil!) > 7) return null
+  // The trial's last week asks him to pick his plan (no one price); a paid month's names its own plan's price
   return (
     <Banner tone="info" live={false}>
       {t(
         isApp()
           ? s.state === 'TRIAL'
-            ? 'subscription.bannerTrialEndsApp'
+            ? 'plans.bannerTrialEndsApp'
             : 'subscription.bannerPaidEndsApp'
           : s.state === 'TRIAL'
-            ? 'subscription.bannerTrialEnds'
+            ? 'plans.bannerTrialEnds'
             : 'subscription.bannerPaidEnds',
         { day: dayIst(s.accessUntil!), price },
       )}{' '}

@@ -365,7 +365,7 @@ export function Page({
                 if (typeof back === 'string') navigate(back, { replace: backReplace })
                 else navigate(-1)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-raised"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-xl hover:bg-raised"
             >
               ←
             </button>

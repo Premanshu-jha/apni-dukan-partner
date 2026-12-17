@@ -792,6 +792,116 @@ export interface SubscriptionView {
    * app, charge at once); null when the app can't take payments
    */
   inAppPayFrom?: string | null
+  /** The plans (Start, Grow, Pro): the salon's plan, the prices, and any change of plan waiting */
+  plans: PlansView
+}
+
+/** The salon plans, from the smallest. */
+export type PlanName = 'START' | 'GROW' | 'PRO'
+
+/** SubscriptionService.PlansView: the plans part of the subscription (never shown to customers). */
+export interface PlansView {
+  /** The plan in effect now (its features) */
+  plan: PlanName
+  /** The free trial's plan (GROW) */
+  trialPlan: PlanName
+  /** The plans on sale and their monthly prices (a plan not set up isn't listed) */
+  prices: Partial<Record<PlanName, number>>
+  /** The plan the next AutoPay charge is on (Razorpay's or Google Play's); null without AutoPay */
+  autoPayPlan: PlanName | null
+  /** The plan the salon moves to at the next payment (a downgrade, or a trial's AutoPay for another plan) */
+  scheduledPlan: PlanName | null
+  scheduledFrom: string | null
+  /** Each plan's Google Play product, for the Play Store app (only those set up) */
+  inAppProducts: Partial<Record<PlanName, string>>
+  /** A change waiting (being paid, approved or confirmed); null when none */
+  change: PlanWaiting | null
+  /**
+   * Why no change can start now: PLAN_CHANGE_TOO_CLOSE (within 25 hours of the next charge), PLAN_CHANGE_UNPAID,
+   * PLAN_CHANGE_NEEDS_AUTOPAY (in the trial without AutoPay: setting it up picks the plan), PLAN_CHANGE_IN_GOOGLE_PLAY
+   */
+  changeBlocked: string | null
+  /** With PLAN_CHANGE_TOO_CLOSE: from when a change may start again */
+  changesFrom: string | null
+  /** The Razorpay AutoPay pays by card (a change is one step); false: UPI or netbanking (two steps); null: not known */
+  autoPayCard?: boolean | null
+  /** A change dropped this month with money on it (step 1 paid, step 2 not in time); null when none */
+  dropped?: PlanDropped | null
+  /** Why an upgrade can't start now: as changeBlocked, or PLAN_CHANGE_TOO_CLOSE in the hour before the cutoff (two steps) */
+  upgradeBlocked?: string | null
+  /** Until when an upgrade can start */
+  upgradesUntil?: string | null
+  /**
+   * Proposed, not on the backend yet (asked of the backend, 17 Dec): with ?app=play, for a salon whose Razorpay AutoPay
+   * was opened from the Play Store app (user choice billing), the external transaction id first reported to Google for
+   * it. The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId) to get the new
+   * externalTransactionToken for a plan change, which POST /plan?app=play then takes. Absent or null: no token is sent.
+   */
+  originalExternalTransactionId?: string | null
+}
+
+/** PlanChanges.Dropped: a change dropped with money on it. */
+export interface PlanDropped {
+  plan: PlanName
+  paidRupees: number
+  paidAt: string | null
+  /** KEPT: the higher plan runs to `until`, nothing refunded; REFUNDING / REFUNDED: paid too late, it goes back */
+  money: 'KEPT' | 'REFUNDING' | 'REFUNDED'
+  until: string
+}
+
+/** PlanChanges.Waiting: a change waiting. */
+export interface PlanWaiting {
+  id: string
+  plan: PlanName
+  /** OPEN (nothing done yet), PAID (step 1, the difference, paid: step 2 waits), APPROVED (being confirmed) */
+  status: 'OPEN' | 'PAID' | 'APPROVED'
+  amountRupees: number
+  daysLeft: number
+  cycleDays: number
+  /** The next payment date: the new price's first charge */
+  from: string
+  /** By when the new AutoPay must be approved (25 hours before the next charge) */
+  approveBy: string
+  startedAt: string | null
+  /** A card's AutoPay, changed in place: no new approval */
+  card: boolean
+}
+
+/** Razorpay's checkout for an upgrade's difference: an order (PlanChanges.OrderCheckout). */
+export interface OrderCheckout {
+  keyId: string
+  orderId: string
+  amountPaise: number
+  name: string
+  description: string
+  image: string
+  themeColor: string
+  prefill: { name?: string; email?: string; contact?: string }
+  testMode: boolean
+}
+
+/** POST /shops/me/subscription/plan: what to show and open for a plan change (PlanChanges.PlanCheckout). */
+export interface PlanCheckout {
+  changeId: string
+  plan: PlanName
+  /** UPGRADE, DOWNGRADE, SAME (undoing a waiting downgrade), TRIAL (nothing to pay; the trial goes on) */
+  kind: 'UPGRADE' | 'DOWNGRADE' | 'SAME' | 'TRIAL'
+  /** PAY_DIFFERENCE (the order), APPROVE_AUTOPAY (the new AutoPay), DONE (a card's AutoPay changed in place) */
+  step: 'PAY_DIFFERENCE' | 'APPROVE_AUTOPAY' | 'DONE'
+  /** Paid now: the backend's quote, rounded down (0 when nothing is) */
+  amountRupees: number
+  diffRupees: number
+  daysLeft: number
+  cycleDays: number
+  /** The quote before rounding down ("433.33") */
+  exact: string
+  /** The next payment date: the new price's first charge */
+  from: string
+  priceRupees: number
+  approveBy: string
+  difference: OrderCheckout | null
+  autoPay: SubscriptionCheckout | null
 }
 
 /** POST /shops/me/subscription/checkout: what Razorpay's checkout opens with. */
