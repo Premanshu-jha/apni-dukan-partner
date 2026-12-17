@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "तुमची सुट्टीची विनंती मंजूर झाली नाही",
   "typeSALON_WEEK_SUMMARY": "मागचा आठवडा",
   "typeSALON_LEAVE_CLOSED": "सुट्टीची विनंती बंद झाली",
-  "typeSALON_LEAVE_LAPSED": "सुट्टीच्या विनंतीला उत्तर मिळालं नाही"
+  "typeSALON_LEAVE_LAPSED": "सुट्टीच्या विनंतीला उत्तर मिळालं नाही",
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
 }

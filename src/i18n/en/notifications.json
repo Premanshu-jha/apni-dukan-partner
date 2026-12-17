@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
   "typeSALON_WEEK_SUMMARY": "Last week",
   "typeSALON_LEAVE_CLOSED": "Leave request closed",
-  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
+  "typeSALON_LEAVE_LAPSED": "Leave request not answered",
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
 }

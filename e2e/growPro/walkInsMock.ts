@@ -51,6 +51,8 @@ export class WalkInsMock implements GrowProPart {
   customers = new Map<string, WaCustomer>()
   /** Every call's body to POST /walk-ins/number, PUT birthday (what the app sent) */
   sent: { path: string; body: Json | undefined }[] = []
+  /** WhatsApp is set up (provider and templates; backend #132). False: no tick, no birthdays added, no reminder, month says so */
+  live = true
   /** A test can make the number's state fail (500) until it clears this */
   numberDown = false
 
@@ -89,7 +91,7 @@ export class WalkInsMock implements GrowProPart {
       birthday: r.birthday,
       online: false,
       wishedOn: r.wishedOn,
-      canAddBirthday: grow && r.whatsApp === 'YES' && !r.birthday,
+      canAddBirthday: grow && this.live && r.whatsApp === 'YES' && !r.birthday,
     }
   }
 
@@ -130,7 +132,7 @@ export class WalkInsMock implements GrowProPart {
    * the WhatsApp reminder goes 1 hour before.
    */
   reminderAt(startAt: string, phone: string | null, plan: PlanName, now: number): string | null {
-    if (!phone || !includes(plan, 'GROW')) return null
+    if (!phone || !includes(plan, 'GROW') || !this.live) return null
     const s = this.number(phone).whatsApp
     if (s !== 'YES' && s !== 'YES_OLD_WORDS') return null
     const at = Date.parse(startAt)
@@ -157,7 +159,7 @@ export class WalkInsMock implements GrowProPart {
         whatsApp: r.whatsApp,
         since: r.since,
         birthday: r.birthday,
-        available: includes(me.plan, 'GROW'),
+        available: includes(me.plan, 'GROW') && this.live,
         capUsedUp: this.capUsedUp(me.plan),
       })
       return true
@@ -166,7 +168,7 @@ export class WalkInsMock implements GrowProPart {
     if (p === '/salon/whatsapp/month' && method === 'GET') {
       const now = new Date(Date.now() + 5.5 * 3600_000)
       const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`
-      await ok(200, { used: this.used, cap: CAP[me.plan], month })
+      await ok(200, { used: this.used, cap: CAP[me.plan], month, live: this.live })
       return true
     }
 

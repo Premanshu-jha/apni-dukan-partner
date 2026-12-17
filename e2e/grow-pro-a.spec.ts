@@ -414,3 +414,38 @@ test('Ananya P8: after Save or Remove birthday, focus goes to the Birthday row a
   await expect(page.getByRole('status').filter({ hasText: 'Birthday removed.' })).toBeAttached()
   await expect(page.locator('dd span[tabindex="-1"]').first()).toBeFocused()
 })
+
+test('WhatsApp not set up yet (backend #132, live false): nothing promises a WhatsApp message on any screen', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  customers(api)
+  api.growPro.walkIns.live = false
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
+  // The counter: no tick, no WhatsApp lines (the number state says available false)
+  await walkInFor(page, '9848012346')
+  await expect(page.getByLabel(PHONE)).toHaveValue('9848012346')
+  await expect(tick(page)).toHaveCount(0)
+  await expect(page.getByText(/WhatsApp/)).toHaveCount(0)
+  // The Customer page: no Add birthday (its wish goes on WhatsApp)
+  await page.goto('/salon/customers/c4')
+  await expect(page.getByText('Said yes on 12 Dec 2026')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add birthday' })).toHaveCount(0)
+  // Subscription (a paid month on Grow: What's in): no cap line, no count; said plainly
+  api.onPlan('GROW')
+  await page.goto('/subscription')
+  await expect(page.getByText("WhatsApp messages aren't on yet.")).toBeVisible()
+  await expect(page.getByText(/WhatsApp: up to/)).toHaveCount(0)
+  await expect(page.getByText(/WhatsApp this month/)).toHaveCount(0)
+  // Services: no "get it on WhatsApp"
+  await page.goto('/setup/services')
+  await page.getByRole('button', { name: /Haircut/ }).first().click()
+  await expect(page.getByText(/A customer with 3 or more visits is reminded after their own usual gap/)).toBeVisible()
+  await expect(page.getByText('Walk-ins who said yes to WhatsApp get it on WhatsApp.')).toHaveCount(0)
+})
+
+test('SUBSCRIPTION_NEW_PLANS (backend #129): its message opens the terms page; its title in the reader’s language', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.inbox.unshift({ id: 'np1', type: 'SUBSCRIPTION_NEW_PLANS', title: 'New plans', body: 'Clozest now has three plans…', url: '/terms', sentAt: new Date().toISOString(), read: false })
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /New plans/ }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+})

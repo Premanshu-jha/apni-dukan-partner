@@ -54,6 +54,11 @@ export interface WhatsAppMonth {
   cap: number
   /** The month's first day, "2026-12-01" */
   month: string
+  /**
+   * WhatsApp is set up (provider and templates: backend #132). False: nothing goes on WhatsApp yet, so the app promises
+   * nothing (no cap line, no count, no "goes on WhatsApp" lines). Absent (an older backend): taken as set up.
+   */
+  live?: boolean
 }
 
 const S = '/api/v1/salon'
@@ -109,6 +114,17 @@ export function useWhatsAppMonth(enabled: boolean) {
     staleTime: 60_000,
     retry: false,
   })
+}
+
+/**
+ * Whether WhatsApp messages go out now (GET /salon/whatsapp/month's `live`): true only once the backend says so; null
+ * while it isn't known (loading, a failed read, not asked). Every line that says a message goes on WhatsApp waits for
+ * true.
+ */
+export function useWhatsAppLive(enabled: boolean): boolean | null {
+  const month = useWhatsAppMonth(enabled)
+  if (!enabled || !month.data) return null
+  return month.data.live !== false
 }
 
 /** The days a month has (29 February allowed: wished on 28 February in other years). */

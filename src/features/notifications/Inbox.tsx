@@ -74,6 +74,7 @@ const icons: Record<string, string> = {
   SUBSCRIPTION_ENDING: '!',
   SUBSCRIPTION_ENDED: '!',
   SUBSCRIPTION_HIDDEN: '!',
+  SUBSCRIPTION_NEW_PLANS: '✦',
 }
 
 const alarming = new Set([

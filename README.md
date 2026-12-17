@@ -896,6 +896,11 @@ locked card names them (owner only). No feature switches.
   48 × 48 px links on Subscription (P10). Sneha: the 2,000-appointment Today test runs on its own after the others
   (`npm test`, `Today.scale.test.tsx`, its 2 s budget kept); the fake backend's rewards with no cursor give page 1, and
   its number reads count 120 distinct numbers an hour (the same number again is free, backend 71103af).
+- Backend #132 (Kiran): while WhatsApp isn't set up (`live: false` on GET /salon/whatsapp/month) nothing promises a
+  WhatsApp message (no cap line, no count: "WhatsApp messages aren't on yet.", no "get it on WhatsApp" on Services; the
+  tick, Add birthday and the kept-time line already follow the backend's `available`, `canAddBirthday`,
+  `whatsAppReminderAt`). Backend #129 (Rahul): SUBSCRIPTION_NEW_PLANS opens `/terms` (now a message screen, in sw.js
+  too), with its icon and `notifications.typeSUBSCRIPTION_NEW_PLANS`.
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):

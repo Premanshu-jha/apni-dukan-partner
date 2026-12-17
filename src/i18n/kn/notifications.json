@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮಂಜೂರಾಗಿಲ್ಲ",
   "typeSALON_WEEK_SUMMARY": "ಹೋದ ವಾರ",
   "typeSALON_LEAVE_CLOSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ",
-  "typeSALON_LEAVE_LAPSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಉತ್ತರ ಬಂದಿಲ್ಲ"
+  "typeSALON_LEAVE_LAPSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಉತ್ತರ ಬಂದಿಲ್ಲ",
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
 }

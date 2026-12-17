@@ -6,7 +6,7 @@ import { Banner, Card } from '../../components/ui'
 import { LineIcon } from '../../components/LineIcon'
 import { useLanguage, useT } from '../../i18n'
 import { above, PLAN_ORDER, PLAN_TEXT, planName, priceOf, shownPlans } from './plans'
-import { nextMonthStart, useWhatsAppMonth } from '../../api/whatsapp'
+import { nextMonthStart, useWhatsAppLive, useWhatsAppMonth } from '../../api/whatsapp'
 import { fullDate } from '../../lib/ist'
 
 type Pill = { tone: 'brand' | 'muted'; label: string }
@@ -22,6 +22,7 @@ function capOf(caps: Caps, plan: PlanName): number {
 
 function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
+  const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
   const p = PLAN_TEXT[plan]
   return (
     <>
@@ -33,7 +34,8 @@ function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
       </ul>
       {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
       {/* The WhatsApp caps, under Grow's and Pro's lists (S01, S03): Pooja's line, the numbers from the backend */}
-      {capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && (
+      {/* Only once WhatsApp goes out (backend #132: while it isn't set up, nothing is promised) */}
+      {live && capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && (
         <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
       )}
     </>
@@ -163,6 +165,8 @@ function WhatsAppThisMonth() {
   const t = useT()
   const month = useWhatsAppMonth(true)
   if (month.isPending) return null
+  // Not set up yet: said plainly, never a count of messages that don't go
+  if (month.data?.live === false) return <p className="text-sm text-muted">{t('plans.waNotLive')}</p>
   if (month.isError) {
     return (
       <p className="text-sm text-warn">
