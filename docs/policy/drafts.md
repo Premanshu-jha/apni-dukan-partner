@@ -7,7 +7,12 @@ translates the keys that are shown in every language. I am an AI reviewer, not a
 **Read from (each head checked with `git ls-remote` on 17 Dec 2026, again at 10:58 after the founder's "pull fresh
 main"):** partner `main` `2ca86ba`, customer `main` `8b18d9f`, admin `main` `a1ff709`, backend `main` `1ae0b1b`,
 clozest-websites `main` `33c377d`, partner `design/plans` `67cffe5` (`design/plans/spec.md` §1, §2, §4;
-`strings/en.json`), partner `design/plan-features` `6367f51` (`docs/plans/legal-check.md`, unchanged since `57213e6`).
+`strings/en.json`), partner `design/plan-features` `b4d275c` (`docs/plans/legal-check.md`, unchanged since `57213e6`;
+`design/features/strings/en.json`, Riya's walk-in and Customers words).
+
+**Round 2 (17 Dec, after an independent check of `19ce5f6`):** one version of each line, written for what ships (no
+"if switched on" texts); Riya's key names; START to resume; netbanking is two steps like UPI; the no-AutoPay and
+trial-without-AutoPay cases; "once your payments are up to date"; the missed ₹500 places (1a row 8, 1b); F9, F10.
 
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
@@ -42,18 +47,25 @@ Searched on the mains above for `₹500`, `500 a month`, `salonPricePerMonth`, `
 | 5 | clozest-websites `partner/terms.html`, `partner/refunds.html` (6 languages each) | copies of 2 and 3 | same text as 2.2, 2.3 |
 | 6 | clozest-websites `partner/index.html`: `meta description`, `og:description`, `heroS`, `prH` (twice: price band and the bottom bar), `pr2`, `a2` (FAQ), in 6 languages | marketing copy | 2.5 |
 | 7 | clozest-websites `customer/index.html`: `pt3h` "₹500 a month" (+ `pt3`), 6 languages | the "for salons" strip | 2.5 |
+| 8 | clozest-websites `scripts/content-baseline.json` (the saved copy of every live line: `partner/index.html` texts 703, 1478, 1951-1953, meta 0-1; `partner/terms.html` 18-23; `partner/refunds.html` 124-129; `customer/index.html` 377, `pt3h` translations) | `check_content.py` fails unless the baseline is updated in the same PR, with a note saying the ₹500 lines were replaced on purpose | with 5-7 |
 
 ### 1b. Not policy text (for the developers; listed so nothing is missed)
 
 - partner `src/features/legal/legal.test.tsx:51, 86, 151-154` (assert ₹500); `src/features/subscription/Subscription.test.tsx`
   (many `₹500` assertions; the Plan screens replace this screen, design `design/plans`).
 - partner `src/api/types.ts:750`, admin `src/api/types.ts:729`, backend `RazorpayGateway.java:36`,
-  `PlanCatalog.java:23`, `SubscriptionService.java:49`, `application.properties:232-234, 260` (comments and the
-  plans-off fallback `SUBSCRIPTION_PRICE_RUPEES=500`; with `PLANS_ENABLED=true` nothing is sold at ₹500, backend README
-  "Plans").
-- backend `notices/*.properties` `SHOP_APPROVED.trial`, `SUBSCRIPTION_*` take `{price}`; with the plans on, the `_PLAN`
-  texts name the salon's plan and price (`en.properties:258-275`). No change needed.
-- partner `README.md:163, 556, 596, 1660, 1663, 1688`.
+  `PlanCatalog.java:23, 47`, `SubscriptionService.java:49`, `application.properties:232-234, 260` (comments, and the
+  old single price `SUBSCRIPTION_PRICE_RUPEES=500`). The ₹500 fallback (`application.properties:260`,
+  `PlanCatalog.java:47`, and the older single-price notices in `notices/*.properties`, e.g. `en.properties:103`
+  `SHOP_APPROVED.trial`, `:171-185` `SUBSCRIPTION_*`) goes with Arjun's switch removal; the plan texts
+  (`en.properties:258-275`, `_PLAN`) name the salon's plan and price and need no change.
+- partner `README.md:163, 556, 596, 1660, 1663, 1688`; partner `docs/scenarios.md:483` (section heading "Salon
+  subscription (₹500 a month after a 30-day free trial)"); partner
+  `android/app/src/main/java/com/clozest/partner/PlayBillingPlugin.java:175` (comment "₹500 a month").
+- admin `README.md:677`; backend `README.md:2379` (`GOOGLE_PLAY_PRODUCT_ID` "a ₹500 monthly base plan"), `:2595`
+  ("A salon pays ₹500 a month"), `:4095` ("create the ₹500 monthly plan").
+- **Leave untouched:** backend `V65__salon_subscriptions.sql` (an applied migration; changing it breaks Flyway's
+  checksum).
 - The policy date (section header): partner and customer `business.ts`, backend `app.policy.*-version`, and every test
   and e2e that holds `2026-12-11` (partner: `AgreeStep.test.tsx`, `legal.test.tsx`, `openRequests.test.ts`,
   `lib.test.ts`, `seen.test.ts`, `e2e/consent.spec.ts`, `e2e/mockApi.ts`, `e2e/register.spec.ts`; customer: the same
@@ -106,7 +118,8 @@ After:
 >   has Start's.
 > - If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online
 >   bookings until it pays. Bookings already made stay.
-> - You can change plan in the app. A bigger plan starts at once; a smaller one starts from the next payment date.
+> - You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one
+>   starts from the next payment date.
 > - Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they
 >   find your salon.
 > - Changing plan, cancelling and refunds follow the refund and cancellation policy.
@@ -116,7 +129,7 @@ kept; a Play salon keeps Grow through the grace; hidden = Start; "never shown to
 The last-but-one line is also the E-Commerce Rules r. 5(4) disclosure of "differentiated treatment" between sellers
 (legal-check.md §3.4).
 
-Same page, new line under "Customers and bookings" (only once WhatsApp to customers is switched on; legal-check P3):
+Same page, new line under "Customers and bookings" (legal-check P3):
 > - When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your salon, to your
 >   customers who said yes.
 
@@ -135,25 +148,28 @@ After:
 > - **A bigger plan** starts today. You pay now the difference for the days left until your next payment date, worked
 >   out by the day and rounded down to the rupee. The app shows the amount before you pay. From your next payment date
 >   the new plan's price is taken.
-> - With **UPI AutoPay** this is two steps: first pay the difference, then approve a new AutoPay with your UPI PIN.
->   Your old AutoPay stops only after the new one is approved. If you don't approve it, you keep the bigger plan until
->   your next payment date; then your old AutoPay and plan go on.
+> - With **UPI AutoPay or netbanking** this is two steps: first pay the difference, then approve a new AutoPay (with
+>   your UPI PIN, or in your bank). Your old AutoPay stops only after the new one is approved. If you don't approve it,
+>   you keep the bigger plan until your next payment date; then your old AutoPay and plan go on.
+> - If your month was paid without AutoPay, it is the same two steps. If you don't set up the new AutoPay, nothing
+>   more is taken, and your paid month, on the bigger plan, ends on its date.
 > - With a **card**, it is one step: you pay the difference, and your card's AutoPay changes to the new price by itself.
 > - **A smaller plan** starts from your next payment date. Until then you keep the bigger plan. Nothing is refunded.
-> - **In the free trial**, changing plan costs nothing: the trial goes on as before, and the plan you pick is paid
->   when it ends.
+> - **In the free trial**, once you have set up AutoPay, changing plan costs nothing: the trial goes on as before, and
+>   the plan you pick is paid when it ends. Without AutoPay, you simply pick the plan when you set it up.
 > - A plan change can't start in the last 25 hours before a payment, because your bank has already been told the
->   amount. You can change plan again once that payment is in.
-> - **In the Play Store app**, Google Play shows the new price, and anything to pay today, before you confirm. Google
->   Play works out that amount.
+>   amount; you can change plan again once that payment is in. **In the Play Store app**, Google Play works out the
+>   amount and shows the new price, and anything to pay today, before you confirm.
 
 Sources: D2, D4 (spec.md §2); backend README "Plans" → "Changing plan", and `PlanChanges.java:41-63` (step 1 order,
 step 2 new subscription, old one cancelled on `subscription.authenticated`; card changed in place after the difference;
-downgrade and trial change: nothing now; 25-hour cutoff `PlanRules.CHANGE_CLOSES_BEFORE`); design strings
-`plans.fallbackNote`, `plans.newApproval`, `plans.fallbackLater`, `plans.cardUpgrade`, `plans.downKeep`,
-`plans.trialSwitch`, `plans.tooClose`, `plans.playChange` (the same promises in the screens' own words); Google Play
-charges its own amount (`application.properties`, comment above `app.plans.enabled`; README "Google Play": "the ledger
-takes Google's own order total, never our formula").
+downgrade and trial change: nothing now; 25-hour cutoff `PlanRules.CHANGE_CLOSES_BEFORE`; netbanking takes the same
+two steps as UPI, `PlanChanges.java:45`); `PlanRules.java:81-96` (`PLAN_CHANGE_UNPAID`: no change while unpaid;
+`PLAN_CHANGE_NEEDS_AUTOPAY`: in the trial without AutoPay, setting it up picks the plan); design strings
+`plans.fallbackNote`, `plans.newApproval`, `plans.fallbackLater`, `plans.fallbackLaterNoAutoPay`, `plans.cardUpgrade`,
+`plans.downKeep`, `plans.trialSwitch`, `plans.tooClose`, `plans.playChange` (the same promises in the screens' own
+words); Google Play charges its own amount (backend README "Google Play": "the ledger takes Google's own order total,
+never our formula").
 
 **Law behind the 25-hour line:** RBI, *Digital Payments – E-mandate Framework, 2026* (RBI/DPSS/2026-27/396, 21 Apr
 2026), cl. 6(a): the customer is notified "at least 24 hours prior to the actual charge / debit". It covers cards and
@@ -190,8 +206,10 @@ refunded in full at once … so is a difference paid after its change was replac
 | `priceChange` (new, after `priceCancel`) | — | Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment. |
 
 `priceChange` is the design's `plans.goodChange` word for word (design/plans `strings/en.json`), so the screen and the
-page promise the same thing; reuse its reviewed translations. `getOneApp` stays: every live feature stays in every
-plan (D5).
+page promise the same thing; reuse its reviewed translations. `getOneApp` stays: barbers' shifts and leave stay in every plan
+(D5), and walk-ins, holidays and closed days, services, prices and offers stay in every plan by Premanshu's 16 Dec
+decision (project doc `claude/clozest-what-we-want.md` §0, as the independent check quoted it; I can't open project
+docs from here; spec.md §2 lists the same features).
 
 ### 2.5 Websites (clozest-websites; marketing copy, for the web designer, same facts)
 
@@ -214,7 +232,7 @@ plan (D5).
 
 Built on legal-check.md §6 (W1–W4, P1–P4, C1–C4) and made simpler, as Premanshu asked: **one line on screen plus the
 policy text; no new setting, no second tick, no double opt-in, no "Stop WhatsApp messages" button.** Withdrawal is a
-one-word STOP reply, as easy as the one-word yes at the counter (DPDP Act s. 6(4)).
+one-word STOP reply, as easy as the one-word yes at the counter (DPDP Act s. 6(4)); START brings the messages back.
 
 ### 3.1 The gap that exists today (fix in this release)
 
@@ -240,17 +258,13 @@ until the booking is over" while the number is kept is a false statement about t
 > (to call them if they are late). Use it only for that, and don't copy it out of the app.
 
 After:
-> You see a customer's name and visits so you can serve them. You also see the mobile number of a walk-in who gives it
-> to you, for as long as your salon is on Clozest, and an online customer's number only until their booking is over
-> (to call them if they are late). Use them only to serve your customers, and don't copy them out of the app. Tick
-> WhatsApp only if the customer says yes, and never for anyone under 18.
+> You see a customer's name and visits so you can serve them, and their mobile number: an online customer's when they
+> book you, and a walk-in's when they give it to you, until 12 months after their last visit at your salon. Use them
+> only to serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and
+> never for anyone under 18.
 
-If `CUSTOMERS_SHOW_PHONES` goes on in the same release (section 5, F2), replace "and an online customer's number only
-until their booking is over (to call them if they are late)" with "and the number of an online customer who books
-you".
-
-If Premanshu picks the 12-month rule (F1), replace "for as long as your salon is on Clozest" with "until 12 months
-after their last visit at your salon".
+Written for what ships: salons see online customers' numbers (F2) and the 12-month rule (F1, with its delete job,
+M5). If Premanshu decides otherwise on F1 or F2, I rewrite this line once to match; there is no second version.
 
 **`privacy.json` `keepClose`** — Before (first sentence):
 > When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and
@@ -280,29 +294,47 @@ After:
 > until their booking is over.
 
 After:
-> Customers see your salon's public details, never your phone, email or documents. You see a walk-in's number if they
-> give it to you, and an online customer's number only until their booking is over.
-
-(With F2 on: "…and the number of an online customer who books you.")
+> Customers see your salon's public details, never your phone, email or documents. You see the number of a customer
+> who books you, or of a walk-in who gives it to you.
 
 **The walk-in form (`day.json`)**, the one line on screen:
 
 | Key | Before | After |
 |---|---|---|
-| `walkInWhatsappOk` (the tick) | Customer is OK with WhatsApp reminders from Clozest for this salon | Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders, birthday wishes and offers. Reply STOP to stop. |
-| `walkInWhatsappHint` | Ask them first. Tick only if they say yes. Reminders start later. | Read this to the customer. Tick only if they say yes. |
+| `walkInWaOk` (the tick; replaces live `walkInWhatsappOk`) | Customer is OK with WhatsApp reminders from Clozest for this salon | Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders, birthday wishes and offers. Reply STOP to stop. |
+| `walkInWaHint` (replaces live `walkInWhatsappHint`) | Ask them first. Tick only if they say yes. Reminders start later. | Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18. |
 | `walkInBirthday` (new; shown only once the tick is ticked) | — | Birthday (day and month, optional) |
 
-Keep "Reminders start later." in the hint until WhatsApp sending is really on. The birthday field opens only after the
-tick: no tick, no birthday stored. Never pre-ticked (E-Commerce Rules r. 4(9); DPDP s. 6(1) "clear affirmative
+Key names and the After words are Riya's (`design/plan-features` `b4d275c`, `design/features/strings/en.json`), so the
+design and the policy use one key set; they match the legal-check drafts W1–W3. The birthday field opens only after
+the tick: no tick, no birthday stored. Never pre-ticked (E-Commerce Rules r. 4(9); DPDP s. 6(1) "clear affirmative
 action").
 
 **The first WhatsApp to a number** (one line added once, to the first message; the notice for a walk-in, who has no
 app; DPDP Rules r. 3(c) asks for a link):
 > You get this because you said yes at {salon}. Privacy: {customer privacy link}. Reply STOP to stop all WhatsApp from
-> Clozest.
+> Clozest. To get them again, send START to {phone}.
 
 ### 3.3 Customer app (`privacy.json`, all six languages, and the website's `customer/privacy.html`)
+
+**`why2`** — Before:
+> To let the salon you book see your name and booking, and your mobile number until the booking is over (to call you if
+> you are late).
+
+After (salons see the numbers of customers who book them, F2):
+> To let the salons you book see your name, your bookings and your mobile number, so they can serve you and call you
+> about your visits.
+
+**Customer `auth.json` `agreePoint2`** — Before:
+> The salon you book sees your name, and your number only until the booking is over.
+
+After:
+> The salons you book see your name and your number.
+
+**The booking screen** (customer app, new key; the one line the backend's comment at `application.properties:400-404`
+asks for): "The salon sees your name and number."
+
+The partner and customer policies, both agreements and this line change together (backend comment, same place).
 
 **New key `collectBirthday`** (after `collectBookings`):
 > Birthday: the day and month only, if you add it, for birthday wishes and offers from salons you visited in the last
@@ -329,14 +361,15 @@ After:
 **New section for walk-ins** (title key `walkInTitle`, then `walkIn1`–`walkIn3`):
 > **If you give your number at a salon**
 > - When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into
->   Clozest to keep a record of your visits. Only that salon sees them. They are kept for as long as the salon is on
->   Clozest.
+>   Clozest to keep a record of your visits. Only that salon sees them. They are kept until 12 months after your last
+>   visit at that salon.
 > - If you say yes at the salon, and you are 18 or older, Clozest sends you WhatsApp messages for that salon: visit
 >   reminders, birthday wishes and offers. They pass through Meta (WhatsApp) and our WhatsApp provider (360dialog), and
 >   Meta may process them outside India.
 > - Reply STOP to stop all WhatsApp messages from Clozest. We then also delete the birthday we hold for your number.
+>   To get them again, send START to {phone}.
 
-(F1: with the 12-month rule, "They are kept until 12 months after your last visit at that salon.") The rights section
+The rights section
 (write to us; complain to the Data Protection Board) already applies to walk-ins and stays as it is.
 
 **The birthday field in the profile** (customer `profile.json`, new keys; the one line on screen):
@@ -354,8 +387,8 @@ proposal, not yet confirmed by Premanshu (F8). Removing the field is the withdra
 | M1 | Partner policy, partner agreement and customer policy change in the same release as the features, with the new date; search tests and e2e for the old wording and date | drafts above |
 | M2 | The tick stores the version of its words (sent by the app); ticks under the old words cover visit reminders only | unchanged |
 | M3 | The tick confirms 18 or older | unchanged, now inside the one line |
-| M4 | STOP from the new sending number goes into `whatsapp_opt_outs`; every send checks it just before sending; STOP deletes that number's walk-in birthdays; an untick at a later walk-in is a no (already true, `CustomerStore.java:344-347`) | **simpler:** no salon "Stop WhatsApp messages" button |
-| M5 | How long walk-in numbers, ticks and birthdays are kept | now F1 |
+| M4 | STOP from the new sending number goes into `whatsapp_opt_outs`; every send checks it just before sending; STOP deletes that number's walk-in birthdays; an untick at a later walk-in is a no (already true, `CustomerStore.java:417-423`, `whatsAppYes`); START from the number removes its opt-out | **simpler:** no salon "Stop WhatsApp messages" button (Riya's `customers.waStop*` in `b4d275c`; the coordinator has asked her to drop it, and this text is written without it) |
+| M5 | A delete job: a walk-in's number, tick and birthday go 12 months after their last visit at that salon (the policy lines above say so) | F1 |
 | M6 | Convert numbers to one format before checking STOP (10 digits vs `91…`) | unchanged |
 | M7 | No SMS fallback for birthday wishes or come-back nudges (TCCCPR) | unchanged |
 | M8 | 360dialog's and Meta's data-processing terms on file (DPDP s. 8(2)) | unchanged |
@@ -396,11 +429,13 @@ New for this release:
 
 | # | Decision | Recommendation |
 |---|---|---|
-| F1 | How long a walk-in's number, tick and birthday are kept: (a) "for as long as your salon is on Clozest" (true today, nothing to build) or (b) "until 12 months after their last visit at your salon" (needs a small delete job) | **(b)**, built in this release: one sentence either way, it matches the 12-month birthday rule, and DPDP s. 8(7) needs an end date. If it can't be built in time, ship **(a)**, which is true, and add (b) before May 2027 |
-| F2 | Does `CUSTOMERS_SHOW_PHONES` (online customers' numbers shown to the salons they book) go on in this release? | Only if the customer app's booking-screen line ships with it; the drafts carry both versions |
+| F1 | Walk-in numbers, ticks and birthdays are deleted 12 months after the last visit at that salon (needs a small delete job, M5): yes or no? | **Yes** (the drafts are written this way): it matches the 12-month birthday rule, and DPDP s. 8(7) needs an end date. If no, the lines become "for as long as your salon is on Clozest", which is true today |
+| F2 | Salons see the numbers of online customers who book them, in this release: yes or no? | **Yes** (the drafts are written this way), with the booking-screen line in 3.3; it was already decided as the plan (backend `application.properties:400-404`) |
 | F3 | Customer policy: change "do not use it for advertising" (3.3) | **Yes**, as drafted; otherwise the birthday offers make the policy untrue |
 | F4 | Price format on policy pages: "₹1,999" (as you gave it) or "₹1999" (as the app prints it, spec.md §1) | **₹1,999** on policy and website pages (easier to read); the screens can stay as designed |
 | F5 | Tell existing salons about the three plans with one in-app notice and the new policy date (the Terms promise it) | **Yes**, one notice at launch (A8) |
 | F6 | Refunds "Cancelling" names only UPI AutoPay and "write to us", not stopping in the Play Store (found, not asked) | Add one line: "Paid through Google Play? Cancel in the Play Store (Subscriptions)." |
 | F7 | "18 or older" inside the walk-in tick | **Keep**: no extra step, and without it a birthday offer to a child is targeted advertising directed at a child (DPDP s. 9(3)) |
 | F8 | Who sees an app user's birthday: Fatima's D8, Grow and Pro salons with a completed visit in the last 12 months | Confirm D8 as it is; the field's line already says it |
+| F9 | The Terms' "hidden after 3 days unpaid" is true only while `SUBSCRIPTIONS_ENFORCED` is on (backend `application.properties:246`, false by default) | Turn it on at launch with live payments, or the Terms line promises a rule that isn't applied. Your call when |
+| F10 (note) | The approval message `SHOP_APPROVED.trialPlan` ("then {plan}, ₹{price} a month") names the trial's plan, Grow ₹999, though an unpaid salon drops to Start | Left as it is, as asked; mentioned so you know |
