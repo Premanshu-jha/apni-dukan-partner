@@ -607,11 +607,27 @@ New for this release:
 release, and old yeses don't cover offers (M2).
 
 **F5, the in-app notice to salons** (draft; one notice, once, at launch):
-Round 5, Aman's words plus the trial line:
+Round 6 (18 Dec), **one text for every salon told** (in a trial or in a paid month), replacing round 5's, which
+said "Your free trial…" and so was untrue for a salon in a paid month:
 > **New plans.** Clozest now has three plans: Clozest Start ₹499, Clozest Grow ₹999 and Clozest Pro ₹1,999 a month.
-> Your free trial has everything in Clozest Grow, and it now runs at least 30 days from {release date}. See what
-> each plan gives and pick yours in Subscription before your trial ends. Our terms, refund policy and privacy policy
-> changed on {release date}: [read them].
+> Your salon has everything in Clozest Grow, at no extra cost, for at least 30 days from {release date}. See what each
+> plan gives and pick yours in Subscription before then. Our terms, refund policy and privacy policy changed on
+> {release date}: [read them].
+
+Why one text is true for both (backend `e42a052`): at the first start with payments set up, every salon's trial end
+moves to 30 days from then if that is later (`SubscriptionStore.java:33-36, 489-497`, `trialsFrom`), and a salon
+whose paid month ends before the new trial end counts as in the trial again (`PlanRules.inTrial`), so it has Grow; a
+paid month that runs later keeps the trial's plan (Grow) too, because pre-release payments carry no plan
+(`PlanRules` javadoc: "a row without a plan counts as the trial's"). "At no extra cost": nothing more is charged for
+those days. **Two conditions for Rahul:**
+- Send it only after the trials have actually moved: once `subscription_enforcement` has its row
+  (`SubscriptionService.beginEnforcement`), not just once `release_marks` exists. Today `PlanLaunchStore.due`
+  (`PlanLaunchStore.java:28-36`) doesn't check that, so on a server without payments set up the notice would promise
+  30 days that weren't given.
+- `{release date}` is that moment's India date, the same as `policiesUpdated` and `app.policy.*-version`; if
+  `RELEASE_DATE` differs, the notice and the pages disagree.
+- It assumes no salon still has a running ₹500 AutoPay (backend #111's go-live check). If one does, support calls that
+  salon; the text isn't changed for it.
 
 - `{release date}` is the day the release goes live, written as the app writes days ("17 December 2026"), the same day
   as `policiesUpdated` and `app.policy.*-version` (never a later or future day; lessons §6).
