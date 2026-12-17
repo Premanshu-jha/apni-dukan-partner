@@ -83,5 +83,14 @@
   "paidOtherPhone": "{plan} కోసం ₹{amount} {time} కి ఇంకో ఫోన్‌లో కట్టారు. {plan} లో కొనసాగడానికి స్టెప్ 2 పూర్తి చేయండి.",
   "comesWithFrom": "{day} నుండి మీ {plan} తో వస్తుంది",
   "approveNext": "తర్వాతి స్క్రీన్‌లో కొత్త AutoPayని అప్రూవ్ చేయండి.",
-  "step1PaidTooCloseNoAutoPay": "₹{amount} కట్టారు: {day} వరకు {plan}, ఆ రోజు మీరు కట్టిన నెల అయిపోతుంది. ఇంకేమీ కట్ అవదు."
+  "step1PaidTooCloseNoAutoPay": "₹{amount} కట్టారు: {day} వరకు {plan}, ఆ రోజు మీరు కట్టిన నెల అయిపోతుంది. ఇంకేమీ కట్ అవదు.",
+  "errNotConfirmed": "We couldn't confirm that payment. If money was taken, it shows here within a few minutes.",
+  "errUnchanged": "This is your plan already.",
+  "errUnpaid": "Please pay this month first; then you can change your plan.",
+  "errNeedsAutoPay": "Set up AutoPay with the plan you pick.",
+  "errStarting": "The payment screen is opening. Please wait a moment.",
+  "errTooMany": "You've picked a plan many times in the last hour. Please try again a little later.",
+  "errPaymentsOff": "Payments aren't set up yet. Please try again later.",
+  "errNotOffered": "This plan isn't available yet.",
+  "paidShowsSoon": "If you paid, it shows here in a minute."
 }

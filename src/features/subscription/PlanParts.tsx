@@ -32,8 +32,8 @@ function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="font-semibold" id={ids.name}>{planName(plan)}</p>
-        {pills.map((x) => (
-          <span key={x.label} className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTones[x.tone]}`}>
+        {pills.map((x, i) => (
+          <span key={x.label} id={`${ids.desc}-pill${i}`} className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTones[x.tone]}`}>
             {x.label}
           </span>
         ))}
@@ -97,13 +97,15 @@ function PlanRadio({ plan, p, group, checked, onPick, pills }: { plan: PlanName;
         checked={checked}
         onChange={onPick}
         aria-labelledby={`${ids.name} ${ids.price}`}
-        aria-describedby={ids.desc}
+        // The pills ("Your plan", "From 29 Dec") first, then the "for" line and the features
+        aria-describedby={[...pills.map((_, i) => `${ids.desc}-pill${i}`), ids.desc].join(' ')}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
       <span aria-hidden className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${checked ? 'border-brand' : 'border-muted'}`}>
         {checked && <span className="h-3 w-3 rounded-full bg-brand" />}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+      {/* Read through the radio's name and description only, not a second time as text */}
+      <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-1 break-words">
         <PlanHead plan={plan} p={p} pills={pills} ids={ids} />
       </span>
     </label>

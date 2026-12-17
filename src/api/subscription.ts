@@ -45,7 +45,12 @@ export function startCheckout(externalTransactionToken?: string, plan?: PlanName
  * new AutoPay), or nothing more (a card's AutoPay changed in place). The same pick again reuses the waiting change.
  */
 export function changePlan(plan: PlanName): Promise<PlanCheckout> {
-  return api<PlanCheckout>('POST', `${S}/plan`, { body: { plan } })
+  return api<PlanCheckout>('POST', `${S}/plan${app()}`, { body: { plan } })
+}
+
+/** The Play Store app says so on the plan calls too (its answers then carry the app's options). */
+function app(): string {
+  return isApp() ? '?app=play' : ''
 }
 
 /** The difference's order checkout answer, as the backend takes it. */
@@ -58,7 +63,7 @@ export interface DifferenceAnswer {
 
 /** Owner: the difference was paid; the higher plan starts at once. */
 export function confirmDifference(answer: DifferenceAnswer): Promise<SubscriptionView> {
-  return api<SubscriptionView>('POST', `${S}/plan/difference`, { body: answer })
+  return api<SubscriptionView>('POST', `${S}/plan/difference${app()}`, { body: answer })
 }
 
 /** The new AutoPay's checkout answer for a plan change. */
@@ -68,7 +73,7 @@ export interface PlanApproval extends PaymentAnswer {
 
 /** Owner: the new AutoPay was approved; it shows as being confirmed until Razorpay's word comes. */
 export function confirmPlanApproval(answer: PlanApproval): Promise<SubscriptionView> {
-  return api<SubscriptionView>('POST', `${S}/plan/confirm`, { body: answer })
+  return api<SubscriptionView>('POST', `${S}/plan/confirm${app()}`, { body: answer })
 }
 
 /** Owner, in the Play Store app: the Google Play purchase just made; the salon shows as paid at once. */

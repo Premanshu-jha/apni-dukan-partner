@@ -387,6 +387,8 @@ export class MockApi {
     id: string; fromPlan: string | null; toPlan: string; status: string; amountPaise: number; daysLeft: number; cycleDays: number
     periodEnd: string; orderId: string | null; subscriptionId: string | null; startedAt: string | null; createdAt: number; card: boolean
   } | null = null
+  /** A change dropped this month with money on it (PlanChanges.Dropped), as the view sends it. */
+  planDropped: Json | null = null
   /** Razorpay orders and subscriptions made for changes of plan, and the card AutoPays changed in place. */
   planOrdersMade = 0
   cardUpdates: string[] = []
@@ -881,6 +883,8 @@ export class MockApi {
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
     const c = this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status) ? this.planChange : null
+    // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
+    const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
     return {
       plan: r.inEffect, trialPlan: 'GROW', prices, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
@@ -890,6 +894,11 @@ export class MockApi {
       },
       changeBlocked: r.blocked,
       changesFrom: r.blocked === 'PLAN_CHANGE_TOO_CLOSE' ? new Date(r.access + 86_400_000).toISOString() : null,
+      // Razorpay's payment method of the live AutoPay (null: none, or not known yet)
+      autoPayCard: r.setUp && this.subscription!.subscriptionId ? Boolean(this.subscription!.card) : null,
+      dropped: this.planDropped,
+      upgradeBlocked: r.blocked ?? (upgradesUntil != null && r.now >= upgradesUntil ? 'PLAN_CHANGE_TOO_CLOSE' : null),
+      upgradesUntil: upgradesUntil == null ? null : new Date(upgradesUntil).toISOString(),
     }
   }
 

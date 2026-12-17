@@ -24,7 +24,7 @@ import { dayIst, payByDay, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst } from './plans'
 import { EnglishNext, LockedCard, PlanChoice, Problem, ReadOnlyPlans, WhatsIn } from './PlanParts'
-import { doneText, type PlanOutcome, settled, usePlanChange } from './planChange'
+import { doneText, type PlanOutcome, refusalText, settled, usePlanChange } from './planChange'
 
 /** After a checkout, the page reads the subscription every 5 seconds for this long (Razorpay's word may lag). */
 const WATCH_MS = 90_000
@@ -75,7 +75,7 @@ type Outcome =
   | { kind: 'checking'; answer: PaymentAnswer }
   | { kind: 'googlePlay' }
   // Google Play took the money but we couldn't confirm it yet (network): never "pay again", check this same purchase
-  | { kind: 'checkingPlay'; purchaseToken: string }
+  | { kind: 'checkingPlay'; purchaseToken: string; change?: boolean }
   // A slow payment Google Play is still waiting for
   | { kind: 'playPending' }
 
@@ -118,10 +118,12 @@ function Details({
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
   // A change of plan just made on Change plan (handed over when it replaced this screen)
-  const [planOutcome, setPlanOutcome] = useState<PlanOutcome | null>(() => (location.state as { planOutcome?: PlanOutcome } | null)?.planOutcome ?? null)
-  const step2 = usePlanChange(s)
+  const handed = (location.state as { planOutcome?: PlanOutcome } | null)?.planOutcome ?? null
+  // Google Play charged for a change and our confirm didn't go through: "checking" with that same purchase
+  const [outcome, setOutcome] = useState<Outcome | null>(() => (handed?.kind === 'playChecking' ? { kind: 'checkingPlay', purchaseToken: handed.purchaseToken, change: true } : null))
+  const [planOutcome, setPlanOutcome] = useState<PlanOutcome | null>(() => (handed?.kind === 'playChecking' ? null : handed))
+  const step2 = usePlanChange(s, onWatch)
   // The trial's pick, or after the trial or a month ended unpaid: the plan to pay for (the trial's, or the month's)
   const [picked, setPicked] = useState<PlanName>(() => (s.paidUntil && s.state !== 'TRIAL' ? (p.autoPayPlan ?? p.plan) : p.trialPlan))
   // Left the page meanwhile: don't open Razorpay's sheet over another screen
@@ -305,7 +307,7 @@ function Details({
         // A change of plan is in progress (another phone): the page shows it
         void qc.invalidateQueries({ queryKey: subscriptionKeys.mine })
       } else if (!isApiError(e, 'ALREADY_SUBSCRIBED')) {
-        setProblem(messageOf(e))
+        setProblem(refusalText(e, s) ?? messageOf(e))
       }
       afterwards()
     } finally {
@@ -342,7 +344,7 @@ function Details({
     } catch (e) {
       if (isApiError(e, 'PAYMENT_NOT_CONFIRMED')) {
         setPlanOutcome(null)
-        setProblem(messageOf(e))
+        setProblem(t('plans.errNotConfirmed'))
       }
     } finally {
       setBusy(false)
@@ -357,6 +359,8 @@ function Details({
   // Step 1 (the difference) paid, step 2 (the new AutoPay) still to do
   const step2Due = waiting?.status === 'PAID' && !waiting.card && Date.parse(waiting.approveBy) > Date.now()
   const inFlight = confirming || step2Due
+  // The backend's price when it gave another for step 2 than was shown (a new price): shown, the tap asked again
+  const step2Price = waiting && step2.served?.plan === waiting.plan ? String(step2.served.priceRupees) : waiting ? priceOf(p, waiting.plan) : ''
   const blocked = p.changeBlocked
   const canChange =
     owner && !suspended && !inFlight && (s.state === 'AUTOPAY' || s.state === 'PAID') &&
@@ -378,7 +382,8 @@ function Details({
       )}
       {outcome?.kind === 'googlePlay' && <Banner tone="good">{t('subscription.googlePlayDone')}</Banner>}
       {outcome?.kind === 'playPending' && !autoPayNow && <Banner tone="info">{t('subscription.googlePlayPending')}</Banner>}
-      {outcome?.kind === 'checkingPlay' && !autoPayNow && (
+      {/* A change of plan's purchase is checked while AutoPay is already on */}
+      {outcome?.kind === 'checkingPlay' && (!autoPayNow || outcome.change) && (
         <Banner tone="info">
           <p>{t('subscription.googlePlayChecking')}</p>
           <Button variant="secondary" busy={busy} onClick={() => void checkPlayAgain(outcome.purchaseToken)}>
@@ -416,11 +421,19 @@ function Details({
             {step2.note && <Banner tone="info">{step2.note}</Banner>}
             {step2.problem && <Problem text={step2.problem} />}
             <EnglishNext />
-            <Button busy={step2.busy} onClick={() => void step2.start(waiting.plan)}>
-              {t('plans.fallbackStep2', { price: priceOf(p, waiting.plan) })}
+            <Button busy={step2.busy} onClick={() => void step2.start(waiting.plan, { amount: 0, price: Number(step2Price) })}>
+              {t('plans.fallbackStep2', { price: step2Price })}
             </Button>
           </div>
         </>
+      )}
+      {owner && !suspended && p.dropped?.money === 'KEPT' && !waiting && (
+        // Step 1 paid, step 2 not done before the cutoff: what was paid, and what happens now
+        <Banner tone="info" live={false}>
+          {autoPayNow && p.autoPayPlan
+            ? t('plans.step1PaidTooClose', { amount: p.dropped.paidRupees, plan: planName(p.dropped.plan), day: dayIst(p.dropped.until), oldPlan: planName(p.autoPayPlan), oldPrice: priceOf(p, p.autoPayPlan), after: dayIst(p.changesFrom ?? new Date(Date.parse(p.dropped.until) + 86_400_000).toISOString()) })
+            : t('plans.step1PaidTooCloseNoAutoPay', { amount: p.dropped.paidRupees, plan: planName(p.dropped.plan), day: dayIst(p.dropped.until) })}
+        </Banner>
       )}
       {suspended && (
         <Banner tone="warn" live={false}>
@@ -473,12 +486,17 @@ function Details({
             <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted">{t('subscription.now')}</dt>
               <dd className="font-medium">{stateWords(s)}</dd>
-              <dt className="text-muted">{t('subscription.freeTrialLabel')}</dt>
-              <dd>{t('subscription.untilDay', { day: dayIst(s.trialEndsAt!) })}</dd>
+              {/* A salon that has paid past its trial no longer needs the trial's day */}
+              {!(s.paidUntil && Date.parse(s.paidUntil) > Date.parse(s.trialEndsAt!)) && (
+                <>
+                  <dt className="text-muted">{t('subscription.freeTrialLabel')}</dt>
+                  <dd>{t('subscription.untilDay', { day: dayIst(s.trialEndsAt!) })}</dd>
+                </>
+              )}
               {s.paidUntil && (
                 <>
                   <dt className="text-muted">{t('subscription.paidUntilLabel')}</dt>
-                  <dd>{dayIst(s.paidUntil)}</dd>
+                  <dd className="font-medium">{dayIst(s.paidUntil)}</dd>
                 </>
               )}
               {p.scheduledPlan && p.scheduledFrom && p.scheduledPlan !== p.plan && (
@@ -541,9 +559,9 @@ function Details({
           <li>{t('subscription.goodNoRefund')}</li>
         </ul>
         <div className="mt-1 flex flex-wrap gap-x-4">
-          <Link to="/refunds" className="text-link underline">{t('subscription.refundPolicy')}</Link>
-          <Link to="/terms" className="text-link underline">{t('subscription.terms')}</Link>
-          <Link to={writeToUs} className="text-link underline">{t('subscription.askUs')}</Link>
+          <Link to="/refunds" className="inline-flex min-h-12 items-center text-link underline">{t('subscription.refundPolicy')}</Link>
+          <Link to="/terms" className="inline-flex min-h-12 items-center text-link underline">{t('subscription.terms')}</Link>
+          <Link to={writeToUs} className="inline-flex min-h-12 items-center text-link underline">{t('subscription.askUs')}</Link>
         </div>
       </Card>
       {/* The bigger plans: one plain card at the end, the owner only */}
@@ -638,7 +656,7 @@ function OwnerActions({
               <>
                 <p className="text-sm text-muted">{t('subscription.googlePlayManage')}</p>
                 {/* A plain link: the app hands play.google.com to the Play Store app */}
-                <a href={playSubscriptionsUrl(p.inAppProducts[p.autoPayPlan ?? p.plan] ?? s.inAppProductId)} className="text-link font-medium underline">
+                <a href={playSubscriptionsUrl(p.inAppProducts[p.autoPayPlan ?? p.plan] ?? s.inAppProductId)} className="inline-flex min-h-12 items-center text-link font-medium underline">
                   {t('subscription.googlePlayManageButton')}
                 </a>
               </>

@@ -121,16 +121,15 @@ test('step 2 approved after its deadline: the backend cancels it, and the page s
   expect(api.razorpayCancelled).toEqual(['sub_E2EP1'])
 })
 
-test('a card AutoPay upgrades in one step: our payment, then Done; no UPI lines', async ({ page, context, api }) => {
+test('a card AutoPay upgrades in one step: the card words before the first tap, our payment, then Done; no UPI lines', async ({ page, context, api }) => {
   await fakeRazorpay(context)
   await atSalon(page, context, api, 'OWNER')
   onGrow(api, 13, { card: true })
   const q = MockApi.planQuote(999, 1999, api.subscription!.paidUntil!)
   await page.goto('/subscription/plan')
+  await page.getByRole('radio', { name: /^Clozest Start / }).check()
+  await expect(page.getByText("Your card's AutoPay changes to the new price: there is no new AutoPay to approve.")).toBeVisible()
   await page.getByRole('radio', { name: /^Clozest Pro / }).check()
-  // The first tap tells the app it is a card (the backend's waiting change says so)
-  await page.getByRole('button', { name: `Step 1 of 2: pay ₹${q.amount}` }).click()
-  await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Close checkout' }).click()
   await expect(page.getByText(/^You pay the difference on the next screen, like any payment/)).toBeVisible()
   await expect(page.getByText(/^Two steps/)).toHaveCount(0)
   await page.getByRole('button', { name: `Upgrade: pay ₹${q.amount}` }).click()
@@ -138,6 +137,39 @@ test('a card AutoPay upgrades in one step: our payment, then Done; no UPI lines'
   await expect(page.getByText(`Done: you're on Clozest Pro from today. ₹${q.amount} paid now; your card's AutoPay now takes ₹1999 from ${day(api.subscription!.paidUntil!)}.`)).toBeVisible()
   expect(api.cardUpdates).toEqual(['PRO'])
   expect(api.razorpayCancelled).toEqual([])
+})
+
+test('the difference paid, its answer lost on the way: "checking", and Check again sends the same answer, then step 2', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await atSalon(page, context, api, 'OWNER')
+  onGrow(api)
+  await page.goto('/subscription/plan')
+  await page.getByRole('radio', { name: /^Clozest Pro / }).check()
+  api.loseAnswers = 1
+  api.loseAnswersOf = /\/plan\/difference$/
+  await page.getByRole('button', { name: /^Step 1 of 2: pay/ }).click()
+  await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Pay' }).click()
+  await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()
+  await expect(page.getByText("You approved the payment. We're checking it with Razorpay: please don't pay again.")).toBeVisible()
+  await page.getByRole('button', { name: 'Check again' }).click()
+  await expect(page.getByText(/^₹\d+ paid\. One more step: approve the new AutoPay to stay on Clozest Pro from /)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' })).toBeVisible()
+  const sent = api.calls.filter((c) => c.path.endsWith('/plan/difference'))
+  expect(sent).toHaveLength(2)
+  expect(sent[0].body).toEqual(sent[1].body)
+  expect(api.planOrdersMade).toBe(1)
+})
+
+test('closing the difference’s payment: nothing changed yet, and if he paid it shows here', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await atSalon(page, context, api, 'OWNER')
+  onGrow(api)
+  await page.goto('/subscription/plan')
+  await page.getByRole('radio', { name: /^Clozest Pro / }).check()
+  await page.getByRole('button', { name: /^Step 1 of 2: pay/ }).click()
+  await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Close checkout' }).click()
+  await expect(page.getByText("Nothing changed: you're still on Clozest Grow, and your AutoPay is as before.")).toBeVisible()
+  await expect(page.getByText('If you paid, it shows here in a minute.')).toBeVisible()
 })
 
 test('downgrade Grow → Start: nothing today, one approval, then the "From" row, the next ₹499, and the You line', async ({ page, context, api }) => {

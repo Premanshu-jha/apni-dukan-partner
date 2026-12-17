@@ -823,6 +823,24 @@ export interface PlansView {
   changeBlocked: string | null
   /** With PLAN_CHANGE_TOO_CLOSE: from when a change may start again */
   changesFrom: string | null
+  /** The Razorpay AutoPay pays by card (a change is one step); false: UPI or netbanking (two steps); null: not known */
+  autoPayCard?: boolean | null
+  /** A change dropped this month with money on it (step 1 paid, step 2 not in time); null when none */
+  dropped?: PlanDropped | null
+  /** Why an upgrade can't start now: as changeBlocked, or PLAN_CHANGE_TOO_CLOSE in the hour before the cutoff (two steps) */
+  upgradeBlocked?: string | null
+  /** Until when an upgrade can start */
+  upgradesUntil?: string | null
+}
+
+/** PlanChanges.Dropped: a change dropped with money on it. */
+export interface PlanDropped {
+  plan: PlanName
+  paidRupees: number
+  paidAt: string | null
+  /** KEPT: the higher plan runs to `until`, nothing refunded; REFUNDING / REFUNDED: paid too late, it goes back */
+  money: 'KEPT' | 'REFUNDING' | 'REFUNDED'
+  until: string
 }
 
 /** PlanChanges.Waiting: a change waiting. */

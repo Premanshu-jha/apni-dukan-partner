@@ -62,9 +62,9 @@ export function HelpButton({
         // The same question the screen's back arrow asks (an upload under way, changes not saved)
         if (leaveWarning && !window.confirm(leaveWarning)) e.preventDefault()
       }}
-      className={`relative ml-auto inline-flex min-h-11 shrink-0 items-center rounded-full text-sm text-link hover:bg-raised ${
+      className={`relative ml-auto inline-flex min-h-12 shrink-0 items-center rounded-full text-sm text-link hover:bg-raised ${
         compact
-          ? `min-w-11 justify-center gap-1 ${wordFrom390 ? 'min-[390px]:px-2' : ''} ${pillFrom390 ? 'min-[390px]:gap-1.5 min-[390px]:border min-[390px]:border-line min-[390px]:bg-surface min-[390px]:px-3' : ''}`
+          ? `min-w-12 justify-center gap-1 ${wordFrom390 ? 'min-[390px]:px-2' : ''} ${pillFrom390 ? 'min-[390px]:gap-1.5 min-[390px]:border min-[390px]:border-line min-[390px]:bg-surface min-[390px]:px-3' : ''}`
           : 'gap-1.5 border border-line px-3'
       }`}
     >
