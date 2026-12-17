@@ -21,8 +21,8 @@
   "leaveDeclined": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮಂಜೂರಾಗಿಲ್ಲ.",
   "leaveClosed": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ.",
   "leaveLapsed": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಸಮಯಕ್ಕೆ ಉತ್ತರ ಬರಲಿಲ್ಲ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ.",
-  "askPastDay": "The first day can't be in the past.",
-  "requestTakenBack": "Request taken back.",
-  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
-  "openWeek": "Open Barbers' week"
+  "askPastDay": "ಮೊದಲ ದಿನ ಕಳೆದುಹೋದ ದಿನ ಆಗಿರಬಾರದು.",
+  "requestTakenBack": "ರಿಕ್ವೆಸ್ಟ್ ಹಿಂಪಡೆಯಲಾಗಿದೆ.",
+  "waitingCard": {"one": "1 ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.", "other": "{count} ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗಳು ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿವೆ."},
+  "openWeek": "ಬಾರ್ಬರ್‌ಗಳ ವಾರ ತೆರೆಯಿರಿ"
 }
