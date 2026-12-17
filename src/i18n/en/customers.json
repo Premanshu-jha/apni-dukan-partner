@@ -41,5 +41,7 @@
   "firstLabel": "First visit",
   "noVisits": "No visits to show for this customer now.",
   "noneNew": "No new customers in the last 30 days.",
-  "noneAway": "Everyone has come back as usual. Customers who stay away longer than they usually do show here."
+  "noneAway": "Everyone has come back as usual. Customers who stay away longer than they usually do show here.",
+  "availableOn": "Available on {plan}",
+  "seePlans": "See plans"
 }

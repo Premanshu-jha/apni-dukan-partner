@@ -41,6 +41,22 @@ const PATHS = {
   products: <path d="M3.5 7.5 12 3.5l8.5 4v9l-8.5 4-8.5-4zM3.5 7.5 12 11.5l8.5-4M12 11.5v9" />,
   khata: <path d="M5.5 4.5a1.5 1.5 0 0 1 1.5-1.5h11.5v15H7a1.5 1.5 0 0 0-1.5 1.5zM5.5 19.5A1.5 1.5 0 0 0 7 21h11.5v-3M9.5 7h5M9.5 10h5M12 7c1.8 0 1.8 3 0 3l2.5 3" />,
   bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
+  // The Dashboard tab: three bars on a baseline
+  chart: (
+    <>
+      <path d="M3.5 20.5h17" />
+      <rect x="5.5" y="12" width="3" height="6" rx="1" />
+      <rect x="10.5" y="6" width="3" height="12" rx="1" />
+      <rect x="15.5" y="9" width="3" height="9" rx="1" />
+    </>
+  ),
+  // "More graphs" on a higher plan
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+    </>
+  ),
 } as const
 
 export type LineIconName = keyof typeof PATHS

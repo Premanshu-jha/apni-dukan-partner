@@ -12,6 +12,8 @@ import type {
   CustomerFilter,
   CustomersPage,
   CustomerVisitsPage,
+  DashboardStatus,
+  DashboardView,
   OpenDay,
   RatingsPage,
   SalonHours,
@@ -43,6 +45,11 @@ export const salonKeys = {
   customers: ['salon', 'customers'] as const,
   customerList: (q: string, filter: CustomerFilter) => ['salon', 'customers', 'list', q, filter] as const,
   customerVisits: (id: string) => ['salon', 'customers', 'visits', id] as const,
+  /** The Dashboard tab's switch (the owner, with the backend's setting on) and the salon's plan. */
+  dashboardStatus: ['salon', 'dashboard-status'] as const,
+  /** Every week and month of the Dashboard (a prefix: a change to the salon's day marks them all). */
+  dashboard: ['salon', 'dashboard'] as const,
+  dashboardView: (week: string | null, month: string | null) => ['salon', 'dashboard', week ?? 'this', month ?? 'this'] as const,
   day: (date: string) => ['salon', 'day', date] as const,
   days: ['salon', 'day'] as const,
   upcoming: ['salon', 'upcoming'] as const,
@@ -171,6 +178,74 @@ export function useCustomerVisits(id: string) {
     getNextPageParam: (last: CustomerVisitsPage) => last.next ?? undefined,
     staleTime: 60_000,
   })
+}
+
+// ---------- the Dashboard (the owner only) ----------
+
+export const dashboardApi = {
+  status: () => api<DashboardStatus>('GET', `${S}/dashboard/status`),
+  /** week: a Monday (null: this week); month: YYYY-MM (null: this month). */
+  view: (week: string | null, month: string | null) => {
+    const params = [week ? `week=${week}` : '', month ? `month=${month}` : ''].filter(Boolean).join('&')
+    return api<DashboardView>('GET', `${S}/dashboard${params ? `?${params}` : ''}`)
+  },
+}
+
+/**
+ * Whether the bottom bar has the Dashboard tab: asked only for a salon's owner (`ask`). Off on the backend (the
+ * plans aren't out yet), an older backend without it, or no answer: no tab.
+ */
+export function useDashboardOn(ask: boolean): boolean {
+  const status = useQuery({
+    queryKey: salonKeys.dashboardStatus,
+    queryFn: dashboardApi.status,
+    enabled: ask,
+    staleTime: 5 * 60_000,
+  })
+  return ask && status.data?.enabled === true
+}
+
+/** The Dashboard is read again at most this often when the salon's day changes (a walk-in, a booking). */
+export const DASHBOARD_FRESH_MS = 30_000
+
+/**
+ * The Dashboard for a week (Visits) and a month (Best services, Each barber). Read when the tab opens (unless read in
+ * the last 30 seconds) and every 5 minutes while open; the backend reads this week's Visits fresh each time and keeps
+ * the heavier graphs 5 minutes. Another week or month keeps the graphs on screen until it is in (placeholderData).
+ */
+export function useDashboard(week: string | null, month: string | null) {
+  return useQuery({
+    queryKey: salonKeys.dashboardView(week, month),
+    queryFn: () => dashboardApi.view(week, month),
+    staleTime: DASHBOARD_FRESH_MS,
+    refetchInterval: 5 * 60_000,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** A Dashboard re-read waiting for its 30 seconds to pass (one at a time). */
+let dashboardLater: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * The salon's day changed: the Dashboard on screen reads again, at most once every 30 seconds (one waiting re-read
+ * covers every change in between); one not on screen is read when it next opens.
+ */
+function refreshDashboard(qc: QueryClient) {
+  for (const q of qc.getQueryCache().findAll({ queryKey: salonKeys.dashboard })) {
+    if (q.getObserversCount() === 0) {
+      void qc.invalidateQueries({ queryKey: q.queryKey, exact: true, refetchType: 'none' })
+      continue
+    }
+    const wait = q.state.dataUpdatedAt + DASHBOARD_FRESH_MS - Date.now()
+    if (wait <= 0) void qc.refetchQueries({ queryKey: q.queryKey, exact: true })
+    else if (dashboardLater === null) {
+      const key = q.queryKey
+      dashboardLater = setTimeout(() => {
+        dashboardLater = null
+        void qc.refetchQueries({ queryKey: key, exact: true })
+      }, wait)
+    }
+  }
 }
 
 // ---------- the day's work ----------
@@ -393,6 +468,7 @@ export function useUpcomingPoll(enabled: boolean) {
 export function refreshSalonWork(qc: QueryClient, also: QueryKey[] = []) {
   for (const key of also) void qc.invalidateQueries({ queryKey: key })
   void qc.invalidateQueries({ queryKey: salonKeys.days })
+  refreshDashboard(qc)
   void qc.invalidateQueries({ queryKey: ['salon', 'history'], refetchType: 'none' })
   void qc.invalidateQueries({ queryKey: ['salon', 'upcoming-after-cap'], refetchType: 'none' })
   const poll = qc.getQueryCache().find({ queryKey: salonKeys.upcomingPoll, exact: true })

@@ -37,6 +37,7 @@ import { RegisterReady } from '../features/shop/RegisterReady'
 import { SalonHoursPage } from '../features/setup/SalonHours'
 import { Ratings } from '../features/ratings/Ratings'
 import { Customers } from '../features/customers/Customers'
+import { Dashboard } from '../features/dashboard/Dashboard'
 import { CustomerDetail } from '../features/customers/CustomerDetail'
 import { NewOffer } from '../features/offers/NewOffer'
 import { Offers } from '../features/offers/Offers'
@@ -179,6 +180,10 @@ export function App() {
                 <Route path="/salon/bookings" element={<Bookings />} />
                 <Route element={<RoleOnly roles={['OWNER', 'HELPER']} />}>
                   <Route path="/setup" element={<SetupHub />} />
+                </Route>
+                {/* The owner's graphs (a tab only while the backend has the Dashboard on) */}
+                <Route element={<RoleOnly roles={['OWNER']} />}>
+                  <Route path="/salon/dashboard" element={<Dashboard />} />
                 </Route>
               </Route>
               {/* A kirana's owner and helpers: the counter and its book (kirana switch on only) */}

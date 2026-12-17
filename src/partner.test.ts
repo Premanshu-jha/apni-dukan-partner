@@ -62,6 +62,15 @@ describe('what each role may do', () => {
     expect(tabsFor('BARBER').map((t) => t.label)).toEqual(['Today', 'Bookings', 'You'])
     expect(tabsFor('HELPER').map((t) => t.label)).toEqual(['Today', 'Bookings', 'Salon', 'You'])
   })
+
+  it('gives the salon owner the Dashboard second, only while the backend has it on', () => {
+    expect(tabsFor('OWNER', 'SALON', true).map((t) => t.label)).toEqual(['Today', 'Dashboard', 'Bookings', 'Salon', 'You'])
+    expect(tabsFor('OWNER', 'SALON', true)[1]).toMatchObject({ to: '/salon/dashboard', icon: 'chart' })
+    expect(tabsFor('OWNER', 'SALON').map((t) => t.label)).toEqual(['Today', 'Bookings', 'Salon', 'You'])
+    // Never a helper's or a barber's, whatever the switch says
+    expect(tabsFor('HELPER', 'SALON', true).map((t) => t.to)).not.toContain('/salon/dashboard')
+    expect(tabsFor('BARBER', 'SALON', true).map((t) => t.to)).not.toContain('/salon/dashboard')
+  })
 })
 
 describe('registration details', () => {
