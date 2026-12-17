@@ -250,15 +250,16 @@ process data on our behalf, user-initiated transfers and transfers required by l
 
 *Partner app.* Collected: yes. Shared: **none** (every company in the policy's "Who we share it with" list is a
 service provider for us; WhatsApp is user-initiated; authorities only by law). Encrypted in transit: yes (HTTPS only;
-`androidScheme: 'https'`). Users can ask for deletion: yes.
+`androidScheme: 'https'`). Users can ask for deletion: **yes, once M13 is live** (support's delete on a verified
+request, backend `SupportAccountDeletion`) and the `delete-account` pages (6c) are up.
 
 | Google's data type | What it is in the app (source) | Required? | Purposes |
 |---|---|---|---|
-| Personal info › Name | account name, staff names (privacy "Account", "Your salon") | required | App functionality, Account management |
+| Personal info › Name | account name, staff names (privacy "Account", "Your salon"); walk-ins' names typed by the salon (optional) | required | App functionality, Account management |
 | Personal info › Email address | account email | required (T confirms in the sign-up flow) | App functionality, Account management, Developer communications |
-| Personal info › Phone number | the sign-in mobile number | required | App functionality, Account management, Fraud prevention |
+| Personal info › Phone number | the sign-in mobile number; walk-ins' numbers typed by the salon (optional) | required | App functionality, Account management, Fraud prevention |
 | Personal info › Address | the salon's address | required (owner) | App functionality |
-| Personal info › Other info | GSTIN or Udyam number "if given" | optional | App functionality |
+| Personal info › Other info | GSTIN or Udyam number "if given"; walk-ins' birthdays, day and month (only after the WhatsApp tick) | optional | App functionality |
 | Location › Precise and Approximate | the salon's map pin (location permission "the salon's pin") | optional (the pin can be placed by hand; T confirms in `register`) | App functionality |
 | Photos and videos › Photos, Videos | owner, salon and staff photos; the salon video (15–45 s) | optional | App functionality |
 | Files and docs | registration document or trade licence; support attachments | required for approval | App functionality, Fraud prevention |
@@ -268,15 +269,24 @@ service provider for us; WhatsApp is user-initiated; authorities only by law). E
 | Device or other IDs | the Firebase notification token (`POST /me/push-devices`); the security log's network address and app | required | App functionality, Fraud prevention, security and compliance |
 | App info and performance | none: no crash or analytics SDK in `package.json` or `android/` on these commits | — | — |
 
-Open for Pooja:
-1. The plans release adds the customers' numbers and birthdays that salons type in (walk-ins, Customers page; policy
-   drafts 3.2 and 3.3). Is this declared as Personal info (phone number, other info) collected by the app?
-   Recommend yes.
-2. The salon's public details are shown to customers, which is user-initiated publishing, not sharing.
+Pooja's answers (legal and compliance, 17 Dec; policy drafts design/policy-plans `d99be07` §7):
+1. **Yes, declared** (in the rows above): walk-ins' names, numbers and birthdays typed in by salons leave the device
+   through our app, so they are collected. Optional; App functionality only. The WhatsApp reminders and birthday
+   wishes are part of that functionality, not "Advertising or marketing": they carry no offers at launch.
+2. Agreed: the salon's public details shown to customers are published by the owner's own action, not sharing.
+3. **Shared: none** stays: Meta and 360dialog (WhatsApp to walk-ins), Razorpay, Google, Firebase, MSG91 and our
+   hosting act for us; customers' names and numbers seen by the salon they book are a transfer the customer starts
+   (the booking screen says "The salon sees your name and number.").
+4. The security log keeps the network address: kept under Device or other IDs (security only). If the form treats an
+   IP address as approximate location in our use, declare it there instead.
 
 *Customer app.* Name, email, phone number (sign-in; a verified email is needed to book), approximate and precise
-location (salons near you, saved addresses), App activity (bookings), Messages (support), Device or other IDs
-(Firebase token, security log). Shared: none. Deletion: yes.
+location (salons near you, saved addresses), Personal info › Other info: birthday, day and month (optional, App
+functionality; the profile's birthday field), App activity (bookings), Messages (support), Device or other IDs
+(Firebase token, security log). Shared: none. Deletion: **yes, once M13 is live** and `clozest.in/delete-account` is up.
+- **Install referrer** (Google Play's Install Referrer library, `InstallReferrerPlugin.java`, `src/lib/fromSalon.ts`):
+  **no new data type.** Only the salon's public code from the link (`?from=`) is read, kept on the phone, and used to
+  open that salon's public page (`GET /salons/by-code/{code}`); nothing about the person is sent or stored with it.
 
 **6c. Account deletion web link: a gap (websites, before Sitting 3).** Google's rules for the web link
 ([answer/13327111](https://support.google.com/googleplay/android-developer/answer/13327111)):
