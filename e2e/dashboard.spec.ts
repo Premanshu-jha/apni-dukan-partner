@@ -184,7 +184,7 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(page).toHaveURL(/\/salon\/customers\?filter=AWAY$/)
 })
 
-test('Due: "5 more" opens Customers on the due people (no new screen), and Back comes to the Dashboard', async ({ page, context, api }) => {
+test('Due: the card and "N more" show the same people: Customers on the due people (no new screen), and Back comes to the Dashboard', async ({ page, context, api }) => {
   api.dashboardOn = true
   api.dashboard.plan = 'GROW'
   const iso = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
@@ -192,11 +192,16 @@ test('Due: "5 more" opens Customers on the due people (no new screen), and Back 
     id, kind: 'ONLINE', name, phone: null, visits: 2, firstVisitAt: iso(60), lastVisitAt: iso(days), usual: ['Haircut'],
     regular: false, newCustomer: false, away: false,
   })
-  api.customers = [person('c1', 'Srinivas Reddy', 20), person('c2', 'Raju', 19), person('c3', 'Not due', 1)]
-  api.dueCustomerIds = ['c1', 'c2']
+  const names = ['Srinivas Reddy', 'Raju', 'Mohammed Irfan', 'Lakshmi Devi', 'Venu', 'Gopal']
+  api.customers = [...names.map((n, i) => person(`c${i + 1}`, n, 20 + i)), person('c9', 'Not due', 1)]
+  api.dueCustomerIds = names.map((_, i) => `c${i + 1}`)
   await atSalon(page, context, api)
   await openDashboard(page)
-  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: '5 more' }).click()
+  // The card: the first 4 of those 6, and "2 more"
+  const card = page.getByRole('region', { name: 'Due in the next 7 days' })
+  await expect(card).toContainText('6 customers are due for a visit in the next 7 days')
+  await expect(card.getByRole('listitem')).toHaveText(names.slice(0, 4).map((n) => new RegExp(n)))
+  await card.getByRole('link', { name: '2 more' }).click()
   await expect(page).toHaveURL(/\/salon\/customers\?filter=DUE$/)
   // The due chip is the one selected, with the card's title; the list holds only the due people, with their count
   // A plain label with the card's title says what this list is (not a button); no chip is pressed
@@ -204,15 +209,14 @@ test('Due: "5 more" opens Customers on the due people (no new screen), and Back 
   await expect(chips.locator('[data-due-label]')).toHaveText('Due in the next 7 days')
   await expect(chips.getByRole('button', { name: 'Due in the next 7 days' })).toHaveCount(0)
   await expect(chips.getByRole('button', { pressed: true })).toHaveCount(0)
-  await expect(page.getByText('Srinivas Reddy')).toBeVisible()
-  await expect(page.getByText('Raju')).toBeVisible()
+  for (const n of names) await expect(page.getByText(n, { exact: true })).toBeVisible()
   await expect(page.getByText('Not due')).toHaveCount(0)
-  await expect(page.getByText('2 customers shown')).toBeVisible()
+  await expect(page.getByText('6 customers shown')).toBeVisible()
   // Back from the due list: the Dashboard
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(/\/salon\/dashboard$/)
   // Another chip leaves it (and the due chip goes)
-  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: '5 more' }).click()
+  await page.getByRole('region', { name: 'Due in the next 7 days' }).getByRole('link', { name: '2 more' }).click()
   await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'All' }).click()
   await expect(page.getByText('Not due')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Show' }).locator('[data-due-label]')).toHaveCount(0)
@@ -395,6 +399,30 @@ test('helpers and barbers have no Dashboard, and with the backend off nobody doe
   await page.goto('/salon/dashboard')
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toHaveCount(0)
   expect(api.calls.some((c) => c.path.startsWith('/api/v1/salon/dashboard'))).toBe(false)
+})
+
+test('switched off while the tab is shown: the Dashboard goes to Today, and the tab goes too', async ({ page, context, api }) => {
+  api.dashboardOn = true
+  await atSalon(page, context, api)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link')).toHaveText(['Today', 'Dashboard', 'Bookings', 'Salon', 'You'])
+  api.dashboardOn = false
+  await nav.getByRole('link', { name: 'Dashboard' }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  await expect(nav.getByRole('link')).toHaveText(['Today', 'Bookings', 'Salon', 'You'])
+})
+
+test('an older backend without the Dashboard (404 on /status): no tab, and the bar exactly as before', async ({ page, context, api }) => {
+  api.dashboardMissing = true
+  await atSalon(page, context, api)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link')).toHaveText(['Today', 'Bookings', 'Salon', 'You'])
+  // The switch off: the bar's columns as before the Dashboard (equal widths), not the five-tab layout
+  await expect(nav).toHaveCSS('grid-template-columns', /^(\d+(\.\d+)?px ?){4}$/)
+  const widths = await nav.getByRole('link').evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().width)))
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+  await page.goto('/salon/dashboard')
+  await expect(page).toHaveURL(/\/salon\/day$/)
 })
 
 test('with the backend off the owner has no tab, and the address goes to Today', async ({ page, context, api }) => {

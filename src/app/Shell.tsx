@@ -59,13 +59,14 @@ export function Shell() {
         </InTabShell>
       </div>
       {/*
-        Columns as wide as their words (auto), 4 px apart and 4 px from the edges: a long word (Tamil's ப்ரொஃபைல் at
-        130% text on a 360 px phone) takes the room the short ones leave, and wraps rather than runs into its neighbour
+        With the Dashboard's tab (five tabs): columns as wide as their words (auto), 4 px apart and 4 px from the edges,
+        so a long word (Tamil's ப்ரொஃபைல் at 130% text on a 360 px phone) takes the room the short ones leave and wraps
+        rather than runs into its neighbour. Without it (the switch off): the bar exactly as before.
       */}
       <nav
         aria-label={t('app.navMain')}
-        className="sticky bottom-0 z-20 grid gap-x-1 bg-surface px-1 pb-[env(safe-area-inset-bottom)] shadow-bar-up"
-        style={{ gridTemplateColumns: `repeat(${tabs.length}, auto)` }}
+        className={`sticky bottom-0 z-20 grid bg-surface pb-[env(safe-area-inset-bottom)] shadow-bar-up${dashboard ? ' gap-x-1 px-1' : ''}`}
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, ${dashboard ? 'auto' : 'minmax(0, 1fr)'})` }}
       >
         {tabs.map((tab) => (
           <NavLink
@@ -78,7 +79,7 @@ export function Shell() {
             {({ isActive }) => (
               <>
                 <LineIcon name={tab.icon} />
-                <span className="flex flex-col items-center gap-0.5 text-center leading-tight [overflow-wrap:anywhere]">
+                <span className={`flex flex-col items-center gap-0.5${dashboard ? ' text-center leading-tight [overflow-wrap:anywhere]' : ''}`}>
                   {tab.label}
                   <span aria-hidden className={`h-[3px] w-full rounded-full ${isActive ? 'bg-link' : 'bg-transparent'}`} />
                 </span>

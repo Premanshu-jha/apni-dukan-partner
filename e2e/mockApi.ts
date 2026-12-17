@@ -339,6 +339,8 @@ export class MockApi {
   customersDown = false
   /** The customers (by id) the DUE list holds, as the backend's CustomerFilter.DUE works them out. */
   dueCustomerIds: string[] = []
+  /** An older backend without the Dashboard: /salon/dashboard/status is 404 (no such path). */
+  dashboardMissing = false
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
   /** The Dashboard (DASHBOARD_ENABLED): off by default, as on the backend (no tab, 404 DASHBOARD_OFF). */
@@ -1985,6 +1987,7 @@ export class MockApi {
     }
     // SalonDashboard: the owner only, while DASHBOARD_ENABLED is on
     if (p === '/salon/dashboard/status' && method === 'GET') {
+      if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
       const on = this.dashboardOn && owner
       return ok(200, { enabled: on, plan: on ? this.dashboard.plan : null })
     }
@@ -1993,7 +1996,20 @@ export class MockApi {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
       const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
-      return ok(view.status, view.body)
+      // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
+      // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
+      const body = view.body as Json
+      if (view.status === 200 && this.dueCustomerIds.length > 0 && body.due) {
+        const dueOn = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
+        const people = this.customers.filter((c) => this.dueCustomerIds.includes(c.id as string))
+          .sort((a, b) => (b.lastVisitAt as string).localeCompare(a.lastVisitAt as string))
+        body.due = {
+          count: people.length,
+          auto: 0,
+          items: people.slice(0, 4).map((c) => ({ id: c.id, name: c.name, service: (c.usual as string[])[0] ?? null, dueOn })),
+        }
+      }
+      return ok(view.status, body)
     }
     // SalonCustomers: owner and helpers; 30 a page by (lastVisitAt, id) desc; counts with the search, on every page
     if (p === '/salon/customers' && method === 'GET') {
