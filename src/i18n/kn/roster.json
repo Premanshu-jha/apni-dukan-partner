@@ -20,5 +20,9 @@
   "leaveApproved": "ನಿಮ್ಮ ರಜೆ ಮಂಜೂರಾಗಿದೆ",
   "leaveDeclined": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮಂಜೂರಾಗಿಲ್ಲ.",
   "leaveClosed": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ.",
-  "leaveLapsed": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಸಮಯಕ್ಕೆ ಉತ್ತರ ಬರಲಿಲ್ಲ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ."
+  "leaveLapsed": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಸಮಯಕ್ಕೆ ಉತ್ತರ ಬರಲಿಲ್ಲ. ಮಾಲೀಕರನ್ನು ಕೇಳಿ.",
+  "askPastDay": "The first day can't be in the past.",
+  "requestTakenBack": "Request taken back.",
+  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
+  "openWeek": "Open Barbers' week"
 }

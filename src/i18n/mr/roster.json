@@ -20,5 +20,9 @@
   "leaveApproved": "तुमची सुट्टी मंजूर झाली",
   "leaveDeclined": "तुमची सुट्टीची विनंती मंजूर झाली नाही.",
   "leaveClosed": "तुमची सुट्टीची विनंती बंद झाली. मालकाला विचारा.",
-  "leaveLapsed": "तुमच्या सुट्टीच्या विनंतीला वेळेत उत्तर आलं नाही. मालकाला विचारा."
+  "leaveLapsed": "तुमच्या सुट्टीच्या विनंतीला वेळेत उत्तर आलं नाही. मालकाला विचारा.",
+  "askPastDay": "The first day can't be in the past.",
+  "requestTakenBack": "Request taken back.",
+  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
+  "openWeek": "Open Barbers' week"
 }

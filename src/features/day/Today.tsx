@@ -31,6 +31,7 @@ import { useSeen } from '../guide/storage'
 import { useLanguageOffer } from '../guide/languageOffer'
 import { PriceLine } from './PriceLine'
 import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
+import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
 
 /**
  * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
@@ -261,6 +262,8 @@ export function Today() {
       )}
       {/* Grow: a barber's leave request just sent (L04) */}
       <LeaveSentBanner />
+      {/* Grow: leave requests waiting for the owner's answer, one tap to Barbers' week */}
+      <LeaveRequestsCard />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}

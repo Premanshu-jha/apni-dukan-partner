@@ -61,5 +61,7 @@
   "loyaltyCount": "{every} లో {count} విజిట్‌లు",
   "loyaltyDue": "తర్వాతి విజిట్‌కు {percent}% డిస్కౌంట్",
   "loyaltyRewards": {"one": "1 రివార్డ్ ఇచ్చారు", "other": "{count} రివార్డ్‌లు ఇచ్చారు"},
-  "loyaltyNoNumber": "వాక్-ఇన్‌లు నంబర్ ఇస్తేనే లాయల్టీకి లెక్కలోకి వస్తాయి."
+  "loyaltyNoNumber": "వాక్-ఇన్‌లు నంబర్ ఇస్తేనే లాయల్టీకి లెక్కలోకి వస్తాయి.",
+  "birthdaySaved": "Birthday saved.",
+  "birthdayRemoved": "Birthday removed."
 }

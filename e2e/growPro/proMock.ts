@@ -182,8 +182,8 @@ export class ProMock implements GrowProPart {
       if (!includes(me.plan, 'PRO')) return (await ok(200, { rewards: [], rewardsNext: null }), true)
       const afterAt = url.searchParams.get('afterAt')
       const afterId = url.searchParams.get('afterId')
-      if (!afterAt || !afterId) return (await fail(400, 'VALIDATION_FAILED', 'afterAt and afterId go together.', { afterAt: 'required' }), true)
-      return (await ok(200, this.page({ afterAt, afterId })), true)
+      // No cursor (or half of one): the first page, as the backend's rewardsPage does
+      return (await ok(200, this.page(afterAt && afterId ? { afterAt, afterId } : null)), true)
     }
 
     // ---------- loyalty at the counter (api.md §4.2) ----------

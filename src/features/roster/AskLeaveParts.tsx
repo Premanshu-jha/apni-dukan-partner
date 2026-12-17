@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { refreshLeave, rosterApi, rosterKeys, useMyLeaveRequest, type LeaveRequest } from '../../api/roster'
@@ -42,8 +42,24 @@ export function LeaveWaitingOnToday() {
 
 function LeaveWaitingInner() {
   const mine = useAskLeave()
+  const [takenBack, setTakenBack] = useState(false)
+  if (takenBack) return <TakenBack />
   if (!mine.shown || !mine.waiting) return null
-  return <LeaveWaitingCard r={mine.waiting} />
+  return <LeaveWaitingCard r={mine.waiting} onTakenBack={() => setTakenBack(true)} />
+}
+
+/** "Request taken back.", where the waiting card was; focus lands on it (the card and its button are gone). */
+export function TakenBack() {
+  const t = useT()
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+  }, [])
+  return (
+    <div ref={ref} tabIndex={-1} className="outline-none">
+      <Banner tone="good">{t('roster.requestTakenBack')}</Banner>
+    </div>
+  )
 }
 
 /** Whether the barber sees Ask for leave, and his waiting request if any. */
@@ -56,7 +72,7 @@ function useAskLeave() {
 }
 
 /** "You asked for leave … Waiting for the owner." and Take back request. */
-export function LeaveWaitingCard({ r }: { r: LeaveRequest }) {
+export function LeaveWaitingCard({ r, onTakenBack }: { r: LeaveRequest; onTakenBack?: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
@@ -70,6 +86,7 @@ export function LeaveWaitingCard({ r }: { r: LeaveRequest }) {
       await rosterApi.takeBack(r.id)
       qc.setQueryData(rosterKeys.mine, { ...r, status: 'TAKEN_BACK' })
       refreshLeave(qc)
+      onTakenBack?.()
     } catch (e) {
       // Answered meanwhile (approved or a no): read it again, the card then says what happened
       if (isApiError(e, 'WRONG_STATUS')) refreshLeave(qc)
@@ -94,10 +111,13 @@ export function LeaveWaitingCard({ r }: { r: LeaveRequest }) {
 export function LeaveSentBanner() {
   const t = useT()
   const location = useLocation()
+  // Gone once the request isn't waiting any more (taken back, or answered)
+  const mine = useMyLeaveRequest(useShop().myRole === 'BARBER')
   const [sent] = useState(() => Boolean((location.state as { leaveSent?: boolean } | null)?.leaveSent))
   useEffect(() => {
     // Said once: a reload or coming back doesn't say it again
     if (sent) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
   }, [sent])
-  return sent ? <Banner tone="good">{t('day.askLeaveSent')}</Banner> : null
+  const waiting = !mine.data || mine.data.status === 'WAITING'
+  return sent && waiting ? <Banner tone="good">{t('day.askLeaveSent')}</Banner> : null
 }

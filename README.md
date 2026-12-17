@@ -887,6 +887,15 @@ locked card names them (owner only). No feature switches.
   when the number changes and then once a minute only while the form is on screen; a refused refresh (429/503) keeps
   the last prices with "Prices may be a minute old." (`day.pricesMayBeOld`). `day.numberBusy` reads "We're busy right
   now: …" (Lakshmi's words already did).
+- App panel round (Ananya UX, Neha payments, Sneha QA): a refused price refresh reuses the last prices only for the
+  same number (Neha P1); Barbers' week keeps focus on ‹ › while loading and after an answer moves it to the next request
+  or the week (P1, P2); Ask for leave reads refusals out with focus on the field and says why for a past day (P4); taking
+  back says "Request taken back." with focus there and "Sent" goes (P5); Today and the Dashboard show the owner a
+  next-step card for leave requests waiting (P6); Back from Barbers' week goes where it was opened from (P7); the
+  birthday row takes focus after Save or Remove (P8); Call me back keeps focus when it fails (P9, `Button keepFocus`);
+  48 × 48 px links on Subscription (P10). Sneha: the 2,000-appointment Today test runs on its own after the others
+  (`npm test`, `Today.scale.test.tsx`, its 2 s budget kept); the fake backend's rewards with no cursor give page 1, and
+  its number reads count 120 distinct numbers an hour (the same number again is free, backend 71103af).
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):

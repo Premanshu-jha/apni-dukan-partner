@@ -114,7 +114,8 @@ export function Inbox() {
     const path = safePath(item.url, item.type)
     // A message with no screen of its own here (or one this version doesn't know): Today, saying what it was about,
     // so a tap is never a dead end
-    if (path) navigate(path)
+    // Screens that go back where they were opened from (cameFrom) come back here
+    if (path) navigate(path, { state: { from: '/notifications' } })
     else navigate('/', { state: { aboutMessage: titleOf(item) } })
   }
 

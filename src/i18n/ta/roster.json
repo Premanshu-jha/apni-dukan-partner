@@ -20,5 +20,9 @@
   "leaveApproved": "உங்கள் லீவுக்கு அனுமதி கிடைத்தது",
   "leaveDeclined": "உங்கள் லீவு கோரிக்கைக்கு அனுமதி கிடைக்கவில்லை.",
   "leaveClosed": "உங்கள் லீவு கோரிக்கை மூடப்பட்டது. ஓனரிடம் கேளுங்கள்.",
-  "leaveLapsed": "உங்கள் லீவு கோரிக்கைக்கு நேரத்தில் பதில் வரவில்லை. ஓனரிடம் கேளுங்கள்."
+  "leaveLapsed": "உங்கள் லீவு கோரிக்கைக்கு நேரத்தில் பதில் வரவில்லை. ஓனரிடம் கேளுங்கள்.",
+  "askPastDay": "The first day can't be in the past.",
+  "requestTakenBack": "Request taken back.",
+  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
+  "openWeek": "Open Barbers' week"
 }

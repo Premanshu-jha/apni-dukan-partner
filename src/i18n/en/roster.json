@@ -20,5 +20,9 @@
   "leaveApproved": "Your leave is approved",
   "leaveDeclined": "Your leave request wasn't approved.",
   "leaveClosed": "Your leave request was closed. Ask the owner.",
-  "leaveLapsed": "Your leave request wasn't answered in time. Ask the owner."
+  "leaveLapsed": "Your leave request wasn't answered in time. Ask the owner.",
+  "askPastDay": "The first day can't be in the past.",
+  "requestTakenBack": "Request taken back.",
+  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
+  "openWeek": "Open Barbers' week"
 }

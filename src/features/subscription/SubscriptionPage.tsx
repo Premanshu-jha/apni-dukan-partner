@@ -563,9 +563,9 @@ function Details({
           <li>{t('subscription.goodNoRefund')}</li>
         </ul>
         <div className="mt-1 flex flex-wrap gap-x-4">
-          <Link to="/refunds" className="inline-flex min-h-12 items-center text-link underline">{t('subscription.refundPolicy')}</Link>
-          <Link to="/terms" className="inline-flex min-h-12 items-center text-link underline">{t('subscription.terms')}</Link>
-          <Link to={writeToUs} className="inline-flex min-h-12 items-center text-link underline">{t('subscription.askUs')}</Link>
+          <Link to="/refunds" className="inline-flex min-h-12 min-w-12 items-center justify-center text-link underline">{t('subscription.refundPolicy')}</Link>
+          <Link to="/terms" className="inline-flex min-h-12 min-w-12 items-center justify-center text-link underline">{t('subscription.terms')}</Link>
+          <Link to={writeToUs} className="inline-flex min-h-12 min-w-12 items-center justify-center text-link underline">{t('subscription.askUs')}</Link>
         </div>
       </Card>
       {/* The bigger plans: one plain card at the end, the owner only */}

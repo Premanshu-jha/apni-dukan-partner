@@ -23,6 +23,31 @@ import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
 import { walkInPricing, type WalkInPricing } from '../../api/pro'
 import { byReward, CounterLoyaltyLine, useCounterLoyalty } from '../loyalty/counter'
 
+/** The last prices read, for which number and which time. */
+export interface LastPrices {
+  mobile: string | null
+  at: string | null
+  pricing: WalkInPricing
+}
+
+/**
+ * The prices the form shows. Read: as read. A refresh refused (429 TOO_MANY_REQUESTS, 503 SERVICE_BUSY): the last prices
+ * only when they were read for this same number and time (`stale`: "Prices may be a minute old"); for another number
+ * (its reward may differ) nothing, so the form says the offer wasn't checked and Start goes through the backend's price
+ * check (409 PRICE_CHANGED says the total now). Any other failure: nothing, as before.
+ */
+export function pricesShown(
+  q: { data?: WalkInPricing; isError: boolean; error: unknown },
+  last: LastPrices | null,
+  mobile: string | null,
+  at: string | null,
+): { pricing: WalkInPricing | undefined; stale: boolean } {
+  if (!q.isError) return { pricing: q.data, stale: false }
+  const refused = isApiError(q.error, 'TOO_MANY_REQUESTS') || isApiError(q.error, 'SERVICE_BUSY')
+  if (refused && last && last.at === at && last.mobile === mobile) return { pricing: last.pricing, stale: true }
+  return { pricing: undefined, stale: false }
+}
+
 /**
  * How the walk-in prices are read again: every minute, and only while the form is on screen (not while the app is in
  * the background or the tab hidden), never more than once a minute (coming back to the app reads only prices older
@@ -106,12 +131,9 @@ export function WalkIn() {
   })
   // The last prices read (and for which number), kept for when a refresh is refused for the lookups' count (429) or
   // busy (503): the number's reads share one count of 120 an hour (backend f91e838), so a refresh may be turned away
-  const lastPrices = useRef<{ mobile: string | null; at: string | null; pricing: WalkInPricing } | null>(null)
+  const lastPrices = useRef<LastPrices | null>(null)
   if (prices.data && !prices.isError && !prices.isPlaceholderData) lastPrices.current = { mobile, at: later, pricing: prices.data }
-  const refused = isApiError(prices.error, 'TOO_MANY_REQUESTS') || isApiError(prices.error, 'SERVICE_BUSY')
-  // Refused: the last prices for this time stay, said to be maybe a minute old (another number's reward never carries over)
-  const stale = refused && lastPrices.current && lastPrices.current.at === later ? lastPrices.current : null
-  const pricing = prices.isError ? (stale ? { prices: stale.pricing.prices, reward: stale.mobile === mobile ? stale.pricing.reward : null } : undefined) : prices.data
+  const { pricing, stale } = pricesShown(prices, lastPrices.current, mobile, later)
   const notAllowed = isApiError(options.error, 'WALK_INS_NOT_ALLOWED') || isApiError(prices.error, 'WALK_INS_NOT_ALLOWED')
   const nobody = isApiError(options.error, 'NO_BARBER_FOR_SERVICES')
   // Prices that couldn't be read again aren't shown as "now": the own prices, with a note saying the offer wasn't checked

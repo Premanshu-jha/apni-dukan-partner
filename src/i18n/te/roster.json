@@ -20,5 +20,9 @@
   "leaveApproved": "మీ సెలవు మంజూరైంది",
   "leaveDeclined": "మీ సెలవు రిక్వెస్ట్ మంజూరు కాలేదు.",
   "leaveClosed": "మీ సెలవు రిక్వెస్ట్ మూసేశాం. ఓనర్‌ని అడగండి.",
-  "leaveLapsed": "మీ సెలవు రిక్వెస్ట్‌కి సమయానికి జవాబు రాలేదు. ఓనర్‌ని అడగండి."
+  "leaveLapsed": "మీ సెలవు రిక్వెస్ట్‌కి సమయానికి జవాబు రాలేదు. ఓనర్‌ని అడగండి.",
+  "askPastDay": "The first day can't be in the past.",
+  "requestTakenBack": "Request taken back.",
+  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
+  "openWeek": "Open Barbers' week"
 }

@@ -461,16 +461,15 @@ for (const lang of ['te', 'hi'] as const) {
   })
 }
 
-test('a number’s prices refused as busy (503; one count with the lookups, 21R.23): the last prices stay, "may be a minute old", Start works', async ({ page, context, api }) => {
+test('a new number’s prices refused as busy (503; one count with the lookups): no other number’s prices; "not checked", and Start goes through the price check', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('PRO')
   await walkInTo(page)
   await expect(total(page)).toContainText('₹200')
   api.pricesBusy = 1
   await phoneBox(page).fill('9848022223')
-  await expect(page.getByText('Prices may be a minute old.')).toBeVisible()
-  await expect(total(page)).toContainText('₹200')
-  await expect(total(page)).not.toContainText("Couldn't check")
+  await expect(page.getByText("Couldn't check the salon's offer, so these are the usual prices.", { exact: false })).toBeVisible()
+  await expect(page.getByText('Prices may be a minute old.')).toHaveCount(0)
   const start = page.getByRole('button', { name: /^Start now with/ })
   await expect(start).toBeEnabled()
   await start.click()
@@ -479,4 +478,23 @@ test('a number’s prices refused as busy (503; one count with the lookups, 21R.
   expect(adds.map((a) => (a.body as { expectedPricePaise: number }).expectedPricePaise)).toEqual([20_000])
   // One read for the number, never a burst: the refused one only
   expect(api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins/prices')).toHaveLength(1)
+})
+
+test('Ananya P9: Call me back keeps focus while it asks and when it fails', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  await page.goto('/help')
+  const button = page.getByRole('button', { name: 'Call me back' })
+  await expect(button).toBeVisible()
+  await page.route('**/api/v1/help/callback', async (r) => {
+    if (r.request().method() !== 'POST') return r.fallback()
+    await new Promise((done) => setTimeout(done, 500))
+    await r.abort('internetdisconnected')
+  })
+  await button.focus()
+  await button.press('Enter')
+  await expect(button).toHaveAttribute('aria-disabled', 'true')
+  await expect(button).toBeFocused()
+  await expect(page.getByText(/offline/)).toBeVisible()
+  await expect(button).toBeFocused()
 })

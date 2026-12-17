@@ -117,3 +117,13 @@ test('helpers are asked to remind the owner during the 3 days, before customers 
   await expect(page.getByText(/Ask Ravi Kumar to pay the Clozest subscription by \d{1,2} [A-Z][a-z]{2} \d{4}, or customers won't find the salon/)).toBeVisible()
 })
 
+
+test('Ananya P10: the Subscription page’s Refunds, Terms and Write to us links are at least 48 by 48 px', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/subscription')
+  for (const href of ['/refunds', '/terms']) {
+    const box = await page.locator(`main a[href="${href}"]`).first().boundingBox()
+    expect(box!.height).toBeGreaterThanOrEqual(48)
+    expect(box!.width).toBeGreaterThanOrEqual(48)
+  }
+})

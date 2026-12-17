@@ -97,7 +97,7 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
       ) : waiting.isPending ? null : (
         <>
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button variant="secondary" className="min-h-14 font-semibold" busy={busy} onClick={() => void ask()}>
+          <Button variant="secondary" keepFocus className="min-h-14 font-semibold" busy={busy} onClick={() => void ask()}>
             <PhoneIcon />
             {t('help.callMeBack')}
           </Button>

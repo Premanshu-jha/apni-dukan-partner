@@ -396,3 +396,21 @@ for (const lang of ['te', 'ta'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+test('Ananya P8: after Save or Remove birthday, focus goes to the Birthday row and it is read out', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  customers(api)
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
+  await page.goto('/salon/customers/c4')
+  await page.getByRole('button', { name: 'Add birthday' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Birthday of Raju' })
+  await sheet.getByLabel('Month', { exact: true }).selectOption({ label: 'Dec' })
+  await sheet.getByLabel('Day', { exact: true }).selectOption('15')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Birthday saved.' })).toBeAttached()
+  await expect(page.getByText('15 Dec', { exact: true })).toBeFocused()
+  await page.getByRole('button', { name: 'Remove birthday' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Birthday removed.' })).toBeAttached()
+  await expect(page.locator('dd span[tabindex="-1"]').first()).toBeFocused()
+})
