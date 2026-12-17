@@ -619,7 +619,7 @@ moves to 30 days from then if that is later (`SubscriptionStore.java:33-36, 489-
 whose paid month ends before the new trial end counts as in the trial again (`PlanRules.inTrial`), so it has Grow; a
 paid month that runs later keeps the trial's plan (Grow) too, because pre-release payments carry no plan
 (`PlanRules` javadoc: "a row without a plan counts as the trial's"). "At no extra cost": nothing more is charged for
-those days. **Two conditions for Rahul:**
+those days. **Three conditions for Rahul:**
 - Send it only after the trials have actually moved: once `subscription_enforcement` has its row
   (`SubscriptionService.beginEnforcement`), not just once `release_marks` exists. Today `PlanLaunchStore.due`
   (`PlanLaunchStore.java:28-36`) doesn't check that, so on a server without payments set up the notice would promise
