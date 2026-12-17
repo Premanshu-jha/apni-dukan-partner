@@ -631,6 +631,9 @@ long.
 > **In the app (at once):** You → Delete my account. We send a code to your phone; enter it, and your account is
 > deleted. Your upcoming bookings are cancelled.
 >
+> If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after
+> missed bookings, you can delete once the pause ends.
+>
 > **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
 > +91 63016 47629 from your account's number, and say "Delete my Clozest account". If we can't tell that it is you,
 > we send a code to your account's number first. We delete it within 15 days and tell you when it is done.
@@ -657,13 +660,16 @@ long.
 >
 > This page is for the Clozest Partner app (by Clozest Network Private Limited), for salon owners, helpers and barbers.
 >
-> **First, if you own a salon:** close it or hand it over (the app asks you to, under You → Delete my account).
-> Closing stops your AutoPay
+> **First, if you own a salon:** close it or hand it over. Under You, the app says "To delete your account, close or
+> hand over your shop first.", with the links to do it. Closing stops your AutoPay
 > at Razorpay and stops a Google Play subscription renewing. Days already paid are not refunded (refund policy). If
 > you can't use the app, ask us as below and we close the salon for you first.
 >
 > **In the app (at once):** You → Delete my account. We send a code to your phone; enter it, and your account is
 > deleted. Bookings you made as a customer are cancelled.
+>
+> If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after
+> missed bookings, you can delete once the pause ends.
 >
 > **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
 > +91 63016 47629 from your account's number, and say "Delete my Clozest Partner account". If we can't tell that it
@@ -687,6 +693,11 @@ long.
 
 ### 6.3 Sources, law, and what must be built first
 
+- When deleting is refused: backend README "Deleting an account" (409 `BOOKING_SOON`: a booking starts within the
+  hour or is in progress; 409 `BOOKING_BLOCKED`: online booking is blocked). An owner sees `profile.deleteFirst*`
+  under You instead of the button (partner `roles.ts` `deleteAccount: !owner`, `Profile.tsx:284-292`).
+- "We send a code to your account's number first": being built for hand-made and phone tickets (Kiran,
+  `fix/recheck-kiran`); the page goes live only with it.
 - The app's own words: partner and customer `profile.json` `deleteMyAccount`, `deleteWarning*` (mains above): "You",
   "Delete my account", upcoming bookings cancelled. Meera takes them from the i18n files, not retyped (lessons §2).
 - Deleted at once: partner `keepClose`, customer `keepDelete` (live) with the drafts' birthday (3.3); backend README
