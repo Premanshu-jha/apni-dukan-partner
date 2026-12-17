@@ -62,6 +62,6 @@
   "loyaltyDue": "அடுத்த வருகைக்கு {percent}% தள்ளுபடி",
   "loyaltyRewards": {"one": "1 ரிவார்டு கொடுக்கப்பட்டது", "other": "{count} ரிவார்டுகள் கொடுக்கப்பட்டன"},
   "loyaltyNoNumber": "வாக்-இன்கள் நம்பர் கொடுத்தால் மட்டுமே லாயல்டியில் எண்ணப்படும்.",
-  "birthdaySaved": "Birthday saved.",
-  "birthdayRemoved": "Birthday removed."
+  "birthdaySaved": "பிறந்தநாள் சேமிக்கப்பட்டது.",
+  "birthdayRemoved": "பிறந்தநாள் நீக்கப்பட்டது."
 }

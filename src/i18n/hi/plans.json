@@ -99,5 +99,5 @@
   "fWhatsAppCaps": "WhatsApp: Grow पर महीने में {grow} तक मैसेज, Pro पर {pro}। हर महीने की 1 तारीख़ से गिनती फिर शुरू होती है।",
   "waUsed": "इस महीने WhatsApp: {cap} में से {used} इस्तेमाल",
   "waUsedUp": "इस महीने के {cap} WhatsApp मैसेज ख़त्म हो गए। ऐप नोटिफ़िकेशन जाते रहते हैं। {day} से WhatsApp फिर शुरू होगा।",
-  "waNotLive": "WhatsApp messages aren't on yet."
+  "waNotLive": "WhatsApp मैसेज अभी शुरू नहीं हुए हैं।"
 }

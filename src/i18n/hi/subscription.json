@@ -95,5 +95,5 @@
   "bannerPaidEndsApp": "आपका पेमेंट किया हुआ महीना {day} को खत्म होगा। उसके बाद यहाँ ₹{price} महीना पेमेंट करें ताकि ग्राहक आपके यहाँ बुक करते रहें।",
   "googlePlayAlreadyOwned": "आपका Google अकाउंट पहले से एक Clozest सब्सक्रिप्शन के लिए पेमेंट कर रहा है। उसे Play Store › Payments & subscriptions में देखें, या हमें लिखें।",
   "autoPayStopPending": "आपका AutoPay बंद किया जा रहा है। Razorpay ने अभी तक इसे पक्का नहीं किया है।",
-  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet."
+  "googlePlayStopPending": "आपका Google Play रिन्यूअल बंद किया जा रहा है। Google ने अभी तक इसे पक्का नहीं किया है।"
 }

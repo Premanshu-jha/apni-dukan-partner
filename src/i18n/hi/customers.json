@@ -62,6 +62,6 @@
   "loyaltyDue": "अगली विज़िट पर {percent}% छूट",
   "loyaltyRewards": {"one": "{count} इनाम दिया", "other": "{count} इनाम दिए"},
   "loyaltyNoNumber": "वॉक-इन सिर्फ़ नंबर के साथ लॉयल्टी में गिने जाते हैं।",
-  "birthdaySaved": "Birthday saved.",
-  "birthdayRemoved": "Birthday removed."
+  "birthdaySaved": "जन्मदिन सेव हो गया।",
+  "birthdayRemoved": "जन्मदिन हटा दिया।"
 }

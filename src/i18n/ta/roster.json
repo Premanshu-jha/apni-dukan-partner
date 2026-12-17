@@ -21,8 +21,8 @@
   "leaveDeclined": "உங்கள் லீவு கோரிக்கைக்கு அனுமதி கிடைக்கவில்லை.",
   "leaveClosed": "உங்கள் லீவு கோரிக்கை மூடப்பட்டது. ஓனரிடம் கேளுங்கள்.",
   "leaveLapsed": "உங்கள் லீவு கோரிக்கைக்கு நேரத்தில் பதில் வரவில்லை. ஓனரிடம் கேளுங்கள்.",
-  "askPastDay": "The first day can't be in the past.",
-  "requestTakenBack": "Request taken back.",
-  "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
-  "openWeek": "Open Barbers' week"
+  "askPastDay": "முதல் நாள் கடந்துபோன நாளாக இருக்கக்கூடாது.",
+  "requestTakenBack": "கோரிக்கை திரும்பப் பெறப்பட்டது.",
+  "waitingCard": {"one": "1 லீவு கோரிக்கை உங்கள் பதிலுக்காகக் காத்திருக்கிறது.", "other": "{count} லீவு கோரிக்கைகள் உங்கள் பதிலுக்காகக் காத்திருக்கின்றன."},
+  "openWeek": "பார்பர்களின் வாரத்தைத் திறங்கள்"
 }
