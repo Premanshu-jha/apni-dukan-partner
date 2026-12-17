@@ -12,7 +12,8 @@ export interface WeekBarber {
   name: string
   /** His hours that day; [] when off; null in a past week (weekly hours keep no history) */
   hours: Array<{ from: string; to: string }> | null
-  off: boolean
+  /** Off by his weekly hours; null in a past week (who was off isn't kept) */
+  off: boolean | null
   leave: boolean
   breaks: number
 }

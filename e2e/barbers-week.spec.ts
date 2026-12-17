@@ -308,7 +308,7 @@ test('31: a request whose days passed while waiting lapses; the barber is told a
   api.growPro.roster.ask('st2', 'Imran', addDays(todayIst(), -3), addDays(todayIst(), -1))
   await page.goto('/salon/leave')
   await expect(page.getByLabel('First day')).toBeVisible()
-  await expect(page.getByText(/Your leave request (was closed|wasn't answered in time)\. Ask the owner\./)).toBeVisible()
+  await expect(page.getByText("Your leave request wasn't answered in time. Ask the owner.")).toBeVisible()
   expect(api.growPro.roster.requests[0].status).toBe('LAPSED')
   expect(api.growPro.roster.sent).toEqual([{ to: 'st2', type: 'SALON_LEAVE_LAPSED', url: '/salon/leave' }])
 })

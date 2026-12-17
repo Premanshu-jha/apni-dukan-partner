@@ -15,5 +15,6 @@
   "approved": "Leave saved for {name}. They get a message.",
   "declined": "{name} gets a message that it's a no.",
   "requestGone": "{name} took this request back.",
-  "requestDone": "{name}'s request was already answered or closed."
+  "requestDone": "{name}'s request was already answered or closed.",
+  "askTooFar": "You can ask for leave up to {days} days ahead."
 }

@@ -50,6 +50,8 @@ describe('Barbers’ week: weeks start Monday (India dates)', () => {
     expect(barberLine(b({ hours: null, breaks: 1 }), true)).toEqual({ kind: 'work', times: [], breaks: 1 })
     // A past week doesn't know who was off (no history of weekly hours): only leave and breaks
     expect(barberLine(b({ off: true, hours: null }), true)).toEqual({ kind: 'work', times: [], breaks: 0 })
+    // As api.md sends a past week: off and hours null
+    expect(barberLine(b({ off: null, hours: null, breaks: 2 }), true)).toEqual({ kind: 'work', times: [], breaks: 2 })
     expect(barberLine(b({ off: true, leave: true, hours: null }), true)).toEqual({ kind: 'leave' })
   })
 
@@ -74,6 +76,9 @@ describe('Ask for leave: the form’s checks and the last answer', () => {
     expect(checkAsk('2026-12-24', '2026-12-23', today)?.field).toBe('to')
     expect(checkAsk('2026-12-16', '2026-12-18', today)?.field).toBe('from')
     expect(checkAsk('', '2026-12-18', today)?.field).toBe('from')
+    // Up to 90 days ahead (2027-03-17), the reason under the last day
+    expect(checkAsk('2027-03-10', '2027-03-17', today)).toBeNull()
+    expect(checkAsk('2027-03-10', '2027-03-18', today)).toEqual({ field: 'to', error: 'You can ask for leave up to 90 days ahead.' })
   })
 
   const r = (over: Partial<LeaveRequest>): LeaveRequest => ({
@@ -84,7 +89,7 @@ describe('Ask for leave: the form’s checks and the last answer', () => {
     expect(lastOutcome(r({ status: 'APPROVED' }), today)).toEqual({ tone: 'good', text: 'Your leave is approved' })
     expect(lastOutcome(r({ status: 'DECLINED' }), today)?.text).toBe('Your leave request got a no')
     expect(lastOutcome(r({ status: 'CLOSED' }), today)?.text).toBe('Your leave request was closed. Ask the owner.')
-    expect(lastOutcome(r({ status: 'LAPSED', from: '2026-12-15', to: '2026-12-16' }), today)?.tone).toBe('warn')
+    expect(lastOutcome(r({ status: 'LAPSED', from: '2026-12-15', to: '2026-12-16' }), today)).toEqual({ tone: 'warn', text: "Your leave request wasn't answered in time. Ask the owner." })
     expect(lastOutcome(r({ status: 'APPROVED', to: '2026-12-09' }), today)).toBeNull()
     expect(lastOutcome(r({ status: 'APPROVED', to: '2026-12-10' }), today)).not.toBeNull()
     expect(lastOutcome(r({ status: 'WAITING' }), today)).toBeNull()

@@ -15,5 +15,6 @@
   "approved": "{name} కి సెలవు సేవ్ అయింది. వాళ్లకి మెసేజ్ వెళ్తుంది.",
   "declined": "వద్దు అని {name} కి మెసేజ్ వెళ్తుంది.",
   "requestGone": "{name} ఈ రిక్వెస్ట్‌ని వెనక్కి తీసుకున్నారు.",
-  "requestDone": "{name}'s request was already answered or closed."
+  "requestDone": "{name}'s request was already answered or closed.",
+  "askTooFar": "You can ask for leave up to {days} days ahead."
 }

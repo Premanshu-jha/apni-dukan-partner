@@ -131,7 +131,7 @@ export class RosterMock implements GrowProPart {
           const leave = blocks.some((a) => a.blockType === 'LEAVE' && Date.parse(a.startsAt as string) < to && Date.parse(a.endsAt as string) > from)
           const breaks = blocks.filter((a) => a.blockType === 'BREAK' && Date.parse(a.startsAt as string) >= from && Date.parse(a.startsAt as string) < to).length
           // A past week doesn't know who was off (weekly hours keep no history: backend #114)
-          const off = !past && shifts.length === 0
+          const off = past ? null : shifts.length === 0
           return {
             staffId: s.id, name: s.name,
             hours: past ? null : shifts.map((x) => ({ from: x.start, to: x.end })),

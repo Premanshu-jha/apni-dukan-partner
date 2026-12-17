@@ -5,7 +5,7 @@ import { explain, isApiError, messageOf } from '../../api/errors'
 import { refreshLeave, rosterApi, rosterKeys, useMyLeaveRequest, type LeaveRequest } from '../../api/roster'
 import { subscriptionKeys } from '../../api/subscription'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
-import { hasText, t, useT } from '../../i18n'
+import { t, useT } from '../../i18n'
 import { addDays, isDate } from '../../lib/ist'
 import { unsavedWarning } from '../../lib/unsaved'
 import { useTodayIst } from '../../lib/useNow'
@@ -20,6 +20,7 @@ export function checkAsk(from: string, to: string, today: string): { field: 'fro
   if (!isDate(to)) return { field: 'to', error: t('day.pickFirstLast') }
   if (from < today) return { field: 'from', error: t('day.pickFirstLast') }
   if (to < from) return { field: 'to', error: t('day.lastAfterFirst') }
+  if (to > addDays(today, AHEAD_DAYS)) return { field: 'to', error: t('roster.askTooFar', { days: AHEAD_DAYS }) }
   if (to > addDays(from, MAX_LEAVE_DAYS - 1)) return { field: 'to', error: t('day.leaveTooLong', { days: MAX_LEAVE_DAYS }) }
   return null
 }
@@ -31,11 +32,8 @@ export function lastOutcome(r: LeaveRequest | null, today: string): { tone: 'goo
   if (r.status === 'DECLINED') return { tone: 'info', text: t('notifications.typeSALON_LEAVE_DECLINED') }
   // The salon dropped to Start while it waited
   if (r.status === 'CLOSED') return { tone: 'warn', text: t('notifications.typeSALON_LEAVE_CLOSED') }
-  // Its days passed while waiting (SALON_LEAVE_LAPSED, backend #114): its own words once the type's key is in
-  if (r.status === 'LAPSED') {
-    const key = hasText('notifications.typeSALON_LEAVE_LAPSED') ? 'notifications.typeSALON_LEAVE_LAPSED' : 'notifications.typeSALON_LEAVE_CLOSED'
-    return { tone: 'warn', text: t(key) }
-  }
+  // Its days passed while waiting (SALON_LEAVE_LAPSED, backend #114)
+  if (r.status === 'LAPSED') return { tone: 'warn', text: t('notifications.typeSALON_LEAVE_LAPSED') }
   return null
 }
 
