@@ -2778,7 +2778,7 @@ export class MockApi {
       const weeklyHere = this.role === 'OWNER' && this.plansView().plan === 'PRO'
       if (method === 'PUT') {
         const extra = Object.keys((body ?? {}) as Json).find((k) => !['morning', 'evening', 'weekly'].includes(k))
-        if (extra) return fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`)
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra })
         if (body.weekly !== undefined && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
         if (body.weekly !== undefined && !weeklyHere) return fail(409, 'PLAN_FEATURE', 'This is part of Clozest Grow and Pro.')
         if (typeof body.morning === 'boolean') this.summaries.morning = body.morning
@@ -2796,7 +2796,7 @@ export class MockApi {
       // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
       const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay']
       const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
-      if (walkInUnknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${walkInUnknown}"`)
+      if (walkInUnknown) return fail(400, 'UNKNOWN_FIELD', `'${walkInUnknown}' is not a field of this request`, { field: walkInUnknown })
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { name: 'must be 2 to 60 letters' })
       }
@@ -2958,7 +2958,7 @@ export class MockApi {
     }
     if (method === 'POST' && takes[p] && body && typeof body === 'object') {
       const unknown = Object.keys(body as Json).find((k) => !takes[p].includes(k))
-      if (unknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${unknown}"`)
+      if (unknown) return fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown })
     }
     if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail, url.searchParams.get('app') === 'play')
     if (p === '/shops/me/subscription/checkout' && method === 'POST') {

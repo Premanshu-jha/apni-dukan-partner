@@ -179,7 +179,7 @@ export class RosterMock implements GrowProPart {
       if (me.role !== 'BARBER' || !me.staffId) { await fail(403, 'NOT_ALLOWED', 'Only a barber asks for his own leave.'); return true }
       if (!grow) { await planFeature(fail); return true }
       const extra = Object.keys(body ?? {}).find((k) => k !== 'from' && k !== 'to')
-      if (extra) { await fail(400, 'UNKNOWN_FIELD', `Unknown field: ${extra}`, { field: extra }); return true }
+      if (extra) { await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }); return true }
       const from = body?.from
       const to = body?.to
       if (!isDay(from)) { await bad('from', 'must be a date'); return true }
@@ -222,7 +222,7 @@ export class RosterMock implements GrowProPart {
       // Whoever may add leave today: the owner
       if (me.role !== 'OWNER') { await fail(403, 'OWNER_ONLY', 'Only the salon owner can add leave.'); return true }
       if (!grow) { await planFeature(fail); return true }
-      if (body && Object.keys(body).length) { await fail(400, 'UNKNOWN_FIELD', `Unknown field: ${Object.keys(body)[0]}`); return true }
+      if (body && Object.keys(body).length) { await fail(400, 'UNKNOWN_FIELD', `'${Object.keys(body)[0]}' is not a field of this request`, { field: Object.keys(body)[0] }); return true }
       if (!r) { await fail(404, 'NOT_FOUND', 'No such leave request.'); return true }
       if (r.status !== 'WAITING') { await fail(409, 'WRONG_STATUS', 'This request was already answered.', { status: r.status }); return true }
       if (one[2] === '/decline') {
