@@ -1,3 +1,4 @@
+import { useWhatsAppLive } from '../../api/whatsapp'
 import { useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
@@ -15,6 +16,7 @@ import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
+import { usePlanFeatures } from '../subscription/features'
 
 export interface ServiceForm {
   name: string
@@ -213,6 +215,9 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
       : { name: '', minutes: '30', rupees: '', from: false, returnDays: '14', icon: null },
   )
   const [form, setForm] = useState<Form>(start)
+  // Grow and Pro: the come-back reminder on WhatsApp and after the customer's own gap (V01's two lines)
+  const ownGap = usePlanFeatures().sees('OWN_GAP')
+  const waLive = useWhatsAppLive(ownGap) === true
   // Something typed or picked: the sheet's Help asks before the sheet (and this) goes
   const dirty = (Object.keys(start) as Array<keyof Form>).some((k) => form[k] !== start[k])
   const [touched, setTouched] = useState(false)
@@ -262,6 +267,13 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
           error={problems.returnDays ?? fieldError(error, 'returnAfterDays')}
         />
         <p className="-mt-2 text-xs text-muted">{t('setup.returnHint')}</p>
+        {ownGap && (
+          <>
+            {/* Only once WhatsApp goes out (backend #132: not set up yet, nothing is sent) */}
+            {waLive && <p className="text-sm text-muted">{t('setup.returnHintWa')}</p>}
+            <p className="text-sm text-muted">{t('setup.returnHintOwnGap')}</p>
+          </>
+        )}
         {error != null && !['name', 'durationMinutes', 'pricePaise', 'returnAfterDays', 'icon'].some((k) => fieldError(error, k)) && <Banner tone="bad">{messageOf(error)}</Banner>}
         <Button busy={busy} onClick={save}>
           {t('common.save')}

@@ -39,6 +39,13 @@ const icons: Record<string, string> = {
   SALON_BOOKING_REASSIGNED: '⇄',
   SALON_CANCELLED_BY_SALON: '✕',
   SALON_WALK_IN_CANCELLED: '✕',
+  // Grow: leave requests (the owner is asked; the barber is answered) and Pro's Monday summary
+  SALON_LEAVE_REQUESTED: '?',
+  SALON_LEAVE_APPROVED: '✓',
+  SALON_LEAVE_DECLINED: '✕',
+  SALON_LEAVE_CLOSED: '!',
+  SALON_LEAVE_LAPSED: '!',
+  SALON_WEEK_SUMMARY: '↗',
   SHOP_APPROVED: '✓',
   SHOP_RECHECKED: '✓',
   SHOP_FIX_ASKED: '!',
@@ -64,9 +71,11 @@ const icons: Record<string, string> = {
   SUBSCRIPTION_PAID: '✓',
   SUBSCRIPTION_FAILED: '!',
   SUBSCRIPTION_STOPPED: '!',
+  SUBSCRIPTION_STOPPED_CLOZEST: '!',
   SUBSCRIPTION_ENDING: '!',
   SUBSCRIPTION_ENDED: '!',
   SUBSCRIPTION_HIDDEN: '!',
+  SUBSCRIPTION_NEW_PLANS: '✦',
 }
 
 const alarming = new Set([
@@ -107,7 +116,8 @@ export function Inbox() {
     const path = safePath(item.url, item.type)
     // A message with no screen of its own here (or one this version doesn't know): Today, saying what it was about,
     // so a tap is never a dead end
-    if (path) navigate(path)
+    // Screens that go back where they were opened from (cameFrom) come back here
+    if (path) navigate(path, { state: { from: '/notifications' } })
     else navigate('/', { state: { aboutMessage: titleOf(item) } })
   }
 

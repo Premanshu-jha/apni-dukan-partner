@@ -93,5 +93,7 @@
   "autoPayFailedGooglePlay": "Google Play ಈ ತಿಂಗಳ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ಬದಲಿಸಿ ಒತ್ತಿ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ.",
   "bannerTrialEndsApp": "ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಅಂದಿನಿಂದ ಇಲ್ಲಿ ತಿಂಗಳಿಗೆ ₹{price} ಕಟ್ಟಿ, ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಲೇ ಇರುತ್ತಾರೆ.",
   "bannerPaidEndsApp": "ನೀವು ಕಟ್ಟಿದ ತಿಂಗಳು {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಅಂದಿನಿಂದ ಇಲ್ಲಿ ತಿಂಗಳಿಗೆ ₹{price} ಕಟ್ಟಿ, ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಲೇ ಇರುತ್ತಾರೆ.",
-  "googlePlayAlreadyOwned": "ನಿಮ್ಮ Google ಖಾತೆ ಈಗಾಗಲೇ ಒಂದು Clozest ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್‌ಗೆ ಕಟ್ಟುತ್ತಿದೆ. ಅದನ್ನು Play Store › Payments & subscriptions ನಲ್ಲಿ ನೋಡಿ, ಅಥವಾ ನಮಗೆ ಬರೆಯಿರಿ."
+  "googlePlayAlreadyOwned": "ನಿಮ್ಮ Google ಖಾತೆ ಈಗಾಗಲೇ ಒಂದು Clozest ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್‌ಗೆ ಕಟ್ಟುತ್ತಿದೆ. ಅದನ್ನು Play Store › Payments & subscriptions ನಲ್ಲಿ ನೋಡಿ, ಅಥವಾ ನಮಗೆ ಬರೆಯಿರಿ.",
+  "autoPayStopPending": "ನಿಮ್ಮ AutoPay ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ. Razorpay ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ.",
+  "googlePlayStopPending": "ನಿಮ್ಮ Google Play ರಿನ್ಯೂವಲ್ ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ. Google ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ."
 }

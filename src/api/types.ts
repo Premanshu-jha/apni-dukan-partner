@@ -524,6 +524,11 @@ export interface Appointment {
   noShowFrom: string | null
   /** The person looking added it (a barber removes only the breaks he added; fixes only walk-ins he added). */
   addedByMe: boolean
+  /**
+   * A walk-in kept for later whose WhatsApp reminder is waiting: when it goes (Grow; api.md 1.6); null otherwise, and
+   * once it went or was cancelled. Optional: an older backend leaves it out.
+   */
+  whatsAppReminderAt?: string | null
 }
 
 export interface HoursBlock {
@@ -794,6 +799,10 @@ export interface SubscriptionView {
   inAppPayFrom?: string | null
   /** The plans (Start, Grow, Pro): the salon's plan, the prices, and any change of plan waiting */
   plans: PlansView
+  /** Razorpay was asked to cancel the AutoPay and hasn't confirmed yet (an admin's stop, a closing): "being stopped" */
+  autoPayStopPending?: boolean
+  /** A Google Play renewal was asked to stop (by Clozest) and Google hasn't confirmed yet: "being stopped" */
+  googlePlayStopPending?: boolean
 }
 
 /** The salon plans, from the smallest. */
@@ -807,6 +816,11 @@ export interface PlansView {
   trialPlan: PlanName
   /** The plans on sale and their monthly prices (a plan not set up isn't listed) */
   prices: Partial<Record<PlanName, number>>
+  /**
+   * Each plan's WhatsApp messages a month (START 0, GROW 150, PRO 300; the trial is GROW), for the cap line in the plan
+   * details. Absent (an older backend): no cap line.
+   */
+  whatsAppCaps?: Partial<Record<PlanName, number>> | null
   /** The plan the next AutoPay charge is on (Razorpay's or Google Play's); null without AutoPay */
   autoPayPlan: PlanName | null
   /** The plan the salon moves to at the next payment (a downgrade, or a trial's AutoPay for another plan) */
@@ -832,10 +846,11 @@ export interface PlansView {
   /** Until when an upgrade can start */
   upgradesUntil?: string | null
   /**
-   * Proposed, not on the backend yet (asked of the backend, 17 Dec): with ?app=play, for a salon whose Razorpay AutoPay
-   * was opened from the Play Store app (user choice billing), the external transaction id first reported to Google for
-   * it. The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId) to get the new
-   * externalTransactionToken for a plan change, which POST /plan?app=play then takes. Absent or null: no token is sent.
+   * With ?app=play, for a Razorpay AutoPay the Play Store app opened: the external transaction id its payments name at
+   * Google (its own "s-<subscription>"; for one made by a plan change, or a card changed in place in the app, that
+   * change's "d-<payment>"). The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId)
+   * to get the change's externalTransactionToken, which POST /plan?app=play then takes. Null on the website, for the
+   * website's AutoPay, and until its first payment is reported (backend feat/grow-pro 7a3cd1c): no token is sent then.
    */
   originalExternalTransactionId?: string | null
 }

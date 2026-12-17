@@ -93,5 +93,7 @@
   "autoPayFailedGooglePlay": "Google Play couldn't take this month's payment. Tap Manage in Play Store and check the payment method.",
   "bannerTrialEndsApp": "Your free trial ends on {day}. From then, pay ₹{price} a month here so customers can keep booking you.",
   "bannerPaidEndsApp": "Your paid month ends on {day}. From then, pay ₹{price} a month here so customers can keep booking you.",
-  "googlePlayAlreadyOwned": "Your Google account already pays for a Clozest subscription. See it in Play Store › Payments & subscriptions, or write to us."
+  "googlePlayAlreadyOwned": "Your Google account already pays for a Clozest subscription. See it in Play Store › Payments & subscriptions, or write to us.",
+  "autoPayStopPending": "Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.",
+  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet."
 }

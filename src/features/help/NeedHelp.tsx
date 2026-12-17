@@ -11,6 +11,7 @@ import { isApiError, messageOf } from '../../api/errors'
 import type { HelpTicket, MyRequest } from '../../api/types'
 import { Banner, Button, Card, Field, Loading, Page, TextArea } from '../../components/ui'
 import { ContactUs } from '../../components/ContactUs'
+import { ProHelpCard } from '../pro/ProHelp'
 import { kiranaOn, SUPPORT_EMAIL } from '../../lib/config'
 import { loadRegisterKind } from '../../lib/registerDraft'
 import { storage } from '../../lib/storage'
@@ -157,6 +158,8 @@ function HelpHome() {
   }
   return (
     <Page title={t('help.title')} back={from ? true : '/'} language={!ready}>
+      {/* Pro: "We reply to Pro salons first" and Call me back, the owner only (P01–P04) */}
+      {ready && <ProHelpCard shop={shop.data} myPhone={user?.phone} />}
       <TalkToUs about={topic ?? from} shopCode={shop.data?.shopCode} />
       {ready ? (
         <div className="flex flex-col gap-1">

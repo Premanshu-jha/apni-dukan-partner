@@ -847,6 +847,111 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — Grow and Pro features (needs backend `feat/grow-pro`; design `design/plan-features` 7479d12)
+
+The App department's round (Kavya, lead; Sana, Varun, Megha): `docs/grow-pro-app/split.md` says who builds what.
+Contract: backend `docs/grow-pro/api.md`. A lower plan doesn't show a higher plan's rows, lines or buttons; only the
+locked card names them (owner only). No feature switches.
+
+**Shared pieces (Kavya):**
+- `src/features/subscription/features.ts`: which plan and role sees each feature (`sees`, `usePlanFeatures`), from the
+  backend's `plans.plan` (the trial is Grow); nothing of Grow or Pro shows while the plan is read or its read failed.
+- `PlanOnly` (`src/app/guards.tsx`): `/salon/week` and `/salon/loyalty` (owner and helpers), `/salon/leave` (a
+  barber) open only on a plan that has them; anyone else goes home.
+- Salon tab: Barbers' week under Barbers (Grow), Loyalty next to Offers (Pro).
+- The design's 102 new words in all six languages (`roster` and `loyalty` are new areas); the leave and Monday summary
+  messages are `notifications.typeSALON_LEAVE_*` and `typeSALON_WEEK_SUMMARY` (the app shows only `SALON_` types).
+  A filled-in value is set apart from the Telugu, Hindi, Kannada and Marathi word after it, as the app's other words
+  are (25 places, for Lakshmi to check).
+- e2e: `e2e/growPro/` (a part per stream behind `MockApi.growPro`) and `MockApi.onPlan(plan)`.
+- After the streams (Pooja's final drafts, `design/policy-plans` d9937c9; copy decision #13; Deepak): `loyalty.terms`
+  word for word (12 months for an earned reward too, the lower price per service, the salon closing); the plans' cap line
+  `plans.fWhatsAppCaps` ("Up to {grow} … (Pro: {pro}). After that, none until the 1st.") from `plans.whatsAppCaps`, none
+  without them (it replaces `plans.fWhatsApp`); Call me back's lines say the day and the time ("Asked at {day}, {time}.
+  We'll call you on {phone}. Our call hours are 10 AM–7 PM."). hi, te, ta, kn, mr by Lakshmi
+  (`feat/grow-pro-app-i18n-3`); fit checked at 360 px with 130% text in all five (Loyalty, the plan screen, Help asked
+  in and out of call hours).
+- Then (Claude's English decisions from Lakshmi's notes): Call me back reads "Asked today at 3:12 PM", "yesterday at"
+  or "on Mon 14 Dec at" (`help.callBackWhen*`, a `{when}` phrase); the cap line names both plans ("WhatsApp: up to
+  {grow} messages a month on Grow, {pro} on Pro. The count starts again on the 1st of each month."). Inbox's own titles
+  for the leave notices follow the backend's English (`notices/en.properties`, feat/grow-pro cb4de1d); the Ask for leave
+  screen has its own sentences (`roster.leave*`); the unused `notifications.weekSummaryBody` is gone. The changed
+  English stands in the five other languages until Lakshmi writes them.
+- Backend feat/grow-pro d5bd0d2: the counter's number lookups can be busy (503 `SERVICE_BUSY`): tried again after
+  Retry-After, then one plain line (`day.numberBusy`) with Try again, the number kept, never "no number"; they share one
+  count of 120 an hour (the fake backend too). A STOP shows only where the number has a completed walk-in (the fake
+  backend's `completedHere`). Subscription says an AutoPay stop Razorpay hasn't confirmed is "being stopped"
+  (`autoPayStopPending`, `subscription.autoPayStopPending`). A hand-over to the review number or a test phone: 409
+  `HANDOVER_NOT_ALLOWED` (`error.HANDOVER_NOT_ALLOWED`). English in the five other languages until Lakshmi.
+- Backend f91e838 (21R.23): the walk-in prices for a typed number count on the same 120 an hour, so they're read once
+  when the number changes and then once a minute only while the form is on screen; a refused refresh (429/503) keeps
+  the last prices with "Prices may be a minute old." (`day.pricesMayBeOld`). `day.numberBusy` reads "We're busy right
+  now: …" (Lakshmi's words already did).
+- App panel round (Ananya UX, Neha payments, Sneha QA): a refused price refresh reuses the last prices only for the
+  same number (Neha P1); Barbers' week keeps focus on ‹ › while loading and after an answer moves it to the next request
+  or the week (P1, P2); Ask for leave reads refusals out with focus on the field and says why for a past day (P4); taking
+  back says "Request taken back." with focus there and "Sent" goes (P5); Today and the Dashboard show the owner a
+  next-step card for leave requests waiting (P6); Back from Barbers' week goes where it was opened from (P7); the
+  birthday row takes focus after Save or Remove (P8); Call me back keeps focus when it fails (P9, `Button keepFocus`);
+  48 × 48 px links on Subscription (P10). Sneha: the 2,000-appointment Today test runs on its own after the others
+  (`npm test`, `Today.scale.test.tsx`, its 2 s budget kept); the fake backend's rewards with no cursor give page 1, and
+  its number reads count 120 distinct numbers an hour (the same number again is free, backend 71103af).
+- Backend #132 (Kiran): while WhatsApp isn't set up (`live: false` on GET /salon/whatsapp/month) nothing promises a
+  WhatsApp message (no cap line, no count: "WhatsApp messages aren't on yet.", no "get it on WhatsApp" on Services; the
+  tick, Add birthday and the kept-time line already follow the backend's `available`, `canAddBirthday`,
+  `whatsAppReminderAt`). Backend #129 (Rahul): SUBSCRIPTION_NEW_PLANS opens `/terms` (now a message screen, in sw.js
+  too), with its icon and `notifications.typeSUBSCRIPTION_NEW_PLANS`.
+- Backend e42a052: SUBSCRIPTION_STOPPED_CLOZEST has its icon and `notifications.typeSUBSCRIPTION_STOPPED_CLOZEST`;
+  Subscription says a Google Play renewal stop Google hasn't confirmed is "being stopped" (`googlePlayStopPending`,
+  `subscription.googlePlayStopPending`). START works in six languages on the backend; the app keeps naming the word
+  START (understood in every language), so no app text changes.
+
+**Stream A (Sana):**
+- The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
+  the new tick (W01; the old `walkInWhatsapp*` keys gone), a yes here as a line (W12, W14), the old words' line and
+  the tick (W13), STOP's line (W05), used up (W04), nothing on Start (W06) or while the plan or the number isn't
+  read. `whatsappOk: true` only when the tick is shown and ticked (with `waWords` 2026-12-17), never false; birthdays month first, only after the
+  tick or under a yes without one (`src/features/customers/Birthday.tsx`).
+- Today: "They get a WhatsApp reminder 1 hour before." for a kept time with `whatsAppReminderAt` (W07).
+- Customer page: WhatsApp and Birthday rows, Add (a sheet) and Remove birthday, an online customer's own birthday
+  (`CustomerWhatsApp.tsx`, C01–C07).
+- The WhatsApp cap under Grow's and Pro's lists (`plans.whatsAppCaps`), this month's count or used up in What's in (S01–S03); Services'
+  own-gap lines (V01). New calls: `src/api/whatsapp.ts`. New words: `error.PLAN_FEATURE`, `error.BIRTHDAY_NEEDS_YES`
+  (English in all six, for Lakshmi).
+
+**Stream B (Varun):**
+- Barbers' week (`/salon/week`, R01–R06; `src/features/roster/BarbersWeek.tsx`, `week.ts`): a card per day Monday to
+  Sunday (weeks start Monday 00:00 India time), a line per barber (his times, Off, Leave, breaks; a past week only Leave
+  and breaks, as backend #114 keeps no history of who was off), Closed on weekly closed days and holidays, ‹ › a week (12 weeks back to 90 days ahead, the arrows
+  greyed at the ends, the week kept in `?monday=`), a day card opens that day on Today, the busy-hour line. The owner
+  answers the oldest waiting leave request at the top (Approve / Say no; bookings in the way listed as today's leave
+  lists them; taken back says so). The Salon tab row says how many requests wait (`roster/rows.ts`).
+- Ask for leave (`/salon/leave`, L01–L04; `AskLeave.tsx`, `AskLeaveParts.tsx`): the barber's own button beside Add break
+  on Today, two dates and no reason, one at a time (the waiting card with Take back under the action row), the owner's
+  answer or a closed request said on the screen.
+- API: `src/api/roster.ts` (api.md §3); fake backend `e2e/growPro/rosterMock.ts` (MockApi hands itself over, so the
+  week comes from the same barbers, hours, closed days and board). New word: `roster.requestDone` (English in all six
+  languages, for Lakshmi).
+
+**Stream C (Megha):**
+- Loyalty (`/salon/loyalty`, Pro; `src/features/loyalty/Loyalty.tsx`): the rule (every 6th visit 50% off from the
+  first day of Pro), the terms customers see, and the rewards given (who, how much, which day, which barber; 30 a page,
+  Show more). The owner changes the two numbers (4–10 visits, 10–100%), checked in the field; Save appears after a
+  change, a change not saved asks before leaving; helpers read. The Salon tab row says the rule.
+- At the counter and on the Customer page (`src/features/loyalty/counter.tsx`, one line each in `WalkIn.tsx` and
+  `CustomerDetail.tsx`): with a typed number the form's prices come from POST /salon/walk-ins/prices (the backend
+  prices the reward; the app computes no money): the visit ("this is visit 4 of 6"), the reward this visit (own price
+  struck, "loyalty reward"), or "the reward stays" when an offer is lower; no number: it counts only with one. An
+  earned reward is still shown in the 30 days after leaving Pro. The Customer page: count, the reward, rewards given.
+- "Did my offer work?" on each ended offer (Pro, owner and helpers): visits in its hours and the usual, or only the
+  count when the salon is too new. One batch read per 30 ended offers, kept (an ended offer's result doesn't change).
+- The Monday summary: a third switch beside the morning and evening ones, the Pro owner only (`weekly`).
+- Priority support (Pro owner): "We reply to Pro salons first." and Call me back at the top of Help; asked once (a
+  second phone sees the same request), the time and their number, "after 10 AM" from 7 PM to 10 AM.
+- The locked card at the end of the Salon tab (owner only): Start names Grow and Pro, Grow names Pro, Pro none;
+  Change plan opens Subscription.
+- Calls in `src/api/pro.ts`; the fake backend's part in `e2e/growPro/proMock.ts`; `weekly` in MockApi's summaries.
+
 ### Unreleased — the plans: Clozest Start, Grow and Pro (needs backend #109 and #111; native level 5)
 
 Riya's design (`design/plans` 67cffe5, words by Lakshmi). The three plans replace the ₹500 single subscription, always
@@ -895,7 +1000,7 @@ backend's `plans.prices`, never from the app.
   `plans.dropped`; an upgrade in the hour before the cutoff is refused before the tap (`plans.upgradeBlocked`); the
   plan calls send `?app=play` in the Play Store app, and POST `/plan` there carries Google Play's
   `externalTransactionToken` for a salon paying with Razorpay in the app (`PlayBilling.changeExternal`, native level 5,
-  `setOriginalExternalTransactionId`; it needs `plans.originalExternalTransactionId` from the backend, not there yet);
+  `setOriginalExternalTransactionId`, from the view's `plans.originalExternalTransactionId`, backend feat/grow-pro 7a3cd1c);
   an upgrade-only cutoff has its own line (`plans.upgradeTooClose`), and a difference refunded for coming too late says
   so (`plans.droppedRefunding` / `droppedRefunded`); one live region under the radios, pills in their descriptions,
   48 px links and header buttons; no "Free trial until" row once paid past it.

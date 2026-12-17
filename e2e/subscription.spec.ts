@@ -117,3 +117,24 @@ test('helpers are asked to remind the owner during the 3 days, before customers 
   await expect(page.getByText(/Ask Ravi Kumar to pay the Clozest subscription by \d{1,2} [A-Z][a-z]{2} \d{4}, or customers won't find the salon/)).toBeVisible()
 })
 
+
+test('Ananya P10: the Subscription page’s Refunds, Terms and Write to us links are at least 48 by 48 px', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/subscription')
+  for (const href of ['/refunds', '/terms']) {
+    const box = await page.locator(`main a[href="${href}"]`).first().boundingBox()
+    expect(box!.height).toBeGreaterThanOrEqual(48)
+    expect(box!.width).toBeGreaterThanOrEqual(48)
+  }
+})
+
+test('AutoPay stopped by Clozest (backend e42a052): its message opens Subscription; a Google Play stop not confirmed yet says "being stopped"', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.inbox.unshift({ id: 'sc1', type: 'SUBSCRIPTION_STOPPED_CLOZEST', title: 'AutoPay stopped by Clozest', body: "Clozest support stopped your salon's AutoPay, so nothing more is charged.", url: '/subscription', sentAt: new Date().toISOString(), read: false })
+  api.googlePlayStopPending = true
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /AutoPay stopped by Clozest/ }).click()
+  await expect(page).toHaveURL(/\/subscription$/)
+  await expect(page.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeVisible()
+  await expect(page.getByText(/AutoPay is being stopped/)).toHaveCount(0)
+})

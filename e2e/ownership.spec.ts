@@ -270,3 +270,17 @@ test('a photo link refused with 403 SHOP_REQUIRED (a token from before a hand-ov
   await expect.poll(() => api.calls.slice(firstLink).some((c) => c.path === '/api/v1/auth/refresh')).toBe(true)
   await expect(page.locator('img[src*="blob.png"]')).toHaveCount(2)
 })
+
+test('a shop is never handed over to the review number or a test phone: 409 HANDOVER_NOT_ALLOWED says so, nothing waits', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.handoverNotAllowed.add('9811155555')
+  await page.getByRole('link', { name: 'You', exact: true }).click()
+  await page.getByRole('link', { name: 'Hand over Shine Unisex Salon' }).click()
+  await page.getByLabel('Their mobile number').fill('9811155555')
+  await page.getByRole('button', { name: 'Send request' }).click()
+  await expect(page.getByText("A shop can't be handed over to this number. Ask Clozest support if you need help.")).toBeVisible()
+  await expect(page.getByText('Waiting for an answer')).toHaveCount(0)
+  expect(api.ownHandover).toBeNull()
+  // What was typed stays, to correct it
+  await expect(page.getByLabel('Their mobile number')).toHaveValue('9811155555')
+})

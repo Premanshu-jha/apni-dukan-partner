@@ -211,6 +211,19 @@ describe('the Subscription page', () => {
     expect(screen.queryByText(/^Change plan any time/)).toBeNull()
   })
 
+  it('an AutoPay stop Razorpay hasn’t confirmed yet: "being stopped", never "stopped"', () => {
+    state.sub = sub({ state: 'PAID', razorpayStatus: 'ACTIVE', autoPayStopPending: true }, { autoPayPlan: null })
+    show()
+    expect(screen.getByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeInTheDocument()
+  })
+
+  it('a Google Play renewal stop Google hasn’t confirmed yet: "being stopped", never "stopped"', () => {
+    state.sub = sub({ state: 'PAID', googlePlay: true, googlePlayStopPending: true }, { autoPayPlan: null })
+    show()
+    expect(screen.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeInTheDocument()
+    expect(screen.queryByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeNull()
+  })
+
   it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {
     state.sub = sub({ state: 'PAID', autoPayFailed: true, razorpayStatus: 'HALTED', canPay: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
     show()
@@ -629,6 +642,17 @@ describe('the review round (Neha, Ananya)', () => {
     state.payOrder.mockRejectedValue(new CheckoutStopped('CLOSED', 'closed'))
     fireEvent.click(screen.getByRole('button', { name: /^Step 1/ }))
     await waitFor(() => expect(state.change).toHaveBeenCalledWith('PRO'))
+  })
+
+  it('in the app, step 2 of a change waiting for that plan asks Google for no new token (the change keeps its own)', async () => {
+    state.app = true
+    state.sub = sub({}, { plan: 'PRO', change: waiting({}), inAppProducts: { PRO: 'clozest_pro' }, originalExternalTransactionId: 'd-pay_K1' })
+    state.change.mockResolvedValue(checkout({ step: 'APPROVE_AUTOPAY', difference: null, autoPay: { keyId: 'k', subscriptionId: 'sub_new' } }))
+    state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' }))
+    await waitFor(() => expect(state.change).toHaveBeenCalledWith('PRO'))
+    expect(state.changeExternal).not.toHaveBeenCalled()
   })
 
   it('on the website, or without the id from the backend: no token is asked for', async () => {

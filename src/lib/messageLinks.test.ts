@@ -4,6 +4,8 @@ import { messageScreen, noScreenTarget } from './messageLinks'
 describe('the screens a message opens (one list for Messages, web push and the app)', () => {
   it('pay, a fix asked for, the licence, the address, photos: each its own screen, with its query', () => {
     expect(messageScreen('/subscription')).toBe('/subscription')
+    // SUBSCRIPTION_NEW_PLANS (backend #129): the terms page
+    expect(messageScreen('/terms')).toBe('/terms')
     // Marked, so a kirana's fix asked for opens More (guards.test)
     expect(messageScreen('/setup')).toBe('/setup?fix=1')
     expect(messageScreen('/setup/document')).toBe('/setup/document')
