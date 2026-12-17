@@ -94,5 +94,5 @@
   "bannerTrialEndsApp": "तुमची मोफत ट्रायल {day} ला संपेल. तेव्हापासून इथे महिन्याला ₹{price} भरा म्हणजे ग्राहक बुकिंग करत राहतील.",
   "bannerPaidEndsApp": "तुमचा भरलेला महिना {day} ला संपेल. तेव्हापासून इथे महिन्याला ₹{price} भरा म्हणजे ग्राहक बुकिंग करत राहतील.",
   "googlePlayAlreadyOwned": "तुमचे Google अकाउंट आधीच एका Clozest सबस्क्रिप्शनसाठी पेमेंट करत आहे. ते Play Store › Payments & subscriptions मध्ये पाहा, किंवा आम्हाला लिहा.",
-  "autoPayStopPending": "Your AutoPay is being stopped. Razorpay hasn't confirmed it yet."
+  "autoPayStopPending": "तुमचे AutoPay बंद केले जात आहे. Razorpay ने अजून खात्री केलेली नाही."
 }
