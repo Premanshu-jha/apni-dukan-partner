@@ -197,8 +197,11 @@ export function Today() {
   const open = found ?? (openId && lastOpen?.id === openId ? lastOpen : null)
   const gone = Boolean(openId && !found && open)
 
+  // Opened from the Dashboard (a day of Visits): a way back to it, kept while the date changes here
+  const fromState = (location.state as { from?: unknown } | null)?.from
+  const dashboardFrom = typeof fromState === 'string' && fromState.startsWith('/salon/dashboard') ? fromState : null
   const go = (d: string) => {
-    setParams(d === today ? {} : { date: d }, { replace: true })
+    setParams(d === today ? {} : { date: d }, { replace: true, state: location.state })
     setOpenId(null)
     setNotHere(false)
   }
@@ -206,6 +209,11 @@ export function Today() {
   return (
     <Page ownHelp>
       {/* The language, Help and the bell are in the top bar (AppHeader) */}
+      {dashboardFrom && (
+        <Link to={dashboardFrom} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
+          <span aria-hidden="true">‹</span> {t('dash.title')}
+        </Link>
+      )}
       <div className="min-w-0">
         <p className="truncate text-sm text-muted">{shop.name}</p>
         <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
