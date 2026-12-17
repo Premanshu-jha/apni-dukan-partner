@@ -7,8 +7,8 @@ import { callbackApi, proKeys, useCallbackRequest, type Callback } from '../../a
 import type { Shop } from '../../api/types'
 import { readSubscription, subscriptionKeys } from '../../api/subscription'
 import { Banner, Button, Card } from '../../components/ui'
-import { useT } from '../../i18n'
-import { dateOfIst, dayLabel, timeIst } from '../../lib/ist'
+import { t, useT } from '../../i18n'
+import { addDays, dateOfIst, dayLabel, timeIst, todayIst } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
 import { sees } from '../subscription/features'
 
@@ -19,6 +19,16 @@ function PhoneIcon() {
       <path d="M5 3.5h3.2l1.6 4-2.1 1.3a11 11 0 0 0 5.5 5.5l1.3-2.1 4 1.6V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2Z" />
     </svg>
   )
+}
+
+/** "today at 3:12 PM", "yesterday at 9:40 PM" or "on Mon 14 Dec at 3:12 PM": when a call-back was asked (India time). */
+export function askedWhen(at: string, now: Date = new Date()): string {
+  const day = dateOfIst(at)
+  const today = todayIst(now)
+  const time = timeIst(at)
+  if (day === today) return t('help.callBackWhenToday', { time })
+  if (day === addDays(today, -1)) return t('help.callBackWhenYesterday', { time })
+  return t('help.callBackWhenOn', { day: dayLabel(day, now), time })
 }
 
 /** The waiting request from a 409 CALLBACK_WAITING (its details are the same body), or null. */
@@ -82,7 +92,7 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
       <p className="font-semibold">{t('help.proFirst')}</p>
       {asked ? (
         <p ref={done} tabIndex={-1} role="status" className="text-sm text-muted outline-none">
-          {t(asked.inCallHours ? 'help.callBackAsked' : 'help.callBackTomorrow', { day: dayLabel(dateOfIst(asked.askedAt)), time: timeIst(asked.askedAt), phone: formatPhone(asked.phone) })}
+          {t(asked.inCallHours ? 'help.callBackAsked' : 'help.callBackTomorrow', { when: askedWhen(asked.askedAt), phone: formatPhone(asked.phone) })}
         </p>
       ) : waiting.isPending ? null : (
         <>

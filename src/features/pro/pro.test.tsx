@@ -406,7 +406,7 @@ describe('Call me back', () => {
     expect(await screen.findByText('We reply to Pro salons first.')).toBeInTheDocument()
     expect(await screen.findByText("We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Call me back' }))
-    expect(await screen.findByText(/^Asked at .+, 3:12 PM\. We'll call you on 98480 55555\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Asked (today|on .+) at 3:12 PM\. We'll call you on 98480 55555\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Call me back' })).toBeNull()
     expect(state.calls.find((c) => c.method === 'POST')?.body).toEqual({})
   })
@@ -414,20 +414,30 @@ describe('Call me back', () => {
   it('P03: asked after 7 PM: we call you after 10 AM', async () => {
     state.routes['GET /api/v1/help/callback'] = () => ({ askedAt: '2026-12-17T16:10:00Z', phone: '9848055555', inCallHours: false })
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
-    expect(await screen.findByText(/^Asked at .+, 9:40 PM\. We'll call you on 98480 55555 after 10 AM\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Asked (today|yesterday|on .+) at 9:40 PM\. We'll call you on 98480 55555 after 10 AM\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
+  })
+
+  it('when a call-back was asked reads naturally: today, yesterday, or on its day (India time)', async () => {
+    const { askedWhen } = await import('./ProHelp')
+    const now = new Date('2026-12-17T10:00:00Z')
+    expect(askedWhen('2026-12-17T09:42:00Z', now)).toBe('today at 3:12 PM')
+    expect(askedWhen('2026-12-16T16:10:00Z', now)).toBe('yesterday at 9:40 PM')
+    expect(askedWhen('2026-12-14T09:42:00Z', now)).toBe('on Mon 14 Dec at 3:12 PM')
+    // 11:50 PM India time on the 16th is yesterday, though it is the 16th in UTC too; 12:10 AM on the 17th is today
+    expect(askedWhen('2026-12-16T18:40:00Z', now)).toBe('today at 12:10 AM')
   })
 
   it('a request from days ago says its day as well as its time (Deepak: a bare time reads like a broken promise)', async () => {
     state.routes['GET /api/v1/help/callback'] = () => ({ askedAt: '2026-12-14T09:42:00Z', phone: '9848055555', inCallHours: true })
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
-    expect(await screen.findByText("Asked at Mon 14 Dec, 3:12 PM. We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
+    expect(await screen.findByText("Asked on Mon 14 Dec at 3:12 PM. We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
   })
 
   it('a second phone already asked (409 CALLBACK_WAITING): that one shows, nothing asked twice', async () => {
     state.routes['POST /api/v1/help/callback'] = fail(409, 'CALLBACK_WAITING', { askedAt: '2026-12-17T09:42:00Z', phone: '9848055555', inCallHours: true })
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
-    expect(await screen.findByText(/^Asked at .+, 3:12 PM\./)).toBeInTheDocument()
+    expect(await screen.findByText(/^Asked (today|on .+) at 3:12 PM\./)).toBeInTheDocument()
   })
 
   it('P04: offline: the network words; the button stays to try again', async () => {

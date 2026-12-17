@@ -28,12 +28,12 @@ export function checkAsk(from: string, to: string, today: string): { field: 'fro
 /** How the barber's last request ended, said on this screen for a week after its last day (null: nothing to say). */
 export function lastOutcome(r: LeaveRequest | null, today: string): { tone: 'good' | 'info' | 'warn'; text: string } | null {
   if (!r || r.to < addDays(today, -7)) return null
-  if (r.status === 'APPROVED') return { tone: 'good', text: t('notifications.typeSALON_LEAVE_APPROVED') }
-  if (r.status === 'DECLINED') return { tone: 'info', text: t('notifications.typeSALON_LEAVE_DECLINED') }
+  if (r.status === 'APPROVED') return { tone: 'good', text: t('roster.leaveApproved') }
+  if (r.status === 'DECLINED') return { tone: 'info', text: t('roster.leaveDeclined') }
   // The salon dropped to Start while it waited
-  if (r.status === 'CLOSED') return { tone: 'warn', text: t('notifications.typeSALON_LEAVE_CLOSED') }
+  if (r.status === 'CLOSED') return { tone: 'warn', text: t('roster.leaveClosed') }
   // Its days passed while waiting (SALON_LEAVE_LAPSED, backend #114)
-  if (r.status === 'LAPSED') return { tone: 'warn', text: t('notifications.typeSALON_LEAVE_LAPSED') }
+  if (r.status === 'LAPSED') return { tone: 'warn', text: t('roster.leaveLapsed') }
   return null
 }
 

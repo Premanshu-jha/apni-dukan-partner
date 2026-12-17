@@ -96,7 +96,7 @@
   "upgradeTooClose": "आपके अगले ₹{price} {day} को कटेंगे, इसलिए अभी अपग्रेड शुरू नहीं हो सकता। उस पेमेंट के बाद, {after} से, आप अपग्रेड कर सकते हैं।",
   "droppedRefunding": "{plan} के लिए दिए ₹{amount} बदलाव ख़त्म होने के बाद आए, इसलिए पूरे पैसे रिफ़ंड हो रहे हैं। आप {current} पर ही रहेंगे।",
   "droppedRefunded": "{plan} के लिए दिए ₹{amount} बदलाव ख़त्म होने के बाद आए, इसलिए पूरे पैसे रिफ़ंड हो गए। आप {current} पर ही रहेंगे।",
-  "fWhatsAppCaps": "महीने में {grow} WhatsApp मैसेज तक (Pro: {pro})। उसके बाद, 1 तारीख़ तक कोई नहीं जाता।",
+  "fWhatsAppCaps": "WhatsApp: up to {grow} messages a month on Grow, {pro} on Pro. The count starts again on the 1st of each month.",
   "waUsed": "इस महीने WhatsApp: {cap} में से {used} इस्तेमाल",
   "waUsedUp": "इस महीने के {cap} WhatsApp मैसेज ख़त्म हो गए। ऐप नोटिफ़िकेशन जाते रहते हैं। {day} से WhatsApp फिर शुरू होगा।"
 }

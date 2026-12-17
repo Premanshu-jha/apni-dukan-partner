@@ -54,9 +54,8 @@
   "markFailed": "Couldn't mark them read. Try again.",
   "typeSALON_LEAVE_REQUESTED": "Leave request",
   "typeSALON_LEAVE_APPROVED": "Your leave is approved",
-  "typeSALON_LEAVE_DECLINED": "Your leave request got a no",
+  "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
   "typeSALON_WEEK_SUMMARY": "Last week",
-  "weekSummaryBody": "{visits} visits (the week before: {before}), ₹{income} recorded, {newCustomers} new customers.",
-  "typeSALON_LEAVE_CLOSED": "Your leave request was closed. Ask the owner.",
-  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
+  "typeSALON_LEAVE_CLOSED": "Leave request closed",
+  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
 }

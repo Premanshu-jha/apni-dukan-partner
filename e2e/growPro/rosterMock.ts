@@ -94,15 +94,16 @@ export class RosterMock implements GrowProPart {
     if (message) this.message(r.staffId as string, message, '/salon/leave', me)
   }
 
-  private message(to: 'OWNER' | string, type: string, url: string, me: Caller) {
+  private message(to: 'OWNER' | string, type: string, url: string, me: Caller, name = '') {
     this.sent.push({ to, type, url })
     const forMe = to === 'OWNER' ? me.role === 'OWNER' : me.role === 'BARBER' && me.staffId === to
     if (!forMe || !this.host) return
-    const title = type === 'SALON_LEAVE_REQUESTED' ? 'Leave request'
+    // The backend's English titles (notices/en.properties, feat/grow-pro cb4de1d)
+    const title = type === 'SALON_LEAVE_REQUESTED' ? `${name} asked for leave`
       : type === 'SALON_LEAVE_APPROVED' ? 'Your leave is approved'
-      : type === 'SALON_LEAVE_DECLINED' ? 'Your leave request got a no'
-      : type === 'SALON_LEAVE_LAPSED' ? "Your leave request wasn't answered in time. Ask the owner."
-      : 'Your leave request was closed. Ask the owner.'
+      : type === 'SALON_LEAVE_DECLINED' ? "Your leave request wasn't approved"
+      : type === 'SALON_LEAVE_LAPSED' ? 'Leave request not answered'
+      : 'Leave request closed'
     this.host.inbox.unshift({ id: `nl${++this.n}`, type, title, body: title, url, sentAt: new Date(this.now()).toISOString(), read: false })
   }
 
@@ -191,7 +192,7 @@ export class RosterMock implements GrowProPart {
       if (waiting) { await fail(409, 'LEAVE_REQUEST_WAITING', 'You already have a leave request waiting.', { id: waiting.id }); return true }
       const st = this.host.staff.find((s) => s.id === me.staffId)
       const r = this.ask(me.staffId, (st?.name as string) ?? '', from, to)
-      this.message('OWNER', 'SALON_LEAVE_REQUESTED', '/salon/week', me)
+      this.message('OWNER', 'SALON_LEAVE_REQUESTED', '/salon/week', me, (st?.name as string) ?? '')
       await ok(201, r)
       return true
     }

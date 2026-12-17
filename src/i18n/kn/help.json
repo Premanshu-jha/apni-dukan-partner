@@ -250,6 +250,9 @@
   "proFirst": "Pro ಸಲೂನ್‌ಗಳಿಗೆ ನಾವು ಮೊದಲು ಉತ್ತರಿಸುತ್ತೇವೆ.",
   "callMeBack": "ನನಗೆ ವಾಪಸ್ ಕಾಲ್ ಮಾಡಿ",
   "callBackHint": "ನಿಮಗೆ {phone} ಗೆ ಕಾಲ್ ಮಾಡುತ್ತೇವೆ. ನಮ್ಮ ಕಾಲ್ ಸಮಯ ಬೆಳಿಗ್ಗೆ 10 ರಿಂದ ಸಂಜೆ 7 ರವರೆಗೆ.",
-  "callBackAsked": "{day}, {time} ಕ್ಕೆ ಕೇಳಿದ್ದೀರಿ. ನಿಮಗೆ {phone} ಗೆ ಕಾಲ್ ಮಾಡುತ್ತೇವೆ. ನಮ್ಮ ಕಾಲ್ ಸಮಯ ಬೆಳಿಗ್ಗೆ 10 ರಿಂದ ಸಂಜೆ 7 ರವರೆಗೆ.",
-  "callBackTomorrow": "{day}, {time} ಕ್ಕೆ ಕೇಳಿದ್ದೀರಿ. ಬೆಳಿಗ್ಗೆ 10 ರ ನಂತರ ನಿಮಗೆ {phone} ಗೆ ಕಾಲ್ ಮಾಡುತ್ತೇವೆ. ನಮ್ಮ ಕಾಲ್ ಸಮಯ ಬೆಳಿಗ್ಗೆ 10 ರಿಂದ ಸಂಜೆ 7 ರವರೆಗೆ."
+  "callBackAsked": "Asked {when}. We'll call you on {phone}. Our call hours are 10 AM–7 PM.",
+  "callBackTomorrow": "Asked {when}. We'll call you on {phone} after 10 AM. Our call hours are 10 AM–7 PM.",
+  "callBackWhenToday": "today at {time}",
+  "callBackWhenYesterday": "yesterday at {time}",
+  "callBackWhenOn": "on {day} at {time}"
 }

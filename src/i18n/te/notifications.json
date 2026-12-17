@@ -54,9 +54,8 @@
   "markFailed": "చదివినట్లు గుర్తించలేకపోయాము. మళ్ళీ ప్రయత్నించండి.",
   "typeSALON_LEAVE_REQUESTED": "సెలవు రిక్వెస్ట్",
   "typeSALON_LEAVE_APPROVED": "మీ సెలవుకి సరే అన్నారు",
-  "typeSALON_LEAVE_DECLINED": "మీ సెలవు రిక్వెస్ట్‌కి వద్దు అన్నారు",
+  "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
   "typeSALON_WEEK_SUMMARY": "గత వారం",
-  "weekSummaryBody": "{visits} విజిట్‌లు (అంతకు ముందు వారం: {before}), ₹{income} నమోదైంది, {newCustomers} కొత్త కస్టమర్లు.",
-  "typeSALON_LEAVE_CLOSED": "మీ సెలవు రిక్వెస్ట్ మూసేశాం. ఓనర్‌ని అడగండి.",
-  "typeSALON_LEAVE_LAPSED": "మీ సెలవు రిక్వెస్ట్‌కి సమయానికి జవాబు రాలేదు. ఓనర్‌ని అడగండి."
+  "typeSALON_LEAVE_CLOSED": "Leave request closed",
+  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
 }
