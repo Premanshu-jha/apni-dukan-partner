@@ -210,7 +210,7 @@ ${groups.map((g) => `<div><p class="text-sm text-muted">${esc(L('customers.avail
 
 // ---------- the walk-in form (src/features/day/WalkIn.tsx) ----------
 const SERVICES = [{ name: 'Haircut', min: 30, price: 200 }]
-function walkIn(L, lang, { plan = 'GROW', phone = '98480 12345', tick = false, birthday = null, usedUp = false, stopped = false, already = false, loyalty = null, offer = null } = {}) {
+function walkIn(L, lang, { plan = 'GROW', phone = '98480 12345', tick = false, birthday = null, usedUp = false, stopped = false, already = false, old = false, loyalty = null, offer = null } = {}) {
   // already: this number has a yes from this salon (latest tick): a line, not the tick (no pre-ticked box, and no untick by forgetting)
   // loyalty: { count, every, percent } (this visit's number), { due: percent } or { kept: true }
   const s = SERVICES[0]
@@ -224,18 +224,18 @@ function walkIn(L, lang, { plan = 'GROW', phone = '98480 12345', tick = false, b
 <section class="flex flex-col gap-2"><p class="text-sm font-medium text-muted">${esc(L('day.walkInWho'))}</p>
 <button type="button" class="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-brand bg-brand/10 px-4 py-2 text-left"><span class="min-w-0 font-medium break-words">Raju</span><span class="shrink-0 text-sm font-semibold text-good">${esc(L('day.freeNow'))}</span></button></section>`
   let wa = ''
-  if (plan !== 'START' && phone && already) {
-    wa = `${muted(L('day.walkInWaAlready', { day: fullDate(L, lang, '2026-12-13') }))}${muted(L('day.walkInBirthdayKnown', { day: dayMonth(L, 14, 3) }))}`
-  } else if (plan !== 'START' && phone) {
-    const tickRow = `<label class="flex min-h-12 items-start gap-3 py-1">${checkbox(tick, stopped)}<span class="flex min-w-0 flex-col gap-1"><span class="break-words ${stopped ? 'text-muted' : ''}">${esc(L('day.walkInWaOk'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaHint'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaFrom', { phone: PHONE }))}</span></span></label>`
-    wa = pending('F5', tickRow)
-    if (stopped) wa += pending('F4', banner('info', esc(L('day.walkInWaStopped', { phone: PHONE }))))
-    if (usedUp) wa += pending('F1', banner('info', esc(L('day.walkInWaUsedUp', { day: fullDate(L, lang, '2027-01-01') }))))
-    if (tick) {
-      const [d, m] = birthday ?? [null, null]
-      wa += `<div class="flex flex-col gap-2"><p class="text-sm font-medium text-muted">${esc(L('day.walkInBirthday'))}</p><div class="flex gap-3">${select('bd-day', L('day.walkInBirthdayDay'), d ?? '–')}${select('bd-month', L('day.walkInBirthdayMonth'), m ? L(`shop.monthShort${MONTHS[m - 1]}`) : '–')}</div>
+  const pickers = (d, m) => `<div class="flex flex-col gap-2"><p class="text-sm font-medium text-muted">${esc(L('day.walkInBirthday'))}</p><div class="flex gap-3">${select('bd-month', L('day.walkInBirthdayMonth'), m ? L(`shop.monthShort${MONTHS[m - 1]}`) : '–')}${select('bd-day', L('day.walkInBirthdayDay'), d ?? '–')}</div>
 ${muted(L('day.walkInBirthdayHint'))}${d === 29 && m === 2 ? muted(L('day.walkInBirthdayLeap')) : ''}</div>`
-    }
+  if (plan !== 'START' && phone && stopped) {
+    wa = pending('F4', muted(L('day.walkInWaStopped', { phone: PHONE })))
+  } else if (plan !== 'START' && phone && already) {
+    // A yes under the current words, at this salon: a line, not the tick; the birthday kept, or the pickers if none
+    wa = `${muted(L('day.walkInWaAlready', { day: fullDate(L, lang, '2026-12-13') }))}${already === 'noBirthday' ? pickers(null, null) : muted(L('day.walkInBirthdayKnown', { day: dayMonth(L, 15, 12) }))}`
+  } else if (plan !== 'START' && phone) {
+    const tickRow = `<label class="flex min-h-12 items-start gap-3 py-1">${checkbox(tick)}<span class="flex min-w-0 flex-col gap-1"><span class="break-words">${esc(L('day.walkInWaOk'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaHint'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaFrom', { phone: PHONE }))}</span></span></label>`
+    wa = `${old ? muted(L('day.walkInWaOld', { day: fullDate(L, lang, '2026-11-20') })) : ''}${pending('F5', tickRow)}`
+    if (usedUp) wa += pending('F1', banner('info', esc(L('day.walkInWaUsedUp', { day: fullDate(L, lang, '2027-01-01') }))))
+    if (tick) wa += pickers(...(birthday ?? [null, null]))
   }
   let loy = ''
   if (loyalty && phone) {
@@ -252,7 +252,7 @@ ${field('guest-phone', L('day.walkInPhoneLabel'), phone ?? '', { placeholder: L(
 }
 
 // ---------- the customer page (src/features/customers/CustomerDetail.tsx) ----------
-function customerPage(L, lang, { name = 'Ravi', kind = 'WALK_IN', phone = '98480 12345', plan = 'GROW', wa = 'yes', birthday = [14, 3], wished = null, loyalty = null, stopDone = false, visits = 7 } = {}) {
+function customerPage(L, lang, { name = 'Ravi', kind = 'WALK_IN', phone = '98480 12345', plan = 'GROW', wa = 'yes', birthday = [15, 12], wished = null, loyalty = null, stopDone = false, visits = 7 } = {}) {
   const pills = `${visits >= 3 ? pill('brand', L('customers.pillRegular')) : ''}${kind === 'WALK_IN' ? pill('muted', L('day.kindWalkIn')) : ''}`
   const rows = [[L('customers.lastLabel'), `<span class="font-medium">${esc(fullDate(L, lang, '2026-12-13'))}</span>`], [L('customers.firstLabel'), esc(fullDate(L, lang, '2026-06-02'))]]
   const waText = { yes: L('customers.waYes', { day: fullDate(L, lang, '2026-12-13') }), old: L('customers.waYesOld', { day: fullDate(L, lang, '2026-11-20') }), no: L('customers.waNo'), stopped: L('customers.waStopped', { day: fullDate(L, lang, '2026-12-16') }) }
@@ -284,31 +284,41 @@ for (const w of [WEEK, NEXT_WEEK, LAST_WEEK]) if (at6(w[0]).getUTCDay() !== 1) t
 if (at6('2026-12-17').getUTCDay() !== 4) throw new Error('17 Dec 2026 is a Thursday')
 const HOURS = { Raju: [['10:00', '20:00']], Suresh: [['12:00', '21:00']], Imran: [['10:00', '14:00'], ['17:00', '21:00']] }
 const OFF = { Raju: [2], Suresh: [4], Imran: [1] } // weekly off day (0 = Mon)
-function dayLines(L, i, { leave = {}, breaks = {}, closed = false }) {
-  if (closed) return `<p class="text-sm text-muted">${esc(L('dash.closed'))}</p>`
+const SALON_CLOSED = 6 // the salon's weekly closed day: Sunday ("Open 6 days a week", H01)
+/** This week's example: breaks, Imran on leave today, Suresh on leave on Saturday (the busiest time) */
+const THIS_WEEK = { 1: { breaks: { Raju: 1 } }, 2: { breaks: { Suresh: 2 } }, 3: { leave: { Imran: true } }, 5: { leave: { Suresh: true } } }
+function dayLines(L, i, { leave = {}, breaks = {}, closed = false }, past = false) {
+  if (closed || i === SALON_CLOSED) return `<p class="text-sm text-muted">${esc(L('dash.closed'))}</p>`
   return `<ul class="flex flex-col gap-1">${Object.keys(HOURS)
     .map((n) => {
       let what
       if (leave[n]) what = `<span class="text-warn">${esc(L('day.kindLeave'))}</span>`
       else if (OFF[n].includes(i)) what = `<span class="text-muted">${esc(L('roster.off'))}</span>`
-      else what = esc(HOURS[n].map(([a, b]) => `${clock(L, a)}–${clock(L, b)}`).join(', ')) + (breaks[n] ? ` <span class="text-muted">· ${esc(L('roster.breaks', { count: breaks[n] }))}</span>` : '')
-      return `<li class="flex flex-wrap justify-between gap-x-3 text-sm"><span class="font-medium">${n}</span><span class="min-w-0 text-right break-words">${what}</span></li>`
+      else if (past) what = breaks[n] ? `<span class="text-muted">${esc(L('roster.breaks', { count: breaks[n] }))}</span>` : ''
+      else what = HOURS[n].map(([a, b]) => `<span class="whitespace-nowrap">${esc(`${clock(L, a)}–${clock(L, b)}`)}</span>`).join(', ') + (breaks[n] ? ` <span class="text-muted">· ${esc(L('roster.breaks', { count: breaks[n] }))}</span>` : '')
+      return `<li class="flex flex-wrap justify-between gap-x-3 text-sm"><span class="font-medium">${n}</span><span class="ml-auto min-w-0 text-right break-words">${what}</span></li>`
     })
     .join('')}</ul>`
 }
 function weekSwitch(L, lang, days, label) {
   const arrow = (s, aria) => `<button type="button" aria-label="${esc(aria)}" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-xl">${s}</button>`
-  return `<div class="flex items-center gap-2">${arrow('‹', L('dash.weekPrev'))}<div class="min-w-0 flex-1 text-center"><p class="font-semibold">${esc(label)}</p><p class="text-sm text-muted">${esc(L('roster.range', { from: dayShort(lang, days[0]), to: dayShort(lang, days[6]) }))}</p></div>${arrow('›', L('dash.weekNext'))}</div>`
+  return `<div class="flex items-center gap-2">${arrow('‹', L('dash.weekPrev'))}<div class="min-w-0 flex-1 text-center" aria-live="polite"><p class="font-semibold">${esc(label)}</p><p class="text-sm text-muted">${esc(L('roster.range', { from: dayShort(lang, days[0]), to: dayShort(lang, days[6]) }))}</p></div>${arrow('›', L('dash.weekNext'))}</div>`
 }
-function weekPage(L, lang, { days = WEEK, label = 'dash.weekThis', request = '', notes = [], perDay = {}, hint = true } = {}) {
+/** Busy-hour line: Saturday 5–7 PM; shown only when fewer than all barbers work then */
+function busyLine(L, perDay) {
+  const sat = perDay[5] ?? {}
+  const total = Object.keys(HOURS).length
+  const working = Object.keys(HOURS).filter((n) => !sat.leave?.[n] && !OFF[n].includes(5) && HOURS[n].some(([a, b]) => a <= '17:00' && b >= '19:00')).length
+  return working < total ? banner('info', esc(L('roster.busyHint', { when: `${L('dash.dayFullSat')} ${clock(L, '17:00')}–${clock(L, '19:00')}`, count: working, total }))) : ''
+}
+function weekPage(L, lang, { days = WEEK, label = 'dash.weekThis', request = '', perDay = THIS_WEEK, hint = true, past = false } = {}) {
   const list = days
     .map((d, i) => {
       const today = d === '2026-12-17'
-      return `<li><a class="flex flex-col gap-2 rounded-2xl border ${today ? 'border-brand' : 'border-line'} bg-surface p-4"><span class="flex items-center gap-2"><span class="font-semibold">${esc(dayShort(lang, d))}</span>${today ? pill('brand', L('day.dayToday')) : ''}<span aria-hidden class="ml-auto shrink-0 text-muted">›</span></span>${dayLines(L, i, perDay[i] ?? {})}</a></li>`
+      return `<li><a class="flex flex-col gap-2 rounded-2xl border ${today ? 'border-brand' : 'border-line'} bg-surface p-4"><span class="flex items-center gap-2"><span class="font-semibold">${esc(dayShort(lang, d))}</span>${today ? pill('brand', L('day.dayToday')) : ''}<span aria-hidden class="ml-auto shrink-0 text-muted">›</span></span>${dayLines(L, i, perDay[i] ?? {}, past)}</a></li>`
     })
     .join('')
-  const busy = hint ? banner('info', esc(L('roster.busyHint', { when: `${L('dash.dayFullSat')} ${clock(L, '17:00')}–${clock(L, '19:00')}`, working: 1, count: 3 }))) : ''
-  return page(L, L('roster.title'), `${request}${weekSwitch(L, lang, days, L(label))}${busy}${notes.map((n) => muted(n)).join('')}<ul class="flex flex-col gap-2">${list}</ul>${muted(L('roster.tapDay'))}`)
+  return page(L, L('roster.title'), `${request}${weekSwitch(L, lang, days, L(label))}${hint ? busyLine(L, perDay) : ''}<ul class="flex flex-col gap-2">${list}</ul>`)
 }
 function leaveRequest(L, lang, { state = 'ask', inWay = false } = {}) {
   if (state === 'done') return banner('good', esc(L('roster.approved', { name: 'Raju' })))
@@ -318,16 +328,14 @@ function leaveRequest(L, lang, { state = 'ask', inWay = false } = {}) {
   return card(`${body}${way}<div class="grid grid-cols-2 gap-2">${button(L('roster.approve'))}${button(L('roster.sayNo'), 'secondary')}</div>`, 'flex flex-col gap-2')
 }
 
-// ---------- the barber's own time off (src/features/day/TimeOff.tsx, ownOnly) ----------
-function ownBreak(L, lang, { waiting = false, sent = false } = {}) {
-  const fields = `${field('break-date', L('day.breakDay'), fullDate(L, lang, '2026-12-17'))}<div class="grid grid-cols-2 gap-3">${field('break-from', L('day.breakFrom'), clock(L, '13:00'))}${field('break-to', L('day.breakTo'), clock(L, '14:00'))}</div>`
-  const ask = waiting
-    ? card(`<p class="text-sm">${esc(L('day.askLeaveWaiting', { from: dayShort(lang, '2026-12-24'), to: dayShort(lang, '2026-12-26') }))}</p>${button(L('day.askLeaveTakeBack'), 'secondary')}`, 'flex flex-col gap-2')
-    : button(L('day.askLeave'), 'secondary')
-  return page(L, L('day.addBreakTitle'), `${sent ? banner('good', esc(L('day.askLeaveSent'))) : ''}<p class="text-sm text-muted">${esc(L('day.forBarber', { name: 'Raju' }))}</p>${fields}${muted(L('day.cantBookName', { name: 'Raju' }))}${muted(L('day.ownBreaksNote'))}${ask}`, { footer: button(L('day.saveBreak'), 'primary', 'w-full') })
+// ---------- the barber's Today (src/features/day/Today.tsx action row): Ask for leave next to Add break ----------
+function barberToday(L, lang, { waiting = false, sent = false } = {}) {
+  const row = `<div class="flex flex-wrap gap-2"><button type="button" class="inline-flex min-h-12 min-w-[11rem] flex-[2] flex-col items-center justify-center rounded-xl bg-action py-1 text-center leading-tight font-semibold text-action-ink"><span class="whitespace-nowrap">${esc(L('day.addWalkIn'))}</span><span class="text-xs font-normal opacity-90">${esc(L('day.addWalkInSub'))}</span></button>${button(L('day.addBreak'), 'secondary', 'min-w-[7rem] flex-1 px-3')}${waiting ? '' : button(L('day.askLeave'), 'secondary', 'min-w-[7rem] flex-1 px-3')}</div>`
+  const card2 = waiting ? card(`<p class="text-sm">${esc(L('day.askLeaveWaiting', { from: dayShort(lang, '2026-12-24'), to: dayShort(lang, '2026-12-26') }))}</p>${button(L('day.askLeaveTakeBack'), 'secondary')}`, 'flex flex-col gap-2') : ''
+  return tabPage('', `${sent ? banner('good', esc(L('day.askLeaveSent'))) : ''}<p class="font-display text-lg font-semibold">${esc(L('day.dayToday'))} · ${esc(dayShort(lang, '2026-12-17'))}</p>${row}${card2}<div class="tabbar-note">the day board, as today (not drawn)</div>`)
 }
 function askLeave(L, lang, { error = '' } = {}) {
-  return page(L, L('day.askLeaveTitle'), `<p class="text-sm text-muted">${esc(L('day.forBarber', { name: 'Raju' }))}</p>${field('leave-from', L('day.firstDay'), fullDate(L, lang, '2026-12-24'))}${field('leave-to', L('day.lastDay'), fullDate(L, lang, error ? '2027-01-30' : '2026-12-26'), { error })}${muted(L('day.askLeaveNote'))}`, { footer: button(L('day.askLeaveSend'), 'primary', 'w-full') })
+  return page(L, L('day.askLeaveTitle'), `${field('leave-from', L('day.firstDay'), fullDate(L, lang, '2026-12-24'))}${field('leave-to', L('day.lastDay'), fullDate(L, lang, error ? '2027-01-30' : '2026-12-26'), { error })}${muted(L('day.askLeaveNote'))}`, { footer: button(L('day.askLeaveSend'), 'primary', 'w-full') })
 }
 
 // ---------- the Salon tab (src/features/setup/SetupHub.tsx) ----------
@@ -394,22 +402,24 @@ const screen = (id, group, name, note, draw) => S.push({ id, group, name, note, 
 
 // Smart reminders (Grow)
 screen('W01', 'Smart reminders (Grow)', 'New walk-in · number typed, not ticked yet', 'The tick and hint are Pooja\'s W1/W2 (18+, what is sent, Reply STOP), replacing today\'s walkInWhatsappOk/Hint. One more line names the one Clozest number (+91 63016 47629, BUSINESS.phone). Shown only with a number, and a changed number unticks it, as today.', (L, lang) => walkIn(L, lang))
-screen('W02', 'Smart reminders (Grow)', 'New walk-in · ticked: the birthday appears', 'W3: the birthday opens only after the tick, so no birthday is kept without the yes. Day and month, two pickers, optional; never the year.', (L, lang) => walkIn(L, lang, { tick: true }))
+screen('W02', 'Smart reminders (Grow)', 'New walk-in · ticked: the birthday appears', 'W3: the birthday opens only after the tick, so no birthday is kept without the yes. Month first, then the day (only that month\'s days), optional; never the year.', (L, lang) => walkIn(L, lang, { tick: true }))
 screen('W03', 'Smart reminders (Grow)', 'New walk-in · birthday 29 February', 'One line says when it is wished in other years (28 February).', (L, lang) => walkIn(L, lang, { tick: true, birthday: [29, 2] }))
 screen('W04', 'Smart reminders (Grow)', 'New walk-in · this month\'s WhatsApp is used up', 'The yes and birthday are still kept; the line says plainly nothing goes until the 1st (India time), so the barber doesn\'t promise a reminder that won\'t come.', (L, lang) => walkIn(L, lang, { tick: true, birthday: [14, 3], usedUp: true }))
-screen('W05', 'Smart reminders (Grow)', 'New walk-in · this number replied STOP', 'The tick is greyed: a STOP is honoured "on or off WhatsApp" (Meta). The way back is the customer\'s own START (F4).', (L, lang) => walkIn(L, lang, { stopped: true }))
+screen('W05', 'Smart reminders (Grow)', 'New walk-in · this number replied STOP', 'Done the W12 way: one plain line instead of the tick. With one number, a STOP stops WhatsApp from every salon to that number, so this shows at every salon. The way back is the customer\'s own START (F4).', (L, lang) => walkIn(L, lang, { stopped: true }))
 screen('W06', 'Smart reminders (Grow)', 'New walk-in · Start plan: no tick', 'F3: nothing is sent on Start, so the tick isn\'t asked. Name and number as today. No locked hint here.', (L, lang) => walkIn(L, lang, { plan: 'START' }))
-screen('W12', 'Smart reminders (Grow)', 'New walk-in · a regular whose number already said yes', 'No tick again: one line says when they said yes, and the birthday kept. Today a forgotten tick turns a yes into a no (CustomerStore); here a yes stays until STOP or Stop WhatsApp messages on their page (M4), and a box is never shown pre-ticked (E-Commerce Rules r. 4(9)).', (L, lang) => walkIn(L, lang, { already: true }))
+screen('W12', 'Smart reminders (Grow)', 'New walk-in · a regular whose number already said yes', 'Only for a yes under the current words at this salon: no tick again, one line says when, and the birthday kept. Today a forgotten tick turns a yes into a no (CustomerStore); here only STOP ends it, and a box is never shown pre-ticked (E-Commerce Rules r. 4(9)). An old-words yes is W13; a yes at another salon gets the normal tick (W01).', (L, lang) => walkIn(L, lang, { already: true }))
+screen('W13', 'Smart reminders (Grow)', 'New walk-in · a yes under the old words', 'M2: the old yes covers reminders only and stays. One line says so, then the normal tick for the new messages, unticked; leaving it empty keeps the old yes as it is.', (L, lang) => walkIn(L, lang, { old: true }))
+screen('W14', 'Smart reminders (Grow)', 'New walk-in · a yes, no birthday saved yet', 'Under the yes line, the birthday pickers (month first), so it can be added at the counter.', (L, lang) => walkIn(L, lang, { already: 'noBirthday' }))
 screen('W07', 'Smart reminders (Grow)', 'Today · a later time kept for a walk-in who said yes', 'Today\'s walkInKeptDone, plus one line only when the reminder really goes: a yes, kept more than 75 minutes ahead (SalonNotices), WhatsApp left this month. Otherwise no line.', (L) =>
   tabPage('', `${banner('good', `<p>${esc(L('day.walkInKeptDone', { time: clock(L, '18:30'), name: 'Raju' }))}</p><p class="mt-1">${esc(L('day.walkInKeptWa'))}</p>`)}`))
-screen('C01', 'Smart reminders (Grow)', 'Customer page · walk-in with a yes and a birthday', 'New rows in the summary: WhatsApp (when they said yes) and Birthday (when it was last wished). Remove birthday deletes it at once. Stopping WhatsApp is the customer\'s own STOP reply (no salon button: keep it simple).', (L, lang) => customerPage(L, lang, { wished: '2026-03-14' }))
+screen('C01', 'Smart reminders (Grow)', 'Customer page · walk-in with a yes and a birthday', 'New rows in the summary: WhatsApp (when they said yes) and Birthday ("Wished on" only once a wish was sent after the yes: here the yes was 13 Dec and the birthday 15 Dec). Remove birthday deletes it at once. Stopping WhatsApp is the customer\'s own STOP reply (no salon button: keep it simple).', (L, lang) => customerPage(L, lang, { wished: '2026-12-15' }))
 screen('C02', 'Smart reminders (Grow)', 'Customer page · a yes, no birthday yet', 'Add birthday opens a small sheet (C03).', (L, lang) => customerPage(L, lang, { birthday: null }))
-screen('C03', 'Smart reminders (Grow)', 'Customer page · Add birthday (sheet)', 'Day and month only. Save stays off until both are picked.', (L, lang) =>
-  sheet(customerPage(L, lang, { birthday: null }), L('customers.birthdaySheetTitle', { name: 'Ravi' }), `<div class="flex gap-3">${select('s-day', L('day.walkInBirthdayDay'), '14')}${select('s-month', L('day.walkInBirthdayMonth'), L('shop.monthShortMar'))}</div>${muted(L('day.walkInBirthdayHint'))}<div class="grid grid-cols-2 gap-2">${button(L('common.cancel'), 'secondary')}${button(L('common.save'))}</div>`))
+screen('C03', 'Smart reminders (Grow)', 'Customer page · Add birthday (sheet)', 'Month first, then the day. Save stays off until both are picked.', (L, lang) =>
+  sheet(customerPage(L, lang, { birthday: null }), L('customers.birthdaySheetTitle', { name: 'Ravi' }), `<div class="flex gap-3">${select('s-month', L('day.walkInBirthdayMonth'), L('shop.monthShortDec'))}${select('s-day', L('day.walkInBirthdayDay'), '15')}</div>${muted(L('day.walkInBirthdayHint'))}<div class="grid grid-cols-2 gap-2">${button(L('common.cancel'), 'secondary')}${button(L('common.save'))}</div>`))
 screen('C05', 'Smart reminders (Grow)', 'Customer page · the customer replied STOP', 'The row says when. Their birthday is deleted with the STOP, and its buttons are gone. A new walk-in with this number can\'t tick (W05). There is no salon-side stop button: the customer stops by replying STOP (START to resume).', (L, lang) => customerPage(L, lang, { stopDone: true, birthday: null }))
 screen('C06', 'Smart reminders (Grow)', 'Customer page · a yes given under today\'s old words', 'M2: a tick under the old words covers reminders only: no birthday wishes, no offers. A birthday needs a new yes at the counter.', (L, lang) => customerPage(L, lang, { wa: 'old', birthday: null }))
 screen('C07', 'Smart reminders (Grow)', 'Customer page · online customer who added a birthday in the customer app', 'C1: salons they visited in the last 12 months see day and month. Wished in the app, never on WhatsApp. No WhatsApp row (online customers have no tick).', (L, lang) => customerPage(L, lang, { name: 'Salma', kind: 'ONLINE', phone: null, birthday: [2, 8], visits: 4 }))
-screen('V01', 'Smart reminders (Grow)', 'Services · the come-back reminder field', 'Two lines under today\'s hint, on Grow and Pro: walk-ins with a yes get it on WhatsApp; regulars get it after their own gap. Nothing to set.', (L) =>
+screen('V01', 'Smart reminders (Grow)', 'Services · the come-back reminder field', 'Two lines under today\'s hint, on Grow and Pro: walk-ins with a yes get it on WhatsApp; regulars get it after their own gap, except at 0 (no reminder for anyone). Nothing to set.', (L) =>
   page(L, L('setup.servicesTitle'), card(`${field('ret', L('setup.returnLabel'), '21', { hint: L('setup.returnHint') })}${muted(L('setup.returnHintWa'))}${muted(L('setup.returnHintOwnGap'))}`, 'flex flex-col gap-2')))
 screen('S01', 'Smart reminders (Grow)', 'Subscription · Grow: plan details with the WhatsApp cap and this month\'s count', 'The plans round\'s screen 08, with the cap line under Grow\'s list (F1) and this month\'s count. The locked card stays the one plain card at the end.', (L, lang) =>
   page(L, L('subscription.title'), `${statusCard(L, lang, 'GROW')}${ownerAutoPay(L, lang, 'GROW')}${whatsIn(L, lang, 'GROW')}${goodToKnow(L)}${lockedCard(L, 'GROW')}`))
@@ -422,23 +432,21 @@ screen('S03', 'Smart reminders (Grow)', 'Plans to read · the cap in each plan\'
 screen('H01', 'Staff scheduling (Grow)', 'Salon tab · Grow owner: Barbers\' week, a leave request waiting', 'One new row under Barbers; its line says when a request waits. The locked card (Pro) is last, owner only.', (L) => hub(L, 'GROW', { requests: 1 }))
 screen('H02', 'Staff scheduling (Grow)', 'Salon tab · Start owner', 'No new rows. The one locked card at the end names what Grow and Pro add.', (L) => hub(L, 'START'))
 screen('H03', 'Staff scheduling (Grow)', 'Salon tab · Start helper', 'Helpers don\'t choose the plan: no locked card.', (L) => hub(L, 'START', { owner: false }))
-screen('R01', 'Staff scheduling (Grow)', 'Barbers\' week · this week', 'A card per day, a line per barber: hours (two shifts as two times), Off, Leave, breaks. Tap a day: Today opens on that day. ‹ › move a week. The busy-hour line only once the Dashboard\'s busy hours are ready (4 weeks, 100 visits) and 2+ barbers work.', (L, lang) =>
-  weekPage(L, lang, { perDay: { 1: { breaks: { Raju: 1 } }, 2: { breaks: { Suresh: 2 } }, 3: { leave: { Imran: true } } } }))
+screen('R01', 'Staff scheduling (Grow)', 'Barbers\' week · this week', 'A card per day, a line per barber: hours (two shifts as two times, each kept on one line), Off, Leave, breaks; Sunday is the salon\'s weekly closed day. A day card opens that day on Today. ‹ › move a week (the range is read out). The busy-hour line only once the Dashboard\'s busy hours are ready (4 weeks, 100 visits) and fewer than all barbers work then: here Suresh is on leave on Saturday, so 2 of 3.', (L, lang) => weekPage(L, lang))
 screen('R02', 'Staff scheduling (Grow)', 'Barbers\' week · a leave request at the top', 'Opened from the owner\'s notification or the Salon tab line. Approve makes the same leave as today; Say no tells the barber. No reason asked (legal D6).', (L, lang) => weekPage(L, lang, { request: leaveRequest(L, lang) }))
 screen('R03', 'Staff scheduling (Grow)', 'Barbers\' week · Approve with bookings in the way', 'Today\'s leave rule and words (TimeOff): give them to another barber or cancel them, then approve again. Nothing saved until then.', (L, lang) => weekPage(L, lang, { request: leaveRequest(L, lang, { inWay: true }) }))
 screen('R04', 'Staff scheduling (Grow)', 'Barbers\' week · next week, after approving', 'Leave on its days. 25 Dec is a salon holiday here ("Closed").', (L, lang) =>
   weekPage(L, lang, { days: NEXT_WEEK, label: 'dash.weekNext', request: leaveRequest(L, lang, { state: 'done' }), hint: false, perDay: { 3: { leave: { Raju: true } }, 4: { closed: true }, 5: { leave: { Raju: true } } } }))
-screen('R05', 'Staff scheduling (Grow)', 'Barbers\' week · last week', 'Past weeks: today\'s weekly hours (no history is kept), breaks and leave as they were, said in one line.', (L, lang) =>
-  weekPage(L, lang, { days: LAST_WEEK, label: 'dash.weekLast', notes: [L('roster.hoursNow')], hint: false, perDay: { 4: { leave: { Suresh: true } } } }))
+screen('R05', 'Staff scheduling (Grow)', 'Barbers\' week · last week', 'Past weeks show only what is known: Off, Leave and breaks. No hours (weekly hours keep no history), so no caveat line is needed.', (L, lang) => weekPage(L, lang, { days: LAST_WEEK, label: 'dash.weekLast', hint: false, past: true, perDay: { 1: { breaks: { Raju: 2 } }, 4: { leave: { Suresh: true } } } }))
 screen('R06', 'Staff scheduling (Grow)', 'Barbers\' week · the barber took the request back', 'One line replaces the card; nothing to answer.', (L, lang) => weekPage(L, lang, { request: leaveRequest(L, lang, { state: 'gone' }) }))
-screen('L01', 'Staff scheduling (Grow)', 'Add a break · barber: Ask for leave', 'Today a barber\'s own breaks are today or tomorrow, up to 4 hours. On Grow and Pro one more button: Ask for leave (barbers with their own sign-in).', (L, lang) => ownBreak(L, lang))
-screen('L02', 'Staff scheduling (Grow)', 'Ask for leave · barber', 'Two dates, as Add leave (up to 30 days, up to 90 days ahead). No reason field. Until the owner says yes, customers can still book him: said plainly.', (L, lang) => askLeave(L, lang))
+screen('L01', 'Staff scheduling (Grow)', 'Today · barber: Ask for leave beside Add break', 'Its own button in today\'s action row (Today.tsx), one job each: Add break stays today\'s own breaks (today or tomorrow, up to 4 hours); Ask for leave opens L02. Barbers with their own sign-in, on Grow and Pro.', (L, lang) => barberToday(L, lang))
+screen('L02', 'Staff scheduling (Grow)', 'Ask for leave · barber', 'Two dates, as Add leave (up to 30 days, up to 90 days ahead). No reason field, and no "For Raju": it is his own screen. Until the owner says yes, customers can still book him: said plainly.', (L, lang) => askLeave(L, lang))
 screen('L03', 'Staff scheduling (Grow)', 'Ask for leave · too long', 'Today\'s leave rule and words (day.leaveTooLong).', (L, lang) => askLeave(L, lang, { error: L('day.leaveTooLong', { days: 30 }) }))
-screen('L04', 'Staff scheduling (Grow)', 'Add a break · barber, request sent and waiting', 'One request at a time; Take back request cancels it.', (L, lang) => ownBreak(L, lang, { waiting: true, sent: true }))
+screen('L04', 'Staff scheduling (Grow)', 'Today · barber, request sent and waiting', 'Back on Today after sending: the waiting card sits under the action row, where he asked; Ask for leave is gone until it is answered or taken back (one at a time).', (L, lang) => barberToday(L, lang, { waiting: true, sent: true }))
 
 // Loyalty (Pro)
 screen('H04', 'Loyalty (Pro)', 'Salon tab · Pro owner', 'Barbers\' week and Loyalty with its rule. Pro has no locked card.', (L) => hub(L, 'PRO'))
-screen('Y01', 'Loyalty (Pro)', 'Loyalty · as it starts on Pro (owner)', 'On from the first day of Pro, no switch: every 6th visit 50% off (his default). The customers\' terms (C3) are shown before anything counts. Rewards given: who, how much off, which day, which barber (the owner\'s check against fake walk-ins).', (L, lang) => loyaltyPage(L, lang, { rewards: false }))
+screen('Y01', 'Loyalty (Pro)', 'Loyalty · as it starts on Pro (owner)', 'On from the first day of Pro, no switch: every 6th visit 50% off (his default). The customers\' terms (C3) are shown before anything counts; they never name the plan (customers don\'t see plans). Rewards given: who, how much off, which day, which barber (the owner\'s check against fake walk-ins).', (L, lang) => loyaltyPage(L, lang, { rewards: false }))
 screen('Y02', 'Loyalty (Pro)', 'Loyalty · with rewards given', 'The list is newest first.', (L, lang) => loyaltyPage(L, lang))
 screen('Y03', 'Loyalty (Pro)', 'Loyalty · changing the numbers', 'Save appears only after a change. The line says what a change does to visits already counted; the terms show the new rule.', (L, lang) => loyaltyPage(L, lang, { every: '8', percent: '30', changed: true }))
 screen('Y04', 'Loyalty (Pro)', 'Loyalty · a number outside 4–10', 'Checked in the field before saving; the terms keep the saved rule.', (L, lang) => loyaltyPage(L, lang, { every: '12', changed: true, error: L('loyalty.badEvery') }))
@@ -453,19 +461,19 @@ screen('C08', 'Loyalty (Pro)', 'Customer page · the next visit is the reward', 
 screen('C09', 'Loyalty (Pro)', 'Customer page · a walk-in written by name only', 'No number: their visits are on the page, but they don\'t count for loyalty (said in the row). No WhatsApp or birthday rows without a number.', (L, lang) => customerPage(L, lang, { name: 'Raju (walk-in)', phone: null, plan: 'PRO', birthday: null, visits: 3, loyalty: { noNumber: true } }))
 
 // Advanced insights (Pro)
-screen('O01', 'Advanced insights (Pro)', 'Offers · did the offer work?', 'On an ended offer only, one line: visits in its hours, and the usual for the same days and hours in the 4 weeks before. Running offers: no line yet. Plus the Dashboard\'s Pro graphs, already on main. (The offer\'s days and hours line is drawn simply; the app writes it with offerWhen.)', (L, lang) =>
+screen('O01', 'Advanced insights (Pro)', 'Offers · did the offer work?', 'On an ended offer only, one line: visits in its hours, and the usual for the same days and hours in the same number of days just before it. Running offers: no line yet. Plus the Dashboard\'s Pro graphs, already on main. (The offer\'s days and hours line is drawn simply; the app writes it with offerWhen.)', (L, lang) =>
   page(L, L('offers.title'), `${muted(L('offers.intro'))}<ul class="flex flex-col gap-2">${offerCard(L, { percent: 20, what: 'Haircut', when: `${L('day.weekdayTue')}–${L('day.weekdayThu')} · ${clock(L, '14:00')}–${clock(L, '17:00')}`, state: 'RUNNING', sent: 41, bookings: 6 })}${offerCard(L, { percent: 20, what: 'Haircut, Beard trim', when: `${dayShort(lang, '2026-12-01')} – ${dayShort(lang, '2026-12-14')} · ${clock(L, '14:00')}–${clock(L, '17:00')}`, state: 'ENDED', sent: 38, bookings: 12, result: `<p class="text-sm font-medium">${esc(L('offers.resultCount', { count: 34, usual: 18 }))}</p>${muted(L('offers.resultWhat'))}` })}</ul>`))
-screen('O02', 'Advanced insights (Pro)', 'Offers · too early for "usually"', 'Without 4 weeks before it, only the count: never a made-up comparison.', (L, lang) =>
+screen('O02', 'Advanced insights (Pro)', 'Offers · too early for "usually"', 'When the salon wasn\'t on Clozest for as many days before it, only the count: never a made-up comparison.', (L, lang) =>
   page(L, L('offers.title'), `<ul class="flex flex-col gap-2">${offerCard(L, { percent: 15, what: 'Haircut', when: `${dayShort(lang, '2026-12-01')} – ${dayShort(lang, '2026-12-07')}`, state: 'ENDED', sent: 9, bookings: 3, result: `<p class="text-sm font-medium">${esc(L('offers.resultOnly', { count: 11 }))}</p>${muted(L('offers.resultTooNew'))}` })}</ul>`))
 screen('N01', 'Advanced insights (Pro)', 'More · the Monday summary beside the day summaries', 'A third line in today\'s SummariesRow (Notifications.tsx), the same kind of notification choice as the morning and evening ones; owner only (income).', (L) =>
   tabPage(L('app.tabMore'), card(`<div class="flex flex-col gap-2"><p class="text-sm text-muted">${esc(L('profile.summariesIntro'))}</p>${['profile.summaryMorning', 'profile.summaryEvening', 'profile.summaryWeekly'].map((k) => `<label class="flex min-h-11 items-center justify-between gap-3"><span>${esc(L(k))}</span><input type="checkbox" role="switch" checked class="h-6 w-6 shrink-0 accent-brand"></label>`).join('')}</div>`)))
-screen('N02', 'Advanced insights (Pro)', 'Notifications · the Monday summary', 'Monday 8:00 AM India time, once. Income is "recorded", as on the Dashboard. Opens the Dashboard.', (L) =>
+screen('N02', 'Advanced insights (Pro)', 'Notifications · the Monday summary', 'Monday 8:00 AM India time, once. The title says "Last week", so the body starts with the numbers. Income is "recorded", as on the Dashboard. Opens the Dashboard.', (L) =>
   page(L, L('notifications.title'), `<ul class="flex flex-col gap-2"><li class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3"><p class="font-semibold">${esc(L('notifications.typeWEEK_SUMMARY'))}</p><p class="text-sm">${esc(L('notifications.weekSummaryBody', { visits: 142, before: 130, income: '48,300', newCustomers: 9 }))}</p><p class="text-xs text-muted">${esc(clock(L, '08:00'))}</p></li></ul>`))
 
 // Priority support (Pro)
 screen('P01', 'Priority support (Pro)', 'Help · Pro salon', 'One card at the top: "We reply to Pro salons first." and Call me back. No hour promised (M9). Everything below is today\'s Help. Start and Grow: Help exactly as today.', (L, lang) => helpPage(L, lang))
 screen('P02', 'Priority support (Pro)', 'Help · call-back asked, in call hours', 'Asked once; no button until support marks it called. Their own sign-in number.', (L, lang) => helpPage(L, lang, { asked: 'day' }))
-screen('P03', 'Priority support (Pro)', 'Help · call-back asked after 7 PM', 'Said plainly: the call comes after 10 AM.', (L, lang) => helpPage(L, lang, { asked: 'night' }))
+screen('P03', 'Priority support (Pro)', 'Help · call-back asked after 7 PM', 'After 7 PM or before 10 AM (India time): "We call you … after 10 AM."', (L, lang) => helpPage(L, lang, { asked: 'night' }))
 screen('P04', 'Priority support (Pro)', 'Help · offline', 'The app\'s own NETWORK words; nothing was asked.', (L, lang) => helpPage(L, lang, { offline: true }))
 
 // ---------- the page ----------
@@ -546,7 +554,7 @@ fs.writeFileSync(path.join(OUT, 'all.html'), html(css))
 
 // Every new key is drawn (or named here as described only in spec.md), and every language has every new key
 const added = JSON.parse(fs.readFileSync(path.join(HERE, 'strings/en.json'), 'utf8'))
-const notDrawn = ['notifications.typeLEAVE_REQUESTED', 'notifications.typeLEAVE_APPROVED', 'notifications.typeLEAVE_DECLINED', 'day.askLeaveOne', 'roster.declined', 'loyalty.badPercent', 'customers.waNo']
+const notDrawn = ['notifications.typeLEAVE_CLOSED', 'notifications.typeLEAVE_REQUESTED', 'notifications.typeLEAVE_APPROVED', 'notifications.typeLEAVE_DECLINED', 'day.askLeaveOne', 'roster.declined', 'loyalty.badPercent', 'customers.waNo']
 for (const [ns, keys] of Object.entries(added))
   for (const k of Object.keys(keys)) {
     if (!used.has(`${ns}.${k}`) && !notDrawn.includes(`${ns}.${k}`)) throw new Error(`not drawn and not listed: ${ns}.${k}`)

@@ -1,6 +1,6 @@
 {
   "day": {
-    "walkInWaOk": "Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders, birthday wishes and offers. Reply STOP to stop.",
+    "walkInWaOk": "Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders and birthday wishes. Reply STOP to stop.",
     "walkInWaHint": "Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18.",
     "walkInWaFrom": "Messages come from Clozest's WhatsApp number {phone}.",
     "walkInWaUsedUp": "This month's WhatsApp messages are used up. They start again on {day}.",
@@ -26,7 +26,8 @@
     "askLeaveOne": "One request at a time: take back the one you sent to ask for other days.",
     "walkInAboutReward": "About {duration} · with the loyalty reward",
     "walkInWaAlready": "Said yes to WhatsApp on {day}. To stop, the customer replies STOP on WhatsApp.",
-    "walkInBirthdayKnown": "Birthday: {day}"
+    "walkInBirthdayKnown": "Birthday: {day}",
+    "walkInWaOld": "Said yes to reminders only, on {day}. Ask again for the messages below, and tick only if they say yes."
   },
   "customers": {
     "waLabel": "WhatsApp",
@@ -65,11 +66,9 @@
       "one": "1 break",
       "other": "{count} breaks"
     },
-    "tapDay": "Tap a day to open it on Today.",
-    "hoursNow": "Past week: weekly hours as they are set now. Breaks and leave as they were.",
     "busyHint": {
-      "one": "{when} is your busiest time. {working} of your {count} barber works then.",
-      "other": "{when} is your busiest time. {working} of your {count} barbers work then."
+      "one": "{when} is your busiest time. Only 1 of your {total} barbers works then.",
+      "other": "{when} is your busiest time. Only {count} of your {total} barbers work then."
     },
     "requestTitle": "{name} asks for leave",
     "requestDays": {
@@ -94,7 +93,7 @@
     "percentHint": "From 10 to 100. 100 = that visit is free.",
     "startsFrom": "Visits count from the day your salon is on Pro. Walk-ins count only when their number is typed.",
     "customersSee": "What customers see",
-    "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done and paid, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If the salon stops this, a reward you've earned stays for 30 days.",
+    "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If this reward ends at the salon, a reward you've earned stays for 30 days.",
     "save": "Save",
     "saved": "Saved. Every {every}th visit is {percent}% off.",
     "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",
@@ -113,8 +112,8 @@
       "one": "1 visit in its hours.",
       "other": "{count} visits in its hours."
     },
-    "resultWhat": "Usually: the same days and hours in the 4 weeks before it.",
-    "resultTooNew": "No “usually” yet: your salon had less than 4 weeks on Clozest before this offer."
+    "resultWhat": "Usually: the same days and hours in the same number of days just before it.",
+    "resultTooNew": "No “usually” yet: your salon wasn't on Clozest long enough before this offer."
   },
   "profile": {
     "summaryWeekly": "Monday (8 am): last week's numbers"
@@ -124,18 +123,19 @@
     "typeLEAVE_APPROVED": "Your leave is approved",
     "typeLEAVE_DECLINED": "Your leave request got a no",
     "typeWEEK_SUMMARY": "Last week",
-    "weekSummaryBody": "Last week: {visits} visits (the week before: {before}), ₹{income} recorded, {newCustomers} new customers."
+    "weekSummaryBody": "{visits} visits (the week before: {before}), ₹{income} recorded, {newCustomers} new customers.",
+    "typeLEAVE_CLOSED": "Your leave request was closed. Ask the owner."
   },
   "help": {
     "proFirst": "We reply to Pro salons first.",
     "callMeBack": "Call me back",
     "callBackHint": "We call you on {phone} in call hours, 10 AM–7 PM.",
     "callBackAsked": "Asked at {time}. We call you on {phone} in call hours, 10 AM–7 PM.",
-    "callBackTomorrow": "Asked at {time}. Call hours are over: we call you on {phone} after 10 AM."
+    "callBackTomorrow": "Asked at {time}. We call you on {phone} after 10 AM."
   },
   "setup": {
     "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
-    "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap instead, between 7 and 180 days."
+    "returnHintOwnGap": "Not 0: a customer with 3 or more visits is reminded after their own usual gap instead, between 7 and 180 days. 0: no reminder for anyone."
   },
   "plans": {
     "fWhatsApp": "Up to {cap} WhatsApp messages a month to walk-ins who said yes, paid by Clozest. After that, only app notifications (for customers with the Clozest app).",
