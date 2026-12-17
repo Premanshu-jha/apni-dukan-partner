@@ -1,0 +1,155 @@
+{
+  "day": {
+    "walkInWaOk": "Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders, birthday wishes and offers. Reply STOP to stop.",
+    "walkInWaHint": "Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18.",
+    "walkInWaFrom": "Messages come from Clozest's WhatsApp number {phone}.",
+    "walkInWaUsedUp": "This month's WhatsApp messages are used up. They start again on {day}.",
+    "walkInWaStopped": "This number replied STOP, so no WhatsApp goes to it. To get messages again, the customer sends START to {phone}.",
+    "walkInBirthday": "Birthday (day and month, optional)",
+    "walkInBirthdayDay": "Day",
+    "walkInBirthdayMonth": "Month",
+    "walkInBirthdayHint": "Clozest wishes them on WhatsApp on the day, from your salon. Never the year.",
+    "walkInBirthdayLeap": "29 February: wished on 28 February in other years.",
+    "walkInKeptWa": "They get a WhatsApp reminder 1 hour before.",
+    "walkInLoyaltyNumber": "With their number, this visit counts for loyalty.",
+    "walkInLoyaltyCount": "Loyalty: this is visit {count} of {every}. Visit {every} is {percent}% off.",
+    "walkInRewardToday": "Loyalty reward: {percent}% off this visit.",
+    "walkInRewardKept": "The offer price is lower today, so the loyalty reward stays for the next visit.",
+    "rewardPrice": "loyalty reward",
+    "askLeave": "Ask for leave",
+    "askLeaveTitle": "Ask for leave",
+    "askLeaveNote": "The owner says yes or no. Until they say yes, customers can still book you on these days.",
+    "askLeaveSend": "Send to the owner",
+    "askLeaveSent": "Sent to the owner. You get a message when they answer.",
+    "askLeaveWaiting": "You asked for leave {from} to {to}. Waiting for the owner.",
+    "askLeaveTakeBack": "Take back request",
+    "askLeaveOne": "One request at a time: take back the one you sent to ask for other days."
+  },
+  "customers": {
+    "waLabel": "WhatsApp",
+    "waYes": "Said yes on {day}",
+    "waYesOld": "Said yes to reminders only, on {day}",
+    "waNo": "No: nothing is sent",
+    "waStopped": "Replied STOP on {day}: nothing is sent",
+    "waStop": "Stop WhatsApp messages",
+    "waStopQuestion": "Stop all WhatsApp from Clozest to this number?",
+    "waStopExplain": "Their birthday is deleted too. To get messages again, they send START to {phone}.",
+    "waStopYes": "Yes, stop",
+    "waStopKeep": "Don't stop",
+    "waStoppedDone": "Stopped. No WhatsApp goes to this number.",
+    "birthdayLabel": "Birthday",
+    "birthdayNone": "Not added",
+    "birthdayAdd": "Add birthday",
+    "birthdayRemove": "Remove birthday",
+    "birthdayNeedsYes": "A birthday can be added when the customer says yes to WhatsApp at the counter.",
+    "birthdayOnline": "Added by the customer. They get a birthday wish in the Clozest app.",
+    "birthdayWished": "Wished on {day}",
+    "birthdaySheetTitle": "Birthday of {name}",
+    "loyaltyLabel": "Loyalty",
+    "loyaltyCount": "{count} of {every} visits",
+    "loyaltyDue": "Next visit is {percent}% off",
+    "loyaltyRewards": {
+      "one": "1 reward given",
+      "other": "{count} rewards given"
+    },
+    "loyaltyNoNumber": "Walk-ins count for loyalty only with their number."
+  },
+  "roster": {
+    "rowTitle": "Barbers' week",
+    "rowSub": "Who works which day",
+    "rowRequests": {
+      "one": "1 leave request to answer",
+      "other": "{count} leave requests to answer"
+    },
+    "title": "Barbers' week",
+    "range": "{from} – {to}",
+    "off": "Off",
+    "breaks": {
+      "one": "1 break",
+      "other": "{count} breaks"
+    },
+    "tapDay": "Tap a day to open it on Today.",
+    "hoursNow": "Past week: weekly hours as they are set now. Breaks and leave as they were.",
+    "busyHint": {
+      "one": "{when} is your busiest time. {working} of your {count} barber works then.",
+      "other": "{when} is your busiest time. {working} of your {count} barbers work then."
+    },
+    "requestTitle": "{name} asks for leave",
+    "requestDays": {
+      "one": "{from} (1 day)",
+      "other": "{from} to {to} ({count} days)"
+    },
+    "requestAsked": "Asked {day}",
+    "approve": "Approve",
+    "sayNo": "Say no",
+    "approved": "Leave saved for {name}. They get a message.",
+    "declined": "{name} gets a message that it's a no.",
+    "requestGone": "{name} took this request back."
+  },
+  "loyalty": {
+    "rowTitle": "Loyalty",
+    "rowOff": "Off",
+    "rule": "Every {every}th visit {percent}% off",
+    "title": "Loyalty",
+    "intro": "Customers who keep coming get a reward. Clozest counts their visits for you.",
+    "switchLabel": "Loyalty on",
+    "everyLabel": "Which visit gets the reward",
+    "everyHint": "From 4 to 10, e.g. 6 = every 6th visit.",
+    "percentLabel": "Discount on that visit (%)",
+    "percentHint": "From 10 to 100. 100 = that visit is free.",
+    "startsFrom": "Visits count from the day you switch it on. Walk-ins count only when their number is typed.",
+    "customersSee": "What customers see",
+    "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done and paid, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If the salon stops this, a reward you've earned stays for 30 days.",
+    "save": "Save",
+    "saved": "Saved. Every {every}th visit is {percent}% off.",
+    "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",
+    "offQuestion": "Switch off loyalty?",
+    "offExplain": "New visits stop counting. Customers who have earned a reward keep it for 30 days, until {day}.",
+    "offYes": "Yes, switch off",
+    "offKeep": "Keep it on",
+    "offSince": "Switched off on {day}. Rewards already earned are given until {until}.",
+    "rewardsTitle": "Rewards given",
+    "rewardRow": "{name} · {percent}% off · ₹{amount}",
+    "rewardsNone": "No rewards given yet.",
+    "badEvery": "Pick a number from 4 to 10.",
+    "badPercent": "Pick a discount from 10 to 100."
+  },
+  "offers": {
+    "resultCount": {
+      "one": "1 visit in its hours. Usually {usual}.",
+      "other": "{count} visits in its hours. Usually {usual}."
+    },
+    "resultOnly": {
+      "one": "1 visit in its hours.",
+      "other": "{count} visits in its hours."
+    },
+    "resultWhat": "Usually: the same days and hours in the 4 weeks before it.",
+    "resultTooNew": "No “usually” yet: your salon had less than 4 weeks on Clozest before this offer."
+  },
+  "profile": {
+    "summaryWeekly": "Monday (8 am): last week's numbers"
+  },
+  "notifications": {
+    "typeLEAVE_REQUESTED": "Leave request",
+    "typeLEAVE_APPROVED": "Your leave is approved",
+    "typeLEAVE_DECLINED": "Your leave request got a no",
+    "typeWEEK_SUMMARY": "Last week",
+    "weekSummaryBody": "Last week: {visits} visits (the week before: {before}), ₹{income} recorded, {newCustomers} new customers."
+  },
+  "help": {
+    "proFirst": "We reply to Pro salons first.",
+    "callMeBack": "Call me back",
+    "callBackHint": "We call you on {phone} in call hours, 10 AM–7 PM.",
+    "callBackAsked": "Asked at {time}. We call you on {phone} in call hours, 10 AM–7 PM.",
+    "callBackTomorrow": "Asked at {time}. Call hours are over: we call you on {phone} after 10 AM."
+  },
+  "setup": {
+    "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
+    "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap instead, between 7 and 180 days."
+  },
+  "plans": {
+    "fWhatsApp": "Up to {cap} WhatsApp messages a month to walk-ins who said yes, paid by Clozest. After that, only app notifications (for customers with the Clozest app).",
+    "waUsed": "WhatsApp this month: {used} of {cap} used",
+    "waUsedUp": "This month's {cap} WhatsApp messages are used up. App notifications still go. WhatsApp starts again on {day}."
+  }
+}
