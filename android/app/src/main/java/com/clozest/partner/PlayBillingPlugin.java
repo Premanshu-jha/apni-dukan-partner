@@ -236,8 +236,9 @@ public class PlayBillingPlugin extends Plugin {
     }
 
     /**
-     * The base plan itself (no offer id): ₹500 a month, charged at once. Never an offer with a free phase (a free
-     * trial at Google would repeat the salon's own, once per Google account).
+     * The base plan itself (no offer id) of the plan's product (Start, Grow or Pro, each its own Google Play product at
+     * that plan's monthly price), charged at once. Never an offer with a free phase (a free trial at Google would repeat
+     * the salon's own, once per Google account).
      */
     private static ProductDetails.SubscriptionOfferDetails basePlan(
             List<ProductDetails.SubscriptionOfferDetails> offers) {
