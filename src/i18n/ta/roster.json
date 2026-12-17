@@ -14,5 +14,6 @@
   "sayNo": "வேண்டாம்",
   "approved": "{name}-க்கு லீவு சேமிக்கப்பட்டது. அவருக்கு மெசேஜ் போகும்.",
   "declined": "வேண்டாம் என்று {name}-க்கு மெசேஜ் போகும்.",
-  "requestGone": "{name} இந்தக் கோரிக்கையைத் திரும்பப் பெற்றார்."
+  "requestGone": "{name} இந்தக் கோரிக்கையைத் திரும்பப் பெற்றார்.",
+  "requestDone": "{name}'s request was already answered or closed."
 }
