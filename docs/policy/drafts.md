@@ -7,7 +7,7 @@ translates the keys that are shown in every language. I am an AI reviewer, not a
 **Read from (each head checked with `git ls-remote` on 17 Dec 2026, again at 10:58 after the founder's "pull fresh
 main"):** partner `main` `2ca86ba`, customer `main` `8b18d9f`, admin `main` `a1ff709`, backend `main` `1ae0b1b`,
 clozest-websites `main` `33c377d`, partner `design/plans` `67cffe5` (`design/plans/spec.md` §1, §2, §4;
-`strings/en.json`), partner `design/plan-features` `8cac6c8` (`docs/plans/legal-check.md`, unchanged since `57213e6`;
+`strings/en.json`), partner `design/plan-features` `e48c07c` (`docs/plans/legal-check.md`, unchanged since `57213e6`;
 `design/features/strings/en.json`, Riya's walk-in and Customers words).
 
 **Round 2 (17 Dec, after an independent check of `19ce5f6`):** one version of each line, written for what ships (no
@@ -17,6 +17,11 @@ trial-without-AutoPay cases; "once your payments are up to date"; the missed ₹
 **Round 3 (17 Dec):** Riya's `8cac6c8` (no salon-side stop button); the founder's 16 Dec decision quoted for
 `getOneApp`, F12 for what it leaves out; online customers' numbers as the code shows them (F11); M5 must ship, with
 F1's fallback; F2 means removing the switch; Clozest's one WhatsApp number, +91 63016 47629, in the START lines.
+
+**Round 4 (17 Dec), final for approval:** F1–F12 settled (section 5), one version of each line, no fallbacks; Riya's
+final tick at `e48c07c` ("visit reminders and birthday wishes", no offers to walk-ins at launch); STOP and START apply
+to every salon on the one number; `noSell` unchanged (no birthday offers at launch); Play Store cancel line; the F5
+notice drafted; Riya's loyalty terms checked (3.5).
 
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
@@ -199,7 +204,10 @@ Source for the second paragraph: backend README "Plans" ("Two charges for one mo
 refunded in full at once … so is a difference paid after its change was replaced"); `PlanChanges.java:435, 452, 602`
 (`LATE_DIFFERENCE`). Our policy words are promises, and the code already refunds these, so the page must say so.
 
-"Cancelling" is unchanged (but see section 5, F6).
+**"Cancelling"**, one line added at the end (F6):
+> - Paid through Google Play? Cancel in the Play Store (Subscriptions).
+
+The rest of "Cancelling" is unchanged.
 
 ### 2.4 About (`about.json`, all six languages; `About.tsx` passes the three prices)
 
@@ -213,9 +221,8 @@ refunded in full at once … so is a difference paid after its change was replac
 page promise the same thing; reuse its reviewed translations. `getOneApp` ("Walk-ins, barbers' shifts and leave, holidays,
 services, prices and offers, in one app.") stays. Source: project doc `claude/clozest-what-we-want.md` §0, "Decided
 16 Dec 19:30: Offers, walk-ins, ratings and Help stay in every plan. Today's reminders and staff hours stay in every
-plan."; services and prices are the basics bookings need, kept in every plan (spec.md §1). **Holidays and closed days
-are not in his decision** (nor the salon page and share poster, nor licence alerts): open item F12. The line stays true
-only if F12 is yes.
+plan."; services and prices are the basics bookings need, kept in every plan (spec.md §1). Holidays and closed days, the
+salon page and share poster, and licence alerts also stay in every plan (F12, settled 17 Dec).
 
 ### 2.5 Websites (clozest-websites; marketing copy, for the web designer, same facts)
 
@@ -270,11 +277,10 @@ After:
 > serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and never for
 > anyone under 18.
 
-Written for what ships: salons see online customers' numbers (F2: the Customers list reads the number from the
-customer's account, only for customers with a completed visit at that salon, backend `CustomerStore.java:145-165`; a
-deleted account's number is removed) and the 12-month rule for walk-ins only (F1, which needs the M5 delete job). If
-F1's job doesn't ship, the walk-in sentence becomes: "A walk-in's number, if they give it to you, shows for as long as
-your salon is on Clozest." One version ships, never both.
+Settled 17 Dec: salons see online customers' numbers (F2; the switch is removed and the numbers always show). The
+Customers list reads the number from the customer's account, only for customers with a completed visit at that salon
+(backend `CustomerStore.java:145-165`), and a deleted account's number is removed; online numbers keep that rule
+(F11). Walk-in numbers are deleted 12 months after the last visit (F1), which needs the M5 delete job in this release.
 
 **`privacy.json` `keepClose`** — Before (first sentence):
 > When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and
@@ -311,11 +317,11 @@ After:
 
 | Key | Before | After |
 |---|---|---|
-| `walkInWaOk` (the tick; replaces live `walkInWhatsappOk`) | Customer is OK with WhatsApp reminders from Clozest for this salon | Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders, birthday wishes and offers. Reply STOP to stop. |
+| `walkInWaOk` (the tick; replaces live `walkInWhatsappOk`) | Customer is OK with WhatsApp reminders from Clozest for this salon | Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: visit reminders and birthday wishes. Reply STOP to stop. |
 | `walkInWaHint` (replaces live `walkInWhatsappHint`) | Ask them first. Tick only if they say yes. Reminders start later. | Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18. |
 | `walkInBirthday` (new; shown only once the tick is ticked) | — | Birthday (day and month, optional) |
 
-Key names and the After words are Riya's (`design/plan-features` `8cac6c8`, `design/features/strings/en.json`), so the
+Key names and the After words are Riya's (`design/plan-features` `e48c07c`, `design/features/strings/en.json`), so the
 design and the policy use one key set; they match the legal-check drafts W1–W3. The birthday field opens only after
 the tick: no tick, no birthday stored. Never pre-ticked (E-Commerce Rules r. 4(9); DPDP s. 6(1) "clear affirmative
 action").
@@ -331,7 +337,7 @@ app; DPDP Rules r. 3(c) asks for a link):
 > To let the salon you book see your name and booking, and your mobile number until the booking is over (to call you if
 > you are late).
 
-After (salons see the numbers of customers who book them, F2):
+After:
 > To let the salons you book see your name, your bookings and your mobile number while you have a Clozest account, so
 > they can serve you and call you about your visits.
 
@@ -347,18 +353,20 @@ asks for): "The salon sees your name and number."
 The partner and customer policies, both agreements and this line change together (backend comment, same place).
 
 **New key `collectBirthday`** (after `collectBookings`):
-> Birthday: the day and month only, if you add it, for birthday wishes and offers from salons you visited in the last
-> 12 months.
+> Birthday: the day and month only, if you add it, for birthday wishes from salons you visited in the last 12 months.
 
 **`noSell`** — Before:
 > We do not sell your data and do not use it for advertising.
 
-After:
-> We do not sell your data. We don't use it for advertising, except the birthday wishes and offers from salons that you
-> choose to get.
-
-(Needed: a birthday offer is promotional, and Meta counts it as marketing (legal-check.md §3.2). Left as it is, "do not
-use it for advertising" would make the policy untrue. Section 5, F3.)
+After: **no change.** The fix was needed only for birthday offers, and at launch there are none: a birthday wish is a
+plain greeting with no offer or discount (Riya's `design/features/spec.md` at e48c07c, lines 63 and 67: "No birthday
+discount", "No offers and no loyalty line go to walk-ins on WhatsApp at launch"). Plainly:
+- **App customers:** the wish is a greeting in the Clozest app, naming the salon (`customers.birthdayOnline`). With no
+  offer it is not advertising, so "do not use it for advertising" stays true.
+- **Walk-ins:** the wish goes on WhatsApp. Meta bills birthday greetings in its "marketing" category (legal-check.md
+  §3.2). That is Meta's billing category, not advertising in this policy's sense, and the walk-in's yes covers it.
+- If wishes ever carry an offer or any promotional line, `noSell` changes in that release to: "We do not sell your
+  data. We don't use it for advertising, except the birthday wishes and offers from salons that you choose to get."
 
 **`keepDelete`** — Before (first sentence):
 > When you delete your account ({tab} → {delete}), your name, number, email and saved addresses are removed from
@@ -374,24 +382,31 @@ After:
 >   Clozest to keep a record of your visits. Only that salon sees them. They are kept until 12 months after your last
 >   visit at that salon.
 
-(F1 fallback, only if the M5 job doesn't ship: "They are kept for as long as the salon is on Clozest.")
-
 > - If you say yes at the salon, and you are 18 or older, Clozest sends you WhatsApp messages for that salon: visit
->   reminders, birthday wishes and offers. They pass through Meta (WhatsApp) and our WhatsApp provider (360dialog), and
->   Meta may process them outside India.
-> - Reply STOP to stop all WhatsApp messages from Clozest. We then also delete the birthday we hold for your number.
->   To get them again, send START to +91 63016 47629.
+>   reminders and birthday wishes. They pass through Meta (WhatsApp) and our WhatsApp provider (360dialog), and Meta
+>   may process them outside India.
+> - They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for
+>   every salon. We then also delete the birthdays salons hold for your number. To get messages again from the salons
+>   you said yes to, send START to +91 63016 47629.
 
 The rights section
 (write to us; complain to the Data Protection Board) already applies to walk-ins and stays as it is.
 
 **The birthday field in the profile** (customer `profile.json`, new keys; the one line on screen):
 - Label: "Birthday (day and month, optional)"
-- Line under it: "Salons you visited in the last 12 months see it and can wish you on the day, with an offer if they
-  have one. Remove it any time."
+- Line under it: "Salons you visited in the last 12 months see it and can wish you on the day. Remove it any time."
 
 Which salons see it (Grow and Pro salons with a completed visit in the last 12 months) is Fatima's D8 in the features
-proposal, not yet confirmed by Premanshu (F8). Removing the field is the withdrawal (DPDP s. 6(4)).
+proposal, confirmed 17 Dec (F8). Removing the field is the withdrawal (DPDP s. 6(4)).
+
+### 3.5 Riya's loyalty terms line (checked, not drafted here)
+
+`loyalty.terms` at `e48c07c`: "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a
+day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If this reward
+ends at the salon, a reward you've earned stays for 30 days." It matches legal-check C3 and the policy drafts here:
+it names no plan (customers never see a salon's plan, `PlanRules.java` javadoc), it is shown before any visit counts,
+and the lapse and the end are stated up front (CPA 2019 s. 2(47); legal-check.md §3.4). Nothing in these drafts
+promises more than it. The 30-day honour period and 12-month lapse are still advocate point A6.
 
 ### 3.4 Must-dos for the developers (M1–M9 from legal-check.md, updated)
 
@@ -401,7 +416,7 @@ proposal, not yet confirmed by Premanshu (F8). Removing the field is the withdra
 | M2 | The tick stores the version of its words (sent by the app); ticks under the old words cover visit reminders only | unchanged |
 | M3 | The tick confirms 18 or older | unchanged, now inside the one line |
 | M4 | STOP from the new sending number goes into `whatsapp_opt_outs`; every send checks it just before sending; STOP deletes that number's walk-in birthdays; an untick at a later walk-in is a no (already true, `CustomerStore.java:417-423`, `whatsAppYes`); START from the number removes its opt-out | **simpler:** no salon "Stop WhatsApp messages" button (Riya dropped it in `8cac6c8`; only `customers.waStopped` remains) |
-| M5 | **Must ship in this release:** a delete job, so a walk-in's number, tick and birthday go 12 months after their last visit at that salon. It doesn't exist today (`WalkInContactPurgeJob` deletes only cancelled or no-show walk-ins). If it can't ship, use F1's fallback wording (3.2 and 3.3) | F1 |
+| M5 | **Must ship in this release:** a delete job, so a walk-in's number, tick and birthday go 12 months after their last visit at that salon. It doesn't exist today (`WalkInContactPurgeJob` deletes only cancelled or no-show walk-ins). The policy text depends on it | F1 |
 | M6 | Convert numbers to one format before checking STOP (10 digits vs `91…`) | unchanged |
 | M7 | No SMS fallback for birthday wishes or come-back nudges (TCCCPR) | unchanged |
 | M8 | 360dialog's and Meta's data-processing terms on file (DPDP s. 8(2)) | unchanged |
@@ -416,7 +431,7 @@ proposal, not yet confirmed by Premanshu (F8). Removing the field is the withdra
 Still open from legal-check.md §7: **A1** Clozest's role (Data Fiduciary, alone or jointly) for walk-ins' numbers,
 ticks and birthdays typed by salons; **A2** the DPDP commencement date in the e-gazette, and until then IT Act s. 43A
 and the SPDI Rules 2011; **A3** whether a spoken yes recorded by the barber's tick is enough proof (s. 6(10)), and
-whether one tick for reminders plus birthday wishes and offers is "specific" enough; **A4** children's names already
+whether one tick for reminders plus birthday wishes is "specific" enough; **A4** children's names already
 typed as walk-ins (s. 9, r. 10); **A5** whether a salon buying Clozest is a "consumer" (CPA 2019 s. 2(7)), and what a
 broken "priority" promise exposes us to; **A6** the loyalty honour period and lapse; **A7** whether E-Commerce Rules
 r. 4(5) grievance duties apply to the customer app.
@@ -430,7 +445,8 @@ New for this release:
 - **A9 No refund on a downgrade or an upgrade's difference.** Fair as a disclosed term for a business buyer (if A5
   says salons are not consumers). If they are consumers, check it against "unfair contract" (CPA 2019 s. 2(46)) and the
   Dark Patterns Guidelines 2023 (drip pricing, subscription trap; source in legal-check.md §3.4).
-- **A10 The "advertising" wording** in the customer policy (3.3 `noSell`) once birthday offers are sent.
+- **A10 The "advertising" wording** in the customer policy (3.3 `noSell`): that a plain birthday greeting naming the
+  salon is not advertising (my reading: it isn't, without an offer).
 - **A11 Google Play.** Whether "Google Play's own refund rules" is enough disclosure for Play Store payments, given
   that Google's upgrade amount may differ from our pro-rated rule (Google charges its own).
 - **For our CA (not an advocate):** "no GST is added" stays true only while Clozest is not GST-registered; check the
@@ -438,19 +454,28 @@ New for this release:
 
 ---
 
-## 5. Only Premanshu can decide (with my recommendation)
+## 5. Settled (17 Dec, on these recommendations; the founder approves the final wording once, then the advocate)
 
-| # | Decision | Recommendation |
+| # | Settled | Where in the drafts |
 |---|---|---|
-| F1 | Walk-in numbers, ticks and birthdays are deleted 12 months after the last visit at that salon (needs a small delete job, M5): yes or no? | **Yes** (the drafts are written this way): it matches the 12-month birthday rule, and DPDP s. 8(7) needs an end date. If no, the lines become "for as long as your salon is on Clozest", which is true today |
-| F2 | Salons see the numbers of online customers who book them, in this release: yes or no? | **Yes** (the drafts are written this way). Under the no-switches rule a yes means `CUSTOMERS_SHOW_PHONES` is removed and the numbers always show, with the partner and customer texts and the booking-screen line changing in the same release (backend `application.properties:400-404`) |
-| F11 | The same 12-month rule for online customers' numbers too? | **No**: keep the code as it is (shown while they have an account and a visit at that salon); they can delete their account any time |
-| F12 | Holidays and closed days, the salon page and share poster, and trade licence alerts in every plan? Not in your 16 Dec decision (spec.md §2 drew them that way as an assumption) | **Yes**, every plan: the About line `getOneApp` and the Terms' "The service" already promise them to every salon |
-| F3 | Customer policy: change "do not use it for advertising" (3.3) | **Yes**, as drafted; otherwise the birthday offers make the policy untrue |
-| F4 | Price format on policy pages: "₹1,999" (as you gave it) or "₹1999" (as the app prints it, spec.md §1) | **₹1,999** on policy and website pages (easier to read); the screens can stay as designed |
-| F5 | Tell existing salons about the three plans with one in-app notice and the new policy date (the Terms promise it) | **Yes**, one notice at launch (A8) |
-| F6 | Refunds "Cancelling" names only UPI AutoPay and "write to us", not stopping in the Play Store (found, not asked) | Add one line: "Paid through Google Play? Cancel in the Play Store (Subscriptions)." |
-| F7 | "18 or older" inside the walk-in tick | **Keep**: no extra step, and without it a birthday offer to a child is targeted advertising directed at a child (DPDP s. 9(3)) |
-| F8 | Who sees an app user's birthday: Fatima's D8, Grow and Pro salons with a completed visit in the last 12 months | Confirm D8 as it is; the field's line already says it |
-| F9 | The Terms' "hidden after 3 days unpaid" is true only while `SUBSCRIPTIONS_ENFORCED` is on (backend `application.properties:246`, false by default) | Turn it on at launch with live payments, or the Terms line promises a rule that isn't applied. Your call when |
-| F10 (note) | The approval message `SHOP_APPROVED.trialPlan` ("then {plan}, ₹{price} a month") names the trial's plan, Grow ₹999, though an unpaid salon drops to Start | Left as it is, as asked; mentioned so you know |
+| F1 | Walk-in numbers, ticks and birthdays are deleted 12 months after the last visit at that salon | 3.2 `customers`, 3.3 walk-in section; build job M5 (must ship) |
+| F2 | Salons see the numbers of online customers who book them; `CUSTOMERS_SHOW_PHONES` is removed, the numbers always show; partner and customer texts change in the same release (`application.properties:400-404`) | 3.2 `customers`, `agreePoint2`; 3.3 `why2`, customer `agreePoint2`, booking-screen line |
+| F3 | The advertising line: at launch birthday wishes carry no offer, so `noSell` stays as it is (3.3); the "except" wording is ready for the day offers are added | 3.3 `noSell` |
+| F4 | "₹1,999" on policy and website pages | 2.2–2.5 |
+| F5 | One in-app notice to every salon at launch, with the new policy date (draft below) | below |
+| F6 | The Play Store cancel line in Refunds | 2.3 "Cancelling" |
+| F7 | "18 or older" stays in the walk-in tick (DPDP s. 9(1): a child's data needs a parent's consent) | 3.2 tick |
+| F8 | D8 confirmed: Grow and Pro salons with a completed visit in the last 12 months see an app user's birthday | 3.3 profile line |
+| F9 | "Hidden after 3 days unpaid" is always on at launch; `SUBSCRIPTIONS_ENFORCED` (`application.properties:246`) is removed | 2.2 (Terms line unchanged, now always true) |
+| F10 | The approval message `SHOP_APPROVED.trialPlan` is left as it is | — |
+| F11 | Online customers' numbers keep today's rule (while they have an account and a visit at that salon) | 3.2 `customers` |
+| F12 | Holidays and closed days, the salon page and share poster, and licence alerts stay in every plan | 2.4 `getOneApp` |
+
+**Walk-in offers:** none at launch (Riya's spec, e48c07c). If the founder later says yes to offer messages to walk-ins,
+"and offers" goes back into the tick (`walkInWaOk`), the customer policy's walk-in section and `noSell` in the same
+release, and old yeses don't cover offers (M2).
+
+**F5, the in-app notice to salons** (draft; one notice, once, at launch):
+> **New plans from today.** Clozest now has three plans: Start ₹499, Grow ₹999 and Pro ₹1,999 a month. The free
+> trial gives Grow. Pick your plan in the app before your trial ends. Our terms, refund policy and privacy
+> policy changed on 17 December 2026: please read them.
