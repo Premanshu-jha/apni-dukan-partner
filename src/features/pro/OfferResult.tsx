@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { messageOf } from '../../api/errors'
 import { useOfferResult } from '../../api/pro'
 import { useT } from '../../i18n'
@@ -8,18 +8,19 @@ import { usePlanFeatures } from '../subscription/features'
  * Whether the element has come near the screen (once true, it stays). Without IntersectionObserver (old browsers,
  * tests): at once. So a list of 100 ended offers asks only for the ones scrolled to.
  */
-export function useSeen<T extends Element>(): [React.RefObject<T | null>, boolean] {
-  const ref = useRef<T | null>(null)
+export function useSeen<T extends Element>(): [(el: T | null) => void, boolean] {
+  // A callback ref: the element can come later than the first render (the plan is read first)
+  const [el, setEl] = useState<T | null>(null)
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
   useEffect(() => {
-    if (seen || !ref.current) return
+    if (seen || !el) return
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) setSeen(true)
     }, { rootMargin: '200px' })
-    io.observe(ref.current)
+    io.observe(el)
     return () => io.disconnect()
-  }, [seen])
-  return [ref, seen]
+  }, [seen, el])
+  return [setEl, seen]
 }
 
 /**
