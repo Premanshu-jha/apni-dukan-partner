@@ -23,6 +23,7 @@ export type InAppChoice =
 
 interface PlayBillingPlugin {
   subscribe(options: { productId: string; accountId: string }): Promise<InAppChoice>
+  changePlan(options: { productId: string; accountId: string; oldPurchaseToken: string; upgrade: boolean }): Promise<InAppChoice>
   purchases(options: { productId: string }): Promise<{ purchases: PlayPurchase[] }>
   addListener(event: 'purchase', listener: (p: PlayPurchase) => void): Promise<PluginListenerHandle>
 }
@@ -37,6 +38,27 @@ const PlayBilling = registerPlugin<PlayBillingPlugin>('PlayBilling')
  */
 export function chooseInApp(productId: string, shopId: string): Promise<InAppChoice> {
   return PlayBilling.subscribe({ productId, accountId: shopId })
+}
+
+/**
+ * Changes the salon's Google Play subscription to another plan's product on Google Play's own sheet (native level 5):
+ * an upgrade at once, Google charging its own pro-rated amount; a downgrade from the renewal. {@code from}: the
+ * products the salon may be subscribed to now (its purchase on this phone is the one replaced). Rejects with code
+ * NOT_HERE when this phone has no such purchase (bought on another phone or Google account).
+ */
+export async function changeInPlay(productId: string, shopId: string, from: string[], upgrade: boolean): Promise<InAppChoice> {
+  let old: PlayPurchase | undefined
+  for (const id of from) {
+    try {
+      const { purchases } = await PlayBilling.purchases({ productId: id })
+      old = purchases.find((p) => !p.pending)
+    } catch {
+      // Google Play can't say for this one: try the next
+    }
+    if (old) break
+  }
+  if (!old) throw Object.assign(new Error('No Google Play purchase on this phone'), { code: 'NOT_HERE' })
+  return PlayBilling.changePlan({ productId, accountId: shopId, oldPurchaseToken: old.purchaseToken, upgrade })
 }
 
 /**

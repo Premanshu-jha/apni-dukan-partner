@@ -68,7 +68,38 @@ public class PlayBillingPlugin extends Plugin {
         }
         pending = call;
         productId = product;
-        whenConnected(() -> launch(product, account), this::fail);
+        whenConnected(() -> launch(product, account, null), this::fail);
+    }
+
+    /**
+     * Changes a Google Play subscription to another plan's product, on Google Play's own sheet: an upgrade at once
+     * (Google charges its own pro-rated amount: CHARGE_PRORATED_PRICE), a downgrade from the renewal (DEFERRED).
+     * Answers as subscribe does (GOOGLE_PLAY with the new purchase, or CANCELLED).
+     */
+    @PluginMethod
+    public void changePlan(PluginCall call) {
+        String product = call.getString("productId");
+        String account = call.getString("accountId");
+        String oldToken = call.getString("oldPurchaseToken");
+        Boolean upgrade = call.getBoolean("upgrade");
+        if (product == null || product.isEmpty() || account == null || account.isEmpty() || oldToken == null
+                || oldToken.isEmpty() || upgrade == null) {
+            call.reject("productId, accountId, oldPurchaseToken and upgrade are needed", "BAD_ARGUMENTS");
+            return;
+        }
+        if (pending != null) {
+            call.reject("A payment is already open", "BUSY");
+            return;
+        }
+        pending = call;
+        productId = product;
+        BillingFlowParams.SubscriptionUpdateParams update = BillingFlowParams.SubscriptionUpdateParams.newBuilder()
+                .setOldPurchaseToken(oldToken)
+                .setSubscriptionReplacementMode(upgrade
+                        ? BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_PRORATED_PRICE
+                        : BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED)
+                .build();
+        whenConnected(() -> launch(product, account, update), this::fail);
     }
 
     /** The phone's Google Play purchases of {@code productId}: [{purchaseToken, acknowledged, pending}]. */
@@ -133,7 +164,7 @@ public class PlayBillingPlugin extends Plugin {
         });
     }
 
-    private void launch(String product, String account) {
+    private void launch(String product, String account, BillingFlowParams.SubscriptionUpdateParams update) {
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(product)
@@ -153,15 +184,19 @@ public class PlayBillingPlugin extends Plugin {
                 fail("The subscription has no plan in Google Play", "NO_PRODUCT");
                 return;
             }
-            BillingFlowParams flow = BillingFlowParams.newBuilder()
+            BillingFlowParams.Builder builder = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(Collections.singletonList(
                             BillingFlowParams.ProductDetailsParams.newBuilder()
                                     .setProductDetails(pd)
                                     .setOfferToken(offer.getOfferToken())
                                     .build()))
                     // The salon it is for, so the backend (and Google's notifications) know whose purchase it is
-                    .setObfuscatedAccountId(account)
-                    .build();
+                    .setObfuscatedAccountId(account);
+            if (update != null) {
+                // A change of plan: Google replaces the salon's purchase (the backend retires the old token)
+                builder.setSubscriptionUpdateParams(update);
+            }
+            BillingFlowParams flow = builder.build();
             getActivity().runOnUiThread(() -> {
                 BillingResult launched = client.launchBillingFlow(getActivity(), flow);
                 if (launched.getResponseCode() != BillingClient.BillingResponseCode.OK) {
