@@ -632,7 +632,7 @@ long.
 > deleted. Your upcoming bookings are cancelled.
 >
 > If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after
-> missed bookings, you can delete once the pause ends.
+> 3 missed or late-cancelled bookings, you can delete once the pause ends.
 >
 > **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
 > +91 63016 47629 from your account's number, and say "Delete my Clozest account". If we can't tell that it is you,
@@ -669,7 +669,7 @@ long.
 > deleted. Bookings you made as a customer are cancelled.
 >
 > If a booking is about to start or is going on, you can delete after it. While online booking is paused for you after
-> missed bookings, you can delete once the pause ends.
+> 3 missed or late-cancelled bookings, you can delete once the pause ends.
 >
 > **Without the app:** write to support@clozest.in from the email on your account, or send a WhatsApp message or call
 > +91 63016 47629 from your account's number, and say "Delete my Clozest Partner account". If we can't tell that it
