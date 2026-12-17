@@ -33,8 +33,8 @@ export function waView(state: NumberState | undefined): WaView {
 }
 
 /**
- * The walk-in body's WhatsApp fields (api.md 1.1). `whatsappOk` only when the tick is shown: true ticked (with the
- * words' version), false not ticked. Left out everywhere else (W05, W12, W14, Start, nothing read yet): the number
+ * The walk-in body's WhatsApp fields (api.md 1.1). `whatsappOk: true` only when the tick is shown and ticked (with the
+ * words' version); never false (it would end an old-words yes, W13). Left out everywhere else (W05, W12, W14, Start, nothing read yet): the number
  * keeps what it had at this salon. The birthday only with a yes: ticked now, or the number's yes without a birthday
  * (W14); both or neither.
  */
@@ -47,7 +47,8 @@ export function walkInWaFields(
   const birthday = b ? { birthdayMonth: b.month, birthdayDay: b.day } : {}
   switch (waView(state)) {
     case 'TICK':
-      return ticked ? { whatsappOk: true, waWords: WA_WORDS, ...birthday } : { whatsappOk: false }
+      // Not ticked: left out, so an old-words yes (W13) stays as it was (backend 488f4df, Kavya's review)
+      return ticked ? { whatsappOk: true, waWords: WA_WORDS, ...birthday } : {}
     case 'ALREADY':
       return state?.birthday ? {} : birthday
     default:

@@ -55,12 +55,6 @@ export interface WhatsAppMonth {
   month: string
 }
 
-/**
- * Each plan's WhatsApp messages a month (founder's decision F1, 17 Dec 2026; api.md 1.5's `cap`), for the plan
- * details of plans the salon isn't on (the backend names only its own plan's cap, in GET /salon/whatsapp/month).
- */
-export const WHATSAPP_CAP: Record<'START' | 'GROW' | 'PRO', number> = { START: 0, GROW: 150, PRO: 300 }
-
 const S = '/api/v1/salon'
 
 export const whatsAppKeys = {

@@ -67,7 +67,7 @@ test('W01–W03: the new tick with the number; the birthday only after the tick,
   expect(api.growPro.walkIns.number('9848012345')).toMatchObject({ whatsApp: 'YES', birthday: { month: 2, day: 29 } })
 })
 
-test('W01 not ticked: false is sent; a month without a day sends no birthday; unticking clears the pick', async ({ page, context, api }) => {
+test('W01 not ticked: whatsappOk left out; a month without a day sends no birthday; unticking clears the pick', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await walkInFor(page, '9848012345')
   await tick(page).check()
@@ -81,8 +81,8 @@ test('W01 not ticked: false is sent; a month without a day sends no birthday; un
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   const sent = sentWalkIn(api)
-  expect(sent).toMatchObject({ phone: '9848012345', whatsappOk: false })
-  expect('waWords' in sent || 'birthdayMonth' in sent || 'birthdayDay' in sent).toBe(false)
+  expect(sent).toMatchObject({ phone: '9848012345' })
+  expect('whatsappOk' in sent || 'waWords' in sent || 'birthdayMonth' in sent || 'birthdayDay' in sent).toBe(false)
 
   await walkInFor(page, '9848012345')
   await tick(page).check()
@@ -114,6 +114,17 @@ test('W12 and W14: a number that said yes here shows a line, no tick, and whatsa
   await expect(page).toHaveURL(/\/salon\/day$/)
   expect(sentWalkIn(api)).toMatchObject({ phone: '9848012346', birthdayMonth: 7, birthdayDay: 14 })
   expect('whatsappOk' in sentWalkIn(api)).toBe(false)
+})
+
+test('W13 left unticked: whatsappOk left out, the old-words yes stays', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })
+  await walkInFor(page, '9848012345')
+  await expect(tick(page)).not.toBeChecked()
+  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  expect('whatsappOk' in sentWalkIn(api)).toBe(false)
+  expect(api.growPro.walkIns.number('9848012345').whatsApp).toBe('YES_OLD_WORDS')
 })
 
 test('W13: a yes under the old words shows its line and the normal tick; W05: STOP shows one line, no tick', async ({ page, context, api }) => {
@@ -172,7 +183,8 @@ test('the number’s state can’t be read: no tick, the walk-in goes without th
   await page.getByLabel("Customer's name (optional)").fill('Venu')
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ name: 'Venu', whatsappOk: false })
+  expect(sentWalkIn(api)).toMatchObject({ name: 'Venu' })
+  expect('whatsappOk' in sentWalkIn(api)).toBe(false)
 })
 
 test('W07: a time kept with a yes says Today that WhatsApp reminds them; without a yes it doesn’t', async ({ page, context, api }) => {

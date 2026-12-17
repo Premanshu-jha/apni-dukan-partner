@@ -90,10 +90,8 @@ export class WalkInsMock implements GrowProPart {
    */
   checkWalkIn(body: Json, phone: string | null): { field: string; message: string } | null {
     if (body.whatsappOk !== undefined && typeof body.whatsappOk !== 'boolean') return { field: 'whatsappOk', message: 'must be true or false' }
-    if (body.waWords !== undefined) {
-      if (body.whatsappOk !== true) return { field: 'waWords', message: 'only with whatsappOk true' }
-      if (body.waWords !== WA_WORDS) return { field: 'waWords', message: 'is not a version of the words' }
-    }
+    // A known version (V1, 2026-12-17) without whatsappOk true is taken and ignored, as the backend does; another: 400
+    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
     const hasM = body.birthdayMonth !== undefined
     const hasD = body.birthdayDay !== undefined
     if (hasM !== hasD) return { field: hasM ? 'birthdayDay' : 'birthdayMonth', message: 'send the month and the day together' }

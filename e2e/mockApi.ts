@@ -894,7 +894,7 @@ export class MockApi {
   plansView(): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
-      return { plan: 'START', trialPlan: 'GROW', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+      return { plan: 'START', trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
     }
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
@@ -902,7 +902,7 @@ export class MockApi {
     // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
     const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
     return {
-      plan: r.inEffect, trialPlan: 'GROW', prices, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      plan: r.inEffect, trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -1102,6 +1102,9 @@ export class MockApi {
       customerPhone: this.role === 'BARBER' ? null : (a.customerPhone ?? null),
       // SalonDayService.view: on a walk-in only while the viewer may still add walk-ins
       addedByMe: a.createdBy === this.user.id && (a.kind === 'BLOCK' || this.role !== 'BARBER' || this.walkIns),
+      // api.md 1.6: a kept walk-in's WhatsApp reminder while it waits; null otherwise, once it went or was cancelled
+      whatsAppReminderAt:
+        a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
     delete out.code
     delete out.createdBy
@@ -2762,11 +2765,12 @@ export class MockApi {
         }
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
         this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
-        return ok(201, { ...this.view(kept), whatsAppReminderAt: this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now()) })
+        kept.whatsAppReminderAt = this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now())
+        return ok(201, this.view(kept))
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })
       this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
-      return ok(201, { ...this.view(a), whatsAppReminderAt: null })
+      return ok(201, this.view(a))
     }
 
     const blocks = p.match(/^\/salon\/staff\/([^/]+)\/blocks(\/conflicts|\/[^/]+)?$/)

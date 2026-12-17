@@ -6,14 +6,21 @@ import { Banner, Card } from '../../components/ui'
 import { LineIcon } from '../../components/LineIcon'
 import { useLanguage, useT } from '../../i18n'
 import { above, PLAN_ORDER, PLAN_TEXT, planName, priceOf, shownPlans } from './plans'
-import { nextMonthStart, useWhatsAppMonth, WHATSAPP_CAP } from '../../api/whatsapp'
+import { nextMonthStart, useWhatsAppMonth } from '../../api/whatsapp'
 import { fullDate } from '../../lib/ist'
 
 type Pill = { tone: 'brand' | 'muted'; label: string }
 
 const pillTones = { brand: 'bg-brand/15 text-link', muted: 'bg-raised text-muted' }
 
-function Features({ plan }: { plan: PlanName }) {
+type Caps = PlansView['whatsAppCaps']
+
+/** A plan's WhatsApp messages a month from the backend's plans view; 0 when it has none or the view doesn't say. */
+function capOf(caps: Caps, plan: PlanName): number {
+  return caps?.[plan] ?? 0
+}
+
+function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
   const p = PLAN_TEXT[plan]
   return (
@@ -25,7 +32,7 @@ function Features({ plan }: { plan: PlanName }) {
         ))}
       </ul>
       {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
-      {WHATSAPP_CAP[plan] > 0 && <p className="text-sm text-muted">{t('plans.fWhatsApp', { cap: WHATSAPP_CAP[plan] })}</p>}
+      {capOf(caps, plan) > 0 && <p className="text-sm text-muted">{t('plans.fWhatsApp', { cap: capOf(caps, plan) })}</p>}
     </>
   )
 }
@@ -46,7 +53,7 @@ function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills
       <p className="text-lg font-bold" id={ids.price}>{t('subscription.priceAMonth', { price: priceOf(p, plan) })}</p>
       <div id={ids.desc} className="flex flex-col gap-1">
         <p className="text-sm text-muted">{t(PLAN_TEXT[plan].for)}</p>
-        <Features plan={plan} />
+        <Features plan={plan} caps={p.whatsAppCaps} />
       </div>
     </>
   )
@@ -137,13 +144,13 @@ export function ReadOnlyPlans({ p }: { p: PlansView }) {
 }
 
 /** What's in the salon's plan now. */
-export function WhatsIn({ plan }: { plan: PlanName }) {
+export function WhatsIn({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
   return (
     <Card className="flex flex-col gap-1">
       <p className="font-medium">{t('plans.whatsIn', { plan: planName(plan) })}</p>
-      <Features plan={plan} />
-      {WHATSAPP_CAP[plan] > 0 && <WhatsAppThisMonth />}
+      <Features plan={plan} caps={caps} />
+      {capOf(caps, plan) > 0 && <WhatsAppThisMonth />}
     </Card>
   )
 }

@@ -812,6 +812,11 @@ export interface PlansView {
   trialPlan: PlanName
   /** The plans on sale and their monthly prices (a plan not set up isn't listed) */
   prices: Partial<Record<PlanName, number>>
+  /**
+   * Each plan's WhatsApp messages a month (START 0, GROW 150, PRO 300; the trial is GROW), for the cap line in the plan
+   * details. Absent (an older backend): no cap line.
+   */
+  whatsAppCaps?: Partial<Record<PlanName, number>> | null
   /** The plan the next AutoPay charge is on (Razorpay's or Google Play's); null without AutoPay */
   autoPayPlan: PlanName | null
   /** The plan the salon moves to at the next payment (a downgrade, or a trial's AutoPay for another plan) */

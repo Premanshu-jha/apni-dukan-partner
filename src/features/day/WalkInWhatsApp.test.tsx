@@ -12,11 +12,11 @@ const state = (over: Partial<NumberState> = {}): NumberState => ({
 const feb29: BirthdayPick = { month: 2, day: 29 }
 
 describe('the walk-in body’s WhatsApp fields (api.md 1.1)', () => {
-  it('the tick shown (W01, W13): true with the words’ version and the birthday; false when not ticked, no birthday', () => {
+  it('the tick shown (W01, W13): true with the words’ version and the birthday; left out when not ticked', () => {
     for (const s of [state(), state({ whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })]) {
       expect(walkInWaFields(s, true, feb29)).toEqual({ whatsappOk: true, waWords: '2026-12-17', birthdayMonth: 2, birthdayDay: 29 })
       expect(walkInWaFields(s, true, NO_PICK)).toEqual({ whatsappOk: true, waWords: '2026-12-17' })
-      expect(walkInWaFields(s, false, feb29)).toEqual({ whatsappOk: false })
+      expect(walkInWaFields(s, false, feb29)).toEqual({})
     }
   })
 
