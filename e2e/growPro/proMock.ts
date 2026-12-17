@@ -165,7 +165,7 @@ export class ProMock implements GrowProPart {
       if (method === 'GET') return (await ok(200, this.view(me)), true)
       if (me.role !== 'OWNER') return (await fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.'), true)
       const extra = unknownField(body, ['every', 'percent'])
-      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
       if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
       const every = body?.every
       const percent = body?.percent
@@ -190,7 +190,7 @@ export class ProMock implements GrowProPart {
     if (p === '/salon/loyalty/number' && method === 'POST') {
       if (!me.walkIns) return (await fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.'), true)
       const extra = unknownField(body, ['phone'])
-      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
       const phone = mockPhone(body?.phone)
       if (!phone) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
       const n = this.numbers[phone] ?? { count: 0, reward: null }
@@ -208,7 +208,7 @@ export class ProMock implements GrowProPart {
     if (p === '/salon/walk-ins/prices' && method === 'POST') {
       if (!me.walkIns) return (await fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.'), true)
       const extra = unknownField(body, ['phone', 'at'])
-      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
       if (!mockPhone(body?.phone)) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
       const base = this.basePrices()
       if (!base) return (await fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.'), true)
@@ -250,7 +250,7 @@ export class ProMock implements GrowProPart {
       // None waiting: JSON null (200)
       if (method === 'GET') return (await ok(200, this.callback ? { ...this.callback } : null), true)
       const extra = unknownField(body, [])
-      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`), true)
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
       if (me.role !== 'OWNER') return (await fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.'), true)
       if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
       if (this.callback) return (await fail(409, 'CALLBACK_WAITING', 'We will call you back soon.', { ...this.callback }), true)

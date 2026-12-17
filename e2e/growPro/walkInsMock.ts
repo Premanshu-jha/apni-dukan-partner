@@ -143,7 +143,7 @@ export class WalkInsMock implements GrowProPart {
     const ownerOrHelper = me.role === 'OWNER' || me.role === 'HELPER'
     const takesOnly = (fields: string[]) => {
       const unknown = Object.keys(body ?? {}).find((k) => !fields.includes(k))
-      return unknown ? fail(400, 'MALFORMED_JSON', `Unrecognized field "${unknown}"`).then(() => true) : null
+      return unknown ? fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown }).then(() => true) : null
     }
 
     if (p === '/salon/walk-ins/number' && method === 'POST') {
