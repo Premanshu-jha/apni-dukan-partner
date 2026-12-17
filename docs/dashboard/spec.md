@@ -103,7 +103,7 @@ Verdicts: **Test** = covered by the named test. **Screen** = handled by the code
 | # | The owner tries | What happens | Verdict |
 |---|---|---|---|
 | B1 | Go to an earlier period | No arrows: always each weekday's last 4 open days | By design; Test: DIT `busyHoursCount…` |
-| B2 | Tap a cell for its number | One plain line under the strip: "Tue 1:00 PM–2:00 PM: 3 visits in the last 4 weeks" (no pop-up); the tapped cell is outlined; closed cells do nothing; every number is also in "See the numbers" | Test: e2e "taps…" |
+| B2 | Tap a cell for its number | One plain line under the strip: "Tue 1:00 PM–2:00 PM: 3 visits on the last 4 days the salon was open" (no pop-up); the tapped cell is outlined; closed cells do nothing; every number is also in "See the numbers" | Test: e2e "taps…" |
 | B3 | Filter by barber | Not possible | **NOT handled** |
 | B4 | Compare with last month | Not possible | **NOT handled** |
 | B5 | A holiday week | Skipped: each weekday's last 4 *open* days (up to 8 weeks back) | Test: DIT `busyHoursCountEachWeekdaysLastFourOpenDaysInWholeVisits` |
@@ -208,7 +208,7 @@ Verdicts: **Test** = covered by the named test. **Screen** = handled by the code
 
 **Round 3 (done, her exact words):** mr `customers.availableOn` "{plan} मध्ये मिळते"; new `dash.incomeThisMonth` and `dash.dueNone` in 6 languages; `dash.dueTitle` "Due in the next 7 days" in 6; `dash.dueAuto` deleted from all 6. "The next 7 days" is today and the 6 days after (code: `CustomerFilter.DUE_DAYS = 7`, today to today + 6), so the words match. The two wording gaps below are closed by these keys.
 
-**New draft, not reviewed:** `dash.busyCell` (the tapped hour's line, Premanshu's wording in English: "{when}: N visits in the last 4 weeks"), drafted in hi, te, ta, kn, mr from her reviewed `visitsThatWeek` and `busyWhat`. The DUE list's label reuses `dash.dueTitle` as a plain label, not a button.
+**Reviewed (her words):** `dash.busyCell` ("{when}: N visits on the last 4 days the salon was open") and `dash.busyWhat` ("Visits starting in each hour, on the last 4 days of each weekday the salon was open.") in all 6: "in the last 4 weeks" was false, as Busy hours counts each weekday's last 4 open days, up to 8 weeks back. The DUE list's label reuses `dash.dueTitle` as a plain label, not a button.
 
 Earlier items:
 

@@ -1256,7 +1256,7 @@ The owner's second tab, while `GET /api/v1/salon/dashboard/status` says `enabled
 | # | Journey | Scenario | API behaviour (status + code, from the code) | App behaviour (screen, from the code) | Backend test | App test | Verdict |
 |---|---|---|---|---|---|---|---|
 | D1 | Visits | Go back in time | `week=` a Monday, 12 back or the week of approval | ‹ › with "Last week", "30 Nov–6 Dec"; ‹ `aria-disabled` at the furthest week | DIT `anEarlierWeek…` | e2e:dashboard "earlier weeks by the arrows…", unit dashText | OK-tested |
-| D2 | Busy hours | Go back | No (always the last 4 open days of each weekday) | "Visits starting in each hour, in the last 4 weeks." | DIT `busyHoursCount…` | e2e:dashboard "the owner finds…" | OK-tested |
+| D2 | Busy hours | Go back | No (always the last 4 open days of each weekday) | "Visits starting in each hour, on the last 4 days of each weekday the salon was open." | DIT `busyHoursCount…` | e2e:dashboard "the owner finds…" | OK-tested |
 | D3 | Grow | Go back on customers / due / who comes back | No: "now", and 3 months | — | DIT Grow tests | e2e:dashboard "Grow…" | OK-tested |
 | D4 | Income | Go back | 6 months in one answer | No arrows | DIT `recordedIncome…` | e2e:dashboard "Pro…" | OK-tested |
 | D5 | Services, barbers | Last month | `month=`, 5 back | One month bar above Best services for both cards; "…that month" sentences | DIT `bestServices…` | e2e:dashboard "Pro…" | OK-tested |

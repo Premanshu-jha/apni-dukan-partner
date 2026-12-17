@@ -835,7 +835,7 @@ Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. St
     ring group opens Customers on its chip, a due person opens their page, an income month sets the month below.
     Today opened from Visits shows "‹ Dashboard". Chart words follow the phone's text size; links are 48 px; hour
     labels "10a"/"2p"; the heat key on one line; heat step 0 a little lighter. Lakshmi's words: "Due in the next 7
-    days", "Nobody is due…", "₹N so far this month"; `dash.dueAuto` deleted. `dash.busyCell` is a draft for her.
+    days", "Nobody is due…", "₹N so far this month"; `dash.dueAuto` deleted. `dash.busyCell` and `dash.busyWhat` say "the last 4 days the salon was open" (her words; Busy hours counts each weekday's last 4 open days).
   - **Due (in the next 7 days):** the first 4 (name, service, day) and how many Clozest reminds by itself (only the count: who is
     reminded is never shown, as it would tell who turned the reminders off). "N more" opens Customers on the due
     people (`/salon/customers?filter=DUE`, the backend's DUE list): a selected "Due this week" chip with the due

@@ -29,14 +29,14 @@
   "dayFullFri": "Friday",
   "dayFullSat": "Saturday",
   "dayFullSun": "Sunday",
-  "busyWhat": "Visits starting in each hour, in the last 4 weeks.",
+  "busyWhat": "Visits starting in each hour, on the last 4 days of each weekday the salon was open.",
   "busyFewer": "Fewer",
   "busyMore": "More",
   "busyBusiest": "Busiest: {when}",
   "busyQuietest": "Emptiest: {when}",
   "busyCell": {
-    "one": "{when}: 1 visit in the last 4 weeks",
-    "other": "{when}: {count} visits in the last 4 weeks"
+    "one": "{when}: 1 visit on the last 4 days the salon was open",
+    "other": "{when}: {count} visits on the last 4 days the salon was open"
   },
   "closed": "Closed",
   "runOffer": "Run an offer",

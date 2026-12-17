@@ -55,7 +55,7 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   await expect(busy).toContainText('Tuesday afternoons are your emptiest time')
   await expect(busy).toContainText('Emptiest: Tue 1:00 PM–3:00 PM')
   await expect(busy).toContainText('Busiest: Sat 6:00 PM–8:00 PM')
-  await expect(busy).toContainText('Visits starting in each hour, in the last 4 weeks.')
+  await expect(busy).toContainText('Visits starting in each hour, on the last 4 days of each weekday the salon was open.')
   await expect(busy.getByText('Pick a time and a discount. You check it before anything is sent.')).toBeVisible()
   await expectOrangePlacement(page)
 
@@ -231,7 +231,7 @@ test('taps, each with one plain result: a busy hour, a group of customers, a due
   // Busy hours: a cell shows its hour and visits in one line under the strip; the hour labels say am/pm
   const busy = page.getByRole('region', { name: 'Busy hours' })
   await busy.locator('[data-cell="2-13"]').click()
-  await expect(busy.getByText(/^Tue 1:00 PM–2:00 PM: \d+ visits? in the last 4 weeks$/)).toBeVisible()
+  await expect(busy.getByText(/^Tue 1:00 PM–2:00 PM: \d+ visits? on the last 4 days the salon was open$/)).toBeVisible()
   await expect(busy.locator('svg text').filter({ hasText: /^\d+[ap]$/ }).first()).toBeAttached()
 
   // Your customers: a group opens Customers on its chip; Back comes back; "Now and then" has no chip and no link

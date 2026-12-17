@@ -24,7 +24,7 @@ export function calendar(now = Date.now()) {
   return { today, thisWeek: addDays(today, -weekday), thisMonth: today.slice(0, 7), weekday }
 }
 
-// Busy hours: whole visits in the last 4 weeks, 10 AM to 9 PM; Sunday closed from 8 PM (the design's sample × 4)
+// Busy hours: whole visits on each weekday's last 4 open days, 10 AM to 9 PM; Sunday closed from 8 PM (the design's sample × 4)
 const BUSY_FROM = 10
 const BUSY = [
   [3, 5, 4, 3, 2, 3, 4, 6, 9, 10, 6],
