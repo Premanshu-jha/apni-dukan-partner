@@ -847,6 +847,50 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the plans: Clozest Start, Grow and Pro (needs backend #109 and #111; native level 5)
+
+Riya's design (`design/plans` 67cffe5, words by Lakshmi). The three plans replace the ₹500 single subscription, always
+on (no switch). Start ₹499, Grow ₹999, Pro ₹1,999 a month (printed ₹1999, the app's rule); prices come from the
+backend's `plans.prices`, never from the app.
+
+- **Subscription** (`SubscriptionPage.tsx`): the status card names the plan the backend says is in effect
+  (`plans.plan`). In the trial, and once the trial or a month ended unpaid, the plans are one radio group (Grow picked:
+  "In your free trial" / "Your trial plan"); the button and the line under it carry the picked plan's price, and the
+  checkout is for it (`POST /checkout {plan}`). Before approval, before paying opens in the Play Store app, and while
+  payments aren't set up: the plans to read only. With AutoPay or a paid month: What's in {plan}, **Change plan**, the
+  plan-change line in Good to know, and the bigger plans as **one plain card at the end, owner only** (no pop-ups, no
+  "Coming soon"). A waiting change shows itself: a downgrade's "From {day}" row and the next charge at its price;
+  step 2 to finish with its deadline; "Changing to {plan}" while Razorpay confirms.
+- **Change plan** (`/subscription/plan`, `ChangePlanPage.tsx`, the flow in `planChange.ts`): pick, read what changes
+  (a polite live region), one button.
+  - Upgrade: the pro-rated difference for the days left, rounded down (`plans.ts quote`, the backend's PlanQuote:
+    today in India counts, the month its own 28–31 days), shown before the tap; the backend's quote is the one charged,
+    and if it differs (past midnight) no payment opens: its figure shows and the tap is asked again.
+  - UPI: step 1 pays the difference (Razorpay order, `POST /plan/difference`), then step 2 approves the new AutoPay
+    (`POST /plan/confirm`); the old one is cancelled only once Razorpay confirms the new one. A card: one step (our
+    payment, then the card's AutoPay changes by itself). Downgrade: nothing today, from the next payment, no refund.
+  - Done replaces Change plan in history (Back never returns to a finished change); results are `role="status"`.
+  - Every refusal says what happened and keeps the pick: closed, declined, offline, approved on another phone
+    (`PLAN_CHANGE_WAITING`), too close to the next charge (`PLAN_CHANGE_TOO_CLOSE`), an answer lost on the way
+    (Check again sends the same answer).
+- **Google Play subscribers:** in the Play Store app, Change plan opens Google Play's own sheet (`changeInPlay`, native
+  `PlayBilling.changePlan`: an upgrade at once with Google's own amount, a downgrade from the renewal; **native level
+  5**); our screen never shows a figure for them. On the website: where to change it. Every subscription read from the
+  Play Store app sends `?app=play`.
+- **You and Today:** "{plan} · {summary}", or both plans while a downgrade waits; the You row is named by its own words.
+  The trial's last-week banner asks to pick a plan (`plans.bannerTrialEnds*`, no one price).
+- **The Dashboard is always on for the owner** (backend #111 removed `DASHBOARD_ENABLED`): no `DASHBOARD_OFF`
+  handling any more (the app, `e2e/mockApi.ts`, and the switch's e2e tests).
+- **Words:** `src/i18n/<lang>/plans.json`, 82 keys in 6 languages exactly as Lakshmi reviewed them.
+- **Tests:** unit `src/features/subscription/Plans.test.tsx` (31) and the updated `Subscription.test.tsx`; e2e
+  `e2e/plans.spec.ts` (13) and the updated `subscription.spec.ts`. `e2e/mockApi.ts` answers the plans as the backend
+  does (`plansView`, `planRules`, `planQuote`, `/plan`, `/plan/difference`, `/plan/confirm`, the card path,
+  `razorpayConfirmsChange` for the webhook) and refuses unknown JSON fields on these calls. The fake Razorpay sheet
+  takes orders too, and sits over the page as Razorpay's does.
+- **Scenario rows** P1–P44 in `docs/scenarios.md`; two GAPs need the backend (P16, P18).
+- **Not changed (Premanshu's wording):** the About, Terms and Refunds pages still say ₹500 a month
+  (`src/lib/business.ts salonPricePerMonth`).
+
 ### Unreleased — the owner's Dashboard (needs backend #108; off until the plans launch)
 
 Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. Stacked on Customers (#79).
@@ -927,8 +971,8 @@ Round 2 design (Riya, Fatima), approved by Premanshu on 16 Dec 2026 at 15:45. St
     counted as the salon's.
   - The test now lets the counter's reads land first: 40 of 40 on this branch, and 20 of 20 against a build of main.
 - **Tests:**
-  - `e2e/dashboardMock.ts` answers `/salon/dashboard` and `/status` like the backend: owner only, off by default
-    (404 `DASHBOARD_OFF`), the plan's sections, and 400 for a week or month out of range. Its numbers are the design's
+  - `e2e/dashboardMock.ts` answers `/salon/dashboard` and `/status` like the backend: owner only (always on since
+    backend #111), the plan's sections, and 400 for a week or month out of range. Its numbers are the design's
     sample, dated from today.
   - `e2e/dashboard.spec.ts` (11 tests, passed 40 times each with 4 workers).
   - Unit: `src/features/dashboard/dashText.test.ts` and `src/partner.test.ts` (the tabs).
