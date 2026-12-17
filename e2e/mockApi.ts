@@ -359,7 +359,7 @@ export class MockApi {
   /** The walk-ins asked for (their bodies), oldest first. */
   walkInRequests: Record<string, unknown>[] = []
   /** This person's day summaries (SalonSummaries): both on until switched off. */
-  summaries = { morning: true, evening: true }
+  summaries = { morning: true, evening: true, weekly: true }
   /** The owner's "Get found on Google Maps too" card (GoogleListingService): shown while true. */
   googleMissing = false
   /** The owner's answer to that card. */
@@ -2713,12 +2713,19 @@ export class MockApi {
       )
     }
     if (p === '/salon/summaries') {
-      // SalonSummaries: anyone of the salon; a field left out stays as it is
+      // SalonSummaries: anyone of the salon; a field left out stays as it is. `weekly` (api.md §5, Megha): the Monday
+      // summary, the owner on Pro (null for anyone else); a PUT with it from anyone else: 403 OWNER_ONLY / 409 PLAN_FEATURE
+      const weeklyHere = this.role === 'OWNER' && this.plansView().plan === 'PRO'
       if (method === 'PUT') {
+        const extra = Object.keys((body ?? {}) as Json).find((k) => !['morning', 'evening', 'weekly'].includes(k))
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`)
+        if (body.weekly !== undefined && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+        if (body.weekly !== undefined && !weeklyHere) return fail(409, 'PLAN_FEATURE', 'This is part of Clozest Grow and Pro.')
         if (typeof body.morning === 'boolean') this.summaries.morning = body.morning
         if (typeof body.evening === 'boolean') this.summaries.evening = body.evening
+        if (typeof body.weekly === 'boolean') this.summaries.weekly = body.weekly
       }
-      return ok(200, { ...this.summaries })
+      return ok(200, { morning: this.summaries.morning, evening: this.summaries.evening, weekly: weeklyHere ? this.summaries.weekly : null })
     }
     if (p === '/salon/walk-ins') {
       if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
