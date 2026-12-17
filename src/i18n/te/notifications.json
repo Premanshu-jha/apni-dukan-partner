@@ -53,7 +53,7 @@
   "refreshFailed": "మీ సందేశాలను రిఫ్రెష్ చేయలేకపోయాము. మీరు చూస్తున్నది కొంచెం పాతది కావచ్చు.",
   "markFailed": "చదివినట్లు గుర్తించలేకపోయాము. మళ్ళీ ప్రయత్నించండి.",
   "typeSALON_LEAVE_REQUESTED": "సెలవు రిక్వెస్ట్",
-  "typeSALON_LEAVE_APPROVED": "మీ సెలవుకి సరే అన్నారు",
+  "typeSALON_LEAVE_APPROVED": "మీ సెలవు మంజూరైంది",
   "typeSALON_LEAVE_DECLINED": "మీ సెలవు రిక్వెస్ట్ మంజూరు కాలేదు",
   "typeSALON_WEEK_SUMMARY": "గత వారం",
   "typeSALON_LEAVE_CLOSED": "సెలవు రిక్వెస్ట్ క్లోజ్ అయింది",
