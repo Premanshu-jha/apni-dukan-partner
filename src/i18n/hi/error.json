@@ -8,5 +8,7 @@
   "WALK_IN_TIME_PASSED": "वह समय अभी निकल गया। कोई और समय चुनें।",
   "CONSENT_NEEDED": "पहले गोपनीयता नीति से सहमति दें।",
   "TICKET_CLOSED": "यह रिक्वेस्ट कुछ समय पहले बंद हो चुकी है। इसके बजाय नई रिक्वेस्ट शुरू करें।",
-  "TOO_MANY_REOPENS": "यह रिक्वेस्ट आज कई बार फिर से खोली गई है। इसके बजाय नई रिक्वेस्ट शुरू करें।"
+  "TOO_MANY_REOPENS": "यह रिक्वेस्ट आज कई बार फिर से खोली गई है। इसके बजाय नई रिक्वेस्ट शुरू करें।",
+  "PLAN_FEATURE": "Your salon's plan doesn't have this. See your plan in Subscription.",
+  "BIRTHDAY_NEEDS_YES": "A birthday can be added when the customer says yes to WhatsApp at the counter."
 }

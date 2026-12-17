@@ -1383,7 +1383,67 @@ Each stream adds its rows under its own heading (`docs/grow-pro-app/split.md`); 
 
 ### Stream A (Sana)
 
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| GA1 | Walk-in | A number typed on Grow (the trial) with no yes here (spec §4 #1, #6b) | `POST /walk-ins/number` NO, available | W01: the tick (18+, what is sent, Reply STOP), the hint, the sending number; no tick without a number | e2e:grow-pro-a "W01–W03…"; unit WalkInWhatsApp "W01…" | OK-tested |
+| GA2 | Walk-in | Tick, then month and day; 29 Feb (#3, #4) | — | W02/W03: pickers only after the tick, month first, only that month's days, the 29 Feb line; a shorter month clears the day; only a month picked sends no birthday | e2e:grow-pro-a "W01–W03…", "W01 not ticked…"; unit "the month first…" | OK-tested |
+| GA3 | Walk-in | Change the number after ticking (#2) | a new `walk-ins/number` read | Unticked, the birthday cleared | e2e:grow-pro-a "W01–W03…"; e2e:customers "a walk-in keeps the number…" | OK-tested |
+| GA4 | Walk-in | Not ticked on W01 | walk-in without `whatsappOk`, waWords or birthday | — | e2e:grow-pro-a "W01 not ticked…"; unit "the tick shown…" | OK-tested |
+| GA5 | Walk-in | A regular whose number said yes here, with or without a birthday (#6) | YES | W12: the yes line, "Birthday: 15 Dec", no tick, `whatsappOk` left out; W14: the pickers, the birthday sent without whatsappOk | e2e:grow-pro-a "W12 and W14…"; unit | OK-tested |
+| GA6 | Walk-in | A yes under the old words (#6a, #12) | YES_OLD_WORDS | W13: the old-words line and the normal tick; ticked: `true` with waWords; not ticked: `whatsappOk` left out, the old yes stays (backend 488f4df) | e2e:grow-pro-a "W13…", "W13 left unticked…"; unit | OK-tested |
+| GA7 | Walk-in | A number that replied STOP (#6c, #7) | STOPPED | W05: one line with START and +91 63016 47629, no tick, nothing sent | e2e:grow-pro-a "W13…; W05…"; unit | OK-tested |
+| GA8 | Walk-in | This month's WhatsApp used up (#8) | `capUsedUp: true` | W04: the line under the tick (and under a yes); the yes and birthday still go | e2e:grow-pro-a "W04…"; unit | OK-tested |
+| GA9 | Walk-in | Start plan (F3, W06) | — | No tick, no number read, `whatsappOk` left out | e2e:grow-pro-a "W06…" | OK-tested |
+| GA10 | Walk-in | The plan or the number's state not read yet, or the read failed (offline) | pending / 500 / NETWORK | No tick meanwhile (an untouched tick would end a yes); a failed read says why with Try again; the walk-in goes without the fields; the name and number stay | e2e:grow-pro-a "the number’s state can’t be read…"; unit | OK-tested |
+| GA11 | Walk-in | Offline when tapping Start (#11) | — | Today's held state (`walkInHeld`): the tick goes with the walk-in or not at all (one Idempotency-Key) | e2e:day (held walk-in) | OK-tested (held); OK-untested (with the tick) |
+| GA12 | Today | A time kept with a yes, more than 75 minutes ahead (W07, #9) | walk-in answer `whatsAppReminderAt` | "They get a WhatsApp reminder 1 hour before." under the kept line; none without a yes or when null | e2e:grow-pro-a "W07…" (both) | OK-tested |
+| GA13 | Customer page | Walk-in with a yes and a birthday, wished (C01, #14) | `GET .../whatsapp`, `DELETE .../birthday` | WhatsApp and Birthday rows, Wished on; Remove birthday at once, then Add birthday | e2e:grow-pro-a "C01…" | OK-tested |
+| GA14 | Customer page | Add birthday (C02, C03); offline on Save | `PUT .../birthday` | A sheet, month first, Save off until both; offline: the network words, the pick kept | e2e:grow-pro-a "C02, C03…" | OK-tested |
+| GA15 | Customer page | STOP, old words, no yes (C05, C06, #13) | STOPPED / YES_OLD_WORDS / NO | The row with its day; no buttons; old words or no yes: "A birthday can be added when the customer says yes…" | e2e:grow-pro-a "C05, C06, C07…", "rows can’t be read…" | OK-tested |
+| GA16 | Customer page | Online customer with their own birthday (C07, #17) | `online: true` | The birthday and the app line, no WhatsApp row, no number | e2e:grow-pro-a "C05, C06, C07…" | OK-tested |
+| GA17 | Customer page | The rows can't be read; Start | 500 / not on Grow | Try again under the summary, the page stays; on Start no rows | e2e:grow-pro-a "rows can’t be read…", "C05, C06, C07…" | OK-tested |
+| GA18 | Customer page | Add birthday refused meanwhile (the yes ended, the plan dropped) | 409 BIRTHDAY_NEEDS_YES / PLAN_FEATURE | The reason in words, the rows (and the plan) read again | — | OK-untested |
+| GA19 | Plans | The cap in each plan's details (S01, S03, #46) | `GET /whatsapp/month` | `plans.whatsAppCaps` (Grow 150, Pro 300) under the lists; none when the view has no caps (plan cards, the radios, What's in); this month's count | e2e:grow-pro-a "S01–S03…" | OK-tested |
+| GA20 | Plans | Used up (S02), upgrade or downgrade mid-month (#47, #47a) | `used >= cap` | The used-up line in What's in, never a pop-up; the cap is the backend's for the plan in effect | e2e:grow-pro-a "S01–S03…" | OK-tested (used up); OK-untested (mid-month change) |
+| GA21 | Services | Come-back field on Grow and Pro (V01, #20a) | — | Two lines under today's hint; none on Start | e2e:grow-pro-a "V01…" | OK-tested |
+| GA22 | Roles | A helper or a barber with walk-in access at the counter | `walk-ins/number` as walk-ins (403 WALK_INS_NOT_ALLOWED) | The same tick (api.md §8) | — | OK-untested |
+| GA23 | Every screen | 360 px at 130% text, te and hi | — | Walk-in tick and pickers, the Customer page: nothing past the edge | e2e:grow-pro-a "at 360 px with 130% text in te/hi…" | OK-tested |
+| GA24 | Many at once | A number typed again and again; several walk-ins | one read per number a minute (staleTime), the phone in the body | No request storm; a new walk-in marks the numbers read again | — | OK-untested |
+
 ### Stream B (Varun)
+
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| GB1 | Barbers' week | Open it from the Salon tab (owner, helper; Grow or trial) | GET /salon/week | R01: a card per day Monday to Sunday, a line per barber (two shifts as two times, Off, Leave, breaks), Closed on the weekly closed day, Today marked | — | e2e:barbers-week "R01…"; unit week "a barber's line…" | OK-tested |
+| GB2 | Barbers' week | ‹ › a week (spec 21, 22) | `monday`; `earliestMonday` / `latestMonday` | Next / Last week named, other weeks by their dates; ‹ greyed at 12 weeks back, › at the last Monday within 90 days; the range is a polite live region | — | e2e:barbers-week "R04, R05…" | OK-tested |
+| GB3 | Barbers' week | A past week (R05) | `past: true`, `hours: null` (who was off isn't kept: backend #114) | Only Leave and breaks; no times, no Off | — | e2e:barbers-week "R04, R05…"; unit week | OK-tested |
+| GB4 | Barbers' week | A holiday next week (R04) | `closedReason: HOLIDAY` | Closed | — | e2e:barbers-week "R04, R05…" | OK-tested |
+| GB5 | Barbers' week | Tap a day (spec 23); Back | — | That day on Today (`/salon/day?date=`); Back shows the same week (`?monday=` kept) | — | e2e:barbers-week "R01…", "R04, R05…" | OK-tested |
+| GB6 | Barbers' week | A week across a month or the year (spec 24) | `monday`, `sunday` | "Mon 28 Dec – Sun 3 Jan" | — | unit week "the range shows both ends…" | OK-tested |
+| GB7 | Barbers' week | Open Sunday 11:59 PM, look again Monday 12:01 AM India time (spec 24a) | GET /salon/week (no `monday`) at the new date | "This week" is the new week; Today moves to Monday | — | e2e:barbers-week "24a…"; unit week "mondayOf…" | OK-tested |
+| GB8 | Barbers' week | The busy line (R01) | `busy` (null unless ready and fewer than all work) | One info line, plural by how many work; none when `busy` is null | — | e2e:barbers-week "R01…"; unit week "the busy line…" | OK-tested |
+| GB9 | Barbers' week | No barbers yet (spec 25) | every `barbers` [] | Today's empty state; Add barbers for the owner | — | e2e:barbers-week "25…" | OK-tested |
+| GB10 | Barbers' week | A barber switched off "Working here" (spec 26) | not listed | Not shown | — | e2e:barbers-week "26 and helpers…" | OK-tested |
+| GB11 | Barbers' week | Two shifts, 130% text, te/hi at 360/390/412 px (spec 27) | — | Shifts wrap between them, never inside a time range; nothing past the edge; taps ≥ 48 px | — | e2e:barbers-week "… with 130% text…" (9 widths × languages) | OK-tested |
+| GB12 | Barbers' week | Offline or a failed read | NETWORK | Try again; a week already shown stays with "Couldn't refresh" | — | e2e:barbers-week "offline…" | OK-tested (first read) |
+| GB13 | Barbers' week | A barber, or Start | 403 NOT_ALLOWED / 409 PLAN_FEATURE | No Salon tab row; the address goes home; the week is never read | — | e2e:barbers-week "Start…", "a barber never reads the week…" | OK-tested |
+| GB14 | Leave requests | The owner sees a request (R02) | `requests` (oldest first) | Salon tab row "1 leave request to answer" (warning colour); the oldest at the top: name, days, asked on; Approve / Say no; one at a time (one main button) | — | e2e:barbers-week "R02, R03…", "R06 and Say no…" | OK-tested |
+| GB15 | Leave requests | Approve with bookings in the way (R03, spec 32) | 409 BLOCK_CONFLICTS `details.appointments` | Today's in-the-way words and the bookings as links to their day; nothing saved; Approve again once moved | — | e2e:barbers-week "R02, R03…" | OK-tested |
+| GB16 | Leave requests | Approve, Say no | 200 the request; SALON_LEAVE_APPROVED / DECLINED to the barber (`/salon/leave`) | "Leave saved for Raju…" / "Raju gets a message that it's a no."; the leave shows on its days and on Today | — | e2e:barbers-week "R02, R03…", "R06 and Say no…" | OK-tested |
+| GB17 | Leave requests | Taken back before the owner answers (R06, spec 30) | 409 WRONG_STATUS `status: TAKEN_BACK` | "Raju took this request back."; nothing saved; the next request shows | — | e2e:barbers-week "R06 and Say no…" | OK-tested |
+| GB18 | Leave requests | Answered on another phone meanwhile | 409 WRONG_STATUS (APPROVED, DECLINED, LAPSED, CLOSED) | `roster.requestDone` (new key, for Lakshmi); the list is read again | — | — | OK-untested |
+| GB19 | Leave requests | Approve offline | NETWORK | The words for NETWORK under the card; the request stays; nothing saved | — | e2e:barbers-week "offline…" | OK-tested |
+| GB20 | Leave requests | A helper | (approve: 403 OWNER_ONLY) | Sees the week, no request card, no Approve; the row says "Who works which day" | — | e2e:barbers-week "26 and helpers…" | OK-tested |
+| GB21 | Ask for leave | The barber on Today (L01) | GET /salon/leave-requests/mine | "Ask for leave" beside Add break (barbers on Grow/Pro only; not shown until his request is read) | — | e2e:barbers-week "L01–L04…" | OK-tested |
+| GB22 | Ask for leave | Two dates, no reason (L02) | POST /salon/leave-requests `{from, to}` only | First and last day (today to 90 days ahead; past 90 days `roster.askTooFar` under the last day, nothing sent), the plain note that customers can still book him | — | e2e:barbers-week "L01–L04…" (the body is exactly from/to) | OK-tested |
+| GB23 | Ask for leave | 31 days or more (L03, spec 28) | 409 LEAVE_TOO_LONG (checked first in the app too) | `day.leaveTooLong` under the last day; nothing sent | — | e2e:barbers-week "L01–L04…"; unit week "two dates…" | OK-tested |
+| GB24 | Ask for leave | Sent (L04) | 201; SALON_LEAVE_REQUESTED to the owner (`/salon/week`) | Back on Today: "Sent to the owner…" once; the waiting card under the action row; no Ask for leave meanwhile | — | e2e:barbers-week "L01–L04…" | OK-tested |
+| GB25 | Ask for leave | Asks twice (spec 29), or from another phone | 409 LEAVE_REQUEST_WAITING | `day.askLeaveOne`; the screen shows the waiting card instead of the form | — | e2e:barbers-week "L01–L04…" (the screen) | OK-tested (the screen); OK-untested (the 409 itself) |
+| GB26 | Ask for leave | Take back | DELETE 204; 409 WRONG_STATUS once answered | The card goes, the button comes back; answered meanwhile: read again, the answer shows | — | e2e:barbers-week "L01–L04…" | OK-tested (204) |
+| GB27 | Ask for leave | The owner answered | `mine`: APPROVED / DECLINED | On Ask for leave: the answer's words and its days, for a week after the last day | — | e2e:barbers-week "the barber: the owner's answer…"; unit week "says how the last request ended…" | OK-tested |
+| GB28 | Ask for leave | The salon dropped to Start while it waited (spec 31a), or its days passed (spec 31) | CLOSED / LAPSED; SALON_LEAVE_CLOSED / SALON_LEAVE_LAPSED (backend #114) | No button, the screen goes home on Start; back on Grow, "Your leave request was closed. Ask the owner."; lapsed: `typeSALON_LEAVE_LAPSED` | — | e2e:barbers-week "the barber: … closed…", "31: a request whose days passed…"; unit week | OK-tested |
+| GB29 | Ask for leave | 360 px at 130% text, en/te/hi | — | The form and Today run past no edge | — | e2e:barbers-week "the barber's Today and Ask for leave…" | OK-tested |
+| GB30 | Ask for leave | Back with dates changed | — | Asks first (unsaved) | — | — | OK-untested |
 
 ### Stream C (Megha)
 

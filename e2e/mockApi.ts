@@ -1,6 +1,7 @@
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
+import { walkInPhone } from './growPro/walkInsMock'
 import { dashboardView, type DashboardState } from './dashboardMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -893,7 +894,7 @@ export class MockApi {
   plansView(): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
-      return { plan: 'START', trialPlan: 'GROW', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+      return { plan: 'START', trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
     }
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
@@ -901,7 +902,7 @@ export class MockApi {
     // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
     const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
     return {
-      plan: r.inEffect, trialPlan: 'GROW', prices, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      plan: r.inEffect, trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -1101,6 +1102,9 @@ export class MockApi {
       customerPhone: this.role === 'BARBER' ? null : (a.customerPhone ?? null),
       // SalonDayService.view: on a walk-in only while the viewer may still add walk-ins
       addedByMe: a.createdBy === this.user.id && (a.kind === 'BLOCK' || this.role !== 'BARBER' || this.walkIns),
+      // api.md 1.6: a kept walk-in's WhatsApp reminder while it waits; null otherwise, once it went or was cancelled
+      whatsAppReminderAt:
+        a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
     delete out.code
     delete out.createdBy
@@ -1365,6 +1369,8 @@ export class MockApi {
         userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
         plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
       }
+      // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
+      this.growPro.roster.host = this
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
@@ -2733,6 +2739,10 @@ export class MockApi {
       if (!key) return fail(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Send an Idempotency-Key.')
       const earlier = this.appointments.find((a) => a.key === key)
       if (earlier) return ok(201, this.view(earlier))
+      // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
+      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay']
+      const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
+      if (walkInUnknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${walkInUnknown}"`)
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { name: 'must be 2 to 60 letters' })
       }
@@ -2748,6 +2758,11 @@ export class MockApi {
         return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
       }
       if (body.whatsappOk === true && !body.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { whatsappOk: "needs the customer's phone number" })
+      // Grow and Pro (api.md 1.1): the tick's words' version and the birthday, checked before anything is added
+      const waPhone = walkInPhone(body.phone)
+      const waBad = this.growPro.walkIns.checkWalkIn(body, waPhone)
+      if (waBad) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { [waBad.field]: waBad.message })
+      const waPlan = (this.plansView().plan as PlanName) ?? 'START'
       // A later time today (CONFIRMED, its time taken)
       if (body.startAt != null) {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
@@ -2758,9 +2773,12 @@ export class MockApi {
           return fail(409, 'BARBER_BUSY', `${st?.name ?? 'He'} isn't free at that time any more. Pick another time.`, { freeNow: false, freeAt: 'not today' })
         }
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
+        this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
+        kept.whatsAppReminderAt = this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now())
         return ok(201, this.view(kept))
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })
+      this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
       return ok(201, this.view(a))
     }
 
