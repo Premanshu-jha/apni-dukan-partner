@@ -76,7 +76,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // ---------- the example salon (made up) ----------
 // Today: Thursday 17 Dec 2026, India time. This week: Mon 14 – Sun 20 Dec.
 const PHONE = '+91 63016 47629' // BUSINESS.phone (src/lib/business.ts:33): the one WhatsApp number
-const CAP = { GROW: 150, PRO: 300 } // F1, pending: Fatima's proposal
+const CAP = { GROW: 150, PRO: 300 } // F1, decided 17 Dec 2026
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const at6 = (date) => {
   const [y, m, d] = date.split('-').map(Number)
@@ -156,15 +156,17 @@ const tabPage = (title, body) =>
 const sheet = (behind, title, inner) => `<div class="relative flex flex-1 flex-col"><div class="flex flex-1 flex-col opacity-40" aria-hidden="true">${behind}</div>
 <div class="absolute inset-0 flex items-end bg-scrim/60"><div class="w-full rounded-t-3xl border-t border-line bg-surface p-5"><div class="mb-3 flex items-start justify-between gap-2"><h2 class="min-w-0 font-display text-lg font-semibold break-words">${esc(title)}</h2></div><div class="flex flex-col gap-4">${inner}</div></div></div></div>`
 const dl = (rows) => `<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">${rows.map(([dt, dd]) => `<dt class="text-muted">${esc(dt)}</dt><dd class="min-w-0 break-words">${dd}</dd>`).join('')}</dl>`
-/** Waiting for the founder's decision: a dashed box with its number (spec.md §8) */
+/** The founder's decisions F1-F5 (spec.md §8) */
 const PENDING = {
-  F1: 'WhatsApp messages a month per salon: Grow 150, Pro 300 (Fatima\'s proposal); the free trial has Grow\'s',
+  F1: 'WhatsApp messages a month per salon: Grow 150, Pro 300; the free trial has Grow\'s',
   F2: 'Loyalty visits count from the day the salon is on Pro, not from earlier visits',
   F3: 'The walk-in WhatsApp tick is not shown on Start (nothing is sent on Start)',
   F4: 'After a STOP, WhatsApp starts again only when the customer sends START (no new tick)',
-  F5: 'The tick, policy and notice words (Pooja\'s drafts W1-W4, P1-P4, C1-C4) and how long walk-ins\' numbers, ticks and birthdays are kept',
+  F5: 'Walk-ins\' numbers, ticks and birthdays are kept 12 months after the last visit at that salon; no offer messages to walk-ins at launch',
 }
-const pending = (id, inner) => `<div class="pending" data-pending="${id}">${inner}</div>`
+/** Decided by Premanshu on 17 Dec 2026 (all five, as recommended): drawn plainly, no longer marked */
+const SETTLED = new Set(['F1', 'F2', 'F3', 'F4', 'F5'])
+const pending = (id, inner) => (SETTLED.has(id) ? inner : `<div class="pending" data-pending="${id}">${inner}</div>`)
 
 // ---------- the plans (exactly as Premanshu gave them; design/plans/build.mjs on 67cffe5) ----------
 const PLANS = {
@@ -505,7 +507,7 @@ function html(css) {
 <style>${css}</style></head><body data-w="360">
 <header class="doc"><h1>Clozest partner app · Grow and Pro features · design</h1><p>Riya (product designer), 17 Dec 2026. Drawn from partner main 2ca86ba (merged into this branch: words, icons, classes, theme) and the plans round (design/plans 67cffe5). Inputs: docs/plans/features-proposal.md (Fatima) and docs/plans/legal-check.md (Pooja, M1–M9). English, Telugu, Hindi. Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
 <p>Premanshu's decisions, drawn as given:</p><ul>${DECIDED.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
-<p>Dashed yellow boxes are <b>waiting for his decision</b> (spec.md §8):</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
+<p>Also decided by him on 17 Dec 2026 (spec.md §8), drawn plainly:</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
 ${langs}
 <script>function bigText(on){const all=[...document.querySelectorAll('.phone, .phone *')];all.forEach(e=>{if(e.dataset.fs===undefined)e.dataset.fs=getComputedStyle(e).fontSize});all.forEach(e=>{e.style.fontSize=on?(parseFloat(e.dataset.fs)*1.3)+'px':''})}document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set;document.body.dataset.w=v==='130'?'360':v;bigText(v==='130')})</script>
 </body></html>`

@@ -201,11 +201,11 @@ asked once; between 7 PM and 10 AM India time it says "We call you … after 10 
 
 | | Must-do | In the design |
 |---|---|---|
-| M1 | Policies and agreement changed in the same release | Not drawn: wording is Premanshu's (F5). Strings W1/W2 are used as drafted |
+| M1 | Policies and agreement changed in the same release | Not drawn: Pooja writes them (F5), matching `walkInWaOk`/`walkInWaHint` |
 | M2 | Store the version of the tick's words | Backend need §7; C06 shows an old-words yes |
 | M3 | Tick confirms 18+ | W01 (the tick no longer names offers: none are sent to walk-ins at launch) |
 | M4 | STOP for salon messages, check before every send, STOP deletes birthdays | C05, W05, W12; §7. Founder's simplicity rule: no salon-side button (Pooja is writing the policy that way) |
-| M5 | Retention for walk-in numbers, ticks, birthdays | F5 (recommendation: 12 months after the last visit) |
+| M5 | Retention for walk-in numbers, ticks, birthdays | F5: 12 months after the last visit at that salon |
 | M6 | One number format before checking STOP | §7 |
 | M7 | No SMS fallback for marketing | §7: WhatsApp or nothing |
 | M8 | 360dialog and Meta processing terms | Outside the app; listed for the founder |
@@ -234,19 +234,18 @@ end" is his rule for features.
 - Offer result read; `salon_summary_sent.kind` `WEEKLY`; one more summary choice.
 - Tickets: Pro tag at creation, callback request with time; admin queue Pro first (admin repo not read).
 
-## 8. Decisions only Premanshu can make (each with my recommendation)
+## 8. Decisions (settled by Premanshu, 17 Dec 2026, as recommended)
 
-| # | Decision | My recommendation |
+| # | Decision | Decided |
 |---|---|---|
-| F1 | How many WhatsApp messages a month per salon | **Grow 150, Pro 300** (Fatima's sizing: a busy Grow salon needs about 85); the trial gets Grow's |
-| F2 | Loyalty: do visits before Pro count? | **No: count from the day the salon is on Pro.** Counting old visits would hand out sudden discounts the owner never offered |
-| F3 | The walk-in WhatsApp tick on Start | **Hide it on Start.** Nothing is sent on Start, so asking a customer's yes there would be a promise the app doesn't keep. (Today the tick shows in every plan with "Reminders start later".) |
-| F4 | After a STOP, how messages start again | **Only when the customer sends START** to +91 63016 47629; the barber can't re-tick. Safest against a tick nobody asked for |
-| F5 | The words: tick W1/W2, first-message line W4, partner policy P1–P4, customer policy C1–C4; and how long walk-ins' numbers, ticks and birthdays are kept | His wording (lessons §8). Drawn with Pooja's drafts. Retention: **12 months after the last visit at that salon** |
+| F1 | WhatsApp messages a month per salon | **Grow 150, Pro 300**; the free trial gets Grow's |
+| F2 | Loyalty and visits before Pro | Visits count **from the day the salon is on Pro** |
+| F3 | The walk-in WhatsApp tick on Start | **Hidden on Start** (nothing is sent on Start) |
+| F4 | After a STOP | WhatsApp starts again **only when the customer sends START** to +91 63016 47629; no new tick |
+| F5 | Retention, and offers | Walk-ins' numbers, ticks and birthdays are kept **12 months after the last visit at that salon**; **no offer messages** to walk-ins at launch (the tick doesn't name offers). The tick, notice and policy words follow Pooja's policy work with this design's key names |
 
-Not decisions, said so he knows: no birthday discount, and no offer or loyalty messages to walk-ins on WhatsApp at
-launch (keeps the cap for reminders; offers still reach app customers as today). He has been asked about offer
-messages; if he says yes, the tick gets back "and offers" and T2 a reward line.
+Also not at launch: a birthday discount, and a loyalty line in WhatsApp messages. Every screen now draws these plainly
+(no dashed boxes).
 
 ## 9. New strings
 
