@@ -1387,6 +1387,52 @@ Each stream adds its rows under its own heading (`docs/grow-pro-app/split.md`); 
 
 ### Stream C (Megha)
 
+Checked against `src/features/loyalty/*`, `src/features/pro/*`, `src/api/pro.ts`, `src/features/profile/Notifications.tsx` (SummariesRow) and api.md §4–§6. Unit: `unit:pro` (src/features/pro/pro.test.tsx). e2e: `e2e:grow-pro-c`. Design spec §4 rows 33–45 and 49–50.
+
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| GC1 | Loyalty | Opens Loyalty on Pro's first day (Y01) | GET /salon/loyalty `every` 6, `percent` 50, `rewards` [] | The two numbers, the customers' terms before anything counts, "No rewards given yet", no Save | — | unit:pro "Y01…"; e2e:grow-pro-c "Pro owner: the Loyalty row…" | OK-tested |
+| GC2 | Loyalty | Enters 3 or 12 visits, 5 or 120 % (spec 33) | — (not sent) | `badEvery` / `badPercent` in the field, terms keep the saved rule, Save disabled | — | unit:pro "Y04…"; e2e "…refuses 12…" | OK-tested |
+| GC3 | Loyalty | Changes 6 → 8 and 50 → 30, saves (spec 34; Y03, Y05) | PUT `{every, percent}` only → the view | `changeNote` and the new terms while typing; "Saved. Every 8th visit is 30% off."; the Salon tab row follows | — | unit:pro "Y03, Y05…"; e2e "…saves 8 and 30, and the row follows" | OK-tested |
+| GC4 | Loyalty | The backend refuses the numbers | 400 VALIDATION_FAILED `details.every` / `details.percent` | The words on that field; what was typed stays | — | unit:pro "the backend's VALIDATION_FAILED…" | OK-tested |
+| GC5 | Loyalty | Saves offline or the server fails | network / 503 | The error beside Save; the numbers stay as typed; Save again | — | unit:pro "…another refusal sits by Save…" | OK-tested |
+| GC6 | Loyalty | Leaves with a change not saved | — | Back and Help ask first (`help.leaveUnsaved`) | — | e2e "a change not saved asks before Back" | OK-tested |
+| GC7 | Loyalty | Rewards past one page | GET /salon/loyalty/rewards?afterAt&afterId, 30 a page, `rewardsNext` | Show more brings the next page; gone after the last | — | unit:pro "Y02…"; e2e "rewards given… 31st" | OK-tested |
+| GC8 | Loyalty | 100% reward (spec 37) | — | Hint "100 = that visit is free"; the counter's reward price is ₹0 | — | unit:pro "the reward price…" | OK-tested |
+| GC9 | Loyalty | Helper (Y06); barber | GET for owner and helpers; PUT 403 OWNER_ONLY; barber 403 NOT_ALLOWED | Helper: the rule read-only and the rewards; barber: no Salon tab, the route goes home | — | unit:pro "Y06…"; e2e "Pro helper…", "a barber…" | OK-tested |
+| GC10 | Loyalty | Loading; the read fails; Try again | GET pending / network | Spinner; the error with Try again | — | unit:pro "loading, then a failed read…" | OK-tested |
+| GC11 | Loyalty | The salon leaves Pro while the screen is open, or Save after the downgrade (spec 39) | GET `available: false`; PUT 409 PLAN_FEATURE | Back to the Salon tab; the row and route go with the plan | — | unit:pro "the salon left Pro…"; e2e "Grow → Pro mid-month…" | OK-tested |
+| GC12 | Counter | A regular's 4th visit (W08) | POST /salon/loyalty/number `{phone}` → `count` 3 | "Loyalty: this is visit 4 of 6. Visit 6 is 50% off." | — | unit:pro "W08…" | OK-tested (part; mounted after A) |
+| GC13 | Counter | The reward visit (W09) | `reward {percent}` | The own price struck, the reward price, "loyalty reward"; the total and `expectedPricePaise` the same | — | unit:pro "W09…", "the reward price…" | OK-tested (part; mounted after A) |
+| GC14 | Counter | An offer is lower than the reward (W10; spec 38) | `reward` set; offer price lower | The offer price; "the reward stays for the next visit" | — | unit:pro "W10…", "never both…" | OK-tested (part) |
+| GC15 | Counter | No number typed (W11; spec 16) | nothing asked | "With their number, this visit counts for loyalty." (Pro) | — | unit:pro "W11…" | OK-tested (part) |
+| GC16 | Counter | 30 days after leaving Pro with an earned reward (spec 39) | `available: false`, `reward` set | The reward still shown and priced; no counting line | — | unit:pro "after leaving Pro…" | OK-tested (part) |
+| GC17 | Counter | Two visits the same day; a reward visit cancelled or no-show (spec 35, 36) | backend counts one a day and gives the reward back | Nothing in the app: the next number read says it | — | — | N/A (backend) |
+| GC18 | Customer page | A walk-in with a number whose next visit is the reward (C08) | POST /salon/loyalty/number with the customer's number | "5 of 6 visits", "Next visit is 50% off" | — | unit:pro "C08…" | OK-tested (part) |
+| GC19 | Customer page | A walk-in by name only (C09; spec 16) | nothing asked | "Walk-ins count for loyalty only with their number." | — | unit:pro "C09…" | OK-tested (part) |
+| GC20 | Customer page | An online customer; "rewards given" count | no read in api.md | No Loyalty row; no "N rewards given" line | — | unit:pro "Grow: no Loyalty row; an online customer…" | GAP (contract: needs a per-customer read) |
+| GC21 | Customer page | A helper without walk-in access | 403 WALK_INS_NOT_ALLOWED | No row, no error | — | unit:pro "a helper without walk-in access…" | OK-tested |
+| GC22 | Offers | An ended offer on Pro (O01) | GET /salon/offers/{id}/result `{visits, usual}` | "34 visits in its hours. Usually 18." and what usual means | — | unit:pro "O01…"; e2e "Pro: an ended offer…" | OK-tested |
+| GC23 | Offers | An offer from the salon's first weeks (O02; spec 40) | `usual` null | Only the count and `resultTooNew`, never a made-up usual | — | unit:pro "O02…"; e2e | OK-tested |
+| GC24 | Offers | A running or coming offer; Grow | not asked | No line | — | unit:pro "Grow…"; e2e "…a running one nothing; Grow: nothing" | OK-tested |
+| GC25 | Offers | 100 offers in the list (many at once) | one GET per ended offer scrolled to, once | Results come as the cards come into view; never read again | — | e2e (three offers) | OK-untested (the 100-card case) |
+| GC26 | Offers | The result read fails | network | The error in one line with Try again; the card is as before | — | unit:pro "offline…" | OK-tested |
+| GC27 | Summaries | Pro owner: the Monday summary (N01) | GET/PUT /salon/summaries `weekly` | A third switch, on; off is kept after a reload; PUT sends only `weekly` | — | unit:pro "N01…"; e2e "Pro owner: the Monday summary…" | OK-tested |
+| GC28 | Summaries | Grow owner; a Pro helper | `weekly` null | The two day summaries only | — | unit:pro "Grow, or a helper…"; e2e "a Pro helper…" | OK-tested |
+| GC29 | Summaries | Switching fails | network | Says so; the switch stays as it was | — | unit:pro "a failed save…" | OK-tested |
+| GC30 | Inbox | The Monday summary message (N02; spec 42) | SALON_WEEK_SUMMARY, url `/salon/dashboard` | Opens the Dashboard | — | e2e "…its message opens the Dashboard" | OK-tested (with `/salon/dashboard`; api.md still says `/dashboard`: split.md §4) |
+| GC31 | Help | Pro owner taps Call me back in call hours (P01, P02; spec 43) | POST /help/callback `{}` → 201 | "Asked at 3:12 PM. We call you on 98480 12345 in call hours…"; no button again; a reload keeps it | — | unit:pro "P01, P02…"; e2e "Pro owner: Call me back once…" | OK-tested |
+| GC32 | Help | Taps at 9:40 PM (P03; spec 44) | `inCallHours` false | "…after 10 AM." | — | unit:pro "P03…"; e2e "asked after 7 PM…" | OK-tested |
+| GC33 | Help | Asked already on another phone, or the answer was lost | 409 CALLBACK_WAITING (details: the request) | That request shows; nothing asked twice | — | unit:pro "a second phone already asked…" | OK-tested |
+| GC34 | Help | Offline (P04; spec 45) | network | The app's network words; the button stays; nothing asked | — | unit:pro "P04…"; e2e "offline…" | OK-tested |
+| GC35 | Help | Grow or Start owner; a helper or barber; signed out | not asked | Help as today | — | unit:pro "Grow, a helper, no shop…"; e2e "Grow owner and Pro helper…", "a barber…" | OK-tested |
+| GC36 | Salon tab | Start owner (H02) | — | The locked card last: Grow and Pro with their features, Change plan → Subscription; never a pop-up | — | unit:pro "H02…"; e2e "the locked card: Start owner…" | OK-tested |
+| GC37 | Salon tab | Grow owner (H01); Pro owner (H04) | — | Grow: Pro only; Pro: no card | — | unit:pro "H01…", "Pro: no card…"; e2e "Grow → Pro mid-month…" | OK-tested |
+| GC38 | Salon tab | A helper on any plan (H03); a suspended salon | — | No locked card | — | unit:pro "…H03…"; e2e "a Start helper…" | OK-tested |
+| GC39 | Plans | Grow → Pro mid-month, then Pro → Grow on the payment day | `plans.plan` changes | Loyalty, the offer result, Call me back and the Monday switch come and go with the plan; the locked card follows | — | e2e "Grow → Pro mid-month…" | OK-tested |
+| GC40 | Every screen | te and hi at 360 px with 130% text | — | Nothing past the edge on Loyalty (with an error), the Salon tab (Pro and Start), Offers, Help, More; tap targets 48 px | — | e2e "at 360 px with 130% text in te/hi…" | OK-tested |
+| GC41 | Every screen | The plan still loading or its read failed | subscription pending / error | No Pro line, row, card or call meanwhile | — | unit:pro (the plan read first) | OK-tested |
+
 ## The SMS code fills itself (Android app) — 2026-12-16
 
 Checked against `src/lib/smsCode.ts`, `android/app/src/main/java/com/clozest/partner/SmsCodePlugin.java` and the code screens. Unit tests: `junit:SmsCodeTextTest` (android/app/src/test, run by CI's android job), `unit:smsCode` (src/lib/smsCode.test.tsx), `unit:smsCodeScreens` (src/features/auth/smsCodeScreens.test.tsx). The e2e tests run the website, where nothing changes (their sign-in specs are the regression check). Google's own prompt, and how Play services delivers, can only be proven on a real phone (PHONE below: the steps are in the PR).

@@ -870,6 +870,22 @@ locked card names them (owner only). No feature switches.
 **Stream B (Varun):**
 
 **Stream C (Megha):**
+- Loyalty (`/salon/loyalty`, Pro; `src/features/loyalty/Loyalty.tsx`): the rule (every 6th visit 50% off from the
+  first day of Pro), the terms customers see, and the rewards given (who, how much, which day, which barber; 30 a page,
+  Show more). The owner changes the two numbers (4–10 visits, 10–100%), checked in the field; Save appears after a
+  change, a change not saved asks before leaving; helpers read. The Salon tab row says the rule.
+- At the counter and on the Customer page (`src/features/loyalty/counter.tsx`, mounted in `WalkIn.tsx` and
+  `CustomerDetail.tsx` once stream A is in): a typed number's visit ("this is visit 4 of 6"), the reward this visit
+  (priced as an offer: the own price struck, "loyalty reward"), or "the reward stays" when an offer is lower (never
+  both); no number: it counts only with one. An earned reward is still shown in the 30 days after leaving Pro.
+- "Did my offer work?" on each ended offer (Pro, owner and helpers): visits in its hours and the usual, or only the
+  count when the salon is too new. Read only for the offers scrolled to, once (an ended offer's result doesn't change).
+- The Monday summary: a third switch beside the morning and evening ones, the Pro owner only (`weekly`).
+- Priority support (Pro owner): "We reply to Pro salons first." and Call me back at the top of Help; asked once (a
+  second phone sees the same request), the time and their number, "after 10 AM" from 7 PM to 10 AM.
+- The locked card at the end of the Salon tab (owner only): Start names Grow and Pro, Grow names Pro, Pro none;
+  Change plan opens Subscription.
+- Calls in `src/api/pro.ts`; the fake backend's part in `e2e/growPro/proMock.ts`; `weekly` in MockApi's summaries.
 
 ### Unreleased — the plans: Clozest Start, Grow and Pro (needs backend #109 and #111; native level 5)
 
