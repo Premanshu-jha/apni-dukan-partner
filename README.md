@@ -847,6 +847,30 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — Grow and Pro features (needs backend `feat/grow-pro`; design `design/plan-features` 7479d12)
+
+The App department's round (Kavya, lead; Sana, Varun, Megha): `docs/grow-pro-app/split.md` says who builds what.
+Contract: backend `docs/grow-pro/api.md`. A lower plan doesn't show a higher plan's rows, lines or buttons; only the
+locked card names them (owner only). No feature switches.
+
+**Shared pieces (Kavya):**
+- `src/features/subscription/features.ts`: which plan and role sees each feature (`sees`, `usePlanFeatures`), from the
+  backend's `plans.plan` (the trial is Grow); nothing of Grow or Pro shows while the plan is read or its read failed.
+- `PlanOnly` (`src/app/guards.tsx`): `/salon/week` and `/salon/loyalty` (owner and helpers), `/salon/leave` (a
+  barber) open only on a plan that has them; anyone else goes home.
+- Salon tab: Barbers' week under Barbers (Grow), Loyalty next to Offers (Pro).
+- The design's 102 new words in all six languages (`roster` and `loyalty` are new areas); the leave and Monday summary
+  messages are `notifications.typeSALON_LEAVE_*` and `typeSALON_WEEK_SUMMARY` (the app shows only `SALON_` types).
+  A filled-in value is set apart from the Telugu, Hindi, Kannada and Marathi word after it, as the app's other words
+  are (25 places, for Lakshmi to check).
+- e2e: `e2e/growPro/` (a part per stream behind `MockApi.growPro`) and `MockApi.onPlan(plan)`.
+
+**Stream A (Sana):**
+
+**Stream B (Varun):**
+
+**Stream C (Megha):**
+
 ### Unreleased — the plans: Clozest Start, Grow and Pro (needs backend #109 and #111; native level 5)
 
 Riya's design (`design/plans` 67cffe5, words by Lakshmi). The three plans replace the ₹500 single subscription, always

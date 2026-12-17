@@ -1366,6 +1366,27 @@ Premanshu's plans: Start ₹499, Grow ₹999, Pro ₹1,999 a month (printed ₹1
 | P48 | Status card | A salon paid past its trial | — | No "Free trial until" row; "Paid until" in medium weight | — | unit "the radios…" (trial row) | OK-tested |
 | P49 | Play Store app | A plan change for a salon paying with Razorpay in the app (user choice billing) | `/plan?app=play` (and `/plan/difference`, `/plan/confirm`); POST `/plan` with `externalTransactionToken` | Google keeps the first choice for a change (no choice screen): the app asks Google Play for the change's token (`PlayBilling.changeExternal`, `setOriginalExternalTransactionId`) and sends it with the pick; sheet closed: "Nothing changed", nothing sent; older app or Google unreachable: the pick goes without a token (reported as before). Needs the id from the backend (`plans.originalExternalTransactionId`, asked for) | backend: the id not in the view yet | unit "in the Play Store app, paying with Razorpay there…", "Google Play's sheet closed for the token…", "on the website…" | GAP (backend: `originalExternalTransactionId` in the view; native untested) |
 
+## Grow and Pro features — 2026-12-17 (backend `feat/grow-pro`, `docs/grow-pro/api.md`; design `design/plan-features` 7479d12)
+
+Each stream adds its rows under its own heading (`docs/grow-pro-app/split.md`); ids G (shared), GA, GB, GC.
+
+### Shared (Kavya)
+
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| G1 | Plans | The trial salon | `plans.plan` GROW (Plan.TRIAL) | Every Grow feature shows; no Pro one | — | unit features "Grow features on Grow and Pro…"; e2e:grow-pro-shared "the trial is Grow…" | OK-tested |
+| G2 | Plans | Start, Grow, Pro by role | `plans.plan` | As api.md §8 (owner, helper, barber) | — | unit features "by role, as the table…" | OK-tested |
+| G3 | Plans | The subscription is still loading, or its read failed (offline) | GET subscription pending / error | No Grow or Pro row or line meanwhile (nothing flashes); a Grow or Pro screen waits, or says why with Try again | — | unit features (null plan); e2e (rows) | OK-untested (the failed read on a screen) |
+| G4 | Routes | An old link or a message to a screen the plan no longer has (dropped to Start) | — | Home (Today), no screen that would only answer 409 PLAN_FEATURE | backend PLAN_FEATURE | e2e:grow-pro-shared "Pro: Loyalty next to Offers; Start…" | OK-tested |
+| G5 | Routes | A helper opens Ask for leave | — | Home: it is a barber's | — | e2e:grow-pro-shared "a helper on Pro…" | OK-tested |
+| G6 | Inbox | Leave and Monday summary messages in another language | types SALON_LEAVE_*, SALON_WEEK_SUMMARY | Their titles in the reader's language when the message came in English | — | — | OK-untested |
+
+### Stream A (Sana)
+
+### Stream B (Varun)
+
+### Stream C (Megha)
+
 ## The SMS code fills itself (Android app) — 2026-12-16
 
 Checked against `src/lib/smsCode.ts`, `android/app/src/main/java/com/clozest/partner/SmsCodePlugin.java` and the code screens. Unit tests: `junit:SmsCodeTextTest` (android/app/src/test, run by CI's android job), `unit:smsCode` (src/lib/smsCode.test.tsx), `unit:smsCodeScreens` (src/features/auth/smsCodeScreens.test.tsx). The e2e tests run the website, where nothing changes (their sign-in specs are the regression check). Google's own prompt, and how Play services delivers, can only be proven on a real phone (PHONE below: the steps are in the PR).
