@@ -113,7 +113,8 @@ export function Today() {
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
   const location = useLocation()
-  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
+  // wa: its WhatsApp reminder is waiting (the walk-in answer's whatsAppReminderAt, W07)
+  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string; wa?: boolean } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
     if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
@@ -251,7 +252,12 @@ export function Today() {
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
-      {kept && <Banner tone="good">{t('day.walkInKeptDone', kept)}</Banner>}
+      {kept && (
+        <Banner tone="good">
+          <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
+          {kept.wa && <p className="mt-1">{t('day.walkInKeptWa')}</p>}
+        </Banner>
+      )}
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}

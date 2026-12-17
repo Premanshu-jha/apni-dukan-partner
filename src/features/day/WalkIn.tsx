@@ -16,6 +16,10 @@ import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { unsavedWarning } from '../../lib/unsaved'
 import { can } from '../../lib/roles'
 import { normalizePhone } from '../../lib/phone'
+import { usePlanFeatures } from '../subscription/features'
+import { useNumberState, whatsAppKeys } from '../../api/whatsapp'
+import { NO_PICK, type BirthdayPick } from '../customers/Birthday'
+import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
 
 /**
  * A customer at the door without a booking: pick the services, then a barber who is free now, and start (it is in
@@ -39,6 +43,8 @@ export function WalkIn() {
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
   const [phone, setPhone] = useState('')
   const [whatsappOk, setWhatsappOk] = useState(false)
+  // The birthday picked under the tick (or under a number's yes without one): month first, then the day
+  const [birthday, setBirthday] = useState<BirthdayPick>(NO_PICK)
   const [phoneError, setPhoneError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +60,10 @@ export function WalkIn() {
   const unsaved = chosenIds.length > 0 || name.trim() !== '' || phone.trim() !== '' || staffId !== null
   // The number as it is stored (10 digits), or null while it isn't a mobile number yet
   const mobile = normalizePhone(phone)
+  // Grow and Pro: the WhatsApp tick and the typed number's state (none on Start, nor while the plan isn't known)
+  const plan = usePlanFeatures()
+  const wa = plan.sees('WHATSAPP')
+  const number = useNumberState(mobile, wa)
 
   const active = services.data?.filter((s) => s.active) ?? []
   // A service the owner switched off meanwhile drops out of the choice (it can't be booked any more).
@@ -116,18 +126,23 @@ export function WalkIn() {
     try {
       // The total shown goes with it (the usual prices when the offer couldn't be checked): if the price now differs,
       // nothing is added (409 PRICE_CHANGED) and the screen says the new total
-      await dayApi.addWalkIn(key.current, {
+      const added = await dayApi.addWalkIn(key.current, {
         serviceIds: picked,
         staffId,
         name: name.trim() || null,
         expectedPricePaise: toldPrice ?? total.pricePaise,
         ...(later ? { startAt: later } : {}),
-        // Sent only when typed (an older backend refuses fields it doesn't know); the yes only with a number
-        ...(mobile ? { phone: mobile, ...(whatsappOk ? { whatsappOk: true } : {}) } : {}),
+        // Sent only when typed (an older backend refuses fields it doesn't know); the WhatsApp fields only as the tick
+        // shown asks (none on Start or before the number's state is known: the number keeps what it had)
+        ...(mobile ? { phone: mobile, ...(wa ? walkInWaFields(number.data, whatsappOk, birthday) : {}) } : {}),
       })
       refreshSalonWork(qc, [salonKeys.customers])
-      // Kept for later: Today says once what to tell the customer (the time, with whom)
-      navigate('/salon/day', { replace: true, ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name } } } : {}) })
+      void qc.invalidateQueries({ queryKey: whatsAppKeys.numbers })
+      // Kept for later: Today says once what to tell the customer (the time, with whom, and whether WhatsApp reminds them)
+      navigate('/salon/day', {
+        replace: true,
+        ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name, wa: Boolean(added?.whatsAppReminderAt) } } } : {}),
+      })
     } catch (e) {
       if (isApiError(e, 'PRICE_CHANGED')) {
         const now = (e as ApiError).details?.pricePaise
@@ -358,28 +373,29 @@ export function WalkIn() {
                 disabled={held}
                 error={phoneError ?? undefined}
                 onChange={(e) => {
-                  // The yes was for the number they gave: a changed number unticks it (Pooja's rule)
-                  if (normalizePhone(e.target.value) !== mobile) setWhatsappOk(false)
+                  // The yes was for the number they gave: a changed number unticks it (Pooja's rule) and clears the birthday
+                  if (normalizePhone(e.target.value) !== mobile) {
+                    setWhatsappOk(false)
+                    setBirthday(NO_PICK)
+                  }
                   setPhone(e.target.value)
                   setPhoneError(null)
                 }}
               />
-              {/* Only with a number: the customer's own yes, asked first */}
-              {mobile && (
-                <label className="flex min-h-12 items-start gap-3 py-1">
-                  <input
-                    type="checkbox"
-                    checked={whatsappOk}
-                    disabled={held}
-                    onChange={(e) => setWhatsappOk(e.target.checked)}
-                    aria-describedby="guest-whatsapp-hint"
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="break-words">{t('day.walkInWhatsappOk')}</span>
-                    <span id="guest-whatsapp-hint" className="text-sm text-muted">{t('day.walkInWhatsappHint')}</span>
-                  </span>
-                </label>
+              {/* Only with a number, on Grow and Pro: the customer's own yes, asked first (none on Start) */}
+              {mobile && wa && (
+                <WalkInWhatsApp
+                  number={number}
+                  ticked={whatsappOk}
+                  onTick={(on) => {
+                    setWhatsappOk(on)
+                    // No birthday is kept without the yes
+                    if (!on) setBirthday(NO_PICK)
+                  }}
+                  pick={birthday}
+                  onPick={setBirthday}
+                  disabled={held}
+                />
               )}
               {held && <Banner tone="warn">{t('day.walkInHeld')}</Banner>}
               {error && <ErrorBanner message={error} />}

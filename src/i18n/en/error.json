@@ -8,5 +8,7 @@
   "WALK_IN_TIME_PASSED": "That time has just passed. Pick another time.",
   "CONSENT_NEEDED": "Please agree to the privacy policy first.",
   "TICKET_CLOSED": "This request was closed a while ago. Start a new request instead.",
-  "TOO_MANY_REOPENS": "This request was opened again several times today. Start a new request instead."
+  "TOO_MANY_REOPENS": "This request was opened again several times today. Start a new request instead.",
+  "PLAN_FEATURE": "Your salon's plan doesn't have this. See your plan in Subscription.",
+  "BIRTHDAY_NEEDS_YES": "A birthday can be added when the customer says yes to WhatsApp at the counter."
 }
