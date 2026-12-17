@@ -1385,6 +1385,39 @@ Each stream adds its rows under its own heading (`docs/grow-pro-app/split.md`); 
 
 ### Stream B (Varun)
 
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| GB1 | Barbers' week | Open it from the Salon tab (owner, helper; Grow or trial) | GET /salon/week | R01: a card per day Monday to Sunday, a line per barber (two shifts as two times, Off, Leave, breaks), Closed on the weekly closed day, Today marked | — | e2e:barbers-week "R01…"; unit week "a barber's line…" | OK-tested |
+| GB2 | Barbers' week | ‹ › a week (spec 21, 22) | `monday`; `earliestMonday` / `latestMonday` | Next / Last week named, other weeks by their dates; ‹ greyed at 12 weeks back, › at the last Monday within 90 days; the range is a polite live region | — | e2e:barbers-week "R04, R05…" | OK-tested |
+| GB3 | Barbers' week | A past week (R05) | `past: true`, `hours: null` (who was off isn't kept: backend #114) | Only Leave and breaks; no times, no Off | — | e2e:barbers-week "R04, R05…"; unit week | OK-tested |
+| GB4 | Barbers' week | A holiday next week (R04) | `closedReason: HOLIDAY` | Closed | — | e2e:barbers-week "R04, R05…" | OK-tested |
+| GB5 | Barbers' week | Tap a day (spec 23); Back | — | That day on Today (`/salon/day?date=`); Back shows the same week (`?monday=` kept) | — | e2e:barbers-week "R01…", "R04, R05…" | OK-tested |
+| GB6 | Barbers' week | A week across a month or the year (spec 24) | `monday`, `sunday` | "Mon 28 Dec – Sun 3 Jan" | — | unit week "the range shows both ends…" | OK-tested |
+| GB7 | Barbers' week | Open Sunday 11:59 PM, look again Monday 12:01 AM India time (spec 24a) | GET /salon/week (no `monday`) at the new date | "This week" is the new week; Today moves to Monday | — | e2e:barbers-week "24a…"; unit week "mondayOf…" | OK-tested |
+| GB8 | Barbers' week | The busy line (R01) | `busy` (null unless ready and fewer than all work) | One info line, plural by how many work; none when `busy` is null | — | e2e:barbers-week "R01…"; unit week "the busy line…" | OK-tested |
+| GB9 | Barbers' week | No barbers yet (spec 25) | every `barbers` [] | Today's empty state; Add barbers for the owner | — | e2e:barbers-week "25…" | OK-tested |
+| GB10 | Barbers' week | A barber switched off "Working here" (spec 26) | not listed | Not shown | — | e2e:barbers-week "26 and helpers…" | OK-tested |
+| GB11 | Barbers' week | Two shifts, 130% text, te/hi at 360/390/412 px (spec 27) | — | Shifts wrap between them, never inside a time range; nothing past the edge; taps ≥ 48 px | — | e2e:barbers-week "… with 130% text…" (9 widths × languages) | OK-tested |
+| GB12 | Barbers' week | Offline or a failed read | NETWORK | Try again; a week already shown stays with "Couldn't refresh" | — | e2e:barbers-week "offline…" | OK-tested (first read) |
+| GB13 | Barbers' week | A barber, or Start | 403 NOT_ALLOWED / 409 PLAN_FEATURE | No Salon tab row; the address goes home; the week is never read | — | e2e:barbers-week "Start…", "a barber never reads the week…" | OK-tested |
+| GB14 | Leave requests | The owner sees a request (R02) | `requests` (oldest first) | Salon tab row "1 leave request to answer" (warning colour); the oldest at the top: name, days, asked on; Approve / Say no; one at a time (one main button) | — | e2e:barbers-week "R02, R03…", "R06 and Say no…" | OK-tested |
+| GB15 | Leave requests | Approve with bookings in the way (R03, spec 32) | 409 BLOCK_CONFLICTS `details.appointments` | Today's in-the-way words and the bookings as links to their day; nothing saved; Approve again once moved | — | e2e:barbers-week "R02, R03…" | OK-tested |
+| GB16 | Leave requests | Approve, Say no | 200 the request; SALON_LEAVE_APPROVED / DECLINED to the barber (`/salon/leave`) | "Leave saved for Raju…" / "Raju gets a message that it's a no."; the leave shows on its days and on Today | — | e2e:barbers-week "R02, R03…", "R06 and Say no…" | OK-tested |
+| GB17 | Leave requests | Taken back before the owner answers (R06, spec 30) | 409 WRONG_STATUS `status: TAKEN_BACK` | "Raju took this request back."; nothing saved; the next request shows | — | e2e:barbers-week "R06 and Say no…" | OK-tested |
+| GB18 | Leave requests | Answered on another phone meanwhile | 409 WRONG_STATUS (APPROVED, DECLINED, LAPSED, CLOSED) | `roster.requestDone` (new key, for Lakshmi); the list is read again | — | — | OK-untested |
+| GB19 | Leave requests | Approve offline | NETWORK | The words for NETWORK under the card; the request stays; nothing saved | — | e2e:barbers-week "offline…" | OK-tested |
+| GB20 | Leave requests | A helper | (approve: 403 OWNER_ONLY) | Sees the week, no request card, no Approve; the row says "Who works which day" | — | e2e:barbers-week "26 and helpers…" | OK-tested |
+| GB21 | Ask for leave | The barber on Today (L01) | GET /salon/leave-requests/mine | "Ask for leave" beside Add break (barbers on Grow/Pro only; not shown until his request is read) | — | e2e:barbers-week "L01–L04…" | OK-tested |
+| GB22 | Ask for leave | Two dates, no reason (L02) | POST /salon/leave-requests `{from, to}` only | First and last day (today to 90 days ahead; past 90 days `roster.askTooFar` under the last day, nothing sent), the plain note that customers can still book him | — | e2e:barbers-week "L01–L04…" (the body is exactly from/to) | OK-tested |
+| GB23 | Ask for leave | 31 days or more (L03, spec 28) | 409 LEAVE_TOO_LONG (checked first in the app too) | `day.leaveTooLong` under the last day; nothing sent | — | e2e:barbers-week "L01–L04…"; unit week "two dates…" | OK-tested |
+| GB24 | Ask for leave | Sent (L04) | 201; SALON_LEAVE_REQUESTED to the owner (`/salon/week`) | Back on Today: "Sent to the owner…" once; the waiting card under the action row; no Ask for leave meanwhile | — | e2e:barbers-week "L01–L04…" | OK-tested |
+| GB25 | Ask for leave | Asks twice (spec 29), or from another phone | 409 LEAVE_REQUEST_WAITING | `day.askLeaveOne`; the screen shows the waiting card instead of the form | — | e2e:barbers-week "L01–L04…" (the screen) | OK-tested (the screen); OK-untested (the 409 itself) |
+| GB26 | Ask for leave | Take back | DELETE 204; 409 WRONG_STATUS once answered | The card goes, the button comes back; answered meanwhile: read again, the answer shows | — | e2e:barbers-week "L01–L04…" | OK-tested (204) |
+| GB27 | Ask for leave | The owner answered | `mine`: APPROVED / DECLINED | On Ask for leave: the answer's words and its days, for a week after the last day | — | e2e:barbers-week "the barber: the owner's answer…"; unit week "says how the last request ended…" | OK-tested |
+| GB28 | Ask for leave | The salon dropped to Start while it waited (spec 31a), or its days passed (spec 31) | CLOSED / LAPSED; SALON_LEAVE_CLOSED / SALON_LEAVE_LAPSED (backend #114) | No button, the screen goes home on Start; back on Grow, "Your leave request was closed. Ask the owner."; lapsed: `typeSALON_LEAVE_LAPSED` | — | e2e:barbers-week "the barber: … closed…", "31: a request whose days passed…"; unit week | OK-tested |
+| GB29 | Ask for leave | 360 px at 130% text, en/te/hi | — | The form and Today run past no edge | — | e2e:barbers-week "the barber's Today and Ask for leave…" | OK-tested |
+| GB30 | Ask for leave | Back with dates changed | — | Asks first (unsaved) | — | — | OK-untested |
+
 ### Stream C (Megha)
 
 ## The SMS code fills itself (Android app) — 2026-12-16
