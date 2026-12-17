@@ -1383,6 +1383,33 @@ Each stream adds its rows under its own heading (`docs/grow-pro-app/split.md`); 
 
 ### Stream A (Sana)
 
+| # | Journey | Scenario | API | Screen | Backend tests | App tests | Verdict |
+|---|---|---|---|---|---|---|---|
+| GA1 | Walk-in | A number typed on Grow (the trial) with no yes here (spec §4 #1, #6b) | `POST /walk-ins/number` NO, available | W01: the tick (18+, what is sent, Reply STOP), the hint, the sending number; no tick without a number | e2e:grow-pro-a "W01–W03…"; unit WalkInWhatsApp "W01…" | OK-tested |
+| GA2 | Walk-in | Tick, then month and day; 29 Feb (#3, #4) | — | W02/W03: pickers only after the tick, month first, only that month's days, the 29 Feb line; a shorter month clears the day; only a month picked sends no birthday | e2e:grow-pro-a "W01–W03…", "W01 not ticked…"; unit "the month first…" | OK-tested |
+| GA3 | Walk-in | Change the number after ticking (#2) | a new `walk-ins/number` read | Unticked, the birthday cleared | e2e:grow-pro-a "W01–W03…"; e2e:customers "a walk-in keeps the number…" | OK-tested |
+| GA4 | Walk-in | Not ticked on W01 | walk-in `whatsappOk: false`, no waWords/birthday | — | e2e:grow-pro-a "W01 not ticked…"; unit "the tick shown…" | OK-tested |
+| GA5 | Walk-in | A regular whose number said yes here, with or without a birthday (#6) | YES | W12: the yes line, "Birthday: 15 Dec", no tick, `whatsappOk` left out; W14: the pickers, the birthday sent without whatsappOk | e2e:grow-pro-a "W12 and W14…"; unit | OK-tested |
+| GA6 | Walk-in | A yes under the old words (#6a, #12) | YES_OLD_WORDS | W13: the old-words line and the normal tick; ticked: `true` with waWords. Not ticked: `false` is sent (api.md 1.1 and split.md), which ends the old yes: the design says it should stay (contract gap, asked) | e2e:grow-pro-a "W13…"; unit | OK-tested (as api.md); GAP (design vs api.md) |
+| GA7 | Walk-in | A number that replied STOP (#6c, #7) | STOPPED | W05: one line with START and +91 63016 47629, no tick, nothing sent | e2e:grow-pro-a "W13…; W05…"; unit | OK-tested |
+| GA8 | Walk-in | This month's WhatsApp used up (#8) | `capUsedUp: true` | W04: the line under the tick (and under a yes); the yes and birthday still go | e2e:grow-pro-a "W04…"; unit | OK-tested |
+| GA9 | Walk-in | Start plan (F3, W06) | — | No tick, no number read, `whatsappOk` left out | e2e:grow-pro-a "W06…" | OK-tested |
+| GA10 | Walk-in | The plan or the number's state not read yet, or the read failed (offline) | pending / 500 / NETWORK | No tick meanwhile (an untouched tick would end a yes); a failed read says why with Try again; the walk-in goes without the fields; the name and number stay | e2e:grow-pro-a "the number’s state can’t be read…"; unit | OK-tested |
+| GA11 | Walk-in | Offline when tapping Start (#11) | — | Today's held state (`walkInHeld`): the tick goes with the walk-in or not at all (one Idempotency-Key) | e2e:day (held walk-in) | OK-tested (held); OK-untested (with the tick) |
+| GA12 | Today | A time kept with a yes, more than 75 minutes ahead (W07, #9) | walk-in answer `whatsAppReminderAt` | "They get a WhatsApp reminder 1 hour before." under the kept line; none without a yes or when null | e2e:grow-pro-a "W07…" (both) | OK-tested |
+| GA13 | Customer page | Walk-in with a yes and a birthday, wished (C01, #14) | `GET .../whatsapp`, `DELETE .../birthday` | WhatsApp and Birthday rows, Wished on; Remove birthday at once, then Add birthday | e2e:grow-pro-a "C01…" | OK-tested |
+| GA14 | Customer page | Add birthday (C02, C03); offline on Save | `PUT .../birthday` | A sheet, month first, Save off until both; offline: the network words, the pick kept | e2e:grow-pro-a "C02, C03…" | OK-tested |
+| GA15 | Customer page | STOP, old words, no yes (C05, C06, #13) | STOPPED / YES_OLD_WORDS / NO | The row with its day; no buttons; old words or no yes: "A birthday can be added when the customer says yes…" | e2e:grow-pro-a "C05, C06, C07…", "rows can’t be read…" | OK-tested |
+| GA16 | Customer page | Online customer with their own birthday (C07, #17) | `online: true` | The birthday and the app line, no WhatsApp row, no number | e2e:grow-pro-a "C05, C06, C07…" | OK-tested |
+| GA17 | Customer page | The rows can't be read; Start | 500 / not on Grow | Try again under the summary, the page stays; on Start no rows | e2e:grow-pro-a "rows can’t be read…", "C05, C06, C07…" | OK-tested |
+| GA18 | Customer page | Add birthday refused meanwhile (the yes ended, the plan dropped) | 409 BIRTHDAY_NEEDS_YES / PLAN_FEATURE | The reason in words, the rows (and the plan) read again | — | OK-untested |
+| GA19 | Plans | The cap in each plan's details (S01, S03, #46) | `GET /whatsapp/month` | Grow 150, Pro 300 under the lists (plan cards, the radios, What's in); this month's count | e2e:grow-pro-a "S01–S03…" | OK-tested |
+| GA20 | Plans | Used up (S02), upgrade or downgrade mid-month (#47, #47a) | `used >= cap` | The used-up line in What's in, never a pop-up; the cap is the backend's for the plan in effect | e2e:grow-pro-a "S01–S03…" | OK-tested (used up); OK-untested (mid-month change) |
+| GA21 | Services | Come-back field on Grow and Pro (V01, #20a) | — | Two lines under today's hint; none on Start | e2e:grow-pro-a "V01…" | OK-tested |
+| GA22 | Roles | A helper or a barber with walk-in access at the counter | `walk-ins/number` as walk-ins (403 WALK_INS_NOT_ALLOWED) | The same tick (api.md §8) | — | OK-untested |
+| GA23 | Every screen | 360 px at 130% text, te and hi | — | Walk-in tick and pickers, the Customer page: nothing past the edge | e2e:grow-pro-a "at 360 px with 130% text in te/hi…" | OK-tested |
+| GA24 | Many at once | A number typed again and again; several walk-ins | one read per number a minute (staleTime), the phone in the body | No request storm; a new walk-in marks the numbers read again | — | OK-untested |
+
 ### Stream B (Varun)
 
 ### Stream C (Megha)
