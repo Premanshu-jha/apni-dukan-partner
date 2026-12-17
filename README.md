@@ -866,6 +866,17 @@ locked card names them (owner only). No feature switches.
 - e2e: `e2e/growPro/` (a part per stream behind `MockApi.growPro`) and `MockApi.onPlan(plan)`.
 
 **Stream A (Sana):**
+- The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
+  the new tick (W01; the old `walkInWhatsapp*` keys gone), a yes here as a line (W12, W14), the old words' line and
+  the tick (W13), STOP's line (W05), used up (W04), nothing on Start (W06) or while the plan or the number isn't
+  read. `whatsappOk: true` only when the tick is shown and ticked (with `waWords` 2026-12-17), never false; birthdays month first, only after the
+  tick or under a yes without one (`src/features/customers/Birthday.tsx`).
+- Today: "They get a WhatsApp reminder 1 hour before." for a kept time with `whatsAppReminderAt` (W07).
+- Customer page: WhatsApp and Birthday rows, Add (a sheet) and Remove birthday, an online customer's own birthday
+  (`CustomerWhatsApp.tsx`, C01–C07).
+- The WhatsApp cap under Grow's and Pro's lists (`plans.whatsAppCaps`), this month's count or used up in What's in (S01–S03); Services'
+  own-gap lines (V01). New calls: `src/api/whatsapp.ts`. New words: `error.PLAN_FEATURE`, `error.BIRTHDAY_NEEDS_YES`
+  (English in all six, for Lakshmi).
 
 **Stream B (Varun):**
 - Barbers' week (`/salon/week`, R01–R06; `src/features/roster/BarbersWeek.tsx`, `week.ts`): a card per day Monday to

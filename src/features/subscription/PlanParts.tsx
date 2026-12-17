@@ -1,16 +1,26 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { PlanName, PlansView } from '../../api/types'
+import { messageOf } from '../../api/errors'
 import { Banner, Card } from '../../components/ui'
 import { LineIcon } from '../../components/LineIcon'
 import { useLanguage, useT } from '../../i18n'
 import { above, PLAN_ORDER, PLAN_TEXT, planName, priceOf, shownPlans } from './plans'
+import { nextMonthStart, useWhatsAppMonth } from '../../api/whatsapp'
+import { fullDate } from '../../lib/ist'
 
 type Pill = { tone: 'brand' | 'muted'; label: string }
 
 const pillTones = { brand: 'bg-brand/15 text-link', muted: 'bg-raised text-muted' }
 
-function Features({ plan }: { plan: PlanName }) {
+type Caps = PlansView['whatsAppCaps']
+
+/** A plan's WhatsApp messages a month from the backend's plans view; 0 when it has none or the view doesn't say. */
+function capOf(caps: Caps, plan: PlanName): number {
+  return caps?.[plan] ?? 0
+}
+
+function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
   const p = PLAN_TEXT[plan]
   return (
@@ -21,6 +31,8 @@ function Features({ plan }: { plan: PlanName }) {
           <li key={f}>{t(f)}</li>
         ))}
       </ul>
+      {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
+      {capOf(caps, plan) > 0 && <p className="text-sm text-muted">{t('plans.fWhatsApp', { cap: capOf(caps, plan) })}</p>}
     </>
   )
 }
@@ -41,7 +53,7 @@ function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills
       <p className="text-lg font-bold" id={ids.price}>{t('subscription.priceAMonth', { price: priceOf(p, plan) })}</p>
       <div id={ids.desc} className="flex flex-col gap-1">
         <p className="text-sm text-muted">{t(PLAN_TEXT[plan].for)}</p>
-        <Features plan={plan} />
+        <Features plan={plan} caps={p.whatsAppCaps} />
       </div>
     </>
   )
@@ -132,13 +144,38 @@ export function ReadOnlyPlans({ p }: { p: PlansView }) {
 }
 
 /** What's in the salon's plan now. */
-export function WhatsIn({ plan }: { plan: PlanName }) {
+export function WhatsIn({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
   return (
     <Card className="flex flex-col gap-1">
       <p className="font-medium">{t('plans.whatsIn', { plan: planName(plan) })}</p>
-      <Features plan={plan} />
+      <Features plan={plan} caps={caps} />
+      {capOf(caps, plan) > 0 && <WhatsAppThisMonth />}
     </Card>
+  )
+}
+
+/** This month's WhatsApp count (S01), or used up (S02): said here, never as a pop-up. */
+function WhatsAppThisMonth() {
+  const t = useT()
+  const month = useWhatsAppMonth(true)
+  if (month.isPending) return null
+  if (month.isError) {
+    return (
+      <p className="text-sm text-warn">
+        {messageOf(month.error)}{' '}
+        <button type="button" className="inline-flex min-h-12 items-center font-medium text-link underline" onClick={() => void month.refetch()}>
+          {t('common.retry')}
+        </button>
+      </p>
+    )
+  }
+  const m = month.data
+  if (m.cap <= 0) return null
+  return m.used >= m.cap ? (
+    <Banner tone="warn">{t('plans.waUsedUp', { cap: m.cap, day: fullDate(nextMonthStart(m.month)) })}</Banner>
+  ) : (
+    <p className="text-sm font-medium">{t('plans.waUsed', { used: m.used, cap: m.cap })}</p>
   )
 }
 

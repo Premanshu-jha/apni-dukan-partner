@@ -545,7 +545,7 @@ function Details({
         </Card>
       )}
       {listed && !chooses && <ReadOnlyPlans p={p} />}
-      {s.state !== 'NONE' && !listed && <WhatsIn plan={p.plan} />}
+      {s.state !== 'NONE' && !listed && <WhatsIn plan={p.plan} caps={p.whatsAppCaps} />}
 
       <Card className="flex flex-col gap-1 text-sm">
         <p className="font-medium">{t('subscription.goodToKnow')}</p>

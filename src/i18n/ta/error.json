@@ -8,5 +8,7 @@
   "WALK_IN_TIME_PASSED": "அந்த நேரம் இப்போதுதான் கடந்துவிட்டது. வேறு நேரத்தைத் தேர்ந்தெடுங்கள்.",
   "CONSENT_NEEDED": "முதலில் தனியுரிமைக் கொள்கைக்கு ஒப்புதல் தாருங்கள்.",
   "TICKET_CLOSED": "இந்தக் கோரிக்கை சில நாட்களுக்கு முன்பே மூடப்பட்டது. அதற்குப் பதில் புதிய கோரிக்கையைத் தொடங்குங்கள்.",
-  "TOO_MANY_REOPENS": "இந்தக் கோரிக்கை இன்று பலமுறை மீண்டும் திறக்கப்பட்டது. அதற்குப் பதில் புதிய கோரிக்கையைத் தொடங்குங்கள்."
+  "TOO_MANY_REOPENS": "இந்தக் கோரிக்கை இன்று பலமுறை மீண்டும் திறக்கப்பட்டது. அதற்குப் பதில் புதிய கோரிக்கையைத் தொடங்குங்கள்.",
+  "PLAN_FEATURE": "Your salon's plan doesn't have this. See your plan in Subscription.",
+  "BIRTHDAY_NEEDS_YES": "A birthday can be added when the customer says yes to WhatsApp at the counter."
 }
