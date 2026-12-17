@@ -17,7 +17,7 @@ import { barberLine, busyLine, mondayOf, shortDay, weekName, weekRange } from '.
 
 /**
  * Barbers' week (R01–R06): a card per day, a line per barber, ‹ › a week at a time (12 weeks back to 90 days ahead,
- * as the backend says), the busy-hour line, and the oldest waiting leave request at the top for whoever answers
+ * as the backend says), past weeks only leave and breaks, the busy-hour line, and the oldest waiting leave request at the top for whoever answers
  * leave (the owner). Owner and helpers, Grow and Pro (the route's PlanOnly). The week shown is kept in the address
  * (?monday=), so coming back from a day on Today shows the same week. "This week" follows the India date: at Monday
  * 00:00 it is the new week.

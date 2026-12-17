@@ -60,7 +60,10 @@ export function busyLine(busy: WeekView['busy']): string | null {
   return t('roster.busyHint', { when: `${t(day)} ${timeRange(busy.from, busy.to)}`, count: busy.working, total: busy.total })
 }
 
-/** What a barber's line says on a day: leave first, then off; a past week only its breaks; else his times and breaks. */
+/**
+ * What a barber's line says on a day: leave first, then off; else his times and breaks. A past week shows only leave
+ * and breaks: weekly hours keep no history, so the backend can't say who was off then (backend #114).
+ */
 export type BarberLine =
   | { kind: 'leave' }
   | { kind: 'off' }
@@ -68,7 +71,7 @@ export type BarberLine =
 
 export function barberLine(b: WeekBarber, past: boolean): BarberLine {
   if (b.leave) return { kind: 'leave' }
-  if (b.off) return { kind: 'off' }
   if (past || b.hours === null) return { kind: 'work', times: [], breaks: b.breaks }
+  if (b.off) return { kind: 'off' }
   return { kind: 'work', times: b.hours.map((h) => timeRange(h.from, h.to)), breaks: b.breaks }
 }

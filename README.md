@@ -869,8 +869,8 @@ locked card names them (owner only). No feature switches.
 
 **Stream B (Varun):**
 - Barbers' week (`/salon/week`, R01–R06; `src/features/roster/BarbersWeek.tsx`, `week.ts`): a card per day Monday to
-  Sunday (weeks start Monday 00:00 India time), a line per barber (his times, Off, Leave, breaks; a past week only Off,
-  Leave and breaks), Closed on weekly closed days and holidays, ‹ › a week (12 weeks back to 90 days ahead, the arrows
+  Sunday (weeks start Monday 00:00 India time), a line per barber (his times, Off, Leave, breaks; a past week only Leave
+  and breaks, as backend #114 keeps no history of who was off), Closed on weekly closed days and holidays, ‹ › a week (12 weeks back to 90 days ahead, the arrows
   greyed at the ends, the week kept in `?monday=`), a day card opens that day on Today, the busy-hour line. The owner
   answers the oldest waiting leave request at the top (Approve / Say no; bookings in the way listed as today's leave
   lists them; taken back says so). The Salon tab row says how many requests wait (`roster/rows.ts`).

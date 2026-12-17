@@ -6,7 +6,7 @@ import { includes, planFeature } from './types'
  *
  * Endpoints: GET /salon/week?monday=; POST /salon/leave-requests; GET /salon/leave-requests/mine; DELETE
  * /salon/leave-requests/{id}; POST /salon/leave-requests/{id}/approve and /decline. Messages SALON_LEAVE_REQUESTED,
- * SALON_LEAVE_APPROVED, SALON_LEAVE_DECLINED, SALON_LEAVE_CLOSED go to MockApi's inbox when they are for the person
+ * SALON_LEAVE_APPROVED, SALON_LEAVE_DECLINED, SALON_LEAVE_CLOSED, SALON_LEAVE_LAPSED go to MockApi's inbox when they are for the person
  * signed in (the owner's for an owner, the barber's for that barber), and are all kept in `sent`.
  *
  * The week is worked out from MockApi's own salon (its barbers' weekly hours, the salon's open days and closed days,
@@ -83,7 +83,7 @@ export class RosterMock implements GrowProPart {
     const today = this.today()
     for (const r of this.requests) {
       if (r.status !== 'WAITING') continue
-      if ((r.to as string) < today) this.decide(r, 'LAPSED', null, me)
+      if ((r.to as string) < today) this.decide(r, 'LAPSED', 'SALON_LEAVE_LAPSED', me)
       else if (!includes(plan, 'GROW')) this.decide(r, 'CLOSED', 'SALON_LEAVE_CLOSED', me)
     }
   }
@@ -101,6 +101,7 @@ export class RosterMock implements GrowProPart {
     const title = type === 'SALON_LEAVE_REQUESTED' ? 'Leave request'
       : type === 'SALON_LEAVE_APPROVED' ? 'Your leave is approved'
       : type === 'SALON_LEAVE_DECLINED' ? 'Your leave request got a no'
+      : type === 'SALON_LEAVE_LAPSED' ? "Your leave request wasn't answered in time. Ask the owner."
       : 'Your leave request was closed. Ask the owner.'
     this.host.inbox.unshift({ id: `nl${++this.n}`, type, title, body: title, url, sentAt: new Date(this.now()).toISOString(), read: false })
   }
@@ -129,7 +130,8 @@ export class RosterMock implements GrowProPart {
           const blocks = h.appointments.filter((a) => a.kind === 'BLOCK' && a.staffId === s.id && a.status === 'BLOCKED')
           const leave = blocks.some((a) => a.blockType === 'LEAVE' && Date.parse(a.startsAt as string) < to && Date.parse(a.endsAt as string) > from)
           const breaks = blocks.filter((a) => a.blockType === 'BREAK' && Date.parse(a.startsAt as string) >= from && Date.parse(a.startsAt as string) < to).length
-          const off = shifts.length === 0
+          // A past week doesn't know who was off (weekly hours keep no history: backend #114)
+          const off = !past && shifts.length === 0
           return {
             staffId: s.id, name: s.name,
             hours: past ? null : shifts.map((x) => ({ from: x.start, to: x.end })),

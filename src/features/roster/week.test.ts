@@ -41,14 +41,16 @@ describe('Barbers’ week: weeks start Monday (India dates)', () => {
 
   const b = (over: Partial<WeekBarber>): WeekBarber => ({ staffId: 's', name: 'Raju', hours: [{ from: '10:00', to: '20:00' }], off: false, leave: false, breaks: 0, ...over })
 
-  it('a barber’s line: leave before off; two shifts as two times; breaks; a past week only breaks', () => {
+  it('a barber’s line: leave before off; two shifts as two times; breaks; a past week only leave and breaks', () => {
     expect(barberLine(b({ leave: true, off: true }), false)).toEqual({ kind: 'leave' })
     expect(barberLine(b({ off: true, hours: [] }), false)).toEqual({ kind: 'off' })
     expect(barberLine(b({ hours: [{ from: '10:00', to: '14:00' }, { from: '17:00', to: '21:00' }], breaks: 2 }), false)).toEqual({
       kind: 'work', times: ['10:00 AM–2:00 PM', '5:00 PM–9:00 PM'], breaks: 2,
     })
     expect(barberLine(b({ hours: null, breaks: 1 }), true)).toEqual({ kind: 'work', times: [], breaks: 1 })
-    expect(barberLine(b({ off: true, hours: null }), true)).toEqual({ kind: 'off' })
+    // A past week doesn't know who was off (no history of weekly hours): only leave and breaks
+    expect(barberLine(b({ off: true, hours: null }), true)).toEqual({ kind: 'work', times: [], breaks: 0 })
+    expect(barberLine(b({ off: true, leave: true, hours: null }), true)).toEqual({ kind: 'leave' })
   })
 
   it('Telugu and Hindi: the app’s own day names and times', async () => {

@@ -66,7 +66,7 @@ test('R01: this week, a card per day: two shifts, Off, breaks, Leave, Closed, To
   await expect(page).toHaveURL(new RegExp(`/salon/day\\?date=${addDays(mon, 2)}$`))
 })
 
-test('R04, R05: › next week, ‹ last week (only Off, Leave and breaks), a holiday is Closed; the ends grey; Back keeps the week', async ({ page, context, api }) => {
+test('R04, R05: › next week, ‹ last week (only Leave and breaks), a holiday is Closed; the ends grey; Back keeps the week', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   designSalon(api)
   const mon = mondayOf(todayIst())
@@ -86,7 +86,8 @@ test('R04, R05: › next week, ‹ last week (only Off, Leave and breaks), a hol
   await page.getByRole('button', { name: 'Previous week' }).click()
   await expect(page.getByText('Last week', { exact: true })).toBeVisible()
   await expect(dayCard(page, addDays(last, 1))).toContainText('Raju2 breaks')
-  await expect(dayCard(page, addDays(last, 1))).toContainText('ImranOff')
+  // Who was off isn't known for a past week (backend #114): only leave and breaks
+  await expect(page.getByRole('main')).not.toContainText('Off')
   await expect(dayCard(page, addDays(last, 4))).toContainText('SureshLeave')
   // Weekly hours keep no history: no times in a past week
   await expect(page.getByRole('main')).not.toContainText('AM–')
@@ -300,6 +301,16 @@ test('the barber: the owner’s answer is said on Ask for leave; a request close
   await page.goto('/salon/leave')
   await expect(page.getByText('Your leave request was closed. Ask the owner.')).toBeVisible()
   expect(api.growPro.roster.sent.at(-1)).toEqual({ to: 'st2', type: 'SALON_LEAVE_CLOSED', url: '/salon/leave' })
+})
+
+test('31: a request whose days passed while waiting lapses; the barber is told and can ask again', async ({ page, context, api }) => {
+  await atSalon(page, context, api, 'BARBER')
+  api.growPro.roster.ask('st2', 'Imran', addDays(todayIst(), -3), addDays(todayIst(), -1))
+  await page.goto('/salon/leave')
+  await expect(page.getByLabel('First day')).toBeVisible()
+  await expect(page.getByText(/Your leave request (was closed|wasn't answered in time)\. Ask the owner\./)).toBeVisible()
+  expect(api.growPro.roster.requests[0].status).toBe('LAPSED')
+  expect(api.growPro.roster.sent).toEqual([{ to: 'st2', type: 'SALON_LEAVE_LAPSED', url: '/salon/leave' }])
 })
 
 test('a barber never reads the week: no Salon tab row, /salon/week goes home', async ({ page, context, api }) => {
