@@ -1,6 +1,7 @@
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
+import { walkInPhone } from './growPro/walkInsMock'
 import { dashboardView, type DashboardState } from './dashboardMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -2726,6 +2727,10 @@ export class MockApi {
       if (!key) return fail(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Send an Idempotency-Key.')
       const earlier = this.appointments.find((a) => a.key === key)
       if (earlier) return ok(201, this.view(earlier))
+      // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
+      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay']
+      const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
+      if (walkInUnknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${walkInUnknown}"`)
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { name: 'must be 2 to 60 letters' })
       }
@@ -2741,6 +2746,11 @@ export class MockApi {
         return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
       }
       if (body.whatsappOk === true && !body.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { whatsappOk: "needs the customer's phone number" })
+      // Grow and Pro (api.md 1.1): the tick's words' version and the birthday, checked before anything is added
+      const waPhone = walkInPhone(body.phone)
+      const waBad = this.growPro.walkIns.checkWalkIn(body, waPhone)
+      if (waBad) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { [waBad.field]: waBad.message })
+      const waPlan = (this.plansView().plan as PlanName) ?? 'START'
       // A later time today (CONFIRMED, its time taken)
       if (body.startAt != null) {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
@@ -2751,10 +2761,12 @@ export class MockApi {
           return fail(409, 'BARBER_BUSY', `${st?.name ?? 'He'} isn't free at that time any more. Pick another time.`, { freeNow: false, freeAt: 'not today' })
         }
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
-        return ok(201, this.view(kept))
+        this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
+        return ok(201, { ...this.view(kept), whatsAppReminderAt: this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now()) })
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })
-      return ok(201, this.view(a))
+      this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
+      return ok(201, { ...this.view(a), whatsAppReminderAt: null })
     }
 
     const blocks = p.match(/^\/salon\/staff\/([^/]+)\/blocks(\/conflicts|\/[^/]+)?$/)
