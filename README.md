@@ -868,7 +868,9 @@ locked card names them (owner only). No feature switches.
   word for word (12 months for an earned reward too, the lower price per service, the salon closing); the plans' cap line
   `plans.fWhatsAppCaps` ("Up to {grow} … (Pro: {pro}). After that, none until the 1st.") from `plans.whatsAppCaps`, none
   without them (it replaces `plans.fWhatsApp`); Call me back's lines say the day and the time ("Asked at {day}, {time}.
-  We'll call you on {phone}. Our call hours are 10 AM–7 PM."). English in all six until Lakshmi.
+  We'll call you on {phone}. Our call hours are 10 AM–7 PM."). hi, te, ta, kn, mr by Lakshmi
+  (`feat/grow-pro-app-i18n-3`); fit checked at 360 px with 130% text in all five (Loyalty, the plan screen, Help asked
+  in and out of call hours).
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
