@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, explain, isApiError, messageOf } from '../../api/errors'
@@ -86,6 +86,9 @@ export function WalkIn() {
   const prices = useQuery({
     queryKey: [...salonKeys.walkInPrices, later ?? 'now', mobile ?? ''],
     queryFn: () => walkInPricing(mobile, later ?? undefined),
+    // A number typed (or a later time picked): the last prices stay on screen while that number's come, so the total
+    // doesn't jump; Start waits for them (it would send the other total and get 409 PRICE_CHANGED)
+    placeholderData: keepPreviousData,
     enabled: active.length > 0,
     refetchInterval: 60_000,
     retry: false,
@@ -94,7 +97,7 @@ export function WalkIn() {
   const nobody = isApiError(options.error, 'NO_BARBER_FOR_SERVICES')
   // Prices that couldn't be read again aren't shown as "now": the own prices, with a note saying the offer wasn't checked
   const pricesNow = prices.isError ? undefined : prices.data?.prices
-  const pricesUnknown = !notAllowed && (prices.isError || (prices.isPending && prices.fetchStatus !== 'idle'))
+  const pricesUnknown = !notAllowed && (prices.isError || prices.isPlaceholderData || (prices.isPending && prices.fetchStatus !== 'idle'))
   const chosen = active.filter((s) => picked.includes(s.id))
   const total = walkInTotal(chosen, pricesNow)
   const full = picked.length >= MAX_SERVICES
@@ -233,7 +236,7 @@ export function WalkIn() {
                 ))}
             </div>
             {option && (
-              <Button busy={busy} onClick={add}>
+              <Button busy={busy} disabled={prices.isPlaceholderData} onClick={add}>
                 {later ? t('day.walkInKeepWith', { time: laterTime, name: option.name }) : t('day.walkInStartWith', { name: option.name })}
               </Button>
             )}

@@ -357,6 +357,32 @@ test('W09: the reward visit is priced by the backend: own price struck, "loyalty
   expect((add?.body as { expectedPricePaise: number }).expectedPricePaise).toBe(10_000)
 })
 
+test('a slow number price read: the total doesn’t jump or say "not checked", Start waits, then sends that number’s total (no 409)', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.growPro.pro.numbers['9848022222'] = { count: 0, reward: 50 }
+  await walkInTo(page)
+  await expect(total(page)).toContainText('₹200')
+  let release: () => void = () => {}
+  const held = new Promise<void>((r) => { release = r })
+  await page.route('**/api/v1/salon/walk-ins/prices', async (r) => {
+    if (r.request().method() === 'POST') await held
+    await r.fallback()
+  })
+  await phoneBox(page).fill('9848022222')
+  const start = page.getByRole('button', { name: /^Start now with/ })
+  await expect(start).toBeDisabled()
+  await expect(total(page)).toContainText('₹200')
+  await expect(total(page)).not.toContainText("Couldn't check")
+  release()
+  await expect(total(page)).toContainText('now ₹100')
+  await expect(start).toBeEnabled()
+  await start.click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  const adds = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins')
+  expect(adds.map((a) => (a.body as { expectedPricePaise: number }).expectedPricePaise)).toEqual([10_000])
+})
+
 test('W10: an offer lower than the reward: the offer price, and the reward stays for the next visit', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('PRO')

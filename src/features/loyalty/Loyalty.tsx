@@ -73,6 +73,16 @@ function LoyaltyBody({
   const owner = features.sees('LOYALTY_EDIT')
   const [every, setEvery] = useState(String(view.every))
   const [percent, setPercent] = useState(String(view.percent))
+  // A rule saved meanwhile on another phone (read again on focus): taken while nothing is typed here; what the owner
+  // typed is never overwritten (React's "adjust state while rendering")
+  const [base, setBase] = useState({ every: view.every, percent: view.percent })
+  if (base.every !== view.every || base.percent !== view.percent) {
+    setBase({ every: view.every, percent: view.percent })
+    if (every === String(base.every) && percent === String(base.percent)) {
+      setEvery(String(view.every))
+      setPercent(String(view.percent))
+    }
+  }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldError, setFieldError] = useState<{ every?: string; percent?: string }>({})

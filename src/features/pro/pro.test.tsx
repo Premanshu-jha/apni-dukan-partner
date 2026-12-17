@@ -62,8 +62,10 @@ function Where() {
   return <p data-testid="where">{l.pathname}</p>
 }
 
+let lastQc: QueryClient
 function wrap(children: ReactNode, path = '/') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  lastQc = qc
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>
@@ -127,6 +129,25 @@ describe('Loyalty', () => {
     expect(await screen.findByText('Saved. Every 8th visit is 30% off.')).toBeInTheDocument()
     expect(state.calls.find((c) => c.method === 'PUT')?.body).toEqual({ every: 8, percent: 30 })
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  it('a rule saved on another phone comes in while nothing is typed; what the owner typed is kept', async () => {
+    wrap(<Loyalty />, '/salon/loyalty')
+    await screen.findByLabelText('Which visit gets the reward')
+    state.routes['GET /api/v1/salon/loyalty'] = () => ({ ...VIEW, every: 8, percent: 30 })
+    await act(async () => {
+      await lastQc.refetchQueries({ queryKey: ['salon', 'loyalty'] })
+    })
+    await waitFor(() => expect(screen.getByLabelText('Which visit gets the reward')).toHaveValue('8'))
+    expect(screen.getByLabelText('Discount on that visit (%)')).toHaveValue('30')
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Which visit gets the reward'), { target: { value: '5' } })
+    state.routes['GET /api/v1/salon/loyalty'] = () => ({ ...VIEW, every: 9, percent: 40 })
+    await act(async () => {
+      await lastQc.refetchQueries({ queryKey: ['salon', 'loyalty'] })
+    })
+    await waitFor(() => expect(screen.getByText(/^Every 5th visit 50% off|^Every 5th visit 30% off/)).toBeInTheDocument())
+    expect(screen.getByLabelText('Which visit gets the reward')).toHaveValue('5')
   })
 
   it('Y04: 3, 12 and 120 are refused in the field before saving; the terms keep the saved rule; Save is disabled', async () => {
