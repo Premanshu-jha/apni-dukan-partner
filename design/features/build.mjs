@@ -232,7 +232,7 @@ ${muted(L('day.walkInBirthdayHint'))}${d === 29 && m === 2 ? muted(L('day.walkIn
     wa = pending('F4', muted(L('day.walkInWaStopped', { phone: PHONE })))
   } else if (plan !== 'START' && phone && already) {
     // A yes under the current words, at this salon: a line, not the tick; the birthday kept, or the pickers if none
-    wa = `${muted(L('day.walkInWaAlready', { day: fullDate(L, lang, '2026-12-13') }))}${already === 'noBirthday' ? pickers(null, null) : muted(L('day.walkInBirthdayKnown', { day: dayMonth(L, 15, 12) }))}`
+    wa = `${muted(L('day.walkInWaAlready', { day: fullDate(L, lang, '2026-12-12') }))}${already === 'noBirthday' ? pickers(null, null) : muted(L('day.walkInBirthdayKnown', { day: dayMonth(L, 15, 12) }))}`
   } else if (plan !== 'START' && phone) {
     const tickRow = `<label class="flex min-h-12 items-start gap-3 py-1">${checkbox(tick)}<span class="flex min-w-0 flex-col gap-1"><span class="break-words">${esc(L('day.walkInWaOk'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaHint'))}</span><span class="text-sm text-muted">${esc(L('day.walkInWaFrom', { phone: PHONE }))}</span></span></label>`
     wa = `${old ? muted(L('day.walkInWaOld', { day: fullDate(L, lang, '2026-11-20') })) : ''}${pending('F5', tickRow)}`
@@ -256,8 +256,8 @@ ${field('guest-phone', L('day.walkInPhoneLabel'), phone ?? '', { placeholder: L(
 // ---------- the customer page (src/features/customers/CustomerDetail.tsx) ----------
 function customerPage(L, lang, { name = 'Ravi', kind = 'WALK_IN', phone = '98480 12345', plan = 'GROW', wa = 'yes', birthday = [15, 12], wished = null, loyalty = null, stopDone = false, visits = 7 } = {}) {
   const pills = `${visits >= 3 ? pill('brand', L('customers.pillRegular')) : ''}${kind === 'WALK_IN' ? pill('muted', L('day.kindWalkIn')) : ''}`
-  const rows = [[L('customers.lastLabel'), `<span class="font-medium">${esc(fullDate(L, lang, '2026-12-13'))}</span>`], [L('customers.firstLabel'), esc(fullDate(L, lang, '2026-06-02'))]]
-  const waText = { yes: L('customers.waYes', { day: fullDate(L, lang, '2026-12-13') }), old: L('customers.waYesOld', { day: fullDate(L, lang, '2026-11-20') }), no: L('customers.waNo'), stopped: L('customers.waStopped', { day: fullDate(L, lang, '2026-12-16') }) }
+  const rows = [[L('customers.lastLabel'), `<span class="font-medium">${esc(fullDate(L, lang, '2026-12-12'))}</span>`], [L('customers.firstLabel'), esc(fullDate(L, lang, '2026-06-02'))]]
+  const waText = { yes: L('customers.waYes', { day: fullDate(L, lang, '2026-12-12') }), old: L('customers.waYesOld', { day: fullDate(L, lang, '2026-11-20') }), no: L('customers.waNo'), stopped: L('customers.waStopped', { day: fullDate(L, lang, '2026-12-16') }) }
   if (kind === 'WALK_IN' && phone) rows.push([L('customers.waLabel'), esc(waText[stopDone ? 'stopped' : wa])])
   const bdOk = kind === 'WALK_IN' ? wa === 'yes' && !stopDone : true
   if (birthday && bdOk) rows.push([L('customers.birthdayLabel'), `${esc(dayMonth(L, ...birthday))}${wished ? `<span class="block text-muted">${esc(L('customers.birthdayWished', { day: fullDate(L, lang, wished) }))}</span>` : ''}`])
@@ -272,7 +272,7 @@ function customerPage(L, lang, { name = 'Ravi', kind = 'WALK_IN', phone = '98480
   if (kind === 'ONLINE' && birthday) acts.push(muted(L('customers.birthdayOnline')))
   const summary = card(`<div class="flex flex-wrap items-center gap-x-2 gap-y-1"><p class="text-2xl font-bold">${esc(L('customers.visits', { count: visits }))}</p>${pills}</div>${dl(rows)}
 <p class="text-sm">${esc(L('customers.usually', { services: 'Haircut, Beard trim' }))}</p>${phone && kind === 'WALK_IN' ? `<a class="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-raised px-5">${esc(L('day.callPhone', { phone }))}</a>` : ''}${acts.join('')}`, 'flex flex-col gap-2')
-  const visitsList = `<h2 class="font-display text-lg font-semibold">${esc(L('customers.visitsTitle'))}</h2><ul class="flex flex-col gap-2">${['2026-12-13T17:30', '2026-11-22T11:00']
+  const visitsList = `<h2 class="font-display text-lg font-semibold">${esc(L('customers.visitsTitle'))}</h2><ul class="flex flex-col gap-2">${['2026-12-12T17:30', '2026-11-21T11:00']
     .map((v) => `<li class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3"><span class="text-xs text-muted">${esc(dayShort(lang, v.slice(0, 10)))}, ${esc(clock(L, v.slice(11)))}</span><p>Haircut, Beard trim</p><p class="text-sm text-muted">${esc(L('customers.withBarber', { name: 'Raju' }))}</p></li>`)
     .join('')}</ul>${kind === 'ONLINE' ? muted(L('customers.noPhoneOnline')) : !phone ? muted(L('customers.noPhoneWalkIn')) : ''}`
   return page(L, name, `${summary}${visitsList}`)
@@ -284,6 +284,7 @@ const NEXT_WEEK = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026
 const LAST_WEEK = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']
 for (const w of [WEEK, NEXT_WEEK, LAST_WEEK]) if (at6(w[0]).getUTCDay() !== 1) throw new Error(`${w[0]} is not a Monday`)
 if (at6('2026-12-17').getUTCDay() !== 4) throw new Error('17 Dec 2026 is a Thursday')
+for (const d of ['2026-12-12', '2026-11-21', '2026-11-20', '2026-12-15', '2026-12-16', '2026-12-11', '2026-06-02']) if (at6(d).getUTCDay() === 0) throw new Error(`${d}: the salon is closed on Sundays`)
 const HOURS = { Raju: [['10:00', '20:00']], Suresh: [['12:00', '21:00']], Imran: [['10:00', '14:00'], ['17:00', '21:00']] }
 const OFF = { Raju: [2], Suresh: [4], Imran: [1] } // weekly off day (0 = Mon)
 const SALON_CLOSED = 6 // the salon's weekly closed day: Sunday ("Open 6 days a week", H01)
@@ -414,7 +415,7 @@ screen('W13', 'Smart reminders (Grow)', 'New walk-in · a yes under the old word
 screen('W14', 'Smart reminders (Grow)', 'New walk-in · a yes, no birthday saved yet', 'Under the yes line, the birthday pickers (month first), so it can be added at the counter.', (L, lang) => walkIn(L, lang, { already: 'noBirthday' }))
 screen('W07', 'Smart reminders (Grow)', 'Today · a later time kept for a walk-in who said yes', 'Today\'s walkInKeptDone, plus one line only when the reminder really goes: a yes, kept more than 75 minutes ahead (SalonNotices), WhatsApp left this month. Otherwise no line.', (L) =>
   tabPage('', `${banner('good', `<p>${esc(L('day.walkInKeptDone', { time: clock(L, '18:30'), name: 'Raju' }))}</p><p class="mt-1">${esc(L('day.walkInKeptWa'))}</p>`)}`))
-screen('C01', 'Smart reminders (Grow)', 'Customer page · walk-in with a yes and a birthday', 'New rows in the summary: WhatsApp (when they said yes) and Birthday ("Wished on" only once a wish was sent after the yes: here the yes was 13 Dec and the birthday 15 Dec). Remove birthday deletes it at once. Stopping WhatsApp is the customer\'s own STOP reply (no salon button: keep it simple).', (L, lang) => customerPage(L, lang, { wished: '2026-12-15' }))
+screen('C01', 'Smart reminders (Grow)', 'Customer page · walk-in with a yes and a birthday', 'New rows in the summary: WhatsApp (when they said yes) and Birthday ("Wished on" only once a wish was sent after the yes: here the yes was 12 Dec and the birthday 15 Dec). Remove birthday deletes it at once. Stopping WhatsApp is the customer\'s own STOP reply (no salon button: keep it simple).', (L, lang) => customerPage(L, lang, { wished: '2026-12-15' }))
 screen('C02', 'Smart reminders (Grow)', 'Customer page · a yes, no birthday yet', 'Add birthday opens a small sheet (C03).', (L, lang) => customerPage(L, lang, { birthday: null }))
 screen('C03', 'Smart reminders (Grow)', 'Customer page · Add birthday (sheet)', 'Month first, then the day. Save stays off until both are picked.', (L, lang) =>
   sheet(customerPage(L, lang, { birthday: null }), L('customers.birthdaySheetTitle', { name: 'Ravi' }), `<div class="flex gap-3">${select('s-month', L('day.walkInBirthdayMonth'), L('shop.monthShortDec'))}${select('s-day', L('day.walkInBirthdayDay'), '15')}</div>${muted(L('day.walkInBirthdayHint'))}<div class="grid grid-cols-2 gap-2">${button(L('common.cancel'), 'secondary')}${button(L('common.save'))}</div>`))

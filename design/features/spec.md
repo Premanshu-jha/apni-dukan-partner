@@ -147,7 +147,7 @@ asked once; between 7 PM and 10 AM India time it says "We call you … after 10 
 | 6b | Walk-in | Number said yes at another salon only | W01: normal tick; a yes is per salon, and nothing about the other salon shows |
 | 6c | Walk-in | Yes at two salons, then STOP | W05 at both salons: one number, so the STOP covers every salon |
 | 6d | Walk-in | A family shares one phone | One yes and one birthday per number per salon |
-| 7 | Walk-in | Number that replied STOP | W05: tick greyed, how START works |
+| 7 | Walk-in | Number that replied STOP | W05: one plain line (how START works), no tick |
 | 8 | Walk-in | Cap used up on the 28th | W04 line; yes and birthday still saved; messages from the 1st |
 | 9 | Walk-in | Kept time 40 min ahead, ticked | No WhatsApp reminder (75-minute rule), so W07's line isn't shown |
 | 9a | Walk-in | Cap runs out between keeping the time and the reminder | The reminder doesn't go (W07's line was true when shown; §7) |

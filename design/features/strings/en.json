@@ -135,7 +135,7 @@
   },
   "setup": {
     "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
-    "returnHintOwnGap": "Not 0: a customer with 3 or more visits is reminded after their own usual gap instead, between 7 and 180 days. 0: no reminder for anyone."
+    "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap (7–180 days). 0 here means no reminder for anyone."
   },
   "plans": {
     "fWhatsApp": "Up to {cap} WhatsApp messages a month to walk-ins who said yes, paid by Clozest. After that, only app notifications (for customers with the Clozest app).",
