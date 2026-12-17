@@ -98,6 +98,8 @@
   "priceFrom": "Price can go up at the salon (shown as \"from ₹…\")",
   "returnLabel": "Remind customers to come back after (days)",
   "returnHint": "0 = no reminder. Customers who booked it get one push message, e.g. 21 days after a haircut.",
+  "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
+  "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap (7–180 days). 0 here means no reminder for anyone.",
   "picture": "Picture:",
   "thisService": "this service",
   "doneChoosingPicture": "Done choosing the picture for {name}",
