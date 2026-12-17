@@ -23,6 +23,13 @@ final tick at `e48c07c` ("visit reminders and birthday wishes", no offers to wal
 to every salon on the one number; `noSell` unchanged (no birthday offers at launch); Play Store cancel line; the F5
 notice drafted; Riya's loyalty terms checked (3.5).
 
+**Round 5 (17 Dec), after checking backend `feat/grow-pro` `7a3cd1c` (PR #112, with #111 `df5d103`):** the monthly
+WhatsApp cap in Terms and on the plan screens; online customers' numbers after the booking, and their birthdays, to
+the owner only (Nikhil F5b); a paid month that lapses drops to Start too; the trial-restart line and Aman's words in
+the F5 notice, with `{release date}`; loyalty terms (12-month reward, lower price per service, salon closing); Aman's
+first WhatsApp line and the STOP reply; every WhatsApp template word for word (section 3.6); the booking-screen line
+(11a); A12–A16.
+
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
 
@@ -126,7 +133,11 @@ After:
 >   ₹499 a month. A salon paying in the Play Store app keeps Grow's features for the 3 days after its trial ends, then
 >   has Start's.
 > - If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online
->   bookings until it pays. Bookings already made stay.
+>   bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made
+>   stay.
+> - Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest Pro up
+>   to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in
+>   the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.
 > - You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one
 >   starts from the next payment date.
 > - Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they
@@ -137,6 +148,15 @@ Sources: D1, D3, D7 (spec.md §2); backend `PlanRules.java` javadoc (trial = Gro
 kept; a Play salon keeps Grow through the grace; hidden = Start; "never shown to customers and never read by search").
 The last-but-one line is also the E-Commerce Rules r. 5(4) disclosure of "differentiated treatment" between sellers
 (legal-check.md §3.4).
+
+Round 5 sources: the lapsed paid month: backend `PlanRules.java:74` (after the 3-day grace, Start, data kept). The cap:
+`SalonFeatures.java:21-22` (Grow 150, Pro 300; the trial has Grow's), `docs/grow-pro/api.md` §1.5 (restarts at 00:00
+India time on the 1st; messages not sent don't count), `WalkInWhatsApp.java:50-55` (no SMS instead). **Law:** a buyer
+is told the quantity of what they pay for (Consumer Protection Act 2019 s. 2(9)(ii), the right to be informed about the
+"quantity" of services, as a consumer right, so it binds only if A5 says salons are consumers); leaving a limit out is the risk s. 2(47) (unfair trade practice) covers.
+
+**The plan screens** (design/plans, for Riya; the same facts in fewer words, one line under Grow and Pro):
+> Up to 150 WhatsApp messages a month (Pro: 300). After that, none until the 1st.
 
 Same page, new line under "Customers and bookings" (legal-check P3):
 > - When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your salon, to your
@@ -272,7 +292,9 @@ until the booking is over" while the number is kept is a false statement about t
 
 After:
 > You see a customer's name and visits so you can serve them, and their mobile number. An online customer's number
-> shows on their booking, and afterwards for as long as they have a Clozest account and have visited your salon. A
+> shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as
+> they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also
+> shown to the owner only. A
 > walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon. Use them only to
 > serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and never for
 > anyone under 18.
@@ -281,6 +303,11 @@ Settled 17 Dec: salons see online customers' numbers (F2; the switch is removed 
 Customers list reads the number from the customer's account, only for customers with a completed visit at that salon
 (backend `CustomerStore.java:145-165`), and a deleted account's number is removed; online numbers keep that rule
 (F11). Walk-in numbers are deleted 12 months after the last visit (F1), which needs the M5 delete job in this release.
+Round 5: who sees what is the backend's: the day screen shows an online customer's number to the owner and helpers,
+never barbers, only while the booking is CONFIRMED or IN_SERVICE (`SalonDayService.java:1520`); Customers shows it
+afterwards to the owner only (`SalonCustomers.java:143`). An online customer's birthday: owner only (Nikhil F5b; the
+backend still shows it to helpers, `SalonWhatsApp.java:114` `ownerOrHelper`, sent to the backend). Walk-ins' numbers
+and birthdays stay with the owner and helpers.
 
 **`privacy.json` `keepClose`** — Before (first sentence):
 > When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and
@@ -328,8 +355,13 @@ action").
 
 **The first WhatsApp to a number** (one line added once, to the first message; the notice for a walk-in, who has no
 app; DPDP Rules r. 3(c) asks for a link):
-> You get this because you said yes at {salon}. Privacy: {customer privacy link}. Reply STOP to stop all WhatsApp from
-> Clozest. To get them again, send START to +91 63016 47629.
+> You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy:
+> clozest.in/privacy?lang={lang}#walk-in. Reply STOP to stop all WhatsApp from Clozest.
+
+Round 5 (Aman; the salon link is the founder's decision): the START line moves to the reply to STOP (3.6), so the
+first message stays short and START is told at the moment it is needed. `{lang}` is the template's own language
+(en, te, hi, ta, kn, mr), so each language's template carries its own fixed privacy link; `#walk-in` must open the
+customer privacy page's walk-in section (`walkInTitle`). Every template, word for word: section 3.6.
 
 ### 3.3 Customer app (`privacy.json`, all six languages, and the website's `customer/privacy.html`)
 
@@ -338,8 +370,8 @@ app; DPDP Rules r. 3(c) asks for a link):
 > you are late).
 
 After:
-> To let the salons you book see your name, your bookings and your mobile number while you have a Clozest account, so
-> they can serve you and call you about your visits.
+> To let the salons you book see your name, your bookings and your mobile number, so they can serve you and call you
+> about your visits. After a visit, only the salon's owner sees your number, while you have a Clozest account.
 
 **Customer `auth.json` `agreePoint2`** — Before:
 > The salon you book sees your name, and your number only until the booking is over.
@@ -348,12 +380,14 @@ After:
 > The salons you book see your name and your number.
 
 **The booking screen** (customer app, new key; the one line the backend's comment at `application.properties:400-404`
-asks for): "The salon sees your name and number."
+asks for): "The salon sees your name and number." (11a: this is the line. Backend #111's go-live checklist quotes
+"Your number is shared with the salon you book."; the customer app uses the line here.)
 
 The partner and customer policies, both agreements and this line change together (backend comment, same place).
 
 **New key `collectBirthday`** (after `collectBookings`):
 > Birthday: the day and month only, if you add it, for birthday wishes from salons you visited in the last 12 months.
+> Only the owner of each of those salons sees it.
 
 **`noSell`** — Before:
 > We do not sell your data and do not use it for advertising.
@@ -394,10 +428,11 @@ The rights section
 
 **The birthday field in the profile** (customer `profile.json`, new keys; the one line on screen):
 - Label: "Birthday (day and month, optional)"
-- Line under it: "Salons you visited in the last 12 months see it and can wish you on the day. Remove it any time."
+- Line under it: "The owners of salons you visited in the last 12 months see it and can wish you on the day. Remove it
+  any time."
 
 Which salons see it (Grow and Pro salons with a completed visit in the last 12 months) is Fatima's D8 in the features
-proposal, confirmed 17 Dec (F8). Removing the field is the withdrawal (DPDP s. 6(4)).
+proposal, confirmed 17 Dec (F8); within those salons, the owner only (Nikhil F5b, round 5). Removing the field is the withdrawal (DPDP s. 6(4)).
 
 ### 3.5 Riya's loyalty terms line (checked, not drafted here)
 
@@ -407,6 +442,60 @@ ends at the salon, a reward you've earned stays for 30 days." It matches legal-c
 it names no plan (customers never see a salon's plan, `PlanRules.java` javadoc), it is shown before any visit counts,
 and the lapse and the end are stated up front (CPA 2019 s. 2(47); legal-check.md §3.4). Nothing in these drafts
 promises more than it. The 30-day honour period and 12-month lapse are still advocate point A6.
+
+**Round 5: the line changes** (checked against backend `7a3cd1c`; Riya puts it in `loyalty.terms`):
+
+Before (`e48c07c`):
+> Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits count for 12
+> months after your last visit. Not with other offers: you get the better one. If this reward ends at the salon, a
+> reward you've earned stays for 30 days.
+
+After:
+> Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward
+> you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and
+> the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for
+> 30 days. If the salon closes on Clozest, its rewards end.
+
+Why each change (the code is what the customer gets, so the terms say it):
+- An earned reward not used is deleted after 12 months with no visit (`LoyaltyStore.java:305-328`, the `EARNED` rows).
+- Each service takes the lower of the offer price and the reward price; the reward is used when it makes at least one
+  chosen service cheaper, else kept (`Loyalty.java:30-59`; `docs/grow-pro/api.md` §4.3). "You get the better one"
+  suggested one choice for the whole visit.
+- A closed salon's counted visits and unused rewards are deleted at once (`LoyaltyStore.java` `retire`, M10), so the
+  30-day honour can't apply.
+
+**Law:** Consumer Protection Act 2019 s. 2(47) (unfair trade practice, which covers misleading statements about a
+service). **Recommendation:** a condition that takes away what was earned is told up front. Advocate point A16.
+
+### 3.6 WhatsApp templates for Meta, word for word (English; Lakshmi adds the other five)
+
+For whoever submits them in 360dialog / Meta. Each kind has two forms: the usual one, and the **first** one (`KIND_FIRST`
+in `app.whatsapp.walk-in.templates`), sent once to a number that never got a message from Clozest: the same words,
+with the first-message line in place of the last sentence. Values in braces are filled by the backend, in this order
+(`WhatsAppTemplates.java` `Kind`). Category as in Riya's spec (design/plan-features `7479d12` §9.2).
+
+| Kind | Category | Usual form | First form |
+|---|---|---|---|
+| T1 `REMINDER` (salon, time, barber) | Utility | Reminder: your time at {salon} is today at {time}, with {barber}. Reply STOP to stop messages. | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T2 `COME_BACK` (service, salon) | Marketing | Time for your next {service} at {salon}? Reply STOP to stop messages. | Time for your next {service} at {salon}? You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T3 `BIRTHDAY` (name, salon) | Marketing | Happy birthday, {name}! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T3 `BIRTHDAY_NO_NAME` (salon) | Marketing | Happy birthday! Wishes from {salon}, on Clozest. Reply STOP to stop messages. | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T4 `STARTED` (none) | Utility | You'll get WhatsApp messages from Clozest again. Reply STOP to stop messages. | You'll get WhatsApp messages from Clozest again. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| T5 `STOPPED`, the reply to STOP (none; new) | Utility | Done. You won't get WhatsApp messages from Clozest any more. To get them again, send START to this number. | — (never a first message: the number wrote to us) |
+
+Notes:
+- T4's first form names no salon: it goes only if a number sent STOP and START before any message reached it.
+- T5 is a reply within the 24 hours after the person wrote, so it may go as a plain message; a template is the safe
+  choice and works either way. **For the backend:** it sends no reply to STOP today (`TicketService.java:738-749`;
+  Riya's spec said none) and has no `{salonCode}` value in the first forms (`WalkInWhatsApp.java:128, 246`,
+  `BirthdayJob.java:128-129`); both are new work. The backend sends T5 once per STOP that starts an opt-out, and never
+  counts it against a salon's month (it is no salon's message).
+- `{salonCode}`: the value `?from=` takes on clozest.in, as the customer site reads it (the founder's decision; the
+  customer team names the exact value). Meta allows a variable in the body; if review refuses a link with a variable
+  in the body, a URL button with a dynamic suffix carries the same link. Check Meta's current template rules when
+  submitting.
+- Nothing in a template may offer a discount or name loyalty (no offers to walk-ins at launch; `noSell`, F3).
+- These words and the policy's (3.2, 3.3) change together.
 
 ### 3.4 Must-dos for the developers (M1–M9 from legal-check.md, updated)
 
@@ -423,6 +512,7 @@ promises more than it. The 30-day honour period and 12-month lapse are still adv
 | M9 | No stated support time until measured; the 15 days is "our promise" | unchanged |
 | M10 (new) | The walk-in birthday goes with the number: deleted with a cancelled or no-show walk-in, moved to the locked copy when the salon closes, deleted on STOP | new |
 | M11 (new) | A walk-in who writes to us to remove their data: support needs a way to delete one number's walk-in rows (no screen for it today; `V118` deletes only cancelled or no-show walk-ins) | new |
+| M12 (round 5) | The reply to STOP (T5, 3.6) and `{salonCode}` in the first forms; an online customer's birthday to the owner only; a walk-in's name goes with its number (12 months, support's delete, salon closed); the rows that still hold a number after those deletes (wishes sent, sent messages) go too; new yeses only under the 17 Dec words; STOP counted before the hourly limit, and support's "Don't WhatsApp" deletes birthdays as STOP does | backend `7a3cd1c` check (sent to the backend) |
 
 ---
 
@@ -449,6 +539,23 @@ New for this release:
   salon is not advertising (my reading: it isn't, without an offer).
 - **A11 Google Play.** Whether "Google Play's own refund rules" is enough disclosure for Play Store payments, given
   that Google's upgrade amount may differ from our pro-rated rule (Google charges its own).
+- **A12 A capped WhatsApp feature in a paid plan.** Grow and Pro include WhatsApp messages with a monthly cap (2.2),
+  sent through Meta and 360dialog. If a salon is a "consumer" (A5), is the cap told clearly enough, and what does an
+  outage at Meta or 360dialog expose us to, given "deficiency" in a service (Consumer Protection Act 2019 s. 2(11))?
+  Account setups (360dialog templates approved) are done before the release goes live, so Grow is never sold without
+  WhatsApp (founder's plan, 17 Dec).
+- **A13 The language of the notice.** Walk-in messages, and the first message with the notice line, go in the
+  language of whoever ticked (the barber's app language), not one the walk-in chose. DPDP Act s. 5(3): the Data
+  Principal gets "the option to access the contents of the notice … in English or any language specified in the
+  Eighth Schedule". Is a privacy link with a language switch enough?
+- **A14 Kept with no end date.** The STOP list (so a STOP keeps working) and the record of who got the first message
+  with the notice. Is that a purpose still served (DPDP Act s. 8(7)), and must the policy say "we keep your STOP"?
+- **A15 A walk-in's name in a salon's visit history.** It is personal data (DPDP Act s. 2(t)). The backend is being
+  changed to remove it with the number (12 months, support's delete, salon closed), as the policy says; the advocate
+  confirms nothing less would do, and whether the rights in s. 12 reach visit records kept by a salon.
+- **A16 Loyalty conditions.** An earned reward lapsing 12 months after the last visit, and ending when the salon
+  closes (3.5), against "a reward you've earned stays for 30 days". Fair and clear enough for consumers (CPA 2019
+  s. 2(47), s. 2(46))?
 - **For our CA (not an advocate):** "no GST is added" stays true only while Clozest is not GST-registered; check the
   registration threshold (CGST Act s. 22) as revenue grows across the three plans.
 
@@ -470,12 +577,26 @@ New for this release:
 | F10 | The approval message `SHOP_APPROVED.trialPlan` is left as it is | — |
 | F11 | Online customers' numbers keep today's rule (while they have an account and a visit at that salon) | 3.2 `customers` |
 | F12 | Holidays and closed days, the salon page and share poster, and licence alerts stay in every plan | 2.4 `getOneApp` |
+| F13 | The monthly WhatsApp cap is told in Terms and on the plan screens | 2.2 |
+| F14 | After the booking, an online customer's number and birthday: the owner only (Nikhil F5b) | 3.2 `customers`, 3.3 `why2`, `collectBirthday`, profile line |
+| F15 | The first WhatsApp ends with "Reply STOP to stop all WhatsApp from Clozest."; START is told in the reply to STOP; the first message links the salon on clozest.in (founder) | 3.2, 3.6 |
+| F16 | WhatsApp accounts and templates are set up before the release goes live (founder's plan): no "coming soon" | A12 |
 
 **Walk-in offers:** none at launch (Riya's spec, e48c07c). If the founder later says yes to offer messages to walk-ins,
 "and offers" goes back into the tick (`walkInWaOk`), the customer policy's walk-in section and `noSell` in the same
 release, and old yeses don't cover offers (M2).
 
 **F5, the in-app notice to salons** (draft; one notice, once, at launch):
-> **New plans from today.** Clozest now has three plans: Start ₹499, Grow ₹999 and Pro ₹1,999 a month. The free
-> trial gives Grow. Pick your plan in the app before your trial ends. Our terms, refund policy and privacy
-> policy changed on 17 December 2026: please read them.
+Round 5, Aman's words plus the trial line:
+> **New plans.** Clozest now has three plans: Clozest Start ₹499, Clozest Grow ₹999 and Clozest Pro ₹1,999 a month.
+> Your free trial has everything in Clozest Grow, and it now runs at least 30 days from {release date}. See what
+> each plan gives and pick yours in Subscription before your trial ends. Our terms, refund policy and privacy policy
+> changed on {release date}: [read them].
+
+- `{release date}` is the day the release goes live, written as the app writes days ("17 December 2026"), the same day
+  as `policiesUpdated` and `app.policy.*-version` (never a later or future day; lessons §6).
+- The trial line is the backend's rule: the first server start with payments set up counts every salon's trial from
+  that moment if that ends later than its own (`SubscriptionService.java:232-250`; README "When hiding starts"). "At
+  least" is exact: a salon approved in the last 30 days keeps its own, later end. The release must go live on the day
+  payments are set up, or the date in the notice is wrong.
+- "[read them]" opens the Terms page; the refund and privacy pages are linked from it.
