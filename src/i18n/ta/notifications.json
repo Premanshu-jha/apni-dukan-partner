@@ -54,8 +54,8 @@
   "markFailed": "படித்ததாகக் குறிக்க முடியவில்லை. மீண்டும் முயலவும்.",
   "typeSALON_LEAVE_REQUESTED": "லீவு கோரிக்கை",
   "typeSALON_LEAVE_APPROVED": "உங்கள் லீவுக்குச் சரி சொன்னார்கள்",
-  "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
+  "typeSALON_LEAVE_DECLINED": "உங்கள் லீவு கோரிக்கைக்கு அனுமதி கிடைக்கவில்லை",
   "typeSALON_WEEK_SUMMARY": "போன வாரம்",
-  "typeSALON_LEAVE_CLOSED": "Leave request closed",
-  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
+  "typeSALON_LEAVE_CLOSED": "லீவு கோரிக்கை மூடப்பட்டது",
+  "typeSALON_LEAVE_LAPSED": "லீவு கோரிக்கைக்குப் பதில் வரவில்லை"
 }

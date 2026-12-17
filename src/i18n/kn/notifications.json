@@ -54,8 +54,8 @@
   "markFailed": "ಓದಿದ್ದು ಎಂದು ಗುರುತಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "typeSALON_LEAVE_REQUESTED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್",
   "typeSALON_LEAVE_APPROVED": "ನಿಮ್ಮ ರಜೆಗೆ ಸರಿ ಅಂದಿದ್ದಾರೆ",
-  "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
+  "typeSALON_LEAVE_DECLINED": "ನಿಮ್ಮ ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮಂಜೂರಾಗಿಲ್ಲ",
   "typeSALON_WEEK_SUMMARY": "ಹೋದ ವಾರ",
-  "typeSALON_LEAVE_CLOSED": "Leave request closed",
-  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
+  "typeSALON_LEAVE_CLOSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್ ಮುಚ್ಚಲಾಗಿದೆ",
+  "typeSALON_LEAVE_LAPSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಉತ್ತರ ಬಂದಿಲ್ಲ"
 }

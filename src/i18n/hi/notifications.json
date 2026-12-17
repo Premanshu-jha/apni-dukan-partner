@@ -54,8 +54,8 @@
   "markFailed": "पढ़ा हुआ नहीं किया जा सका। फिर से कोशिश करें।",
   "typeSALON_LEAVE_REQUESTED": "छुट्टी की रिक्वेस्ट",
   "typeSALON_LEAVE_APPROVED": "आपकी छुट्टी मंज़ूर हुई",
-  "typeSALON_LEAVE_DECLINED": "Your leave request wasn't approved",
+  "typeSALON_LEAVE_DECLINED": "आपकी छुट्टी की रिक्वेस्ट मंज़ूर नहीं हुई",
   "typeSALON_WEEK_SUMMARY": "पिछला हफ़्ता",
-  "typeSALON_LEAVE_CLOSED": "Leave request closed",
-  "typeSALON_LEAVE_LAPSED": "Leave request not answered"
+  "typeSALON_LEAVE_CLOSED": "छुट्टी की रिक्वेस्ट बंद हो गई",
+  "typeSALON_LEAVE_LAPSED": "छुट्टी की रिक्वेस्ट का जवाब नहीं मिला"
 }
