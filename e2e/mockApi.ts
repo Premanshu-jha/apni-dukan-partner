@@ -399,8 +399,10 @@ export class MockApi {
   playOriginalId: string | null = null
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
   autoPayStopPending = false
-  /** The counter's number lookups (POST /salon/walk-ins/number and /salon/loyalty/number): one count, 120 an hour. */
-  numberReads: number[] = []
+  /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
+  googlePlayStopPending = false
+  /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
+  numberReads: Array<{ number: string; at: number }> = []
   /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
   numberReadsBusy = 0
   /** The next this many POST /salon/walk-ins/prices (a typed number's prices) answer 503 SERVICE_BUSY. */
@@ -1075,7 +1077,7 @@ export class MockApi {
     const s = this.subscription
     const base = {
       pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending,
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending, googlePlayStopPending: this.googlePlayStopPending,
     }
     if (!s) {
       return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }
@@ -1410,12 +1412,16 @@ export class MockApi {
           this.numberReadsBusy--
           return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
         }
+        // 120 distinct numbers an hour; the same number again is free (NumberReads, backend 71103af)
         const hourAgo = Date.now() - 3_600_000
-        this.numberReads = this.numberReads.filter((t) => t > hourAgo)
-        if (this.numberReads.length >= 120) {
-          return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.ceil((this.numberReads[0] + 3_600_000 - Date.now()) / 1000)) })
+        this.numberReads = this.numberReads.filter((r) => r.at > hourAgo)
+        const number = String((body as { phone?: unknown } | undefined)?.phone ?? '').replace(/\D/g, '').slice(-10)
+        if (!this.numberReads.some((r) => r.number === number)) {
+          if (this.numberReads.length >= 120) {
+            return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.ceil((this.numberReads[0].at + 3_600_000 - Date.now()) / 1000)) })
+          }
+          this.numberReads.push({ number, at: Date.now() })
         }
-        this.numberReads.push(Date.now())
       }
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }

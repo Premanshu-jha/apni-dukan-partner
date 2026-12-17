@@ -414,7 +414,7 @@ describe('Call me back', () => {
     expect(await screen.findByText('We reply to Pro salons first.')).toBeInTheDocument()
     expect(await screen.findByText("We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Call me back' }))
-    expect(await screen.findByText(/^Asked (today|on .+) at 3:12 PM\. We'll call you on 98480 55555\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Asked (today|yesterday|on .+) at 3:12 PM\. We'll call you on 98480 55555\. Our call hours are 10 AM–7 PM\.$/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Call me back' })).toBeNull()
     expect(state.calls.find((c) => c.method === 'POST')?.body).toEqual({})
   })
@@ -445,7 +445,7 @@ describe('Call me back', () => {
     state.routes['POST /api/v1/help/callback'] = fail(409, 'CALLBACK_WAITING', { askedAt: '2026-12-17T09:42:00Z', phone: '9848055555', inCallHours: true })
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
-    expect(await screen.findByText(/^Asked (today|on .+) at 3:12 PM\./)).toBeInTheDocument()
+    expect(await screen.findByText(/^Asked (today|yesterday|on .+) at 3:12 PM\./)).toBeInTheDocument()
   })
 
   it('P04: offline: the network words; the button stays to try again', async () => {

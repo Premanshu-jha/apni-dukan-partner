@@ -61,5 +61,7 @@
   "loyaltyCount": "{count} of {every} visits",
   "loyaltyDue": "Next visit is {percent}% off",
   "loyaltyRewards": {"one": "1 reward given", "other": "{count} rewards given"},
-  "loyaltyNoNumber": "Walk-ins count for loyalty only with their number."
+  "loyaltyNoNumber": "Walk-ins count for loyalty only with their number.",
+  "birthdaySaved": "Birthday saved.",
+  "birthdayRemoved": "Birthday removed."
 }

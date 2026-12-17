@@ -11,14 +11,14 @@ import { unsavedWarning } from '../../lib/unsaved'
 import { useTodayIst } from '../../lib/useNow'
 import { AHEAD_DAYS } from '../day/Today'
 import { MAX_LEAVE_DAYS } from '../day/TimeOff'
-import { LeaveWaitingCard } from './AskLeaveParts'
+import { LeaveWaitingCard, TakenBack } from './AskLeaveParts'
 import { shortDay } from './week'
 
 /** The form's own checks, before anything is sent (the backend checks the same: api.md 3.2). */
 export function checkAsk(from: string, to: string, today: string): { field: 'from' | 'to'; error: string } | null {
   if (!isDate(from)) return { field: 'from', error: t('day.pickFirstLast') }
   if (!isDate(to)) return { field: 'to', error: t('day.pickFirstLast') }
-  if (from < today) return { field: 'from', error: t('day.pickFirstLast') }
+  if (from < today) return { field: 'from', error: t('roster.askPastDay') }
   if (to < from) return { field: 'to', error: t('day.lastAfterFirst') }
   if (to > addDays(today, AHEAD_DAYS)) return { field: 'to', error: t('roster.askTooFar', { days: AHEAD_DAYS }) }
   if (to > addDays(from, MAX_LEAVE_DAYS - 1)) return { field: 'to', error: t('day.leaveTooLong', { days: MAX_LEAVE_DAYS }) }
@@ -54,6 +54,8 @@ export function AskLeave() {
   const [busy, setBusy] = useState(false)
   const [fieldError, setFieldError] = useState<{ field: 'from' | 'to'; error: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Taken back here just now: "Request taken back." above the form (focus on it)
+  const [takenBack, setTakenBack] = useState(false)
 
   if (mine.isPending) return <Page title={t('day.askLeaveTitle')} back="/salon/day"><Loading /></Page>
   if (mine.isError) {
@@ -76,19 +78,24 @@ export function AskLeave() {
     return (
       <Page title={t('day.askLeaveTitle')} back="/salon/day">
         <Banner tone="info">{t('day.askLeaveOne')}</Banner>
-        <LeaveWaitingCard r={r} />
+        <LeaveWaitingCard r={r} onTakenBack={() => setTakenBack(true)} />
       </Page>
     )
   }
 
   const unsaved = from !== today || to !== today
+  // A refusal: focus goes to the field it is about (its error is read with it); the alert below says it at once
+  const focusField = (f: 'from' | 'to') => requestAnimationFrame(() => document.getElementById(`leave-${f}`)?.focus())
 
   async function send() {
     if (busy) return
     const bad = checkAsk(from, to, today)
     setFieldError(bad)
     setError(null)
-    if (bad) return
+    if (bad) {
+      focusField(bad.field)
+      return
+    }
     setBusy(true)
     try {
       const made = await rosterApi.ask(from, to)
@@ -96,7 +103,10 @@ export function AskLeave() {
       refreshLeave(qc)
       navigate('/salon/day', { replace: true, state: { leaveSent: true } })
     } catch (e) {
-      if (isApiError(e, 'LEAVE_TOO_LONG')) setFieldError({ field: 'to', error: t('day.leaveTooLong', { days: MAX_LEAVE_DAYS }) })
+      if (isApiError(e, 'LEAVE_TOO_LONG')) {
+        setFieldError({ field: 'to', error: t('day.leaveTooLong', { days: MAX_LEAVE_DAYS }) })
+        focusField('to')
+      }
       else if (isApiError(e, 'LEAVE_REQUEST_WAITING')) {
         // Sent from another phone (or a lost answer): its card shows once read again
         setError(t('day.askLeaveOne'))
@@ -121,7 +131,7 @@ export function AskLeave() {
         </Button>
       }
     >
-      {outcomeBanner}
+      {takenBack ? <TakenBack /> : outcomeBanner}
       <Card className="flex flex-col gap-4">
         <Field
           id="leave-from"
@@ -153,6 +163,8 @@ export function AskLeave() {
         />
         <p className="text-sm text-muted">{t('day.askLeaveNote')}</p>
       </Card>
+      {/* Read out at once: why the dates were refused (also under the field) */}
+      <p role="alert" className="sr-only">{fieldError?.error ?? ''}</p>
       {error && <ErrorBanner message={error} />}
     </Page>
   )

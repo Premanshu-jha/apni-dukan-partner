@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { refreshLeave, rosterApi, useWeek, type LeaveRequest, type WeekDay, type WeekView } from '../../api/roster'
 import { refreshSalonWork } from '../../api/salon'
@@ -13,6 +13,7 @@ import { addDays, dateOfIst, dateTimeIst, isDate, timeIst } from '../../lib/ist'
 import { can } from '../../lib/roles'
 import { useTodayIst } from '../../lib/useNow'
 import { usePlanFeatures } from '../subscription/features'
+import { cameFrom } from '../shop/Register'
 import { barberLine, busyLine, mondayOf, shortDay, weekName, weekRange } from './week'
 
 /**
@@ -34,15 +35,19 @@ export function BarbersWeek() {
   // Only a real Monday from the address; anything else is this week
   const monday = isDate(asked) && mondayOf(asked) === asked && asked !== thisMonday ? asked : null
   const week = useWeek(monday, thisMonday)
+  // Back goes where it was opened from (a message in Notifications, Today's card), else the Salon tab
+  const back = cameFrom(useLocation(), '/setup')
+  // The week's heading: where focus goes once the last leave request is answered
+  const weekHeading = useRef<HTMLHeadingElement>(null)
 
   function show(m: string) {
     setParams(m === thisMonday ? {} : { monday: m }, { replace: true })
   }
 
-  if (week.isPending) return <Page title={t('roster.title')} back="/setup"><Loading /></Page>
+  if (week.isPending) return <Page title={t('roster.title')} back={back}><Loading /></Page>
   if (week.isError && !week.data) {
     return (
-      <Page title={t('roster.title')} back="/setup">
+      <Page title={t('roster.title')} back={back}>
         <ErrorState message={messageOf(week.error)} onRetry={() => week.refetch()} />
       </Page>
     )
@@ -51,9 +56,9 @@ export function BarbersWeek() {
   const noBarbers = v.days.every((d) => d.barbers.length === 0)
   const busy = busyLine(v.busy)
   return (
-    <Page title={t('roster.title')} back="/setup">
-      {answers && <Requests requests={v.requests} />}
-      <WeekSwitch v={v} thisMonday={thisMonday} loading={week.isPlaceholderData} onShow={show} />
+    <Page title={t('roster.title')} back={back}>
+      {answers && <Requests requests={v.requests} onNoneLeft={() => weekHeading.current?.focus()} />}
+      <WeekSwitch v={v} thisMonday={thisMonday} loading={week.isPlaceholderData} onShow={show} heading={weekHeading} />
       {week.isError && <Banner tone="warn">{t('day.refreshFailed', { message: messageOf(week.error) })}</Banner>}
       {noBarbers ? (
         <EmptyState
@@ -84,30 +89,37 @@ export function BarbersWeek() {
 }
 
 /** ‹ the week's name and dates › : the arrows grey at the backend's first and last Monday; the dates are read out. */
-function WeekSwitch({ v, thisMonday, loading, onShow }: { v: WeekView; thisMonday: string; loading: boolean; onShow: (m: string) => void }) {
+function WeekSwitch({ v, thisMonday, loading, onShow, heading }: { v: WeekView; thisMonday: string; loading: boolean; onShow: (m: string) => void; heading: React.Ref<HTMLHeadingElement> }) {
   const t = useT()
   const name = weekName(v.monday, thisMonday)
+  // While a week loads, and at the backend's first and last Monday, the arrows stay focusable (aria-disabled): a tap
+  // does nothing, and focus never drops to the page
+  const prevOff = loading || v.monday <= v.earliestMonday
+  const nextOff = loading || v.monday >= v.latestMonday
   return (
     <div className="flex items-center gap-2">
       <Button
         variant="secondary"
-        className="w-12 shrink-0 px-0 text-xl"
+        className="w-12 shrink-0 px-0 text-xl aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
         aria-label={t('dash.weekPrev')}
-        disabled={loading || v.monday <= v.earliestMonday}
-        onClick={() => onShow(addDays(v.monday, -7))}
+        aria-disabled={prevOff || undefined}
+        onClick={() => !prevOff && onShow(addDays(v.monday, -7))}
       >
         ‹
       </Button>
+      {/* The week shown, read out when it changes (polite), and a heading focus can be sent to */}
       <div className="min-w-0 flex-1 text-center" aria-live="polite">
-        {name && <p className="font-semibold">{name}</p>}
-        <p className={name ? 'text-sm text-muted' : 'font-semibold'}>{weekRange(v)}</p>
+        <h2 ref={heading} tabIndex={-1} className="outline-none">
+          {name && <span className="block font-semibold">{name}</span>}
+          <span className={name ? 'block text-sm font-normal text-muted' : 'block font-semibold'}>{weekRange(v)}</span>
+        </h2>
       </div>
       <Button
         variant="secondary"
-        className="w-12 shrink-0 px-0 text-xl"
+        className="w-12 shrink-0 px-0 text-xl aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
         aria-label={t('dash.weekNext')}
-        disabled={loading || v.monday >= v.latestMonday}
-        onClick={() => onShow(addDays(v.monday, 7))}
+        aria-disabled={nextOff || undefined}
+        onClick={() => !nextOff && onShow(addDays(v.monday, 7))}
       >
         ›
       </Button>
@@ -179,8 +191,11 @@ type Said = { id: string; tone: 'good' | 'info'; text: string }
  * leave as today's (whole days); bookings in the way are listed as today's leave lists them (R03); a request the
  * barber took back meanwhile says so (R06). The next request shows once this one is answered.
  */
-function Requests({ requests }: { requests: LeaveRequest[] }) {
+function Requests({ requests, onNoneLeft }: { requests: LeaveRequest[]; onNoneLeft: () => void }) {
   const t = useT()
+  // After an answer, focus goes to the next request's heading (it names the barber), or to the week when none is left
+  const title = useRef<HTMLHeadingElement>(null)
+  const [moveFocus, setMoveFocus] = useState(false)
   const qc = useQueryClient()
   const [said, setSaid] = useState<Said[]>([])
   const [busy, setBusy] = useState<'approve' | 'decline' | null>(null)
@@ -188,6 +203,12 @@ function Requests({ requests }: { requests: LeaveRequest[] }) {
   const [inTheWay, setInTheWay] = useState<{ id: string; list: InTheWay[] } | null>(null)
   const answered = new Set(said.map((s) => s.id))
   const r = requests.find((x) => !answered.has(x.id)) ?? null
+  useEffect(() => {
+    if (!moveFocus) return
+    setMoveFocus(false)
+    if (r) title.current?.focus()
+    else onNoneLeft()
+  }, [moveFocus, r, onNoneLeft])
 
   async function answer(how: 'approve' | 'decline') {
     if (!r || busy) return
@@ -197,6 +218,7 @@ function Requests({ requests }: { requests: LeaveRequest[] }) {
       if (how === 'approve') await rosterApi.approve(r.id)
       else await rosterApi.decline(r.id)
       setSaid((s) => [...s, { id: r.id, tone: 'good', text: t(how === 'approve' ? 'roster.approved' : 'roster.declined', { name: r.name }) }])
+      setMoveFocus(true)
       setInTheWay(null)
       refreshLeave(qc)
       if (how === 'approve') refreshSalonWork(qc)
@@ -208,6 +230,7 @@ function Requests({ requests }: { requests: LeaveRequest[] }) {
         // Taken back by the barber, or answered on another phone: nothing saved here
         const gone = e.details.status === 'TAKEN_BACK'
         setSaid((s) => [...s, { id: r.id, tone: 'info', text: gone ? t('roster.requestGone', { name: r.name }) : t('roster.requestDone', { name: r.name }) }])
+        setMoveFocus(true)
         setInTheWay(null)
         refreshLeave(qc)
       } else {
@@ -229,7 +252,7 @@ function Requests({ requests }: { requests: LeaveRequest[] }) {
       ))}
       {r && (
         <Card className="flex flex-col gap-2">
-          <p className="font-semibold [overflow-wrap:anywhere]">{t('roster.requestTitle', { name: r.name })}</p>
+          <h2 ref={title} tabIndex={-1} className="font-semibold outline-none [overflow-wrap:anywhere]">{t('roster.requestTitle', { name: r.name })}</h2>
           <p className="text-sm">{t('roster.requestDays', { count: r.days, from: shortDay(r.from), to: shortDay(r.to) })}</p>
           <p className="text-sm text-muted">{t('roster.requestAsked', { day: shortDay(dateOfIst(r.askedAt)) })}</p>
           {way && (

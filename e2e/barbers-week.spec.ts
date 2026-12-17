@@ -230,13 +230,18 @@ test('26 and helpers: a barber who switched off "Working here" isn’t listed; a
 
 test('Start: no Barbers’ week row, its address goes home', async ({ page, context, api }) => {
   await atSalon(page, context, api)
+  // The trial's Today reads the week for its leave-requests card: wait for that read before the salon drops to Start
+  await expect.poll(() => api.calls.some((c) => c.path.startsWith('/api/v1/salon/week'))).toBe(true)
   api.onPlan('START')
+  // From here on Start: the week is never read
+  const before = api.calls.length
   await page.goto('/setup')
   await expect(page.getByRole('link', { name: /Services and prices/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Barbers' week/ })).toHaveCount(0)
   await page.goto('/salon/week')
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
-  expect(api.calls.filter((c) => c.path.startsWith('/api/v1/salon/week'))).toHaveLength(0)
+  await expect(page.getByRole('link', { name: /leave request/ })).toHaveCount(0)
+  expect(api.calls.slice(before).filter((c) => c.path.startsWith('/api/v1/salon/week'))).toHaveLength(0)
 })
 
 // ---------- the barber: Ask for leave (L01–L04) ----------
@@ -255,7 +260,7 @@ test('L01–L04: Ask for leave beside Add break; too long; sent and waiting on T
   await page.getByLabel('First day').fill(first)
   await page.getByLabel('Last day').fill(addDays(first, 30))
   await page.getByRole('button', { name: 'Send to the owner' }).click()
-  await expect(page.getByText('Leave can be at most 30 days at a time.')).toBeVisible()
+  await expect(page.locator('#leave-to-error')).toHaveText('Leave can be at most 30 days at a time.')
   expect(api.growPro.roster.requests).toHaveLength(0)
 
   await page.getByLabel('Last day').fill(addDays(first, 2))
@@ -371,3 +376,83 @@ for (const lang of ['en', 'te', 'hi'] as const) {
     await page.screenshot({ path: test.info().outputPath(`${lang}-360-today.png`), fullPage: true })
   })
 }
+
+test('a11y (Ananya P1, P2): ‹ › keep focus while a week loads; after an answer focus goes to the next request, then to the week', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  designSalon(api)
+  const first = addDays(todayIst(), 10)
+  api.growPro.roster.ask('st1', 'Raju', first, first)
+  api.growPro.roster.ask('st3', 'Suresh', addDays(first, 1), addDays(first, 2))
+  await page.goto('/salon/week')
+  await expect(page.getByRole('heading', { name: 'Raju asks for leave' })).toBeVisible()
+
+  // A slow week: the arrow is aria-disabled while it loads, and keeps the focus
+  await page.route('**/api/v1/salon/week?monday=*', async (r) => {
+    await new Promise((done) => setTimeout(done, 800))
+    await r.fallback()
+  })
+  const next = page.getByRole('button', { name: 'Next week' })
+  await next.focus()
+  await next.press('Enter')
+  await expect(next).toHaveAttribute('aria-disabled', 'true')
+  await expect(next).toBeFocused()
+  await expect(page.getByText('Next week', { exact: true })).toBeVisible()
+  await expect(next).not.toHaveAttribute('aria-disabled', 'true')
+  await expect(next).toBeFocused()
+
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(page.getByText('Leave saved for Raju. They get a message.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Suresh asks for leave' })).toBeFocused()
+  await page.getByRole('button', { name: 'Say no' }).click()
+  await expect(page.getByText("Suresh gets a message that it's a no.")).toBeVisible()
+  // None left: the week's heading
+  await expect(page.getByRole('heading', { name: /Next week/ })).toBeFocused()
+})
+
+test('Ananya P6, P7: the owner’s next-step card on Today and the Dashboard opens Barbers’ week; Back from a message goes to Notifications', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  designSalon(api)
+  api.growPro.roster.ask('st1', 'Raju', addDays(todayIst(), 3), addDays(todayIst(), 3))
+  await page.goto('/salon/day')
+  const card = page.getByRole('link', { name: /1 leave request is waiting for your answer/ })
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page).toHaveURL(/\/salon\/week$/)
+  await page.getByRole('button', { name: 'Back' }).first().click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  await page.goto('/salon/dashboard')
+  await expect(page.getByRole('link', { name: /1 leave request is waiting for your answer/ })).toBeVisible()
+
+  // Opened from Notifications: Back goes back there
+  api.inbox.unshift({ id: 'nlx', type: 'SALON_LEAVE_REQUESTED', title: 'Raju asked for leave', body: 'Open Barbers’ week to answer.', url: '/salon/week', sentAt: new Date().toISOString(), read: false })
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /Raju asked for leave/ }).click()
+  await expect(page).toHaveURL(/\/salon\/week$/)
+  await page.getByRole('button', { name: 'Back' }).first().click()
+  await expect(page).toHaveURL(/\/notifications$/)
+})
+
+test('Ananya P4, P5: a refusal is read out and focus goes to its field; the past says why; taking back says so and focus lands there', async ({ page, context, api }) => {
+  await atSalon(page, context, api, 'BARBER')
+  await page.goto('/salon/leave')
+  await page.getByLabel('First day').fill(addDays(todayIst(), -1))
+  await page.getByLabel('Last day').fill(addDays(todayIst(), 1))
+  await page.getByRole('button', { name: 'Send to the owner' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: "The first day can't be in the past." })).toBeAttached()
+  await expect(page.getByLabel('First day')).toBeFocused()
+
+  const first = addDays(todayIst(), 5)
+  await page.getByLabel('First day').fill(first)
+  await page.getByLabel('Last day').fill(addDays(first, 30))
+  await page.getByRole('button', { name: 'Send to the owner' }).click()
+  await expect(page.getByLabel('Last day')).toBeFocused()
+
+  await page.getByLabel('Last day').fill(first)
+  await page.getByRole('button', { name: 'Send to the owner' }).click()
+  await expect(page.getByText('Sent to the owner. You get a message when they answer.')).toBeVisible()
+  await page.getByRole('button', { name: 'Take back request' }).click()
+  await expect(page.getByText('Sent to the owner. You get a message when they answer.')).toHaveCount(0)
+  const done = page.getByText('Request taken back.')
+  await expect(done).toBeVisible()
+  await expect(done.locator('xpath=ancestor::div[@tabindex="-1"][1]')).toBeFocused()
+})

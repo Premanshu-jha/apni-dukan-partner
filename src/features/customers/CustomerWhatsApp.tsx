@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isApiError, messageOf } from '../../api/errors'
 import { subscriptionKeys } from '../../api/subscription'
 import { whatsAppApi, whatsAppKeys, type CustomerWhatsApp } from '../../api/whatsapp'
@@ -38,14 +38,25 @@ export function useCustomerWhatsAppParts(id: string, name: string, w: { data: Cu
   const [pick, setPick] = useState<BirthdayPick>(NO_PICK)
   const [busy, setBusy] = useState<'add' | 'remove' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // After Save or Remove: focus goes to the Birthday row, and what happened is read out
+  const [done, setDone] = useState<'add' | 'remove' | null>(null)
+  const birthdayRow = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!done) return
+    // After the sheet has closed (it gives focus back to where it was opened from first)
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => birthdayRow.current?.focus()))
+    return () => cancelAnimationFrame(id)
+  }, [done])
 
   async function save(call: () => Promise<CustomerWhatsApp>, which: 'add' | 'remove') {
     if (busy) return
     setBusy(which)
     setError(null)
+    setDone(null)
     try {
       const rows = await call()
       qc.setQueryData(whatsAppKeys.customer(id), rows)
+      setDone(which)
       // The counter reads the number again next time
       void qc.invalidateQueries({ queryKey: whatsAppKeys.numbers })
       if (which === 'add') {
@@ -93,13 +104,20 @@ export function useCustomerWhatsAppParts(id: string, name: string, w: { data: Cu
       label: t('customers.birthdayLabel'),
       value: (
         <>
-          {birthdayText(d.birthday)}
+          <span ref={birthdayRow} tabIndex={-1} className="outline-none">{birthdayText(d.birthday)}</span>
           {d.wishedOn && <span className="block text-muted">{t('customers.birthdayWished', { day: fullDate(dateOfIst(d.wishedOn)) })}</span>}
         </>
       ),
     })
   } else if (d.whatsApp) {
-    rows.push({ label: t('customers.birthdayLabel'), value: t('customers.birthdayNone') })
+    rows.push({
+      label: t('customers.birthdayLabel'),
+      value: (
+        <span ref={birthdayRow} tabIndex={-1} className="outline-none">
+          {t('customers.birthdayNone')}
+        </span>
+      ),
+    })
   }
 
   if (d.online) {
@@ -128,6 +146,12 @@ export function useCustomerWhatsAppParts(id: string, name: string, w: { data: Cu
     actions.push(<p key="needs" className="text-sm text-muted">{t('customers.birthdayNeedsYes')}</p>)
   }
   if (error && !sheet) actions.push(<ErrorBanner key="err" message={error} />)
+  // Read out once the row has changed: saved or removed
+  actions.push(
+    <p key="done" role="status" className="sr-only">
+      {done === 'add' ? t('customers.birthdaySaved') : done === 'remove' ? t('customers.birthdayRemoved') : ''}
+    </p>,
+  )
 
   const chosen = picked(pick)
   const sheetNode = (

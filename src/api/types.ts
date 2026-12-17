@@ -801,6 +801,8 @@ export interface SubscriptionView {
   plans: PlansView
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed yet (an admin's stop, a closing): "being stopped" */
   autoPayStopPending?: boolean
+  /** A Google Play renewal was asked to stop (by Clozest) and Google hasn't confirmed yet: "being stopped" */
+  googlePlayStopPending?: boolean
 }
 
 /** The salon plans, from the smallest. */

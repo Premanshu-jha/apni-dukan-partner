@@ -396,3 +396,78 @@ for (const lang of ['te', 'ta'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+test('Ananya P8: after Save or Remove birthday, focus goes to the Birthday row and it is read out', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  customers(api)
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
+  await page.goto('/salon/customers/c4')
+  await page.getByRole('button', { name: 'Add birthday' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Birthday of Raju' })
+  await sheet.getByLabel('Month', { exact: true }).selectOption({ label: 'Dec' })
+  await sheet.getByLabel('Day', { exact: true }).selectOption('15')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Birthday saved.' })).toBeAttached()
+  await expect(page.getByText('15 Dec', { exact: true })).toBeFocused()
+  await page.getByRole('button', { name: 'Remove birthday' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Birthday removed.' })).toBeAttached()
+  await expect(page.locator('dd span[tabindex="-1"]').first()).toBeFocused()
+})
+
+test('WhatsApp not set up yet (backend #132, live false): nothing promises a WhatsApp message on any screen', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  customers(api)
+  api.growPro.walkIns.live = false
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
+  // The counter: no tick, no WhatsApp lines (the number state says available false)
+  await walkInFor(page, '9848012346')
+  await expect(page.getByLabel(PHONE)).toHaveValue('9848012346')
+  await expect(tick(page)).toHaveCount(0)
+  await expect(page.getByText(/WhatsApp/)).toHaveCount(0)
+  // The Customer page: no Add birthday (its wish goes on WhatsApp)
+  await page.goto('/salon/customers/c4')
+  await expect(page.getByText('Said yes on 12 Dec 2026')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add birthday' })).toHaveCount(0)
+  // Subscription (a paid month on Grow: What's in): no cap line, no count; said plainly
+  api.onPlan('GROW')
+  await page.goto('/subscription')
+  await expect(page.getByText("WhatsApp messages aren't on yet.")).toBeVisible()
+  await expect(page.getByText(/WhatsApp: up to/)).toHaveCount(0)
+  await expect(page.getByText(/WhatsApp this month/)).toHaveCount(0)
+  // Services: no "get it on WhatsApp"
+  await page.goto('/setup/services')
+  await page.getByRole('button', { name: /Haircut/ }).first().click()
+  await expect(page.getByText(/A customer with 3 or more visits is reminded after their own usual gap/)).toBeVisible()
+  await expect(page.getByText('Walk-ins who said yes to WhatsApp get it on WhatsApp.')).toHaveCount(0)
+})
+
+test('SUBSCRIPTION_NEW_PLANS (backend #129): its message opens the terms page; its title in the reader’s language', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.inbox.unshift({ id: 'np1', type: 'SUBSCRIPTION_NEW_PLANS', title: 'New plans', body: 'Clozest now has three plans…', url: '/terms', sentAt: new Date().toISOString(), read: false })
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /New plans/ }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+})
+
+for (const lang of ['te', 'ta'] as const) {
+  test(`at 360 px with 130% text in ${lang}: "WhatsApp aren't on yet" and Google Play "being stopped" fit`, async ({ page, context, api }) => {
+    const plans = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/plans.json`), 'utf8')) as Record<string, string>
+    const sub = JSON.parse(readFileSync(resolve(`src/i18n/${lang}/subscription.json`), 'utf8')) as Record<string, string>
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    api.approvedSalon('OWNER')
+    api.onPlan('GROW')
+    api.growPro.walkIns.live = false
+    api.googlePlayStopPending = true
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    await page.goto('/subscription')
+    await expect(page.getByText(plans.waNotLive)).toBeVisible()
+    await expect(page.getByText(sub.googlePlayStopPending)).toBeVisible()
+    expect(await past()).toEqual([])
+  })
+}

@@ -61,5 +61,7 @@
   "loyaltyCount": "{every} पैकी {count} भेटी",
   "loyaltyDue": "पुढच्या भेटीला {percent}% सूट",
   "loyaltyRewards": {"one": "1 बक्षीस दिलं", "other": "{count} बक्षिसं दिली"},
-  "loyaltyNoNumber": "वॉक-इन फक्त नंबर दिला तरच लॉयल्टीमध्ये मोजले जातात."
+  "loyaltyNoNumber": "वॉक-इन फक्त नंबर दिला तरच लॉयल्टीमध्ये मोजले जातात.",
+  "birthdaySaved": "वाढदिवस सेव्ह झाला.",
+  "birthdayRemoved": "वाढदिवस काढला."
 }
