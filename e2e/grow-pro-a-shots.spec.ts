@@ -4,7 +4,7 @@ import { expect, signedIn, test } from './helpers'
 
 // Screenshots of stream A's screens for review (not run in CI): SHOTS=<folder> npx playwright test grow-pro-a-shots
 // 360 / 390 / 412 px and 360 px at 130% text, in en, te, hi. Each also checks nothing runs past the right edge and
-// every button and field is at least 48 px tall.
+// every button and field is at least 48 px tall (the first-time hint's own Got it aside: not this stream's).
 
 const out = process.env.SHOTS
 test.skip(!out, 'SHOTS=<folder> to take them')
@@ -31,7 +31,7 @@ async function check(page: Page) {
   expect(past).toEqual([])
   const small = await page.evaluate(() =>
     [...document.querySelectorAll('main button, main select, main input:not([type=checkbox]):not([type=radio]), main a[href]')]
-      .filter((e) => (e as HTMLElement).offsetParent !== null && e.getBoundingClientRect().height < 47.5)
+      .filter((e) => (e as HTMLElement).offsetParent !== null && !e.closest('[data-testid=first-time-hint]') && e.getBoundingClientRect().height < 47.5)
       .map((e) => e.outerHTML.slice(0, 80)),
   )
   expect(small).toEqual([])
