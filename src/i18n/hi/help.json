@@ -246,5 +246,13 @@
   "discardYes": "हटा दें",
   "openClosedNowDiscarded": "{number} अब हल हो गई है, इसलिए आपका मैसेज नई रिक्वेस्ट के रूप में जाएगा।",
   "openGoneDiscarded": "हमें {number} नहीं मिली, इसलिए आपका मैसेज नई रिक्वेस्ट के रूप में जाएगा।",
-  "notSentYet": "आपने यहाँ जो लिखा है (अभी भेजा नहीं गया):"
+  "notSentYet": "आपने यहाँ जो लिखा है (अभी भेजा नहीं गया):",
+  "proFirst": "Pro सैलून को हम पहले जवाब देते हैं।",
+  "callMeBack": "मुझे वापस कॉल करें",
+  "callBackHint": "हम आपको {phone} पर कॉल करेंगे। हमारे कॉल का समय सुबह 10 से शाम 7 बजे तक है।",
+  "callBackAsked": "{when} माँगा। हम आपको {phone} पर कॉल करेंगे। हमारे कॉल का समय सुबह 10 से शाम 7 बजे तक है।",
+  "callBackTomorrow": "{when} माँगा। सुबह 10 बजे के बाद हम आपको {phone} पर कॉल करेंगे। हमारे कॉल का समय सुबह 10 से शाम 7 बजे तक है।",
+  "callBackWhenToday": "आज {time} पर",
+  "callBackWhenYesterday": "कल {time} पर",
+  "callBackWhenOn": "{day} को {time} पर"
 }

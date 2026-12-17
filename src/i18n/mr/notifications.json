@@ -51,5 +51,13 @@
   "aboutMessage": "तो मेसेज याबद्दल आहे: {title}",
   "olderFailed": "जुने संदेश लोड करता आले नाहीत. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
   "refreshFailed": "तुमचे संदेश रिफ्रेश करता आले नाहीत. जे दिसत आहे ते थोडे जुने असू शकते.",
-  "markFailed": "वाचले म्हणून खूण करता आली नाही. पुन्हा प्रयत्न करा."
+  "markFailed": "वाचले म्हणून खूण करता आली नाही. पुन्हा प्रयत्न करा.",
+  "typeSALON_LEAVE_REQUESTED": "सुट्टीची विनंती",
+  "typeSALON_LEAVE_APPROVED": "तुमची सुट्टी मंजूर झाली",
+  "typeSALON_LEAVE_DECLINED": "तुमची सुट्टीची विनंती मंजूर झाली नाही",
+  "typeSALON_WEEK_SUMMARY": "मागचा आठवडा",
+  "typeSALON_LEAVE_CLOSED": "सुट्टीची विनंती बंद झाली",
+  "typeSALON_LEAVE_LAPSED": "सुट्टीच्या विनंतीला उत्तर मिळालं नाही",
+  "typeSUBSCRIPTION_NEW_PLANS": "नवीन प्लॅन",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने तुमचे AutoPay बंद केले"
 }

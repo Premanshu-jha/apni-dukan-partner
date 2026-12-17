@@ -8,25 +8,26 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   api.approvedSalon('OWNER')
   api.subscription!.trialEndsAt = new Date(Date.now() + 5 * DAY).toISOString()
   await page.goto('/salon/day')
-  await expect(page.getByText(/Your free trial ends on .* Set up AutoPay \(₹500 a month, nothing taken before then\)/)).toBeVisible()
+  await expect(page.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(nothing taken before then\)/)).toBeVisible()
   await page.getByRole('link', { name: 'Set up AutoPay' }).click()
 
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()
-  await expect(page.getByText('₹500 a month', { exact: true })).toBeVisible()
-  await expect(page.getByText(/Nothing is taken today: the first ₹500 on/)).toBeVisible()
+  await expect(page.getByText('Clozest Grow', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+  await expect(page.getByText(/Nothing is taken today: the first ₹999 on/)).toBeVisible()
   await expect(page.getByText('Test mode: nothing real is charged.')).toBeVisible()
-  await page.getByRole('button', { name: 'Set up AutoPay' }).click()
+  await page.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' }).click()
 
   // Razorpay's checkout, opened in Clozest's name, logo and navy, the owner's details filled in
   const checkout = page.getByRole('dialog', { name: 'Razorpay checkout' })
-  await expect(checkout).toContainText(/Clozest · Salon subscription: ₹500 a month, first payment on \d{1,2} [A-Z][a-z]{2} \d{4}/)
+  await expect(checkout).toContainText(/Clozest · Clozest Grow: ₹999 a month, first payment on \d{1,2} [A-Z][a-z]{2} \d{4}/)
   await expect(checkout).toHaveAttribute('data-color', '#0A1F44')
   const opened = await page.evaluate(() => (window as unknown as { __rzpOpened: Array<Record<string, unknown>> }).__rzpOpened[0])
   expect(opened).toMatchObject({ key: 'rzp_test_e2e', subscription_id: 'sub_E2E1', image: 'https://partner.clozest.in/icon-512.png' })
   expect(opened.prefill).toMatchObject({ contact: api.user.phone })
   await checkout.getByRole('button', { name: 'Approve with UPI PIN' }).click()
 
-  await expect(page.getByText(/^AutoPay is on\. Nothing is taken today; the first ₹500 on \d{1,2} [A-Z][a-z]{2} \d{4}, then each month\.$/)).toBeVisible()
+  await expect(page.getByText(/^AutoPay is on\. Nothing is taken today; the first ₹999 on \d{1,2} [A-Z][a-z]{2} \d{4}, then each month\.$/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Set up AutoPay' })).toHaveCount(0)
   expect(api.calls.filter((c) => c.path === '/api/v1/shops/me/subscription/confirm').map((c) => c.body)).toEqual([
     { razorpayPaymentId: 'pay_e2e', razorpaySubscriptionId: 'sub_E2E1', razorpaySignature: 'sig:pay_e2e|sub_E2E1' },
@@ -44,17 +45,17 @@ test('after the trial: a failed payment says so, closing says nothing, and a tap
   await page.goto('/salon/day')
   await expect(page.getByText(/Your free trial has ended: pay by .* to stay visible to customers/)).toBeVisible()
   await page.goto('/subscription')
-  await page.getByRole('button', { name: 'Pay ₹500' }).click()
+  await page.getByRole('button', { name: 'Pay ₹999' }).click()
   const checkout = page.getByRole('dialog', { name: 'Razorpay checkout' })
   await expect(checkout).toContainText('first payment today')
   await checkout.getByRole('button', { name: 'Make it fail' }).click()
   await checkout.getByRole('button', { name: 'Close checkout' }).click()
   await expect(page.getByRole('alert')).toHaveText('Your bank declined it. If money was taken anyway, it shows here within a few minutes.')
 
-  await page.getByRole('button', { name: 'Pay ₹500' }).click()
+  await page.getByRole('button', { name: 'Pay ₹999' }).click()
   await checkout.getByRole('button', { name: 'Close checkout' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Pay ₹500' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Pay ₹999' })).toBeEnabled()
   // Razorpay was asked for one subscription, offered again each time
   expect(api.razorpaySubscriptionsMade).toBe(1)
 })
@@ -66,7 +67,7 @@ test('a helper sees customers can’t find the salon until the owner pays, and h
   await page.reload()
   await expect(page.getByText("Customers can't find Shine Unisex Salon until Ravi Kumar pays the Clozest subscription.", { exact: false })).toBeVisible()
   await page.getByRole('link', { name: 'Details' }).click()
-  await expect(page.getByText('Only the owner pays (Ravi Kumar). Helpers and barbers pay nothing.')).toBeVisible()
+  await expect(page.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Pay|AutoPay/ })).toHaveCount(0)
 })
 
@@ -74,7 +75,7 @@ test('More shows the subscription in a line and opens it; before payments are se
   await atSalon(page, context, api, 'OWNER')
   api.paymentsReady = false
   await page.goto('/more')
-  await expect(page.getByText(/^Free trial until /)).toBeVisible()
+  await expect(page.getByText(/^Clozest Grow · Free trial until /)).toBeVisible()
   await page.getByRole('link', { name: 'Subscription' }).click()
   await expect(page.getByText(/Paying in the app isn't available yet/)).toBeVisible()
 })
@@ -85,12 +86,12 @@ test('approved at Razorpay but the answer never reached us: no second payment of
   api.subscription!.trialEndsAt = new Date(Date.now() - DAY).toISOString()
   api.dropNextConfirm = true
   await page.goto('/subscription')
-  await page.getByRole('button', { name: 'Pay ₹500' }).click()
+  await page.getByRole('button', { name: 'Pay ₹999' }).click()
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText("You approved the payment. We're checking it with Razorpay: please don't pay again.")).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Pay ₹500' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Pay ₹999' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Check again' }).click()
-  await expect(page.getByText(/AutoPay is on: ₹500 is being paid now/)).toBeVisible()
+  await expect(page.getByText(/AutoPay is on: ₹999 is being paid now/)).toBeVisible()
   expect(api.razorpaySubscriptionsMade).toBe(1)
 })
 
@@ -103,7 +104,7 @@ test('a failed AutoPay payment is shown on Today, and paying again cancels the o
   await expect(page.getByText(/Your AutoPay payment didn't go through/)).toBeVisible()
   await page.getByRole('link', { name: 'Details' }).click()
   await expect(page.getByText(/Check your bank or UPI app has money and AutoPay is on/)).toBeVisible()
-  await page.getByRole('button', { name: 'Set up AutoPay' }).click()
+  await page.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' }).click()
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText(/^AutoPay is on\./)).toBeVisible()
   expect(api.razorpayCancelled).toEqual(['sub_OLD'])
@@ -116,3 +117,24 @@ test('helpers are asked to remind the owner during the 3 days, before customers 
   await expect(page.getByText(/Ask Ravi Kumar to pay the Clozest subscription by \d{1,2} [A-Z][a-z]{2} \d{4}, or customers won't find the salon/)).toBeVisible()
 })
 
+
+test('Ananya P10: the Subscription page’s Refunds, Terms and Write to us links are at least 48 by 48 px', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/subscription')
+  for (const href of ['/refunds', '/terms']) {
+    const box = await page.locator(`main a[href="${href}"]`).first().boundingBox()
+    expect(box!.height).toBeGreaterThanOrEqual(48)
+    expect(box!.width).toBeGreaterThanOrEqual(48)
+  }
+})
+
+test('AutoPay stopped by Clozest (backend e42a052): its message opens Subscription; a Google Play stop not confirmed yet says "being stopped"', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.inbox.unshift({ id: 'sc1', type: 'SUBSCRIPTION_STOPPED_CLOZEST', title: 'AutoPay stopped by Clozest', body: "Clozest support stopped your salon's AutoPay, so nothing more is charged.", url: '/subscription', sentAt: new Date().toISOString(), read: false })
+  api.googlePlayStopPending = true
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /AutoPay stopped by Clozest/ }).click()
+  await expect(page).toHaveURL(/\/subscription$/)
+  await expect(page.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeVisible()
+  await expect(page.getByText(/AutoPay is being stopped/)).toHaveCount(0)
+})

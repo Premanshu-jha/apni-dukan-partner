@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BUSINESS } from '../../lib/business'
+import { BUSINESS, planPrice } from '../../lib/business'
 import { useT } from '../../i18n'
 import { LegalPage, Section } from './LegalPage'
 
@@ -42,21 +42,50 @@ export function Terms() {
           <li>Customers book for free and pay you at the salon. {BUSINESS.brand} takes no payment from them.</li>
           <li>Keep your hours, services and prices up to date, and honour the bookings you accept.</li>
           <li>Use customers' names and booking details only to serve their bookings.</li>
+          <li>
+            When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your
+            salon, to your customers who said yes.
+          </li>
         </ul>
       </Section>
 
       <Section title="The subscription">
         <ul>
           <li>
-            After a free trial of {BUSINESS.trialDays} days from approval, the subscription is ₹
-            {BUSINESS.salonPricePerMonth} a month, paid in advance through Razorpay.
+            After a free trial of {BUSINESS.trialDays} days from approval, the salon pays for one of three plans:{' '}
+            <strong>
+              Clozest Start ₹{planPrice('start')} a month, Clozest Grow ₹{planPrice('grow')} a month or Clozest Pro ₹
+              {planPrice('pro')} a month
+            </strong>
+            , paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives
+            everything in Clozest Grow.
+          </li>
+          <li>
+            If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free:
+            it is ₹{planPrice('start')} a month. A salon paying in the Play Store app keeps Grow's features for the 3
+            days after its trial ends, then has Start's.
           </li>
           <li>
             If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new
-            online bookings until it pays. Bookings already made stay.
+            online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings
+            already made stay.
           </li>
           <li>
-            Cancelling and refunds follow the{' '}
+            Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest
+            Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead.
+            Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp
+            messages.
+          </li>
+          <li>
+            You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller
+            one starts from the next payment date.
+          </li>
+          <li>
+            Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how
+            they find your salon.
+          </li>
+          <li>
+            Changing plan, cancelling and refunds follow the{' '}
             <Link to="/refunds" className="text-link underline">
               refund and cancellation policy
             </Link>

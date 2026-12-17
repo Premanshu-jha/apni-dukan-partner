@@ -298,7 +298,16 @@ export const dayApi = {
       startAt?: string
       /** The customer's mobile number (10 digits), only when typed; whatsappOk only with it. */
       phone?: string
+      /**
+       * Only when the tick is shown (api.md 1.1): true ticked, false not ticked; left out, the number keeps what it had
+       * at this salon.
+       */
       whatsappOk?: boolean
+      /** With whatsappOk true: the version of the tick's words on screen (WA_WORDS) */
+      waWords?: string
+      /** Both or neither, only with the phone and a yes under the current words (ticked now, or the number's yes) */
+      birthdayMonth?: number
+      birthdayDay?: number
     },
   ) => api<Appointment>('POST', `${S}/walk-ins`, { body, headers: { 'Idempotency-Key': key } }),
   /** The morning and evening day summaries: whether this person gets each. */

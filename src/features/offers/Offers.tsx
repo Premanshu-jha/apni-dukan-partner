@@ -11,6 +11,7 @@ import { useLanguage, useT } from '../../i18n'
 import { offerWhat, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
+import { OfferResultLine } from '../pro/OfferResult'
 import { cameFrom } from '../shop/Register'
 import { NeedOlder } from '../help/NeedOlder'
 
@@ -124,6 +125,8 @@ function OfferItem({ o, names, owner }: { o: OwnerOffer; names: Map<string, stri
         <p className="text-sm text-muted">
           {t('offers.sentTo', { count: o.notified })} · {t('offers.bookings', { count: o.bookings })}
         </p>
+        {/* Pro: "Did my offer work?" on an ended offer (O01, O02) */}
+        {o.state === 'ENDED' && <OfferResultLine offerId={o.offer.id} />}
         {owner && o.state !== 'ENDED' && !asking && (
           <Button
             ref={endButton}

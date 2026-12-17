@@ -524,6 +524,11 @@ export interface Appointment {
   noShowFrom: string | null
   /** The person looking added it (a barber removes only the breaks he added; fixes only walk-ins he added). */
   addedByMe: boolean
+  /**
+   * A walk-in kept for later whose WhatsApp reminder is waiting: when it goes (Grow; api.md 1.6); null otherwise, and
+   * once it went or was cancelled. Optional: an older backend leaves it out.
+   */
+  whatsAppReminderAt?: string | null
 }
 
 export interface HoursBlock {
@@ -792,6 +797,126 @@ export interface SubscriptionView {
    * app, charge at once); null when the app can't take payments
    */
   inAppPayFrom?: string | null
+  /** The plans (Start, Grow, Pro): the salon's plan, the prices, and any change of plan waiting */
+  plans: PlansView
+  /** Razorpay was asked to cancel the AutoPay and hasn't confirmed yet (an admin's stop, a closing): "being stopped" */
+  autoPayStopPending?: boolean
+  /** A Google Play renewal was asked to stop (by Clozest) and Google hasn't confirmed yet: "being stopped" */
+  googlePlayStopPending?: boolean
+}
+
+/** The salon plans, from the smallest. */
+export type PlanName = 'START' | 'GROW' | 'PRO'
+
+/** SubscriptionService.PlansView: the plans part of the subscription (never shown to customers). */
+export interface PlansView {
+  /** The plan in effect now (its features) */
+  plan: PlanName
+  /** The free trial's plan (GROW) */
+  trialPlan: PlanName
+  /** The plans on sale and their monthly prices (a plan not set up isn't listed) */
+  prices: Partial<Record<PlanName, number>>
+  /**
+   * Each plan's WhatsApp messages a month (START 0, GROW 150, PRO 300; the trial is GROW), for the cap line in the plan
+   * details. Absent (an older backend): no cap line.
+   */
+  whatsAppCaps?: Partial<Record<PlanName, number>> | null
+  /** The plan the next AutoPay charge is on (Razorpay's or Google Play's); null without AutoPay */
+  autoPayPlan: PlanName | null
+  /** The plan the salon moves to at the next payment (a downgrade, or a trial's AutoPay for another plan) */
+  scheduledPlan: PlanName | null
+  scheduledFrom: string | null
+  /** Each plan's Google Play product, for the Play Store app (only those set up) */
+  inAppProducts: Partial<Record<PlanName, string>>
+  /** A change waiting (being paid, approved or confirmed); null when none */
+  change: PlanWaiting | null
+  /**
+   * Why no change can start now: PLAN_CHANGE_TOO_CLOSE (within 25 hours of the next charge), PLAN_CHANGE_UNPAID,
+   * PLAN_CHANGE_NEEDS_AUTOPAY (in the trial without AutoPay: setting it up picks the plan), PLAN_CHANGE_IN_GOOGLE_PLAY
+   */
+  changeBlocked: string | null
+  /** With PLAN_CHANGE_TOO_CLOSE: from when a change may start again */
+  changesFrom: string | null
+  /** The Razorpay AutoPay pays by card (a change is one step); false: UPI or netbanking (two steps); null: not known */
+  autoPayCard?: boolean | null
+  /** A change dropped this month with money on it (step 1 paid, step 2 not in time); null when none */
+  dropped?: PlanDropped | null
+  /** Why an upgrade can't start now: as changeBlocked, or PLAN_CHANGE_TOO_CLOSE in the hour before the cutoff (two steps) */
+  upgradeBlocked?: string | null
+  /** Until when an upgrade can start */
+  upgradesUntil?: string | null
+  /**
+   * With ?app=play, for a Razorpay AutoPay the Play Store app opened: the external transaction id its payments name at
+   * Google (its own "s-<subscription>"; for one made by a plan change, or a card changed in place in the app, that
+   * change's "d-<payment>"). The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId)
+   * to get the change's externalTransactionToken, which POST /plan?app=play then takes. Null on the website, for the
+   * website's AutoPay, and until its first payment is reported (backend feat/grow-pro 7a3cd1c): no token is sent then.
+   */
+  originalExternalTransactionId?: string | null
+}
+
+/** PlanChanges.Dropped: a change dropped with money on it. */
+export interface PlanDropped {
+  plan: PlanName
+  paidRupees: number
+  paidAt: string | null
+  /** KEPT: the higher plan runs to `until`, nothing refunded; REFUNDING / REFUNDED: paid too late, it goes back */
+  money: 'KEPT' | 'REFUNDING' | 'REFUNDED'
+  until: string
+}
+
+/** PlanChanges.Waiting: a change waiting. */
+export interface PlanWaiting {
+  id: string
+  plan: PlanName
+  /** OPEN (nothing done yet), PAID (step 1, the difference, paid: step 2 waits), APPROVED (being confirmed) */
+  status: 'OPEN' | 'PAID' | 'APPROVED'
+  amountRupees: number
+  daysLeft: number
+  cycleDays: number
+  /** The next payment date: the new price's first charge */
+  from: string
+  /** By when the new AutoPay must be approved (25 hours before the next charge) */
+  approveBy: string
+  startedAt: string | null
+  /** A card's AutoPay, changed in place: no new approval */
+  card: boolean
+}
+
+/** Razorpay's checkout for an upgrade's difference: an order (PlanChanges.OrderCheckout). */
+export interface OrderCheckout {
+  keyId: string
+  orderId: string
+  amountPaise: number
+  name: string
+  description: string
+  image: string
+  themeColor: string
+  prefill: { name?: string; email?: string; contact?: string }
+  testMode: boolean
+}
+
+/** POST /shops/me/subscription/plan: what to show and open for a plan change (PlanChanges.PlanCheckout). */
+export interface PlanCheckout {
+  changeId: string
+  plan: PlanName
+  /** UPGRADE, DOWNGRADE, SAME (undoing a waiting downgrade), TRIAL (nothing to pay; the trial goes on) */
+  kind: 'UPGRADE' | 'DOWNGRADE' | 'SAME' | 'TRIAL'
+  /** PAY_DIFFERENCE (the order), APPROVE_AUTOPAY (the new AutoPay), DONE (a card's AutoPay changed in place) */
+  step: 'PAY_DIFFERENCE' | 'APPROVE_AUTOPAY' | 'DONE'
+  /** Paid now: the backend's quote, rounded down (0 when nothing is) */
+  amountRupees: number
+  diffRupees: number
+  daysLeft: number
+  cycleDays: number
+  /** The quote before rounding down ("433.33") */
+  exact: string
+  /** The next payment date: the new price's first charge */
+  from: string
+  priceRupees: number
+  approveBy: string
+  difference: OrderCheckout | null
+  autoPay: SubscriptionCheckout | null
 }
 
 /** POST /shops/me/subscription/checkout: what Razorpay's checkout opens with. */

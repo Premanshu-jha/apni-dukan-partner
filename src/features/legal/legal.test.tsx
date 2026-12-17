@@ -48,7 +48,11 @@ describe('public pages', () => {
   it('About (the front page) shows the logo, the price, the trial and how salons pay, and that customers pay nothing', () => {
     at('/about', <About />)
     expect(screen.getByText('Clozest Partner', { selector: '.sr-only' })).toBeInTheDocument()
-    expect(screen.getByText(/₹500 a month per salon, after a free trial of 30 days/)).toBeInTheDocument()
+    expect(screen.getByText('Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon, after a free trial of 30 days with everything in Grow.')).toBeInTheDocument()
+    expect(screen.getByText(/a bigger plan starts today, and you pay the difference for the days left/)).toBeInTheDocument()
+    expect(screen.getByText('These are the full prices: no GST is added.')).toBeInTheDocument()
+    // The single price is gone, and ₹1,999 always has its comma
+    expect(document.body.textContent).not.toMatch(/₹500|1999/)
     expect(screen.getByText(/The trial starts when the field team approves your salon/)).toBeInTheDocument()
     expect(screen.getByText(/UPI AutoPay .*card or netbanking, through Razorpay/)).toBeInTheDocument()
     expect(screen.getByText(/Cancel any time: you keep the month already paid, and nothing more is taken/)).toBeInTheDocument()
@@ -79,11 +83,45 @@ describe('public pages', () => {
     expect(screen.getByText(/Customers pay Clozest nothing/)).toBeInTheDocument()
     // Cancelling never points to an in-app button that doesn't exist yet
     expect(document.body.textContent).not.toMatch(/partner app or/)
+    // The policy's own words (docs/policy/drafts.md 2.3), every bullet and paragraph exactly
+    const texts = Array.from(document.querySelectorAll('article li, article p')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
+    for (const line of [
+      "Customers pay Clozest nothing. Salons pay for one of three plans after a free trial of 30 days: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, through Razorpay (UPI AutoPay, card or netbanking), or through Google Play in the Play Store app. The month is paid at its start.",
+      "A bigger plan starts today. You pay now the difference for the days left until your next payment date, worked out by the day and rounded down to the rupee. The app shows the amount before you pay. From your next payment date the new plan's price is taken.",
+      "With UPI AutoPay or netbanking this is two steps: first pay the difference, then approve a new AutoPay (with your UPI PIN, or in your bank). Your old AutoPay stops only after the new one is approved. If you don't approve it, you keep the bigger plan until your next payment date; then your old AutoPay and plan go on.",
+      "If your month was paid without AutoPay, it is the same two steps. If you don't set up the new AutoPay, nothing more is taken, and your paid month, on the bigger plan, ends on its date.",
+      "With a card, it is one step: you pay the difference, and your card's AutoPay changes to the new price by itself.",
+      "A smaller plan starts from your next payment date. Until then you keep the bigger plan. Nothing is refunded.",
+      "In the free trial, once you have set up AutoPay, changing plan costs nothing: the trial goes on as before, and the plan you pick is paid when it ends. Without AutoPay, you simply pick the plan when you set it up.",
+      "A plan change can't start in the last 25 hours before a payment, because your bank has already been told the amount; you can change plan again once that payment is in. In the Play Store app, Google Play works out the amount and shows the new price, and anything to pay today, before you confirm.",
+      "Subscription payments are not refunded, including for a month that has already started, whether or not the salon took bookings in it. This includes the difference paid for a bigger plan, and the rest of a month when you move to a smaller plan.",
+      "If we ever take two payments for the same month, or a difference after its plan change was cancelled or replaced, we refund it in full at once, without you asking.",
+      "Payments through Google Play follow Google Play's own refund rules.",
+      "Paid through Google Play? Cancel in the Play Store (Subscriptions).",
+    ]) {
+      expect(texts).toContain(line)
+    }
+    expect(screen.getByRole('heading', { level: 2, name: 'Changing plan' })).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/₹500|1999/)
   })
 
   it('Terms: the subscription, the 3-day lapse, and customers paying the salon', () => {
     at('/terms', <Terms />)
-    expect(screen.getByText(/the subscription is ₹\s*500 a month, paid in advance through Razorpay/)).toBeInTheDocument()
+    // The policy's own words (docs/policy/drafts.md 2.2), every bullet exactly
+    const texts = Array.from(document.querySelectorAll('article li')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
+    for (const line of [
+      "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Grow.",
+      "If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is ₹499 a month. A salon paying in the Play Store app keeps Grow's features for the 3 days after its trial ends, then has Start's.",
+      "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
+      "Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.",
+      "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
+      "Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they find your salon.",
+      "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
+      "When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your salon, to your customers who said yes.",
+    ]) {
+      expect(texts).toContain(line)
+    }
+    expect(document.body.textContent).not.toMatch(/₹500|1999/)
     expect(screen.getByText(/not paid within 3 days of its start, the salon is hidden from customers/)).toBeInTheDocument()
     expect(screen.getByText(/Customers book for free and pay you at the salon/)).toBeInTheDocument()
     expect(screen.getByText(/is responsible for what they\s+do in it/)).toBeInTheDocument()
@@ -107,7 +145,7 @@ describe('public pages', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 11 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 17 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
@@ -148,10 +186,11 @@ describe('public pages', () => {
     expect(screen.getByRole('button', { name: 'हिन्दी' })).toHaveAttribute('aria-pressed', 'true')
     expect(window.localStorage.getItem('language')).toBe('hi')
     // The price and the trial: the same figures, in the Hindi sentence
-    const price = hi.priceLine.replace('{price}', '500').replace('{days}', '30')
-    expect(price).toMatch(/₹500/)
+    const price = hi.priceLine.replace('{start}', '499').replace('{grow}', '999').replace('{pro}', '1,999').replace('{days}', '30')
+    expect(price).toMatch(/₹499.*₹999.*₹1,999/)
     expect(screen.getByText(price)).toBeInTheDocument()
-    expect(screen.getByText(hi.priceNoGst.replace('{price}', '500'))).toBeInTheDocument()
+    expect(screen.getByText(hi.priceNoGst)).toBeInTheDocument()
+    expect(screen.getByText(hi.priceChange)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: hi.priceTitle })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: hi.signInOrUp })).toHaveAttribute('href', '/signin')
     expect(screen.getByRole('link', { name: hi.customersRefundLink })).toHaveAttribute('href', '/refunds')
@@ -237,9 +276,15 @@ describe('public pages', () => {
       'Google Play', 'Razorpay', 'Anthropic']) {
       expect(text).toContain(name)
     }
-    expect(text).toMatch(/their mobile number only until the booking is over/)
-    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, and the staff's names and photos are removed from Clozest at once/)
+    // Walk-ins' numbers: shown until 12 months after the last visit; online numbers while the account and a visit exist
+    expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
+    expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
+    expect(text).not.toMatch(/only until the booking is over/)
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers and birthdays are removed from Clozest at once/)
+    expect(text).toContain("On Clozest Pro, the owner sees each barber's visits and recorded income.")
+    expect(text).toContain("and when we send your customers' reminders and birthday wishes for your salon:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
+    expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')
     expect(text).toMatch(/only for people aged 18 or over/)
     expect(text).toMatch(/Data Protection Board of India as soon as we can/)
     expect(text).toMatch(/You → Delete my account/)

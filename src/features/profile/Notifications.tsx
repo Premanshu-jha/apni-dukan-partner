@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { dayApi } from '../../api/salon'
+import { proKeys, summariesApi } from '../../api/pro'
 import { needsHomeScreen, pushIsOn, pushSupported, turnOffPush, turnOnPush, type PushResult } from '../../api/push'
 import { noTokenError, openNotificationSettings } from '../../api/appPush'
 import { messageOf } from '../../api/errors'
@@ -8,6 +8,10 @@ import { Banner, Button, Card } from '../../components/ui'
 import { storage } from '../../lib/storage'
 import { t, useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
+import { usePlanFeatures } from '../subscription/features'
+
+type Which = 'morning' | 'evening' | 'weekly'
+const SUMMARY_TEXT: Record<Which, string> = { morning: 'profile.summaryMorning', evening: 'profile.summaryEvening', weekly: 'profile.summaryWeekly' }
 
 /** "Not now" on the day board's card; the setup card's Skip sets it too (one answer, never asked twice). */
 export const DISMISSED = 'adp.pushPromptDismissed'
@@ -158,20 +162,23 @@ export function NotificationsRow() {
 /**
  * "Morning: today's bookings" and "Evening: tomorrow's bookings": the two day summaries (8 am and 8 pm), each a
  * switch, on unless switched off. A salon's people only (a kirana has none). A failed save says so and leaves the
- * switch as it was.
+ * switch as it was. On Pro, the owner has a third: "Monday (8 am): last week's numbers" (N01, `weekly`; the backend
+ * sends null to anyone else), the same kind of notification choice, not a feature switch.
  */
 export function SummariesRow() {
   const t = useT()
   const qc = useQueryClient()
-  const q = useQuery({ queryKey: ['salon', 'summaries'], queryFn: dayApi.summaries, retry: false })
-  const [busy, setBusy] = useState<'morning' | 'evening' | null>(null)
+  const q = useQuery({ queryKey: proKeys.summaries, queryFn: summariesApi.get, retry: false })
+  const features = usePlanFeatures()
+  const [busy, setBusy] = useState<Which | null>(null)
   const [error, setError] = useState<string | null>(null)
   if (!q.data) return null
-  const flip = async (which: 'morning' | 'evening') => {
-    setBusy(which)
+  const which: Which[] = ['morning', 'evening', ...(features.sees('WEEK_SUMMARY') && typeof q.data.weekly === 'boolean' ? (['weekly'] as const) : [])]
+  const flip = async (w: Which) => {
+    setBusy(w)
     setError(null)
     try {
-      qc.setQueryData(['salon', 'summaries'], await dayApi.setSummaries({ [which]: !q.data![which] }))
+      qc.setQueryData(proKeys.summaries, await summariesApi.set({ [w]: !q.data![w] }))
     } catch (e) {
       setError(messageOf(e))
     } finally {
@@ -181,16 +188,16 @@ export function SummariesRow() {
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-3">
       <p className="text-sm text-muted">{t('profile.summariesIntro')}</p>
-      {(['morning', 'evening'] as const).map((which) => (
-        <label key={which} className="flex min-h-11 items-center justify-between gap-3">
-          <span>{t(which === 'morning' ? 'profile.summaryMorning' : 'profile.summaryEvening')}</span>
+      {which.map((w) => (
+        <label key={w} className="flex min-h-12 items-center justify-between gap-3">
+          <span>{t(SUMMARY_TEXT[w])}</span>
           <input
             type="checkbox"
             role="switch"
-            className="h-6 w-6 accent-brand"
-            checked={q.data![which]}
+            className="h-6 w-6 shrink-0 accent-brand"
+            checked={q.data![w] === true}
             disabled={busy !== null}
-            onChange={() => void flip(which)}
+            onChange={() => void flip(w)}
           />
         </label>
       ))}

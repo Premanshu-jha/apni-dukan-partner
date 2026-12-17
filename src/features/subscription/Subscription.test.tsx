@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import type { SubscriptionView } from '../../api/types'
+import type { PlansView, SubscriptionView } from '../../api/types'
 import { ApiError } from '../../api/errors'
 import { SubscriptionBanner } from './SubscriptionBanner'
 import { SubscriptionPage } from './SubscriptionPage'
@@ -75,7 +75,16 @@ function sub(over: Partial<SubscriptionView>): SubscriptionView {
     canPay: true,
     paymentsReady: true,
     testMode: false,
+    plans: plansOf(),
     ...over,
+  }
+}
+
+/** The plans block (prices as Premanshu gave them), in the trial without AutoPay unless changed. */
+function plansOf(over: Partial<PlansView> = {}): PlansView {
+  return {
+    plan: 'GROW', trialPlan: 'GROW', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null,
+    inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null, ...over,
   }
 }
 
@@ -103,16 +112,16 @@ beforeEach(() => {
 describe('the subscription line', () => {
   it('says where the salon stands in every state', () => {
     expect(summary(sub({ state: 'NONE' }))).toMatch(
-      /Free for 30 days once our field team approves your salon, then ₹500 a month/,
+      /^Free for 30 days once our field team approves your salon, then from ₹499 a month$/,
     )
-    expect(summary(sub({ state: 'TRIAL' }))).toMatch(/^Free trial until /)
-    expect(summary(sub({ state: 'AUTOPAY' }))).toMatch(/^AutoPay on: ₹500 a month, next on /)
-    expect(summary(sub({ state: 'PAID' }))).toMatch(/^Paid until /)
-    expect(summary(sub({ state: 'GRACE' }))).toMatch(/^Free trial ended: pay by .* to stay visible$/)
-    expect(summary(sub({ state: 'GRACE', autoPayFailed: true }))).toMatch(/^Payment failed: pay by /)
-    expect(summary(sub({ state: 'HIDDEN' }))).toBe("Not paid: customers can't find your salon")
+    expect(summary(sub({ state: 'TRIAL' }))).toMatch(/^Clozest Grow · Free trial until /)
+    expect(summary(sub({ state: 'AUTOPAY' }))).toMatch(/^Clozest Grow · AutoPay on: ₹999 a month, next on /)
+    expect(summary(sub({ state: 'PAID' }))).toMatch(/^Clozest Grow · Paid until /)
+    expect(summary(sub({ state: 'GRACE' }))).toMatch(/^Clozest Grow · Free trial ended: pay by .* to stay visible$/)
+    expect(summary(sub({ state: 'GRACE', autoPayFailed: true }))).toMatch(/^Clozest Grow · Payment failed: pay by /)
+    expect(summary(sub({ state: 'HIDDEN' }))).toBe("Clozest Grow · Not paid: customers can't find your salon")
     // Before live payments nothing is hidden: it doesn't say so
-    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Not paid: pay ₹500 to keep your salon on Clozest')
+    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Grow · Not paid: pay ₹999 to keep your salon on Clozest')
   })
 
   it('"pay by" is the grace’s last day: hidden from the midnight after it, India time', () => {
@@ -146,7 +155,7 @@ describe('the banner on Today', () => {
   it('reminds the owner in the last week, with a link to pay', () => {
     state.sub = sub({ accessUntil: iso(5 * DAY) })
     show(<SubscriptionBanner />)
-    expect(screen.getByText(/Your free trial ends on .* nothing taken before then/)).toBeInTheDocument()
+    expect(screen.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(nothing taken before then\)/)).toBeInTheDocument()
     // Setting up AutoPay, not paying: the link says so
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
   })
@@ -205,12 +214,12 @@ describe('the subscription page', () => {
       return state.sub
     })
     show(<SubscriptionPage />)
-    expect(screen.getByText('₹500 a month')).toBeInTheDocument()
-    expect(screen.getByText(/Nothing is taken today: the first ₹500 on/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay' }))
+    expect(screen.getAllByText('₹999 a month')[0]).toBeInTheDocument()
+    expect(screen.getByText(/Nothing is taken today: the first ₹999 on/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' }))
     await waitFor(() =>
       expect(
-        screen.getByText(/AutoPay is on\. Nothing is taken today; the first ₹500 on 10 Dec 2026/),
+        screen.getByText(/AutoPay is on\. Nothing is taken today; the first ₹999 on 10 Dec 2026/),
       ).toBeInTheDocument(),
     )
     expect(state.confirm).toHaveBeenCalledWith({
@@ -225,7 +234,7 @@ describe('the subscription page', () => {
     let answer: (v: unknown) => void = () => {}
     state.checkout.mockReturnValue(new Promise((r) => (answer = r)))
     show(<SubscriptionPage />)
-    const button = screen.getByRole('button', { name: 'Set up AutoPay' })
+    const button = screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })
     expect(button).toHaveClass('bg-action', 'text-action-ink')
     expect(button).toBeEnabled()
     fireEvent.click(button)
@@ -238,7 +247,7 @@ describe('the subscription page', () => {
     answer({ keyId: 'k', subscriptionId: 'sub_1', firstChargeAt: null })
   })
 
-  it('after the trial asks to pay ₹500 now, and says so when the payment fails', async () => {
+  it('after the trial asks to pay ₹999 (the trial’s Grow) now, and says so when the payment fails', async () => {
     const { CheckoutStopped } = await import('../../lib/razorpay')
     state.sub = sub({
       state: 'GRACE',
@@ -251,7 +260,7 @@ describe('the subscription page', () => {
     expect(
       screen.getByText(/Your free trial has ended\. Pay by .*, or customers won't find your salon from the next day/),
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Your bank declined it. If money was taken anyway, it shows here within a few minutes.',
@@ -278,17 +287,17 @@ describe('the subscription page', () => {
     })
     state.confirm.mockRejectedValueOnce(new TypeError('Failed to fetch'))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() =>
       expect(screen.getByText(/We're checking it with Razorpay: please don't pay again/)).toBeInTheDocument(),
     )
-    expect(screen.queryByRole('button', { name: 'Pay ₹500' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pay ₹999' })).toBeNull()
     state.confirm.mockImplementation(async () => {
       state.sub = sub({ state: 'AUTOPAY', canPay: false })
       return state.sub
     })
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }))
-    await waitFor(() => expect(screen.getByText(/AutoPay is on: ₹500 is being paid now/)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/AutoPay is on: ₹999 is being paid now/)).toBeInTheDocument())
     expect(state.confirm).toHaveBeenLastCalledWith({
       razorpayPaymentId: 'pay_1',
       razorpaySubscriptionId: 'sub_1',
@@ -309,7 +318,7 @@ describe('the subscription page', () => {
       return new Promise(() => {})
     })
     const { unmount } = show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(state.pay).toHaveBeenCalled())
     unmount()
     loaded()
@@ -327,8 +336,8 @@ describe('the subscription page', () => {
     state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1' })
     state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Pay ₹500' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeEnabled())
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -336,7 +345,7 @@ describe('the subscription page', () => {
     state.role = 'HELPER'
     state.sub = sub({ canPay: false })
     const { unmount } = show(<SubscriptionPage />)
-    expect(screen.getByText('Only the owner pays (Ramesh). Helpers and barbers pay nothing.')).toBeInTheDocument()
+    expect(screen.getByText('Only the owner (Ramesh) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
     unmount()
     state.role = 'OWNER'
@@ -352,7 +361,7 @@ describe('in the Play Store app before in-app paying is set up (status only)', (
     for (const s of [sub({}), sub({ state: 'GRACE' }), sub({ state: 'HIDDEN' }), sub({ state: 'PAID', paidUntil: iso(10 * DAY) })]) {
       state.sub = s
       const { unmount } = show(<SubscriptionPage />)
-      expect(screen.getByText('₹500 a month')).toBeInTheDocument()
+      expect(screen.getAllByText('₹999 a month')[0]).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
       expect(screen.queryByText(/Razorpay|isn't available yet|English/)).toBeNull()
       unmount()
@@ -386,7 +395,7 @@ describe('in the Play Store app before in-app paying is set up (status only)', (
 })
 
 describe('paying in the Play Store app (user choice billing)', () => {
-  const inApp = (over: Partial<SubscriptionView> = {}) => sub({ inAppProductId: 'clozest_salon_monthly', ...over })
+  const inApp = (over: Partial<SubscriptionView> = {}) => sub({ inAppProductId: 'clozest_salon_monthly', plans: plansOf({ inAppProducts: { START: 'clozest_start', GROW: 'clozest_salon_monthly', PRO: 'clozest_pro' } }), ...over })
   /** The trial ended yesterday: the app offers paying (Google Play and Razorpay from the app charge at once). */
   const due = (over: Partial<SubscriptionView> = {}) =>
     inApp({ state: 'GRACE', accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), inAppPayFrom: iso(-DAY), ...over })
@@ -401,7 +410,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     // Today's banner in the last week: from when, and the details (no "set up now")
     state.sub = inApp({ accessUntil: iso(5 * DAY), inAppPayFrom: iso(5 * DAY) })
     show(<SubscriptionBanner />)
-    expect(screen.getByText(/From then, pay ₹500 a month here/)).toBeInTheDocument()
+    expect(screen.getByText(/From then, pick your plan and pay here/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('href', '/subscription')
   })
 
@@ -417,8 +426,8 @@ describe('paying in the Play Store app (user choice billing)', () => {
     })
     show(<SubscriptionPage />)
     expect(screen.getByText(/Google asks how you want to pay: Razorpay \(UPI AutoPay\) or Google Play/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
-    await waitFor(() => expect(screen.getByText(/AutoPay is on: ₹500 is being paid now/)).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
+    await waitFor(() => expect(screen.getByText(/AutoPay is on: ₹999 is being paid now/)).toBeInTheDocument())
     expect(state.choose).toHaveBeenCalledWith('clozest_salon_monthly', 'shop1')
     expect(state.checkout).toHaveBeenCalledWith('ext-1')
   })
@@ -429,7 +438,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-1' })
     state.googlePlay.mockResolvedValue(due({ state: 'AUTOPAY', canPay: false, googlePlay: true }))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByText(/your subscription is with Google Play/)).toBeInTheDocument())
     expect(state.googlePlay).toHaveBeenCalledWith('gp-1')
     expect(state.checkout).not.toHaveBeenCalled()
@@ -447,10 +456,10 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-2', pending: true })
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByText(/Google Play is still confirming your payment/)).toBeInTheDocument())
     expect(screen.queryByText(/your subscription is with Google Play/)).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Pay ₹500' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pay ₹999' })).toBeNull()
     expect(state.googlePlay).not.toHaveBeenCalled()
   })
 
@@ -460,9 +469,9 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-3' })
     state.googlePlay.mockRejectedValueOnce(new Error('offline'))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByText(/Google Play has your payment\. We're confirming it/)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: 'Pay ₹500' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pay ₹999' })).toBeNull()
     state.googlePlay.mockResolvedValueOnce(due({ state: 'AUTOPAY', canPay: false, googlePlay: true }))
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }))
     await waitFor(() => expect(screen.getByText(/your subscription is with Google Play/)).toBeInTheDocument())
@@ -481,7 +490,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.unconfirmed.mockResolvedValueOnce([]).mockResolvedValueOnce([{ purchaseToken: 'gp-owned' }])
     state.choose.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 'ALREADY_OWNED' }))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(state.googlePlay).toHaveBeenCalledWith('gp-owned'))
     expect(screen.queryByText(/Couldn't open the payment screen/)).toBeNull()
   })
@@ -491,7 +500,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 'ALREADY_OWNED' }))
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/already pays for a Clozest subscription/))
   })
 
@@ -503,7 +512,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     show(<SubscriptionPage />)
     await waitFor(() => expect(state.googlePlay).toHaveBeenCalledWith('gp-old'))
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Pay ₹500' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeInTheDocument()
   })
 
   it('closing Google’s choice screen says nothing; a failed Google Play payment and no Google Play each say what happened', async () => {
@@ -511,15 +520,15 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockResolvedValueOnce({ choice: 'CANCELLED' })
     show(<SubscriptionPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(state.choose).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(state.checkout).not.toHaveBeenCalled()
     state.choose.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'ERROR_6' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/didn't go through, so nothing was taken/))
     state.choose.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'BILLING_UNAVAILABLE' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹500' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/isn't available on this phone/))
   })
 

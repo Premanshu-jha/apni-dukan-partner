@@ -51,5 +51,13 @@
   "aboutMessage": "ఆ మెసేజ్ దీని గురించి: {title}",
   "olderFailed": "పాత సందేశాలను లోడ్ చేయలేకపోయాము. మీ కనెక్షన్‌ను చూసి మళ్ళీ ప్రయత్నించండి.",
   "refreshFailed": "మీ సందేశాలను రిఫ్రెష్ చేయలేకపోయాము. మీరు చూస్తున్నది కొంచెం పాతది కావచ్చు.",
-  "markFailed": "చదివినట్లు గుర్తించలేకపోయాము. మళ్ళీ ప్రయత్నించండి."
+  "markFailed": "చదివినట్లు గుర్తించలేకపోయాము. మళ్ళీ ప్రయత్నించండి.",
+  "typeSALON_LEAVE_REQUESTED": "సెలవు రిక్వెస్ట్",
+  "typeSALON_LEAVE_APPROVED": "మీ సెలవు మంజూరైంది",
+  "typeSALON_LEAVE_DECLINED": "మీ సెలవు రిక్వెస్ట్ మంజూరు కాలేదు",
+  "typeSALON_WEEK_SUMMARY": "గత వారం",
+  "typeSALON_LEAVE_CLOSED": "సెలవు రిక్వెస్ట్ క్లోజ్ అయింది",
+  "typeSALON_LEAVE_LAPSED": "సెలవు రిక్వెస్ట్‌కి జవాబు రాలేదు",
+  "typeSUBSCRIPTION_NEW_PLANS": "కొత్త ప్లాన్లు",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest మీ AutoPay ఆపింది"
 }
