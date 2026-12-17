@@ -8,7 +8,7 @@
 // named in each note), compiled with the app's theme (src/index.css), so the screens look like today's partner app.
 //
 // Run (tools: tailwindcss@4, @tailwindcss/cli@4, playwright-core, @fontsource/poppins, @fontsource/noto-sans-telugu,
-// @fontsource/noto-sans-devanagari installed in a folder outside the repo; commit 67cffe5 fetched):
+// @fontsource/noto-sans-devanagari, @fontsource/noto-sans-tamil, @fontsource/noto-sans-kannada installed in a folder outside the repo; commit 67cffe5 fetched):
 //   FEATURES_TOOLS=/home/claude/riya-tools CHROME=/usr/bin/google-chrome node design/features/build.mjs [--no-shots]
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -22,7 +22,7 @@ const TOOLS = process.env.FEATURES_TOOLS
 if (!TOOLS) throw new Error('Set FEATURES_TOOLS to the folder with the build tools (see the top of this file)')
 const MAIN = '2ca86ba4f8bc901974f753c39ba4167e7309b9bb'
 const PLANS_DESIGN = '67cffe5b8847eb862f009fc41b753a2e7a63f7e4'
-const LANGS = ['en', 'te', 'hi']
+const LANGS = ['en', 'te', 'hi', 'ta', 'kn', 'mr']
 const WIDTHS = [360, 390, 412]
 
 // Fresh main: the branch must contain main 2ca86ba, and src/ must be exactly main's (only docs and design differ)
@@ -506,7 +506,7 @@ function html(css) {
   }).join('\n')
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clozest partner app · Grow and Pro features (design)</title>
 <style>${css}</style></head><body data-w="360">
-<header class="doc"><h1>Clozest partner app · Grow and Pro features · design</h1><p>Riya (product designer), 17 Dec 2026. Drawn from partner main 2ca86ba (merged into this branch: words, icons, classes, theme) and the plans round (design/plans 67cffe5). Inputs: docs/plans/features-proposal.md (Fatima) and docs/plans/legal-check.md (Pooja, M1–M9). English, Telugu, Hindi. Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
+<header class="doc"><h1>Clozest partner app · Grow and Pro features · design</h1><p>Riya (product designer), 17 Dec 2026. Drawn from partner main 2ca86ba (merged into this branch: words, icons, classes, theme) and the plans round (design/plans 67cffe5). Inputs: docs/plans/features-proposal.md (Fatima) and docs/plans/legal-check.md (Pooja, M1–M9). English, Telugu, Hindi, Tamil, Kannada, Marathi (ta, kn, mr by Lakshmi, language reviewer). Widths: <button data-set="360">360</button> <button data-set="390">390</button> <button data-set="412">412</button> <button data-set="130">360 at 130% text</button></p>
 <p>Premanshu's decisions, drawn as given:</p><ul>${DECIDED.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
 <p>Also decided by him on 17 Dec 2026 (spec.md §8), drawn plainly:</p><ul>${Object.entries(PENDING).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul></header>
 ${langs}
@@ -522,11 +522,15 @@ ${font('noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2', 'Noto 
 ${font('noto-sans-telugu/files/noto-sans-telugu-telugu-700-normal.woff2', 'Noto Sans Telugu', 700)}
 ${font('noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2', 'Noto Sans Devanagari', 400)}
 ${font('noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff2', 'Noto Sans Devanagari', 700)}
+${font('noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2', 'Noto Sans Tamil', 400)}
+${font('noto-sans-tamil/files/noto-sans-tamil-tamil-700-normal.woff2', 'Noto Sans Tamil', 700)}
+${font('noto-sans-kannada/files/noto-sans-kannada-kannada-400-normal.woff2', 'Noto Sans Kannada', 400)}
+${font('noto-sans-kannada/files/noto-sans-kannada-kannada-700-normal.woff2', 'Noto Sans Kannada', 700)}
 `
 const docCss = `
-body{font-family:system-ui,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif}
-.phone{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif}
-.font-display{font-family:'Poppins',system-ui,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif}
+body{font-family:system-ui,'Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada',sans-serif}
+.phone{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada',sans-serif}
+.font-display{font-family:'Poppins',system-ui,'Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada',sans-serif}
 header.doc{padding:16px 24px;max-width:1100px}header.doc h1{font-size:22px;font-weight:700}header.doc p,header.doc li{font-size:14px;color:var(--color-muted)}
 header.doc button{border:1px solid var(--color-line);border-radius:8px;padding:2px 10px;color:var(--color-link)}
 .lang-title{font-size:20px;font-weight:700;padding:8px 24px;text-transform:uppercase;border-top:1px solid var(--color-line)}
