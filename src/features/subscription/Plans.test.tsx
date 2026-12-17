@@ -217,6 +217,13 @@ describe('the Subscription page', () => {
     expect(screen.getByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeInTheDocument()
   })
 
+  it('a Google Play renewal stop Google hasn’t confirmed yet: "being stopped", never "stopped"', () => {
+    state.sub = sub({ state: 'PAID', googlePlay: true, googlePlayStopPending: true }, { autoPayPlan: null })
+    show()
+    expect(screen.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeInTheDocument()
+    expect(screen.queryByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeNull()
+  })
+
   it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {
     state.sub = sub({ state: 'PAID', autoPayFailed: true, razorpayStatus: 'HALTED', canPay: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
     show()

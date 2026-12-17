@@ -127,3 +127,14 @@ test('Ananya P10: the Subscription page’s Refunds, Terms and Write to us links
     expect(box!.width).toBeGreaterThanOrEqual(48)
   }
 })
+
+test('AutoPay stopped by Clozest (backend e42a052): its message opens Subscription; a Google Play stop not confirmed yet says "being stopped"', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.inbox.unshift({ id: 'sc1', type: 'SUBSCRIPTION_STOPPED_CLOZEST', title: 'AutoPay stopped by Clozest', body: "Clozest support stopped your salon's AutoPay, so nothing more is charged.", url: '/subscription', sentAt: new Date().toISOString(), read: false })
+  api.googlePlayStopPending = true
+  await page.goto('/notifications')
+  await page.getByRole('button', { name: /AutoPay stopped by Clozest/ }).click()
+  await expect(page).toHaveURL(/\/subscription$/)
+  await expect(page.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeVisible()
+  await expect(page.getByText(/AutoPay is being stopped/)).toHaveCount(0)
+})

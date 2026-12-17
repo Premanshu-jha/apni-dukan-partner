@@ -58,5 +58,6 @@
   "typeSALON_WEEK_SUMMARY": "గత వారం",
   "typeSALON_LEAVE_CLOSED": "సెలవు రిక్వెస్ట్ క్లోజ్ అయింది",
   "typeSALON_LEAVE_LAPSED": "సెలవు రిక్వెస్ట్‌కి జవాబు రాలేదు",
-  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest"
 }

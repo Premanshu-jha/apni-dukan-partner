@@ -58,5 +58,6 @@
   "typeSALON_WEEK_SUMMARY": "போன வாரம்",
   "typeSALON_LEAVE_CLOSED": "லீவு கோரிக்கை மூடப்பட்டது",
   "typeSALON_LEAVE_LAPSED": "லீவு கோரிக்கைக்குப் பதில் வரவில்லை",
-  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest"
 }

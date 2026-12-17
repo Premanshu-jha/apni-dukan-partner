@@ -58,5 +58,6 @@
   "typeSALON_WEEK_SUMMARY": "Last week",
   "typeSALON_LEAVE_CLOSED": "Leave request closed",
   "typeSALON_LEAVE_LAPSED": "Leave request not answered",
-  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest"
 }

@@ -399,6 +399,8 @@ export class MockApi {
   playOriginalId: string | null = null
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
   autoPayStopPending = false
+  /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
+  googlePlayStopPending = false
   /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
   numberReads: Array<{ number: string; at: number }> = []
   /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
@@ -1075,7 +1077,7 @@ export class MockApi {
     const s = this.subscription
     const base = {
       pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending,
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending, googlePlayStopPending: this.googlePlayStopPending,
     }
     if (!s) {
       return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }

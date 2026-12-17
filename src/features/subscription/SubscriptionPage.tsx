@@ -445,6 +445,12 @@ function Details({
           {t('subscription.autoPayStopPending')}
         </Banner>
       )}
+      {s.googlePlayStopPending && (
+        // The same for a Google Play renewal: Google hasn't confirmed the stop yet
+        <Banner tone="info" live={false}>
+          {t('subscription.googlePlayStopPending')}
+        </Banner>
+      )}
       {s.state === 'HIDDEN' && s.enforced && (
         <Banner tone="bad" live={false}>
           {t('subscription.hiddenUntilPaid')}

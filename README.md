@@ -901,6 +901,10 @@ locked card names them (owner only). No feature switches.
   tick, Add birthday and the kept-time line already follow the backend's `available`, `canAddBirthday`,
   `whatsAppReminderAt`). Backend #129 (Rahul): SUBSCRIPTION_NEW_PLANS opens `/terms` (now a message screen, in sw.js
   too), with its icon and `notifications.typeSUBSCRIPTION_NEW_PLANS`.
+- Backend e42a052: SUBSCRIPTION_STOPPED_CLOZEST has its icon and `notifications.typeSUBSCRIPTION_STOPPED_CLOZEST`;
+  Subscription says a Google Play renewal stop Google hasn't confirmed is "being stopped" (`googlePlayStopPending`,
+  `subscription.googlePlayStopPending`). START works in six languages on the backend; the app keeps naming the word
+  START (understood in every language), so no app text changes.
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):

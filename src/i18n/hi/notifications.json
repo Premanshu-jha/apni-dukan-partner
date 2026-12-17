@@ -58,5 +58,6 @@
   "typeSALON_WEEK_SUMMARY": "पिछला हफ़्ता",
   "typeSALON_LEAVE_CLOSED": "छुट्टी की रिक्वेस्ट बंद हो गई",
   "typeSALON_LEAVE_LAPSED": "छुट्टी की रिक्वेस्ट का जवाब नहीं मिला",
-  "typeSUBSCRIPTION_NEW_PLANS": "New plans"
+  "typeSUBSCRIPTION_NEW_PLANS": "New plans",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest"
 }
