@@ -66,7 +66,11 @@ describe('languages', () => {
     for (const lang of readdirSync(root).filter((d) => !d.includes('.'))) {
       for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
         const text = readFileSync(join(root, lang, f), 'utf8')
-        for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) glued.push(`${lang}/${f}: ${m[0]}`)
+        for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) {
+          // An ordinal ending belongs to its number: "6वीं", "6ನೇ", "6వ", "6व्या", never "6 वीं"
+          if (/^\{(every|count)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
+          glued.push(`${lang}/${f}: ${m[0]}`)
+        }
       }
     }
     expect(glued).toEqual([])
