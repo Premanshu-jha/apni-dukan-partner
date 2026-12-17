@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { useQueryClient } from '@tanstack/react-query'
-import { salonKeys, useDashboard } from '../../api/salon'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useDashboard } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
 import type { BusyWindow, DashboardDay, DashboardView, SalonPlan } from '../../api/types'
@@ -74,13 +73,6 @@ export function Dashboard() {
   useEffect(() => {
     if (refused) setParams({}, { replace: true })
   }, [refused, setParams])
-  // Switched off since the tab was shown: read the status again, so the tab goes too (not only this screen)
-  const off = isApiError(dash.error, 'DASHBOARD_OFF')
-  const queryClient = useQueryClient()
-  useEffect(() => {
-    if (off) void queryClient.invalidateQueries({ queryKey: salonKeys.dashboardStatus })
-  }, [off, queryClient])
-  if (off) return <Navigate to="/salon/day" replace />
 
   const head = (
     <div className="min-w-0">
