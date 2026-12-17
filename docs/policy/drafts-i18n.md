@@ -1,11 +1,11 @@
 # Policy drafts in six languages (te, hi, ta, kn, mr)
 
-Lakshmi (language reviewer), 17 Dec 2026. The *After* texts of `docs/policy/drafts.md` (Pooja, round 4, `756dbd4`) for
+Lakshmi (language reviewer), 17 Dec 2026. The *After* texts of `docs/policy/drafts.md` (Pooja, round 5, `d9937c9`) for
 every key that the apps show in six languages, in Telugu, Hindi, Tamil, Kannada and Marathi. **Drafts for approval**,
 like drafts.md: no live file changes on this branch. Terms (`Terms.tsx`) and Refunds (`Refunds.tsx`) are English only
 and are not here. The website pages that copy these keys take the same translations.
 
-**Read from (each head checked with `git ls-remote` on 17 Dec 2026):** partner `main` `2ca86ba`, customer `main`
+**Read from (each head checked with `git ls-remote` on 17 Dec 2026, round 5 from partner `design/policy-plans` `d9937c9`):** partner `main` `2ca86ba`, customer `main`
 `8b18d9f`, backend `main` `1ae0b1b` (`notices/<lang>.properties` exist in all six), partner `design/plans`
 `67cffe5` (`plans.goodChange`), partner `design/plan-features` `7479d12` (the walk-in form's reviewed words).
 This file is made by a script from those commits: every *Before* is copied from the live file, and every *After*
@@ -17,15 +17,20 @@ mr संदेश / स्टाफ); the app's own terms for the same things (
 English changes only part of a live sentence, only that part changes in each language.
 
 **Checked by the script for every key and language:** every condition in the English is in each language (12 months,
-18, STOP, START, the one number +91 63016 47629, ₹499, ₹999, ₹1,999 written with the comma, 30); the same
-`{placeholders}` as the English; no "1999" without the comma.
+18, STOP, START, the one number +91 63016 47629, ₹499, ₹999, ₹1,999 written with the comma, 30, 150, 300,
+`{release date}`, the salon link and `#walk-in`); the same `{placeholders}` as the English; each language's privacy
+link names its own language (`lang=te` …); no "1999" without the comma; the English templates are drafts.md 3.6 word for word.
 
 **Notes for the developers:**
 - `about.priceLine`: `{pro}` must be filled as `1,999` (en-IN grouping, as `src/lib/money.ts` does), never `1999`.
 - `noSell` (customer) does not change (drafts.md 3.3, F3), so it is not here.
-- The first WhatsApp line is listed in case the template goes out in the walk-in's language; if it goes in English
-  only, use the English.
-- The F5 notice names 17 December 2026: if the release goes out on a later day, that day goes in every language.
+- **Templates (3.6) go per language** (A13: in the language of whoever ticked), so each of the five has every form,
+  and the first-message line inside them. Meta numbers the values {{1}}, {{2}} … per template, and the order of the
+  values in a sentence differs between languages, so map them by name for each language's template.
+- **Hindi links:** a link is never followed by a glued "।" (a phone may take it into the address); the Hindi forms put
+  a space before it. The other languages end the link with "." as the English does.
+- `{release date}` in the F5 notice is written as the app writes days in that language.
+- Terms (`Terms.tsx`, including the round-5 cap and lapsed-month lines) and Refunds stay English only.
 
 ## Partner app
 
@@ -70,16 +75,16 @@ English changes only part of a live sentence, only that part changes in each lan
 
 ### `privacy.json` · `customers`
 
-3.2
+3.2 (round 5: after the booking, the owner only; the online birthday, the owner only)
 
 | Language | Before | After |
 |---|---|---|
-| en | You see a customer's name and booking so you can serve them, and their mobile number only until the booking is over (to call them if they are late). Use it only for that, and don't copy it out of the app. | You see a customer's name and visits so you can serve them, and their mobile number. An online customer's number shows on their booking, and afterwards for as long as they have a Clozest account and have visited your salon. A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon. Use them only to serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and never for anyone under 18. |
-| te | కస్టమర్‌కు సేవ చేయడానికి మీరు వారి పేరు, బుకింగ్ చూస్తారు, మరియు వారి మొబైల్ నంబర్ బుకింగ్ పూర్తయ్యే వరకు మాత్రమే (వారు ఆలస్యమైతే కాల్ చేయడానికి). దీన్ని దాని కోసమే ఉపయోగించండి, యాప్ బయటకు కాపీ చేయకండి. | కస్టమర్‌కు సేవ చేయడానికి మీరు వారి పేరు, విజిట్‌లు చూస్తారు, వారి మొబైల్ నంబర్ కూడా. ఆన్‌లైన్ కస్టమర్ నంబర్ వారి బుకింగ్‌లో కనిపిస్తుంది; ఆ తర్వాత, వారికి Clozest అకౌంట్ ఉన్నంత కాలం, వారు మీ సెలూన్‌కి వచ్చి ఉంటే, కనిపిస్తుంది. వాక్-ఇన్ కస్టమర్ నంబర్ ఇస్తే, మీ సెలూన్‌లో వారి చివరి విజిట్ తర్వాత 12 నెలల వరకు కనిపిస్తుంది. వీటిని మీ కస్టమర్లకు సేవ చేయడానికి మాత్రమే ఉపయోగించండి, యాప్ బయటకు కాపీ చేయకండి. కస్టమర్ సరే అంటేనే WhatsApp టిక్ చేయండి, 18 ఏళ్ల లోపు వారికి ఎప్పుడూ టిక్ చేయకండి. |
-| hi | आप ग्राहक का नाम और बुकिंग देखते हैं ताकि उनकी सेवा कर सकें, और उनका मोबाइल नंबर केवल बुकिंग ख़त्म होने तक (देर होने पर उन्हें कॉल करने के लिए)। इसका उपयोग केवल इसी के लिए करें, और इसे ऐप से बाहर कॉपी न करें। | आप ग्राहक का नाम और विज़िट देखते हैं ताकि उनकी सेवा कर सकें, और उनका मोबाइल नंबर भी। ऑनलाइन ग्राहक का नंबर उनकी बुकिंग पर दिखता है, और उसके बाद तब तक, जब तक उनका Clozest अकाउंट है और वे आपके सैलून आ चुके हैं। वॉक-इन ग्राहक का नंबर, अगर वे आपको दें, आपके सैलून में उनकी आख़िरी विज़िट के 12 महीने बाद तक दिखता है। इनका उपयोग केवल अपने ग्राहकों की सेवा के लिए करें, और इन्हें ऐप से बाहर कॉपी न करें। WhatsApp के लिए तभी टिक करें जब ग्राहक हाँ कहे, और 18 साल से कम उम्र के किसी के लिए कभी नहीं। |
-| ta | வாடிக்கையாளருக்குச் சேவை செய்ய அவர்களின் பெயரையும் புக்கிங்கையும் பார்க்கிறீர்கள், அவர்களின் மொபைல் நம்பரை புக்கிங் முடியும் வரை மட்டும் (தாமதமானால் அழைக்க). அதற்கு மட்டுமே பயன்படுத்துங்கள், ஆப்புக்கு வெளியே நகலெடுக்காதீர்கள். | வாடிக்கையாளருக்குச் சேவை செய்ய அவர்களின் பெயரையும் வருகைகளையும், அவர்களின் மொபைல் நம்பரையும் பார்க்கிறீர்கள். ஆன்லைன் வாடிக்கையாளரின் நம்பர் அவர்களின் புக்கிங்கில் தெரியும்; அதன் பிறகு, அவர்களுக்கு Clozest அக்கவுண்ட் இருக்கும் வரை, அவர்கள் உங்கள் சலூனுக்கு வந்திருந்தால், தெரியும். வாக்-இன் வாடிக்கையாளர் நம்பர் கொடுத்தால், உங்கள் சலூனில் அவர்களின் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை தெரியும். இவற்றை உங்கள் வாடிக்கையாளர்களுக்குச் சேவை செய்ய மட்டுமே பயன்படுத்துங்கள், ஆப்புக்கு வெளியே நகலெடுக்காதீர்கள். வாடிக்கையாளர் சரி என்றால் மட்டும் WhatsApp-ஐ டிக் செய்யுங்கள், 18 வயதுக்குக் குறைவானவர்களுக்கு ஒருபோதும் டிக் செய்யாதீர்கள். |
-| kn | ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ನೀವು ಅವರ ಹೆಸರು ಮತ್ತು ಬುಕಿಂಗ್ ನೋಡುತ್ತೀರಿ, ಮತ್ತು ಅವರ ಮೊಬೈಲ್ ನಂಬರ್ ಬುಕಿಂಗ್ ಮುಗಿಯುವವರೆಗೆ ಮಾತ್ರ (ತಡವಾದರೆ ಕರೆ ಮಾಡಲು). ಅದಕ್ಕೆ ಮಾತ್ರ ಬಳಸಿ, ಆ್ಯಪ್‌ನಿಂದ ಹೊರಗೆ ನಕಲು ಮಾಡಬೇಡಿ. | ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ನೀವು ಅವರ ಹೆಸರು ಮತ್ತು ಭೇಟಿಗಳನ್ನು, ಮತ್ತು ಅವರ ಮೊಬೈಲ್ ನಂಬರ್ ನೋಡುತ್ತೀರಿ. ಆನ್‌ಲೈನ್ ಗ್ರಾಹಕರ ನಂಬರ್ ಅವರ ಬುಕಿಂಗ್‌ನಲ್ಲಿ ಕಾಣುತ್ತದೆ; ನಂತರ, ಅವರಿಗೆ Clozest ಅಕೌಂಟ್ ಇರುವವರೆಗೆ ಮತ್ತು ಅವರು ನಿಮ್ಮ ಸಲೂನ್‌ಗೆ ಬಂದಿದ್ದರೆ, ಕಾಣುತ್ತದೆ. ವಾಕ್-ಇನ್ ಗ್ರಾಹಕರು ನಂಬರ್ ಕೊಟ್ಟರೆ, ನಿಮ್ಮ ಸಲೂನ್‌ನಲ್ಲಿ ಅವರ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಕಾಣುತ್ತದೆ. ಇವುಗಳನ್ನು ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ಮಾತ್ರ ಬಳಸಿ, ಆ್ಯಪ್‌ನಿಂದ ಹೊರಗೆ ನಕಲು ಮಾಡಬೇಡಿ. ಗ್ರಾಹಕರು ಸರಿ ಅಂದರೆ ಮಾತ್ರ WhatsApp ಟಿಕ್ ಮಾಡಿ, 18 ವರ್ಷದೊಳಗಿನ ಯಾರಿಗೂ ಎಂದಿಗೂ ಟಿಕ್ ಮಾಡಬೇಡಿ. |
-| mr | ग्राहकांची सेवा करता यावी म्हणून तुम्ही त्यांचे नाव आणि बुकिंग पाहता, आणि त्यांचा मोबाईल नंबर फक्त बुकिंग संपेपर्यंत (उशीर झाल्यास कॉल करण्यासाठी). तो फक्त त्यासाठीच वापरा, आणि ॲपबाहेर कॉपी करू नका. | ग्राहकांची सेवा करता यावी म्हणून तुम्ही त्यांचे नाव आणि भेटी पाहता, आणि त्यांचा मोबाईल नंबरही. ऑनलाइन ग्राहकाचा नंबर त्यांच्या बुकिंगवर दिसतो, आणि नंतर त्यांचे Clozest अकाउंट आहे आणि ते तुमच्या सलूनमध्ये येऊन गेले आहेत तोपर्यंत दिसतो. वॉक-इन ग्राहकाने नंबर दिला तर, तुमच्या सलूनमधील त्यांच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत तो दिसतो. हे फक्त तुमच्या ग्राहकांच्या सेवेसाठीच वापरा, आणि ॲपबाहेर कॉपी करू नका. ग्राहक हो म्हणाले तरच WhatsApp साठी टिक करा, आणि 18 वर्षांखालील कोणासाठीही कधीच नाही. |
+| en | You see a customer's name and booking so you can serve them, and their mobile number only until the booking is over (to call them if they are late). Use it only for that, and don't copy it out of the app. | You see a customer's name and visits so you can serve them, and their mobile number. An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only. A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon. Use them only to serve your customers, and don't copy them out of the app. Tick WhatsApp only if the customer says yes, and never for anyone under 18. |
+| te | కస్టమర్‌కు సేవ చేయడానికి మీరు వారి పేరు, బుకింగ్ చూస్తారు, మరియు వారి మొబైల్ నంబర్ బుకింగ్ పూర్తయ్యే వరకు మాత్రమే (వారు ఆలస్యమైతే కాల్ చేయడానికి). దీన్ని దాని కోసమే ఉపయోగించండి, యాప్ బయటకు కాపీ చేయకండి. | కస్టమర్‌కు సేవ చేయడానికి మీరు వారి పేరు, విజిట్‌లు చూస్తారు, వారి మొబైల్ నంబర్ కూడా. ఆన్‌లైన్ కస్టమర్ నంబర్, బుకింగ్ ఇంకా రావాల్సి ఉన్నప్పుడు లేదా జరుగుతున్నప్పుడు, వారి బుకింగ్‌లో కనిపిస్తుంది; ఆ తర్వాత సెలూన్ యజమానికి మాత్రమే, వారికి Clozest అకౌంట్ ఉన్నంత కాలం, వారు మీ సెలూన్‌కి వచ్చి ఉంటే, కనిపిస్తుంది. ఆన్‌లైన్ కస్టమర్ పుట్టినరోజు, వారు యాడ్ చేసి ఉంటే, అది కూడా యజమానికి మాత్రమే కనిపిస్తుంది. వాక్-ఇన్ కస్టమర్ నంబర్ ఇస్తే, మీ సెలూన్‌లో వారి చివరి విజిట్ తర్వాత 12 నెలల వరకు కనిపిస్తుంది. వీటిని మీ కస్టమర్లకు సేవ చేయడానికి మాత్రమే ఉపయోగించండి, యాప్ బయటకు కాపీ చేయకండి. కస్టమర్ సరే అంటేనే WhatsApp టిక్ చేయండి, 18 ఏళ్ల లోపు వారికి ఎప్పుడూ టిక్ చేయకండి. |
+| hi | आप ग्राहक का नाम और बुकिंग देखते हैं ताकि उनकी सेवा कर सकें, और उनका मोबाइल नंबर केवल बुकिंग ख़त्म होने तक (देर होने पर उन्हें कॉल करने के लिए)। इसका उपयोग केवल इसी के लिए करें, और इसे ऐप से बाहर कॉपी न करें। | आप ग्राहक का नाम और विज़िट देखते हैं ताकि उनकी सेवा कर सकें, और उनका मोबाइल नंबर भी। ऑनलाइन ग्राहक का नंबर उनकी बुकिंग पर तब दिखता है जब बुकिंग आने वाली हो या चल रही हो, और उसके बाद केवल सैलून के मालिक को, तब तक जब तक उनका Clozest अकाउंट है और वे आपके सैलून आ चुके हैं। ऑनलाइन ग्राहक का जन्मदिन, अगर उन्होंने जोड़ा है, वह भी केवल मालिक को दिखता है। वॉक-इन ग्राहक का नंबर, अगर वे आपको दें, आपके सैलून में उनकी आख़िरी विज़िट के 12 महीने बाद तक दिखता है। इनका उपयोग केवल अपने ग्राहकों की सेवा के लिए करें, और इन्हें ऐप से बाहर कॉपी न करें। WhatsApp के लिए तभी टिक करें जब ग्राहक हाँ कहे, और 18 साल से कम उम्र के किसी के लिए कभी नहीं। |
+| ta | வாடிக்கையாளருக்குச் சேவை செய்ய அவர்களின் பெயரையும் புக்கிங்கையும் பார்க்கிறீர்கள், அவர்களின் மொபைல் நம்பரை புக்கிங் முடியும் வரை மட்டும் (தாமதமானால் அழைக்க). அதற்கு மட்டுமே பயன்படுத்துங்கள், ஆப்புக்கு வெளியே நகலெடுக்காதீர்கள். | வாடிக்கையாளருக்குச் சேவை செய்ய அவர்களின் பெயரையும் வருகைகளையும், அவர்களின் மொபைல் நம்பரையும் பார்க்கிறீர்கள். ஆன்லைன் வாடிக்கையாளரின் நம்பர், புக்கிங் வர இருக்கும்போதும் நடக்கும்போதும், அவர்களின் புக்கிங்கில் தெரியும்; அதன் பிறகு, சலூன் உரிமையாளருக்கு மட்டும், அவர்களுக்கு Clozest அக்கவுண்ட் இருக்கும் வரை, அவர்கள் உங்கள் சலூனுக்கு வந்திருந்தால், தெரியும். ஆன்லைன் வாடிக்கையாளரின் பிறந்தநாள், அவர்கள் சேர்த்திருந்தால், அதுவும் உரிமையாளருக்கு மட்டுமே தெரியும். வாக்-இன் வாடிக்கையாளர் நம்பர் கொடுத்தால், உங்கள் சலூனில் அவர்களின் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை தெரியும். இவற்றை உங்கள் வாடிக்கையாளர்களுக்குச் சேவை செய்ய மட்டுமே பயன்படுத்துங்கள், ஆப்புக்கு வெளியே நகலெடுக்காதீர்கள். வாடிக்கையாளர் சரி என்றால் மட்டும் WhatsApp-ஐ டிக் செய்யுங்கள், 18 வயதுக்குக் குறைவானவர்களுக்கு ஒருபோதும் டிக் செய்யாதீர்கள். |
+| kn | ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ನೀವು ಅವರ ಹೆಸರು ಮತ್ತು ಬುಕಿಂಗ್ ನೋಡುತ್ತೀರಿ, ಮತ್ತು ಅವರ ಮೊಬೈಲ್ ನಂಬರ್ ಬುಕಿಂಗ್ ಮುಗಿಯುವವರೆಗೆ ಮಾತ್ರ (ತಡವಾದರೆ ಕರೆ ಮಾಡಲು). ಅದಕ್ಕೆ ಮಾತ್ರ ಬಳಸಿ, ಆ್ಯಪ್‌ನಿಂದ ಹೊರಗೆ ನಕಲು ಮಾಡಬೇಡಿ. | ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ನೀವು ಅವರ ಹೆಸರು ಮತ್ತು ಭೇಟಿಗಳನ್ನು, ಮತ್ತು ಅವರ ಮೊಬೈಲ್ ನಂಬರ್ ನೋಡುತ್ತೀರಿ. ಆನ್‌ಲೈನ್ ಗ್ರಾಹಕರ ನಂಬರ್, ಬುಕಿಂಗ್ ಮುಂದೆ ಇರುವಾಗ ಅಥವಾ ನಡೆಯುತ್ತಿರುವಾಗ, ಅವರ ಬುಕಿಂಗ್‌ನಲ್ಲಿ ಕಾಣುತ್ತದೆ; ನಂತರ, ಸಲೂನಿನ ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ, ಅವರಿಗೆ Clozest ಅಕೌಂಟ್ ಇರುವವರೆಗೆ ಮತ್ತು ಅವರು ನಿಮ್ಮ ಸಲೂನ್‌ಗೆ ಬಂದಿದ್ದರೆ, ಕಾಣುತ್ತದೆ. ಆನ್‌ಲೈನ್ ಗ್ರಾಹಕರ ಹುಟ್ಟುಹಬ್ಬ, ಅವರು ಸೇರಿಸಿದ್ದರೆ, ಅದೂ ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ ಕಾಣುತ್ತದೆ. ವಾಕ್-ಇನ್ ಗ್ರಾಹಕರು ನಂಬರ್ ಕೊಟ್ಟರೆ, ನಿಮ್ಮ ಸಲೂನ್‌ನಲ್ಲಿ ಅವರ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಕಾಣುತ್ತದೆ. ಇವುಗಳನ್ನು ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಲು ಮಾತ್ರ ಬಳಸಿ, ಆ್ಯಪ್‌ನಿಂದ ಹೊರಗೆ ನಕಲು ಮಾಡಬೇಡಿ. ಗ್ರಾಹಕರು ಸರಿ ಅಂದರೆ ಮಾತ್ರ WhatsApp ಟಿಕ್ ಮಾಡಿ, 18 ವರ್ಷದೊಳಗಿನ ಯಾರಿಗೂ ಎಂದಿಗೂ ಟಿಕ್ ಮಾಡಬೇಡಿ. |
+| mr | ग्राहकांची सेवा करता यावी म्हणून तुम्ही त्यांचे नाव आणि बुकिंग पाहता, आणि त्यांचा मोबाईल नंबर फक्त बुकिंग संपेपर्यंत (उशीर झाल्यास कॉल करण्यासाठी). तो फक्त त्यासाठीच वापरा, आणि ॲपबाहेर कॉपी करू नका. | ग्राहकांची सेवा करता यावी म्हणून तुम्ही त्यांचे नाव आणि भेटी पाहता, आणि त्यांचा मोबाईल नंबरही. ऑनलाइन ग्राहकाचा नंबर, बुकिंग पुढे असताना किंवा सुरू असताना, त्यांच्या बुकिंगवर दिसतो, आणि नंतर फक्त सलूनच्या मालकाला, त्यांचे Clozest अकाउंट आहे आणि ते तुमच्या सलूनमध्ये येऊन गेले आहेत तोपर्यंत दिसतो. ऑनलाइन ग्राहकाचा वाढदिवस, त्यांनी जोडला असेल तर, तोही फक्त मालकालाच दिसतो. वॉक-इन ग्राहकाने नंबर दिला तर, तुमच्या सलूनमधील त्यांच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत तो दिसतो. हे फक्त तुमच्या ग्राहकांच्या सेवेसाठीच वापरा, आणि ॲपबाहेर कॉपी करू नका. ग्राहक हो म्हणाले तरच WhatsApp साठी टिक करा, आणि 18 वर्षांखालील कोणासाठीही कधीच नाही. |
 
 ### `privacy.json` · `keepClose`
 
@@ -176,44 +181,44 @@ English changes only part of a live sentence, only that part changes in each lan
 
 ### `first message to a number` · `first-message line`
 
-3.2. Only if the template is sent in the walk-in's language; {salon} and {link} are filled by the backend.
+3.2 (round 5, Aman): the line added to the first message; START moves to the reply to STOP (T5). Each language has its own fixed privacy link (`lang=te` …).
 
 | Language | Before | After |
 |---|---|---|
-| en | — | You get this because you said yes at {salon}. Privacy: {link}. Reply STOP to stop all WhatsApp from Clozest. To get them again, send START to +91 63016 47629. |
-| te | — | మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. ప్రైవసీ: {link}. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. మళ్లీ కావాలంటే +91 63016 47629 కి START అని పంపండి. |
-| hi | — | आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। प्राइवेसी: {link}। Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। फिर से पाने के लिए +91 63016 47629 पर START भेजें। |
-| ta | — | {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. பிரைவசி: {link}. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். மீண்டும் பெற +91 63016 47629-க்கு START என்று அனுப்புங்கள். |
-| kn | — | ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. ಪ್ರೈವಸಿ: {link}. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. ಮತ್ತೆ ಬೇಕಿದ್ದರೆ +91 63016 47629 ಗೆ START ಎಂದು ಕಳುಹಿಸಿ. |
-| mr | — | तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. प्रायव्हसी: {link}. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. पुन्हा हवे असतील तर +91 63016 47629 वर START पाठवा. |
+| en | — | You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang={lang}#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
 ## Customer app
 
 ### `privacy.json` · `why2`
 
-3.3
+3.3 (round 5)
 
 | Language | Before | After |
 |---|---|---|
-| en | To let the salon you book see your name and booking, and your mobile number until the booking is over (to call you if you are late). | To let the salons you book see your name, your bookings and your mobile number while you have a Clozest account, so they can serve you and call you about your visits. |
-| te | మీరు బుక్ చేసిన సెలూన్ మీ పేరు, బుకింగ్ చూడటానికి, మరియు బుకింగ్ పూర్తయ్యే వరకు మీ మొబైల్ నంబర్ (మీరు ఆలస్యమైతే కాల్ చేయడానికి). | మీరు బుక్ చేసే సెలూన్లు, మీకు Clozest అకౌంట్ ఉన్నంత కాలం, మీ పేరు, మీ బుకింగ్‌లు, మీ మొబైల్ నంబర్ చూడటానికి, తద్వారా వారు మీకు సేవ చేయగలరు, మీ విజిట్‌ల గురించి మీకు కాల్ చేయగలరు. |
-| hi | ताकि आप जिस सैलून में बुक करें वह आपका नाम और बुकिंग देख सके, और बुकिंग ख़त्म होने तक आपका मोबाइल नंबर (आपको देर होने पर कॉल करने के लिए)। | ताकि आप जिन सैलून में बुक करें वे, जब तक आपका Clozest अकाउंट है, आपका नाम, आपकी बुकिंग और आपका मोबाइल नंबर देख सकें, जिससे वे आपकी सेवा कर सकें और आपकी विज़िट के बारे में आपको कॉल कर सकें। |
-| ta | நீங்கள் புக் செய்யும் சலூன் உங்கள் பெயரையும் புக்கிங்கையும், புக்கிங் முடியும் வரை உங்கள் மொபைல் நம்பரையும் பார்க்க (நீங்கள் தாமதமானால் அழைக்க). | நீங்கள் புக் செய்யும் சலூன்கள், உங்களுக்கு Clozest அக்கவுண்ட் இருக்கும் வரை, உங்கள் பெயர், உங்கள் புக்கிங்குகள், உங்கள் மொபைல் நம்பரைப் பார்க்க; அதன் மூலம் அவர்கள் உங்களுக்குச் சேவை செய்யவும், உங்கள் வருகைகள் பற்றி உங்களை அழைக்கவும் முடியும். |
-| kn | ನೀವು ಬುಕ್ ಮಾಡುವ ಸಲೂನ್ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಬುಕಿಂಗ್ ನೋಡಲು, ಮತ್ತು ಬುಕಿಂಗ್ ಮುಗಿಯುವವರೆಗೆ ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ (ನೀವು ತಡವಾದರೆ ಕರೆ ಮಾಡಲು). | ನೀವು ಬುಕ್ ಮಾಡುವ ಸಲೂನ್‌ಗಳು, ನಿಮಗೆ Clozest ಅಕೌಂಟ್ ಇರುವವರೆಗೆ, ನಿಮ್ಮ ಹೆಸರು, ನಿಮ್ಮ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ನೋಡಲು, ಇದರಿಂದ ಅವರು ನಿಮಗೆ ಸೇವೆ ನೀಡಬಹುದು ಮತ್ತು ನಿಮ್ಮ ಭೇಟಿಗಳ ಬಗ್ಗೆ ನಿಮಗೆ ಕರೆ ಮಾಡಬಹುದು. |
-| mr | तुम्ही बुक करता त्या सलूनला तुमचे नाव आणि बुकिंग दिसावे, आणि बुकिंग संपेपर्यंत तुमचा मोबाईल नंबर (तुम्हाला उशीर झाल्यास कॉल करण्यासाठी). | तुम्ही बुक करता त्या सलूनना, तुमचे Clozest अकाउंट असेपर्यंत, तुमचे नाव, तुमची बुकिंग आणि तुमचा मोबाईल नंबर दिसावा, म्हणजे ते तुमची सेवा करू शकतील आणि तुमच्या भेटींबद्दल तुम्हाला कॉल करू शकतील. |
+| en | To let the salon you book see your name and booking, and your mobile number until the booking is over (to call you if you are late). | To let the salons you book see your name, your bookings and your mobile number, so they can serve you and call you about your visits. After a visit, only the salon's owner sees your number, while you have a Clozest account. |
+| te | మీరు బుక్ చేసిన సెలూన్ మీ పేరు, బుకింగ్ చూడటానికి, మరియు బుకింగ్ పూర్తయ్యే వరకు మీ మొబైల్ నంబర్ (మీరు ఆలస్యమైతే కాల్ చేయడానికి). | మీరు బుక్ చేసే సెలూన్లు మీ పేరు, మీ బుకింగ్‌లు, మీ మొబైల్ నంబర్ చూడటానికి, తద్వారా వారు మీకు సేవ చేయగలరు, మీ విజిట్‌ల గురించి మీకు కాల్ చేయగలరు. విజిట్ తర్వాత, మీకు Clozest అకౌంట్ ఉన్నంత కాలం, మీ నంబర్ సెలూన్ యజమానికి మాత్రమే కనిపిస్తుంది. |
+| hi | ताकि आप जिस सैलून में बुक करें वह आपका नाम और बुकिंग देख सके, और बुकिंग ख़त्म होने तक आपका मोबाइल नंबर (आपको देर होने पर कॉल करने के लिए)। | ताकि आप जिन सैलून में बुक करें वे आपका नाम, आपकी बुकिंग और आपका मोबाइल नंबर देख सकें, जिससे वे आपकी सेवा कर सकें और आपकी विज़िट के बारे में आपको कॉल कर सकें। विज़िट के बाद, जब तक आपका Clozest अकाउंट है, आपका नंबर केवल सैलून के मालिक को दिखता है। |
+| ta | நீங்கள் புக் செய்யும் சலூன் உங்கள் பெயரையும் புக்கிங்கையும், புக்கிங் முடியும் வரை உங்கள் மொபைல் நம்பரையும் பார்க்க (நீங்கள் தாமதமானால் அழைக்க). | நீங்கள் புக் செய்யும் சலூன்கள் உங்கள் பெயர், உங்கள் புக்கிங்குகள், உங்கள் மொபைல் நம்பரைப் பார்க்க; அதன் மூலம் அவர்கள் உங்களுக்குச் சேவை செய்யவும், உங்கள் வருகைகள் பற்றி உங்களை அழைக்கவும் முடியும். வருகைக்குப் பிறகு, உங்களுக்கு Clozest அக்கவுண்ட் இருக்கும் வரை, சலூன் உரிமையாளர் மட்டுமே உங்கள் நம்பரைப் பார்ப்பார். |
+| kn | ನೀವು ಬುಕ್ ಮಾಡುವ ಸಲೂನ್ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಬುಕಿಂಗ್ ನೋಡಲು, ಮತ್ತು ಬುಕಿಂಗ್ ಮುಗಿಯುವವರೆಗೆ ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ (ನೀವು ತಡವಾದರೆ ಕರೆ ಮಾಡಲು). | ನೀವು ಬುಕ್ ಮಾಡುವ ಸಲೂನ್‌ಗಳು ನಿಮ್ಮ ಹೆಸರು, ನಿಮ್ಮ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ನೋಡಲು, ಇದರಿಂದ ಅವರು ನಿಮಗೆ ಸೇವೆ ನೀಡಬಹುದು ಮತ್ತು ನಿಮ್ಮ ಭೇಟಿಗಳ ಬಗ್ಗೆ ನಿಮಗೆ ಕರೆ ಮಾಡಬಹುದು. ಭೇಟಿಯ ನಂತರ, ನಿಮಗೆ Clozest ಅಕೌಂಟ್ ಇರುವವರೆಗೆ, ಸಲೂನಿನ ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ ನಿಮ್ಮ ನಂಬರ್ ಕಾಣುತ್ತದೆ. |
+| mr | तुम्ही बुक करता त्या सलूनला तुमचे नाव आणि बुकिंग दिसावे, आणि बुकिंग संपेपर्यंत तुमचा मोबाईल नंबर (तुम्हाला उशीर झाल्यास कॉल करण्यासाठी). | तुम्ही बुक करता त्या सलूनना तुमचे नाव, तुमची बुकिंग आणि तुमचा मोबाईल नंबर दिसावा, म्हणजे ते तुमची सेवा करू शकतील आणि तुमच्या भेटींबद्दल तुम्हाला कॉल करू शकतील. भेटीनंतर, तुमचे Clozest अकाउंट असेपर्यंत, तुमचा नंबर फक्त सलूनच्या मालकालाच दिसतो. |
 
 ### `privacy.json` · `collectBirthday (new, after collectBookings)`
 
-3.3
+3.3 (round 5: the owner only)
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Birthday: the day and month only, if you add it, for birthday wishes from salons you visited in the last 12 months. |
-| te | — | పుట్టినరోజు: మీరు యాడ్ చేస్తే, తేదీ, నెల మాత్రమే, గత 12 నెలల్లో మీరు వెళ్లిన సెలూన్ల నుండి పుట్టినరోజు శుభాకాంక్షల కోసం. |
-| hi | — | जन्मदिन: केवल तारीख़ और महीना, अगर आप जोड़ें, पिछले 12 महीनों में जिन सैलून में आप गए उनसे जन्मदिन की शुभकामनाओं के लिए। |
-| ta | — | பிறந்தநாள்: நீங்கள் சேர்த்தால், தேதியும் மாதமும் மட்டும், கடந்த 12 மாதங்களில் நீங்கள் சென்ற சலூன்களிடமிருந்து பிறந்தநாள் வாழ்த்துகளுக்காக. |
-| kn | — | ಹುಟ್ಟುಹಬ್ಬ: ನೀವು ಸೇರಿಸಿದರೆ, ದಿನಾಂಕ ಮತ್ತು ತಿಂಗಳು ಮಾತ್ರ, ಕಳೆದ 12 ತಿಂಗಳಲ್ಲಿ ನೀವು ಹೋದ ಸಲೂನ್‌ಗಳಿಂದ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳಿಗಾಗಿ. |
-| mr | — | वाढदिवस: तुम्ही जोडल्यास, फक्त तारीख आणि महिना, गेल्या 12 महिन्यांत तुम्ही गेलेल्या सलूनकडून वाढदिवसाच्या शुभेच्छांसाठी. |
+| en | — | Birthday: the day and month only, if you add it, for birthday wishes from salons you visited in the last 12 months. Only the owner of each of those salons sees it. |
+| te | — | పుట్టినరోజు: మీరు యాడ్ చేస్తే, తేదీ, నెల మాత్రమే, గత 12 నెలల్లో మీరు వెళ్లిన సెలూన్ల నుండి పుట్టినరోజు శుభాకాంక్షల కోసం. ఆ ప్రతి సెలూన్‌లో యజమానికి మాత్రమే ఇది కనిపిస్తుంది. |
+| hi | — | जन्मदिन: केवल तारीख़ और महीना, अगर आप जोड़ें, पिछले 12 महीनों में जिन सैलून में आप गए उनसे जन्मदिन की शुभकामनाओं के लिए। उनमें से हर सैलून में केवल मालिक इसे देखते हैं। |
+| ta | — | பிறந்தநாள்: நீங்கள் சேர்த்தால், தேதியும் மாதமும் மட்டும், கடந்த 12 மாதங்களில் நீங்கள் சென்ற சலூன்களிடமிருந்து பிறந்தநாள் வாழ்த்துகளுக்காக. அந்த ஒவ்வொரு சலூனிலும் உரிமையாளர் மட்டுமே இதைப் பார்ப்பார். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬ: ನೀವು ಸೇರಿಸಿದರೆ, ದಿನಾಂಕ ಮತ್ತು ತಿಂಗಳು ಮಾತ್ರ, ಕಳೆದ 12 ತಿಂಗಳಲ್ಲಿ ನೀವು ಹೋದ ಸಲೂನ್‌ಗಳಿಂದ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳಿಗಾಗಿ. ಆ ಪ್ರತಿ ಸಲೂನಿನಲ್ಲೂ ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ ಇದು ಕಾಣುತ್ತದೆ. |
+| mr | — | वाढदिवस: तुम्ही जोडल्यास, फक्त तारीख आणि महिना, गेल्या 12 महिन्यांत तुम्ही गेलेल्या सलूनकडून वाढदिवसाच्या शुभेच्छांसाठी. त्या प्रत्येक सलूनमध्ये फक्त मालकालाच तो दिसतो. |
 
 ### `privacy.json` · `keepDelete`
 
@@ -321,29 +326,202 @@ English changes only part of a live sentence, only that part changes in each lan
 
 ### `profile.json` · `birthday line (new)`
 
-3.3
+3.3 (round 5: the owners)
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Salons you visited in the last 12 months see it and can wish you on the day. Remove it any time. |
-| te | — | గత 12 నెలల్లో మీరు వెళ్లిన సెలూన్లకు ఇది కనిపిస్తుంది, ఆ రోజు వారు మీకు శుభాకాంక్షలు చెప్పవచ్చు. ఎప్పుడైనా తీసేయవచ్చు. |
-| hi | — | पिछले 12 महीनों में जिन सैलून में आप गए, वे इसे देखते हैं और उस दिन आपको शुभकामना दे सकते हैं। इसे कभी भी हटा सकते हैं। |
-| ta | — | கடந்த 12 மாதங்களில் நீங்கள் சென்ற சலூன்கள் இதைப் பார்க்கும், அன்று உங்களுக்கு வாழ்த்துச் சொல்லலாம். எப்போது வேண்டுமானாலும் நீக்கலாம். |
-| kn | — | ಕಳೆದ 12 ತಿಂಗಳಲ್ಲಿ ನೀವು ಹೋದ ಸಲೂನ್‌ಗಳಿಗೆ ಇದು ಕಾಣುತ್ತದೆ, ಆ ದಿನ ಅವರು ನಿಮಗೆ ಶುಭಾಶಯ ಹೇಳಬಹುದು. ಯಾವಾಗ ಬೇಕಾದರೂ ತೆಗೆದುಹಾಕಬಹುದು. |
-| mr | — | गेल्या 12 महिन्यांत तुम्ही गेलेल्या सलूनना हा दिसतो, आणि त्या दिवशी ते तुम्हाला शुभेच्छा देऊ शकतात. कधीही काढून टाकता येतो. |
+| en | — | The owners of salons you visited in the last 12 months see it and can wish you on the day. Remove it any time. |
+| te | — | గత 12 నెలల్లో మీరు వెళ్లిన సెలూన్ల ఓనర్లకు ఇది కనిపిస్తుంది, ఆ రోజు వారు మీకు శుభాకాంక్షలు చెప్పవచ్చు. ఎప్పుడైనా తీసేయవచ్చు. |
+| hi | — | पिछले 12 महीनों में जिन सैलून में आप गए, उनके मालिक इसे देखते हैं और उस दिन आपको शुभकामना दे सकते हैं। इसे कभी भी हटा सकते हैं। |
+| ta | — | கடந்த 12 மாதங்களில் நீங்கள் சென்ற சலூன்களின் ஓனர்கள் இதைப் பார்ப்பார்கள், அன்று உங்களுக்கு வாழ்த்துச் சொல்லலாம். எப்போது வேண்டுமானாலும் நீக்கலாம். |
+| kn | — | ಕಳೆದ 12 ತಿಂಗಳಲ್ಲಿ ನೀವು ಹೋದ ಸಲೂನ್‌ಗಳ ಮಾಲೀಕರಿಗೆ ಇದು ಕಾಣುತ್ತದೆ, ಆ ದಿನ ಅವರು ನಿಮಗೆ ಶುಭಾಶಯ ಹೇಳಬಹುದು. ಯಾವಾಗ ಬೇಕಾದರೂ ತೆಗೆದುಹಾಕಬಹುದು. |
+| mr | — | गेल्या 12 महिन्यांत तुम्ही गेलेल्या सलूनच्या मालकांना हा दिसतो, आणि त्या दिवशी ते तुम्हाला शुभेच्छा देऊ शकतात. कधीही काढून टाकता येतो. |
 
 ## Backend notice
 
 ### `notices/<lang>.properties (new key)` · `F5 launch notice`
 
-Section 5, F5. The date is the policy date: if the release goes out later, write that day in every language.
+Section 5, F5 (round 5, Aman's words plus the trial line). `{release date}` is the day the release goes live, written as the app writes days in that language. "Subscription" is the screen's own name (`subscription.title`). [read them] opens the Terms page.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | New plans from today. Clozest now has three plans: Start ₹499, Grow ₹999 and Pro ₹1,999 a month. The free trial gives Grow. Pick your plan in the app before your trial ends. Our terms, refund policy and privacy policy changed on 17 December 2026: please read them. |
-| te | — | ఈరోజు నుండి కొత్త ప్లాన్లు. Clozest లో ఇప్పుడు మూడు ప్లాన్లు ఉన్నాయి: నెలకు Start ₹499, Grow ₹999, Pro ₹1,999. ఫ్రీ ట్రయల్‌లో Grow వస్తుంది. మీ ట్రయల్ ముగిసేలోపు యాప్‌లో మీ ప్లాన్ ఎంచుకోండి. మా నిబంధనలు, రిఫండ్ పాలసీ, ప్రైవసీ పాలసీ 17 డిసెంబర్ 2026న మారాయి: దయచేసి వాటిని చదవండి. |
-| hi | — | आज से नए प्लान। Clozest में अब तीन प्लान हैं: Start ₹499, Grow ₹999 और Pro ₹1,999 महीना। फ़्री ट्रायल में Grow मिलता है। ट्रायल ख़त्म होने से पहले ऐप में अपना प्लान चुनें। हमारी शर्तें, रिफ़ंड पॉलिसी और प्राइवेसी पॉलिसी 17 दिसंबर 2026 को बदली हैं: कृपया इन्हें पढ़ें। |
-| ta | — | இன்று முதல் புதிய பிளான்கள். Clozest-இல் இப்போது மூன்று பிளான்கள்: மாதம் Start ₹499, Grow ₹999, Pro ₹1,999. இலவச ட்ரையலில் Grow கிடைக்கும். உங்கள் ட்ரையல் முடிவதற்குள் ஆப்பில் உங்கள் பிளானைத் தேர்ந்தெடுங்கள். எங்கள் விதிமுறைகள், ரீஃபண்ட் பாலிசி, பிரைவசி பாலிசி 17 டிசம்பர் 2026 அன்று மாறின: தயவுசெய்து அவற்றைப் படியுங்கள். |
-| kn | — | ಇಂದಿನಿಂದ ಹೊಸ ಪ್ಲಾನ್‌ಗಳು. Clozest ನಲ್ಲಿ ಈಗ ಮೂರು ಪ್ಲಾನ್‌ಗಳಿವೆ: ತಿಂಗಳಿಗೆ Start ₹499, Grow ₹999 ಮತ್ತು Pro ₹1,999. ಉಚಿತ ಟ್ರಯಲ್‌ನಲ್ಲಿ Grow ಸಿಗುತ್ತದೆ. ನಿಮ್ಮ ಟ್ರಯಲ್ ಮುಗಿಯುವ ಮೊದಲು ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ಲಾನ್ ಆರಿಸಿ. ನಮ್ಮ ನಿಯಮಗಳು, ರೀಫಂಡ್ ಪಾಲಿಸಿ ಮತ್ತು ಪ್ರೈವಸಿ ಪಾಲಿಸಿ 17 ಡಿಸೆಂಬರ್ 2026 ರಂದು ಬದಲಾಗಿವೆ: ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಓದಿ. |
-| mr | — | आजपासून नवीन प्लॅन. Clozest मध्ये आता तीन प्लॅन आहेत: महिन्याला Start ₹499, Grow ₹999 आणि Pro ₹1,999. फ्री ट्रायलमध्ये Grow मिळतो. तुमची ट्रायल संपण्याआधी ॲपमध्ये तुमचा प्लॅन निवडा. आमच्या अटी, रिफंड पॉलिसी आणि प्रायव्हसी पॉलिसी 17 डिसेंबर 2026 रोजी बदलल्या आहेत: कृपया त्या वाचा. |
+| en | — | New plans. Clozest now has three plans: Clozest Start ₹499, Clozest Grow ₹999 and Clozest Pro ₹1,999 a month. Your free trial has everything in Clozest Grow, and it now runs at least 30 days from {release date}. See what each plan gives and pick yours in Subscription before your trial ends. Our terms, refund policy and privacy policy changed on {release date}: [read them]. |
+| te | — | కొత్త ప్లాన్లు. Clozest లో ఇప్పుడు మూడు ప్లాన్లు ఉన్నాయి: నెలకు Clozest Start ₹499, Clozest Grow ₹999, Clozest Pro ₹1,999. మీ ఫ్రీ ట్రయల్‌లో Clozest Grow లో ఉన్నవన్నీ ఉంటాయి, ఇప్పుడు అది {release date} నుండి కనీసం 30 రోజులు ఉంటుంది. ప్రతి ప్లాన్‌లో ఏమి వస్తుందో చూసి, మీ ట్రయల్ ముగిసేలోపు “సబ్‌స్క్రిప్షన్” లో మీ ప్లాన్ ఎంచుకోండి. మా నిబంధనలు, రిఫండ్ పాలసీ, ప్రైవసీ పాలసీ {release date} న మారాయి: [వాటిని చదవండి]. |
+| hi | — | नए प्लान। Clozest में अब तीन प्लान हैं: Clozest Start ₹499, Clozest Grow ₹999 और Clozest Pro ₹1,999 महीना। आपके फ़्री ट्रायल में Clozest Grow का सब कुछ है, और अब यह {release date} से कम से कम 30 दिन चलता है। हर प्लान में क्या मिलता है देखें और ट्रायल ख़त्म होने से पहले “सब्सक्रिप्शन” में अपना प्लान चुनें। हमारी शर्तें, रिफ़ंड पॉलिसी और प्राइवेसी पॉलिसी {release date} को बदली हैं: [इन्हें पढ़ें]। |
+| ta | — | புதிய பிளான்கள். Clozest-இல் இப்போது மூன்று பிளான்கள்: மாதம் Clozest Start ₹499, Clozest Grow ₹999, Clozest Pro ₹1,999. உங்கள் இலவச ட்ரையலில் Clozest Grow-இல் உள்ள எல்லாமும் உண்டு; இப்போது அது {release date} முதல் குறைந்தது 30 நாட்கள் நடக்கும். ஒவ்வொரு பிளானிலும் என்ன கிடைக்கும் என்று பார்த்து, உங்கள் ட்ரையல் முடிவதற்குள் “சப்ஸ்கிரிப்ஷன்”-இல் உங்கள் பிளானைத் தேர்ந்தெடுங்கள். எங்கள் விதிமுறைகள், ரீஃபண்ட் பாலிசி, பிரைவசி பாலிசி {release date} அன்று மாறின: [அவற்றைப் படியுங்கள்]. |
+| kn | — | ಹೊಸ ಪ್ಲಾನ್‌ಗಳು. Clozest ನಲ್ಲಿ ಈಗ ಮೂರು ಪ್ಲಾನ್‌ಗಳಿವೆ: ತಿಂಗಳಿಗೆ Clozest Start ₹499, Clozest Grow ₹999 ಮತ್ತು Clozest Pro ₹1,999. ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್‌ನಲ್ಲಿ Clozest Grow ನಲ್ಲಿರುವ ಎಲ್ಲವೂ ಇದೆ, ಮತ್ತು ಈಗ ಅದು {release date} ರಿಂದ ಕನಿಷ್ಠ 30 ದಿನ ನಡೆಯುತ್ತದೆ. ಪ್ರತಿ ಪ್ಲಾನ್‌ನಲ್ಲಿ ಏನು ಸಿಗುತ್ತದೆ ಎಂದು ನೋಡಿ, ನಿಮ್ಮ ಟ್ರಯಲ್ ಮುಗಿಯುವ ಮೊದಲು “ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್” ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ಲಾನ್ ಆರಿಸಿ. ನಮ್ಮ ನಿಯಮಗಳು, ರೀಫಂಡ್ ಪಾಲಿಸಿ ಮತ್ತು ಪ್ರೈವಸಿ ಪಾಲಿಸಿ {release date} ರಂದು ಬದಲಾಗಿವೆ: [ಅವುಗಳನ್ನು ಓದಿ]. |
+| mr | — | नवीन प्लॅन. Clozest मध्ये आता तीन प्लॅन आहेत: महिन्याला Clozest Start ₹499, Clozest Grow ₹999 आणि Clozest Pro ₹1,999. तुमच्या फ्री ट्रायलमध्ये Clozest Grow मधले सगळे आहे, आणि आता ती {release date} पासून किमान 30 दिवस चालते. प्रत्येक प्लॅनमध्ये काय मिळते ते पाहा आणि ट्रायल संपण्याआधी “सबस्क्रिप्शन” मध्ये तुमचा प्लॅन निवडा. आमच्या अटी, रिफंड पॉलिसी आणि प्रायव्हसी पॉलिसी {release date} रोजी बदलल्या आहेत: [त्या वाचा]. |
+
+## Partner app
+
+### `plans screens (design/plans; key chosen by Riya)` · `cap line under Grow and Pro (new)`
+
+2.2 round 5, "The plan screens".
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Up to 150 WhatsApp messages a month (Pro: 300). After that, none until the 1st. |
+| te | — | నెలకు 150 WhatsApp మెసేజ్‌ల వరకు (Pro: 300). ఆ తర్వాత, 1వ తేదీ వరకు ఏమీ వెళ్లవు. |
+| hi | — | महीने में 150 WhatsApp मैसेज तक (Pro: 300)। उसके बाद, 1 तारीख़ तक कोई नहीं जाता। |
+| ta | — | மாதம் 150 WhatsApp மெசேஜ்கள் வரை (Pro: 300). அதன் பிறகு, 1-ஆம் தேதி வரை எதுவும் போகாது. |
+| kn | — | ತಿಂಗಳಿಗೆ 150 WhatsApp ಮೆಸೇಜ್‌ಗಳವರೆಗೆ (Pro: 300). ಅದರ ನಂತರ, 1ನೇ ತಾರೀಖಿನವರೆಗೆ ಯಾವುದೂ ಹೋಗುವುದಿಲ್ಲ. |
+| mr | — | महिन्याला 150 पर्यंत WhatsApp मेसेज (Pro: 300). त्यानंतर, 1 तारखेपर्यंत एकही जात नाही. |
+
+### `loyalty.json (app branch feat/grow-pro-app)` · `terms`
+
+3.5 round 5. Before: the reviewed design words (design/plan-features 7479d12).
+
+| Language | Before | After |
+|---|---|---|
+| en | Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits count for 12 months after your last visit. Not with other offers: you get the better one. If this reward ends at the salon, a reward you've earned stays for 30 days. | Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days. If the salon closes on Clozest, its rewards end. |
+| te | ఈ సెలూన్‌లో ప్రతి {every}వ విజిట్‌కు {percent}% డిస్కౌంట్. విజిట్ పూర్తయ్యాకే లెక్కలోకి వస్తుంది, రోజుకి ఒకటి. మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు విజిట్‌లు లెక్కలో ఉంటాయి. వేరే ఆఫర్లతో కలిపి రాదు: రెండిట్లో మంచిది మీకు వస్తుంది. ఈ సెలూన్‌లో ఈ రివార్డ్ ఆగిపోతే, మీరు సంపాదించిన రివార్డ్ 30 రోజులు ఉంటుంది. | ఈ సెలూన్‌లో ప్రతి {every}వ విజిట్‌కు {percent}% డిస్కౌంట్. విజిట్ పూర్తయ్యాకే లెక్కలోకి వస్తుంది, రోజుకి ఒకటి. విజిట్‌లు, మీరు సంపాదించిన రివార్డ్, మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు లెక్కలో ఉంటాయి. ఆఫర్ ఉంటే, ప్రతి సర్వీస్‌కి తక్కువ ధరే వస్తుంది; రివార్డ్ ఏదైనా ఒక సర్వీస్ ధరను తగ్గిస్తేనే దాన్ని వాడతారు. ఈ సెలూన్‌లో ఈ రివార్డ్ ఆగిపోతే, మీరు సంపాదించిన రివార్డ్ 30 రోజులు ఉంటుంది. సెలూన్ Clozest లో మూతపడితే, దాని రివార్డ్‌లు ముగుస్తాయి. |
+| hi | इस सैलून में हर {every}वीं विज़िट पर {percent}% छूट। विज़िट पूरी होने पर गिनी जाती है, दिन में एक। आपकी आख़िरी विज़िट के बाद 12 महीने तक विज़िट गिनी रहती हैं। दूसरे ऑफ़र के साथ नहीं: दोनों में से बेहतर मिलता है। सैलून में यह इनाम बंद हो, तो कमाया हुआ इनाम 30 दिन तक रहता है। | इस सैलून में हर {every}वीं विज़िट पर {percent}% छूट। विज़िट पूरी होने पर गिनी जाती है, दिन में एक। विज़िट, और आपका कमाया हुआ इनाम, आपकी आख़िरी विज़िट के बाद 12 महीने तक गिने रहते हैं। ऑफ़र होने पर हर सर्विस को कम वाला दाम मिलता है, और इनाम तभी इस्तेमाल होता है जब वह किसी सर्विस का दाम कम करे। सैलून में यह इनाम बंद हो, तो कमाया हुआ इनाम 30 दिन तक रहता है। सैलून Clozest पर बंद हो जाए, तो उसके इनाम ख़त्म हो जाते हैं। |
+| ta | இந்த சலூனில் ஒவ்வொரு {every}-வது வருகைக்கும் {percent}% தள்ளுபடி. வருகை முடிந்த பிறகுதான் எண்ணப்படும், நாளுக்கு ஒன்று. உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை வருகைகள் கணக்கில் இருக்கும். மற்ற ஆஃபர்களுடன் சேர்ந்து வராது: இரண்டில் எது நல்லதோ அது உங்களுக்குக் கிடைக்கும். இந்த சலூனில் இந்த ரிவார்டு நின்றுவிட்டால், நீங்கள் பெற்ற ரிவார்டு 30 நாட்கள் இருக்கும். | இந்த சலூனில் ஒவ்வொரு {every}-வது வருகைக்கும் {percent}% தள்ளுபடி. வருகை முடிந்த பிறகுதான் எண்ணப்படும், நாளுக்கு ஒன்று. வருகைகளும், நீங்கள் பெற்ற ரிவார்டும், உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை கணக்கில் இருக்கும். ஆஃபர் இருந்தால், ஒவ்வொரு சர்வீஸுக்கும் குறைந்த விலை கிடைக்கும்; ஏதாவது ஒரு சர்வீஸின் விலையைக் குறைத்தால் மட்டுமே ரிவார்டு பயன்படுத்தப்படும். இந்த சலூனில் இந்த ரிவார்டு நின்றுவிட்டால், நீங்கள் பெற்ற ரிவார்டு 30 நாட்கள் இருக்கும். சலூன் Clozest-இல் மூடப்பட்டால், அதன் ரிவார்டுகள் முடிந்துவிடும். |
+| kn | ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ. ಭೇಟಿ ಮುಗಿದ ಮೇಲೆ ಮಾತ್ರ ಎಣಿಕೆಯಾಗುತ್ತದೆ, ದಿನಕ್ಕೆ ಒಂದು. ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಭೇಟಿಗಳು ಲೆಕ್ಕದಲ್ಲಿ ಇರುತ್ತವೆ. ಬೇರೆ ಆಫರ್‌ಗಳ ಜೊತೆ ಸೇರಿ ಸಿಗುವುದಿಲ್ಲ: ಎರಡರಲ್ಲಿ ಯಾವುದು ಉತ್ತಮವೋ ಅದು ನಿಮಗೆ ಸಿಗುತ್ತದೆ. ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಈ ರಿವಾರ್ಡ್ ನಿಂತರೆ, ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್ 30 ದಿನ ಉಳಿಯುತ್ತದೆ. | ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ. ಭೇಟಿ ಮುಗಿದ ಮೇಲೆ ಮಾತ್ರ ಎಣಿಕೆಯಾಗುತ್ತದೆ, ದಿನಕ್ಕೆ ಒಂದು. ಭೇಟಿಗಳು ಮತ್ತು ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್, ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಲೆಕ್ಕದಲ್ಲಿ ಇರುತ್ತವೆ. ಆಫರ್ ಇದ್ದರೆ, ಪ್ರತಿ ಸರ್ವೀಸ್‌ಗೆ ಕಡಿಮೆ ಬೆಲೆ ಸಿಗುತ್ತದೆ; ಯಾವುದಾದರೂ ಒಂದು ಸರ್ವೀಸ್‌ನ ಬೆಲೆ ಕಡಿಮೆ ಮಾಡಿದರೆ ಮಾತ್ರ ರಿವಾರ್ಡ್ ಬಳಸಲಾಗುತ್ತದೆ. ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಈ ರಿವಾರ್ಡ್ ನಿಂತರೆ, ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್ 30 ದಿನ ಉಳಿಯುತ್ತದೆ. ಸಲೂನ್ Clozest ನಲ್ಲಿ ಮುಚ್ಚಿದರೆ, ಅದರ ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿಯುತ್ತವೆ. |
+| mr | या सलूनमध्ये दर {every}व्या भेटीला {percent}% सूट. भेट पूर्ण झाल्यावरच मोजली जाते, दिवसाला एक. तुमच्या शेवटच्या भेटीनंतर 12 महिने भेटी मोजलेल्या राहतात. इतर ऑफरसोबत मिळत नाही: दोन्हींपैकी जी चांगली ती तुम्हाला मिळते. या सलूनमध्ये हे बक्षीस बंद झालं, तर तुम्ही मिळवलेलं बक्षीस 30 दिवस राहतं. | या सलूनमध्ये दर {every}व्या भेटीला {percent}% सूट. भेट पूर्ण झाल्यावरच मोजली जाते, दिवसाला एक. भेटी, आणि तुम्ही मिळवलेलं बक्षीस, तुमच्या शेवटच्या भेटीनंतर 12 महिने मोजलेले राहतात. ऑफर असेल तर प्रत्येक सर्व्हिसला कमी किंमत मिळते, आणि बक्षीस तेव्हाच वापरलं जातं जेव्हा ते एखाद्या सर्व्हिसची किंमत कमी करतं. या सलूनमध्ये हे बक्षीस बंद झालं, तर तुम्ही मिळवलेलं बक्षीस 30 दिवस राहतं. सलून Clozest वर बंद झालं, तर त्याची बक्षिसं संपतात. |
+
+## WhatsApp templates for Meta (3.6)
+
+### `Meta / 360dialog, one template per language` · `T1 REMINDER · usual form`
+
+3.6
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Reminder: your time at {salon} is today at {time}, with {barber}. Reply STOP to stop messages. |
+| te | — | రిమైండర్: {salon} లో మీ టైమ్ ఈరోజు {time} కి, {barber} తో. మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | रिमाइंडर: {salon} में आपका समय आज {time} पर है, {barber} के साथ। मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | நினைவூட்டல்: {salon}-இல் உங்கள் நேரம் இன்று {time}, {barber} உடன். மெசேஜ்களை நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ರಿಮೈಂಡರ್: {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಸಮಯ ಇಂದು {time} ಕ್ಕೆ, {barber} ಜೊತೆ. ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | रिमाइंडर: {salon} मध्ये तुमची वेळ आज {time} ला आहे, {barber} सोबत. मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T1 REMINDER · first form`
+
+3.6 (the usual words, with the first-message line in place of the STOP line)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Reminder: your time at {salon} is today at {time}, with {barber}. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | రిమైండర్: {salon} లో మీ టైమ్ ఈరోజు {time} కి, {barber} తో. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | रिमाइंडर: {salon} में आपका समय आज {time} पर है, {barber} के साथ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | நினைவூட்டல்: {salon}-இல் உங்கள் நேரம் இன்று {time}, {barber} உடன். {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ರಿಮೈಂಡರ್: {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಸಮಯ ಇಂದು {time} ಕ್ಕೆ, {barber} ಜೊತೆ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | रिमाइंडर: {salon} मध्ये तुमची वेळ आज {time} ला आहे, {barber} सोबत. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T2 COME_BACK · usual form`
+
+3.6
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Time for your next {service} at {salon}? Reply STOP to stop messages. |
+| te | — | {salon} లో మీ తర్వాతి {service} కి టైమ్ అయిందా? మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | {salon} में फिर से {service} कराने का समय हो गया? मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | {salon}-இல் உங்கள் அடுத்த {service}-க்கு நேரம் ஆகிவிட்டதா? மெசேஜ்களை நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಮುಂದಿನ {service} ಗೆ ಸಮಯ ಆಯಿತೇ? ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | {salon} मध्ये पुढच्या {service} ची वेळ झाली का? मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T2 COME_BACK · first form`
+
+3.6 (the usual words, with the first-message line in place of the STOP line)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Time for your next {service} at {salon}? You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | {salon} లో మీ తర్వాతి {service} కి టైమ్ అయిందా? మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | {salon} में फिर से {service} कराने का समय हो गया? आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | {salon}-இல் உங்கள் அடுத்த {service}-க்கு நேரம் ஆகிவிட்டதா? {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | {salon} ನಲ್ಲಿ ನಿಮ್ಮ ಮುಂದಿನ {service} ಗೆ ಸಮಯ ಆಯಿತೇ? ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | {salon} मध्ये पुढच्या {service} ची वेळ झाली का? तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY · usual form`
+
+3.6
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Happy birthday, {name}! Wishes from {salon}, on Clozest. Reply STOP to stop messages. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు, {name}! Clozest లో {salon} తరఫున. మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक, {name}! Clozest पर {salon} की ओर से शुभकामनाएँ। मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள், {name}! Clozest-இல் {salon} சார்பாக. மெசேஜ்களை நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು, {name}! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा, {name}! Clozest वर {salon} कडून. मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY · first form`
+
+3.6 (the usual words, with the first-message line in place of the STOP line)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Happy birthday, {name}! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు, {name}! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक, {name}! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள், {name}! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು, {name}! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा, {name}! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY_NO_NAME · usual form`
+
+3.6
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Happy birthday! Wishes from {salon}, on Clozest. Reply STOP to stop messages. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు! Clozest లో {salon} తరఫున. మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक! Clozest पर {salon} की ओर से शुभकामनाएँ। मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள்! Clozest-இல் {salon} சார்பாக. மெசேஜ்களை நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा! Clozest वर {salon} कडून. मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T3 BIRTHDAY_NO_NAME · first form`
+
+3.6 (the usual words, with the first-message line in place of the STOP line)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Happy birthday! Wishes from {salon}, on Clozest. You get this because you said yes at {salon}. See {salon} on Clozest: clozest.in/?from={salonCode}. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | పుట్టినరోజు శుభాకాంక్షలు! Clozest లో {salon} తరఫున. మీరు {salon} లో సరే అన్నందుకు ఇది వస్తోంది. Clozest లో {salon} చూడండి: clozest.in/?from={salonCode}. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | जन्मदिन मुबारक! Clozest पर {salon} की ओर से शुभकामनाएँ। आपको यह इसलिए मिल रहा है क्योंकि आपने {salon} पर हाँ कहा था। Clozest पर {salon} देखें: clozest.in/?from={salonCode} । प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | பிறந்தநாள் வாழ்த்துகள்! Clozest-இல் {salon} சார்பாக. {salon}-இல் நீங்கள் சரி சொன்னதால் இது வருகிறது. Clozest-இல் {salon}-ஐப் பாருங்கள்: clozest.in/?from={salonCode}. பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! Clozest ನಲ್ಲಿ {salon} ಪರವಾಗಿ. ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ. Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | वाढदिवसाच्या हार्दिक शुभेच्छा! Clozest वर {salon} कडून. तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे. Clozest वर {salon} पाहा: clozest.in/?from={salonCode}. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T4 STARTED · usual form`
+
+3.6
+
+| Language | Before | After |
+|---|---|---|
+| en | — | You'll get WhatsApp messages from Clozest again. Reply STOP to stop messages. |
+| te | — | Clozest నుంచి మీకు మళ్లీ WhatsApp మెసేజ్‌లు వస్తాయి. మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | आपको Clozest से फिर से WhatsApp मैसेज मिलेंगे। मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | Clozest-இலிருந்து உங்களுக்கு மீண்டும் WhatsApp மெசேஜ்கள் வரும். மெசேஜ்களை நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | Clozest ನಿಂದ ನಿಮಗೆ ಮತ್ತೆ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಬರುತ್ತವೆ. ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | तुम्हाला Clozest कडून पुन्हा WhatsApp मेसेज येतील. मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T4 STARTED · first form`
+
+3.6 (names no salon: only the privacy link and the STOP line)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | You'll get WhatsApp messages from Clozest again. Privacy: clozest.in/privacy?lang=en#walk-in. Reply STOP to stop all WhatsApp from Clozest. |
+| te | — | Clozest నుంచి మీకు మళ్లీ WhatsApp మెసేజ్‌లు వస్తాయి. ప్రైవసీ: clozest.in/privacy?lang=te#walk-in. Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. |
+| hi | — | आपको Clozest से फिर से WhatsApp मैसेज मिलेंगे। प्राइवेसी: clozest.in/privacy?lang=hi#walk-in । Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। |
+| ta | — | Clozest-இலிருந்து உங்களுக்கு மீண்டும் WhatsApp மெசேஜ்கள் வரும். பிரைவசி: clozest.in/privacy?lang=ta#walk-in. Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். |
+| kn | — | Clozest ನಿಂದ ನಿಮಗೆ ಮತ್ತೆ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಬರುತ್ತವೆ. ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in. Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
+| mr | — | तुम्हाला Clozest कडून पुन्हा WhatsApp मेसेज येतील. प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in. Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
+
+### `Meta / 360dialog, one template per language` · `T5 STOPPED · the reply to STOP (new)`
+
+3.6 (never a first message)
+
+| Language | Before | After |
+|---|---|---|
+| en | — | Done. You won't get WhatsApp messages from Clozest any more. To get them again, send START to this number. |
+| te | — | అయిపోయింది. ఇక Clozest నుంచి మీకు WhatsApp మెసేజ్‌లు రావు. మళ్లీ కావాలంటే, ఈ నంబర్‌కి START అని పంపండి. |
+| hi | — | हो गया। अब आपको Clozest से WhatsApp मैसेज नहीं मिलेंगे। फिर से पाने के लिए इस नंबर पर START भेजें। |
+| ta | — | முடிந்தது. இனி Clozest-இலிருந்து உங்களுக்கு WhatsApp மெசேஜ்கள் வராது. மீண்டும் பெற, இந்த நம்பருக்கு START என்று அனுப்புங்கள். |
+| kn | — | ಆಯಿತು. ಇನ್ನು Clozest ನಿಂದ ನಿಮಗೆ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಬರುವುದಿಲ್ಲ. ಮತ್ತೆ ಬೇಕಿದ್ದರೆ, ಈ ನಂಬರ್‌ಗೆ START ಎಂದು ಕಳುಹಿಸಿ. |
+| mr | — | झालं. आता तुम्हाला Clozest कडून WhatsApp मेसेज येणार नाहीत. पुन्हा हवे असतील तर, या नंबरवर START पाठवा. |
 
