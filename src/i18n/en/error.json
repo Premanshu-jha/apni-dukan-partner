@@ -10,5 +10,6 @@
   "TICKET_CLOSED": "This request was closed a while ago. Start a new request instead.",
   "TOO_MANY_REOPENS": "This request was opened again several times today. Start a new request instead.",
   "PLAN_FEATURE": "Your salon's plan doesn't have this. See your plan in Subscription.",
-  "BIRTHDAY_NEEDS_YES": "A birthday can be added when the customer says yes to WhatsApp at the counter."
+  "BIRTHDAY_NEEDS_YES": "A birthday can be added when the customer says yes to WhatsApp at the counter.",
+  "HANDOVER_NOT_ALLOWED": "A shop can't be handed over to this number. Ask Clozest support if you need help."
 }

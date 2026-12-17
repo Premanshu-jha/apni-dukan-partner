@@ -33,6 +33,14 @@ export function retryDelay(attempt: number, error: unknown): number {
   return Math.min(1000 * 2 ** attempt, 30_000)
 }
 
+/**
+ * TanStack Query's retry for a counter lookup (a POST, so the client doesn't repeat it): a 503 SERVICE_BUSY is tried
+ * twice more after its Retry-After; anything else isn't (a refusal says why at once).
+ */
+export function retryBusy(failures: number, error: unknown): boolean {
+  return failures < 2 && error instanceof ApiError && error.code === 'SERVICE_BUSY'
+}
+
 export function isApiError(e: unknown, code?: string): e is ApiError {
   return e instanceof ApiError && (code === undefined || e.code === code)
 }

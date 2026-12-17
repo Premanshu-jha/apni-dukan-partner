@@ -1,4 +1,4 @@
-import { messageOf } from '../../api/errors'
+import { isApiError, messageOf } from '../../api/errors'
 import { nextMonthStart, WA_WORDS, type NumberState } from '../../api/whatsapp'
 import { Banner, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
@@ -80,7 +80,7 @@ export function WalkInWhatsApp({
     // Not known: no tick (an untouched tick would end a yes the number may have); the walk-in goes without the fields
     return (
       <p className="text-sm text-warn">
-        {messageOf(number.error)}{' '}
+        {isApiError(number.error, 'SERVICE_BUSY') ? t('day.numberBusy') : messageOf(number.error)}{' '}
         <button type="button" className="inline-flex min-h-12 items-center font-medium text-link underline" onClick={() => void number.refetch()}>
           {t('common.retry')}
         </button>

@@ -211,6 +211,12 @@ describe('the Subscription page', () => {
     expect(screen.queryByText(/^Change plan any time/)).toBeNull()
   })
 
+  it('an AutoPay stop Razorpay hasn’t confirmed yet: "being stopped", never "stopped"', () => {
+    state.sub = sub({ state: 'PAID', razorpayStatus: 'ACTIVE', autoPayStopPending: true }, { autoPayPlan: null })
+    show()
+    expect(screen.getByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeInTheDocument()
+  })
+
   it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {
     state.sub = sub({ state: 'PAID', autoPayFailed: true, razorpayStatus: 'HALTED', canPay: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
     show()

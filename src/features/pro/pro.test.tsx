@@ -253,6 +253,14 @@ describe('the counter’s loyalty line', () => {
     wrap(<CounterLoyaltyLine counter number={{ available: true, count: 3, every: 6, percent: 50, reward: null }} reward={null} kept={false} typed />)
     expect(screen.getByText('Loyalty: this is visit 4 of 6. Visit 6 is 50% off.')).toBeInTheDocument()
   })
+  it('a busy lookup (503 SERVICE_BUSY): one plain line with Try again, never the "no number" line', () => {
+    const retry = vi.fn()
+    wrap(<CounterLoyaltyLine counter number={null} reward={null} kept={false} typed busy retry={retry} />)
+    expect(screen.getByText("Busy right now: we couldn't look this number up. Try again in a moment.")).toBeInTheDocument()
+    expect(screen.queryByText('With their number, this visit counts for loyalty.')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(retry).toHaveBeenCalled()
+  })
   it('W09 and W10: the reward this visit, or kept for the next', () => {
     const { unmount } = wrap(<CounterLoyaltyLine counter number={null} reward={50} kept={false} typed />)
     expect(screen.getByText('Loyalty reward: 50% off this visit.')).toBeInTheDocument()

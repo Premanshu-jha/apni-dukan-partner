@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { ApiError } from '../../api/errors'
 import { useState } from 'react'
 import { daysIn, nextMonthStart, type NumberState } from '../../api/whatsapp'
 import { BirthdayPickers, birthdayText, NO_PICK, picked, type BirthdayPick } from '../customers/Birthday'
@@ -117,5 +118,18 @@ describe('the Customer page’s WhatsApp row', () => {
     expect(waRowText({ ...w, whatsApp: 'STOPPED' }, t)).toBe('Replied STOP on 16 Dec 2026: nothing is sent')
     expect(waRowText({ ...w, whatsApp: 'NO', since: null }, t)).toBe('No: nothing is sent')
     expect(waRowText({ ...w, whatsApp: null, online: true }, t)).toBeNull()
+  })
+})
+
+describe('a busy number lookup (503 SERVICE_BUSY)', () => {
+  it('says so plainly with Try again: no tick, and the walk-in sends nothing for WhatsApp', () => {
+    const refetch = vi.fn()
+    const error = new ApiError(503, { code: 'SERVICE_BUSY', message: 'Busy', details: {} }, 5)
+    render(<WalkInWhatsApp number={{ data: undefined, isPending: false, isError: true, error, refetch }} ticked={false} onTick={() => {}} pick={NO_PICK} onPick={() => {}} disabled={false} />)
+    expect(screen.getByText(/^Busy right now: we couldn't look this number up\. Try again in a moment\./)).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(refetch).toHaveBeenCalled()
+    expect(walkInWaFields(undefined, false, NO_PICK)).toEqual({})
   })
 })

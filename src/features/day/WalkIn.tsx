@@ -392,11 +392,12 @@ export function WalkIn() {
                   setPhoneError(null)
                 }}
               />
-              <CounterLoyaltyLine {...loyalty} />
+              {/* Busy lookups (one count for both): one line, under the WhatsApp part when it shows; its Try again asks both */}
+              <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && wa && isApiError(number.error, 'SERVICE_BUSY'))} />
               {/* Only with a number, on Grow and Pro: the customer's own yes, asked first (none on Start) */}
               {mobile && wa && (
                 <WalkInWhatsApp
-                  number={number}
+                  number={{ data: number.data, isPending: number.isPending, isError: number.isError, error: number.error, refetch: () => { void number.refetch(); if (loyalty.busy) loyalty.retry() } }}
                   ticked={whatsappOk}
                   onTick={(on) => {
                     setWhatsappOk(on)

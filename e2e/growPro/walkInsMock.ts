@@ -54,9 +54,18 @@ export class WalkInsMock implements GrowProPart {
   /** A test can make the number's state fail (500) until it clears this */
   numberDown = false
 
+  /** Numbers with a completed walk-in at this salon: a STOP shows as STOPPED only there (backend d5bd0d2, N5) */
+  completedHere = new Set<string>()
+
   /** A number's state (NO when none) */
   number(phone: string): NumberRecord {
     return this.numbers.get(phone) ?? { whatsApp: 'NO', since: null, birthday: null, wishedOn: null }
+  }
+
+  /** The state as this salon is told it: a STOP where the number never had a completed walk-in here is NO */
+  shown(phone: string): NumberRecord {
+    const r = this.number(phone)
+    return r.whatsApp === 'STOPPED' && !this.completedHere.has(phone) ? { whatsApp: 'NO', since: null, birthday: null, wishedOn: null } : r
   }
 
   setNumber(phone: string, rec: Partial<NumberRecord>) {
@@ -73,7 +82,7 @@ export class WalkInsMock implements GrowProPart {
       return { whatsApp: null, since: null, birthday: grow ? (c.birthday ?? null) : null, online: true, wishedOn: null, canAddBirthday: false }
     }
     if (!c.phone) return { whatsApp: null, since: null, birthday: null, online: false, wishedOn: null, canAddBirthday: false }
-    const r = this.number(c.phone)
+    const r = this.shown(c.phone)
     return {
       whatsApp: r.whatsApp,
       since: r.since,
@@ -143,7 +152,7 @@ export class WalkInsMock implements GrowProPart {
       if (this.numberDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.').then(() => true)
       const phone = walkInPhone(body?.phone)
       if (!phone) return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number').then(() => true)
-      const r = this.number(phone)
+      const r = this.shown(phone)
       await ok(200, {
         whatsApp: r.whatsApp,
         since: r.since,

@@ -354,5 +354,6 @@
   "walkInAboutReward": "சுமார் {duration} · லாயல்டி ரிவார்டுடன்",
   "walkInWaAlready": "{day} அன்று WhatsApp-க்கு சரி சொன்னார். நிறுத்த, கஸ்டமர் WhatsApp-இல் STOP என்று பதில் அனுப்ப வேண்டும்.",
   "walkInBirthdayKnown": "பிறந்தநாள்: {day}",
-  "walkInWaOld": "{day} அன்று ரிமைண்டர்களுக்கு மட்டும் சரி சொன்னார். கீழே உள்ள மெசேஜ்களுக்கு மீண்டும் கேளுங்கள், சரி என்றால் மட்டும் டிக் செய்யுங்கள்."
+  "walkInWaOld": "{day} அன்று ரிமைண்டர்களுக்கு மட்டும் சரி சொன்னார். கீழே உள்ள மெசேஜ்களுக்கு மீண்டும் கேளுங்கள், சரி என்றால் மட்டும் டிக் செய்யுங்கள்.",
+  "numberBusy": "Busy right now: we couldn't look this number up. Try again in a moment."
 }

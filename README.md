@@ -877,6 +877,12 @@ locked card names them (owner only). No feature switches.
   for the leave notices follow the backend's English (`notices/en.properties`, feat/grow-pro cb4de1d); the Ask for leave
   screen has its own sentences (`roster.leave*`); the unused `notifications.weekSummaryBody` is gone. The changed
   English stands in the five other languages until Lakshmi writes them.
+- Backend feat/grow-pro d5bd0d2: the counter's number lookups can be busy (503 `SERVICE_BUSY`): tried again after
+  Retry-After, then one plain line (`day.numberBusy`) with Try again, the number kept, never "no number"; they share one
+  count of 120 an hour (the fake backend too). A STOP shows only where the number has a completed walk-in (the fake
+  backend's `completedHere`). Subscription says an AutoPay stop Razorpay hasn't confirmed is "being stopped"
+  (`autoPayStopPending`, `subscription.autoPayStopPending`). A hand-over to the review number or a test phone: 409
+  `HANDOVER_NOT_ALLOWED` (`error.HANDOVER_NOT_ALLOWED`). English in the five other languages until Lakshmi.
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):
