@@ -842,10 +842,11 @@ export interface PlansView {
   /** Until when an upgrade can start */
   upgradesUntil?: string | null
   /**
-   * Proposed, not on the backend yet (asked of the backend, 17 Dec): with ?app=play, for a salon whose Razorpay AutoPay
-   * was opened from the Play Store app (user choice billing), the external transaction id first reported to Google for
-   * it. The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId) to get the new
-   * externalTransactionToken for a plan change, which POST /plan?app=play then takes. Absent or null: no token is sent.
+   * With ?app=play, for a Razorpay AutoPay the Play Store app opened: the external transaction id its payments name at
+   * Google (its own "s-<subscription>"; for one made by a plan change, or a card changed in place in the app, that
+   * change's "d-<payment>"). The app hands it to Google Play (SubscriptionUpdateParams.setOriginalExternalTransactionId)
+   * to get the change's externalTransactionToken, which POST /plan?app=play then takes. Null on the website, for the
+   * website's AutoPay, and until its first payment is reported (backend feat/grow-pro 7a3cd1c): no token is sent then.
    */
   originalExternalTransactionId?: string | null
 }

@@ -964,7 +964,7 @@ backend's `plans.prices`, never from the app.
   `plans.dropped`; an upgrade in the hour before the cutoff is refused before the tap (`plans.upgradeBlocked`); the
   plan calls send `?app=play` in the Play Store app, and POST `/plan` there carries Google Play's
   `externalTransactionToken` for a salon paying with Razorpay in the app (`PlayBilling.changeExternal`, native level 5,
-  `setOriginalExternalTransactionId`; it needs `plans.originalExternalTransactionId` from the backend, not there yet);
+  `setOriginalExternalTransactionId`, from the view's `plans.originalExternalTransactionId`, backend feat/grow-pro 7a3cd1c);
   an upgrade-only cutoff has its own line (`plans.upgradeTooClose`), and a difference refunded for coming too late says
   so (`plans.droppedRefunding` / `droppedRefunded`); one live region under the radios, pills in their descriptions,
   48 px links and header buttons; no "Free trial until" row once paid past it.

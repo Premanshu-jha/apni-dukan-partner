@@ -308,3 +308,21 @@ for (const lang of ['te', 'hi'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+test('the website never gets the Play Store app’s id and sends no Google token with a change (P49)', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await atSalon(page, context, api, 'OWNER')
+  onGrow(api)
+  // An AutoPay opened in the Play Store app: only ?app=play reads its id
+  api.playOriginalId = 's-sub_LIVE'
+  const view = page.waitForResponse((r) => r.url().endsWith('/api/v1/shops/me/subscription') && r.request().method() === 'GET')
+  await page.goto('/subscription/plan')
+  expect(((await (await view).json()) as { plans: { originalExternalTransactionId: unknown } }).plans.originalExternalTransactionId).toBeNull()
+  await page.getByRole('radio', { name: /Clozest Pro/ }).click()
+  await page.getByRole('button', { name: /^Step 1/ }).click()
+  await expect.poll(() => api.planTokens.length).toBe(1)
+  const sent = api.calls.find((c) => c.method === 'POST' && c.path.startsWith('/api/v1/shops/me/subscription/plan'))!
+  expect(sent.path).toBe('/api/v1/shops/me/subscription/plan')
+  expect(sent.body).toEqual({ plan: 'PRO' })
+  expect(api.planTokens).toEqual([null])
+})

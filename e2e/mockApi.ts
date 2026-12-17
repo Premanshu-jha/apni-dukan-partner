@@ -391,6 +391,14 @@ export class MockApi {
     id: string; fromPlan: string | null; toPlan: string; status: string; amountPaise: number; daysLeft: number; cycleDays: number
     periodEnd: string; orderId: string | null; subscriptionId: string | null; startedAt: string | null; createdAt: number; card: boolean
   } | null = null
+  /**
+   * The salon's Razorpay AutoPay was opened in the Play Store app and its first payment was reported to Google: the
+   * external transaction id its payments name there ("s-<subscription>", or a change's "d-<payment>"). The view sends
+   * it only with ?app=play (PlansView.originalExternalTransactionId); null: the website's AutoPay, or not reported yet.
+   */
+  playOriginalId: string | null = null
+  /** The externalTransactionToken each POST /plan carried, as the backend keeps it: only with ?app=play, else null. */
+  planTokens: Array<string | null> = []
   /** A change dropped this month with money on it (PlanChanges.Dropped), as the view sends it. */
   planDropped: Json | null = null
   /** Razorpay orders and subscriptions made for changes of plan, and the card AutoPays changed in place. */
@@ -893,7 +901,7 @@ export class MockApi {
   }
 
   /** SubscriptionService.PlansView */
-  plansView(): Json {
+  plansView(inPlayApp = false): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
       return { plan: 'START', trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
@@ -917,6 +925,8 @@ export class MockApi {
       dropped: this.planDropped,
       upgradeBlocked: r.blocked ?? (upgradesUntil != null && r.now >= upgradesUntil ? 'PLAN_CHANGE_TOO_CLOSE' : null),
       upgradesUntil: upgradesUntil == null ? null : new Date(upgradesUntil).toISOString(),
+      // Only the Play Store app gets it, and only for an AutoPay it opened (SubscriptionService.originalExternalTransactionId)
+      originalExternalTransactionId: inPlayApp ? this.playOriginalId : null,
     }
   }
 
@@ -939,7 +949,7 @@ export class MockApi {
   }
 
   /** SubscriptionController's plan calls (PlanChanges): change, the difference's answer, the new AutoPay's answer. */
-  private planCall(p: string, b: Json | undefined, ok: (status: number, json?: unknown) => Promise<void>, fail: (status: number, code: string, message: string, details?: Json) => Promise<void>) {
+  private planCall(p: string, b: Json | undefined, ok: (status: number, json?: unknown) => Promise<void>, fail: (status: number, code: string, message: string, details?: Json) => Promise<void>, inPlayApp = false) {
     if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
     if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
     const s = this.subscription
@@ -953,6 +963,8 @@ export class MockApi {
       { plan: w.toPlan, status: w.status, startedAt: w.startedAt ?? new Date(w.createdAt).toISOString(), approveBy: new Date(Date.parse(w.periodEnd) - 25 * 3_600_000).toISOString() })
     if (p === '/shops/me/subscription/plan') {
       const to = String(b?.plan ?? '')
+      // Google's token is taken only from the Play Store app (?app=play); from anywhere else it is ignored
+      const token = inPlayApp && typeof b?.externalTransactionToken === 'string' && b.externalTransactionToken.trim() ? b.externalTransactionToken.trim() : null
       if (!['START', 'GROW', 'PRO'].includes(to)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
       if (this.planPrices[to] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
       const r = this.planRules()
@@ -1003,6 +1015,7 @@ export class MockApi {
       const diff = c.fromPlan ? this.planPrices[to] - this.planPrices[c.fromPlan] : 0
       const amount = c.amountPaise / 100
       const prefill = { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }
+      this.planTokens.push(token)
       return ok(200, {
         changeId: c.id, plan: to, kind: !c.fromPlan ? 'TRIAL' : diff > 0 ? 'UPGRADE' : diff < 0 ? 'DOWNGRADE' : 'SAME', step,
         amountRupees: amount, diffRupees: diff, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -1033,7 +1046,7 @@ export class MockApi {
           c.status = 'DONE'
         }
       }
-      return ok(200, this.subscriptionView())
+      return ok(200, this.subscriptionView(inPlayApp))
     }
     if (p === '/shops/me/subscription/plan/confirm') {
       const c = this.planChange
@@ -1042,17 +1055,17 @@ export class MockApi {
         c.status = 'APPROVED'
         c.startedAt ??= new Date().toISOString()
       }
-      return ok(200, this.subscriptionView())
+      return ok(200, this.subscriptionView(inPlayApp))
     }
     return fail(404, 'NOT_FOUND', `No mock for POST ${p}`)
   }
 
   /** SubscriptionService.view: the salon's subscription as the partner app gets it. */
-  subscriptionView(): Json {
+  subscriptionView(inPlayApp = false): Json {
     const s = this.subscription
     const base = {
       pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(),
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp),
     }
     if (!s) {
       return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }
@@ -2896,7 +2909,7 @@ export class MockApi {
     // ---------- the salon's subscription (SubscriptionController) ----------
     if (p === '/shops/me/subscription' && method === 'GET') {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
-      return ok(200, this.subscriptionView())
+      return ok(200, this.subscriptionView(url.searchParams.get('app') === 'play'))
     }
     // The backend refuses unknown JSON fields (fail-on-unknown-properties): only what each call takes
     const takes: Record<string, string[]> = {
@@ -2910,7 +2923,7 @@ export class MockApi {
       const unknown = Object.keys(body as Json).find((k) => !takes[p].includes(k))
       if (unknown) return fail(400, 'MALFORMED_JSON', `Unrecognized field "${unknown}"`)
     }
-    if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail)
+    if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail, url.searchParams.get('app') === 'play')
     if (p === '/shops/me/subscription/checkout' && method === 'POST') {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')

@@ -631,6 +631,17 @@ describe('the review round (Neha, Ananya)', () => {
     await waitFor(() => expect(state.change).toHaveBeenCalledWith('PRO'))
   })
 
+  it('in the app, step 2 of a change waiting for that plan asks Google for no new token (the change keeps its own)', async () => {
+    state.app = true
+    state.sub = sub({}, { plan: 'PRO', change: waiting({}), inAppProducts: { PRO: 'clozest_pro' }, originalExternalTransactionId: 'd-pay_K1' })
+    state.change.mockResolvedValue(checkout({ step: 'APPROVE_AUTOPAY', difference: null, autoPay: { keyId: 'k', subscriptionId: 'sub_new' } }))
+    state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' }))
+    await waitFor(() => expect(state.change).toHaveBeenCalledWith('PRO'))
+    expect(state.changeExternal).not.toHaveBeenCalled()
+  })
+
   it('on the website, or without the id from the backend: no token is asked for', async () => {
     state.sub = sub({}, { inAppProducts: { PRO: 'clozest_pro' }, originalExternalTransactionId: 's-sub_1' })
     state.change.mockResolvedValue(checkout())
