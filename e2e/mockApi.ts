@@ -1,5 +1,6 @@
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
+import { GrowProMock, type PlanName } from './growPro'
 import { dashboardView, type DashboardState } from './dashboardMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -314,6 +315,8 @@ export class MockApi {
   loseAnswersOf: RegExp = /$^/
   /** The kirana counter's fake (/kirana/...): its products, bills, khata and UPI ID. */
   kirana = new KiranaMock()
+  /** The Grow and Pro endpoints (e2e/growPro: a part per stream). */
+  growPro = new GrowProMock()
   role: Role = 'OWNER'
   services: Json[] = SERVICES.map((s) => ({ ...s, createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z' }))
   staff: Json[] = [
@@ -621,6 +624,18 @@ export class MockApi {
       this.staff[1].loginPhone = this.user.phone
     }
     if (role === 'HELPER') this.walkIns = false
+  }
+
+  /**
+   * The salon on {@code plan} for a paid month (AutoPay on it, paid until 12 days from now): what Grow and Pro tests
+   * start from. A trial (approvedSalon) is already Grow.
+   */
+  onPlan(plan: PlanName) {
+    const paidUntil = new Date(Date.now() + 12 * 86_400_000).toISOString()
+    this.subscription = {
+      trialEndsAt: new Date(Date.now() - 18 * 86_400_000).toISOString(), paidUntil, status: 'ACTIVE', subscriptionId: 'sub_plan', madeAt: Date.now() - 18 * 86_400_000,
+      plan, paidPlan: plan,
+    }
   }
 
   /**
@@ -1342,6 +1357,15 @@ export class MockApi {
       if (this.shop.type !== 'KIRANA') return fail(409, 'NOT_A_KIRANA', 'This is only for kirana shops.')
       this.kirana.regDocFile = (id) => this.files.some((f) => f.id === id && f.purpose === 'REG_DOC')
       return this.kirana.handle(p, method, url, body, { userId: this.user.id, name: this.user.name ?? '', role: this.role, shopName: this.shop.name as string, editLocked: this.editLocked(), status: this.shop.status as string }, (st, j) => ok(st, j), fail)
+    }
+
+    // ---------- Grow and Pro (e2e/growPro, backend feat/grow-pro docs/grow-pro/api.md): a salon's people ----------
+    if (this.shop && this.shop.type !== 'KIRANA' && (p.startsWith('/salon/') || p.startsWith('/help/callback'))) {
+      const me = {
+        userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
+        plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
+      }
+      if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
     // ---------- changing the phone number (AuthService.sendPhoneChangeCode, changePhone), in its order ----------
