@@ -360,7 +360,7 @@ export class MockApi {
   /** The walk-ins asked for (their bodies), oldest first. */
   walkInRequests: Record<string, unknown>[] = []
   /** This person's day summaries (SalonSummaries): both on until switched off. */
-  summaries = { morning: true, evening: true }
+  summaries = { morning: true, evening: true, weekly: true }
   /** The owner's "Get found on Google Maps too" card (GoogleListingService): shown while true. */
   googleMissing = false
   /** The owner's answer to that card. */
@@ -422,6 +422,8 @@ export class MockApi {
         priceIsFrom: v.priceIsFrom,
         listPricePaise: covered ? v.pricePaise : null,
         offerUntil: covered ? (o.until ?? null) : null,
+        // api.md §4.3: every item says how it is priced (GET has no number: an offer or the own price)
+        pricedAs: covered ? 'OFFER' : 'LIST',
       }
     })
   }
@@ -1371,6 +1373,8 @@ export class MockApi {
       }
       // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
       this.growPro.roster.host = this
+      // Stream C: the walk-in prices a number's loyalty is priced from (Megha)
+      this.growPro.pro.basePrices = () => (this.walkInPricesDown ? null : this.walkInPricesNow())
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
     }
 
@@ -2719,12 +2723,19 @@ export class MockApi {
       )
     }
     if (p === '/salon/summaries') {
-      // SalonSummaries: anyone of the salon; a field left out stays as it is
+      // SalonSummaries: anyone of the salon; a field left out stays as it is. `weekly` (api.md §5, Megha): the Monday
+      // summary, the owner on Pro (null for anyone else); a PUT with it from anyone else: 403 OWNER_ONLY / 409 PLAN_FEATURE
+      const weeklyHere = this.role === 'OWNER' && this.plansView().plan === 'PRO'
       if (method === 'PUT') {
+        const extra = Object.keys((body ?? {}) as Json).find((k) => !['morning', 'evening', 'weekly'].includes(k))
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `Unrecognized field "${extra}"`)
+        if (body.weekly !== undefined && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+        if (body.weekly !== undefined && !weeklyHere) return fail(409, 'PLAN_FEATURE', 'This is part of Clozest Grow and Pro.')
         if (typeof body.morning === 'boolean') this.summaries.morning = body.morning
         if (typeof body.evening === 'boolean') this.summaries.evening = body.evening
+        if (typeof body.weekly === 'boolean') this.summaries.weekly = body.weekly
       }
-      return ok(200, { ...this.summaries })
+      return ok(200, { morning: this.summaries.morning, evening: this.summaries.evening, weekly: weeklyHere ? this.summaries.weekly : null })
     }
     if (p === '/salon/walk-ins') {
       if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
@@ -2741,7 +2752,8 @@ export class MockApi {
       }
       this.walkInRequests.push(body)
       // SalonDayService.addWalkIn: the total the screen showed must still be the price now (nothing added otherwise)
-      const total = this.walkInPricesNow().filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
+      // Priced for the number (a Pro loyalty reward: api.md §4.3, e2e/growPro/proMock.ts), as the screen showed
+      const total = this.growPro.pro.pricedFor(this.walkInPricesNow(), body.phone, (this.plansView().plan as PlanName) ?? 'START').prices.filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
         .reduce((t, x) => t + (x.pricePaise as number), 0)
       if (body.expectedPricePaise != null && body.expectedPricePaise !== total) {
         return fail(409, 'PRICE_CHANGED', 'The price changed just now. Check the new total with the customer, then add again.', { pricePaise: total })

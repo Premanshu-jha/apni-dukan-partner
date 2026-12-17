@@ -9,6 +9,7 @@ import { SkippedStepsRow } from '../guide/SkippedStepsRow'
 import { useBarbersWeekRow } from '../roster/rows'
 import { useLoyaltyRow } from '../loyalty/rows'
 import { usePlanFeatures } from '../subscription/features'
+import { SalonLockedCard } from '../pro/SalonLocked'
 
 /** The salon's setup: what it offers, who works, and the booking rules. Owner edits; helpers look. */
 export function SetupHub() {
@@ -100,6 +101,7 @@ export function SetupHub() {
           </li>
         ))}
       </ul>
+      <SalonLockedCard />
     </Page>
   )
 }

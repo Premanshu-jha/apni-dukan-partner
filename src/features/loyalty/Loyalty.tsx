@@ -1,11 +1,238 @@
-import { Page } from '../../components/ui'
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
+import { Navigate, useLocation } from 'react-router'
+import { isApiError, messageOf } from '../../api/errors'
+import { LOYALTY_EVERY, LOYALTY_PERCENT, loyaltyApi, proKeys, useLoyalty, type LoyaltyReward, type LoyaltyView } from '../../api/pro'
+import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
+import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
 import { useT } from '../../i18n'
+import { dayLabel, fullDate, todayIst } from '../../lib/ist'
+import { unsavedWarning } from '../../lib/unsaved'
+import { cameFrom } from '../shop/Register'
+import { usePlanFeatures } from '../subscription/features'
+
+/** A typed number within the rule's limits, or null (empty, not a whole number, outside them). */
+export function ruleNumber(text: string, limits: { min: number; max: number }): number | null {
+  if (!/^\d{1,3}$/.test(text)) return null
+  const n = Number(text)
+  return n >= limits.min && n <= limits.max ? n : null
+}
+
+/** "1,250" for a reward's rupees off (rewardRow puts the ₹ in front). */
+function amount(paise: number): string {
+  const digits = paise % 100 === 0 ? 0 : 2
+  return (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
+/** "Today", "Wed 16 Dec", or "16 Dec 2025" in another year. */
+function rewardDay(day: string): string {
+  return day.slice(0, 4) === todayIst().slice(0, 4) ? dayLabel(day) : fullDate(day)
+}
 
 /**
- * Loyalty (Y01–Y06): the rule (owner changes it; helpers read), what customers see, and the rewards given. Pro (the
- * route's PlanOnly). Stream C (Megha) owns this file; this is the route's placeholder from the shared pieces (Kavya).
+ * Loyalty (Y01–Y06), Pro (the route's PlanOnly): the rule (every Nth visit P% off: on from the first day of Pro, 6th
+ * visit 50% by default), what customers see (their terms, before any visit counts), and the rewards given, newest
+ * first, 30 a page (the owner's check: who, how much, which day, which barber). The owner changes the two numbers
+ * (`sees('LOYALTY_EDIT')`); helpers read. A change not saved asks before leaving.
  */
 export function Loyalty() {
   const t = useT()
-  return <Page title={t('loyalty.title')} back="/setup">{null}</Page>
+  const location = useLocation()
+  const q = useLoyalty()
+  const first = q.data?.pages[0]
+  const back = cameFrom(location, '/setup')
+  if (first?.available && first.every != null && first.percent != null) {
+    return <LoyaltyBody view={{ ...first, every: first.every, percent: first.percent }} rewards={q} back={back} />
+  }
+  return (
+    <Page back={back} title={t('loyalty.title')}>
+      {q.isPending ? (
+        <Loading />
+      ) : q.isError && !q.data ? (
+        <ErrorState message={messageOf(q.error)} onRetry={() => void q.refetch()} />
+      ) : (
+        // The salon left Pro meanwhile: the screen goes with the plan (as PlanOnly does)
+        <Navigate to="/setup" replace />
+      )}
+    </Page>
+  )
+}
+
+function LoyaltyBody({
+  view,
+  rewards,
+  back,
+}: {
+  view: LoyaltyView & { every: number; percent: number }
+  rewards: ReturnType<typeof useLoyalty>
+  back: string
+}) {
+  const t = useT()
+  const qc = useQueryClient()
+  const features = usePlanFeatures()
+  const owner = features.sees('LOYALTY_EDIT')
+  const [every, setEvery] = useState(String(view.every))
+  const [percent, setPercent] = useState(String(view.percent))
+  // A rule saved meanwhile on another phone (read again on focus): taken while nothing is typed here; what the owner
+  // typed is never overwritten (React's "adjust state while rendering")
+  const [base, setBase] = useState({ every: view.every, percent: view.percent })
+  if (base.every !== view.every || base.percent !== view.percent) {
+    setBase({ every: view.every, percent: view.percent })
+    if (every === String(base.every) && percent === String(base.percent)) {
+      setEvery(String(view.every))
+      setPercent(String(view.percent))
+    }
+  }
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [fieldError, setFieldError] = useState<{ every?: string; percent?: string }>({})
+  const [saved, setSaved] = useState<{ every: number; percent: number } | null>(null)
+  const savedRef = useRef<HTMLDivElement>(null)
+  const everyN = ruleNumber(every, LOYALTY_EVERY)
+  const percentN = ruleNumber(percent, LOYALTY_PERCENT)
+  const changed = owner && (every !== String(view.every) || percent !== String(view.percent))
+  const everyError = fieldError.every ?? (changed && everyN === null ? t('loyalty.badEvery') : undefined)
+  const percentError = fieldError.percent ?? (changed && percentN === null ? t('loyalty.badPercent') : undefined)
+  // The terms customers see: the typed rule once it is a valid one, else the saved rule (Y04)
+  const shownEvery = changed && everyN !== null && percentN !== null ? everyN : view.every
+  const shownPercent = changed && everyN !== null && percentN !== null ? percentN : view.percent
+
+  async function save() {
+    if (everyN === null || percentN === null) return
+    setBusy(true)
+    setError(null)
+    setFieldError({})
+    try {
+      const answer = await loyaltyApi.set(everyN, percentN)
+      // The rule and the first page of rewards, as the backend now has them
+      qc.setQueryData<InfiniteData<LoyaltyView, unknown>>(proKeys.loyalty, { pages: [answer], pageParams: [null] })
+      setEvery(String(answer.every ?? everyN))
+      setPercent(String(answer.percent ?? percentN))
+      setSaved({ every: answer.every ?? everyN, percent: answer.percent ?? percentN })
+      requestAnimationFrame(() => savedRef.current?.focus())
+    } catch (e) {
+      if (isApiError(e, 'VALIDATION_FAILED') && (e.details.every !== undefined || e.details.percent !== undefined)) {
+        setFieldError({
+          ...(e.details.every !== undefined ? { every: t('loyalty.badEvery') } : {}),
+          ...(e.details.percent !== undefined ? { percent: t('loyalty.badPercent') } : {}),
+        })
+      } else {
+        setError(messageOf(e))
+        // Not on Pro any more: the screen goes with the plan
+        if (isApiError(e, 'PLAN_FEATURE')) features.retry()
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const items = rewards.data?.pages.flatMap((p) => p.rewards) ?? []
+  const pager = useShowMore('loyalty rewards', items.length, rewards.isFetchingNextPage)
+
+  return (
+    <Page
+      back={back}
+      title={t('loyalty.title')}
+      leaveWarning={unsavedWarning(changed)}
+      footer={
+        changed ? (
+          <div className="flex flex-col gap-2">
+            {/* A refusal says why next to the button, not under the list */}
+            {error && <ErrorBanner message={error} />}
+            <Button className="w-full" busy={busy} disabled={everyN === null || percentN === null} onClick={() => void save()}>
+              {t('loyalty.save')}
+            </Button>
+          </div>
+        ) : undefined
+      }
+    >
+      {saved && !changed && (
+        <div ref={savedRef} tabIndex={-1} className="outline-none">
+          <Banner tone="good">{t('loyalty.saved', saved)}</Banner>
+        </div>
+      )}
+      <p className="text-sm text-muted">{t('loyalty.intro')}</p>
+      {owner ? (
+        <Card className="flex flex-col gap-3">
+          <Field
+            id="loyalty-every"
+            label={t('loyalty.everyLabel')}
+            inputMode="numeric"
+            maxLength={3}
+            value={every}
+            hint={t('loyalty.everyHint')}
+            error={everyError}
+            onChange={(e) => {
+              setEvery(e.target.value.replace(/\D/g, ''))
+              setFieldError((f) => ({ ...f, every: undefined }))
+              setSaved(null)
+            }}
+          />
+          <Field
+            id="loyalty-percent"
+            label={t('loyalty.percentLabel')}
+            inputMode="numeric"
+            maxLength={3}
+            value={percent}
+            hint={t('loyalty.percentHint')}
+            error={percentError}
+            onChange={(e) => {
+              setPercent(e.target.value.replace(/\D/g, ''))
+              setFieldError((f) => ({ ...f, percent: undefined }))
+              setSaved(null)
+            }}
+          />
+          {changed && <p className="text-sm text-muted">{t('loyalty.changeNote')}</p>}
+        </Card>
+      ) : (
+        <Card className="flex flex-col gap-1">
+          <p className="text-lg font-semibold">{t('loyalty.rule', { every: view.every, percent: view.percent })}</p>
+          <p className="text-sm text-muted">{t('setup.ownerOnlyChange')}</p>
+        </Card>
+      )}
+      <p className="text-sm text-muted">{t('loyalty.startsFrom')}</p>
+      <Card className="flex flex-col gap-1">
+        <p className="font-medium">{t('loyalty.customersSee')}</p>
+        <p className="text-sm">{t('loyalty.terms', { every: shownEvery, percent: shownPercent })}</p>
+      </Card>
+      <h2 className="font-display text-lg font-semibold">{t('loyalty.rewardsTitle')}</h2>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted">{t('loyalty.rewardsNone')}</p>
+      ) : (
+        <div ref={pager.listRef} aria-busy={rewards.isFetchingNextPage}>
+          <ul className="flex flex-col gap-2" aria-label={t('loyalty.rewardsTitle')}>
+            {items.map((r, i) => (
+              <Reward key={`${r.day}-${i}`} reward={r} index={i} />
+            ))}
+          </ul>
+        </div>
+      )}
+      <ShowMoreFooter
+        label={t('ratings.showMore')}
+        loadingLabel={t('day.loadingMore')}
+        more={rewards.hasNextPage}
+        busy={rewards.isFetchingNextPage}
+        failed={rewards.isFetchNextPageError}
+        offline={pager.offline}
+        refreshFailed={rewards.isRefetchError}
+        error={rewards.error}
+        onShowMore={() => pager.showMore(rewards.fetchNextPage)}
+        onRetryRefresh={() => void rewards.refetch()}
+      />
+      {error && !changed && <ErrorBanner message={error} />}
+    </Page>
+  )
+}
+
+function Reward({ reward: r, index }: { reward: LoyaltyReward; index: number }) {
+  const t = useT()
+  return (
+    <li data-index={index} className={`flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3 ${OFFSCREEN_CHEAP}`}>
+      <p className="break-words">{t('loyalty.rewardRow', { name: r.name ?? t('ratings.customer'), percent: r.percent, amount: amount(r.offPaise) })}</p>
+      <p className="text-sm text-muted">
+        {rewardDay(r.day)}
+        {r.barber ? ` · ${t('customers.withBarber', { name: r.barber })}` : ''}
+      </p>
+    </li>
+  )
 }
