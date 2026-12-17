@@ -57,5 +57,6 @@
   "typeSALON_LEAVE_DECLINED": "आपकी छुट्टी की रिक्वेस्ट पर ना कहा गया",
   "typeSALON_WEEK_SUMMARY": "पिछला हफ़्ता",
   "weekSummaryBody": "{visits} विज़िट (उससे पहले का हफ़्ता: {before}), ₹{income} दर्ज, {newCustomers} नए ग्राहक।",
-  "typeSALON_LEAVE_CLOSED": "आपकी छुट्टी की रिक्वेस्ट बंद हो गई। मालिक से पूछें।"
+  "typeSALON_LEAVE_CLOSED": "आपकी छुट्टी की रिक्वेस्ट बंद हो गई। मालिक से पूछें।",
+  "typeSALON_LEAVE_LAPSED": "Your leave request wasn't answered in time. Ask the owner."
 }
