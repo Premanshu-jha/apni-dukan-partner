@@ -164,8 +164,22 @@ describe('the Subscription page', () => {
     expect(new Set(radios.map((r) => r.getAttribute('name'))).size).toBe(1)
     // Nothing preselected (P56): no radio checked, the button waits, no price under it
     radios.forEach((r) => expect(r).not.toBeChecked())
-    expect(screen.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: /Set up AutoPay|Pay ₹/ })).toBeNull()
+    // What to do as plain text at full contrast (not inside a faded button); the button waits but Tab still reaches it
+    const line = screen.getByText('Pick a plan above first')
+    expect(line.tagName).toBe('P')
+    expect(line.className).not.toMatch(/opacity|text-muted/)
+    const waiting = screen.getByRole('button', { name: 'Set up AutoPay' })
+    expect(waiting).toBeEnabled()
+    expect(waiting).toHaveAttribute('aria-disabled', 'true')
+    expect(waiting).toHaveAccessibleDescription('Pick a plan above first')
+    expect(waiting.className).not.toMatch(/bg-action/)
+    waiting.focus()
+    expect(waiting).toHaveFocus()
+    fireEvent.click(waiting)
+    expect(state.checkout).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: /Set up AutoPay:|Pay ₹/ })).toBeNull()
+    // In the trial the pill keeps the brand tone
+    expect(screen.getByText('In your free trial').className).toContain('bg-brand/15')
     expect(screen.queryByText(/Nothing is taken today/)).toBeNull()
     expect(screen.getByText('In your free trial')).toBeInTheDocument()
     expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Pro.')).toBeInTheDocument()
@@ -175,7 +189,8 @@ describe('the Subscription page', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
     expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).toBeEnabled()
-    expect(screen.queryByRole('button', { name: 'Pick a plan above first' })).toBeNull()
+    expect(screen.queryByText('Pick a plan above first')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).not.toHaveAttribute('aria-disabled')
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
     expect(screen.getByText(/the first ₹499 on 29 Dec 2026/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
@@ -252,7 +267,7 @@ describe('the Subscription page', () => {
       ['Basic visit history', "Each customer's past visits; visits per day and busy hours on the Dashboard"],
       ['Staff scheduling', "Barbers' week and leave requests"],
       ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
-      ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; a Monday summary'],
+      ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; every Monday, a summary of last week'],
       ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
       ['Priority support', 'We answer Pro salons first, and the owner can ask us to call back'],
     ]) {
@@ -296,8 +311,11 @@ describe('the Subscription page', () => {
     expect(screen.getByText('Clozest Start', { selector: 'p.text-2xl' })).toBeInTheDocument()
     expect(screen.getByText('Until you pay, your salon has the features of Clozest Start. Nothing is deleted.')).toBeInTheDocument()
     screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked())
-    expect(screen.getByText('Your trial plan')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+    // After the trial the pill is muted: no brand accent pushing one plan (Ananya)
+    expect(screen.getByText('Your trial plan').className).toContain('bg-raised text-muted')
+    expect(screen.getByText('Your trial plan').className).not.toContain('bg-brand')
+    expect(screen.getByText('Pick a plan above first').tagName).toBe('P')
+    expect(screen.getByRole('button', { name: 'Pay now' })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.queryByRole('button', { name: /^Pay ₹/ })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
     expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeEnabled()

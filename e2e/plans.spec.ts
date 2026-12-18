@@ -246,7 +246,8 @@ test('in the trial the owner picks Start: the checkout is for Start, and the tri
   await atSalon(page, context, api, 'OWNER')
   await page.goto('/subscription')
   await expect(page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).not.toBeChecked()
-  await expect(page.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+  await expect(page.getByText('Pick a plan above first')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Set up AutoPay', exact: true })).toHaveAttribute('aria-disabled', 'true')
   await page.getByRole('radio', { name: /^Clozest Start / }).check()
   await page.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }).click()
   await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toContainText('Clozest Start: ₹499 a month, first payment on')
@@ -289,8 +290,8 @@ test('a helper sees the plan and one owner line; no radios, no Change plan, no l
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()
 })
 
-for (const lang of ['te', 'hi'] as const) {
-  test(`at 360 px with 130% text in ${lang}: Subscription and Change plan run past no edge`, async ({ page, context, api }) => {
+for (const lang of ['en', 'te', 'hi'] as const) {
+  test(`at 360 px with 130% text in ${lang}: Subscription (in the trial, after it, on Grow) and Change plan run past no edge`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 780 })
     await signedIn(context, api)
     await context.addInitScript((l) => {
@@ -298,8 +299,19 @@ for (const lang of ['te', 'hi'] as const) {
       document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
     }, lang)
     api.approvedSalon('OWNER')
-    onGrow(api)
     const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    // In the trial and after it (nothing picked: the pick-first line and the waiting button; then a plan picked)
+    for (const ended of [false, true]) {
+      if (ended) api.subscription!.trialEndsAt = new Date(Date.now() - DAY).toISOString()
+      await page.goto('/subscription')
+      await expect(page.getByRole('radio')).toHaveCount(3)
+      await expect(page.locator('main button[aria-disabled="true"]')).toBeVisible()
+      expect(await past()).toEqual([])
+      await page.getByRole('radio').last().check()
+      await expect(page.locator('main button[aria-disabled="true"]')).toHaveCount(0)
+      expect(await past()).toEqual([])
+    }
+    onGrow(api)
     await page.goto('/subscription')
     await expect(page.getByRole('region').last()).toBeVisible()
     expect(await past()).toEqual([])

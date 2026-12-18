@@ -41,3 +41,22 @@ test('other buttons are disabled while busy, as before', () => {
   )
   expect(screen.getByRole('button', { name: /Retry/ })).toBeDisabled()
 })
+
+test('waiting for a step first: grey at full contrast (never faded), still focusable (aria-disabled), and a tap does nothing', () => {
+  const onClick = vi.fn()
+  render(
+    <Button waiting onClick={onClick}>
+      Pay now
+    </Button>,
+  )
+  const button = screen.getByRole('button', { name: 'Pay now' })
+  expect(button).toBeEnabled()
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  expect(button).toHaveClass('bg-raised', 'text-muted', 'cursor-not-allowed')
+  expect(button).not.toHaveClass('bg-action')
+  expect(button.className).not.toMatch(/(^| )opacity-/)
+  button.focus()
+  expect(button).toHaveFocus()
+  fireEvent.click(button)
+  expect(onClick).not.toHaveBeenCalled()
+})
