@@ -340,7 +340,7 @@
   "walkInKeptWa": "அவர்களுக்கு 1 மணி நேரம் முன்பு WhatsApp ரிமைண்டர் வரும்.",
   "walkInLoyaltyNumber": "அவர்களின் நம்பர் கொடுத்தால், இந்த வருகை லாயல்டியில் எண்ணப்படும்.",
   "walkInLoyaltyCount": "லாயல்டி: இது {every}-இல் {count}-வது வருகை. {every}-வது வருகைக்கு {percent}% தள்ளுபடி.",
-  "walkInLoyaltyCountSince": "Loyalty: this is visit {count} of {every}, counted since {day}. Visit {every} is {percent}% off.",
+  "walkInLoyaltyCountSince": "லாயல்டி: இது {every}-இல் {count}-வது வருகை, {day} முதல் எண்ணியது. {every}-வது வருகைக்கு {percent}% தள்ளுபடி.",
   "walkInRewardToday": "லாயல்டி ரிவார்டு: இந்த வருகைக்கு {percent}% தள்ளுபடி.",
   "walkInRewardKept": "இன்று ஆஃபர் விலை குறைவு, அதனால் லாயல்டி ரிவார்டு அடுத்த வருகைக்கு இருக்கும்.",
   "rewardPrice": "லாயல்டி ரிவார்டு",

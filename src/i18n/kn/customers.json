@@ -59,7 +59,7 @@
   "birthdaySheetTitle": "{name} ಅವರ ಹುಟ್ಟುಹಬ್ಬ",
   "loyaltyLabel": "ಲಾಯಲ್ಟಿ",
   "loyaltyCount": "{every} ರಲ್ಲಿ {count} ಭೇಟಿಗಳು",
-  "loyaltyCountSince": "{count} of {every} visits, counted since {day}",
+  "loyaltyCountSince": "{every} ರಲ್ಲಿ {count} ಭೇಟಿಗಳು, {day} ರಿಂದ ಎಣಿಸಿದವು",
   "loyaltyDue": "ಮುಂದಿನ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ",
   "loyaltyRewards": {"one": "{count} ರಿವಾರ್ಡ್ ಕೊಡಲಾಗಿದೆ", "other": "{count} ರಿವಾರ್ಡ್‌ಗಳನ್ನು ಕೊಡಲಾಗಿದೆ"},
   "loyaltyNoNumber": "ವಾಕ್-ಇನ್‌ಗಳು ನಂಬರ್ ಕೊಟ್ಟರೆ ಮಾತ್ರ ಲಾಯಲ್ಟಿಗೆ ಎಣಿಕೆಯಾಗುತ್ತವೆ.",

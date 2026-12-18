@@ -340,7 +340,7 @@
   "walkInKeptWa": "ಅವರಿಗೆ 1 ಗಂಟೆ ಮೊದಲು WhatsApp ರಿಮೈಂಡರ್ ಬರುತ್ತದೆ.",
   "walkInLoyaltyNumber": "ಅವರ ನಂಬರ್ ಕೊಟ್ಟರೆ, ಈ ಭೇಟಿ ಲಾಯಲ್ಟಿಗೆ ಎಣಿಕೆಯಾಗುತ್ತದೆ.",
   "walkInLoyaltyCount": "ಲಾಯಲ್ಟಿ: ಇದು {every} ರಲ್ಲಿ {count}ನೇ ಭೇಟಿ. {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
-  "walkInLoyaltyCountSince": "Loyalty: this is visit {count} of {every}, counted since {day}. Visit {every} is {percent}% off.",
+  "walkInLoyaltyCountSince": "ಲಾಯಲ್ಟಿ: ಇದು {every} ರಲ್ಲಿ {count}ನೇ ಭೇಟಿ, {day} ರಿಂದ ಎಣಿಕೆ. {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
   "walkInRewardToday": "ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್: ಈ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
   "walkInRewardKept": "ಇಂದು ಆಫರ್ ಬೆಲೆ ಕಡಿಮೆ ಇದೆ, ಹಾಗಾಗಿ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಮುಂದಿನ ಭೇಟಿಗೆ ಉಳಿಯುತ್ತದೆ.",
   "rewardPrice": "ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್",
