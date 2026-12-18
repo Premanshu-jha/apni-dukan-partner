@@ -471,3 +471,35 @@ for (const lang of ['te', 'ta'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+test('the plan cards: each of his words with what it gives; Smart reminders names WhatsApp only once it goes out', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/subscription')
+  await expect(page.getByText("Barbers' week and leave requests").first()).toBeVisible()
+  await expect(page.getByText('In every plan: offers, walk-ins, ratings and closed days.').first()).toBeVisible()
+  await expect(page.getByText('WhatsApp reminders and birthday wishes to walk-ins who say yes, timed to each customer').first()).toBeVisible()
+  api.growPro.walkIns.live = false
+  await page.reload()
+  await expect(page.getByText("Come-back reminders timed to each customer's own visits").first()).toBeVisible()
+  await expect(page.getByText(/WhatsApp reminders and birthday wishes/)).toHaveCount(0)
+})
+
+for (const lang of ['te', 'ta', 'hi'] as const) {
+  test(`at 360 px with 130% text in ${lang}: the plan cards with their plain lines run past no edge`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signedIn(context, api)
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    api.approvedSalon('OWNER')
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+    await page.goto('/subscription')
+    await expect(page.locator('fieldset li').first()).toBeVisible()
+    expect(await past()).toEqual([])
+    api.onPlan('GROW')
+    await page.reload()
+    await expect(page.locator('main li').first()).toBeVisible()
+    expect(await past()).toEqual([])
+  })
+}

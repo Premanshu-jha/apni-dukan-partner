@@ -20,6 +20,15 @@ function capOf(caps: Caps, plan: PlanName): number {
   return caps?.[plan] ?? 0
 }
 
+/**
+ * The plain line under each of the plan's words: what it gives, as the code has it (backend SalonFeatures, the
+ * Dashboard's sections per plan, the loyalty rule). Smart reminders names WhatsApp only once it goes out (`live`).
+ */
+export function featureHow(feature: string, live: boolean): string {
+  if (feature === 'plans.fReminders') return live ? 'plans.fRemindersHowWa' : 'plans.fRemindersHow'
+  return `${feature}How`
+}
+
 function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
   const t = useT()
   const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
@@ -27,11 +36,17 @@ function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
   return (
     <>
       {p.lead && <p className="text-sm text-muted">{t(p.lead)}</p>}
-      <ul className="ml-5 list-disc text-sm">
+      <ul className="ml-5 flex list-disc flex-col gap-1 text-sm">
         {p.features.map((f) => (
-          <li key={f}>{t(f)}</li>
+          <li key={f}>
+            {/* His words as the heading, and under each what it really gives (from the code) */}
+            {t(f)}
+            <span className="block text-xs text-muted">{t(featureHow(f, live))}</span>
+          </li>
         ))}
       </ul>
+      {/* The everyday tools are in every plan (none of them depends on the plan) */}
+      {plan === 'START' && <p className="text-xs text-muted">{t('plans.fEveryPlan')}</p>}
       {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
       {/* The WhatsApp caps, under Grow's and Pro's lists (S01, S03): Pooja's line, the numbers from the backend */}
       {/* Only once WhatsApp goes out (backend #132: while it isn't set up, nothing is promised) */}

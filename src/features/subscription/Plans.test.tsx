@@ -6,6 +6,7 @@ import { ApiError } from '../../api/errors'
 import { CheckoutStopped } from '../../lib/razorpay'
 import { ChangePlanPage } from './ChangePlanPage'
 import { settled } from './planChange'
+import { featureHow } from './PlanParts'
 import { exact, quote } from './plans'
 import { SubscriptionPage } from './SubscriptionPage'
 import { summary } from './text'
@@ -222,6 +223,34 @@ describe('the Subscription page', () => {
     show()
     expect(screen.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeInTheDocument()
     expect(screen.queryByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeNull()
+  })
+
+  it('each of his plan words keeps its heading, with one plain line under it of what it gives; the everyday tools under Start', () => {
+    state.sub = trialSub()
+    show()
+    for (const [word, how] of [
+      ['Digital business profile', 'Your salon page with photos, services and prices, and a poster to share'],
+      ['Customer database', 'Everyone who came, with their visits'],
+      ['Online appointments', 'Customers book you in the Clozest app; each day is on Today'],
+      ['Basic visit history', "Each customer's past visits; visits per day and busy hours on the Dashboard"],
+      ['Staff scheduling', "Barbers' week and leave requests"],
+      ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
+      ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; a Monday summary'],
+      ['Loyalty management', 'A reward every 6th visit, 50% off to start: you choose both'],
+      ['Priority support', 'We reply to Pro salons first, and call you back when you ask'],
+    ]) {
+      expect(screen.getAllByText(how)[0].closest('li')).toHaveTextContent(word)
+    }
+    expect(screen.getAllByText('In every plan: offers, walk-ins, ratings and closed days.').length).toBeGreaterThan(0)
+    // WhatsApp not known to go out here: Smart reminders promises no WhatsApp
+    expect(screen.getAllByText("Come-back reminders timed to each customer's own visits")[0].closest('li')).toHaveTextContent('Smart reminders')
+    expect(screen.queryByText(/WhatsApp reminders and birthday wishes/)).toBeNull()
+  })
+
+  it('Smart reminders names WhatsApp only once it goes out', () => {
+    expect(featureHow('plans.fReminders', false)).toBe('plans.fRemindersHow')
+    expect(featureHow('plans.fReminders', true)).toBe('plans.fRemindersHowWa')
+    expect(featureHow('plans.fLoyalty', true)).toBe('plans.fLoyaltyHow')
   })
 
   it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {

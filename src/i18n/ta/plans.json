@@ -99,5 +99,17 @@
   "fWhatsAppCaps": "WhatsApp: Grow-இல் மாதம் {grow} மெசேஜ்கள் வரை, Pro-இல் {pro}. ஒவ்வொரு மாதமும் 1-ஆம் தேதி எண்ணிக்கை மீண்டும் தொடங்கும்.",
   "waUsed": "இந்த மாதம் WhatsApp: {cap}-இல் {used} பயன்படுத்தப்பட்டது",
   "waUsedUp": "இந்த மாதத்தின் {cap} WhatsApp மெசேஜ்கள் தீர்ந்துவிட்டன. ஆப் நோட்டிஃபிகேஷன்கள் தொடர்ந்து போகும். {day} முதல் WhatsApp மீண்டும் தொடங்கும்.",
-  "waNotLive": "WhatsApp மெசேஜ்கள் இன்னும் தொடங்கவில்லை."
+  "waNotLive": "WhatsApp மெசேஜ்கள் இன்னும் தொடங்கவில்லை.",
+  "fProfileHow": "Your salon page with photos, services and prices, and a poster to share",
+  "fCustomersHow": "Everyone who came, with their visits",
+  "fAppointmentsHow": "Customers book you in the Clozest app; each day is on Today",
+  "fVisitsHow": "Each customer's past visits; visits per day and busy hours on the Dashboard",
+  "fRemindersHow": "Come-back reminders timed to each customer's own visits",
+  "fRemindersHowWa": "WhatsApp reminders and birthday wishes to walk-ins who say yes, timed to each customer",
+  "fStaffHow": "Barbers' week and leave requests",
+  "fAnalyticsHow": "See regulars, new customers, who hasn't come lately and who's due",
+  "fInsightsHow": "Recorded income by month, service and barber; how your offers did; a Monday summary",
+  "fLoyaltyHow": "A reward every 6th visit, 50% off to start: you choose both",
+  "fSupportHow": "We reply to Pro salons first, and call you back when you ask",
+  "fEveryPlan": "In every plan: offers, walk-ins, ratings and closed days."
 }
