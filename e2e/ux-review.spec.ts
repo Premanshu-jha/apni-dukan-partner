@@ -21,6 +21,14 @@ function text(lang: string, key: string, fill: Record<string, string | number> =
   return Object.entries(fill).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), raw)
 }
 
+/** A salon's owner on Today, in the language already set (atSalon waits for the English heading). */
+async function atSalonIn(page: Page, context: BrowserContext, api: Parameters<typeof atSalon>[2]) {
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  await page.goto('/salon/day')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+
 async function phone(page: Page, context: BrowserContext, lang: string) {
   await page.setViewportSize({ width: 360, height: 780 })
   await context.addInitScript((l) => {
@@ -89,6 +97,15 @@ test('6. The walk-in number’s hint: clozest.in/privacy#walk-in is a link to th
   await page.getByRole('button', { name: /Ravi/ }).click()
   await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveAccessibleDescription('Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).')
   await expect(page.getByRole('link', { name: 'clozest.in/privacy#walk-in' })).toHaveAttribute('href', 'https://clozest.in/privacy#walk-in')
+})
+
+test('6. In Hindi the hint links its own address (Lakshmi’s ?lang=hi)', async ({ page, context, api }) => {
+  await context.addInitScript(() => localStorage.setItem('language', 'hi'))
+  await atSalonIn(page, context, api)
+  await page.goto('/salon/walk-in')
+  await page.locator('input[type="checkbox"]').first().check()
+  await page.getByRole('button', { name: /Ravi/ }).click()
+  await expect(page.getByRole('link', { name: 'clozest.in/privacy?lang=hi#walk-in' })).toHaveAttribute('href', 'https://clozest.in/privacy?lang=hi#walk-in')
 })
 
 test('7. The walk-in birthday’s label names the month first, as the picker', async ({ page, context, api }) => {

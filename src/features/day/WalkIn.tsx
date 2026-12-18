@@ -473,16 +473,17 @@ export function WalkIn() {
 function PrivacyHint() {
   const t = useT()
   const text = t('day.walkInPhoneHint')
-  const shown = 'clozest.in/privacy#walk-in'
-  const at = text.indexOf(shown)
-  if (at < 0) return <>{text}</>
+  // Each language's own address (Lakshmi's: clozest.in/privacy?lang=hi#walk-in), linked as written
+  const found = /clozest\.in\/privacy(\?lang=[a-z]{2})?#walk-in/.exec(text)
+  if (!found) return <>{text}</>
+  const shown = found[0]
   return (
     <>
-      {text.slice(0, at)}
-      <a href={`${BUSINESS.customerSite}/privacy#walk-in`} target="_blank" rel="noopener noreferrer" className="text-link underline">
+      {text.slice(0, found.index)}
+      <a href={`${BUSINESS.customerSite}${shown.slice('clozest.in'.length)}`} target="_blank" rel="noopener noreferrer" className="text-link underline">
         {shown}
       </a>
-      {text.slice(at + shown.length)}
+      {text.slice(found.index + shown.length)}
     </>
   )
 }
