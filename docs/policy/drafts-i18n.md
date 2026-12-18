@@ -191,16 +191,18 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 
 ### `day.json` · `walkInBirthday (new)`
 
+Round 8 (Lakshmi, 18 Dec): month first, as the picker (partner `lakshmi/round8-b2` `5d59c63`, customer `lakshmi/round8-b2` `4f66aa4`).
+
 3.2: taken from design/plan-features 7479d12 design/features/strings, so the design and the policy are one text.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Birthday (day and month, optional) |
-| te | — | పుట్టినరోజు (తేదీ, నెల; ఇష్టమైతేనే) |
-| hi | — | जन्मदिन (तारीख़ और महीना, चाहें तो) |
-| ta | — | பிறந்தநாள் (தேதி, மாதம்; விருப்பப்பட்டால்) |
-| kn | — | ಹುಟ್ಟುಹಬ್ಬ (ದಿನಾಂಕ ಮತ್ತು ತಿಂಗಳು, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ) |
-| mr | — | वाढदिवस (तारीख आणि महिना, ऐच्छिक) |
+| en | — | Birthday (month and day, optional) |
+| te | — | పుట్టినరోజు (నెల, తేదీ; ఇష్టమైతేనే) |
+| hi | — | जन्मदिन (महीना और तारीख़, चाहें तो) |
+| ta | — | பிறந்தநாள் (மாதம், தேதி; விருப்பப்பட்டால்) |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬ (ತಿಂಗಳು ಮತ್ತು ದಿನಾಂಕ, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ) |
+| mr | — | वाढदिवस (महिना आणि तारीख, ऐच्छिक) |
 
 ## WhatsApp (backend template)
 
@@ -604,16 +606,18 @@ drafts.md §10.2. Before is partner `feat/grow-pro-app` `41d3941`, After is `lak
 
 ### `profile.json` · `birthday label (new)`
 
+Round 8 (Lakshmi, 18 Dec): month first, as the picker (partner `lakshmi/round8-b2` `5d59c63`, customer `lakshmi/round8-b2` `4f66aa4`).
+
 3.3: the same words as the partner walk-in form's `day.walkInBirthday`, so both apps say it one way.
 
 | Language | Before | After |
 |---|---|---|
-| en | — | Birthday (day and month, optional) |
-| te | — | పుట్టినరోజు (తేదీ, నెల; ఇష్టమైతేనే) |
-| hi | — | जन्मदिन (तारीख़ और महीना, चाहें तो) |
-| ta | — | பிறந்தநாள் (தேதி, மாதம்; விருப்பப்பட்டால்) |
-| kn | — | ಹುಟ್ಟುಹಬ್ಬ (ದಿನಾಂಕ ಮತ್ತು ತಿಂಗಳು, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ) |
-| mr | — | वाढदिवस (तारीख आणि महिना, ऐच्छिक) |
+| en | — | Birthday (month and day, optional) |
+| te | — | పుట్టినరోజు (నెల, తేదీ; ఇష్టమైతేనే) |
+| hi | — | जन्मदिन (महीना और तारीख़, चाहें तो) |
+| ta | — | பிறந்தநாள் (மாதம், தேதி; விருப்பப்பட்டால்) |
+| kn | — | ಹುಟ್ಟುಹಬ್ಬ (ತಿಂಗಳು ಮತ್ತು ದಿನಾಂಕ, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ) |
+| mr | — | वाढदिवस (महिना आणि तारीख, ऐच्छिक) |
 
 ### `profile.json` · `birthday line (new)`
 
