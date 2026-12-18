@@ -138,7 +138,7 @@ After:
 >   through Google Play in the Play Store app. The free trial gives everything in Clozest Pro, with up to 150
 >   WhatsApp messages a month.
 > - If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is
->   ₹499 a month. A salon paying in the Play Store app keeps the free trial's features for the 3 days after its trial ends, then
+>   ₹499 a month. A salon paying in the Play Store app keeps Clozest Grow's features for the 3 days after its trial ends, then
 >   has Start's.
 > - If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online
 >   bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made
@@ -602,13 +602,27 @@ New for this release:
 | F7 | "18 or older" stays in the walk-in tick (DPDP s. 9(1): a child's data needs a parent's consent) | 3.2 tick |
 | F8 | D8 confirmed: Grow and Pro salons with a completed visit in the last 12 months see an app user's birthday | 3.3 profile line |
 | F9 | "Hidden after 3 days unpaid" is always on at launch; `SUBSCRIPTIONS_ENFORCED` (`application.properties:246`) is removed | 2.2 (Terms line unchanged, now always true) |
-| F10 | The approval message `SHOP_APPROVED.trialPlan` is left as it is | — |
+| F10 | The approval message `SHOP_APPROVED.trialPlan`: **changed in round 7** (the trial gives Pro), see below | below |
 | F11 | Online customers' numbers keep today's rule (while they have an account and a visit at that salon) | 3.2 `customers` |
 | F12 | Holidays and closed days, the salon page and share poster, and licence alerts stay in every plan | 2.4 `getOneApp` |
 | F13 | The monthly WhatsApp cap is told in Terms and on the plan screens | 2.2 |
 | F14 | After the booking, an online customer's number and birthday: the owner only (Nikhil F5b) | 3.2 `customers`, 3.3 `why2`, `collectBirthday`, profile line |
 | F15 | The first WhatsApp ends with "Reply STOP to stop all WhatsApp from Clozest."; START is told in the reply to STOP; the first message links the salon on clozest.in (founder) | 3.2, 3.6 |
 | F16 | WhatsApp accounts and templates are set up before the release goes live (founder's plan): no "coming soon" | A12 |
+
+**F10, round 7: the approval message `SHOP_APPROVED.trialPlan`** (backend `notices/*.properties`; Rahul, Lakshmi).
+Before ("{plan}" is Grow, the plan named after the trial):
+> Your free trial runs until {day}; then {plan}, ₹{price} a month. Nothing to pay now.
+
+After:
+> Your free trial, with everything in Clozest Pro, runs until {day}. Before then, pick your plan in Subscription:
+> Clozest Start ₹{start}, Clozest Grow ₹{grow} or Clozest Pro ₹{pro} a month. Nothing to pay now.
+
+Why: with the trial on Pro, "then Clozest Grow, ₹999 a month" reads as a step down that happens by itself and a price
+that is taken by itself. Neither is true: nothing is charged without the salon setting up a payment, and a trial that
+ends unpaid drops to Start (Terms 2.2). The new words name the trial's plan and leave the choice to the salon. The
+prices come from the plan catalogue, formatted with Indian grouping (₹1,999), as the other notices do (the message is
+prefixed with a space, as today's `trialPlan`).
 
 **Walk-in offers:** none at launch (Riya's spec, e48c07c). If the founder later says yes to offer messages to walk-ins,
 "and offers" goes back into the tick (`walkInWaOk`), the customer policy's walk-in section and `noSell` in the same
