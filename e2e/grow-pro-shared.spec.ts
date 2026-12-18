@@ -5,11 +5,11 @@ import { atSalon, expect, test } from './helpers'
 
 const week = /Barbers' week/
 
-test('the trial is Grow: Barbers’ week under Barbers, no Loyalty; its screen opens', async ({ page, context, api }) => {
+test('the trial is Pro (18 Dec): Barbers’ week under Barbers and Loyalty next to Offers; its screen opens', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(page.getByRole('link', { name: week })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Loyalty/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Loyalty/ })).toBeVisible()
   await page.getByRole('link', { name: week }).click()
   await expect(page).toHaveURL(/\/salon\/week$/)
   await expect(page.getByRole('heading', { name: week })).toBeVisible()

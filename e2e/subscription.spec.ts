@@ -75,7 +75,7 @@ test('More shows the subscription in a line and opens it; before payments are se
   await atSalon(page, context, api, 'OWNER')
   api.paymentsReady = false
   await page.goto('/more')
-  await expect(page.getByText(/^Clozest Grow · Free trial until /)).toBeVisible()
+  await expect(page.getByText(/^Clozest Pro · Free trial until /)).toBeVisible()
   await page.getByRole('link', { name: 'Subscription' }).click()
   await expect(page.getByText(/Paying in the app isn't available yet/)).toBeVisible()
 })
