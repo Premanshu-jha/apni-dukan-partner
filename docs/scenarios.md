@@ -1388,6 +1388,7 @@ Premanshu's plans: Start ₹499, Grow ₹999, Pro ₹1,999 a month (printed ₹1
 | UX10 | Help | Call me back | — | Asked first, in place: "We'll call you back on {phone}. Send?" with Send and Cancel (Cancel sends nothing); focus on Send, which keeps it while asking and when it fails; Help's one orange button stays Write to us | — | unit pro (Call me back); e2e:grow-pro-c (Call me back, P9 focus) | OK-tested (English) |
 | UX11 | Today | Loyalty on by default (Pro) | — | Once per salon on this phone, to the owner: "Loyalty is on: every 6th visit 50% off" with Change (opens Loyalty) and Got it; gone for good once either is tapped; never for a helper | — | e2e:ux-review 11 (360 px/130% en, hi, te) | OK-tested (English) |
 | UX5, UX8 | Customers, Loyalty | "counted since {day}"; Rewards given rows to the customer's page | Need backend fields (a counted-since day on the customer's loyalty; a customer id on each reward given): not in Loyalty.CustomerLoyalty / LoyaltyStore.Given | — | — | — | GAP: waiting on Arjun |
+| A-OTP | Sign-in | The code's SMS | POST /auth/otp/send takes `app` ("PARTNER" here; backend 3861623): the SMS carries the app's hash; missing or unknown: the plain SMS | The partner app sends `app: "PARTNER"` with the number (SMS Retriever then fills the code in; SmsCodePlugin unchanged); the fake backend takes the field and refuses any other unknown one (400 UNKNOWN_FIELD) | — | e2e:consent "a new phone…" | OK-tested |
 
 ## Grow and Pro features — 2026-12-17 (backend `feat/grow-pro`, `docs/grow-pro/api.md`; design `design/plan-features` 7479d12)
 
