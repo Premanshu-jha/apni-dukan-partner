@@ -141,14 +141,19 @@ def items(quote):
 # ---------------------------------------------------------------- JSON files, edited line by line
 
 def before_is_earlier_round(path, key, before):
-    """A later draft round may name the earlier round's After as its Before: accepted only when it is exactly what
-    this branch held before (origin/feat/policy-plans, the pushed copy)."""
+    """A later draft round may name the earlier round's After as its Before: accepted only when this branch held
+    exactly that text in one of its own commits since origin/main (an earlier copy of ours, never anything else)."""
     repo, rel = path.split('/src/i18n/')
-    try:
-        old = json.loads(git_show(repo, 'origin/feat/policy-plans', 'src/i18n/' + rel)).get(key)
-    except subprocess.CalledProcessError:
-        return False
-    return old == before
+    f = 'src/i18n/' + rel
+    commits = subprocess.run(['git', '-C', repo, 'log', '--format=%H', 'origin/main..HEAD', '--', f], check=True,
+                             capture_output=True, text=True).stdout.split()
+    for c in commits:
+        try:
+            if json.loads(git_show(repo, c, f)).get(key) == before:
+                return True
+        except subprocess.CalledProcessError:
+            continue
+    return False
 
 
 def jstr(s):
