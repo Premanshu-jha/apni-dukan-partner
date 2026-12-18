@@ -6,6 +6,7 @@ import { isApiError, messageOf } from '../../api/errors'
 import { claimSubscription } from '../../api/push'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Field, Page } from '../../components/ui'
+import { dateTimeIst } from '../../lib/ist'
 import { goBack } from '../../lib/nav'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { listenForSmsCode, stopListeningForSmsCode, useSmsCode } from '../../lib/smsCode'
@@ -53,6 +54,17 @@ export function ChangePhone() {
     setFailures((n) => n + 1)
   }
 
+  /**
+   * 409 PHONE_CHANGE_TOO_SOON (backend 795da3f, api.md §12; Nikhil): a sign-in, or an email verified, under 24 hours
+   * ago. Our own words with the time from retryAt (the later one) in India time, in the app's language, at either step;
+   * no Add email (an attacker could add their own)
+   */
+  function failTooSoon(e: unknown) {
+    const retryAt = tooSoonOf(e)
+    setError(retryAt ? t('profile.phoneChangeTooSoon', { time: dateTimeIst(retryAt) }) : messageOf(e))
+    setFailures((n) => n + 1)
+  }
+
   async function send() {
     if (!newPhone || same) return
     setBusy(true)
@@ -70,7 +82,8 @@ export function ChangePhone() {
       setSecondCode('')
       setStep('codes')
     } catch (e) {
-      fail(isApiError(e, 'PHONE_IN_USE') ? t('profile.phoneInUse') : messageOf(e))
+      if (tooSoonOf(e) !== null) failTooSoon(e)
+      else fail(isApiError(e, 'PHONE_IN_USE') ? t('profile.phoneInUse') : messageOf(e))
     } finally {
       setBusy(false)
     }
@@ -100,6 +113,8 @@ export function ChangePhone() {
           // No answer at all (offline): not known yet; if it went through, sign-in will say so
           fail(t('profile.changeNoAnswerUnknown'))
         }
+      } else if (tooSoonOf(e) !== null) {
+        failTooSoon(e)
       } else if (isApiError(e, 'SEND_CODES_AGAIN')) {
         fail(t('profile.tapSendCodesAgain', { message: messageOf(e) }))
       } else if (isApiError(e, 'PHONE_IN_USE')) {
@@ -143,7 +158,9 @@ export function ChangePhone() {
           />
           {error && (
             <div ref={errorRef} tabIndex={-1} className="outline-none">
-              <Banner tone="bad">{error}</Banner>
+              <Banner tone="bad">
+                <p>{error}</p>
+              </Banner>
             </div>
           )}
           <Button busy={busy} disabled={!newPhone || same} onClick={send}>
@@ -160,7 +177,9 @@ export function ChangePhone() {
           <CodeInput id="phone-change-second-code" label={secondLabel} value={secondCode} onChange={setSecondCode} autoFocus={false} />
           {error && (
             <div ref={errorRef} tabIndex={-1} className="outline-none">
-              <Banner tone="bad">{error}</Banner>
+              <Banner tone="bad">
+                <p>{error}</p>
+              </Banner>
             </div>
           )}
           <Button busy={busy} disabled={phoneCode.length !== 6 || secondCode.length !== 6} onClick={change}>
@@ -183,4 +202,11 @@ export function ChangePhone() {
       )}
     </Page>
   )
+}
+
+/** A PHONE_CHANGE_TOO_SOON refusal's retryAt (or '' when the backend didn't send one); null for any other error. */
+function tooSoonOf(e: unknown): string | null {
+  if (!isApiError(e, 'PHONE_CHANGE_TOO_SOON')) return null
+  const at = (e.details as { retryAt?: unknown } | undefined)?.retryAt
+  return typeof at === 'string' && !Number.isNaN(Date.parse(at)) ? at : ''
 }

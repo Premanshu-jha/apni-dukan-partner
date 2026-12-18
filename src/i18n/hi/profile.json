@@ -125,5 +125,6 @@
   "summaryMorning": "सुबह (8 बजे): आज की बुकिंग",
   "summaryEvening": "शाम (8 बजे): कल की बुकिंग",
   "linkSalonTab": "सर्विस, समय, टीम, ऑफ़र: {salon} टैब में",
-  "summaryWeekly": "सोमवार (8 बजे): पिछले हफ़्ते के आँकड़े"
+  "summaryWeekly": "सोमवार (8 बजे): पिछले हफ़्ते के आँकड़े",
+  "phoneChangeTooSoon": "For your safety, you can change your number after {time}."
 }
