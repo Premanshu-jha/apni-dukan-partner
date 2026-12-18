@@ -9,7 +9,7 @@
   "percentHint": "10 నుంచి 100 వరకు. 100 = ఆ విజిట్ ఉచితం.",
   "startsFrom": "మీ సెలూన్ Pro లోకి వచ్చిన రోజు నుంచి విజిట్‌లు లెక్కలోకి వస్తాయి. వాక్-ఇన్‌లు వాళ్ల నంబర్ టైప్ చేస్తేనే లెక్కలోకి వస్తాయి.",
   "customersSee": "కస్టమర్లకు కనిపించేది",
-  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.",
+  "terms": "ఈ సెలూన్‌లో ప్రతి {every}వ విజిట్‌కు {percent}% డిస్కౌంట్. విజిట్ పూర్తయ్యాకే లెక్కలోకి వస్తుంది, రోజుకి ఒకటి. విజిట్‌లు, మీరు సంపాదించిన రివార్డ్, మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు లెక్కలో ఉంటాయి. ఆఫర్ ఉంటే, ప్రతి సర్వీస్‌కి తక్కువ ధరే వస్తుంది; రివార్డ్ ఏదైనా ఒక సర్వీస్ ధరను తగ్గిస్తేనే దాన్ని వాడతారు. ఈ సెలూన్‌లో ఈ రివార్డ్ ఆగిపోతే, మీరు సంపాదించిన రివార్డ్ 30 రోజులు ఉంటుంది, తర్వాత ముగుస్తుంది, కొత్త విజిట్‌లు లెక్కలోకి రావు. సెలూన్ Clozest లో మూతపడితే, దాని రివార్డ్‌లు ముగుస్తాయి.",
   "save": "సేవ్ చేయండి",
   "saved": "సేవ్ అయింది. ప్రతి {every}వ విజిట్‌కు {percent}% డిస్కౌంట్.",
   "changeNote": "మార్పు కొత్త విజిట్‌లకు వర్తిస్తుంది. ఇప్పటికే లెక్కపెట్టిన విజిట్‌లు అలాగే ఉంటాయి, ఇప్పటికే వచ్చిన రివార్డ్ డిస్కౌంట్ మారదు.",
@@ -18,5 +18,5 @@
   "rewardsNone": "ఇంకా రివార్డ్‌లు ఇవ్వలేదు.",
   "badEvery": "4 నుంచి 10 మధ్య ఒక నంబర్ ఎంచుకోండి.",
   "badPercent": "10 నుంచి 100 మధ్య డిస్కౌంట్ ఎంచుకోండి.",
-  "afterPro": "If your salon leaves Pro (also when the free trial ends), rewards customers have earned can be used for 30 days, then end. No new visits count."
+  "afterPro": "మీ సెలూన్ Pro నుంచి మారితే (ఫ్రీ ట్రయల్ ముగిసినప్పుడు కూడా), కస్టమర్లు సంపాదించిన రివార్డ్‌లను 30 రోజులు వాడవచ్చు, తర్వాత ముగుస్తాయి. కొత్త విజిట్‌లు లెక్కలోకి రావు."
 }

@@ -9,7 +9,7 @@
   "percentHint": "10 ರಿಂದ 100 ರವರೆಗೆ. 100 = ಆ ಭೇಟಿ ಉಚಿತ.",
   "startsFrom": "ನಿಮ್ಮ ಸಲೂನ್ Pro ಗೆ ಬಂದ ದಿನದಿಂದ ಭೇಟಿಗಳನ್ನು ಎಣಿಸಲಾಗುತ್ತದೆ. ವಾಕ್-ಇನ್‌ಗಳ ನಂಬರ್ ಟೈಪ್ ಮಾಡಿದರೆ ಮಾತ್ರ ಅವು ಎಣಿಕೆಯಾಗುತ್ತವೆ.",
   "customersSee": "ಗ್ರಾಹಕರಿಗೆ ಕಾಣುವುದು",
-  "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.",
+  "terms": "ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ. ಭೇಟಿ ಮುಗಿದ ಮೇಲೆ ಮಾತ್ರ ಎಣಿಕೆಯಾಗುತ್ತದೆ, ದಿನಕ್ಕೆ ಒಂದು. ಭೇಟಿಗಳು ಮತ್ತು ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್, ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಲೆಕ್ಕದಲ್ಲಿ ಇರುತ್ತವೆ. ಆಫರ್ ಇದ್ದರೆ, ಪ್ರತಿ ಸರ್ವೀಸ್‌ಗೆ ಕಡಿಮೆ ಬೆಲೆ ಸಿಗುತ್ತದೆ; ಯಾವುದಾದರೂ ಒಂದು ಸರ್ವೀಸ್‌ನ ಬೆಲೆ ಕಡಿಮೆ ಮಾಡಿದರೆ ಮಾತ್ರ ರಿವಾರ್ಡ್ ಬಳಸಲಾಗುತ್ತದೆ. ಈ ಸಲೂನ್‌ನಲ್ಲಿ ಈ ರಿವಾರ್ಡ್ ನಿಂತರೆ, ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್ 30 ದಿನ ಉಳಿಯುತ್ತದೆ, ನಂತರ ಮುಗಿಯುತ್ತದೆ, ಮತ್ತು ಹೊಸ ಭೇಟಿಗಳು ಎಣಿಕೆಯಾಗುವುದಿಲ್ಲ. ಸಲೂನ್ Clozest ನಲ್ಲಿ ಮುಚ್ಚಿದರೆ, ಅದರ ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿಯುತ್ತವೆ.",
   "save": "ಸೇವ್ ಮಾಡಿ",
   "saved": "ಸೇವ್ ಆಗಿದೆ. ಪ್ರತಿ {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
   "changeNote": "ಬದಲಾವಣೆ ಹೊಸ ಭೇಟಿಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. ಈಗಾಗಲೇ ಎಣಿಸಿದ ಭೇಟಿಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ, ಈಗಾಗಲೇ ಗಳಿಸಿದ ರಿವಾರ್ಡ್‌ನ ಡಿಸ್ಕೌಂಟ್ ಬದಲಾಗುವುದಿಲ್ಲ.",
@@ -18,5 +18,5 @@
   "rewardsNone": "ಇನ್ನೂ ಯಾವುದೇ ರಿವಾರ್ಡ್ ಕೊಟ್ಟಿಲ್ಲ.",
   "badEvery": "4 ರಿಂದ 10 ರೊಳಗೆ ಒಂದು ನಂಬರ್ ಆರಿಸಿ.",
   "badPercent": "10 ರಿಂದ 100 ರೊಳಗೆ ಡಿಸ್ಕೌಂಟ್ ಆರಿಸಿ.",
-  "afterPro": "If your salon leaves Pro (also when the free trial ends), rewards customers have earned can be used for 30 days, then end. No new visits count."
+  "afterPro": "ನಿಮ್ಮ ಸಲೂನ್ Pro ಇಂದ ಬದಲಾದರೆ (ಉಚಿತ ಟ್ರಯಲ್ ಮುಗಿದಾಗಲೂ), ಗ್ರಾಹಕರು ಗಳಿಸಿದ ರಿವಾರ್ಡ್‌ಗಳನ್ನು 30 ದಿನ ಬಳಸಬಹುದು, ನಂತರ ಮುಗಿಯುತ್ತವೆ. ಹೊಸ ಭೇಟಿಗಳು ಎಣಿಕೆಯಾಗುವುದಿಲ್ಲ."
 }
