@@ -517,6 +517,11 @@ describe('Change plan', () => {
     unmount()
     state.role = 'OWNER'
     state.sub = sub({ state: 'PAID', autoPayFailed: true }, { changeBlocked: 'PLAN_CHANGE_UNPAID' })
+    const second = show('/subscription/plan')
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
+    second.unmount()
+    // Google Play retrying a failed renewal (backend #149): the backend doesn't block a change, but none starts here
+    state.sub = sub({ state: 'PAID', autoPayFailed: true, googlePlay: false, razorpayStatus: null }, { changeBlocked: null, autoPayPlan: null })
     show('/subscription/plan')
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/subscription$/)
   })

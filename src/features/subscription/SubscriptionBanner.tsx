@@ -4,7 +4,7 @@ import { useShop } from '../../api/shop'
 import { Banner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
-import { dayIst, daysLeft, payByDay, whatEnded } from './text'
+import { dayIst, daysLeft, payByDay, playRetrying, whatEnded } from './text'
 import { priceOf } from './plans'
 
 /**
@@ -74,7 +74,7 @@ export function SubscriptionBanner() {
   if (s.autoPayFailed) {
     return (
       <Banner tone="warn" live={false}>
-        {t('subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
+        {t(playRetrying(s) ? 'subscription.bannerPlayRetrying' : 'subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
       </Banner>
     )
   }

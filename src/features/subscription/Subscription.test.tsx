@@ -5,7 +5,7 @@ import type { PlansView, SubscriptionView } from '../../api/types'
 import { ApiError } from '../../api/errors'
 import { SubscriptionBanner } from './SubscriptionBanner'
 import { SubscriptionPage } from './SubscriptionPage'
-import { daysLeft, payByDay, summary } from './text'
+import { daysLeft, payByDay, playRetrying, summary } from './text'
 
 const state = vi.hoisted(() => ({
   sub: null as SubscriptionView | null,
@@ -129,6 +129,38 @@ describe('the subscription line', () => {
     expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Pro · Not paid: pay ₹1999 to keep your salon on Clozest')
   })
 
+  it('Google Play retrying a failed renewal (backend #149) is told from a Razorpay AutoPay that failed by Row.autoPayFailed’s own terms', () => {
+    // Backend #149's shape: autoPayFailed, googlePlay false, no Razorpay status of a failing or set-up AutoPay
+    expect(playRetrying(sub({ state: 'PAID', autoPayFailed: true, googlePlay: false, razorpayStatus: null }))).toBe(true)
+    expect(playRetrying(sub({ state: 'GRACE', autoPayFailed: true, googlePlay: false, razorpayStatus: 'CANCELLED' }))).toBe(true)
+    // Razorpay's own failures, and Google Play before #149 (googlePlay true): not this
+    for (const status of ['PENDING', 'HALTED', 'AUTHENTICATED', 'ACTIVE']) {
+      expect(playRetrying(sub({ state: 'GRACE', autoPayFailed: true, googlePlay: false, razorpayStatus: status }))).toBe(false)
+    }
+    expect(playRetrying(sub({ state: 'AUTOPAY', autoPayFailed: true, googlePlay: true }))).toBe(false)
+    expect(playRetrying(sub({ state: 'PAID', autoPayFailed: false }))).toBe(false)
+  })
+
+  it('Google Play retrying (backend #149), on the page and on Today: a failed payment, paid until its day, pay another way; no Change plan, never the UPI app’s stop', () => {
+    state.sub = sub({
+      state: 'PAID', paidUntil: '2026-12-23T04:30:00Z', accessUntil: '2026-12-23T04:30:00Z', trialEndsAt: '2026-11-23T04:30:00Z', hiddenFrom: '2026-12-26T18:30:00Z',
+      autoPayFailed: true, googlePlay: false, razorpayStatus: null, inAppProductId: 'clozest_grow',
+      plans: plansOf({ plan: 'GROW', changeBlocked: null, inAppProducts: { GROW: 'clozest_grow' } }),
+    })
+    const { unmount } = show(<SubscriptionPage />)
+    expect(screen.getByText("Google Play couldn't take your last payment and is trying again. Your salon is paid until 23 Dec 2026. Check your payment method in the Play Store, or pay another way below.")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Manage in Play Store' }).getAttribute('href')).toContain('sku=clozest_grow')
+    expect(screen.queryByText(/Check your bank or UPI app/)).toBeNull()
+    expect(screen.queryByText(/open AutoPay and cancel Clozest/)).toBeNull()
+    expect(screen.getByText(/^To stop AutoPay: tap Manage in Play Store/)).toBeInTheDocument()
+    expect(screen.queryByText(/AutoPay is on|AutoPay on\b/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    expect(screen.getByRole('button', { name: /^Set up AutoPay: ₹999/ })).toBeInTheDocument()
+    unmount()
+    show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Google Play couldn't take your last payment\. Check your payment method in the Play Store, or pay another way\./)).toBeInTheDocument()
+  })
+
   it('"pay by" is the grace’s last day: hidden from the midnight after it, India time', () => {
     // Hidden from 14 Dec 00:00 IST (13 Dec 18:30 UTC): pay by 13 Dec
     expect(payByDay(sub({ hiddenFrom: '2026-12-13T18:30:00Z' }))).toBe('13 Dec 2026')
@@ -166,7 +198,8 @@ describe('the banner on Today', () => {
   })
 
   it('tells the owner at once when an AutoPay payment failed', () => {
-    state.sub = sub({ autoPayFailed: true })
+    // Razorpay's failure (PENDING: Razorpay retrying); with no Razorpay status it would be Google Play's (backend #149)
+    state.sub = sub({ autoPayFailed: true, razorpayStatus: 'PENDING' })
     show(<SubscriptionBanner />)
     expect(screen.getByText(/Your AutoPay payment didn't go through/)).toBeInTheDocument()
   })

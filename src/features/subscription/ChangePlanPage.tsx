@@ -12,7 +12,7 @@ import { changeInPlay, inAppErrorCode } from '../../lib/playBilling'
 import { EnglishNext, PlanChoice, Problem } from './PlanParts'
 import { above, inTrial, nextPlan, planName, priceOf, quote, timeIst } from './plans'
 import { droppedText, type PlanOutcome, refusalText, type Shown, usePlanChange } from './planChange'
-import { dayIst } from './text'
+import { dayIst, playRetrying } from './text'
 
 /** After a change's payment sheet closes, the page reads the subscription every 5 seconds for this long. */
 const WATCH_MS = 90_000
@@ -56,6 +56,8 @@ export function ChangePlanPage() {
 function changeable(s: SubscriptionView): boolean {
   const p = s.plans
   if (s.state !== 'AUTOPAY' && s.state !== 'PAID') return false
+  // Google Play retrying a failed renewal (backend #149): pay another way first, never a Razorpay change beside it
+  if (playRetrying(s)) return false
   if (p.change?.status === 'APPROVED') return false
   if (p.change?.status === 'PAID' && !p.change.card) return true
   const b = p.changeBlocked

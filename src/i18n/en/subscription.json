@@ -95,5 +95,8 @@
   "bannerPaidEndsApp": "Your paid month ends on {day}. From then, pay ₹{price} a month here so customers can keep booking you.",
   "googlePlayAlreadyOwned": "Your Google account already pays for a Clozest subscription. See it in Play Store › Payments & subscriptions, or write to us.",
   "autoPayStopPending": "Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.",
-  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet."
+  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet.",
+  "playRetryingPaid": "Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below.",
+  "playRetrying": "Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below.",
+  "bannerPlayRetrying": "Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way."
 }
