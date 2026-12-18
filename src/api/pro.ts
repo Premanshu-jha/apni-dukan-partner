@@ -54,6 +54,8 @@ export interface LoyaltyNumber {
   percent: number | null
   /** Earned: this visit gets it. Within 30 days of leaving Pro it still shows (available false) */
   reward: { percent: number } | null
+  /** The India day (YYYY-MM-DD) this number's count started here (backend ecb8e57, api.md §4.2); null when count is */
+  countedSince?: string | null
 }
 
 /** The limits the backend checks (400 VALIDATION_FAILED details.every / details.percent). */
@@ -80,6 +82,8 @@ export interface CustomerLoyalty {
   percent: number | null
   reward: { percent: number } | null
   given: number | null
+  /** The India day (YYYY-MM-DD) their count started here (backend ecb8e57, api.md §4.4); null when not counting */
+  countedSince?: string | null
 }
 
 export const proKeys = {

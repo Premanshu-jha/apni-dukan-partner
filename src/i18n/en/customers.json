@@ -59,6 +59,7 @@
   "birthdaySheetTitle": "Birthday of {name}",
   "loyaltyLabel": "Loyalty",
   "loyaltyCount": "{count} of {every} visits",
+  "loyaltyCountSince": "{count} of {every} visits, counted since {day}",
   "loyaltyDue": "Next visit is {percent}% off",
   "loyaltyRewards": {"one": "1 reward given", "other": "{count} rewards given"},
   "loyaltyNoNumber": "Walk-ins count for loyalty only with their number.",

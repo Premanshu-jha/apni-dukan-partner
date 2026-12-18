@@ -249,6 +249,19 @@ describe('the backend’s prices at the counter', () => {
 })
 
 describe('the counter’s loyalty line', () => {
+  it('UX5: counted since the day the backend sends (backend ecb8e57), this year without the year, another year with it', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-18T06:30:00Z'))
+    try {
+      const { unmount } = wrap(<CounterLoyaltyLine counter number={{ available: true, count: 3, every: 6, percent: 50, reward: null, countedSince: '2026-12-01' }} reward={null} kept={false} typed />)
+      expect(screen.getByText('Loyalty: this is visit 4 of 6, counted since 1 Dec. Visit 6 is 50% off.')).toBeInTheDocument()
+      unmount()
+      wrap(<CounterLoyaltyLine counter number={{ available: true, count: 3, every: 6, percent: 50, reward: null, countedSince: '2025-11-03' }} reward={null} kept={false} typed />)
+      expect(screen.getByText('Loyalty: this is visit 4 of 6, counted since 3 Nov 2025. Visit 6 is 50% off.')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('W08: a regular with 3 counted visits: this is visit 4 of 6', () => {
     wrap(<CounterLoyaltyLine counter number={{ available: true, count: 3, every: 6, percent: 50, reward: null }} reward={null} kept={false} typed />)
     expect(screen.getByText('Loyalty: this is visit 4 of 6. Visit 6 is 50% off.')).toBeInTheDocument()
@@ -298,6 +311,18 @@ describe('the Customer page’s Loyalty row', () => {
     dl(customer({ kind: 'ONLINE', phone: null }))
     expect(await screen.findByText('4 of 6 visits')).toBeInTheDocument()
     expect(screen.getByText('2 rewards given')).toBeInTheDocument()
+  })
+  it('UX5: on the way, counted since the day the backend sends: 4 of 6 visits, counted since 1 Dec', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-18T06:30:00Z'))
+    try {
+      state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: true, count: 4, every: 6, percent: 50, reward: null, given: 2, countedSince: '2026-12-01' })
+      dl(customer({}))
+      expect(await screen.findByText('4 of 6 visits, counted since 1 Dec')).toBeInTheDocument()
+      expect(screen.queryByText('4 of 6 visits')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('C09: a walk-in by name only: they count only with their number', async () => {
     state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null })

@@ -142,7 +142,11 @@ export function compareTimes(a: string, b: string): number {
  * app's language with the app's own month words.
  */
 export function shortDateIst(instant: string, now: Date = new Date()): string {
-  const date = dateOfIst(instant)
+  return shortDay(dateOfIst(instant), now)
+}
+
+/** "1 Dec" for an India date (YYYY-MM-DD) this year, "1 Dec 2025" for another year: as shortDateIst, for a date. */
+export function shortDay(date: string, now: Date = new Date()): string {
   if (date.slice(0, 4) !== todayIst(now).slice(0, 4)) return fullDate(date)
   const [, m, d] = date.split('-').map(Number)
   return t('shop.dayMonth', { day: d, month: t(`shop.monthShort${MONTHS[m - 1]}`) })

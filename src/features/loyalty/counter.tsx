@@ -4,6 +4,7 @@ import { Banner } from '../../components/ui'
 import { isApiError } from '../../api/errors'
 import { useT } from '../../i18n'
 import { usePlanFeatures } from '../subscription/features'
+import { shortDay } from '../../lib/ist'
 
 /** Whether the backend priced this service with the loyalty reward (api.md §4.3: `pricedAs` LOYALTY). */
 export function byReward(prices: PricedWalkInPrice[] | undefined, serviceId: string): boolean {
@@ -63,7 +64,9 @@ export function CounterLoyaltyLine({ counter, number, reward, kept, typed, busy 
     )
   }
   if (number?.available && number.count != null && number.every != null && number.percent != null) {
-    return <p className="text-sm text-muted">{t('day.walkInLoyaltyCount', { count: number.count + 1, every: number.every, percent: number.percent })}</p>
+    // "counted since {day}" when the backend says when the count started (UX5); older backends: the line as before
+    const words = { count: number.count + 1, every: number.every, percent: number.percent }
+    return <p className="text-sm text-muted">{number.countedSince ? t('day.walkInLoyaltyCountSince', { ...words, day: shortDay(number.countedSince) }) : t('day.walkInLoyaltyCount', words)}</p>
   }
   if (!typed) return <p className="text-sm text-muted">{t('day.walkInLoyaltyNumber')}</p>
   return null
@@ -96,7 +99,7 @@ export function CustomerLoyaltyRow({ customer: c }: { customer: Customer }) {
       <dt className="text-muted">{t('customers.loyaltyLabel')}</dt>
       <dd className="flex flex-col">
         {/* With a reward earned the backend's count starts again at 0: the reward says it, not "0 of 6" */}
-        {!n.reward && <span>{t('customers.loyaltyCount', { count: n.count, every: n.every })}</span>}
+        {!n.reward && <span>{n.countedSince ? t('customers.loyaltyCountSince', { count: n.count, every: n.every, day: shortDay(n.countedSince) }) : t('customers.loyaltyCount', { count: n.count, every: n.every })}</span>}
         {n.reward && <span className="font-medium text-good">{t('customers.loyaltyDue', { percent: n.reward.percent })}</span>}
         {n.given != null && n.given > 0 && <span className="text-muted">{t('customers.loyaltyRewards', { count: n.given })}</span>}
       </dd>

@@ -59,6 +59,7 @@
   "birthdaySheetTitle": "{name} का जन्मदिन",
   "loyaltyLabel": "लॉयल्टी",
   "loyaltyCount": "{every} में से {count} विज़िट",
+  "loyaltyCountSince": "{count} of {every} visits, counted since {day}",
   "loyaltyDue": "अगली विज़िट पर {percent}% छूट",
   "loyaltyRewards": {"one": "{count} इनाम दिया", "other": "{count} इनाम दिए"},
   "loyaltyNoNumber": "वॉक-इन सिर्फ़ नंबर के साथ लॉयल्टी में गिने जाते हैं।",

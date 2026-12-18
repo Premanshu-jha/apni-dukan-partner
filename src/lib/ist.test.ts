@@ -1,4 +1,4 @@
-import { shortDateIst } from './ist'
+import { shortDateIst, shortDay } from './ist'
 
 describe('shortDateIst (Customers: a last visit)', () => {
   const now = new Date('2026-12-16T06:30:00Z')
@@ -11,5 +11,16 @@ describe('shortDateIst (Customers: a last visit)', () => {
     expect(shortDateIst('2026-12-31T17:30:00Z', new Date('2027-01-02T06:30:00Z'))).toBe('31 Dec 2026')
     // 18:30 UTC on 31 Dec is already 1 Jan 2027 in India: this year, no year
     expect(shortDateIst('2026-12-31T18:30:00Z', new Date('2027-01-02T06:30:00Z'))).toBe('1 Jan')
+  })
+})
+
+describe('shortDay (UX5: counted since a day)', () => {
+  const now = new Date('2026-12-18T06:30:00Z')
+  it('a date this year: day and month; another year: with the year', () => {
+    expect(shortDay('2026-12-01', now)).toBe('1 Dec')
+    expect(shortDay('2025-11-03', now)).toBe('3 Nov 2025')
+  })
+  it('this year is the India year: 31 Dec 2026 read at 00:30 on 1 Jan 2027 in India (19:00 UTC) has its year', () => {
+    expect(shortDay('2026-12-31', new Date('2026-12-31T19:00:00Z'))).toBe('31 Dec 2026')
   })
 })
