@@ -1,5 +1,6 @@
 import { useLoyalty } from '../../api/pro'
-import { useT } from '../../i18n'
+import { useLanguage, useT } from '../../i18n'
+import { ordinal } from './ordinal'
 
 /**
  * Loyalty's row on the Salon tab (H04): its sub line, the salon's rule (`loyalty.rule`), read from GET /salon/loyalty
@@ -8,10 +9,11 @@ import { useT } from '../../i18n'
  */
 export function useLoyaltyRow(shown: boolean): { sub: string } | null {
   const t = useT()
+  const lang = useLanguage()
   const q = useLoyalty(shown)
   if (!shown) return null
   const first = q.data?.pages[0]
-  if (first?.available && first.every != null && first.percent != null) return { sub: t('loyalty.rule', { every: first.every, percent: first.percent }) }
+  if (first?.available && first.every != null && first.percent != null) return { sub: t('loyalty.rule', { nth: ordinal(first.every, lang), percent: first.percent }) }
   if (q.isError) return { sub: t('setup.couldntLoadOpen') }
   return { sub: '…' }
 }

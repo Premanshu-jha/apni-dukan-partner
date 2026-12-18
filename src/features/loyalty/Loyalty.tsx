@@ -1,11 +1,12 @@
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { isApiError, messageOf } from '../../api/errors'
 import { LOYALTY_EVERY, LOYALTY_PERCENT, loyaltyApi, proKeys, useLoyalty, type LoyaltyReward, type LoyaltyView } from '../../api/pro'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
-import { useT } from '../../i18n'
+import { useLanguage, useT } from '../../i18n'
+import { ordinal } from './ordinal'
 import { dayLabel, fullDate, todayIst } from '../../lib/ist'
 import { unsavedWarning } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
@@ -68,6 +69,7 @@ function LoyaltyBody({
   back: string
 }) {
   const t = useT()
+  const lang = useLanguage()
   const qc = useQueryClient()
   const features = usePlanFeatures()
   const owner = features.sees('LOYALTY_EDIT')
@@ -148,7 +150,7 @@ function LoyaltyBody({
     >
       {saved && !changed && (
         <div ref={savedRef} tabIndex={-1} className="outline-none">
-          <Banner tone="good">{t('loyalty.saved', saved)}</Banner>
+          <Banner tone="good">{t('loyalty.saved', { nth: ordinal(saved.every, lang), percent: saved.percent })}</Banner>
         </div>
       )}
       <p className="text-sm text-muted">{t('loyalty.intro')}</p>
@@ -186,7 +188,7 @@ function LoyaltyBody({
         </Card>
       ) : (
         <Card className="flex flex-col gap-1">
-          <p className="text-lg font-semibold">{t('loyalty.rule', { every: view.every, percent: view.percent })}</p>
+          <p className="text-lg font-semibold">{t('loyalty.rule', { nth: ordinal(view.every, lang), percent: view.percent })}</p>
           <p className="text-sm text-muted">{t('setup.ownerOnlyChange')}</p>
         </Card>
       )}
@@ -227,14 +229,31 @@ function LoyaltyBody({
 }
 
 function Reward({ reward: r, index }: { reward: LoyaltyReward; index: number }) {
+  return (
+    <li data-index={index} className={`rounded-2xl border border-line bg-surface ${OFFSCREEN_CHEAP}`}>
+      {/* The customer's page when the backend names them (Ananya's review); a walk-in without one: the row as it was */}
+      {r.customerId ? (
+        <Link to={`/salon/customers/${encodeURIComponent(r.customerId)}`} className="flex min-h-12 flex-col gap-1 rounded-2xl p-3 hover:bg-raised">
+          <RewardText r={r} />
+        </Link>
+      ) : (
+        <div className="flex flex-col gap-1 p-3">
+          <RewardText r={r} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+function RewardText({ r }: { r: LoyaltyReward }) {
   const t = useT()
   return (
-    <li data-index={index} className={`flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3 ${OFFSCREEN_CHEAP}`}>
+    <>
       <p className="break-words">{t('loyalty.rewardRow', { name: r.name ?? t('ratings.customer'), percent: r.percent, amount: amount(r.offPaise) })}</p>
       <p className="text-sm text-muted">
         {rewardDay(r.day)}
         {r.barber ? ` · ${t('customers.withBarber', { name: r.barber })}` : ''}
       </p>
-    </li>
+    </>
   )
 }
