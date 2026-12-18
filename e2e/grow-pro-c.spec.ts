@@ -86,6 +86,11 @@ test('rewards given: newest first, 30 a page; Show more brings the 31st', async 
   const list = page.getByRole('list', { name: 'Rewards given' })
   await expect(list.getByRole('listitem')).toHaveCount(30)
   await expect(list.getByRole('listitem').first()).toContainText('Customer 1 · 50% off · ₹100')
+  // Ananya 8 (backend 97b396d): a row opens the customer's page when the backend names them; a walk-in without one
+  // stays plain
+  await expect(list.getByRole('listitem').first().getByRole('link')).toHaveAttribute('href', '/salon/customers/c1')
+  await expect(list.getByRole('listitem').nth(2).getByRole('link')).toHaveCount(0)
+  await expect(list.getByRole('listitem').nth(2)).toContainText('Customer 3')
   await page.getByRole('button', { name: /Show more/ }).click()
   await expect(list.getByRole('listitem')).toHaveCount(31)
   await expect(list.getByRole('listitem').last()).toContainText('Customer 31')

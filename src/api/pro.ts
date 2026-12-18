@@ -20,6 +20,8 @@ export interface LoyaltyReward {
   /** India day, yyyy-MM-dd */
   day: string
   barber: string | null
+  /** The customer's page the row opens (backend 97b396d); null or missing (an older backend): no link */
+  customerId?: string | null
 }
 
 export interface RewardsCursor {
