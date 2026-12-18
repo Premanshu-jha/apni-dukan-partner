@@ -8,7 +8,7 @@
   "getOneApp": "Walk-ins, barbers' shifts and leave, holidays, services, prices and offers, in one app.",
   "getVisit": "A visit and check by the Clozest field team before your salon goes live.",
   "priceTitle": "Price",
-  "priceLine": "Clozest Start ₹{start}, Clozest Grow ₹{grow} or Clozest Pro ₹{pro} a month per salon, after a free trial of {days} days with everything in Grow.",
+  "priceLine": "Clozest Start ₹{start}, Clozest Grow ₹{grow} or Clozest Pro ₹{pro} a month per salon, after a free trial of {days} days with everything in Pro.",
   "priceTrialStarts": "The trial starts when the field team approves your salon, not when you sign up.",
   "pricePay": "Pay by UPI AutoPay (approve once with your UPI PIN), card or netbanking, through Razorpay.",
   "priceCancel": "Cancel any time: you keep the month already paid, and nothing more is taken.",

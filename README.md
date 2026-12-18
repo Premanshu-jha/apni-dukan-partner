@@ -858,8 +858,8 @@ that isn't the live text; the tests hold the drafts' After word for word.
   `planPrice()` writes a price as the policies show it, with en-IN grouping ("1,999", never "1999").
   `policiesUpdated` is `2026-12-17`: everyone agrees again (the backend's `app.policy.partner-version` must be the same
   day).
-- **Terms (English):** the three plans, the trial gives Grow, an unpaid trial or month drops to Start's features with
-  the data kept, the monthly WhatsApp cap (Grow and the trial 150, Pro 300), changing plan, the plan never shown to
+- **Terms (English):** the three plans, the trial gives Pro with 150 WhatsApp messages a month (round 7), an unpaid trial or month drops to Start's features with
+  the data kept, the monthly WhatsApp cap (Grow and the trial 150, a paid Pro month 300), changing plan, the plan never shown to
   customers, and WhatsApp reminders and birthday wishes only to customers who said yes.
 - **Refunds (English):** the three plans; a new "Changing plan" section; what is and isn't refunded with a plan
   change; Google Play's own refund rules; "Paid through Google Play? Cancel in the Play Store (Subscriptions)."

@@ -9,6 +9,7 @@ Terms/Refunds section whose text on the branch is not exactly the draft's After.
 
 Usage: copy_policy.py <drafts-i18n.md> <drafts.md> <partner repo> <customer repo> [--check] [--day <partner ref>]
   --check   change nothing; verify the files already hold the After texts
+  --refresh copy a newer draft round over the branch's earlier copy (each Before held against origin/main)
   --day REF also check day.json's walk-in keys on that partner ref (they ship with Grow/Pro #86, not here)
 """
 import json
@@ -18,6 +19,7 @@ import sys
 
 LANGS = ['en', 'te', 'hi', 'ta', 'kn', 'mr']
 PH = re.compile(r'\{\w+\}')
+REFRESH = '--refresh' in sys.argv  # re-copy a newer draft over this branch's earlier copy
 PENDING = []  # every file is written only once every check has passed
 
 
@@ -27,7 +29,11 @@ def die(msg):
 
 # ---------------------------------------------------------------- drafts-i18n.md
 
-def parse_i18n(path):
+def parse_i18n_all(path):
+    return parse_i18n(path, all_sections=True)
+
+
+def parse_i18n(path, all_sections=False):
     out, app, cur = {}, None, None
     for line in open(path, encoding='utf-8'):
         line = line.rstrip('\n')
@@ -51,6 +57,8 @@ def parse_i18n(path):
             if lang in out[cur]:
                 die(f'{cur}: {lang} twice')
             out[cur][lang] = (None if before == '—' else before, after)
+    if all_sections:
+        return out
     # Only the apps' keys are copied here; the backend's templates and notices are checked by their own owners
     out = {k: v for k, v in out.items() if k[0] in ('Partner app', 'Customer app')}
     for k, v in out.items():
@@ -132,6 +140,17 @@ def items(quote):
 
 # ---------------------------------------------------------------- JSON files, edited line by line
 
+def before_is_earlier_round(path, key, before):
+    """A later draft round may name the earlier round's After as its Before: accepted only when it is exactly what
+    this branch held before (origin/feat/policy-plans, the pushed copy)."""
+    repo, rel = path.split('/src/i18n/')
+    try:
+        old = json.loads(git_show(repo, 'origin/feat/policy-plans', 'src/i18n/' + rel)).get(key)
+    except subprocess.CalledProcessError:
+        return False
+    return old == before
+
+
 def jstr(s):
     return json.dumps(s, ensure_ascii=False)
 
@@ -165,10 +184,16 @@ class JsonFile:
             if live != after:
                 die(f'{self.path}: {key} is not the After\n  file:  {live}\n  after: {after}')
             main = self.base_value(key)
-            if main != before:
+            if main != before and not (before_is_earlier_round(self.path, key, before)):
                 die(f'{self.path}: {key} Before does not match origin/main\n  main:   {main}\n  before: {before}')
             return
-        if live != before:
+        if REFRESH:
+            # A newer draft round over this branch's earlier copy: its Before is either the live app's text
+            # (origin/main) or the branch's earlier After; anything else fails
+            main = self.base_value(key)
+            if before not in (main, live):
+                die(f'{self.path}: {key} Before is neither origin/main nor the branch\n  main:   {main}\n  branch: {live}\n  before: {before}')
+        elif live != before:
             die(f'{self.path}: {key} Before does not match the live text\n  live:   {live}\n  before: {before}')
         i = self._find(key)
         comma = ',' if self.lines[i].endswith(',') else ''
@@ -182,7 +207,14 @@ class JsonFile:
                 die(f'{self.path}: new key {key} already exists on origin/main')
             return
         if self.has(key):
-            die(f'{self.path}: new key {key} already exists')
+            if not REFRESH:
+                die(f'{self.path}: new key {key} already exists')
+            if self.base_value(key) is not None:
+                die(f'{self.path}: new key {key} already exists on origin/main')
+            i = self._find(key)
+            comma = ',' if self.lines[i].endswith(',') else ''
+            self.lines[i] = f'  {jstr(key)}: {jstr(value)}{comma}'
+            return
         i = self._find(anchor)
         if self.lines[i].endswith(','):
             comma = ','
@@ -212,7 +244,16 @@ def apply(table, repo, app, edits, check):
                 jf.replace(key, before, after, check)
             else:
                 if before is not None:
-                    die(f'{key}: a new key with a Before')
+                    # a key new on this branch whose later round names the earlier round's text as its Before
+                    if not (REFRESH or check):
+                        die(f'{key}: a new key with a Before')
+                    if jf.base_value(key) is not None:
+                        die(f'{jf.path}: {key} is new, but it exists on origin/main')
+                    if check:
+                        if not before_is_earlier_round(jf.path, key, before):
+                            die(f'{jf.path}: {key} Before is not this branch\'s earlier text')
+                    elif jf.value(key) != before and jf.value(key) != after:
+                        die(f'{jf.path}: {key} Before is not the branch\'s text\n  branch: {jf.value(key)}\n  before: {before}')
                 jf.insert_after(anchor, key, after, check)
     PENDING.extend(files.values())
     return sorted(files)
@@ -373,6 +414,19 @@ def main():
                 if live.get(k) != a:
                     bad.append(f'{lang} {k}\n  {day_ref}: {live.get(k)}\n  draft: {a}')
         print(f'day.json on {day_ref}: ' + ('matches the drafts in all six languages' if not bad else 'DIFFERS:\n' + '\n'.join(bad)))
+        # loyalty.terms ships on the Grow/Pro branch (Kavya's), not here: checked on that ref, never copied
+        raw = parse_i18n_all(i18n_md)
+        hits = [v for (a, f, k), v in raw.items() if f.startswith('loyalty.json') and k == 'terms']
+        if len(hits) != 1:
+            die(f'loyalty.terms: {len(hits)} drafts')
+        bad = []
+        for lang in LANGS:
+            live = json.loads(git_show(partner, day_ref, f'src/i18n/{lang}/loyalty.json')).get('terms')
+            if live != hits[0][lang][1]:
+                bad.append(f'{lang}\n  {day_ref}: {live}\n  draft: {hits[0][lang][1]}')
+        print(f'loyalty.terms on {day_ref}: ' + ('matches the drafts in all six languages' if not bad else 'DIFFERS:\n' + '\n'.join(bad)))
+        if bad:
+            sys.exit(1)
 
     print(('checked ' if check else 'wrote ') + str(len(changed)) + ' files; Terms and Refunds match the drafts')
     for f in changed:

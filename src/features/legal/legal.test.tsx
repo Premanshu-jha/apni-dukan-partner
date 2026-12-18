@@ -48,7 +48,7 @@ describe('public pages', () => {
   it('About (the front page) shows the logo, the price, the trial and how salons pay, and that customers pay nothing', () => {
     at('/about', <About />)
     expect(screen.getByText('Clozest Partner', { selector: '.sr-only' })).toBeInTheDocument()
-    expect(screen.getByText('Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon, after a free trial of 30 days with everything in Grow.')).toBeInTheDocument()
+    expect(screen.getByText('Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon, after a free trial of 30 days with everything in Pro.')).toBeInTheDocument()
     expect(screen.getByText(/a bigger plan starts today, and you pay the difference for the days left/)).toBeInTheDocument()
     expect(screen.getByText('These are the full prices: no GST is added.')).toBeInTheDocument()
     // The single price is gone, and ₹1,999 always has its comma
@@ -110,10 +110,10 @@ describe('public pages', () => {
     // The policy's own words (docs/policy/drafts.md 2.2), every bullet exactly
     const texts = Array.from(document.querySelectorAll('article li')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
     for (const line of [
-      "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Grow.",
-      "If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is ₹499 a month. A salon paying in the Play Store app keeps Grow's features for the 3 days after its trial ends, then has Start's.",
+      "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Pro, with up to 150 WhatsApp messages a month.",
+      "If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is ₹499 a month. A salon paying in the Play Store app keeps Clozest Grow's features for the 3 days after its trial ends, then has Start's.",
       "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
-      "Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.",
+      "Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and a paid month of Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.",
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
       "Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they find your salon.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
@@ -281,7 +281,7 @@ describe('public pages', () => {
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
     expect(text).not.toMatch(/only until the booking is over/)
     expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers and birthdays are removed from Clozest at once/)
-    expect(text).toContain("On Clozest Pro, the owner sees each barber's visits and recorded income.")
+    expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each barber's visits and recorded income.")
     expect(text).toContain("and when we send your customers' reminders and birthday wishes for your salon:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
     expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')

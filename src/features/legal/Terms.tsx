@@ -58,12 +58,12 @@ export function Terms() {
               {planPrice('pro')} a month
             </strong>
             , paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives
-            everything in Clozest Grow.
+            everything in Clozest Pro, with up to 150 WhatsApp messages a month.
           </li>
           <li>
             If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free:
-            it is ₹{planPrice('start')} a month. A salon paying in the Play Store app keeps Grow's features for the 3
-            days after its trial ends, then has Start's.
+            it is ₹{planPrice('start')} a month. A salon paying in the Play Store app keeps Clozest Grow's features for
+            the 3 days after its trial ends, then has Start's.
           </li>
           <li>
             If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new
@@ -71,8 +71,8 @@ export function Terms() {
             already made stay.
           </li>
           <li>
-            Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest
-            Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead.
+            Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and a paid
+            month of Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead.
             Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp
             messages.
           </li>
