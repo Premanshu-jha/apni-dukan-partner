@@ -3122,8 +3122,9 @@ export class MockApi {
       const s = this.subscription
       if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
       if (this.stopInGooglePlay) return fail(409, 'STOP_IN_GOOGLE_PLAY', 'Your AutoPay is through Google Play: stop it in the Play Store.')
-      // Razorpay asked to cancel (it confirms later: autoPayStopPending); AutoPay no longer runs
-      if (s.status === 'AUTHENTICATED' || s.status === 'ACTIVE') {
+      // SubscriptionService.stopRazorpay: any live subscription (a failed charge Razorpay retries too) is cancelled
+      // (Razorpay confirms later: autoPayStopPending); AutoPay no longer runs
+      if (s.status && ['CREATED', 'AUTHENTICATED', 'ACTIVE', 'PENDING', 'HALTED'].includes(s.status)) {
         s.status = 'CANCELLED'
         this.autoPayStopPending = true
       }
