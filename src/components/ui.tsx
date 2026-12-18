@@ -29,12 +29,21 @@ export function Button({
   disabled,
   ref,
   keepFocus = false,
+  waiting = false,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean; ref?: Ref<HTMLButtonElement>; keepFocus?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant
+  busy?: boolean
+  ref?: Ref<HTMLButtonElement>
+  keepFocus?: boolean
+  /** Waits for a step first (a plan to pick): looks off at full contrast (no fading), stays focusable (aria-disabled), a tap does nothing */
+  waiting?: boolean
+}) {
   // The main button stays orange while busy (with the spinner): the tap, and Enter in a form (it clicks the default
   // button), are only blocked. Other buttons are disabled while busy, as before, unless they keep focus (keepFocus:
   // aria-disabled instead, so focus stays on the button when the call fails)
   const held = busy && (variant === 'primary' || keepFocus)
+  const blocked = held || waiting
   return (
     <button
       ref={ref}
@@ -42,9 +51,9 @@ export function Button({
       {...rest}
       disabled={disabled || (busy && !held)}
       aria-busy={busy || rest['aria-busy'] || undefined}
-      aria-disabled={held || rest['aria-disabled'] || undefined}
-      onClick={held ? (e) => e.preventDefault() : rest.onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
+      aria-disabled={blocked || rest['aria-disabled'] || undefined}
+      onClick={blocked ? (e) => e.preventDefault() : rest.onClick}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 ${waiting ? 'cursor-not-allowed border border-line bg-raised font-semibold text-muted' : `aria-disabled:cursor-progress ${variants[variant]}`} ${className}`}
     >
       {busy && <Spinner small />}
       {children}

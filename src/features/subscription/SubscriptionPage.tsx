@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
   confirmDifference,
@@ -550,7 +550,8 @@ function Details({
                       ? k === p.trialPlan ? [{ tone: 'brand', label: t('plans.inTrial') }] : []
                       : s.paidUntil
                         ? k === p.plan ? [{ tone: 'brand', label: t('plans.yourPlan') }] : []
-                        : k === p.trialPlan ? [{ tone: 'brand', label: t('plans.trialPlan') }] : []
+          // After the trial: muted, so the one accent across the cards never reads as a push to Pro
+                        : k === p.trialPlan ? [{ tone: 'muted', label: t('plans.trialPlan') }] : []
                   }
                 />
               ) : null
@@ -723,7 +724,7 @@ function OwnerActions({
               <p className="text-center text-sm text-muted">{t('subscription.payNowThenMonthlyApp', { price })}</p>
             </>
           ) : (
-            <Button disabled>{t('plans.pickFirst')}</Button>
+            <PickFirst label={t('subscription.payNow')} />
           )}
           {s.testMode && <p className="text-center text-xs text-muted">{t('subscription.testMode')}</p>}
           {changeButton}
@@ -751,11 +752,30 @@ function OwnerActions({
           </>
         ) : (
           // Nothing picked yet: the button waits for the owner's own pick
-          <Button disabled>{t('plans.pickFirst')}</Button>
+          <PickFirst label={later ? t('subscription.setUpAutoPay') : t('subscription.payNow')} />
         )}
         {s.testMode && <p className="text-center text-xs text-muted">{t('subscription.testMode')}</p>}
         {changeButton}
       </div>
+    </>
+  )
+}
+
+/**
+ * Nothing picked yet (P56): what to do, as plain text at full contrast right above the button, and the button itself
+ * waiting (aria-disabled, still reached by Tab and read with that line), never a faded label inside a disabled button.
+ */
+function PickFirst({ label }: { label: string }) {
+  const t = useT()
+  const id = useId()
+  return (
+    <>
+      <p id={id} className="text-sm">
+        {t('plans.pickFirst')}
+      </p>
+      <Button waiting aria-describedby={id}>
+        {label}
+      </Button>
     </>
   )
 }
