@@ -606,7 +606,8 @@ function Details({
           {changeLine && <li>{t('plans.goodChange')}</li>}
           <li>{t('subscription.goodTold')}</li>
           {/* A Google Play renewal is stopped in the Play Store, never in a UPI app (also while Google retries it) */}
-          <li>{t(s.googlePlay || (retrying && s.inAppProductId) ? 'subscription.goodStopGooglePlay' : retrying ? 'subscription.googlePlayManage' : 'subscription.goodStop')}</li>
+          {/* How to stop it: the owner's (only the owner has Stop AutoPay); helpers and barbers: only the owner pays (Deepak) */}
+          <li>{owner ? t(s.googlePlay || (retrying && s.inAppProductId) ? 'subscription.goodStopGooglePlay' : retrying ? 'subscription.googlePlayManage' : 'subscription.goodStop') : t('plans.onlyOwner')}</li>
           <li>{t('subscription.goodNoRefund')}</li>
         </ul>
         <div className="mt-1 flex flex-wrap gap-x-4">

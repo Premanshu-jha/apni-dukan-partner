@@ -207,7 +207,9 @@ test('Stop AutoPay (M2): the owner is asked first (Cancel changes nothing), one 
   const stop = page.getByRole('button', { name: 'Stop AutoPay', exact: true })
   await stop.click()
   const sheet = page.getByRole('dialog', { name: 'Stop AutoPay?' })
-  await expect(sheet.getByText('You keep the month already paid; nothing more is taken.')).toBeVisible()
+  // Deepak: the day the paid month ends, after which customers can't find the salon unpaid
+  const paidDay = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(api.subscription!.paidUntil!))
+  await expect(sheet.getByText(`You keep the month already paid; nothing more is taken. After ${paidDay}, pay again or customers can't find your salon.`)).toBeVisible()
   await sheet.getByRole('button', { name: 'Cancel' }).click()
   await expect(sheet).toHaveCount(0)
   expect(api.stopAutoPayCalls).toBe(0)
@@ -222,7 +224,7 @@ test('Stop AutoPay (M2): the owner is asked first (Cancel changes nothing), one 
 
   // A double tap: one stop
   await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).dblclick()
-  await expect(page.getByText('Stop AutoPay: you keep the month already paid; nothing more is taken.')).toBeVisible()
+  await expect(page.getByText('AutoPay stopped. You keep the month already paid; nothing more is taken.')).toBeVisible()
   expect(api.stopAutoPayCalls).toBe(1)
   await expect(page.getByRole('button', { name: 'Stop AutoPay', exact: true })).toHaveCount(0)
   await expect(page.getByText('Your AutoPay is being stopped. Razorpay hasn\'t confirmed it yet.')).toBeVisible()
@@ -248,6 +250,8 @@ for (const role of ['HELPER', 'BARBER'] as const) {
     await expect(page.getByText('Clozest Grow', { exact: true }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Stop AutoPay' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Stop AutoPay' })).toHaveCount(0)
+    // Good to know never tells them to tap a button they don't have (Deepak): only the owner pays
+    await expect(page.getByText(/tap Stop AutoPay on this page/)).toHaveCount(0)
   })
 }
 

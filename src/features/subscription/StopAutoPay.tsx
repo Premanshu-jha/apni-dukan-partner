@@ -6,6 +6,7 @@ import type { SubscriptionView } from '../../api/types'
 import { Banner, Button, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { playSubscriptionsUrl } from '../../lib/playBilling'
+import { dayIst } from './text'
 
 /** The Play Store's own page for the salon's subscription (Google Play renewals are stopped there, never here). */
 function playPage(s: SubscriptionView): string | null {
@@ -63,7 +64,8 @@ export function StopAutoPay({ s, onStopped }: { s: SubscriptionView; onStopped: 
       </Button>
       <Sheet open={asking} title={t('subscription.stopAutoPayTitle')} onClose={() => !busy && setAsking(false)} busy={busy}>
         <div className="flex flex-col gap-3">
-          <p>{t('subscription.stopAutoPayAsk')}</p>
+          {/* The day the paid month (or the trial) ends: after it, unpaid, customers can't find the salon (Deepak) */}
+          <p>{t('subscription.stopAutoPayAsk', { day: s.accessUntil ? dayIst(s.accessUntil) : '' })}</p>
           {problem && <Banner tone="bad">{problem}</Banner>}
           <Button variant="secondary" busy={busy} keepFocus onClick={() => void stop()}>
             {t('subscription.stopAutoPay')}
