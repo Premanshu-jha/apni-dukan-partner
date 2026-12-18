@@ -125,5 +125,6 @@
   "summaryMorning": "காலை (8 மணி): இன்றைய புக்கிங்குகள்",
   "summaryEvening": "இரவு (8 மணி): நாளைய புக்கிங்குகள்",
   "linkSalonTab": "சர்வீஸ், நேரம், டீம், ஆஃபர்: {salon} டேபில்",
-  "summaryWeekly": "திங்கள் (8 மணி): போன வாரத்தின் கணக்கு"
+  "summaryWeekly": "திங்கள் (8 மணி): போன வாரத்தின் கணக்கு",
+  "phoneChangeTooSoon": "For your safety, you can change your number after {time}."
 }
