@@ -16,7 +16,7 @@ const texts = (e: unknown): string[] => (typeof e === 'string' ? [e] : Object.va
  * Pooja's 18 Dec English (the ₹5 check, H1) names {day} twice in these; until Lakshmi's translations come, a language
  * may still name it once: the same blanks, only fewer times. Nothing else is let through. Empty this once they land.
  */
-const ENGLISH_AHEAD = new Set(['plans.bannerTrialEnds', 'subscription.bannerTrialEnds', 'subscription.bannerPaidEnds'])
+const ENGLISH_AHEAD = new Set<string>([])
 const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',')
 
 describe('languages', () => {
