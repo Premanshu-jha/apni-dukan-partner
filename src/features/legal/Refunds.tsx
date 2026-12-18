@@ -19,6 +19,11 @@ export function Refunds() {
           , through Razorpay (UPI AutoPay, card or netbanking), or through Google Play in the Play Store app. The month
           is paid at its start.
         </p>
+        <p>
+          When you set up AutoPay before its first payment day (in the free trial, before a paid month ends, or for a
+          plan change), Razorpay takes ₹5 to check your AutoPay and gives it back to you automatically. It is not a
+          payment for your plan.
+        </p>
       </Section>
 
       <Section title="Changing plan">
@@ -47,9 +52,9 @@ export function Refunds() {
             Nothing is refunded.
           </li>
           <li>
-            <strong>In the free trial</strong>, once you have set up AutoPay, changing plan costs nothing: the trial
-            goes on as before, and the plan you pick is paid when it ends. Without AutoPay, you simply pick the plan
-            when you set it up.
+            <strong>In the free trial</strong>, once you have set up AutoPay, changing plan adds nothing to pay: the
+            trial goes on as before, and the plan you pick is paid when it ends. With UPI or netbanking you approve a
+            new AutoPay, with its ₹5 check (above). Without AutoPay, you simply pick the plan when you set it up.
           </li>
           <li>
             A plan change can't start in the last 25 hours before a payment, because your bank has already been told
@@ -78,8 +83,10 @@ export function Refunds() {
           rest of a month when you move to a smaller plan.
         </p>
         <p>
-          If we ever take two payments for the same month, or a difference after its plan change was cancelled or
-          replaced, we refund it in full at once, without you asking.
+          We refund a payment in full, without you asking, if we take two payments for the same month, a difference
+          after its plan change was cancelled or replaced, or a payment after your AutoPay was stopped through Clozest,
+          your salon was closed or your account was deleted. We start the refund at once; your bank or UPI app shows it
+          in a few working days.
         </p>
         <p>Payments through Google Play follow Google Play's own refund rules.</p>
         <p>
