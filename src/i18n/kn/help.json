@@ -255,7 +255,7 @@
   "callBackWhenToday": "ಇಂದು {time} ಕ್ಕೆ",
   "callBackWhenYesterday": "ನಿನ್ನೆ {time} ಕ್ಕೆ",
   "callBackWhenOn": "{day} ರಂದು {time} ಕ್ಕೆ",
-  "callBackConfirm": "We'll call you back on {phone}. Send?",
-  "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
-  "callBackSend": "Send"
+  "callBackConfirm": "ನಿಮಗೆ {phone} ಗೆ ಮತ್ತೆ ಕಾಲ್ ಮಾಡುತ್ತೇವೆ. ಕಳುಹಿಸಬೇಕೆ?",
+  "callBackConfirmNoPhone": "ನಿಮ್ಮ ನಂಬರ್‌ಗೆ ಮತ್ತೆ ಕಾಲ್ ಮಾಡುತ್ತೇವೆ. ಕಳುಹಿಸಬೇಕೆ?",
+  "callBackSend": "ಕಳುಹಿಸಿ"
 }

@@ -115,7 +115,7 @@
   "pickFirst": "முதலில் மேலே ஒரு பிளானைத் தேர்ந்தெடுங்கள்",
   "noGst": "இவைதான் முழு விலைகள்: மேலே GST எதுவும் சேர்க்கப்படாது.",
   "errNeedsPayment": "முதலில் இந்த மாதப் பணத்தை வேறு வழியில் கட்டுங்கள்; பிறகு உங்கள் பிளானை மாற்றலாம்.",
-  "fAllStartAbove": "All of Start (see above), plus:",
-  "fAllGrowAbove": "All of Grow (see above), plus:",
-  "errPlanNeeded": "Update the app to pick your plan."
+  "fAllStartAbove": "Start-இல் உள்ள எல்லாமும் (மேலே பாருங்கள்), கூடவே:",
+  "fAllGrowAbove": "Grow-இல் உள்ள எல்லாமும் (மேலே பாருங்கள்), கூடவே:",
+  "errPlanNeeded": "உங்கள் பிளானைத் தேர்ந்தெடுக்க ஆப்பை அப்டேட் செய்யுங்கள்."
 }

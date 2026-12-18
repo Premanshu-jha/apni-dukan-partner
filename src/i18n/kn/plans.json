@@ -115,7 +115,7 @@
   "pickFirst": "ಮೊದಲು ಮೇಲೆ ಒಂದು ಪ್ಲಾನ್ ಆರಿಸಿ",
   "noGst": "ಇವೇ ಪೂರ್ತಿ ಬೆಲೆಗಳು: ಮೇಲೆ GST ಸೇರಿಸುವುದಿಲ್ಲ.",
   "errNeedsPayment": "ಮೊದಲು ಈ ತಿಂಗಳ ಹಣವನ್ನು ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಕಟ್ಟಿ; ನಂತರ ನಿಮ್ಮ ಪ್ಲಾನ್ ಬದಲಿಸಬಹುದು.",
-  "fAllStartAbove": "All of Start (see above), plus:",
-  "fAllGrowAbove": "All of Grow (see above), plus:",
-  "errPlanNeeded": "Update the app to pick your plan."
+  "fAllStartAbove": "Start ನಲ್ಲಿರುವ ಎಲ್ಲವೂ (ಮೇಲೆ ನೋಡಿ), ಜೊತೆಗೆ:",
+  "fAllGrowAbove": "Grow ನಲ್ಲಿರುವ ಎಲ್ಲವೂ (ಮೇಲೆ ನೋಡಿ), ಜೊತೆಗೆ:",
+  "errPlanNeeded": "ನಿಮ್ಮ ಪ್ಲಾನ್ ಆರಿಸಲು ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ."
 }

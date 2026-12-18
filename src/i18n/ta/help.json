@@ -66,7 +66,7 @@
   "fileEmpty": "{name} காலியாக உள்ளது.",
   "defaultPhotoName": "ஃபோட்டோ",
   "defaultVideoName": "வீடியோ",
-  "defaultPdfName": "Document.pdf",
+  "defaultPdfName": "டாக்குமெண்ட்.pdf",
   "defaultFileName": "ஃபைல்",
   "tooManyFiles": {
     "one": "ஒரு மெசேஜில் அதிகபட்சம் {max} ஃபைல்கள்; அதனால் {names} சேர்க்கப்படவில்லை: அதை அடுத்த மெசேஜில் அனுப்புங்கள்.",
@@ -255,7 +255,7 @@
   "callBackWhenToday": "இன்று {time}-க்கு",
   "callBackWhenYesterday": "நேற்று {time}-க்கு",
   "callBackWhenOn": "{day} அன்று {time}-க்கு",
-  "callBackConfirm": "We'll call you back on {phone}. Send?",
-  "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
-  "callBackSend": "Send"
+  "callBackConfirm": "உங்களை {phone}-இல் திரும்ப அழைப்போம். அனுப்பவா?",
+  "callBackConfirmNoPhone": "உங்கள் நம்பரில் உங்களைத் திரும்ப அழைப்போம். அனுப்பவா?",
+  "callBackSend": "அனுப்பு"
 }
