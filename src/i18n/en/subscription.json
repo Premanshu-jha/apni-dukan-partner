@@ -41,7 +41,7 @@
   "goodToKnow": "Good to know",
   "goodFree": "Customers book on Clozest for free and pay you at the salon.",
   "goodTold": "Your UPI app or bank tells you before each AutoPay payment.",
-  "goodStop": "To stop AutoPay: in your UPI app (PhonePe, Google Pay, Paytm…) open AutoPay and cancel Clozest. Paid by card or netbanking? Ask us and we'll stop it. You keep the month already paid; nothing more is taken.",
+  "goodStop": "To stop AutoPay: tap Stop AutoPay on this page, or cancel Clozest in your UPI app (PhonePe, Google Pay, Paytm…). You keep the month already paid; nothing more is taken.",
   "goodNoRefund": "Payments aren't refunded, except one we shouldn't have taken: that comes back in full by itself.",
   "refundPolicy": "Refund policy",
   "terms": "Terms",
@@ -101,5 +101,9 @@
   "bannerPlayRetrying": "Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way.",
   "playRetryingPaidApp": "Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store.",
   "playRetryingApp": "Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store.",
-  "bannerPlayRetryingApp": "Google Play couldn't take your last payment. Check your payment method in the Play Store."
+  "bannerPlayRetryingApp": "Google Play couldn't take your last payment. Check your payment method in the Play Store.",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken."
 }

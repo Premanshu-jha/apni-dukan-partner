@@ -406,6 +406,10 @@ export class MockApi {
   playOriginalId: string | null = null
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
   autoPayStopPending = false
+  /** POST stop-autopay calls (a double tap is one stop) */
+  stopAutoPayCalls = 0
+  /** The salon's AutoPay is Google Play's: stop-autopay answers 409 STOP_IN_GOOGLE_PLAY */
+  stopInGooglePlay = false
   /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
   googlePlayStopPending = false
   /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
@@ -3061,6 +3065,22 @@ export class MockApi {
         return fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
       }
       if (!s.status || s.status === 'CREATED') s.status = 'AUTHENTICATED'
+      return ok(200, this.subscriptionView())
+    }
+    // M2 (Arjun, not built yet: the names as decided): the owner stops the Razorpay AutoPay; no body; the View back,
+    // the paid month kept; the same 200 for a double tap, one already stopped or no AutoPay at all
+    if (p === '/shops/me/subscription/stop-autopay' && method === 'POST') {
+      this.stopAutoPayCalls++
+      if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
+      if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+      const s = this.subscription
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (this.stopInGooglePlay) return fail(409, 'STOP_IN_GOOGLE_PLAY', 'Your AutoPay is through Google Play: stop it in the Play Store.')
+      // Razorpay asked to cancel (it confirms later: autoPayStopPending); AutoPay no longer runs
+      if (s.status === 'AUTHENTICATED' || s.status === 'ACTIVE') {
+        s.status = 'CANCELLED'
+        this.autoPayStopPending = true
+      }
       return ok(200, this.subscriptionView())
     }
     return fail(404, 'NOT_FOUND', `No mock for ${method} ${p}`)

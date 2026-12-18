@@ -101,5 +101,9 @@
   "bannerPlayRetrying": "Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way.",
   "playRetryingPaidApp": "Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store.",
   "playRetryingApp": "Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store.",
-  "bannerPlayRetryingApp": "Google Play couldn't take your last payment. Check your payment method in the Play Store."
+  "bannerPlayRetryingApp": "Google Play couldn't take your last payment. Check your payment method in the Play Store.",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken."
 }
