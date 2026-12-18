@@ -46,7 +46,7 @@ const PENDING_LAKSHMI = new Set<string>([])
  * English changed and its translations not yet (sent to Lakshmi, 18 Dec): the other languages keep their earlier text,
  * and with it the earlier blanks named here (loyalty.terms: {every} until her {nth}). Out of this list with her words.
  */
-const ENGLISH_CHANGED: Record<string, string[]> = { 'loyalty.terms': ['every'] }
+const ENGLISH_CHANGED: Record<string, string[]> = {}
 
 /** Words to translate in a text: what is left once the blanks ({x}) and everything but letters are taken out. */
 const words = (s: string) => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '')
