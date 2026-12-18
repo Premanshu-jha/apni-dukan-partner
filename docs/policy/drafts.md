@@ -833,3 +833,31 @@ tax-exclusive and taxes are applied automatically" is Google's rule for other se
    including GST (we absorb 18%) or GST is added on top (₹589/₹1,179/₹2,359); that is the founder's choice then, and
    About, the websites, Terms, the store listing and the Play and Razorpay prices change in the same release. Already
    noted for the CA in section 4.
+
+---
+
+## 9. Notes: Kavya's plan-card lines (partner #92, `feat/plan-explain` `9d04ff6`), checked against backend `e075c0a`
+
+Product words, not policy, but they are promises to a buyer, so they must not say more than the code does
+(Consumer Protection Act 2019 s. 2(47)). They ship as they are except for the three fixes below.
+
+| Key | Shipped English | Fix | Why (code) |
+|---|---|---|---|
+| `fRemindersHow` | Come-back reminders timed to each customer's own visits | Come-back reminders timed to each customer's own gap between visits, once they have come 3 times | The own gap needs 3 or more visit days; until then the services' days are used (`docs/grow-pro/api.md` §2) |
+| `fRemindersHowWa` | WhatsApp reminders and birthday wishes to walk-ins who say yes, timed to each customer | Come-back reminders timed to each customer's own gap once they have come 3 times, and WhatsApp reminders and birthday wishes to walk-ins who say yes | The same 3-visit condition; a birthday wish is on the day, not timed to visits |
+| `fSupportHow` | We reply to Pro salons first, and call you back when you ask | We answer Pro salons first, and the owner can ask us to call back | Pro tickets come first in support's list (`TicketStore.java:902`); only the owner may ask for a call-back (`CallbackService`, 403 `OWNER_ONLY`), and outside 10 AM to 7 PM we call after 10 AM. No time is promised (M9) |
+
+Fine as shipped: `fProfileHow`, `fCustomersHow`, `fAppointmentsHow`, `fVisitsHow`, `fStaffHow`, `fAnalyticsHow`,
+`fInsightsHow` (income, offer results and the Monday summary are Pro: `SalonDashboard.java:236, 276`, api.md §5),
+`fLoyaltyHow` ("50% off to start" is the default the owner can change, api.md §4), `fEveryPlan` (F12),
+`fWhatsAppCaps` (shown only while WhatsApp is live and the caps are as the backend sends them, `PlanParts.tsx:55`;
+`waNotLive` "WhatsApp messages aren't on yet." otherwise), `loyalty.afterPro` (`Loyalty.HONOUR`, 30 days), `inTrial`,
+`trialPick` (`Plan.TRIAL = PRO`, `Plan.java:19`; the trial's cap 150, `:22`).
+
+**The plan picker after the trial** (decided: no plan preselected, Pay disabled until the owner picks, an "In your
+free trial" pill on Pro). Fine under the Guidelines for Prevention and Regulation of Dark Patterns, 2023 (CCPA): no
+preselection avoids "basket sneaking" and "interface interference"; the pill states a fact (the trial's plan), not a
+deadline, so it isn't "false urgency"; full prices show before paying ("drip pricing"), and nothing is charged until
+the owner sets up a payment ("subscription trap", "SaaS billing"). Keep the three plans equal in size and emphasis
+apart from the pill, and never name Pro "recommended" in the picker. (The Guidelines protect consumers: if salons
+aren't consumers, A5, they still set a good standard.)
