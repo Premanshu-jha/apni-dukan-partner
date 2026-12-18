@@ -30,11 +30,18 @@ the F5 notice, with `{release date}`; loyalty terms (12-month reward, lower pric
 first WhatsApp line and the STOP reply; every WhatsApp template word for word (section 3.6); the booking-screen line
 (11a); A12–A16.
 
+**Round 7 (18 Dec), Premanshu's decision of 18 Dec 09:27: the 30-day free trial gives Clozest Pro, not Grow.** The
+trial's WhatsApp cap stays 150 a month (a paid Pro month: 300). When a salon leaves Pro (also when its trial ends),
+earned loyalty rewards stay usable for 30 days, then end, and no new visits count. Changed: Terms 2.2 (trial line,
+Play Store line, cap line), About `priceLine`, Privacy `ownerSees`, the plan screens' cap line, the loyalty terms
+(3.5), the F5 notice. Refunds has no trial-plan line and is unchanged. **The backend must match** (`Plan.TRIAL`, the
+trial's cap 150 in `SalonFeatures.cap`, loyalty counting in the trial) before these texts ship.
+
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
 
 **The plans, exactly as Premanshu gave them** (spec.md §1, §2 D1–D4, D7): Clozest Start ₹499/month, Clozest Grow
-₹999/month, Clozest Pro ₹1,999/month. The 30-day free trial gives Grow. Upgrade: the pro-rated difference charged now,
+₹999/month, Clozest Pro ₹1,999/month. The 30-day free trial gives Pro (round 7; it gave Grow until 18 Dec), with Grow's WhatsApp cap of 150. Upgrade: the pro-rated difference charged now,
 rounded down; the new features start today. UPI upgrade is 2 steps (pay the difference, then approve a new AutoPay; the
 old one is cancelled only after the new one is approved); a card updates in one step. Downgrade: not refunded; the
 higher plan runs to the next payment date. Trial ends unpaid: the salon drops to Start's features and keeps its data;
@@ -110,7 +117,7 @@ Before:
 ```
 After (the developer may shape it differently; the numbers and names are Premanshu's):
 ```ts
-  /** The three plans' monthly prices, in rupees (Premanshu, 16 Dec 2026), and the free trial before them, which gives Grow */
+  /** The three plans' monthly prices, in rupees (Premanshu, 16 Dec 2026), and the free trial before them, which gives Pro */
   plans: { start: 499, grow: 999, pro: 1999 },
   trialDays: 30,
 ```
@@ -128,15 +135,16 @@ Before:
 After:
 > - After a free trial of {trialDays} days from approval, the salon pays for one of three plans: **Clozest Start
 >   ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month**, paid in advance through Razorpay, or
->   through Google Play in the Play Store app. The free trial gives everything in Clozest Grow.
+>   through Google Play in the Play Store app. The free trial gives everything in Clozest Pro, with up to 150
+>   WhatsApp messages a month.
 > - If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is
->   ₹499 a month. A salon paying in the Play Store app keeps Grow's features for the 3 days after its trial ends, then
+>   ₹499 a month. A salon paying in the Play Store app keeps the free trial's features for the 3 days after its trial ends, then
 >   has Start's.
 > - If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online
 >   bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made
 >   stay.
-> - Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and Clozest Pro up
->   to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in
+> - Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and a paid month
+>   of Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in
 >   the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.
 > - You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one
 >   starts from the next payment date.
@@ -144,19 +152,19 @@ After:
 >   find your salon.
 > - Changing plan, cancelling and refunds follow the refund and cancellation policy.
 
-Sources: D1, D3, D7 (spec.md §2); backend `PlanRules.java` javadoc (trial = Grow; unpaid after the trial = Start, data
+Sources: D1, D3, D7 (spec.md §2); backend `PlanRules.java` javadoc (trial = Grow until round 7, Pro from 18 Dec; unpaid after the trial = Start, data
 kept; a Play salon keeps Grow through the grace; hidden = Start; "never shown to customers and never read by search").
 The last-but-one line is also the E-Commerce Rules r. 5(4) disclosure of "differentiated treatment" between sellers
 (legal-check.md §3.4).
 
 Round 5 sources: the lapsed paid month: backend `PlanRules.java:74` (after the 3-day grace, Start, data kept). The cap:
-`SalonFeatures.java:21-22` (Grow 150, Pro 300; the trial has Grow's), `docs/grow-pro/api.md` §1.5 (restarts at 00:00
+`SalonFeatures.java:21-22` (Grow 150, Pro 300; the trial has 150, also now that it gives Pro), `docs/grow-pro/api.md` §1.5 (restarts at 00:00
 India time on the 1st; messages not sent don't count), `WalkInWhatsApp.java:50-55` (no SMS instead). **Law:** a buyer
 is told the quantity of what they pay for (Consumer Protection Act 2019 s. 2(9)(ii), the right to be informed about the
 "quantity" of services, as a consumer right, so it binds only if A5 says salons are consumers); leaving a limit out is the risk s. 2(47) (unfair trade practice) covers.
 
 **The plan screens** (design/plans, for Riya; the same facts in fewer words, one line under Grow and Pro):
-> Up to 150 WhatsApp messages a month (Pro: 300). After that, none until the 1st.
+> Up to 150 WhatsApp messages a month (Pro: 300; the free trial: 150). After that, none until the 1st.
 
 Same page, new line under "Customers and bookings" (legal-check P3):
 > - When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your salon, to your
@@ -233,7 +241,7 @@ The rest of "Cancelling" is unchanged.
 
 | Key | Before | After |
 |---|---|---|
-| `priceLine` | ₹{price} a month per salon, after a free trial of {days} days. | Clozest Start ₹{start}, Clozest Grow ₹{grow} or Clozest Pro ₹{pro} a month per salon, after a free trial of {days} days with everything in Grow. |
+| `priceLine` | ₹{price} a month per salon, after a free trial of {days} days. | Clozest Start ₹{start}, Clozest Grow ₹{grow} or Clozest Pro ₹{pro} a month per salon, after a free trial of {days} days with everything in Pro. |
 | `priceNoGst` | ₹{price} is the full price: no GST is added. | These are the full prices: no GST is added. |
 | `priceChange` (new, after `priceCancel`) | — | Change plan any time: a bigger plan starts today, and you pay the difference for the days left; a smaller one starts from your next payment. |
 
@@ -336,7 +344,7 @@ years", this key goes back to the Before text and the delete page's line goes ba
 requires", together, in the apps (six languages) and on `partner/privacy.html` and `partner/delete-account.html`.
 
 **`privacy.json`, new key `ownerSees`** (under `collectSalon`; the Pro Dashboard's "Each barber", legal-check P2):
-> On Clozest Pro, the owner sees each barber's visits and recorded income.
+> On Clozest Pro and in the free trial, the owner sees each barber's visits and recorded income.
 
 **`privacy.json` `shareWhatsApp`** — Before (first part):
 > Meta (WhatsApp), when you message us there: …
@@ -474,7 +482,7 @@ After:
 > Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward
 > you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and
 > the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for
-> 30 days. If the salon closes on Clozest, its rewards end.
+> 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.
 
 Why each change (the code is what the customer gets, so the terms say it):
 - An earned reward not used is deleted after 12 months with no visit (`LoyaltyStore.java:305-328`, the `EARNED` rows).
@@ -610,14 +618,14 @@ release, and old yeses don't cover offers (M2).
 Round 6 (18 Dec), **one text for every salon told** (in a trial or in a paid month), replacing round 5's, which
 said "Your free trial…" and so was untrue for a salon in a paid month:
 > **New plans.** Clozest now has three plans: Clozest Start ₹499, Clozest Grow ₹999 and Clozest Pro ₹1,999 a month.
-> Your salon has everything in Clozest Grow, at no extra cost, for at least 30 days from {release date}. See what each
-> plan gives and pick yours in Subscription before then. Our terms, refund policy and privacy policy changed on
+> Your salon has everything in Clozest Pro, at no extra cost, for at least 30 days from {release date}, with up to 150
+> WhatsApp messages a month. See what each plan gives and pick yours in Subscription before then. Our terms, refund policy and privacy policy changed on
 > {release date}: [read them].
 
 Why one text is true for both (backend `e42a052`): at the first start with payments set up, every salon's trial end
 moves to 30 days from then if that is later (`SubscriptionStore.java:33-36, 489-497`, `trialsFrom`), and a salon
-whose paid month ends before the new trial end counts as in the trial again (`PlanRules.inTrial`), so it has Grow; a
-paid month that runs later keeps the trial's plan (Grow) too, because pre-release payments carry no plan
+whose paid month ends before the new trial end counts as in the trial again (`PlanRules.inTrial`), so it has the trial's plan (Pro since round 7); a
+paid month that runs later keeps the trial's plan too, because pre-release payments carry no plan
 (`PlanRules` javadoc: "a row without a plan counts as the trial's"). "At no extra cost": nothing more is charged for
 those days. **Three conditions for Rahul:**
 - Send it only after the trials have actually moved: once `subscription_enforcement` has its row
