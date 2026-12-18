@@ -114,5 +114,7 @@
   "fEveryPlan": "ஒவ்வொரு பிளானிலும்: ஆஃபர்கள், வாக்-இன்கள், ரேட்டிங், மூடும் நாட்கள்.",
   "pickFirst": "முதலில் மேலே ஒரு பிளானைத் தேர்ந்தெடுங்கள்",
   "noGst": "Prices are the full amount: no GST is added.",
-  "errNeedsPayment": "Pay for this month another way first; then you can change your plan."
+  "errNeedsPayment": "Pay for this month another way first; then you can change your plan.",
+  "fAllStartAbove": "All of Start (see above), plus:",
+  "fAllGrowAbove": "All of Grow (see above), plus:"
 }

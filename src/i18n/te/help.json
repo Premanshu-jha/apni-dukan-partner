@@ -254,5 +254,8 @@
   "callBackTomorrow": "{when} అడిగారు. ఉదయం 10 తర్వాత మీకు {phone} కి కాల్ చేస్తాం. మా కాల్ సమయం ఉదయం 10 నుంచి సాయంత్రం 7 వరకు.",
   "callBackWhenToday": "ఈరోజు {time} కి",
   "callBackWhenYesterday": "నిన్న {time} కి",
-  "callBackWhenOn": "{day}, {time} కి"
+  "callBackWhenOn": "{day}, {time} కి",
+  "callBackConfirm": "We'll call you back on {phone}. Send?",
+  "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
+  "callBackSend": "Send"
 }

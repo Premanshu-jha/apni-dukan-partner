@@ -126,7 +126,12 @@ describe('the subscription line', () => {
     expect(summary(sub({ state: 'GRACE', autoPayFailed: true }))).toMatch(/^Clozest Pro · Payment failed: pay by /)
     expect(summary(sub({ state: 'HIDDEN' }))).toBe("Clozest Pro · Not paid: customers can't find your salon")
     // Before live payments nothing is hidden: it doesn't say so
-    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Pro · Not paid: pay ₹1999 to keep your salon on Clozest')
+    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Pro · Not paid: pick your plan and pay to keep your salon on Clozest')
+    // Ananya's review: no paid month yet, no price (never the trial plan's as if it were due); after a paid month, its own
+    expect(summary(sub({ state: 'GRACE', enforced: false }))).toBe('Clozest Pro · Free trial ended: pick your plan and pay to keep your salon on Clozest')
+    expect(summary(sub({ state: 'GRACE', enforced: false, autoPayFailed: true, razorpayStatus: 'PENDING' }))).toBe('Clozest Pro · Payment failed: pick your plan and pay to keep your salon on Clozest')
+    expect(summary(sub({ state: 'GRACE', enforced: false, paidUntil: iso(-DAY), plans: plansOf({ plan: 'GROW' }) }))).toBe('Clozest Grow · Paid month ended: pay ₹999 to keep your salon on Clozest')
+    expect(summary(sub({ state: 'HIDDEN', enforced: false, paidUntil: iso(-4 * DAY), plans: plansOf({ plan: 'GROW' }) }))).toBe('Clozest Grow · Not paid: pay ₹999 to keep your salon on Clozest')
   })
 
   it('Google Play retrying a failed renewal (backend #149) is told from a Razorpay AutoPay that failed by Row.autoPayFailed’s own terms', () => {
@@ -231,6 +236,17 @@ describe('the banner on Today', () => {
     expect(screen.getByText(/Your free trial ends on (.*)\. Pick your plan and set up AutoPay \(first payment on \1\) so customers can keep booking you\./)).toBeInTheDocument()
     // Setting up AutoPay, not paying: the link says so
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
+  })
+
+  it('after the free trial (no paid month yet): no price, the plan is his to pick (Ananya’s review); after a paid month: its own plan’s price', () => {
+    state.sub = sub({ state: 'GRACE', accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), enforced: false })
+    const { unmount } = show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Your free trial has ended\. Pick your plan and pay to keep your salon on Clozest\./)).toBeInTheDocument()
+    expect(screen.queryByText(/₹/)).toBeNull()
+    unmount()
+    state.sub = sub({ state: 'GRACE', paidUntil: iso(-DAY), accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), enforced: false, plans: plansOf({ plan: 'GROW' }) })
+    show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Your paid month has ended\. Pay ₹999 to keep your salon on Clozest\./)).toBeInTheDocument()
   })
 
   it('tells the owner at once when an AutoPay payment failed', () => {

@@ -30,8 +30,9 @@ export function SubscriptionBanner() {
     ) : null
   }
   const who = shop.ownerName
-  // Printed as it is ("₹1500"), not grouped: the plan to pay for (after the trial, the trial's; after a month, its own)
-  const price = priceOf(s.plans, s.paidUntil ? s.plans.plan : s.plans.trialPlan)
+  // Printed as it is ("₹1500"), not grouped
+  // Printed only after a paid month (its own plan's); with no paid month the plan is yet to pick: no price
+  const price = priceOf(s.plans, s.plans.plan)
   // The Play Store app before in-app paying is set up (Google Play's rules), or before its paying starts (the free or
   // paid time is over): the link only shows the details
   // Google Play retrying a failed renewal in the app: no other way to pay there for now (P60), so Details too
@@ -65,7 +66,10 @@ export function SubscriptionBanner() {
       <Banner tone={s.enforced ? 'warn' : 'info'} live={false}>
         {s.enforced
           ? t('subscription.bannerEndedPayBy', { what: whatEnded(s), day: payByDay(s) })
-          : t('subscription.bannerEndedPay', { what: whatEnded(s), price })}{' '}
+          : s.paidUntil
+            ? t('subscription.bannerEndedPay', { what: whatEnded(s), price })
+            : // No paid month yet: the plan is his to pick, so no price (never the trial plan's as if it were due)
+              t('subscription.bannerEndedPick', { what: whatEnded(s) })}{' '}
         {link(s.paymentsReady ? t('subscription.payNow') : t('subscription.details'))}
       </Banner>
     )

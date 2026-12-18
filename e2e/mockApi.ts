@@ -347,8 +347,17 @@ export class MockApi {
   dashboardMissing = false
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
-  /** The Dashboard's salon: its plan and states (dashboardMock.ts: the design's sample, dated from today). */
-  dashboard: DashboardState = { plan: 'START', empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /**
+   * The Dashboard's salon: its states (dashboardMock.ts: the design's sample, dated from today). Its plan is the plan in
+   * effect (plansView().plan: the free trial's Pro too), as the backend's SalonDashboard follows it; a test may still
+   * set `dashboard.plan` for a plan the subscription doesn't model.
+   */
+  dashboard: Omit<DashboardState, 'plan'> & { plan?: DashboardState['plan'] } = { empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /** The plan the Dashboard answers for: the one a test set on `dashboard.plan`, else the plan in effect. */
+  private dashboardState(): DashboardState {
+    const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
+    return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
@@ -2336,12 +2345,12 @@ export class MockApi {
     // SalonDashboard: the owner only (always on: no switch)
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
-      return ok(200, { enabled: owner, plan: owner ? this.dashboard.plan : null })
+      return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
     }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
-      const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
+      const view = dashboardView(this.dashboardState(), url.searchParams.get('week'), url.searchParams.get('month'))
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json

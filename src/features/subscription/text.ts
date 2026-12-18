@@ -69,13 +69,15 @@ function how(s: SubscriptionView, now: Date): string {
     case 'GRACE': {
       // Keys: summaryGrace{Failed,Paid,Trial}PayBy and summaryGrace{Failed,Paid,Trial}Pay
       const what = s.autoPayFailed ? 'Failed' : s.paidUntil ? 'Paid' : 'Trial'
-      return s.enforced
-        ? t(`subscription.summaryGrace${what}PayBy`, { day: payByDay(s) })
-        : t(`subscription.summaryGrace${what}Pay`, { price })
+      if (s.enforced) return t(`subscription.summaryGrace${what}PayBy`, { day: payByDay(s) })
+      // No paid month yet: the plan is his to pick, so no price (Ananya's review)
+      return s.paidUntil ? t(`subscription.summaryGrace${what}Pay`, { price }) : t(`subscription.summaryGrace${what === 'Failed' ? 'Failed' : 'Trial'}Pick`)
     }
     case 'HIDDEN':
       return s.enforced
         ? t('subscription.summaryHidden')
-        : t('subscription.summaryHiddenPay', { price })
+        : s.paidUntil
+          ? t('subscription.summaryHiddenPay', { price })
+          : t('subscription.summaryHiddenPick')
   }
 }

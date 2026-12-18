@@ -13,6 +13,7 @@ import { language, useT } from '../../i18n'
 import { helpHref } from '../help/links'
 import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
+import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
 import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
@@ -223,6 +224,7 @@ export function Today() {
       </div>
 
       <ArrivedNote helpFrom="/salon/day" />
+      <LoyaltyOnCard />
       {suspended && (
         <div className="flex flex-col gap-3">
           <Banner tone="bad">

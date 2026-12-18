@@ -357,5 +357,6 @@
   "walkInWaOld": "{day} ला फक्त रिमाइंडरसाठी हो म्हणाले. खालच्या मेसेजसाठी पुन्हा विचारा, हो म्हणाले तरच टिक करा.",
   "numberBusy": "आत्ता आमच्याकडे गर्दी आहे: हा नंबर पाहता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",
   "pricesMayBeOld": "किमती एक मिनिट जुन्या असू शकतात.",
-  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in)."
+  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).",
+  "refusedPlan": "That screen comes with {plan}."
 }

@@ -14,6 +14,11 @@ import { MAX_LEAVE_DAYS } from '../day/TimeOff'
 import { LeaveWaitingCard, TakenBack } from './AskLeaveParts'
 import { shortDay } from './week'
 
+/** The whole days from {@code from} to {@code to}, both counted ("2026-12-18" to "2026-12-20": 3). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1
+}
+
 /** The form's own checks, before anything is sent (the backend checks the same: api.md 3.2). */
 export function checkAsk(from: string, to: string, today: string): { field: 'from' | 'to'; error: string } | null {
   if (!isDate(from)) return { field: 'from', error: t('day.pickFirstLast') }
@@ -161,6 +166,12 @@ export function AskLeave() {
             setFieldError(null)
           }}
         />
+        {/* What is asked for, with the weekdays (Ananya's review): read again as the dates change */}
+        <p className="text-sm font-medium" aria-live="polite">
+          {isDate(from) && isDate(to) && to >= from
+            ? t('roster.requestDays', { count: daysBetween(from, to), from: shortDay(from), to: shortDay(to) })
+            : ''}
+        </p>
         <p className="text-sm text-muted">{t('day.askLeaveNote')}</p>
       </Card>
       {/* Read out at once: why the dates were refused (also under the field) */}
