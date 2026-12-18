@@ -110,6 +110,8 @@ export function PlanChoice({
       {shownPlans(p).map((k) => (
         <PlanRadio key={k} plan={k} p={p} group={group} checked={k === picked} onPick={() => onPick(k)} pills={pills(k)} />
       ))}
+      {/* Pooja's L1: the prices are what is paid */}
+      <p className="text-sm text-muted">{t('plans.noGst')}</p>
     </fieldset>
   )
 }

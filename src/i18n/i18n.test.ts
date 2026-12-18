@@ -12,6 +12,12 @@ function read(lang: string): Messages {
 }
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
 const texts = (e: unknown): string[] => (typeof e === 'string' ? [e] : Object.values(e as Record<string, string>))
+/**
+ * Pooja's 18 Dec English (the ₹5 check, H1) names {day} twice in these; until Lakshmi's translations come, a language
+ * may still name it once: the same blanks, only fewer times. Nothing else is let through. Empty this once they land.
+ */
+const ENGLISH_AHEAD = new Set(['plans.bannerTrialEnds', 'subscription.bannerTrialEnds', 'subscription.bannerPaidEnds'])
+const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',')
 
 describe('languages', () => {
   const en = read('en')
@@ -37,7 +43,8 @@ describe('languages', () => {
         }
         const other = typeof theirs === 'string' ? theirs : theirs.other
         const enOther = typeof value === 'string' ? value : value.other
-        if (placeholders(other) !== placeholders(enOther)) {
+        const ahead = ENGLISH_AHEAD.has(`${area}.${key}`) && unique(placeholders(other)) === unique(placeholders(enOther))
+        if (placeholders(other) !== placeholders(enOther) && !ahead) {
           problems.push(`${lang}/${area}.${key} blanks differ: {${placeholders(other)}} vs {${placeholders(enOther)}}`)
         }
       }
