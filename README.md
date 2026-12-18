@@ -160,7 +160,7 @@ there, and reviews walk the list against the code.
 
 | Screen | Address | Who |
 | --- | --- | --- |
-| About ("Clozest for salons": what salons get, ₹500 a month after a 30-day trial, Sign in or sign up) | `/about` (a first-time visitor at `/` lands here) | Public |
+| About ("Clozest for salons": what salons get, Clozest Start ₹499, Grow ₹999 or Pro ₹1,999 a month after a 30-day trial, Sign in or sign up) | `/about` (a first-time visitor at `/` lands here) | Public |
 | Choose your language (each language in its own script; first on a phone where none was chosen, and from Change on sign-in) | `/language` | Public |
 | Contact, Terms, Privacy, Refund policy, Delivery | `/contact`, `/terms`, `/privacy`, `/refunds`, `/delivery` | Public (Razorpay's website check) |
 | Sign in, code, email, name | `/signin`, `/signin/code`, `/welcome/*` | Everyone (same as the customer app); links to the public pages at the bottom |
@@ -847,6 +847,33 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the policies for the three plans (17 December 2026)
+
+Premanshu's plans (Clozest Start ₹499, Grow ₹999, Pro ₹1,999 a month) in the policy pages, with the wording Pooja
+(legal) drafted and Lakshmi (languages) translated: partner `design/policy-plans` `docs/policy/drafts.md` and
+`docs/policy/drafts-i18n.md`. Copied by a script that fails on a missing key, an unfilled placeholder or a "Before"
+that isn't the live text; the tests hold the drafts' After word for word.
+
+- **`src/lib/business.ts`:** `plans: { start: 499, grow: 999, pro: 1999 }` replaces `salonPricePerMonth: 500`;
+  `planPrice()` writes a price as the policies show it, with en-IN grouping ("1,999", never "1999").
+  `policiesUpdated` is `2026-12-17`: everyone agrees again (the backend's `app.policy.partner-version` must be the same
+  day).
+- **Terms (English):** the three plans, the trial gives Pro with 150 WhatsApp messages a month (round 7), an unpaid trial or month drops to Start's features with
+  the data kept, the monthly WhatsApp cap (Grow and the trial 150, a paid Pro month 300), changing plan, the plan never shown to
+  customers, and WhatsApp reminders and birthday wishes only to customers who said yes.
+- **Refunds (English):** the three plans; a new "Changing plan" section; what is and isn't refunded with a plan
+  change; Google Play's own refund rules; "Paid through Google Play? Cancel in the Play Store (Subscriptions)."
+- **About (six languages):** the three prices, "These are the full prices: no GST is added.", and how changing plan
+  works.
+- **Privacy (six languages):** who sees a customer's number and when (online: on the booking while it is ahead or in
+  progress, then the owner only; walk-ins: until 12 months after the last visit), owner-only birthdays, walk-ins'
+  numbers and birthdays removed when a salon closes, the Pro owner's view of each barber, Meta/360dialog for customers'
+  WhatsApp. `keepLocked`: payment records are kept for 8 years, as tax and company law require, then erased. **Agree screen** (`auth.agreePoint2`): "You see the number of a customer who books you, or of a walk-in who
+  gives it to you."
+- **Contact us buttons:** side by side while both fit; otherwise each takes the whole row (Tamil "Call us" and
+  "WhatsApp us" at 130% text on a 360 px phone ran into their padding).
+- The walk-in form's words (`day.walkInWaOk`, `walkInWaHint`, `walkInBirthday`) ship with the Grow and Pro features.
+
 ### Unreleased — Grow and Pro features (needs backend `feat/grow-pro`; design `design/plan-features` 7479d12)
 
 The App department's round (Kavya, lead; Sana, Varun, Megha): `docs/grow-pro-app/split.md` says who builds what.
@@ -1012,8 +1039,8 @@ backend's `plans.prices`, never from the app.
   so (`plans.droppedRefunding` / `droppedRefunded`); one live region under the radios, pills in their descriptions,
   48 px links and header buttons; no "Free trial until" row once paid past it.
 - **Scenario rows** P1–P49 in `docs/scenarios.md`.
-- **Not changed (Premanshu's wording):** the About, Terms and Refunds pages still say ₹500 a month
-  (`src/lib/business.ts salonPricePerMonth`).
+- **The policy pages** (About, Terms, Refunds, Privacy) name the three plans: see "the policies for the three plans"
+  above (`src/lib/business.ts` `plans`, `planPrice()`).
 
 ### Unreleased — the owner's Dashboard (needs backend #108; off until the plans launch)
 

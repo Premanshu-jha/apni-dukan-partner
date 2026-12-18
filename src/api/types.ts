@@ -752,7 +752,7 @@ export interface MyRequestDetail {
 }
 
 /**
- * The salon's subscription (GET /shops/me/subscription, SubscriptionService.View): ₹500 a month after a 30-day free
+ * The salon's subscription (GET /shops/me/subscription, SubscriptionService.View): a plan's price a month after a 30-day free
  * trial from the field team's approval. Only the owner pays; helpers and barbers see it.
  */
 export type SubscriptionState = 'NONE' | 'AUTOPAY' | 'TRIAL' | 'PAID' | 'GRACE' | 'HIDDEN'
