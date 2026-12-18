@@ -344,6 +344,45 @@ for (const lang of ['te', 'hi'] as const) {
   })
 }
 
+test('the fake backend counts distinct numbers as NumberReads does (backend 85b6629): one window of an hour from the first number, all of it ending at once', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  // A pinned clock for the window (follow-process §3a), as Redis's TTL would count it
+  const t0 = Date.parse('2026-12-18T05:00:00Z')
+  let now = t0
+  api.numberReadsNow = () => now
+  const look = (phones: string[]) =>
+    page.evaluate(
+      async ([list, a]) => {
+        const out: Array<{ status: number; retryAfter: string | null }> = []
+        for (const phone of list) {
+          const r = await fetch('http://api.test/api/v1/salon/walk-ins/number', { method: 'POST', headers: { Authorization: a, 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
+          out.push({ status: r.status, retryAfter: r.headers.get('Retry-After') })
+        }
+        return out
+      },
+      [phones, auth] as const,
+    )
+  const numbers = (from: number, n: number) => Array.from({ length: n }, (_, i) => String(9_000_000_000 + from + i))
+  // The first number at t0 opens the window; 119 more at t0 + 30 min fill it to 120
+  expect((await look(numbers(0, 1)))[0].status).not.toBe(429)
+  now = t0 + 30 * 60_000
+  expect((await look(numbers(1, 119))).filter((r) => r.status === 429)).toEqual([])
+  // t0 + 59 min: a 121st number is refused until the window ends (Retry-After: its 60 seconds); one already looked up is free
+  now = t0 + 59 * 60_000
+  expect(await look(numbers(500, 1))).toEqual([{ status: 429, retryAfter: '60' }])
+  expect((await look([numbers(0, 1)[0], numbers(60, 1)[0]])).map((r) => r.status)).not.toContain(429)
+  // t0 + 60 min: the whole window ends at once (not the first number alone): 120 new numbers go through again
+  now = t0 + 60 * 60_000
+  expect((await look(numbers(1000, 120))).filter((r) => r.status === 429)).toEqual([])
+  expect((await look(numbers(2000, 1)))[0].status).toBe(429)
+  // A number the backend answers 400 INVALID_PHONE for is never counted (it fails before NumberReads)
+  now = t0 + 121 * 60_000
+  await look(['12345'])
+  expect((await look(numbers(3000, 120))).filter((r) => r.status === 429)).toEqual([])
+})
+
 test('the number lookups are busy (503 SERVICE_BUSY): tried again; still busy, one plain line, the number kept, never "no number"', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('PRO')
@@ -507,6 +546,45 @@ for (const lang of ['en', 'te', 'ta', 'hi'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+for (const c of [
+  {
+    name: 'the trial over, Pro’s first AutoPay charge on its way (Neha’s 2a)',
+    sub: (now: number) => ({ trialEndsAt: new Date(now - 2 * 3_600_000).toISOString(), paidUntil: null, status: 'AUTHENTICATED', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'PRO' }),
+  },
+  {
+    name: 'paid past the trial’s end, the trial still running (Neha’s 1a)',
+    sub: (now: number) => ({ trialEndsAt: new Date(now + 5 * 86_400_000).toISOString(), paidUntil: new Date(now + 35 * 86_400_000).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'GROW' as const, paidPlan: 'GROW' }),
+  },
+]) {
+  test(`PlanRules.trialInEffect (backend 85b6629), ${c.name}: Pro, and 150 WhatsApp messages in the month and the plans view`, async ({ page, context, api }) => {
+    await atSalon(page, context, api)
+    api.subscription = { ...api.subscription!, ...c.sub(Date.now()) }
+    const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
+    const view = page.waitForResponse((r) => /\/api\/v1\/shops\/me\/subscription(\?|$)/.test(r.url()) && r.request().method() === 'GET')
+    await page.goto('/subscription')
+    expect(((await (await month).json()) as { cap: number }).cap).toBe(150)
+    const plans = ((await (await view).json()) as { plans: { plan: string; whatsAppCap: number } }).plans
+    expect(plans).toMatchObject({ plan: 'PRO', whatsAppCap: 150 })
+    await expect(page.getByText(/of 300 used/)).toHaveCount(0)
+  })
+}
+
+test('PlanRules.trialInEffect: once a Pro month is recorded after the trial, Pro’s own 300; a Start AutoPay on its way after the trial: Start’s 0 in the month (SalonFeatures.capNow), 150 in the plans view', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  const now = Date.now()
+  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 86_400_000).toISOString(), paidUntil: new Date(now + 28 * 86_400_000).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'PRO', paidPlan: 'PRO' }
+  const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
+  await page.goto('/subscription')
+  expect(((await (await month).json()) as { cap: number }).cap).toBe(300)
+  expect(api.plansView()).toMatchObject({ plan: 'PRO', whatsAppCap: 300 })
+  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 3_600_000).toISOString(), paidUntil: null, status: 'AUTHENTICATED', plan: 'START', paidPlan: null }
+  expect(api.plansView()).toMatchObject({ plan: 'START', whatsAppCap: 150 })
+  // On Start the app doesn't ask for the month: asked directly, as the backend would answer it
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const cap = await page.evaluate(async (a) => (await (await fetch('http://api.test/api/v1/salon/whatsapp/month', { headers: { Authorization: a } })).json()).cap, auth)
+  expect(cap).toBe(0)
+})
 
 test('in the free trial (Pro, backend #142): this month’s WhatsApp count is out of 150, never 300; the cap line names the trial', async ({ page, context, api }) => {
   await atSalon(page, context, api)
