@@ -651,7 +651,7 @@ export class MockApi {
 
   /**
    * The salon on {@code plan} for a paid month (AutoPay on it, paid until 12 days from now): what Grow and Pro tests
-   * start from. A trial (approvedSalon) is already Grow.
+   * start from. A trial (approvedSalon) is Pro (Premanshu, 18 Dec: the free trial gives Clozest Pro).
    */
   onPlan(plan: PlanName) {
     const paidUntil = new Date(Date.now() + 12 * 86_400_000).toISOString()
@@ -903,7 +903,8 @@ export class MockApi {
     const trial = !s.paidUntil || Date.parse(s.paidUntil) <= trialEnd
     const autoPayPlan = s.plan ?? 'GROW'
     const paidPlan = s.paidPlan ?? 'GROW'
-    const inEffect = now < access ? (trial ? 'GROW' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
+    // The free trial gives Clozest Pro (Premanshu, 18 Dec; Plan.TRIAL)
+    const inEffect = now < access ? (trial ? 'PRO' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
     let blocked: string | null = null
     if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
     else if (now >= access) blocked = setUp && autoPayOn ? 'PLAN_CHANGE_TOO_CLOSE' : 'PLAN_CHANGE_UNPAID'
@@ -916,7 +917,7 @@ export class MockApi {
   plansView(inPlayApp = false): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
-      return { plan: 'START', trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+      return { plan: 'START', trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
     }
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
@@ -924,7 +925,9 @@ export class MockApi {
     // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
     const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
     return {
-      plan: r.inEffect, trialPlan: 'GROW', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
+      // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
+      trialWhatsAppCap: 150, whatsAppCap: r.now < r.access && r.trial ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -1395,6 +1398,8 @@ export class MockApi {
       const me = {
         userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
         plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
+        // In the free trial (Pro's features, Grow's WhatsApp cap of 150)
+        trial: this.subscription != null && this.planRules().trial && Date.now() < this.planRules().access,
       }
       // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
       this.growPro.roster.host = this

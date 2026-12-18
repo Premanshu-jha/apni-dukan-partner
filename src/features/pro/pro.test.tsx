@@ -46,7 +46,7 @@ function subView(): SubscriptionView {
     state: state.subState, trialEndsAt: '2026-11-29T04:30:00Z', paidUntil: '2026-12-29T04:30:00Z', accessUntil: '2026-12-29T04:30:00Z',
     hiddenFrom: null, razorpayStatus: 'ACTIVE', pricePerMonth: 1999, enforced: true, canPay: false, paymentsReady: true, testMode: false,
     plans: state.plan
-      ? { plan: state.plan, trialPlan: 'GROW', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: state.plan, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: null, changesFrom: null }
+      ? { plan: state.plan, trialPlan: 'PRO', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: state.plan, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: null, changesFrom: null }
       : undefined,
   } as unknown as SubscriptionView
 }

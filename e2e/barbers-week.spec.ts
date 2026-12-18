@@ -3,7 +3,7 @@ import { addDays, istInstant, todayIst, type MockApi } from './mockApi'
 import { atSalon, expect, signedIn, test } from './helpers'
 
 // Stream B (Varun): Barbers' week (R01–R06) and leave requests (L01–L04), against e2e/growPro/rosterMock.ts, which
-// answers as backend feat/grow-pro docs/grow-pro/api.md §3. The trial (approvedSalon) is Grow.
+// answers as backend feat/grow-pro docs/grow-pro/api.md §3. The trial (approvedSalon) is Pro, so it has Barbers' week.
 
 /** The Monday of a date's week (weeks start Monday 00:00 India time) */
 function mondayOf(date: string): string {
