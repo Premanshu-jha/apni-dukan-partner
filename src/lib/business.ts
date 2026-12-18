@@ -36,7 +36,7 @@ export const BUSINESS = {
   website: 'https://partner.clozest.in',
   /** The customer app, where customers find salons and book */
   customerSite: 'https://clozest.in',
-  /** The three plans' monthly prices, in rupees (Premanshu, 16 Dec 2026), and the free trial before them, which gives Grow */
+  /** The three plans' monthly prices, in rupees (Premanshu, 16 Dec 2026), and the free trial before them, which gives Pro (backend #142) */
   plans: { start: 499, grow: 999, pro: 1999 },
   trialDays: 30,
   /**
