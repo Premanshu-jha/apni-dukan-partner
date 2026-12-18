@@ -59,7 +59,7 @@
   "birthdaySheetTitle": "{name}-இன் பிறந்தநாள்",
   "loyaltyLabel": "லாயல்டி",
   "loyaltyCount": "{every}-இல் {count} வருகைகள்",
-  "loyaltyCountSince": "{count} of {every} visits, counted since {day}",
+  "loyaltyCountSince": "{every}-இல் {count} வருகைகள், {day} முதல் எண்ணப்பட்டவை",
   "loyaltyDue": "அடுத்த வருகைக்கு {percent}% தள்ளுபடி",
   "loyaltyRewards": {"one": "1 ரிவார்டு கொடுக்கப்பட்டது", "other": "{count} ரிவார்டுகள் கொடுக்கப்பட்டன"},
   "loyaltyNoNumber": "வாக்-இன்கள் நம்பர் கொடுத்தால் மட்டுமே லாயல்டியில் எண்ணப்படும்.",
