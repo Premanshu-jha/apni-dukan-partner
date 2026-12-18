@@ -167,7 +167,7 @@ test('11. The loyalty card: closed stays closed; never for a helper', async ({ p
   await page.reload()
   const card = page.getByText('Loyalty is on: every 6th visit 50% off', { exact: true })
   await expect(card).toBeVisible()
-  await card.locator('..').getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Got it', exact: true }).click()
   await expect(card).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

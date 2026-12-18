@@ -20,5 +20,6 @@
   "badPercent": "10 ते 100 मधली सूट निवडा.",
   "afterPro": "तुमचे सलून Pro वरून बदलले (फ्री ट्रायल संपल्यावरही), तर ग्राहकांनी मिळवलेली बक्षिसं 30 दिवस वापरता येतात, मग संपतात. नव्या भेटी मोजल्या जात नाहीत.",
   "onCard": "Loyalty is on: every {every}th visit {percent}% off",
-  "onCardChange": "Change"
+  "onCardChange": "Change",
+  "onCardOk": "Got it"
 }

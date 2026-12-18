@@ -224,7 +224,6 @@ export function Today() {
       </div>
 
       <ArrivedNote helpFrom="/salon/day" />
-      <LoyaltyOnCard />
       {suspended && (
         <div className="flex flex-col gap-3">
           <Banner tone="bad">
@@ -371,6 +370,8 @@ export function Today() {
       {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
+      {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
+      {!suspended && <LoyaltyOnCard />}
 
       {open && (
         <AppointmentSheet

@@ -20,5 +20,6 @@
   "badPercent": "Pick a discount from 10 to 100.",
   "afterPro": "If your salon leaves Pro (also when the free trial ends), rewards customers have earned can be used for 30 days, then end. No new visits count.",
   "onCard": "Loyalty is on: every {every}th visit {percent}% off",
-  "onCardChange": "Change"
+  "onCardChange": "Change",
+  "onCardOk": "Got it"
 }

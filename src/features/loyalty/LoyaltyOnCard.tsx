@@ -46,7 +46,7 @@ export function LoyaltyOnCard() {
         {t('loyalty.onCardChange')}
       </Link>
       <button type="button" onClick={close} className="inline-flex min-h-12 min-w-12 items-center justify-center text-link underline">
-        {t('common.close')}
+        {t('loyalty.onCardOk')}
       </button>
     </Card>
   )

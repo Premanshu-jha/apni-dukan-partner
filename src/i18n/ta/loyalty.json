@@ -20,5 +20,6 @@
   "badPercent": "10 முதல் 100 வரை ஒரு தள்ளுபடியைத் தேர்ந்தெடுங்கள்.",
   "afterPro": "உங்கள் சலூன் Pro-விலிருந்து மாறினால் (இலவச ட்ரையல் முடியும்போதும்), கஸ்டமர்கள் பெற்ற ரிவார்டுகளை 30 நாட்கள் பயன்படுத்தலாம், பிறகு முடிந்துவிடும். புதிய வருகைகள் எண்ணப்படாது.",
   "onCard": "Loyalty is on: every {every}th visit {percent}% off",
-  "onCardChange": "Change"
+  "onCardChange": "Change",
+  "onCardOk": "Got it"
 }

@@ -20,5 +20,6 @@
   "badPercent": "10 ರಿಂದ 100 ರೊಳಗೆ ಡಿಸ್ಕೌಂಟ್ ಆರಿಸಿ.",
   "afterPro": "ನಿಮ್ಮ ಸಲೂನ್ Pro ಇಂದ ಬದಲಾದರೆ (ಉಚಿತ ಟ್ರಯಲ್ ಮುಗಿದಾಗಲೂ), ಗ್ರಾಹಕರು ಗಳಿಸಿದ ರಿವಾರ್ಡ್‌ಗಳನ್ನು 30 ದಿನ ಬಳಸಬಹುದು, ನಂತರ ಮುಗಿಯುತ್ತವೆ. ಹೊಸ ಭೇಟಿಗಳು ಎಣಿಕೆಯಾಗುವುದಿಲ್ಲ.",
   "onCard": "Loyalty is on: every {every}th visit {percent}% off",
-  "onCardChange": "Change"
+  "onCardChange": "Change",
+  "onCardOk": "Got it"
 }
