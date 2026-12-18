@@ -207,7 +207,9 @@ test('Stop AutoPay (M2): the owner is asked first (Cancel changes nothing), one 
   const stop = page.getByRole('button', { name: 'Stop AutoPay', exact: true })
   await stop.click()
   const sheet = page.getByRole('dialog', { name: 'Stop AutoPay?' })
-  await expect(sheet.getByText('You keep the month already paid; nothing more is taken.')).toBeVisible()
+  // Deepak: the day the paid month ends, after which customers can't find the salon unpaid
+  const paidDay = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(api.subscription!.paidUntil!))
+  await expect(sheet.getByText(`You keep the month already paid; nothing more is taken. After ${paidDay}, pay again or customers can't find your salon.`)).toBeVisible()
   await sheet.getByRole('button', { name: 'Cancel' }).click()
   await expect(sheet).toHaveCount(0)
   expect(api.stopAutoPayCalls).toBe(0)
@@ -222,7 +224,7 @@ test('Stop AutoPay (M2): the owner is asked first (Cancel changes nothing), one 
 
   // A double tap: one stop
   await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).dblclick()
-  await expect(page.getByText('Stop AutoPay: you keep the month already paid; nothing more is taken.')).toBeVisible()
+  await expect(page.getByText('AutoPay stopped. You keep the month already paid; nothing more is taken.')).toBeVisible()
   expect(api.stopAutoPayCalls).toBe(1)
   await expect(page.getByRole('button', { name: 'Stop AutoPay', exact: true })).toHaveCount(0)
   await expect(page.getByText('Your AutoPay is being stopped. Razorpay hasn\'t confirmed it yet.')).toBeVisible()
@@ -248,5 +250,65 @@ for (const role of ['HELPER', 'BARBER'] as const) {
     await expect(page.getByText('Clozest Grow', { exact: true }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Stop AutoPay' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Stop AutoPay' })).toHaveCount(0)
+    // Good to know never tells them to tap a button they don't have (Deepak): only the owner pays
+    await expect(page.getByText(/tap Stop AutoPay on this page/)).toHaveCount(0)
   })
 }
+
+test('Sneha M2: Google Play retrying, on the website: the plans view’s changeBlocked and upgradeBlocked are PLAN_CHANGE_NEEDS_PAYMENT; the page says why there is no Change plan before anything is sent', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  const now = Date.now()
+  api.subscription = { trialEndsAt: new Date(now - 25 * DAY).toISOString(), paidUntil: new Date(now + 5 * DAY).toISOString(), status: null, subscriptionId: null, madeAt: now - 26 * DAY, plan: null, paidPlan: 'GROW', playRetrying: true }
+  expect(api.plansView()).toMatchObject({ changeBlocked: 'PLAN_CHANGE_NEEDS_PAYMENT', upgradeBlocked: 'PLAN_CHANGE_NEEDS_PAYMENT' })
+  await page.goto('/subscription')
+  await expect(page.getByText('Pay for this month another way first; then you can change your plan.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Change plan' })).toHaveCount(0)
+  await page.goto('/subscription/plan')
+  await expect(page).toHaveURL(/\/subscription$/)
+  expect(api.calls.filter((c) => c.method === 'POST' && c.path.includes('/subscription/plan'))).toHaveLength(0)
+})
+
+test('Sneha M3: a checkout naming no plan is 409 PLAN_NEEDED (never Grow by default); the app always names the plan', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await atSalon(page, context, api, 'OWNER')
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const bare = await page.evaluate(async (a) => {
+    const r = await fetch('http://api.test/api/v1/shops/me/subscription/checkout', { method: 'POST', headers: { Authorization: a } })
+    return { status: r.status, body: await r.json() }
+  }, auth)
+  expect(bare).toMatchObject({ status: 409, body: { code: 'PLAN_NEEDED', message: 'Update the app to pick your plan.' } })
+  expect(api.razorpaySubscriptionsMade).toBe(0)
+  await page.goto('/subscription')
+  await page.getByRole('radio', { name: 'Clozest Grow ₹999 a month' }).check()
+  await page.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' }).click()
+  await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toBeVisible()
+  expect(api.calls.filter((c) => c.path.endsWith('/subscription/checkout') && c.body).map((c) => c.body)).toEqual([{ plan: 'GROW' }])
+})
+
+test('Sneha M4: the 11th checkout in an hour is refused (429, Retry-After): the usual wait words, no Razorpay sheet; Stop AutoPay is never limited', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await atSalon(page, context, api, 'OWNER')
+  // Ten checkouts already this hour (the backend's autopay-calls window, from the first)
+  for (let i = 0; i < 10; i++) expect(api.hourly(`autopay-calls:${api.user.id}`, 10, 'x')).toBeNull()
+  await page.goto('/subscription')
+  await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check()
+  await page.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }).click()
+  await expect(page.getByText("You've picked a plan many times in the last hour. Please try again a little later.")).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toHaveCount(0)
+  expect(api.razorpaySubscriptionsMade).toBe(0)
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const refused = await page.evaluate(async (a) => {
+    const r = await fetch('http://api.test/api/v1/shops/me/subscription/checkout', { method: 'POST', headers: { Authorization: a, 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: 'PRO' }) })
+    return { status: r.status, retryAfter: Number(r.headers.get('Retry-After')) }
+  }, auth)
+  expect(refused.status).toBe(429)
+  expect(refused.retryAfter).toBeGreaterThan(0)
+  // Stopping stays open however many checkouts were asked (Arjun: an owner can always stop)
+  const stops = await page.evaluate(async (a) => {
+    const out: number[] = []
+    for (let i = 0; i < 12; i++) out.push((await fetch('http://api.test/api/v1/shops/me/subscription/stop-autopay', { method: 'POST', headers: { Authorization: a } })).status)
+    return out
+  }, auth)
+  expect(stops.every((s) => s === 200)).toBe(true)
+})

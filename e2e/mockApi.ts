@@ -415,6 +415,21 @@ export class MockApi {
   playOriginalId: string | null = null
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
   autoPayStopPending = false
+  /** RateLimiter.tryHit's windows (key: [count, ends at]): an hour from the first hit, every hit counted */
+  private hits = new Map<string, { count: number; endsAt: number }>()
+  /** The clock the hourly limits read (a test pins it, follow-process §3a) */
+  hourlyNow: () => number = () => Date.now()
+  /** One more hit on {@code key}: null while within {@code max} this hour, else the refusal's message and Retry-After. */
+  hourly(key: string, max: number, message: string): { message: string; retryAfter: number } | null {
+    const now = this.hourlyNow()
+    let w = this.hits.get(key)
+    if (!w || now >= w.endsAt) {
+      w = { count: 0, endsAt: now + 3_600_000 }
+      this.hits.set(key, w)
+    }
+    w.count++
+    return w.count <= max ? null : { message, retryAfter: Math.max(1, Math.round((w.endsAt - now) / 1000)) }
+  }
   /** POST stop-autopay calls (a double tap is one stop) */
   stopAutoPayCalls = 0
   /** The salon's AutoPay is Google Play's: stop-autopay answers 409 STOP_IN_GOOGLE_PLAY */
@@ -940,7 +955,9 @@ export class MockApi {
     // while no paid month is recorded and AutoPay's first charge is on its way (Neha's 2a)
     const trialInEffect = now < trialEnd || (trial && autoPayOn)
     let blocked: string | null = null
-    if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
+    // PlanRules.blocked (backend 823f1d6): Google Play retrying a failed renewal comes first
+    if (s.playRetrying) blocked = 'PLAN_CHANGE_NEEDS_PAYMENT'
+    else if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
     else if (now >= access) blocked = setUp && autoPayOn ? 'PLAN_CHANGE_TOO_CLOSE' : 'PLAN_CHANGE_UNPAID'
     else if (now >= access - 25 * 3_600_000) blocked = 'PLAN_CHANGE_TOO_CLOSE'
     else if (!setUp && trial) blocked = 'PLAN_CHANGE_NEEDS_AUTOPAY'
@@ -966,7 +983,8 @@ export class MockApi {
     return {
       plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
       // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
-      trialWhatsAppCap: 150, whatsAppCap: r.trialInEffect ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      // PlanRules.whatsAppCap (backend 823f1d6): the trial's 150 only on Pro, else the plan's own (Start's 0)
+      trialWhatsAppCap: 150, whatsAppCap: r.inEffect === 'PRO' && r.trialInEffect ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: { ...this.playProducts },
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -3030,8 +3048,18 @@ export class MockApi {
       const unknown = Object.keys(body as Json).find((k) => !takes[p].includes(k))
       if (unknown) return fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown })
     }
+    if (p === '/shops/me/subscription/plan' && method === 'POST') {
+      // SubscriptionController.requirePlanPicksLeft: 10 plan picks an hour per owner, with the checkouts naming a plan
+      const limited = this.hourly(`plan-picks:${this.user.id}`, 10, "You've picked a plan many times in the last hour. Please try again a little later.")
+      if (limited) return ok(429, { code: 'TOO_MANY_REQUESTS', message: limited.message, details: {} }, { 'Retry-After': String(limited.retryAfter) })
+    }
     if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail, url.searchParams.get('app') === 'play')
     if (p === '/shops/me/subscription/checkout' && method === 'POST') {
+      // SubscriptionController (backend 823f1d6): 10 checkouts an hour per owner (Nikhil's F1; stop-autopay left out
+      // of it on purpose, Arjun: an owner can always stop), and a checkout naming a plan is a plan pick too (10 an hour)
+      const limited = this.hourly(`autopay-calls:${this.user.id}`, 10, "You've opened or stopped AutoPay many times in the last hour. Please try again a little later.")
+        ?? (typeof (body as Json | undefined)?.plan === 'string' && ((body as Json).plan as string).trim() ? this.hourly(`plan-picks:${this.user.id}`, 10, "You've picked a plan many times in the last hour. Please try again a little later.") : null)
+      if (limited) return ok(429, { code: 'TOO_MANY_REQUESTS', message: limited.message, details: {} }, { 'Retry-After': String(limited.retryAfter) })
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
       if (!this.paymentsReady) return fail(503, 'SUBSCRIPTIONS_OFF', "Payments aren't set up yet. Please try again later.")
@@ -3040,7 +3068,10 @@ export class MockApi {
       if (this.subscriptionView().state === 'AUTOPAY') return fail(409, 'ALREADY_SUBSCRIBED', 'AutoPay is already on for your salon. Nothing more to do.')
       const asked = (body as Json | undefined)?.plan as string | undefined
       if (asked !== undefined && !['START', 'GROW', 'PRO'].includes(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
-      const plan = asked ?? s.plan ?? 'GROW'
+      // SubscriptionService.checkoutPlan (Pooja's M6): the plan asked, else the one picked before, else (Google Play
+      // retrying) the Play purchase's (Grow here); none: 409 PLAN_NEEDED, never Grow by default
+      const plan = asked ?? s.plan ?? (s.playRetrying ? 'GROW' : null)
+      if (plan == null) return fail(409, 'PLAN_NEEDED', 'Update the app to pick your plan.')
       if (this.planPrices[plan] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
       if (this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status)) {
         if (this.planChange.startedAt) return fail(409, 'PLAN_CHANGE_WAITING', 'A change to your plan was made on another phone and is still being confirmed. Wait a few minutes, then try again.', { plan: this.planChange.toPlan, status: this.planChange.status, startedAt: this.planChange.startedAt })

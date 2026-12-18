@@ -591,6 +591,11 @@ function Details({
           <p className="text-sm text-muted">{ownerName ? t('plans.onlyOwnerNamed', { name: ownerName }) : t('plans.onlyOwner')}</p>
         </Card>
       )}
+      {/* Google Play retrying (backend: changeBlocked PLAN_CHANGE_NEEDS_PAYMENT): why there is no Change plan, said
+          before anything is tapped; on the website (the Play Store app offers no other way to pay meanwhile, P60) */}
+      {owner && !suspended && blocked === 'PLAN_CHANGE_NEEDS_PAYMENT' && !isApp() && (
+        <p className="text-sm text-muted">{t('plans.errNeedsPayment')}</p>
+      )}
       {listed && !chooses && <ReadOnlyPlans p={p} />}
       {s.state !== 'NONE' && !listed && <WhatsIn plan={p.plan} caps={p.whatsAppCaps} />}
 
@@ -601,7 +606,8 @@ function Details({
           {changeLine && <li>{t('plans.goodChange')}</li>}
           <li>{t('subscription.goodTold')}</li>
           {/* A Google Play renewal is stopped in the Play Store, never in a UPI app (also while Google retries it) */}
-          <li>{t(s.googlePlay || (retrying && s.inAppProductId) ? 'subscription.goodStopGooglePlay' : retrying ? 'subscription.googlePlayManage' : 'subscription.goodStop')}</li>
+          {/* How to stop it: the owner's (only the owner has Stop AutoPay); helpers and barbers: only the owner pays (Deepak) */}
+          <li>{owner ? t(s.googlePlay || (retrying && s.inAppProductId) ? 'subscription.goodStopGooglePlay' : retrying ? 'subscription.googlePlayManage' : 'subscription.goodStop') : t('plans.onlyOwner')}</li>
           <li>{t('subscription.goodNoRefund')}</li>
         </ul>
         <div className="mt-1 flex flex-wrap gap-x-4">

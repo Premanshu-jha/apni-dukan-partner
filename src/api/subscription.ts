@@ -34,10 +34,11 @@ export function useSubscription(watch = false) {
  * Owner: the Razorpay subscription to open the checkout with (the same one again on a second tap). From the Play Store
  * app after Razorpay was picked on Google's choice screen: with Google's token, so its payments are reported to Google.
  */
-export function startCheckout(externalTransactionToken?: string, plan?: PlanName): Promise<SubscriptionCheckout> {
-  // Only what the backend takes (it refuses unknown fields): no body at all from the website without plans, as before
-  const body = { ...(externalTransactionToken ? { externalTransactionToken } : {}), ...(plan ? { plan } : {}) }
-  return api<SubscriptionCheckout>('POST', `${S}/checkout`, Object.keys(body).length ? { body } : {})
+export function startCheckout(externalTransactionToken: string | undefined, plan: PlanName): Promise<SubscriptionCheckout> {
+  // Always the plan picked (Pooja's M6: without one the backend answers 409 PLAN_NEEDED, never Grow by default); only
+  // what the backend takes (it refuses unknown fields)
+  const body = { ...(externalTransactionToken ? { externalTransactionToken } : {}), plan }
+  return api<SubscriptionCheckout>('POST', `${S}/checkout`, { body })
 }
 
 /**

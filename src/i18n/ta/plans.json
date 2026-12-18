@@ -116,5 +116,6 @@
   "noGst": "இவைதான் முழு விலைகள்: மேலே GST எதுவும் சேர்க்கப்படாது.",
   "errNeedsPayment": "முதலில் இந்த மாதப் பணத்தை வேறு வழியில் கட்டுங்கள்; பிறகு உங்கள் பிளானை மாற்றலாம்.",
   "fAllStartAbove": "All of Start (see above), plus:",
-  "fAllGrowAbove": "All of Grow (see above), plus:"
+  "fAllGrowAbove": "All of Grow (see above), plus:",
+  "errPlanNeeded": "Update the app to pick your plan."
 }
