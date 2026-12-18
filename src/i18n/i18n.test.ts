@@ -19,9 +19,68 @@ const texts = (e: unknown): string[] => (typeof e === 'string' ? [e] : Object.va
 const ENGLISH_AHEAD = new Set<string>([])
 const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',')
 
+/**
+ * Texts that are rightly the same as English in every language: names and terms (the brand, the plans' names, UPI,
+ * WhatsApp, FSSAI, MRP, AM/PM), examples to type (an email, a phone number), and the map's legal attribution.
+ * Anything else the same as English is an English text left untranslated (Deepak's review: about 15 slipped through).
+ */
+const SAME_AS_ENGLISH = new Set([
+  'about.contactCin', // "CIN": the company's identity number's name
+  'auth.brandName', 'auth.brandPartner', 'register.appName', // the app's name
+  'plans.start', 'plans.grow', 'plans.pro', // the plans' names (Clozest Start, Grow, Pro)
+  'auth.emailPlaceholder', 'auth.phonePlaceholder', // examples to type
+  'customers.waLabel', // WhatsApp
+  'day.clockAm', 'day.clockPm', // AM and PM after a time, as the app writes times
+  'kiranaCounter.upi', 'kiranaCounter.upiAria', 'kiranaProducts.paidByUpi', 'kiranaProducts.upiTitle', 'kiranaRegister.upiTitle', 'kiranaRegister.reviewUpiId', 'register.stepUpi', // UPI, UPI ID
+  'kiranaRegister.reviewFssai', 'kiranaSetup.mrp', // FSSAI, MRP
+  'ui.mapAttribution', // © OpenStreetMap contributors: the licence's own words
+])
+
+/**
+ * Untranslated now, sent to Lakshmi in one batch (18 Dec): each comes out of this list with her words. A new English
+ * text left in another language is never added here; it fails.
+ */
+const PENDING_LAKSHMI = new Set([
+  'day.refusedPlan',
+  'help.callBackConfirm', 'help.callBackConfirmNoPhone', 'help.callBackSend', 'help.defaultPdfName',
+  'loyalty.onCard', 'loyalty.onCardChange', 'loyalty.onCardOk',
+  'plans.errPlanNeeded', 'plans.fAllGrowAbove', 'plans.fAllStartAbove',
+  'subscription.bannerEndedPick', 'subscription.stopAutoPay', 'subscription.stopAutoPayAsk', 'subscription.stopAutoPayDone',
+  'subscription.stopAutoPayTitle', 'subscription.summaryGraceFailedPick', 'subscription.summaryGraceTrialPick', 'subscription.summaryHiddenPick',
+])
+
+/** Words to translate in a text: what is left once the blanks ({x}) and everything but letters are taken out. */
+const words = (s: string) => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '')
+
 describe('languages', () => {
   const en = read('en')
   const others = LANGUAGES.map((l) => l.code).filter((c) => c !== 'en')
+
+  it.each(others)('%s translates every text with words in it (none left as the English, names and terms aside)', (lang) => {
+    const mine = read(lang)
+    const same: string[] = []
+    for (const [area, entries] of Object.entries(en)) {
+      for (const [key, value] of Object.entries(entries)) {
+        const id = `${area}.${key}`
+        if (SAME_AS_ENGLISH.has(id) || PENDING_LAKSHMI.has(id)) continue
+        const theirs = mine[area]?.[key]
+        if (theirs === undefined) continue // the test below says it is missing
+        const pairs: Array<[string, string | undefined]> = typeof value === 'string'
+          ? [[value, typeof theirs === 'string' ? theirs : undefined]]
+          : Object.entries(value as Record<string, string>).map(([form, v]) => [v, typeof theirs === 'string' ? undefined : (theirs as Record<string, string>)[form]])
+        if (pairs.some(([e, x]) => x !== undefined && x === e && words(e) !== '')) same.push(id)
+      }
+    }
+    expect(same).toEqual([])
+  })
+
+  it('the pending list holds only texts still the same as English somewhere (out once translated everywhere)', () => {
+    const done = [...PENDING_LAKSHMI].filter((id) => {
+      const [area, key] = id.split('.')
+      return others.every((lang) => JSON.stringify(read(lang)[area]?.[key]) !== JSON.stringify(en[area]?.[key]))
+    })
+    expect(done).toEqual([])
+  })
 
   it.each(others)('%s has every text English has, with the same blanks to fill', (lang) => {
     const mine = read(lang)
