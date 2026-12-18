@@ -116,6 +116,10 @@ class Md:
             die(f'drafts.md: table row {key} found {len(hits)} times')
         return hits[0][2:-2].split(' | ')[2]
 
+    def has(self, heading):
+        """Whether the line holding `heading` is there (once)."""
+        return sum(heading in l for l in self.lines) == 1
+
     def text(self, heading, n=0):
         return ' '.join(items(self.quote(heading, n)))
 
@@ -292,6 +296,19 @@ def tsx_section(src, title, tag):
     return out
 
 
+def replaced(main, befores, afters, added):
+    """The list a page's section should hold: main's, each Before replaced by its After (same place), then the added
+    lines. A Before that isn't one of main's items, or Befores and Afters of different counts: (None, why)."""
+    if len(befores) != len(afters):
+        return None, f'{len(befores)} Before items but {len(afters)} After items'
+    out = list(main)
+    for b, a in zip(befores, afters):
+        if b not in out:
+            return None, f'a Before is not on origin/main: {b}'
+        out[out.index(b)] = a
+    return out + list(added), None
+
+
 def check_pages(md, partner, check_only):
     base = lambda p: git_show(partner, 'origin/main', p)
     now = lambda p: open(f'{partner}/{p}', encoding='utf-8').read()
@@ -323,8 +340,17 @@ def check_pages(md, partner, check_only):
     same('Refunds Before (main)', main_refunds[:len(before_refunds)], before_refunds)
     after_refunds = items(md.quote('**"Refunds"** — Before', 1))
     same('Refunds After', tsx_section(now(R), 'Refunds', 'p'), after_refunds + main_refunds[len(before_refunds):])
-    same('Refunds Cancelling', tsx_section(now(R), 'Cancelling', 'li'),
-         tsx_section(base(R), 'Cancelling', 'li') + items(md.quote('**"Cancelling"**, one line added')))
+    # "Cancelling": main's list, each item a later round changed replaced by its After (drafts.md's
+    # **"Cancelling"** — Before / After, item for item), plus the line added at the end (F6); nothing else differs
+    changed = md.has('**"Cancelling"** — Before')
+    befores = items(md.quote('**"Cancelling"** — Before', 0)) if changed else []
+    afters = items(md.quote('**"Cancelling"** — Before', 1)) if changed else []
+    added = items(md.quote('**"Cancelling"**, one line added')) if md.has('**"Cancelling"**, one line added') else []
+    want, why = replaced(tsx_section(base(R), 'Cancelling', 'li'), befores, afters, added)
+    if why:
+        problems.append(f'Refunds Cancelling: {why}')
+    else:
+        same('Refunds Cancelling', tsx_section(now(R), 'Cancelling', 'li'), want)
     if problems:
         die('English pages:\n' + '\n'.join(problems))
 
@@ -443,4 +469,5 @@ def want_partial(app, f, k):
     return (f, k) in {('privacy.json', 'keepClose'), ('privacy.json', 'shareWhatsApp'), ('privacy.json', 'keepDelete')}
 
 
-main()
+if __name__ == '__main__':
+    main()
