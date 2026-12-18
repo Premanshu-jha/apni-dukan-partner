@@ -43,7 +43,7 @@ function validBirthday(month: unknown, day: unknown): boolean {
 }
 
 export class WalkInsMock implements GrowProPart {
-  /** This month's WhatsApp count (cap: Grow and trial 150, Pro 300, Start 0) */
+  /** This month's WhatsApp count (cap: Grow and the trial 150, a paid Pro month 300, Start 0) */
   used = 0
   /** Each number's state at this salon, by its 10 digits */
   numbers = new Map<string, NumberRecord>()
@@ -74,8 +74,8 @@ export class WalkInsMock implements GrowProPart {
     this.numbers.set(phone, { ...this.number(phone), ...rec })
   }
 
-  private capUsedUp(plan: PlanName): boolean | null {
-    return plan === 'START' ? null : this.used >= CAP[plan]
+  private capUsedUp(plan: PlanName, trial = false): boolean | null {
+    return plan === 'START' ? null : this.used >= (trial ? CAP.GROW : CAP[plan])
   }
 
   private rows(c: WaCustomer, plan: PlanName): Json {
@@ -160,7 +160,7 @@ export class WalkInsMock implements GrowProPart {
         since: r.since,
         birthday: r.birthday,
         available: includes(me.plan, 'GROW') && this.live,
-        capUsedUp: this.capUsedUp(me.plan),
+        capUsedUp: this.capUsedUp(me.plan, me.trial),
       })
       return true
     }
@@ -168,7 +168,7 @@ export class WalkInsMock implements GrowProPart {
     if (p === '/salon/whatsapp/month' && method === 'GET') {
       const now = new Date(Date.now() + 5.5 * 3600_000)
       const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`
-      await ok(200, { used: this.used, cap: CAP[me.plan], month, live: this.live })
+      await ok(200, { used: this.used, cap: me.trial ? CAP.GROW : CAP[me.plan], month, live: this.live })
       return true
     }
 

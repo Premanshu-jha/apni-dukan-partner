@@ -48,7 +48,7 @@ export interface CustomerWhatsApp {
   canAddBirthday: boolean
 }
 
-/** GET /salon/whatsapp/month (api.md 1.5): cap Grow and trial 150, Pro 300, Start 0; restarts on the 1st (India time) */
+/** GET /salon/whatsapp/month (api.md 1.5): cap Grow and the free trial 150, a paid Pro month 300, Start 0; restarts on the 1st (India time) */
 export interface WhatsAppMonth {
   used: number
   cap: number

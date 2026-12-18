@@ -191,6 +191,8 @@ function LoyaltyBody({
         </Card>
       )}
       <p className="text-sm text-muted">{t('loyalty.startsFrom')}</p>
+      {/* What happens after Pro (the trial is Pro too): honest before anything counts */}
+      <p className="text-sm text-muted">{t('loyalty.afterPro')}</p>
       <Card className="flex flex-col gap-1">
         <p className="font-medium">{t('loyalty.customersSee')}</p>
         <p className="text-sm">{t('loyalty.terms', { every: shownEvery, percent: shownPercent })}</p>

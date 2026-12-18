@@ -6,7 +6,7 @@ import { above } from './plans'
 /**
  * Which plan and which role sees each Grow and Pro feature (backend feat/grow-pro docs/grow-pro/api.md §8; design
  * design/plan-features 7479d12, spec §2). The plan is the backend's plan in effect (`plans.plan`): the free trial is
- * Grow there (Plan.TRIAL = GROW), so a trial salon has every Grow feature. A lower plan simply doesn't show a higher
+ * Pro there (Plan.TRIAL = PRO, Premanshu 18 Dec), so a trial salon has every feature. A lower plan simply doesn't show a higher
  * plan's rows, lines or buttons; only the locked card names them (owner only). The backend checks again (409
  * PLAN_FEATURE): this decides only what is shown.
  */

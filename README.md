@@ -882,7 +882,7 @@ locked card names them (owner only). No feature switches.
 
 **Shared pieces (Kavya):**
 - `src/features/subscription/features.ts`: which plan and role sees each feature (`sees`, `usePlanFeatures`), from the
-  backend's `plans.plan` (the trial is Grow); nothing of Grow or Pro shows while the plan is read or its read failed.
+  backend's `plans.plan` (the trial is Pro since 18 Dec); nothing of Grow or Pro shows while the plan is read or its read failed.
 - `PlanOnly` (`src/app/guards.tsx`): `/salon/week` and `/salon/loyalty` (owner and helpers), `/salon/leave` (a
   barber) open only on a plan that has them; anyone else goes home.
 - Salon tab: Barbers' week under Barbers (Grow), Loyalty next to Offers (Pro).
@@ -932,6 +932,13 @@ locked card names them (owner only). No feature switches.
   Subscription says a Google Play renewal stop Google hasn't confirmed is "being stopped" (`googlePlayStopPending`,
   `subscription.googlePlayStopPending`). START works in six languages on the backend; the app keeps naming the word
   START (understood in every language), so no app text changes.
+- The plan cards (Premanshu: his words too general to judge): each word stays as its heading, with one plain line of what
+  it gives (`plans.f*How`, from the code), and "In every plan: offers, walk-ins, ratings and closed days." under Start.
+- The free trial gives Clozest Pro (Premanshu, 18 Dec; backend #142): the trial's WhatsApp cap stays 150
+  (`trialWhatsAppCap`), so the cap line reads "… on Grow and in the free trial, 300 on Pro …" (Pooja's round 7), and
+  this month's count in the trial is out of 150. After Pro (also when the trial ends) earned loyalty rewards last 30
+  days and nothing new counts: said on the Loyalty screen (`loyalty.afterPro`), the plan card and `loyalty.terms`
+  (Pooja's round 7 words).
 
 **Stream A (Sana):**
 - The walk-in tick (`src/features/day/WalkInWhatsApp.tsx`): from the typed number's state (`POST /walk-ins/number`):

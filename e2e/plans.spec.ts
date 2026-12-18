@@ -241,19 +241,20 @@ test('approved, but the answer never reached us: "checking", and Check again sen
   expect(api.planOrdersMade).toBe(1)
 })
 
-test('in the trial the owner picks Start: the checkout is for Start, and the trial keeps Grow', async ({ page, context, api }) => {
+test('in the trial the owner picks Start: the checkout is for Start, and the trial keeps Pro', async ({ page, context, api }) => {
   await fakeRazorpay(context)
   await atSalon(page, context, api, 'OWNER')
   await page.goto('/subscription')
-  await expect(page.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).not.toBeChecked()
+  await expect(page.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
   await page.getByRole('radio', { name: /^Clozest Start / }).check()
   await page.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }).click()
   await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toContainText('Clozest Start: ₹499 a month, first payment on')
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText(/^AutoPay is on\. Nothing is taken today; the first ₹499 on /)).toBeVisible()
   expect(api.calls.filter((c) => c.path.endsWith('/subscription/checkout')).map((c) => c.body)).toEqual([{ plan: 'START' }])
-  // Grow until the trial ends, Start from then
-  await expect(page.getByText('Clozest Grow', { exact: true }).first()).toBeVisible()
+  // Pro until the trial ends, Start from then
+  await expect(page.getByText('Clozest Pro', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('Clozest Start, ₹499 a month')).toBeVisible()
 })
 
