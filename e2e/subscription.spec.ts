@@ -16,7 +16,11 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   // Nothing preselected (P56): the button waits for the owner's own tap
   await expect(page.getByRole('radio')).toHaveCount(3)
   for (const r of await page.getByRole('radio').all()) await expect(r).not.toBeChecked()
-  await expect(page.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+  await expect(page.getByText('Pick a plan above first')).toBeVisible()
+  const waiting = page.getByRole('button', { name: 'Set up AutoPay', exact: true })
+  await expect(waiting).toHaveAttribute('aria-disabled', 'true')
+  await waiting.focus()
+  await expect(waiting).toBeFocused()
   await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check()
   await expect(page.getByText(/Nothing is taken today: the first ₹1999 on/)).toBeVisible()
   await expect(page.getByText('Test mode: nothing real is charged.')).toBeVisible()
