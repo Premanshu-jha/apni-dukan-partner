@@ -166,7 +166,13 @@ test('Google Play retrying a failed renewal (backend #149, 3120afc): a failed pa
   const view = page.waitForResponse((r) => /\/api\/v1\/shops\/me\/subscription(\?|$)/.test(r.url()) && r.request().method() === 'GET')
   await page.goto('/subscription')
   // The backend's shape for it, as the fake backend gives it
-  expect(await (await view).json()).toMatchObject({ state: 'PAID', googlePlay: false, autoPayFailed: true, canPay: true, plans: { autoPayPlan: null } })
+  expect(await (await view).json()).toMatchObject({ state: 'PAID', googlePlay: false, autoPayFailed: true, canPay: true, playRetrying: true, plans: { autoPayPlan: null } })
+  // A plan change asked for anyway (the app offers none): 409 PLAN_CHANGE_NEEDS_PAYMENT, as the backend will
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  expect(await page.evaluate(async (a) => {
+    const r = await fetch('http://api.test/api/v1/shops/me/subscription/plan', { method: 'POST', headers: { Authorization: a, 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: 'PRO' }) })
+    return { status: r.status, code: (await r.json()).code }
+  }, auth)).toEqual({ status: 409, code: 'PLAN_CHANGE_NEEDS_PAYMENT' })
   await expect(page.getByText(`Google Play couldn't take your last payment and is trying again. Your salon is paid until ${day}. Check your payment method in the Play Store, or pay another way below.`)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Manage in Play Store' })).toHaveAttribute('href', /sku=clozest_grow/)
   // Paying another way: Clozest's own AutoPay (Google's purchase is dropped once it is approved, backend #149)

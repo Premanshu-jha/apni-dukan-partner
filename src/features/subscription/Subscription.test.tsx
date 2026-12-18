@@ -139,6 +139,9 @@ describe('the subscription line', () => {
     }
     expect(playRetrying(sub({ state: 'AUTOPAY', autoPayFailed: true, googlePlay: true }))).toBe(false)
     expect(playRetrying(sub({ state: 'PAID', autoPayFailed: false }))).toBe(false)
+    // The backend's own playRetrying (Arjun) wins over the guess either way; an older backend without it: the guess
+    expect(playRetrying(sub({ state: 'GRACE', autoPayFailed: true, googlePlay: false, razorpayStatus: null, playRetrying: false }))).toBe(false)
+    expect(playRetrying(sub({ state: 'GRACE', autoPayFailed: true, googlePlay: false, razorpayStatus: 'HALTED', playRetrying: true }))).toBe(true)
   })
 
   it('Google Play retrying (backend #149), on the page and on Today: a failed payment, paid until its day, pay another way; no Change plan, never the UPI app’s stop', () => {
@@ -159,6 +162,39 @@ describe('the subscription line', () => {
     unmount()
     show(<SubscriptionBanner />)
     expect(screen.getByText(/^Google Play couldn't take your last payment\. Check your payment method in the Play Store, or pay another way\./)).toBeInTheDocument()
+  })
+
+  it('Google Play retrying, in the Play Store app: the line ends at the Play Store and no other way to pay is offered (P60, until the Play test track); Today the same', () => {
+    state.app = true
+    const retry = (over: Partial<SubscriptionView>) => sub({
+      autoPayFailed: true, googlePlay: false, razorpayStatus: null, inAppProductId: 'clozest_grow', inAppPayFrom: '2026-12-01T04:15:00Z',
+      plans: plansOf({ plan: 'GROW', changeBlocked: null, inAppProducts: { GROW: 'clozest_grow' } }), ...over,
+    })
+    state.sub = retry({ state: 'PAID', paidUntil: '2026-12-23T04:30:00Z', accessUntil: '2026-12-23T04:30:00Z', trialEndsAt: '2026-11-23T04:30:00Z', hiddenFrom: '2026-12-26T18:30:00Z' })
+    let page = show(<SubscriptionPage />)
+    expect(screen.getByText("Google Play couldn't take your last payment and is trying again. Your salon is paid until 23 Dec 2026. Check your payment method in the Play Store.")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Manage in Play Store' })).toBeInTheDocument()
+    expect(screen.queryByText(/pay another way/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Pay|AutoPay/ })).toBeNull()
+    page.unmount()
+    // After the paid time: still no pay card or plan picker in the app
+    state.sub = retry({ state: 'GRACE', paidUntil: iso(-DAY), accessUntil: iso(-DAY), trialEndsAt: iso(-31 * DAY), hiddenFrom: iso(2 * DAY) })
+    page = show(<SubscriptionPage />)
+    expect(screen.getByText("Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store.")).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Pay|AutoPay/ })).toBeNull()
+    expect(screen.queryByRole('radio')).toBeNull()
+    page.unmount()
+    // Today, after the paid time: pay by its day, and the link opens the details (not "Pay now": no way to pay here yet)
+    const grace = show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Your AutoPay payment didn't go through: pay by /)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Details' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pay now' })).toBeNull()
+    grace.unmount()
+    // Today, in the paid time
+    state.sub = retry({ state: 'PAID', paidUntil: '2026-12-23T04:30:00Z', accessUntil: '2026-12-23T04:30:00Z', trialEndsAt: '2026-11-23T04:30:00Z', hiddenFrom: '2026-12-26T18:30:00Z' })
+    show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Google Play couldn't take your last payment\. Check your payment method in the Play Store\./)).toBeInTheDocument()
+    expect(screen.queryByText(/pay another way/)).toBeNull()
   })
 
   it('"pay by" is the grace’s last day: hidden from the midnight after it, India time', () => {

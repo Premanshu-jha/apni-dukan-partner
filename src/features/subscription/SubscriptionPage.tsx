@@ -482,9 +482,11 @@ function Details({
         // Never the bank-or-UPI advice of a Razorpay AutoPay: Google's payment method, or paying another way here
         <Banner tone="warn" live={false}>
           <p>
+            {/* In the Play Store app no other way to pay is offered meanwhile (Google may refuse it while it holds the
+                subscription: to verify on the Play test track), so the line ends at the Play Store */}
             {s.state === 'PAID' || s.state === 'TRIAL'
-              ? t('subscription.playRetryingPaid', { day: dayIst(s.accessUntil!) })
-              : t('subscription.playRetrying')}
+              ? t(isApp() ? 'subscription.playRetryingPaidApp' : 'subscription.playRetryingPaid', { day: dayIst(s.accessUntil!) })
+              : t(isApp() ? 'subscription.playRetryingApp' : 'subscription.playRetrying')}
           </p>
           {s.inAppProductId && (
             // A plain link: the app hands play.google.com to the Play Store app
@@ -546,7 +548,9 @@ function Details({
         )}
       </Card>
 
-      {suspended ? null : owner ? (
+      {/* Google Play retrying, in the Play Store app: no pay card until a Play test-track run shows paying another way
+          works then (P60); the website keeps it */}
+      {suspended || (owner && retrying && isApp()) ? null : owner ? (
         (outcome?.kind === 'checking' || outcome?.kind === 'checkingPlay' || outcome?.kind === 'playPending') && !autoPayNow ? null : step2Due ? null : (
           <OwnerActions
             s={s}

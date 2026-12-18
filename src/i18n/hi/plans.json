@@ -113,5 +113,6 @@
   "fSupportHow": "Pro सैलून को हम पहले जवाब देते हैं, और मालिक हमसे वापस कॉल करने को कह सकते हैं",
   "fEveryPlan": "हर प्लान में: ऑफ़र, वॉक-इन, रेटिंग और बंद के दिन।",
   "pickFirst": "पहले ऊपर से एक प्लान चुनें",
-  "noGst": "Prices are the full amount: no GST is added."
+  "noGst": "Prices are the full amount: no GST is added.",
+  "errNeedsPayment": "Pay for this month another way first; then you can change your plan."
 }

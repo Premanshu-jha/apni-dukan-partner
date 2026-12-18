@@ -5,7 +5,7 @@ import type { PlansView, PlanWaiting, SubscriptionView } from '../../api/types'
 import { ApiError } from '../../api/errors'
 import { CheckoutStopped } from '../../lib/razorpay'
 import { ChangePlanPage } from './ChangePlanPage'
-import { settled } from './planChange'
+import { refusalText, settled } from './planChange'
 import { featureHow } from './PlanParts'
 import { exact, quote } from './plans'
 import { SubscriptionPage } from './SubscriptionPage'
@@ -822,5 +822,11 @@ describe('Razorpay’s ₹5 check (Pooja’s H1): before the approve button wher
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
     expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeInTheDocument()
     expect(screen.queryByText(/₹5/)).toBeNull()
+  })
+})
+
+describe('a plan change refused while Google Play retries the renewal (Arjun’s 409 PLAN_CHANGE_NEEDS_PAYMENT)', () => {
+  it('says to pay this month another way first', () => {
+    expect(refusalText(new ApiError(409, { code: 'PLAN_CHANGE_NEEDS_PAYMENT', message: 'Pay for this month another way first' }), sub())).toBe('Pay for this month another way first; then you can change your plan.')
   })
 })
