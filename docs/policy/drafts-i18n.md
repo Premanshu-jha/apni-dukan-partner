@@ -21,18 +21,14 @@ English changes only part of a live sentence, only that part changes in each lan
 `{release date}`, the salon link and `#walk-in`); the same `{placeholders}` as the English; each language's privacy
 link names its own language (`lang=te` …); no "1999" without the comma; the English templates are drafts.md 3.6 word for word.
 
-**Round 8 (Pooja, 18 Dec): TO TRANSLATE, for Lakshmi.** The English of these changed or is new; each is in drafts.md §10
-(design/policy-plans), word for word. Not yet in this file's tables (Pooja doesn't translate); add each as a section here
-when translated:
-- Customer app `privacy.json`: `walkIn1` and `walkIn3` (marked below, English row updated), `walkIn4` (new, its own bullet
-  after `walkIn3`).
-- Partner app `subscription.json`: `approveOnce`, `autoPayOnFirst`, `bannerTrialEnds`, `bannerPaidEnds`, `goodNoRefund`,
-  `inAppNotOpen`, `playRetryingPaid` (new), `playRetrying` (new), `bannerPlayRetrying` (new).
-- Partner app `plans.json`: `bannerTrialEnds`, `downThen`, `trialSwitch`, `newApproval`, `approveNext`, `approvedTooLate`,
-  `noGst` (new). `loyalty.json`: `customersSee`. `day.json`: `walkInPhoneHint` (new).
-- Websites: partner `index.html` `heroS`, `a2` (removed from the five languages until translated), `pr9`;
-  `subscription.html` the no-refund line; customer `privacy.html` the walk-in section as above.
-- Backend notices (when Arjun's round lands): `SUBSCRIPTION_ENDING.body`, `SUBSCRIPTION_ENDING_PICK.body`.
+**Round 8 (Pooja, 18 Dec; translated by Lakshmi the same day).** The English of these changed or is new (drafts.md §10,
+design/policy-plans `27cc119`, word for word). Translated, each as a section here:
+- Customer app `privacy.json`: `walkIn1`, `walkIn3`, `walkIn4` (customer `lakshmi/round8-privacy` `09d4e23`).
+- Partner app `subscription.json`, `plans.json`, `loyalty.json` `customersSee`, `day.json` `walkInPhoneHint` (partner
+  `lakshmi/round8` `ce4b121`; section “Partner app, round 8”).
+- Websites (clozest-websites `feat/policy-plans` `5e00f63`): partner `index.html` `heroS`, `a2` (back in all five), `pr9`;
+  `subscription.html` the no-refund line (= `goodNoRefund`); customer `privacy.html` the walk-in section, as the app.
+- Still to come: backend notices (when Arjun's round lands): `SUBSCRIPTION_ENDING.body`, `SUBSCRIPTION_ENDING_PICK.body`.
 - Refunds and Terms stay English only.
 
 **Notes for the developers:**
@@ -221,6 +217,254 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 | kn | — | ನೀವು {salon} ನಲ್ಲಿ ಸರಿ ಅಂದಿದ್ದರಿಂದ ಇದು ಬರುತ್ತಿದೆ.<br>Clozest ನಲ್ಲಿ {salon} ನೋಡಿ: clozest.in/?from={salonCode}<br>ಪ್ರೈವಸಿ: clozest.in/privacy?lang=kn#walk-in<br>Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. |
 | mr | — | तुम्ही {salon} मध्ये हो म्हणालात म्हणून हे येत आहे.<br>Clozest वर {salon} पाहा: clozest.in/?from={salonCode}<br>प्रायव्हसी: clozest.in/privacy?lang=mr#walk-in<br>Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. |
 
+
+## Partner app, round 8 (Lakshmi, 18 Dec)
+
+drafts.md §10.2. Before is partner `feat/grow-pro-app` `41d3941`, After is `lakshmi/round8` `ce4b121`, both copied from the files. The `…App` Play lines are the same words ending at “…in the Play Store.” (drafts.md §10.2's note); `plans.errNeedsPayment` was still English in the five languages, so it is here too.
+
+### `subscription.json` · `approveOnce`
+
+| Language | Before | After |
+|---|---|---|
+| en | Approve once with your UPI PIN. Razorpay takes ₹5 to check your AutoPay and gives it back automatically. Your first ₹{price} is on {day}, then every month. | Approve once with your UPI PIN. Razorpay takes ₹5 to check your AutoPay and gives it back automatically. Your first ₹{price} is on {day}, then every month. |
+| te | మీ UPI PINతో ఒకసారి అప్రూవ్ చేయండి. ఈరోజు ఏమీ కట్ అవదు: మొదటి ₹{price} {day} న, ఆ తర్వాత ప్రతి నెలా. | మీ UPI PINతో ఒకసారి అప్రూవ్ చేయండి. మీ AutoPay చెక్ చేయడానికి Razorpay ₹5 తీసుకుని, ఆటోమేటిక్‌గా తిరిగి ఇచ్చేస్తుంది. మొదటి ₹{price} {day} న, ఆ తర్వాత ప్రతి నెలా. |
+| hi | अपने UPI PIN से एक बार मंज़ूरी दें। आज कुछ नहीं कटेगा: पहले ₹{price} {day} को कटेंगे, फिर हर महीने। | अपने UPI PIN से एक बार मंज़ूरी दें। आपका AutoPay जाँचने के लिए Razorpay ₹5 लेता है और अपने-आप लौटा देता है। पहले ₹{price} {day} को कटेंगे, फिर हर महीने। |
+| ta | உங்கள் UPI PIN மூலம் ஒரு முறை அப்ரூவ் செய்யுங்கள். இன்று எதுவும் எடுக்கப்படாது: முதல் ₹{price} {day} அன்று, பிறகு ஒவ்வொரு மாதமும். | உங்கள் UPI PIN மூலம் ஒரு முறை அப்ரூவ் செய்யுங்கள். உங்கள் AutoPay-ஐ செக் செய்ய Razorpay ₹5 எடுத்து, தானாகவே திருப்பித் தந்துவிடும். முதல் ₹{price} {day} அன்று, பிறகு ஒவ்வொரு மாதமும். |
+| kn | ನಿಮ್ಮ UPI PIN ಹಾಕಿ ಒಂದು ಸಲ ಒಪ್ಪಿಗೆ ಕೊಡಿ. ಇಂದು ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ: ಮೊದಲ ₹{price} {day} ರಂದು, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು. | ನಿಮ್ಮ UPI PIN ಹಾಕಿ ಒಂದು ಸಲ ಒಪ್ಪಿಗೆ ಕೊಡಿ. ನಿಮ್ಮ AutoPay ಚೆಕ್ ಮಾಡಲು Razorpay ₹5 ತೆಗೆದುಕೊಂಡು, ತಾನಾಗಿಯೇ ವಾಪಸ್ ಕೊಡುತ್ತದೆ. ಮೊದಲ ₹{price} {day} ರಂದು, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು. |
+| mr | तुमच्या UPI PIN ने एकदा मंजुरी द्या. आज काहीही कापले जात नाही: पहिले ₹{price} {day} ला, नंतर दर महिन्याला. | तुमच्या UPI PIN ने एकदा मंजुरी द्या. तुमचे AutoPay तपासण्यासाठी Razorpay ₹5 घेते आणि आपोआप परत करते. पहिले ₹{price} {day} ला, नंतर दर महिन्याला. |
+
+### `subscription.json` · `autoPayOnFirst`
+
+| Language | Before | After |
+|---|---|---|
+| en | AutoPay is on. The ₹5 Razorpay took to check it comes back to you automatically. Your first ₹{price} is on {day}, then each month. | AutoPay is on. The ₹5 Razorpay took to check it comes back to you automatically. Your first ₹{price} is on {day}, then each month. |
+| te | AutoPay ఆన్‌లో ఉంది. ఈరోజు ఏమీ కట్ అవదు; మొదటి ₹{price} {day} న, ఆ తర్వాత ప్రతి నెలా. | AutoPay ఆన్‌లో ఉంది. చెక్ చేయడానికి Razorpay తీసుకున్న ₹5 మీకు ఆటోమేటిక్‌గా తిరిగి వస్తాయి. మొదటి ₹{price} {day} న, ఆ తర్వాత ప్రతి నెలా. |
+| hi | AutoPay चालू है। आज कुछ नहीं कटेगा; पहले ₹{price} {day} को कटेंगे, फिर हर महीने। | AutoPay चालू है। जाँच के लिए Razorpay ने जो ₹5 लिए थे, वे आपको अपने-आप वापस मिल जाएँगे। पहले ₹{price} {day} को कटेंगे, फिर हर महीने। |
+| ta | AutoPay ஆன் ஆகிவிட்டது. இன்று எதுவும் எடுக்கப்படாது; முதல் ₹{price} {day} அன்று, பிறகு ஒவ்வொரு மாதமும். | AutoPay ஆன் ஆகிவிட்டது. செக் செய்ய Razorpay எடுத்த ₹5 தானாகவே உங்களுக்குத் திரும்ப வரும். முதல் ₹{price} {day} அன்று, பிறகு ஒவ்வொரு மாதமும். |
+| kn | AutoPay ಆನ್ ಇದೆ. ಇಂದು ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ; ಮೊದಲ ₹{price} {day} ರಂದು, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು. | AutoPay ಆನ್ ಇದೆ. ಚೆಕ್ ಮಾಡಲು Razorpay ತೆಗೆದುಕೊಂಡ ₹5 ನಿಮಗೆ ತಾನಾಗಿಯೇ ವಾಪಸ್ ಬರುತ್ತದೆ. ಮೊದಲ ₹{price} {day} ರಂದು, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು. |
+| mr | AutoPay चालू आहे. आज काहीही कापले जात नाही; पहिले ₹{price} {day} ला, नंतर दर महिन्याला. | AutoPay चालू आहे. तपासण्यासाठी Razorpay ने घेतलेले ₹5 तुम्हाला आपोआप परत मिळतात. पहिले ₹{price} {day} ला, नंतर दर महिन्याला. |
+
+### `subscription.json` · `bannerTrialEnds`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your free trial ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. | Your free trial ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. |
+| te | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే AutoPay సెట్ చేయండి (నెలకు ₹{price}, అప్పటి వరకు ఏమీ కట్ అవదు). | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే AutoPay సెట్ చేయండి (నెలకు ₹{price}, మొదటిసారి {day} న కట్ అవుతుంది). |
+| hi | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। AutoPay चालू कर लें (₹{price} महीना, उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। AutoPay चालू कर लें (₹{price} महीना, पहली बार {day} को कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। |
+| ta | உங்கள் இலவச ட்ரையல் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய AutoPay அமையுங்கள் (மாதம் ₹{price}; அதுவரை எதுவும் எடுக்கப்படாது). | உங்கள் இலவச ட்ரையல் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய AutoPay அமையுங்கள் (மாதம் ₹{price}; முதல் முறை {day} அன்று எடுக்கப்படும்). |
+| kn | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು AutoPay ಸೆಟ್ ಮಾಡಿ (ತಿಂಗಳಿಗೆ ₹{price}, ಅದಕ್ಕೆ ಮುಂಚೆ ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ). | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು AutoPay ಸೆಟ್ ಮಾಡಿ (ತಿಂಗಳಿಗೆ ₹{price}, ಮೊದಲ ಸಲ {day} ರಂದು ಕಟ್ ಆಗುತ್ತದೆ). |
+| mr | तुमची फ्री ट्रायल {day} ला संपते. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून AutoPay सुरू करा (महिन्याला ₹{price}, त्याआधी काहीही कापले जात नाही). | तुमची फ्री ट्रायल {day} ला संपते. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून AutoPay सुरू करा (महिन्याला ₹{price}, पहिल्यांदा {day} ला कापले जातील). |
+
+### `subscription.json` · `bannerPaidEnds`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your paid month ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. | Your paid month ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. |
+| te | మీరు డబ్బు కట్టిన నెల {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే AutoPay సెట్ చేయండి (నెలకు ₹{price}, అప్పటి వరకు ఏమీ కట్ అవదు). | మీరు డబ్బు కట్టిన నెల {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే AutoPay సెట్ చేయండి (నెలకు ₹{price}, మొదటిసారి {day} న కట్ అవుతుంది). |
+| hi | आपका पेमेंट वाला महीना {day} को ख़त्म हो रहा है। AutoPay चालू कर लें (₹{price} महीना, उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | आपका पेमेंट वाला महीना {day} को ख़त्म हो रहा है। AutoPay चालू कर लें (₹{price} महीना, पहली बार {day} को कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। |
+| ta | நீங்கள் பணம் கட்டிய மாதம் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய AutoPay அமையுங்கள் (மாதம் ₹{price}; அதுவரை எதுவும் எடுக்கப்படாது). | நீங்கள் பணம் கட்டிய மாதம் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய AutoPay அமையுங்கள் (மாதம் ₹{price}; முதல் முறை {day} அன்று எடுக்கப்படும்). |
+| kn | ನೀವು ಹಣ ಕಟ್ಟಿದ ತಿಂಗಳು {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು AutoPay ಸೆಟ್ ಮಾಡಿ (ತಿಂಗಳಿಗೆ ₹{price}, ಅದಕ್ಕೆ ಮುಂಚೆ ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ). | ನೀವು ಹಣ ಕಟ್ಟಿದ ತಿಂಗಳು {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು AutoPay ಸೆಟ್ ಮಾಡಿ (ತಿಂಗಳಿಗೆ ₹{price}, ಮೊದಲ ಸಲ {day} ರಂದು ಕಟ್ ಆಗುತ್ತದೆ). |
+| mr | तुमचा पैसे भरलेला महिना {day} ला संपतो. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून AutoPay सुरू करा (महिन्याला ₹{price}, त्याआधी काहीही कापले जात नाही). | तुमचा पैसे भरलेला महिना {day} ला संपतो. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून AutoPay सुरू करा (महिन्याला ₹{price}, पहिल्यांदा {day} ला कापले जातील). |
+
+### `subscription.json` · `goodNoRefund`
+
+| Language | Before | After |
+|---|---|---|
+| en | Payments aren't refunded, except one we shouldn't have taken: that comes back in full by itself. | Payments aren't refunded, except one we shouldn't have taken: that comes back in full by itself. |
+| te | కట్టిన డబ్బు రీఫండ్ ఇవ్వము. | కట్టిన డబ్బు రీఫండ్ ఇవ్వము, మేము తీసుకోకూడని పేమెంట్ తప్ప: అది మొత్తం దానంతట అదే తిరిగి వస్తుంది. |
+| hi | पेमेंट का रिफ़ंड नहीं होता। | पेमेंट का रिफ़ंड नहीं होता, सिवाय ऐसे पेमेंट के जो हमें नहीं लेना चाहिए था: वह अपने-आप पूरा वापस आ जाता है। |
+| ta | கட்டிய பணம் ரீஃபண்ட் செய்யப்படாது. | கட்டிய பணம் ரீஃபண்ட் செய்யப்படாது, நாங்கள் எடுத்திருக்கக் கூடாத பேமெண்ட் தவிர: அது முழுவதும் தானாகவே திரும்ப வரும். |
+| kn | ಪೇಮೆಂಟ್‌ಗಳಿಗೆ ರೀಫಂಡ್ ಇಲ್ಲ. | ಪೇಮೆಂಟ್‌ಗಳಿಗೆ ರೀಫಂಡ್ ಇಲ್ಲ, ನಾವು ತೆಗೆದುಕೊಳ್ಳಬಾರದಿದ್ದ ಪೇಮೆಂಟ್ ಬಿಟ್ಟು: ಅದು ಪೂರ್ತಿಯಾಗಿ ತಾನಾಗಿಯೇ ವಾಪಸ್ ಬರುತ್ತದೆ. |
+| mr | भरलेल्या पैशांचा रिफंड मिळत नाही. | भरलेल्या पैशांचा रिफंड मिळत नाही, आम्ही घ्यायला नको होते असे पेमेंट सोडून: ते आपोआप पूर्ण परत येते. |
+
+### `subscription.json` · `inAppNotOpen`
+
+| Language | Before | After |
+|---|---|---|
+| en | Paying in this app isn't open yet. We'll tell you when it is. | Paying in this app isn't open yet. We'll tell you when it is. |
+| te | ఈ యాప్ నుండి పేమెంట్ ఇంకా మొదలు కాలేదు. మాకు రాయండి, పేమెంట్ చేయడంలో మేము సహాయం చేస్తాము. | ఈ యాప్ నుండి పేమెంట్ ఇంకా మొదలు కాలేదు. మొదలైనప్పుడు మీకు చెబుతాము. |
+| hi | इस ऐप से पेमेंट अभी शुरू नहीं हुआ है। हमें लिखें, हम पेमेंट करने में आपकी मदद करेंगे। | इस ऐप से पेमेंट अभी शुरू नहीं हुआ है। शुरू होने पर हम आपको बताएँगे। |
+| ta | இந்த ஆப்பில் இருந்து பணம் செலுத்துவது இன்னும் தொடங்கவில்லை. எங்களுக்கு எழுதுங்கள், பணம் செலுத்த உதவுவோம். | இந்த ஆப்பில் இருந்து பணம் செலுத்துவது இன்னும் தொடங்கவில்லை. தொடங்கியதும் உங்களுக்குச் சொல்வோம். |
+| kn | ಈ ಆ್ಯಪ್‌ನಿಂದ ಪೇಮೆಂಟ್ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ. ನಮಗೆ ಬರೆಯಿರಿ, ಪೇಮೆಂಟ್ ಮಾಡಲು ನಾವು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ. | ಈ ಆ್ಯಪ್‌ನಿಂದ ಪೇಮೆಂಟ್ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ. ಆರಂಭವಾದಾಗ ನಿಮಗೆ ತಿಳಿಸುತ್ತೇವೆ. |
+| mr | या ॲपमधून पेमेंट अजून सुरू झालेले नाही. आम्हाला लिहा, पेमेंट करायला आम्ही मदत करू. | या ॲपमधून पेमेंट अजून सुरू झालेले नाही. सुरू झाल्यावर आम्ही तुम्हाला कळवू. |
+
+### `subscription.json` · `playRetryingPaid`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. |
+| te | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. మీ సెలూన్‌కి {day} వరకు డబ్బు కట్టారు. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి, లేదా కింద వేరే పద్ధతిలో కట్టండి. |
+| hi | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। आपके सैलून का पेमेंट {day} तक हो चुका है। Play Store में अपने पेमेंट का तरीका देखें, या नीचे किसी और तरीक़े से पेमेंट करें। |
+| ta | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. உங்கள் சலூனுக்கு {day} வரை பணம் கட்டப்பட்டுள்ளது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள், அல்லது கீழே வேறு வழியில் பணம் கட்டுங்கள். |
+| kn | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. ನಿಮ್ಮ ಸಲೂನ್‌ಗೆ {day} ವರೆಗೆ ಹಣ ಕಟ್ಟಲಾಗಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ, ಅಥವಾ ಕೆಳಗೆ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹಣ ಕಟ್ಟಿ. |
+| mr | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही आणि पुन्हा प्रयत्न करत आहे. तुमच्या सलूनचे पैसे {day} पर्यंत भरले आहेत. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा, किंवा खाली दुसऱ्या पद्धतीने पैसे भरा. |
+
+### `subscription.json` · `playRetrying`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. |
+| te | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి, లేదా కింద వేరే పద్ధతిలో కట్టండి. |
+| hi | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। Play Store में अपने पेमेंट का तरीका देखें, या नीचे किसी और तरीक़े से पेमेंट करें। |
+| ta | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள், அல்லது கீழே வேறு வழியில் பணம் கட்டுங்கள். |
+| kn | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ, ಅಥವಾ ಕೆಳಗೆ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹಣ ಕಟ್ಟಿ. |
+| mr | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही आणि पुन्हा प्रयत्न करत आहे. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा, किंवा खाली दुसऱ्या पद्धतीने पैसे भरा. |
+
+### `subscription.json` · `bannerPlayRetrying`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. |
+| te | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి, లేదా వేరే పద్ధతిలో కట్టండి. |
+| hi | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play आपका पिछला पेमेंट नहीं ले पाया। Play Store में अपने पेमेंट का तरीका देखें, या किसी और तरीक़े से पेमेंट करें। |
+| ta | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள், அல்லது வேறு வழியில் பணம் கட்டுங்கள். |
+| kn | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ, ಅಥವಾ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹಣ ಕಟ್ಟಿ. |
+| mr | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा, किंवा दुसऱ्या पद्धतीने पैसे भरा. |
+
+### `subscription.json` · `playRetryingPaidApp`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. |
+| te | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. మీ సెలూన్‌కి {day} వరకు డబ్బు కట్టారు. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి. |
+| hi | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। आपके सैलून का पेमेंट {day} तक हो चुका है। Play Store में अपने पेमेंट का तरीका देखें। |
+| ta | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. உங்கள் சலூனுக்கு {day} வரை பணம் கட்டப்பட்டுள்ளது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள். |
+| kn | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. ನಿಮ್ಮ ಸಲೂನ್‌ಗೆ {day} ವರೆಗೆ ಹಣ ಕಟ್ಟಲಾಗಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ. |
+| mr | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही आणि पुन्हा प्रयत्न करत आहे. तुमच्या सलूनचे पैसे {day} पर्यंत भरले आहेत. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा. |
+
+### `subscription.json` · `playRetryingApp`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. |
+| te | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి. |
+| hi | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। Play Store में अपने पेमेंट का तरीका देखें। |
+| ta | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள். |
+| kn | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ. |
+| mr | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही आणि पुन्हा प्रयत्न करत आहे. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा. |
+
+### `subscription.json` · `bannerPlayRetryingApp`
+
+| Language | Before | After |
+|---|---|---|
+| en | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play couldn't take your last payment. Check your payment method in the Play Store. |
+| te | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి. |
+| hi | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play आपका पिछला पेमेंट नहीं ले पाया। Play Store में अपने पेमेंट का तरीका देखें। |
+| ta | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள். |
+| kn | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ. |
+| mr | Google Play couldn't take your last payment. Check your payment method in the Play Store. | Google Play तुमचे मागचे पेमेंट घेऊ शकले नाही. Play Store मध्ये तुमची पेमेंटची पद्धत तपासा. |
+
+### `plans.json` · `bannerTrialEnds`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your free trial ends on {day}. Pick your plan and set up AutoPay (first payment on {day}) so customers can keep booking you. | Your free trial ends on {day}. Pick your plan and set up AutoPay (first payment on {day}) so customers can keep booking you. |
+| te | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (అప్పటి వరకు ఏమీ కట్ అవదు). | మీ ఫ్రీ ట్రయల్ {day} న అయిపోతుంది. కస్టమర్లు మీ దగ్గర బుక్ చేస్తూ ఉండాలంటే మీ ప్లాన్ ఎంచుకుని AutoPay సెట్ చేయండి (మొదటి పేమెంట్ {day} న). |
+| hi | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (उससे पहले कुछ नहीं कटेगा) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। | आपका फ़्री ट्रायल {day} को ख़त्म हो रहा है। अपना प्लान चुनें और AutoPay चालू कर लें (पहला पेमेंट {day} को) ताकि ग्राहक आपके यहाँ बुकिंग करते रहें। |
+| ta | உங்கள் இலவச ட்ரையல் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய, உங்கள் பிளானைத் தேர்ந்தெடுத்து AutoPay அமையுங்கள் (அதுவரை எதுவும் எடுக்கப்படாது). | உங்கள் இலவச ட்ரையல் {day} அன்று முடிகிறது. கஸ்டமர்கள் தொடர்ந்து புக் செய்ய, உங்கள் பிளானைத் தேர்ந்தெடுத்து AutoPay அமையுங்கள் (முதல் பேமெண்ட் {day} அன்று). |
+| kn | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು ನಿಮ್ಮ ಪ್ಲಾನ್ ಆರಿಸಿ AutoPay ಸೆಟ್ ಮಾಡಿ (ಅದಕ್ಕೆ ಮುಂಚೆ ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ). | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಿರಲು ನಿಮ್ಮ ಪ್ಲಾನ್ ಆರಿಸಿ AutoPay ಸೆಟ್ ಮಾಡಿ (ಮೊದಲ ಪೇಮೆಂಟ್ {day} ರಂದು). |
+| mr | तुमची फ्री ट्रायल {day} ला संपते. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून तुमचा प्लॅन निवडा आणि AutoPay सुरू करा (त्याआधी काहीही कापले जात नाही). | तुमची फ्री ट्रायल {day} ला संपते. ग्राहकांना तुमच्याकडे बुकिंग करत राहता यावे म्हणून तुमचा प्लॅन निवडा आणि AutoPay सुरू करा (पहिले पेमेंट {day} ला). |
+
+### `plans.json` · `downThen`
+
+| Language | Before | After |
+|---|---|---|
+| en | From {day}: ₹{price} a month by AutoPay. | From {day}: ₹{price} a month by AutoPay. |
+| te | ఈరోజు ఏమీ కట్ అవదు. {day} నుండి: AutoPay ద్వారా నెలకు ₹{price}. | {day} నుండి: AutoPay ద్వారా నెలకు ₹{price}. |
+| hi | आज कुछ नहीं कटेगा। {day} से: AutoPay से ₹{price} महीना। | {day} से: AutoPay से ₹{price} महीना। |
+| ta | இன்று எதுவும் எடுக்கப்படாது. {day} முதல்: AutoPay மூலம் மாதம் ₹{price}. | {day} முதல்: AutoPay மூலம் மாதம் ₹{price}. |
+| kn | ಇಂದು ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ. {day} ರಿಂದ: AutoPay ಮೂಲಕ ತಿಂಗಳಿಗೆ ₹{price}. | {day} ರಿಂದ: AutoPay ಮೂಲಕ ತಿಂಗಳಿಗೆ ₹{price}. |
+| mr | आज काहीही कापले जात नाही. {day} पासून: AutoPay ने महिन्याला ₹{price}. | {day} पासून: AutoPay ने महिन्याला ₹{price}. |
+
+### `plans.json` · `trialSwitch`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your free trial goes on as now until {day}; then ₹{price} a month by AutoPay. | Your free trial goes on as now until {day}; then ₹{price} a month by AutoPay. |
+| te | మీ ఫ్రీ ట్రయల్ {day} వరకు ఇలాగే ఉంటుంది. ఈరోజు ఏమీ కట్ అవదు; తర్వాత AutoPay ద్వారా నెలకు ₹{price}. | మీ ఫ్రీ ట్రయల్ {day} వరకు ఇలాగే ఉంటుంది; తర్వాత AutoPay ద్వారా నెలకు ₹{price}. |
+| hi | आपका फ़्री ट्रायल {day} तक ऐसे ही चलेगा। आज कुछ नहीं कटेगा; फिर AutoPay से ₹{price} महीना। | आपका फ़्री ट्रायल {day} तक ऐसे ही चलेगा; फिर AutoPay से ₹{price} महीना। |
+| ta | உங்கள் இலவச ட்ரையல் {day} வரை இப்போது போலவே தொடரும். இன்று எதுவும் எடுக்கப்படாது; பிறகு AutoPay மூலம் மாதம் ₹{price}. | உங்கள் இலவச ட்ரையல் {day} வரை இப்போது போலவே தொடரும்; பிறகு AutoPay மூலம் மாதம் ₹{price}. |
+| kn | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ವರೆಗೆ ಈಗಿನಂತೆಯೇ ಇರುತ್ತದೆ. ಇಂದು ಏನೂ ಕಟ್ ಆಗುವುದಿಲ್ಲ; ನಂತರ AutoPay ಮೂಲಕ ತಿಂಗಳಿಗೆ ₹{price}. | ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ {day} ವರೆಗೆ ಈಗಿನಂತೆಯೇ ಇರುತ್ತದೆ; ನಂತರ AutoPay ಮೂಲಕ ತಿಂಗಳಿಗೆ ₹{price}. |
+| mr | तुमची फ्री ट्रायल {day} पर्यंत आत्तासारखीच चालू राहते. आज काहीही कापले जात नाही; नंतर AutoPay ने महिन्याला ₹{price}. | तुमची फ्री ट्रायल {day} पर्यंत आत्तासारखीच चालू राहते; नंतर AutoPay ने महिन्याला ₹{price}. |
+
+### `plans.json` · `newApproval`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. Razorpay takes ₹5 to check it and gives it back automatically. | Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. Razorpay takes ₹5 to check it and gives it back automatically. |
+| te | మీ UPI యాప్ కొత్త AutoPayని ఒకసారి మీ UPI PINతో అప్రూవ్ చేయమని అడుగుతుంది. కొత్తది అప్రూవ్ అయ్యాకే పాత AutoPay ఆగుతుంది. | మీ UPI యాప్ కొత్త AutoPayని ఒకసారి మీ UPI PINతో అప్రూవ్ చేయమని అడుగుతుంది. కొత్తది అప్రూవ్ అయ్యాకే పాత AutoPay ఆగుతుంది. దాన్ని చెక్ చేయడానికి Razorpay ₹5 తీసుకుని, ఆటోమేటిక్‌గా తిరిగి ఇచ్చేస్తుంది. |
+| hi | आपका UPI ऐप एक बार नए AutoPay की मंज़ूरी माँगेगा, आपके UPI PIN से। पुराना AutoPay तभी रुकेगा जब नया मंज़ूर हो जाए। | आपका UPI ऐप एक बार नए AutoPay की मंज़ूरी माँगेगा, आपके UPI PIN से। पुराना AutoPay तभी रुकेगा जब नया मंज़ूर हो जाए। इसे जाँचने के लिए Razorpay ₹5 लेता है और अपने-आप लौटा देता है। |
+| ta | புதிய AutoPay-ஐ உங்கள் UPI PIN மூலம் ஒரு முறை அப்ரூவ் செய்ய உங்கள் UPI ஆப் கேட்கும். புதியது அப்ரூவ் ஆன பிறகுதான் பழைய AutoPay நிற்கும். | புதிய AutoPay-ஐ உங்கள் UPI PIN மூலம் ஒரு முறை அப்ரூவ் செய்ய உங்கள் UPI ஆப் கேட்கும். புதியது அப்ரூவ் ஆன பிறகுதான் பழைய AutoPay நிற்கும். அதை செக் செய்ய Razorpay ₹5 எடுத்து, தானாகவே திருப்பித் தந்துவிடும். |
+| kn | ನಿಮ್ಮ UPI ಆ್ಯಪ್ ಹೊಸ AutoPay ಗೆ ನಿಮ್ಮ UPI PIN ಹಾಕಿ ಒಂದು ಸಲ ಒಪ್ಪಿಗೆ ಕೇಳುತ್ತದೆ. ಹೊಸದಕ್ಕೆ ಒಪ್ಪಿಗೆ ಸಿಕ್ಕ ಮೇಲೆಯೇ ಹಳೆಯ AutoPay ನಿಲ್ಲುತ್ತದೆ. | ನಿಮ್ಮ UPI ಆ್ಯಪ್ ಹೊಸ AutoPay ಗೆ ನಿಮ್ಮ UPI PIN ಹಾಕಿ ಒಂದು ಸಲ ಒಪ್ಪಿಗೆ ಕೇಳುತ್ತದೆ. ಹೊಸದಕ್ಕೆ ಒಪ್ಪಿಗೆ ಸಿಕ್ಕ ಮೇಲೆಯೇ ಹಳೆಯ AutoPay ನಿಲ್ಲುತ್ತದೆ. ಅದನ್ನು ಚೆಕ್ ಮಾಡಲು Razorpay ₹5 ತೆಗೆದುಕೊಂಡು, ತಾನಾಗಿಯೇ ವಾಪಸ್ ಕೊಡುತ್ತದೆ. |
+| mr | तुमचे UPI ॲप नवीन AutoPay ला तुमच्या UPI PIN ने एकदा मंजुरी द्यायला सांगेल. नवीनला मंजुरी मिळाल्यावरच जुने AutoPay थांबते. | तुमचे UPI ॲप नवीन AutoPay ला तुमच्या UPI PIN ने एकदा मंजुरी द्यायला सांगेल. नवीनला मंजुरी मिळाल्यावरच जुने AutoPay थांबते. ते तपासण्यासाठी Razorpay ₹5 घेते आणि आपोआप परत करते. |
+
+### `plans.json` · `approveNext`
+
+| Language | Before | After |
+|---|---|---|
+| en | Approve the new AutoPay on the next screen. Razorpay takes ₹5 to check it and gives it back automatically. | Approve the new AutoPay on the next screen. Razorpay takes ₹5 to check it and gives it back automatically. |
+| te | తర్వాతి స్క్రీన్‌లో కొత్త AutoPayని అప్రూవ్ చేయండి. | తర్వాతి స్క్రీన్‌లో కొత్త AutoPayని అప్రూవ్ చేయండి. దాన్ని చెక్ చేయడానికి Razorpay ₹5 తీసుకుని, ఆటోమేటిక్‌గా తిరిగి ఇచ్చేస్తుంది. |
+| hi | अगली स्क्रीन पर नए AutoPay को मंज़ूरी दें। | अगली स्क्रीन पर नए AutoPay को मंज़ूरी दें। इसे जाँचने के लिए Razorpay ₹5 लेता है और अपने-आप लौटा देता है। |
+| ta | அடுத்த ஸ்கிரீனில் புதிய AutoPay-ஐ அப்ரூவ் செய்யுங்கள். | அடுத்த ஸ்கிரீனில் புதிய AutoPay-ஐ அப்ரூவ் செய்யுங்கள். அதை செக் செய்ய Razorpay ₹5 எடுத்து, தானாகவே திருப்பித் தந்துவிடும். |
+| kn | ಮುಂದಿನ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಹೊಸ AutoPay ಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ. | ಮುಂದಿನ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಹೊಸ AutoPay ಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ. ಅದನ್ನು ಚೆಕ್ ಮಾಡಲು Razorpay ₹5 ತೆಗೆದುಕೊಂಡು, ತಾನಾಗಿಯೇ ವಾಪಸ್ ಕೊಡುತ್ತದೆ. |
+| mr | पुढच्या स्क्रीनवर नवीन AutoPay ला मंजुरी द्या. | पुढच्या स्क्रीनवर नवीन AutoPay ला मंजुरी द्या. ते तपासण्यासाठी Razorpay ₹5 घेते आणि आपोआप परत करते. |
+
+### `plans.json` · `approvedTooLate`
+
+| Language | Before | After |
+|---|---|---|
+| en | Your AutoPay approval came after {time} on {deadline}, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. {plan} stays until {day}; you can upgrade again from {after}. | Your AutoPay approval came after {time} on {deadline}, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. {plan} stays until {day}; you can upgrade again from {after}. |
+| te | మీ AutoPay అప్రూవల్ {deadline} న {time} తర్వాత వచ్చింది, తర్వాతి పేమెంట్‌కి చాలా దగ్గరగా, అందుకే దాన్ని రద్దు చేశాము: దానితో ఏ పేమెంట్ కట్ అవదు. {day} వరకు {plan} ఉంటుంది; మీరు {after} నుండి మళ్లీ అప్‌గ్రేడ్ చేయవచ్చు. | మీ AutoPay అప్రూవల్ {deadline} న {time} తర్వాత వచ్చింది, తర్వాతి పేమెంట్‌కి చాలా దగ్గరగా, అందుకే దాన్ని రద్దు చేశాము: దానితో ఏ పేమెంట్ కట్ అవదు, చెక్ కోసం తీసుకున్న ₹5 మీకు ఆటోమేటిక్‌గా తిరిగి వస్తాయి. {day} వరకు {plan} ఉంటుంది; మీరు {after} నుండి మళ్లీ అప్‌గ్రేడ్ చేయవచ్చు. |
+| hi | आपकी AutoPay मंज़ूरी {deadline} को {time} के बाद आई, अगले पेमेंट के बहुत क़रीब, इसलिए हमने उसे रद्द कर दिया: उससे कोई पेमेंट नहीं कटेगा। {day} तक {plan} रहेगा; आप {after} से फिर अपग्रेड कर सकते हैं। | आपकी AutoPay मंज़ूरी {deadline} को {time} के बाद आई, अगले पेमेंट के बहुत क़रीब, इसलिए हमने उसे रद्द कर दिया: उससे कोई पेमेंट नहीं कटेगा, और जाँच के ₹5 आपको अपने-आप वापस मिल जाएँगे। {day} तक {plan} रहेगा; आप {after} से फिर अपग्रेड कर सकते हैं। |
+| ta | உங்கள் AutoPay அப்ரூவல் {deadline} அன்று {time}-க்குப் பிறகு வந்தது, அடுத்த பேமெண்டுக்கு மிக அருகில்; அதனால் அதை ரத்து செய்தோம்: அதிலிருந்து எந்தப் பணமும் எடுக்கப்படாது. {day} வரை {plan} இருக்கும்; {after} முதல் மீண்டும் அப்கிரேடு செய்யலாம். | உங்கள் AutoPay அப்ரூவல் {deadline} அன்று {time}-க்குப் பிறகு வந்தது, அடுத்த பேமெண்டுக்கு மிக அருகில்; அதனால் அதை ரத்து செய்தோம்: அதிலிருந்து எந்தப் பணமும் எடுக்கப்படாது, செக் செய்ய எடுத்த ₹5 தானாகவே உங்களுக்குத் திரும்ப வரும். {day} வரை {plan} இருக்கும்; {after} முதல் மீண்டும் அப்கிரேடு செய்யலாம். |
+| kn | ನಿಮ್ಮ AutoPay ಒಪ್ಪಿಗೆ {deadline} ರಂದು {time} ನಂತರ ಬಂತು, ಮುಂದಿನ ಪೇಮೆಂಟ್‌ಗೆ ತುಂಬಾ ಹತ್ತಿರ; ಹಾಗಾಗಿ ಅದನ್ನು ರದ್ದು ಮಾಡಿದ್ದೇವೆ: ಅದರಿಂದ ಯಾವ ಪೇಮೆಂಟ್ ಕೂಡ ಕಟ್ ಆಗುವುದಿಲ್ಲ. {day} ವರೆಗೆ {plan} ಇರುತ್ತದೆ; {after} ರಿಂದ ಮತ್ತೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಬಹುದು. | ನಿಮ್ಮ AutoPay ಒಪ್ಪಿಗೆ {deadline} ರಂದು {time} ನಂತರ ಬಂತು, ಮುಂದಿನ ಪೇಮೆಂಟ್‌ಗೆ ತುಂಬಾ ಹತ್ತಿರ; ಹಾಗಾಗಿ ಅದನ್ನು ರದ್ದು ಮಾಡಿದ್ದೇವೆ: ಅದರಿಂದ ಯಾವ ಪೇಮೆಂಟ್ ಕೂಡ ಕಟ್ ಆಗುವುದಿಲ್ಲ, ಮತ್ತು ಚೆಕ್‌ಗಾಗಿ ತೆಗೆದುಕೊಂಡ ₹5 ನಿಮಗೆ ತಾನಾಗಿಯೇ ವಾಪಸ್ ಬರುತ್ತದೆ. {day} ವರೆಗೆ {plan} ಇರುತ್ತದೆ; {after} ರಿಂದ ಮತ್ತೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಬಹುದು. |
+| mr | तुमची AutoPay मंजुरी {deadline} ला {time} नंतर आली, पुढच्या पेमेंटच्या खूप जवळ, म्हणून आम्ही ती रद्द केली: तिच्याने कोणतेही पेमेंट कापले जाणार नाही. {day} पर्यंत {plan} राहतो; {after} पासून पुन्हा अपग्रेड करू शकता. | तुमची AutoPay मंजुरी {deadline} ला {time} नंतर आली, पुढच्या पेमेंटच्या खूप जवळ, म्हणून आम्ही ती रद्द केली: तिच्याने कोणतेही पेमेंट कापले जाणार नाही, आणि तपासणीचे ₹5 तुम्हाला आपोआप परत मिळतील. {day} पर्यंत {plan} राहतो; {after} पासून पुन्हा अपग्रेड करू शकता. |
+
+### `plans.json` · `noGst`
+
+| Language | Before | After |
+|---|---|---|
+| en | Prices are the full amount: no GST is added. | Prices are the full amount: no GST is added. |
+| te | Prices are the full amount: no GST is added. | ఇవే పూర్తి ధరలు: పైన GST ఏమీ కలపరు. |
+| hi | Prices are the full amount: no GST is added. | ये ही पूरे दाम हैं: ऊपर से कोई GST नहीं लगता। |
+| ta | Prices are the full amount: no GST is added. | இவைதான் முழு விலைகள்: மேலே GST எதுவும் சேர்க்கப்படாது. |
+| kn | Prices are the full amount: no GST is added. | ಇವೇ ಪೂರ್ತಿ ಬೆಲೆಗಳು: ಮೇಲೆ GST ಸೇರಿಸುವುದಿಲ್ಲ. |
+| mr | Prices are the full amount: no GST is added. | याच पूर्ण किमती आहेत: वरून GST लागत नाही. |
+
+### `plans.json` · `errNeedsPayment`
+
+| Language | Before | After |
+|---|---|---|
+| en | Pay for this month another way first; then you can change your plan. | Pay for this month another way first; then you can change your plan. |
+| te | Pay for this month another way first; then you can change your plan. | ముందు ఈ నెల డబ్బు వేరే పద్ధతిలో కట్టండి; తర్వాత మీ ప్లాన్ మార్చుకోవచ్చు. |
+| hi | Pay for this month another way first; then you can change your plan. | पहले इस महीने का पेमेंट किसी और तरीक़े से करें; फिर आप अपना प्लान बदल सकते हैं। |
+| ta | Pay for this month another way first; then you can change your plan. | முதலில் இந்த மாதப் பணத்தை வேறு வழியில் கட்டுங்கள்; பிறகு உங்கள் பிளானை மாற்றலாம். |
+| kn | Pay for this month another way first; then you can change your plan. | ಮೊದಲು ಈ ತಿಂಗಳ ಹಣವನ್ನು ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಕಟ್ಟಿ; ನಂತರ ನಿಮ್ಮ ಪ್ಲಾನ್ ಬದಲಿಸಬಹುದು. |
+| mr | Pay for this month another way first; then you can change your plan. | आधी या महिन्याचे पैसे दुसऱ्या पद्धतीने भरा; मग तुम्ही तुमचा प्लॅन बदलू शकता. |
+
+### `loyalty.json` · `customersSee`
+
+| Language | Before | After |
+|---|---|---|
+| en | The rule for your customers | The rule for your customers |
+| te | కస్టమర్లకు కనిపించేది | మీ కస్టమర్ల కోసం నియమం |
+| hi | ग्राहकों को क्या दिखता है | आपके ग्राहकों के लिए नियम |
+| ta | கஸ்டமர்களுக்குத் தெரிவது | உங்கள் கஸ்டமர்களுக்கான விதி |
+| kn | ಗ್ರಾಹಕರಿಗೆ ಕಾಣುವುದು | ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ ನಿಯಮ |
+| mr | ग्राहकांना काय दिसतं | तुमच्या ग्राहकांसाठी नियम |
+
+### `day.json` · `walkInPhoneHint`
+
+| Language | Before | After |
+|---|---|---|
+| en | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). |
+| te | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | టైప్ చేసే ముందు కస్టమర్‌ని అడగండి. వాళ్ల చివరి విజిట్ తర్వాత 12 నెలల వరకు Clozest దీన్ని మీ సెలూన్ కోసం ఉంచుతుంది (clozest.in/privacy?lang=te#walk-in). |
+| hi | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | नंबर डालने से पहले ग्राहक से पूछ लें। Clozest इसे आपके सैलून के लिए उनकी आख़िरी विज़िट के 12 महीने बाद तक रखता है (clozest.in/privacy?lang=hi#walk-in)। |
+| ta | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | டைப் செய்வதற்கு முன் கஸ்டமரிடம் கேளுங்கள். அவர்களின் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை Clozest இதை உங்கள் சலூனுக்காக வைத்திருக்கும் (clozest.in/privacy?lang=ta#walk-in). |
+| kn | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | ಟೈಪ್ ಮಾಡುವ ಮೊದಲು ಗ್ರಾಹಕರನ್ನು ಕೇಳಿ. ಅವರ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ Clozest ಇದನ್ನು ನಿಮ್ಮ ಸಲೂನ್‌ಗಾಗಿ ಇಡುತ್ತದೆ (clozest.in/privacy?lang=kn#walk-in). |
+| mr | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). | टाइप करण्याआधी ग्राहकाला विचारा. त्यांच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत Clozest तो तुमच्या सलूनसाठी ठेवते (clozest.in/privacy?lang=mr#walk-in). |
+
+
 ## Customer app
 
 ### `privacy.json` · `why2`
@@ -277,18 +521,18 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 
 ### `privacy.json` · `walkIn1 (new)`
 
-**TO TRANSLATE (Lakshmi, round 8, 18 Dec):** the English changed (drafts.md §10.1); the five rows below are still round 7's and must be translated again.
+**Round 8 (Lakshmi, 18 Dec): translated** (drafts.md §10.1); the five rows are the customer app's `lakshmi/round8-privacy` `09d4e23`, copied.
 
 3.3
 
 | Language | Before | After |
 |---|---|---|
 | en | — | When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into Clozest to keep a record of your visits (and count them for the salon's loyalty reward, if it has one). Only that salon sees them. They are kept until 12 months after your last visit at that salon. |
-| te | — | Clozest వాడే సెలూన్‌కి మీరు బుకింగ్ లేకుండా వెళ్తే, మీ విజిట్‌ల రికార్డ్ ఉంచడానికి ఆ సెలూన్ మీ పేరు, మొబైల్ నంబర్‌ను Clozest లో టైప్ చేయవచ్చు. వాటిని ఆ సెలూన్ మాత్రమే చూస్తుంది. ఆ సెలూన్‌లో మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు వాటిని ఉంచుతాము. |
-| hi | — | जब आप बिना बुकिंग के ऐसे सैलून में जाते हैं जो Clozest इस्तेमाल करता है, तो सैलून आपकी विज़िट का रिकॉर्ड रखने के लिए आपका नाम और मोबाइल नंबर Clozest में लिख सकता है। इन्हें केवल वही सैलून देखता है। उस सैलून में आपकी आख़िरी विज़िट के 12 महीने बाद तक इन्हें रखा जाता है। |
-| ta | — | Clozest பயன்படுத்தும் சலூனுக்கு நீங்கள் புக்கிங் இல்லாமல் சென்றால், உங்கள் வருகைகளின் பதிவுக்காக அந்தச் சலூன் உங்கள் பெயரையும் மொபைல் நம்பரையும் Clozest-இல் டைப் செய்யலாம். அந்தச் சலூன் மட்டுமே அவற்றைப் பார்க்கும். அந்தச் சலூனில் உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை அவை வைக்கப்படும். |
-| kn | — | Clozest ಬಳಸುವ ಸಲೂನ್‌ಗೆ ನೀವು ಬುಕಿಂಗ್ ಇಲ್ಲದೆ ಹೋದರೆ, ನಿಮ್ಮ ಭೇಟಿಗಳ ದಾಖಲೆ ಇಡಲು ಆ ಸಲೂನ್ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ನಂಬರ್ ಅನ್ನು Clozest ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು. ಅವುಗಳನ್ನು ಆ ಸಲೂನ್ ಮಾತ್ರ ನೋಡುತ್ತದೆ. ಆ ಸಲೂನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಅವುಗಳನ್ನು ಇಡಲಾಗುತ್ತದೆ. |
-| mr | — | Clozest वापरणाऱ्या सलूनमध्ये तुम्ही बुकिंगशिवाय गेलात, तर तुमच्या भेटींची नोंद ठेवण्यासाठी ते सलून तुमचे नाव आणि मोबाईल नंबर Clozest मध्ये टाइप करू शकते. ते फक्त त्या सलूनलाच दिसतात. त्या सलूनमधील तुमच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत ते ठेवले जातात. |
+| te | — | Clozest వాడే సెలూన్‌కి మీరు బుకింగ్ లేకుండా వెళ్తే, మీ విజిట్‌ల రికార్డ్ ఉంచడానికి (ఆ సెలూన్‌లో లాయల్టీ రివార్డ్ ఉంటే, దాని కోసం విజిట్‌లను లెక్కించడానికి కూడా) ఆ సెలూన్ మీ పేరు, మొబైల్ నంబర్‌ను Clozest లో టైప్ చేయవచ్చు. వాటిని ఆ సెలూన్ మాత్రమే చూస్తుంది. ఆ సెలూన్‌లో మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు వాటిని ఉంచుతాము. |
+| hi | — | जब आप बिना बुकिंग के ऐसे सैलून में जाते हैं जो Clozest इस्तेमाल करता है, तो सैलून आपकी विज़िट का रिकॉर्ड रखने के लिए (और, अगर सैलून में लॉयल्टी इनाम है, तो उनकी गिनती के लिए) आपका नाम और मोबाइल नंबर Clozest में लिख सकता है। इन्हें केवल वही सैलून देखता है। उस सैलून में आपकी आख़िरी विज़िट के 12 महीने बाद तक इन्हें रखा जाता है। |
+| ta | — | Clozest பயன்படுத்தும் சலூனுக்கு நீங்கள் புக்கிங் இல்லாமல் சென்றால், உங்கள் வருகைகளின் பதிவுக்காக (அந்தச் சலூனில் லாயல்டி ரிவார்டு இருந்தால், அதற்காக வருகைகளை எண்ணவும்) அந்தச் சலூன் உங்கள் பெயரையும் மொபைல் நம்பரையும் Clozest-இல் டைப் செய்யலாம். அந்தச் சலூன் மட்டுமே அவற்றைப் பார்க்கும். அந்தச் சலூனில் உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை அவை வைக்கப்படும். |
+| kn | — | Clozest ಬಳಸುವ ಸಲೂನ್‌ಗೆ ನೀವು ಬುಕಿಂಗ್ ಇಲ್ಲದೆ ಹೋದರೆ, ನಿಮ್ಮ ಭೇಟಿಗಳ ದಾಖಲೆ ಇಡಲು (ಮತ್ತು ಆ ಸಲೂನ್‌ನಲ್ಲಿ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಇದ್ದರೆ, ಅದಕ್ಕಾಗಿ ಭೇಟಿಗಳನ್ನು ಎಣಿಸಲು) ಆ ಸಲೂನ್ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ನಂಬರ್ ಅನ್ನು Clozest ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು. ಅವುಗಳನ್ನು ಆ ಸಲೂನ್ ಮಾತ್ರ ನೋಡುತ್ತದೆ. ಆ ಸಲೂನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ ಅವುಗಳನ್ನು ಇಡಲಾಗುತ್ತದೆ. |
+| mr | — | Clozest वापरणाऱ्या सलूनमध्ये तुम्ही बुकिंगशिवाय गेलात, तर तुमच्या भेटींची नोंद ठेवण्यासाठी (आणि त्या सलूनचे लॉयल्टी बक्षीस असेल, तर त्यासाठी भेटी मोजण्यासाठी) ते सलून तुमचे नाव आणि मोबाईल नंबर Clozest मध्ये टाइप करू शकते. ते फक्त त्या सलूनलाच दिसतात. त्या सलूनमधील तुमच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत ते ठेवले जातात. |
 
 ### `privacy.json` · `walkIn2 (new)`
 
@@ -305,18 +549,32 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 
 ### `privacy.json` · `walkIn3 (new)`
 
-**TO TRANSLATE (Lakshmi, round 8, 18 Dec):** the English changed (drafts.md §10.1); the five rows below are still round 7's and must be translated again.
+**Round 8 (Lakshmi, 18 Dec): translated** (drafts.md §10.1); the five rows are the customer app's `lakshmi/round8-privacy` `09d4e23`, copied.
 
 3.3
 
 | Language | Before | After |
 |---|---|---|
 | en | — | They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for every salon. We then also delete the birthdays salons hold for your number. We keep your STOP so it goes on working. To get messages again from the salons you said yes to, send START to +91 63016 47629. |
-| te | — | ఇవన్నీ ఒకే Clozest నంబర్ +91 63016 47629 నుంచి వస్తాయి. అన్ని సెలూన్ల కోసం Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. అప్పుడు మీ నంబర్ కోసం సెలూన్ల దగ్గర ఉన్న పుట్టినరోజులను కూడా తొలగిస్తాము. మీరు సరే అన్న సెలూన్ల నుంచి మళ్లీ మెసేజ్‌లు కావాలంటే, +91 63016 47629 కి START అని పంపండి. |
-| hi | — | ये सब एक ही Clozest नंबर, +91 63016 47629, से आते हैं। हर सैलून के लिए Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। तब हम आपके नंबर के लिए सैलून के पास रखे जन्मदिन भी हटा देते हैं। जिन सैलून को आपने हाँ कहा था, उनसे फिर से मैसेज पाने के लिए +91 63016 47629 पर START भेजें। |
-| ta | — | இவை எல்லாம் ஒரே Clozest நம்பர் +91 63016 47629-இலிருந்து வரும். எல்லா சலூன்களுக்கும், Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். அப்போது உங்கள் நம்பருக்காக சலூன்களிடம் உள்ள பிறந்தநாட்களையும் நீக்குவோம். நீங்கள் சரி சொன்ன சலூன்களிடமிருந்து மீண்டும் மெசேஜ்கள் பெற, +91 63016 47629-க்கு START என்று அனுப்புங்கள். |
-| kn | — | ಇವೆಲ್ಲವೂ ಒಂದೇ Clozest ನಂಬರ್ +91 63016 47629 ನಿಂದ ಬರುತ್ತವೆ. ಎಲ್ಲಾ ಸಲೂನ್‌ಗಳಿಗೂ Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. ಆಗ ನಿಮ್ಮ ನಂಬರ್‌ಗಾಗಿ ಸಲೂನ್‌ಗಳ ಬಳಿ ಇರುವ ಹುಟ್ಟುಹಬ್ಬಗಳನ್ನೂ ನಾವು ಅಳಿಸುತ್ತೇವೆ. ನೀವು ಸರಿ ಅಂದ ಸಲೂನ್‌ಗಳಿಂದ ಮತ್ತೆ ಮೆಸೇಜ್‌ಗಳು ಬೇಕಿದ್ದರೆ, +91 63016 47629 ಗೆ START ಎಂದು ಕಳುಹಿಸಿ. |
-| mr | — | हे सगळे एकाच Clozest नंबरवरून, +91 63016 47629, येतात. प्रत्येक सलूनसाठी Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. मग तुमच्या नंबरसाठी सलूनकडे असलेले वाढदिवसही आम्ही काढून टाकतो. तुम्ही हो म्हणालेल्या सलूनकडून पुन्हा मेसेज हवे असतील, तर +91 63016 47629 वर START पाठवा. |
+| te | — | ఇవన్నీ ఒకే Clozest నంబర్ +91 63016 47629 నుంచి వస్తాయి. అన్ని సెలూన్ల కోసం Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. అప్పుడు మీ నంబర్ కోసం సెలూన్ల దగ్గర ఉన్న పుట్టినరోజులను కూడా తొలగిస్తాము. మీ STOP పని చేస్తూనే ఉండేలా దాన్ని మేము ఉంచుకుంటాము. మీరు సరే అన్న సెలూన్ల నుంచి మళ్లీ మెసేజ్‌లు కావాలంటే, +91 63016 47629 కి START అని పంపండి. |
+| hi | — | ये सब एक ही Clozest नंबर, +91 63016 47629, से आते हैं। हर सैलून के लिए Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। तब हम आपके नंबर के लिए सैलून के पास रखे जन्मदिन भी हटा देते हैं। आपका STOP हम सँभालकर रखते हैं, ताकि वह आगे भी काम करता रहे। जिन सैलून को आपने हाँ कहा था, उनसे फिर से मैसेज पाने के लिए +91 63016 47629 पर START भेजें। |
+| ta | — | இவை எல்லாம் ஒரே Clozest நம்பர் +91 63016 47629-இலிருந்து வரும். எல்லா சலூன்களுக்கும், Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். அப்போது உங்கள் நம்பருக்காக சலூன்களிடம் உள்ள பிறந்தநாட்களையும் நீக்குவோம். உங்கள் STOP தொடர்ந்து வேலை செய்ய, அதை நாங்கள் வைத்திருப்போம். நீங்கள் சரி சொன்ன சலூன்களிடமிருந்து மீண்டும் மெசேஜ்கள் பெற, +91 63016 47629-க்கு START என்று அனுப்புங்கள். |
+| kn | — | ಇವೆಲ್ಲವೂ ಒಂದೇ Clozest ನಂಬರ್ +91 63016 47629 ನಿಂದ ಬರುತ್ತವೆ. ಎಲ್ಲಾ ಸಲೂನ್‌ಗಳಿಗೂ Clozest ನಿಂದ ಬರುವ ಎಲ್ಲಾ WhatsApp ಮೆಸೇಜ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಲು STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿ. ಆಗ ನಿಮ್ಮ ನಂಬರ್‌ಗಾಗಿ ಸಲೂನ್‌ಗಳ ಬಳಿ ಇರುವ ಹುಟ್ಟುಹಬ್ಬಗಳನ್ನೂ ನಾವು ಅಳಿಸುತ್ತೇವೆ. ನಿಮ್ಮ STOP ಮುಂದೆಯೂ ಕೆಲಸ ಮಾಡಲು, ಅದನ್ನು ನಾವು ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇವೆ. ನೀವು ಸರಿ ಅಂದ ಸಲೂನ್‌ಗಳಿಂದ ಮತ್ತೆ ಮೆಸೇಜ್‌ಗಳು ಬೇಕಿದ್ದರೆ, +91 63016 47629 ಗೆ START ಎಂದು ಕಳುಹಿಸಿ. |
+| mr | — | हे सगळे एकाच Clozest नंबरवरून, +91 63016 47629, येतात. प्रत्येक सलूनसाठी Clozest कडून येणारे सगळे WhatsApp मेसेज थांबवण्यासाठी STOP असं उत्तर पाठवा. मग तुमच्या नंबरसाठी सलूनकडे असलेले वाढदिवसही आम्ही काढून टाकतो. तुमचा STOP पुढेही लागू राहावा म्हणून आम्ही तो जपून ठेवतो. तुम्ही हो म्हणालेल्या सलूनकडून पुन्हा मेसेज हवे असतील, तर +91 63016 47629 वर START पाठवा. |
+
+
+### `privacy.json` · `walkIn4 (new)`
+
+**Round 8 (Lakshmi, 18 Dec):** drafts.md §10.1, its own bullet after `walkIn3`; as the customer app's `lakshmi/round8-privacy` `09d4e23`.
+
+| Language | Before | After |
+|---|---|---|
+| en | — | To have a salon's record of your number removed, write to us or WhatsApp +91 63016 47629. |
+| te | — | ఒక సెలూన్ దగ్గర ఉన్న మీ నంబర్ రికార్డ్ తీసేయించాలంటే, మాకు రాయండి లేదా +91 63016 47629 కి WhatsApp చేయండి. |
+| hi | — | किसी सैलून के पास आपके नंबर का रिकॉर्ड हटवाने के लिए, हमें लिखें या +91 63016 47629 पर WhatsApp करें। |
+| ta | — | ஒரு சலூனிடம் உள்ள உங்கள் நம்பரின் பதிவை நீக்க, எங்களுக்கு எழுதுங்கள் அல்லது +91 63016 47629-க்கு WhatsApp செய்யுங்கள். |
+| kn | — | ಒಂದು ಸಲೂನ್ ಬಳಿ ಇರುವ ನಿಮ್ಮ ನಂಬರ್‌ನ ದಾಖಲೆಯನ್ನು ತೆಗೆಸಲು, ನಮಗೆ ಬರೆಯಿರಿ ಅಥವಾ +91 63016 47629 ಗೆ WhatsApp ಮಾಡಿ. |
+| mr | — | एखाद्या सलूनकडील तुमच्या नंबरची नोंद काढून टाकण्यासाठी, आम्हाला लिहा किंवा +91 63016 47629 वर WhatsApp करा. |
 
 ### `auth.json` · `agreePoint2`
 
