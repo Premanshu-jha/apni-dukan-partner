@@ -322,6 +322,32 @@ for (const lang of ['en', 'te', 'hi'] as const) {
   })
 }
 
+test('PlanRules.inEffect (backend 85b6629): Pro until the trial ends even when paid past it, then the month paid for', async ({ context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  const now = Date.now()
+  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now + 5 * DAY).toISOString(), paidUntil: new Date(now + 35 * DAY).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * DAY, plan: 'GROW', paidPlan: 'GROW' }
+  expect(api.planRules().inEffect).toBe('PRO')
+  expect(api.plansView()).toMatchObject({ plan: 'PRO', autoPayPlan: 'GROW', scheduledPlan: 'GROW', whatsAppCap: 150 })
+  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - DAY).toISOString() }
+  expect(api.planRules().inEffect).toBe('GROW')
+  expect(api.plansView()).toMatchObject({ plan: 'GROW', whatsAppCap: 150 })
+})
+
+test('no subscription yet: the plans view has every field the backend sends (SubscriptionService.view at 85b6629), nulls included', async ({ context, api }) => {
+  await signedIn(context, api)
+  api.subscription = null
+  expect(api.plansView()).toEqual({
+    plan: 'START', trialPlan: 'PRO', prices: api.planPrices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null,
+    changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null, autoPayCard: null, dropped: null, upgradeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY',
+    upgradesUntil: null, originalExternalTransactionId: null, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0,
+  })
+  // The same set of fields as a salon's with a subscription (only the values differ)
+  const none = Object.keys(api.plansView()).sort()
+  api.approvedSalon('OWNER')
+  expect(Object.keys(api.plansView()).sort()).toEqual(none)
+})
+
 test('the website never gets the Play Store app’s id and sends no Google token with a change (P49)', async ({ page, context, api }) => {
   await fakeRazorpay(context)
   await atSalon(page, context, api, 'OWNER')

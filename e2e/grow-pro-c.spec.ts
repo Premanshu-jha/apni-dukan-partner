@@ -206,11 +206,14 @@ test('Pro owner: the Monday summary is a third switch, on; switched off it stays
   await expect(page.getByRole('switch', { name: "Monday (8 am): last week's numbers" })).not.toBeChecked()
 
   api.inbox = [{
-    id: 'w1', type: 'SALON_WEEK_SUMMARY', title: 'Last week', body: '142 visits (the week before: 130), ₹48,300 recorded, 9 new customers.',
+    // The backend's words (notices/en.properties SALON_WEEK_SUMMARY and SalonDaySummaryJob.weekNotice at 85b6629)
+    id: 'w1', type: 'SALON_WEEK_SUMMARY', title: 'Last week: 142 visits', body: 'The week before: 130. ₹48,300 recorded, 9 new customers.',
     url: '/salon/dashboard', sentAt: new Date().toISOString(), read: false,
   }]
   await page.goto('/notifications')
-  await page.getByRole('button', { name: /Last week/ }).click()
+  await expect(page.getByText('Last week: 142 visits', { exact: true })).toBeVisible()
+  await expect(page.getByText('The week before: 130. ₹48,300 recorded, 9 new customers.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /Last week: 142 visits/ }).click()
   await expect(page).toHaveURL(/\/salon\/dashboard$/)
 })
 
