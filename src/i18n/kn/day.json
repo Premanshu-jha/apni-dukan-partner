@@ -332,7 +332,7 @@
   "walkInWaFrom": "ಮೆಸೇಜ್‌ಗಳು Clozest ನ WhatsApp ನಂಬರ್ {phone} ನಿಂದ ಬರುತ್ತವೆ.",
   "walkInWaUsedUp": "ಈ ತಿಂಗಳ WhatsApp ಮೆಸೇಜ್‌ಗಳು ಮುಗಿದಿವೆ. {day} ರಿಂದ ಮತ್ತೆ ಶುರುವಾಗುತ್ತವೆ.",
   "walkInWaStopped": "ಈ ನಂಬರ್ STOP ಎಂದು ರಿಪ್ಲೈ ಮಾಡಿದೆ, ಹಾಗಾಗಿ ಇದಕ್ಕೆ WhatsApp ಹೋಗುವುದಿಲ್ಲ. ಮತ್ತೆ ಮೆಸೇಜ್‌ಗಳು ಬೇಕಿದ್ದರೆ, ಗ್ರಾಹಕರು {phone} ಗೆ START ಎಂದು ಕಳುಹಿಸಬೇಕು.",
-  "walkInBirthday": "ಹುಟ್ಟುಹಬ್ಬ (ದಿನಾಂಕ ಮತ್ತು ತಿಂಗಳು, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ)",
+  "walkInBirthday": "ಹುಟ್ಟುಹಬ್ಬ (ತಿಂಗಳು ಮತ್ತು ದಿನಾಂಕ, ಬೇಕಿದ್ದರೆ ಮಾತ್ರ)",
   "walkInBirthdayDay": "ದಿನಾಂಕ",
   "walkInBirthdayMonth": "ತಿಂಗಳು",
   "walkInBirthdayHint": "ಆ ದಿನ ನಿಮ್ಮ ಸಲೂನ್ ಪರವಾಗಿ Clozest WhatsApp ನಲ್ಲಿ ಶುಭಾಶಯ ಕಳುಹಿಸುತ್ತದೆ. ವರ್ಷ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ.",
@@ -358,5 +358,5 @@
   "numberBusy": "ಈಗ ನಮ್ಮಲ್ಲಿ ತುಂಬಾ ರಶ್ ಇದೆ: ಈ ನಂಬರ್ ನೋಡಲು ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "pricesMayBeOld": "ಬೆಲೆಗಳು ಒಂದು ನಿಮಿಷ ಹಳೆಯದಾಗಿರಬಹುದು.",
   "walkInPhoneHint": "ಟೈಪ್ ಮಾಡುವ ಮೊದಲು ಗ್ರಾಹಕರನ್ನು ಕೇಳಿ. ಅವರ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ Clozest ಇದನ್ನು ನಿಮ್ಮ ಸಲೂನ್‌ಗಾಗಿ ಇಡುತ್ತದೆ (clozest.in/privacy?lang=kn#walk-in).",
-  "refusedPlan": "That screen comes with {plan}."
+  "refusedPlan": "ಆ ಸ್ಕ್ರೀನ್ {plan} ನಲ್ಲಿ ಸಿಗುತ್ತದೆ."
 }

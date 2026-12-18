@@ -255,7 +255,7 @@
   "callBackWhenToday": "ఈరోజు {time} కి",
   "callBackWhenYesterday": "నిన్న {time} కి",
   "callBackWhenOn": "{day}, {time} కి",
-  "callBackConfirm": "We'll call you back on {phone}. Send?",
-  "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
-  "callBackSend": "Send"
+  "callBackConfirm": "మీకు {phone} కి తిరిగి కాల్ చేస్తాం. పంపాలా?",
+  "callBackConfirmNoPhone": "మీ నంబర్‌కి తిరిగి కాల్ చేస్తాం. పంపాలా?",
+  "callBackSend": "పంపండి"
 }

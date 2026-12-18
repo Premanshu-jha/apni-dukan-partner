@@ -66,7 +66,7 @@
   "fileEmpty": "{name} रिकामी आहे.",
   "defaultPhotoName": "फोटो",
   "defaultVideoName": "व्हिडिओ",
-  "defaultPdfName": "Document.pdf",
+  "defaultPdfName": "डॉक्युमेंट.pdf",
   "defaultFileName": "फाईल",
   "tooManyFiles": {
     "one": "एका मेसेजमध्ये जास्तीत जास्त {max} फाईल्स, म्हणून {names} जोडली नाही: ती पुढच्या मेसेजमध्ये पाठवा.",
@@ -255,7 +255,7 @@
   "callBackWhenToday": "आज {time} ला",
   "callBackWhenYesterday": "काल {time} ला",
   "callBackWhenOn": "{day} रोजी {time} ला",
-  "callBackConfirm": "We'll call you back on {phone}. Send?",
-  "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
-  "callBackSend": "Send"
+  "callBackConfirm": "आम्ही तुम्हाला {phone} वर परत कॉल करू. पाठवायचे?",
+  "callBackConfirmNoPhone": "आम्ही तुम्हाला तुमच्या नंबरवर परत कॉल करू. पाठवायचे?",
+  "callBackSend": "पाठवा"
 }

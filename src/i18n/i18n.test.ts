@@ -40,14 +40,7 @@ const SAME_AS_ENGLISH = new Set([
  * Untranslated now, sent to Lakshmi in one batch (18 Dec): each comes out of this list with her words. A new English
  * text left in another language is never added here; it fails.
  */
-const PENDING_LAKSHMI = new Set([
-  'day.refusedPlan',
-  'help.callBackConfirm', 'help.callBackConfirmNoPhone', 'help.callBackSend', 'help.defaultPdfName',
-  'loyalty.onCard', 'loyalty.onCardChange', 'loyalty.onCardOk',
-  'plans.errPlanNeeded', 'plans.fAllGrowAbove', 'plans.fAllStartAbove',
-  'subscription.bannerEndedPick', 'subscription.stopAutoPay', 'subscription.stopAutoPayAsk', 'subscription.stopAutoPayDone',
-  'subscription.stopAutoPayTitle', 'subscription.summaryGraceFailedPick', 'subscription.summaryGraceTrialPick', 'subscription.summaryHiddenPick',
-])
+const PENDING_LAKSHMI = new Set<string>([])
 
 /** Words to translate in a text: what is left once the blanks ({x}) and everything but letters are taken out. */
 const words = (s: string) => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '')

@@ -19,7 +19,7 @@
   "badEvery": "4 से 10 के बीच कोई नंबर चुनें।",
   "badPercent": "10 से 100 के बीच छूट चुनें।",
   "afterPro": "अगर आपका सैलून Pro से हटता है (फ़्री ट्रायल ख़त्म होने पर भी), तो ग्राहकों के कमाए हुए इनाम 30 दिन तक इस्तेमाल हो सकते हैं, फिर ख़त्म हो जाते हैं। नई विज़िट नहीं गिनी जातीं।",
-  "onCard": "Loyalty is on: every {every}th visit {percent}% off",
-  "onCardChange": "Change",
-  "onCardOk": "Got it"
+  "onCard": "लॉयल्टी चालू है: हर {every}वीं विज़िट पर {percent}% छूट",
+  "onCardChange": "बदलें",
+  "onCardOk": "समझ गए"
 }
