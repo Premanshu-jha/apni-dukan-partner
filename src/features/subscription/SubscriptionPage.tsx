@@ -596,6 +596,11 @@ function Details({
       {owner && !suspended && blocked === 'PLAN_CHANGE_NEEDS_PAYMENT' && !isApp() && (
         <p className="text-sm text-muted">{t('plans.errNeedsPayment')}</p>
       )}
+      {/* A Razorpay AutoPay that can still charge while the page isn't AUTOPAY (a failed charge Razorpay retries, or one
+          overdue): Stop AutoPay here too, as Good to know says (Pooja). AUTOPAY has it on its own card */}
+      {owner && !suspended && mode !== 'AUTOPAY' && !s.googlePlay && ['PENDING', 'AUTHENTICATED', 'ACTIVE'].includes(s.razorpayStatus ?? '') && (
+        <StopAutoPay s={s} onStopped={() => setStopped(true)} />
+      )}
       {listed && !chooses && <ReadOnlyPlans p={p} />}
       {s.state !== 'NONE' && !listed && <WhatsIn plan={p.plan} caps={p.whatsAppCaps} />}
 

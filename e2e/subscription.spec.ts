@@ -312,3 +312,24 @@ test('Sneha M4: the 11th checkout in an hour is refused (429, Retry-After): the 
   }, auth)
   expect(stops.every((s) => s === 200)).toBe(true)
 })
+
+for (const c of [
+  { name: 'a failed charge Razorpay is retrying (PENDING)', sub: (now: number) => ({ paidUntil: new Date(now + 3 * DAY).toISOString(), status: 'PENDING' }) },
+  { name: 'an AutoPay overdue (ACTIVE, its charge a day late)', sub: (now: number) => ({ paidUntil: new Date(now - 2 * DAY).toISOString(), status: 'ACTIVE' }) },
+]) {
+  test(`Stop AutoPay while the AutoPay can still charge, ${c.name} (Pooja): the button is on the page, as Good to know says`, async ({ page, context, api }) => {
+    await atSalon(page, context, api, 'OWNER')
+    const now = Date.now()
+    api.subscription = { trialEndsAt: new Date(now - 40 * DAY).toISOString(), subscriptionId: 'sub_LIVE', madeAt: now - 41 * DAY, plan: 'GROW', paidPlan: 'GROW', ...c.sub(now) }
+    await page.goto('/subscription')
+    await expect(page.getByText(/^To stop AutoPay: tap Stop AutoPay on this page/)).toBeVisible()
+    const stop = page.getByRole('button', { name: 'Stop AutoPay', exact: true })
+    await expect(stop).toBeVisible()
+    await stop.click()
+    await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).click()
+    await expect(page.getByText('AutoPay stopped. You keep the month already paid; nothing more is taken.')).toBeVisible()
+    expect(api.stopAutoPayCalls).toBe(1)
+    await expect(page.getByText("Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.")).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Stop AutoPay', exact: true })).toHaveCount(0)
+  })
+}
