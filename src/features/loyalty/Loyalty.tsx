@@ -197,7 +197,7 @@ function LoyaltyBody({
       <p className="text-sm text-muted">{t('loyalty.afterPro')}</p>
       <Card className="flex flex-col gap-1">
         <p className="font-medium">{t('loyalty.customersSee')}</p>
-        <p className="text-sm">{t('loyalty.terms', { every: shownEvery, percent: shownPercent })}</p>
+        <p className="text-sm">{t('loyalty.terms', { nth: ordinal(shownEvery, lang), every: shownEvery, percent: shownPercent })}</p>
       </Card>
       <h2 className="font-display text-lg font-semibold">{t('loyalty.rewardsTitle')}</h2>
       {items.length === 0 ? (

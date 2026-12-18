@@ -42,6 +42,12 @@ const SAME_AS_ENGLISH = new Set([
  */
 const PENDING_LAKSHMI = new Set<string>([])
 
+/**
+ * English changed and its translations not yet (sent to Lakshmi, 18 Dec): the other languages keep their earlier text,
+ * and with it the earlier blanks named here (loyalty.terms: {every} until her {nth}). Out of this list with her words.
+ */
+const ENGLISH_CHANGED: Record<string, string[]> = { 'loyalty.terms': ['every'] }
+
 /** Words to translate in a text: what is left once the blanks ({x}) and everything but letters are taken out. */
 const words = (s: string) => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '')
 
@@ -90,13 +96,14 @@ describe('languages', () => {
         for (const text of texts(theirs)) {
           if (!text.trim()) problems.push(`${lang}/${area}.${key} is empty`)
           for (const p of placeholders(text).split(',').filter(Boolean)) {
-            if (!want.includes(p)) problems.push(`${lang}/${area}.${key} has an unknown blank {${p}}`)
+            if (!want.includes(p) && !(ENGLISH_CHANGED[`${area}.${key}`] ?? []).includes(p)) problems.push(`${lang}/${area}.${key} has an unknown blank {${p}}`)
           }
         }
         const other = typeof theirs === 'string' ? theirs : theirs.other
         const enOther = typeof value === 'string' ? value : value.other
         const ahead = ENGLISH_AHEAD.has(`${area}.${key}`) && unique(placeholders(other)) === unique(placeholders(enOther))
-        if (placeholders(other) !== placeholders(enOther) && !ahead) {
+        const changed = `${area}.${key}` in ENGLISH_CHANGED
+        if (placeholders(other) !== placeholders(enOther) && !ahead && !changed) {
           problems.push(`${lang}/${area}.${key} blanks differ: {${placeholders(other)}} vs {${placeholders(enOther)}}`)
         }
       }
