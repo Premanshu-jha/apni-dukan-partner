@@ -67,8 +67,8 @@ export function Refunds() {
       <Section title="Cancelling">
         <ul>
           <li>
-            Cancel any time: stop Clozest's AutoPay in your UPI app (PhonePe, Google Pay, Paytm…) or with your bank, or
-            write to us and we'll stop it.
+            Cancel any time: tap Stop AutoPay on the Subscription page in the app, or stop Clozest's AutoPay in your UPI
+            app (PhonePe, Google Pay, Paytm…) or with your bank.
           </li>
           <li>You keep the month already paid; nothing more is charged after you cancel.</li>
           <li>The salon keeps taking online bookings until the end of the month already paid.</li>
