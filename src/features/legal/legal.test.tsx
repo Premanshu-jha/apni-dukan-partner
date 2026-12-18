@@ -79,10 +79,10 @@ describe('public pages', () => {
     expect(screen.getByText(/including for a month that has already started/)).toBeInTheDocument()
     expect(screen.getByText(/You keep the month already paid; nothing more is charged after you cancel/)).toBeInTheDocument()
     expect(screen.getByText(/keeps taking online bookings until the end of the month already paid/)).toBeInTheDocument()
-    expect(screen.getByText(/stop Clozest's AutoPay in your UPI app .* or with your bank, or\s+write to us and we'll stop it/)).toBeInTheDocument()
+    // M2: the app's own Stop AutoPay first; never "write to us" to stop it (the button works)
+    expect(screen.getByText(/^Cancel any time: tap Stop AutoPay on the Subscription page in the app, or stop Clozest's AutoPay in your UPI\s+app \(PhonePe, Google Pay, Paytm…\) or with your bank\.$/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/write to us and we'll stop it/)
     expect(screen.getByText(/Customers pay Clozest nothing/)).toBeInTheDocument()
-    // Cancelling never points to an in-app button that doesn't exist yet
-    expect(document.body.textContent).not.toMatch(/partner app or/)
     // The policy's own words (docs/policy/drafts.md 2.3), every bullet and paragraph exactly
     const texts = Array.from(document.querySelectorAll('article li, article p')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
     for (const line of [
