@@ -34,6 +34,8 @@ export interface MockReward {
 export interface MockLoyaltyNumber {
   count: number
   reward: number | null
+  /** The India day the count started here (backend ecb8e57, api.md §4.2); left out: not sent (an older backend) */
+  countedSince?: string | null
 }
 
 /** A customer's loyalty as GET /salon/customers/{id}/loyalty answers it. */
@@ -42,6 +44,8 @@ export interface MockCustomerLoyalty {
   count: number | null
   reward: number | null
   given: number | null
+  /** As MockLoyaltyNumber's (api.md §4.4); null when not counting */
+  countedSince?: string | null
 }
 
 /** The reward's price of a list price (api.md §4.3): SalonOffer.priceOf, except 100% = ₹0. */
@@ -201,10 +205,12 @@ export class ProMock implements GrowProPart {
       const pro = includes(me.plan, 'PRO')
       const honoured = !pro && this.leftProDaysAgo !== null && this.leftProDaysAgo <= 30
       if (!pro) {
+        // Not counting: no countedSince (null whenever count is null)
         return (await ok(200, { available: false, count: null, every: null, percent: null, reward: honoured && n.reward != null ? { percent: n.reward } : null }), true)
       }
       return (await ok(200, {
         available: true, count: n.count, every: this.loyalty.every, percent: this.loyalty.percent, reward: n.reward != null ? { percent: n.reward } : null,
+        ...(n.countedSince !== undefined ? { countedSince: n.countedSince } : {}),
       }), true)
     }
 
@@ -225,9 +231,10 @@ export class ProMock implements GrowProPart {
       if (me.role === 'BARBER') return (await fail(403, 'NOT_ALLOWED', 'This is for the owner and helpers.'), true)
       if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
       const c = this.customers[decodeURIComponent(customer[1])] ?? { countsForLoyalty: true, count: 0, reward: null, given: 0 }
-      if (!c.countsForLoyalty) return (await ok(200, { countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null }), true)
+      if (!c.countsForLoyalty) return (await ok(200, { countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null, countedSince: null }), true)
       return (await ok(200, {
         countsForLoyalty: true, count: c.count, every: this.loyalty.every, percent: this.loyalty.percent, reward: c.reward != null ? { percent: c.reward } : null, given: c.given,
+        ...(c.countedSince !== undefined ? { countedSince: c.countedSince } : {}),
       }), true)
     }
 

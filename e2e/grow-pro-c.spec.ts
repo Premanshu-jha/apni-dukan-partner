@@ -533,3 +533,34 @@ test('Ananya P9: Call me back keeps focus while it asks and when it fails', asyn
   await expect(page.getByText(/offline/)).toBeVisible()
   await expect(send).toBeFocused()
 })
+
+test('UX5: counted since the day the backend sends (backend ecb8e57), at the counter and on the Customer page; an older backend: the lines as before; 360 px with 130% text', async ({ page, context, api }) => {
+  // A fixed clock (follow-process §3a): 18 Dec 2026 in India, so 1 Dec is this year's (no year shown)
+  await page.clock.setFixedTime(new Date('2026-12-18T06:30:00Z'))
+  await page.setViewportSize({ width: 360, height: 780 })
+  await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' }))
+  await atSalon(page, context, api)
+  api.onPlan('PRO')
+  api.growPro.pro.numbers['9848011111'] = { count: 3, reward: null, countedSince: '2026-12-01' }
+  api.growPro.pro.numbers['9848033333'] = { count: 3, reward: null }
+  await walkInTo(page)
+  await phoneBox(page).fill('98480 11111')
+  await expect(page.getByText('Loyalty: this is visit 4 of 6, counted since 1 Dec. Visit 6 is 50% off.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await phoneBox(page).fill('98480 33333')
+  await expect(page.getByText('Loyalty: this is visit 4 of 6. Visit 6 is 50% off.')).toBeVisible()
+
+  const at = '2026-12-15T06:00:00Z'
+  const c = (id: string, over: Record<string, unknown>) => ({ id, kind: 'WALK_IN', name: `Customer ${id}`, phone: '9848012345', visits: 7, firstVisitAt: at, lastVisitAt: at, usual: ['Haircut'], regular: true, newCustomer: false, away: false, ...over })
+  api.customers = [c('c1', {}), c('c2', {})]
+  for (const id of ['c1', 'c2']) api.customerVisits[id] = [{ id: `v-${id}`, at, services: ['Haircut'], barber: 'Ravi' }]
+  api.growPro.pro.customers = {
+    c1: { countsForLoyalty: true, count: 4, reward: null, given: 2, countedSince: '2025-11-03' },
+    c2: { countsForLoyalty: true, count: 4, reward: null, given: 2 },
+  }
+  await page.goto('/salon/customers/c1')
+  await expect(page.getByText('4 of 6 visits, counted since 3 Nov 2025')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await page.goto('/salon/customers/c2')
+  await expect(page.getByText('4 of 6 visits', { exact: true })).toBeVisible()
+})
