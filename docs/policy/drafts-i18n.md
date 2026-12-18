@@ -21,6 +21,20 @@ English changes only part of a live sentence, only that part changes in each lan
 `{release date}`, the salon link and `#walk-in`); the same `{placeholders}` as the English; each language's privacy
 link names its own language (`lang=te` …); no "1999" without the comma; the English templates are drafts.md 3.6 word for word.
 
+**Round 8 (Pooja, 18 Dec): TO TRANSLATE, for Lakshmi.** The English of these changed or is new; each is in drafts.md §10
+(design/policy-plans), word for word. Not yet in this file's tables (Pooja doesn't translate); add each as a section here
+when translated:
+- Customer app `privacy.json`: `walkIn1` and `walkIn3` (marked below, English row updated), `walkIn4` (new, its own bullet
+  after `walkIn3`).
+- Partner app `subscription.json`: `approveOnce`, `autoPayOnFirst`, `bannerTrialEnds`, `bannerPaidEnds`, `goodNoRefund`,
+  `inAppNotOpen`, `playRetryingPaid` (new), `playRetrying` (new), `bannerPlayRetrying` (new).
+- Partner app `plans.json`: `bannerTrialEnds`, `downThen`, `trialSwitch`, `newApproval`, `approveNext`, `approvedTooLate`,
+  `noGst` (new). `loyalty.json`: `customersSee`. `day.json`: `walkInPhoneHint` (new).
+- Websites: partner `index.html` `heroS`, `a2` (removed from the five languages until translated), `pr9`;
+  `subscription.html` the no-refund line; customer `privacy.html` the walk-in section as above.
+- Backend notices (when Arjun's round lands): `SUBSCRIPTION_ENDING.body`, `SUBSCRIPTION_ENDING_PICK.body`.
+- Refunds and Terms stay English only.
+
 **Notes for the developers:**
 - `about.priceLine`: `{pro}` must be filled as `1,999` (en-IN grouping, as `src/lib/money.ts` does), never `1999`.
 - `noSell` (customer) does not change (drafts.md 3.3, F3), so it is not here.
@@ -263,11 +277,13 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 
 ### `privacy.json` · `walkIn1 (new)`
 
+**TO TRANSLATE (Lakshmi, round 8, 18 Dec):** the English changed (drafts.md §10.1); the five rows below are still round 7's and must be translated again.
+
 3.3
 
 | Language | Before | After |
 |---|---|---|
-| en | — | When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into Clozest to keep a record of your visits. Only that salon sees them. They are kept until 12 months after your last visit at that salon. |
+| en | — | When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into Clozest to keep a record of your visits (and count them for the salon's loyalty reward, if it has one). Only that salon sees them. They are kept until 12 months after your last visit at that salon. |
 | te | — | Clozest వాడే సెలూన్‌కి మీరు బుకింగ్ లేకుండా వెళ్తే, మీ విజిట్‌ల రికార్డ్ ఉంచడానికి ఆ సెలూన్ మీ పేరు, మొబైల్ నంబర్‌ను Clozest లో టైప్ చేయవచ్చు. వాటిని ఆ సెలూన్ మాత్రమే చూస్తుంది. ఆ సెలూన్‌లో మీ చివరి విజిట్ తర్వాత 12 నెలల వరకు వాటిని ఉంచుతాము. |
 | hi | — | जब आप बिना बुकिंग के ऐसे सैलून में जाते हैं जो Clozest इस्तेमाल करता है, तो सैलून आपकी विज़िट का रिकॉर्ड रखने के लिए आपका नाम और मोबाइल नंबर Clozest में लिख सकता है। इन्हें केवल वही सैलून देखता है। उस सैलून में आपकी आख़िरी विज़िट के 12 महीने बाद तक इन्हें रखा जाता है। |
 | ta | — | Clozest பயன்படுத்தும் சலூனுக்கு நீங்கள் புக்கிங் இல்லாமல் சென்றால், உங்கள் வருகைகளின் பதிவுக்காக அந்தச் சலூன் உங்கள் பெயரையும் மொபைல் நம்பரையும் Clozest-இல் டைப் செய்யலாம். அந்தச் சலூன் மட்டுமே அவற்றைப் பார்க்கும். அந்தச் சலூனில் உங்கள் கடைசி வருகைக்குப் பிறகு 12 மாதங்கள் வரை அவை வைக்கப்படும். |
@@ -289,11 +305,13 @@ Round 7 (`9fb6545`): the free trial gives Clozest Pro. Before is the round 5/6 A
 
 ### `privacy.json` · `walkIn3 (new)`
 
+**TO TRANSLATE (Lakshmi, round 8, 18 Dec):** the English changed (drafts.md §10.1); the five rows below are still round 7's and must be translated again.
+
 3.3
 
 | Language | Before | After |
 |---|---|---|
-| en | — | They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for every salon. We then also delete the birthdays salons hold for your number. To get messages again from the salons you said yes to, send START to +91 63016 47629. |
+| en | — | They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for every salon. We then also delete the birthdays salons hold for your number. We keep your STOP so it goes on working. To get messages again from the salons you said yes to, send START to +91 63016 47629. |
 | te | — | ఇవన్నీ ఒకే Clozest నంబర్ +91 63016 47629 నుంచి వస్తాయి. అన్ని సెలూన్ల కోసం Clozest నుంచి వచ్చే అన్ని WhatsApp మెసేజ్‌లు ఆపడానికి STOP అని రిప్లై చేయండి. అప్పుడు మీ నంబర్ కోసం సెలూన్ల దగ్గర ఉన్న పుట్టినరోజులను కూడా తొలగిస్తాము. మీరు సరే అన్న సెలూన్ల నుంచి మళ్లీ మెసేజ్‌లు కావాలంటే, +91 63016 47629 కి START అని పంపండి. |
 | hi | — | ये सब एक ही Clozest नंबर, +91 63016 47629, से आते हैं। हर सैलून के लिए Clozest के सारे WhatsApp मैसेज रोकने के लिए STOP लिखकर जवाब दें। तब हम आपके नंबर के लिए सैलून के पास रखे जन्मदिन भी हटा देते हैं। जिन सैलून को आपने हाँ कहा था, उनसे फिर से मैसेज पाने के लिए +91 63016 47629 पर START भेजें। |
 | ta | — | இவை எல்லாம் ஒரே Clozest நம்பர் +91 63016 47629-இலிருந்து வரும். எல்லா சலூன்களுக்கும், Clozest-இலிருந்து வரும் எல்லா WhatsApp மெசேஜ்களையும் நிறுத்த STOP என்று பதில் அனுப்புங்கள். அப்போது உங்கள் நம்பருக்காக சலூன்களிடம் உள்ள பிறந்தநாட்களையும் நீக்குவோம். நீங்கள் சரி சொன்ன சலூன்களிடமிருந்து மீண்டும் மெசேஜ்கள் பெற, +91 63016 47629-க்கு START என்று அனுப்புங்கள். |
