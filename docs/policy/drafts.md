@@ -37,6 +37,14 @@ Play Store line, cap line), About `priceLine`, Privacy `ownerSees`, the plan scr
 (3.5), the F5 notice. Refunds has no trial-plan line and is unchanged. **The backend must match** (`Plan.TRIAL`, the
 trial's cap 150 in `SalonFeatures.cap`, loyalty counting in the trial) before these texts ship.
 
+**Round 8 (18 Dec), after the release review and Razorpay's answer on ticket 22411531 (an AutoPay whose first payment
+is on a later day takes ₹5 at approval, which Razorpay refunds by itself):** no text says "nothing is taken today" any
+more; the ₹5 check is told in Refunds and on the screen before every approve button with a later first payment; the
+Refunds page names all four automatic refunds (SAME_MONTH, LATE_DIFFERENCE, AFTER_STOP, SHOP_CLOSED); the customer
+walk-in section adds loyalty, "We keep your STOP" and how to have a number removed (`walkIn4`). Checked against the
+landed English: partner `feat/policy-plans` `f813ea2` (#97, #98), customer `feat/policy-plans` `2d90a91` (#60),
+websites `feat/policy-plans` `a1cc905`. Every line changed in this round is listed, for Lakshmi, in section 10.
+
 **How to read this:** *Before* is the live text, copied from the file named. *After* is the draft. **Law** is what a
 gazette text or a regulator's or platform's own page says, with its source; **Recommendation** is my own view.
 
@@ -180,6 +188,10 @@ After:
 > Customers pay Clozest nothing. Salons pay for one of three plans after a free trial of {trialDays} days: **Clozest
 > Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month**, through Razorpay (UPI AutoPay, card
 > or netbanking), or through Google Play in the Play Store app. The month is paid at its start.
+>
+> When you set up AutoPay before its first payment day (in the free trial, before a paid month ends, or for a plan
+> change), Razorpay takes ₹5 to check your AutoPay and gives it back to you automatically. It is not a payment for your
+> plan.
 
 **New section "Changing plan"** (after "The monthly subscription"):
 > - **A bigger plan** starts today. You pay now the difference for the days left until your next payment date, worked
@@ -192,8 +204,9 @@ After:
 >   more is taken, and your paid month, on the bigger plan, ends on its date.
 > - With a **card**, it is one step: you pay the difference, and your card's AutoPay changes to the new price by itself.
 > - **A smaller plan** starts from your next payment date. Until then you keep the bigger plan. Nothing is refunded.
-> - **In the free trial**, once you have set up AutoPay, changing plan costs nothing: the trial goes on as before, and
->   the plan you pick is paid when it ends. Without AutoPay, you simply pick the plan when you set it up.
+> - **In the free trial**, once you have set up AutoPay, changing plan adds nothing to pay: the trial goes on as
+>   before, and the plan you pick is paid when it ends. With UPI or netbanking you approve a new AutoPay, with its ₹5
+>   check (above). Without AutoPay, you simply pick the plan when you set it up.
 > - A plan change can't start in the last 25 hours before a payment, because your bank has already been told the
 >   amount; you can change plan again once that payment is in. **In the Play Store app**, Google Play works out the
 >   amount and shows the new price, and anything to pay today, before you confirm.
@@ -223,8 +236,9 @@ After:
 > took bookings in it. This includes the difference paid for a bigger plan, and the rest of a month when you move to a
 > smaller plan.
 >
-> If we ever take two payments for the same month, or a difference after its plan change was cancelled or replaced, we
-> refund it in full at once, without you asking.
+> We refund a payment in full, without you asking, if we take two payments for the same month, a difference after its
+> plan change was cancelled or replaced, or a payment after your AutoPay was stopped through Clozest, your salon was
+> closed or your account was deleted. We start the refund at once; your bank or UPI app shows it in a few working days.
 >
 > Payments through Google Play follow Google Play's own refund rules.
 
@@ -258,10 +272,10 @@ salon page and share poster, and licence alerts also stay in every plan (F12, se
 |---|---|---|
 | partner `meta description` | … in one app. ₹500 a month after 30 days free from approval. | … in one app. From ₹499 a month, after 30 days free from approval. |
 | partner `og:description` | … in one app. ₹500 a month, 30 days free. | … in one app. From ₹499 a month, 30 days free. |
-| partner `heroS` (last sentence) | ₹500 a month, free for the first 30 days. | From ₹499 a month, free for the first 30 days. |
+| partner `heroS` (last sentence) | ₹500 a month, free for the first 30 days. | Free for the first 30 days with everything in Clozest Pro; then plans from ₹499 a month. (round 8) |
 | partner `prH` (price band and bottom bar) | ₹500 a month, after 30 days free | From ₹499 a month, after 30 days free |
 | partner `pr2` | ₹500 is the full price: no GST is added. | Start ₹499, Grow ₹999, Pro ₹1,999 a month: the full prices, no GST added. |
-| partner `a2` (FAQ) | … When they end, you pay ₹500 a month in the app: UPI AutoPay, card or netbanking through Razorpay, or Google Play. | … When they end, you pay for the plan you pick, ₹499, ₹999 or ₹1,999 a month, in the app: UPI AutoPay, card or netbanking through Razorpay, or Google Play. |
+| partner `a2` (FAQ) | … Nothing is taken during them. When they end, you pay ₹500 a month in the app: UPI AutoPay, card or netbanking through Razorpay, or Google Play. | The 30 free days start when our field team approves your salon. You pay for your plan only when they end: the plan you pick, ₹499, ₹999 or ₹1,999 a month, in the app: UPI AutoPay, card or netbanking through Razorpay, or Google Play. If you set up AutoPay before then, Razorpay takes ₹5 to check it and gives it back automatically. (round 8) |
 | customer `pt3h` | ₹500 a month | From ₹499 a month |
 
 "From ₹499" is true on a public page (Start is ₹499). The app's own notices never say "from" (backend README "Plans" →
@@ -438,18 +452,19 @@ After:
 > When you delete your account ({tab} → {delete}), your name, number, email, birthday and saved addresses are removed
 > from Clozest at once.
 
-**New section for walk-ins** (title key `walkInTitle`, then `walkIn1`–`walkIn3`):
+**New section for walk-ins** (title key `walkInTitle`, then `walkIn1`–`walkIn4`; round 8 changed `walkIn1` and `walkIn3` and added `walkIn4`):
 > **If you give your number at a salon**
 > - When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into
->   Clozest to keep a record of your visits. Only that salon sees them. They are kept until 12 months after your last
->   visit at that salon.
+>   Clozest to keep a record of your visits (and count them for the salon's loyalty reward, if it has one). Only that
+>   salon sees them. They are kept until 12 months after your last visit at that salon.
 
 > - If you say yes at the salon, and you are 18 or older, Clozest sends you WhatsApp messages for that salon: visit
 >   reminders and birthday wishes. They pass through Meta (WhatsApp) and our WhatsApp provider (360dialog), and Meta
 >   may process them outside India.
 > - They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for
->   every salon. We then also delete the birthdays salons hold for your number. To get messages again from the salons
->   you said yes to, send START to +91 63016 47629.
+>   every salon. We then also delete the birthdays salons hold for your number. We keep your STOP so it goes on working.
+>   To get messages again from the salons you said yes to, send START to +91 63016 47629.
+> - To have a salon's record of your number removed, write to us or WhatsApp +91 63016 47629.
 
 The rights section
 (write to us; complain to the Data Protection Board) already applies to walk-ins and stays as it is.
@@ -861,3 +876,76 @@ deadline, so it isn't "false urgency"; full prices show before paying ("drip pri
 the owner sets up a payment ("subscription trap", "SaaS billing"). Keep the three plans equal in size and emphasis
 apart from the pill, and never name Pro "recommended" in the picker. (The Guidelines protect consumers: if salons
 aren't consumers, A5, they still set a good standard.)
+
+---
+
+## 10. Round 8 (18 Dec): every English text changed, for Lakshmi
+
+Pooja. The English as landed and checked character by character (partner `f813ea2`, customer `2d90a91`, websites
+`a1cc905`), except where a fix is named. Refunds and Terms are English only; everything else is translated into te, hi,
+ta, kn and mr. **Until those land, the five languages still show the old lines**, and the old `approveOnce`,
+`autoPayOnFirst`, `downThen`, `trialSwitch` and the banners still say "nothing is taken today" in those languages:
+the release waits for them.
+
+### 10.1 Policy pages
+
+| Where | Text (After) |
+|---|---|
+| Refunds "The monthly subscription", 2nd paragraph (new) | When you set up AutoPay before its first payment day (in the free trial, before a paid month ends, or for a plan change), Razorpay takes ₹5 to check your AutoPay and gives it back to you automatically. It is not a payment for your plan. |
+| Refunds "Changing plan", the free-trial line | In the free trial, once you have set up AutoPay, changing plan adds nothing to pay: the trial goes on as before, and the plan you pick is paid when it ends. With UPI or netbanking you approve a new AutoPay, with its ₹5 check (above). Without AutoPay, you simply pick the plan when you set it up. |
+| Refunds "Refunds", 2nd paragraph | We refund a payment in full, without you asking, if we take two payments for the same month, a difference after its plan change was cancelled or replaced, or a payment after your AutoPay was stopped through Clozest, your salon was closed or your account was deleted. We start the refund at once; your bank or UPI app shows it in a few working days. |
+| Customer privacy `walkIn1` | When you visit a salon that uses Clozest without booking, the salon may type your name and mobile number into Clozest to keep a record of your visits (and count them for the salon's loyalty reward, if it has one). Only that salon sees them. They are kept until 12 months after your last visit at that salon. |
+| Customer privacy `walkIn3` | They all come from one Clozest number, +91 63016 47629. Reply STOP to stop all WhatsApp messages from Clozest, for every salon. We then also delete the birthdays salons hold for your number. We keep your STOP so it goes on working. To get messages again from the salons you said yes to, send START to +91 63016 47629. |
+| Customer privacy `walkIn4` (new, its own bullet after `walkIn3`) | To have a salon's record of your number removed, write to us or WhatsApp +91 63016 47629. |
+
+Unchanged in round 8: Terms; partner privacy (`keepLocked` keeps "…for 8 years, as tax and company law require, then
+erased."; the website must say the same); the delete-account pages.
+
+### 10.2 Partner app keys (`src/i18n/en`)
+
+| Key | After |
+|---|---|
+| `subscription.approveOnce` | Approve once with your UPI PIN. Razorpay takes ₹5 to check your AutoPay and gives it back automatically. Your first ₹{price} is on {day}, then every month. |
+| `subscription.autoPayOnFirst` | AutoPay is on. The ₹5 Razorpay took to check it comes back to you automatically. Your first ₹{price} is on {day}, then each month. |
+| `subscription.bannerTrialEnds` | Your free trial ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. |
+| `subscription.bannerPaidEnds` | Your paid month ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you. |
+| `subscription.goodNoRefund` | Payments aren't refunded, except one we shouldn't have taken: that comes back in full by itself. |
+| `subscription.inAppNotOpen` | Paying in this app isn't open yet. We'll tell you when it is. |
+| `subscription.playRetryingPaid` (new) | Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below. |
+| `subscription.playRetrying` (new) | Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below. |
+| `subscription.bannerPlayRetrying` (new) | Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way. |
+| `plans.bannerTrialEnds` | Your free trial ends on {day}. Pick your plan and set up AutoPay (first payment on {day}) so customers can keep booking you. |
+| `plans.downThen` | From {day}: ₹{price} a month by AutoPay. |
+| `plans.trialSwitch` | Your free trial goes on as now until {day}; then ₹{price} a month by AutoPay. |
+| `plans.newApproval` | Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. Razorpay takes ₹5 to check it and gives it back automatically. |
+| `plans.approveNext` | Approve the new AutoPay on the next screen. Razorpay takes ₹5 to check it and gives it back automatically. |
+| `plans.approvedTooLate` | Your AutoPay approval came after {time} on {deadline}, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. {plan} stays until {day}; you can upgrade again from {after}. |
+| `plans.noGst` (new) | Prices are the full amount: no GST is added. |
+| `loyalty.customersSee` | The rule for your customers |
+| `day.walkInPhoneHint` (new) | Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in). |
+
+The three Play texts ship only if a Play test shows that "pay another way below" works in the Play Store app while
+Google is retrying (Google may refuse a second purchase of a subscription it still holds). If it doesn't, the app's
+words end at "…in the Play Store." and only the website keeps "or pay another way below".
+
+### 10.3 Websites (`clozest-websites`)
+
+| Where | After |
+|---|---|
+| partner `heroS` (last sentence) | Free for the first 30 days with everything in Clozest Pro; then plans from ₹499 a month. |
+| partner `a2` | as 2.5 (round 8) |
+| partner `pr9`, `subscription.html` (the same line) | Payments aren't refunded, except one we shouldn't have taken: that comes back in full by itself. |
+| partner `pr7`, `subscription.html` (the same line) | **Fix, back to the app's `goodStop`:** To stop AutoPay: in your UPI app (PhonePe, Google Pay, Paytm…) open AutoPay and cancel Clozest. Paid by card or netbanking? Ask us and we'll stop it. You keep the month already paid; nothing more is taken. ("Stop AutoPay any time in Subscription in the app." is not true until the app's Stop AutoPay ships; then the app's own words are copied.) |
+| partner `refunds.html` | 10.1, in all six blocks |
+| customer `privacy.html` walk-in section | 10.1: `walkIn4` as its own bullet after `walkIn3`, not inside `walkIn1` |
+| partner `privacy.html` `keepLocked` | **Fix:** keep "…for 8 years, as tax and company law require, then erased." as the app says (backend to-do: the deletion job, before the first records turn 8) |
+
+### 10.4 Backend notices (Arjun's legal round; not landed when this was written)
+
+| Key | After |
+|---|---|
+| `SUBSCRIPTION_ENDING.body` | Set up AutoPay ({price}) in Clozest so customers can keep booking you. Your first payment is on {day}. |
+| `SUBSCRIPTION_ENDING_PICK.body` | Pick your plan and set up AutoPay in Clozest so customers can keep booking you. Your first payment is on {day}. |
+
+(and the English fallbacks in `SubscriptionNoticeJob.java` with them).
+
