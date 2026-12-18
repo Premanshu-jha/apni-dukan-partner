@@ -192,7 +192,7 @@ describe('the banner on Today', () => {
   it('reminds the owner in the last week, with a link to pay', () => {
     state.sub = sub({ accessUntil: iso(5 * DAY) })
     show(<SubscriptionBanner />)
-    expect(screen.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(your first payment is on that day\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Your free trial ends on (.*)\. Pick your plan and set up AutoPay \(first payment on \1\) so customers can keep booking you\./)).toBeInTheDocument()
     // Setting up AutoPay, not paying: the link says so
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
   })
@@ -254,11 +254,11 @@ describe('the subscription page', () => {
     show(<SubscriptionPage />)
     pickPro() // nothing is preselected in or after the trial (P56)
     expect(screen.getAllByText('₹1999 a month')[0]).toBeInTheDocument()
-    expect(screen.getByText(/Razorpay takes ₹5 to check AutoPay and gives it back automatically\. Your first ₹1999 is on/)).toBeInTheDocument()
+    expect(screen.getByText(/Razorpay takes ₹5 to check your AutoPay and gives it back automatically\. Your first ₹1999 is on/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }))
     await waitFor(() =>
       expect(
-        screen.getByText(/AutoPay is on\. Razorpay took ₹5 to check it and gives it back automatically\. Your first ₹1999 is on 10 Dec 2026/),
+        screen.getByText(/AutoPay is on\. The ₹5 Razorpay took to check it comes back to you automatically\. Your first ₹1999 is on 10 Dec 2026/),
       ).toBeInTheDocument(),
     )
     expect(state.confirm).toHaveBeenCalledWith({
@@ -604,12 +604,11 @@ describe('paying in the Play Store app (user choice billing)', () => {
     expect(screen.getByRole('link', { name: /Pay/ })).toHaveAttribute('href', '/subscription')
   })
 
-  it('before in-app paying is set up, the owner is told and can write to us (not a page with nothing to do)', () => {
+  it('before in-app paying is set up, the owner is told we will say when it opens (Pooja’s L3); Ask us stays in Good to know', () => {
     state.app = true
     state.sub = sub({ state: 'GRACE', accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY) })
     show(<SubscriptionPage />)
-    expect(screen.getByText(/Paying from this app isn't open yet/)).toBeInTheDocument()
-    // Right under that line, not only in Good to know further down
-    expect(screen.getAllByRole('link', { name: 'Ask us' })).toHaveLength(2)
+    expect(screen.getByText("Paying in this app isn't open yet. We'll tell you when it is.")).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Ask us' })).toHaveLength(1)
   })
 })

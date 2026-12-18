@@ -107,11 +107,12 @@ function Change({ s, shopId, onWatch }: { s: SubscriptionView; shopId: string; o
           {change.note && <Note text={change.note} />}
           {change.problem && <Problem text={change.problem} />}
           <EnglishNext />
+          {/* The new AutoPay starts on a later day: Razorpay's ₹5 check, said before the approve button (Pooja's H1) */}
+          <p className="text-sm">{t('subscription.approveOnce', { price, day: dayIst(w.from) })}</p>
           <Button busy={change.busy} onClick={() => void change.start(w.plan, { amount: 0, price: Number(price) })}>
             {t('plans.fallbackStep2', { price })}
           </Button>
           <p className="text-center text-sm font-medium">{t('plans.approveBy', { time: timeIst(w.approveBy), day: dayIst(w.approveBy) })}</p>
-          {here && <p className="text-center text-sm text-muted">{t('subscription.approveOnce', { price, day: dayIst(w.from) })}</p>}
         </div>
         {here && (
           <p className="text-sm text-muted">
