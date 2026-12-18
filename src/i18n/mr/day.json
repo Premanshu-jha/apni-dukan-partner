@@ -340,7 +340,7 @@
   "walkInKeptWa": "त्यांना 1 तास आधी WhatsApp रिमाइंडर येईल.",
   "walkInLoyaltyNumber": "त्यांचा नंबर दिला तर ही भेट लॉयल्टीमध्ये मोजली जाते.",
   "walkInLoyaltyCount": "लॉयल्टी: {every} पैकी ही भेट क्रमांक {count}. भेट क्रमांक {every} ला {percent}% सूट.",
-  "walkInLoyaltyCountSince": "Loyalty: this is visit {count} of {every}, counted since {day}. Visit {every} is {percent}% off.",
+  "walkInLoyaltyCountSince": "लॉयल्टी: {every} पैकी ही भेट क्रमांक {count}, {day} पासून मोजलेली. भेट क्रमांक {every} ला {percent}% सूट.",
   "walkInRewardToday": "लॉयल्टी बक्षीस: या भेटीला {percent}% सूट.",
   "walkInRewardKept": "आज ऑफरची किंमत कमी आहे, म्हणून लॉयल्टी बक्षीस पुढच्या भेटीसाठी राहते.",
   "rewardPrice": "लॉयल्टी बक्षीस",
