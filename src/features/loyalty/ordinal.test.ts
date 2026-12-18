@@ -1,3 +1,4 @@
+import { LANGUAGES, type Lang } from '../../i18n'
 import { ordinal } from './ordinal'
 
 describe('the loyalty rule’s ordinal ({nth}), as each language writes it (Lakshmi’s forms)', () => {
@@ -11,4 +12,9 @@ describe('the loyalty rule’s ordinal ({nth}), as each language writes it (Laks
     expect(ordinal(6, 'ta')).toBe('6-வது')
     expect(ordinal(6, 'kn')).toBe('6ನೇ')
   })
+})
+
+it('takes every language the app has (its own list of them is the same as i18n’s)', () => {
+  const all: Lang[] = LANGUAGES.map((l) => l.code)
+  for (const lang of all) expect(ordinal(6, lang)).toMatch(/6/)
 })

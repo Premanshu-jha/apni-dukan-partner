@@ -1,4 +1,5 @@
-import type { Lang } from '../../i18n'
+/** The app's languages (i18n's Lang), written out so the e2e tests can use ordinal() without the i18n module. */
+type Lang = 'en' | 'hi' | 'te' | 'mr' | 'ta' | 'kn'
 
 /**
  * "6th": the ordinal for {nth} in loyalty.rule, loyalty.onCard and loyalty.saved, in the form each language's text
