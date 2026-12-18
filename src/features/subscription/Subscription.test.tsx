@@ -192,7 +192,7 @@ describe('the banner on Today', () => {
   it('reminds the owner in the last week, with a link to pay', () => {
     state.sub = sub({ accessUntil: iso(5 * DAY) })
     show(<SubscriptionBanner />)
-    expect(screen.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(nothing taken before then\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(your first payment is on that day\)/)).toBeInTheDocument()
     // Setting up AutoPay, not paying: the link says so
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
   })
@@ -254,11 +254,11 @@ describe('the subscription page', () => {
     show(<SubscriptionPage />)
     pickPro() // nothing is preselected in or after the trial (P56)
     expect(screen.getAllByText('₹1999 a month')[0]).toBeInTheDocument()
-    expect(screen.getByText(/Nothing is taken today: the first ₹1999 on/)).toBeInTheDocument()
+    expect(screen.getByText(/Razorpay takes ₹5 to check AutoPay and gives it back automatically\. Your first ₹1999 is on/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }))
     await waitFor(() =>
       expect(
-        screen.getByText(/AutoPay is on\. Nothing is taken today; the first ₹1999 on 10 Dec 2026/),
+        screen.getByText(/AutoPay is on\. Razorpay took ₹5 to check it and gives it back automatically\. Your first ₹1999 is on 10 Dec 2026/),
       ).toBeInTheDocument(),
     )
     expect(state.confirm).toHaveBeenCalledWith({

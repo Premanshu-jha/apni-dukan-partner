@@ -179,7 +179,7 @@ test('downgrade Grow → Start: nothing today, one approval, then the "From" row
   const next = day(api.subscription!.paidUntil!)
   await page.goto('/subscription/plan')
   await page.getByRole('radio', { name: /^Clozest Start / }).check()
-  await expect(page.getByText(`Nothing is taken today. From ${next}: ₹499 a month by AutoPay.`)).toBeVisible()
+  await expect(page.getByText(`From ${next}: ₹499 a month by AutoPay.`, { exact: true })).toBeVisible()
   await page.getByRole('button', { name: `Change from ${next}` }).click()
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText(/^Changing to Clozest Start/)).toBeVisible()
@@ -252,7 +252,7 @@ test('in the trial the owner picks Start: the checkout is for Start, and the tri
   await page.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }).click()
   await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toContainText('Clozest Start: ₹499 a month, first payment on')
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
-  await expect(page.getByText(/^AutoPay is on\. Nothing is taken today; the first ₹499 on /)).toBeVisible()
+  await expect(page.getByText(/^AutoPay is on\. Razorpay took ₹5 to check it and gives it back automatically\. Your first ₹499 is on /)).toBeVisible()
   expect(api.calls.filter((c) => c.path.endsWith('/subscription/checkout')).map((c) => c.body)).toEqual([{ plan: 'START' }])
   // Pro until the trial ends, Start from then
   await expect(page.getByText('Clozest Pro', { exact: true }).first()).toBeVisible()
