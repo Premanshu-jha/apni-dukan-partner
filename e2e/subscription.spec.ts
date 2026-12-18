@@ -179,7 +179,7 @@ test('Google Play retrying a failed renewal (backend #149, 3120afc): a failed pa
   await expect(page.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })).toBeVisible()
   // Nothing says AutoPay is on or off, nor sends him to a bank or UPI app to stop it
   await expect(page.getByText(/AutoPay is on|AutoPay on\b|AutoPay off/)).toHaveCount(0)
-  await expect(page.getByText(/open AutoPay and cancel Clozest|Check your bank/)).toHaveCount(0)
+  await expect(page.getByText(/cancel Clozest in your UPI app|Check your bank/)).toHaveCount(0)
   await expect(page.getByText('To stop AutoPay: tap Manage in Play Store and cancel Clozest. You keep the month already paid; nothing more is taken.')).toBeVisible()
   // No change of plan beside Google's retry
   await expect(page.getByRole('button', { name: 'Change plan' })).toHaveCount(0)
@@ -194,7 +194,59 @@ test('Google Play retrying a failed renewal (backend #149, 3120afc): a failed pa
   await expect(page.getByText(/^Your AutoPay payment didn't go through\. Pay by .*, or customers won't find your salon from the next day\.$/)).toBeVisible()
   await expect(page.getByText("Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Pay ₹999' })).toBeVisible()
-  await expect(page.getByText(/AutoPay is on|AutoPay on\b|AutoPay off|open AutoPay and cancel Clozest|Check your bank/)).toHaveCount(0)
+  await expect(page.getByText(/AutoPay is on|AutoPay on\b|AutoPay off|cancel Clozest in your UPI app|Check your bank/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Pay ₹999' }).click()
   await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toBeVisible()
 })
+
+test('Stop AutoPay (M2): the owner is asked first (Cancel changes nothing), one stop for a double tap, offline says so; helpers and barbers have no button; Google Play’s page when the backend says so', async ({ page, context, api }) => {
+  await atSalon(page, context, api, 'OWNER')
+  const now = Date.now()
+  api.subscription = { trialEndsAt: new Date(now - 20 * DAY).toISOString(), paidUntil: new Date(now + 10 * DAY).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_LIVE', madeAt: now - 21 * DAY, plan: 'GROW', paidPlan: 'GROW' }
+  await page.goto('/subscription')
+  const stop = page.getByRole('button', { name: 'Stop AutoPay', exact: true })
+  await stop.click()
+  const sheet = page.getByRole('dialog', { name: 'Stop AutoPay?' })
+  await expect(sheet.getByText('You keep the month already paid; nothing more is taken.')).toBeVisible()
+  await sheet.getByRole('button', { name: 'Cancel' }).click()
+  await expect(sheet).toHaveCount(0)
+  expect(api.stopAutoPayCalls).toBe(0)
+
+  // Offline: said in the sheet, nothing changed
+  await stop.click()
+  api.offline = true
+  await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).click()
+  await expect(page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByText(/offline/i)).toBeVisible()
+  expect(api.stopAutoPayCalls).toBe(0)
+  api.offline = false
+
+  // A double tap: one stop
+  await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).dblclick()
+  await expect(page.getByText('Stop AutoPay: you keep the month already paid; nothing more is taken.')).toBeVisible()
+  expect(api.stopAutoPayCalls).toBe(1)
+  await expect(page.getByRole('button', { name: 'Stop AutoPay', exact: true })).toHaveCount(0)
+  await expect(page.getByText('Your AutoPay is being stopped. Razorpay hasn\'t confirmed it yet.')).toBeVisible()
+
+  // Google Play's after all (409 STOP_IN_GOOGLE_PLAY): the Play Store's page
+  api.subscription = { ...api.subscription!, status: 'ACTIVE' }
+  api.autoPayStopPending = false
+  api.stopInGooglePlay = true
+  api.playProducts = { START: 'clozest_start', GROW: 'clozest_grow', PRO: 'clozest_pro' }
+  await page.route('https://play.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>Play</p>' }))
+  await page.reload()
+  await page.getByRole('button', { name: 'Stop AutoPay', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Stop AutoPay?' }).getByRole('button', { name: 'Stop AutoPay' }).click()
+  await expect(page).toHaveURL(/^https:\/\/play\.google\.com\/store\/account\/subscriptions\?sku=clozest_grow&package=com\.clozest\.partner$/)
+})
+
+for (const role of ['HELPER', 'BARBER'] as const) {
+  test(`Stop AutoPay (M2): a ${role.toLowerCase()} has no button`, async ({ page, context, api }) => {
+    await atSalon(page, context, api, role)
+    const now = Date.now()
+    api.subscription = { trialEndsAt: new Date(now - 20 * DAY).toISOString(), paidUntil: new Date(now + 10 * DAY).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_LIVE', madeAt: now - 21 * DAY, plan: 'GROW', paidPlan: 'GROW' }
+    await page.goto('/subscription')
+    await expect(page.getByText('Clozest Grow', { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Stop AutoPay' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Stop AutoPay' })).toHaveCount(0)
+  })
+}

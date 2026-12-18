@@ -52,6 +52,8 @@ test('a new phone: nothing else opens before agreeing, not even the email step; 
   await expect(page.getByText(/Clozest is for people aged 18 or over/)).toBeVisible()
   await page.getByLabel('Mobile number').fill('98480 12345')
   await page.getByRole('button', { name: 'Send code' }).click()
+  // The partner app names itself, so the SMS carries its hash (SMS Retriever fills the code in)
+  await expect.poll(() => api.calls.find((c) => c.path.endsWith('/auth/otp/send'))?.body).toMatchObject({ phone: '9848012345', app: 'PARTNER' })
   await page.getByLabel('Code').fill('123456')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   for (const typed of ['/register', '/welcome/email', '/welcome/name']) {

@@ -347,8 +347,17 @@ export class MockApi {
   dashboardMissing = false
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
-  /** The Dashboard's salon: its plan and states (dashboardMock.ts: the design's sample, dated from today). */
-  dashboard: DashboardState = { plan: 'START', empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /**
+   * The Dashboard's salon: its states (dashboardMock.ts: the design's sample, dated from today). Its plan is the plan in
+   * effect (plansView().plan: the free trial's Pro too), as the backend's SalonDashboard follows it; a test may still
+   * set `dashboard.plan` for a plan the subscription doesn't model.
+   */
+  dashboard: Omit<DashboardState, 'plan'> & { plan?: DashboardState['plan'] } = { empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /** The plan the Dashboard answers for: the one a test set on `dashboard.plan`, else the plan in effect. */
+  private dashboardState(): DashboardState {
+    const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
+    return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
@@ -406,6 +415,10 @@ export class MockApi {
   playOriginalId: string | null = null
   /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
   autoPayStopPending = false
+  /** POST stop-autopay calls (a double tap is one stop) */
+  stopAutoPayCalls = 0
+  /** The salon's AutoPay is Google Play's: stop-autopay answers 409 STOP_IN_GOOGLE_PLAY */
+  stopInGooglePlay = false
   /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
   googlePlayStopPending = false
   /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
@@ -1363,7 +1376,13 @@ export class MockApi {
       this.otpTryLater = null
       return ok(429, { code: 'TRY_LATER', message: "Many tries for this number today. For its owner's safety, wait a little and try again.", details: {} }, { 'Retry-After': String(wait) })
     }
-    if (p === '/auth/otp/send') return ok(202)
+    // AuthRequests.SendOtp (backend 3861623): phone, captchaToken and the optional app ("CUSTOMER" or "PARTNER": the
+    // SMS then carries that app's hash; missing or unknown: the plain SMS)
+    if (p === '/auth/otp/send') {
+      const unknown = Object.keys((body as Json | undefined) ?? {}).find((k) => !['phone', 'captchaToken', 'app'].includes(k))
+      if (unknown) return fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown })
+      return ok(202)
+    }
     if (p === '/auth/otp/verify') {
       if (body.code !== '123456') return fail(400, 'WRONG_CODE', 'That code is not right. 4 tries left.')
       // A new account (no name yet) has agreed to nothing; one set up by the test before has
@@ -2332,12 +2351,12 @@ export class MockApi {
     // SalonDashboard: the owner only (always on: no switch)
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
-      return ok(200, { enabled: owner, plan: owner ? this.dashboard.plan : null })
+      return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
     }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
-      const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
+      const view = dashboardView(this.dashboardState(), url.searchParams.get('week'), url.searchParams.get('month'))
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json
@@ -3061,6 +3080,22 @@ export class MockApi {
         return fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
       }
       if (!s.status || s.status === 'CREATED') s.status = 'AUTHENTICATED'
+      return ok(200, this.subscriptionView())
+    }
+    // M2 (Arjun, not built yet: the names as decided): the owner stops the Razorpay AutoPay; no body; the View back,
+    // the paid month kept; the same 200 for a double tap, one already stopped or no AutoPay at all
+    if (p === '/shops/me/subscription/stop-autopay' && method === 'POST') {
+      this.stopAutoPayCalls++
+      if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
+      if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+      const s = this.subscription
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (this.stopInGooglePlay) return fail(409, 'STOP_IN_GOOGLE_PLAY', 'Your AutoPay is through Google Play: stop it in the Play Store.')
+      // Razorpay asked to cancel (it confirms later: autoPayStopPending); AutoPay no longer runs
+      if (s.status === 'AUTHENTICATED' || s.status === 'ACTIVE') {
+        s.status = 'CANCELLED'
+        this.autoPayStopPending = true
+      }
       return ok(200, this.subscriptionView())
     }
     return fail(404, 'NOT_FOUND', `No mock for ${method} ${p}`)

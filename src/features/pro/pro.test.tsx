@@ -417,7 +417,13 @@ describe('Call me back', () => {
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     expect(await screen.findByText('We reply to Pro salons first.')).toBeInTheDocument()
     expect(await screen.findByText("We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
+    // Asked first (Ananya's review): Cancel sends nothing; Send asks
     fireEvent.click(screen.getByRole('button', { name: 'Call me back' }))
+    expect(screen.getByText("We'll call you back on 98480 55555. Send?")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(state.calls.filter((c) => c.method === 'POST')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Call me back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText("Asked today at 3:12 PM. We'll call you on 98480 55555. Our call hours are 10 AM–7 PM.")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Call me back' })).toBeNull()
     expect(state.calls.find((c) => c.method === 'POST')?.body).toEqual({})
@@ -451,6 +457,7 @@ describe('Call me back', () => {
     state.routes['POST /api/v1/help/callback'] = fail(409, 'CALLBACK_WAITING', { askedAt: '2026-12-17T09:42:00Z', phone: '9848055555', inCallHours: true })
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText(/^Asked today at 3:12 PM\./)).toBeInTheDocument()
   })
 
@@ -460,16 +467,18 @@ describe('Call me back', () => {
     }
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText(/offline/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Call me back' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
   })
 
   it('too many requests (429 TOO_MANY_TICKETS): says so, nothing asked', async () => {
     state.routes['POST /api/v1/help/callback'] = fail(429, 'TOO_MANY_TICKETS')
     wrap(<ProHelpCard shop={shop('OWNER')} myPhone="9848055555" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Call me back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText(/TOO_MANY_TICKETS/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Call me back' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
   })
 
   it('Grow, a helper, no shop: Help as today (no card, no call-back read)', async () => {

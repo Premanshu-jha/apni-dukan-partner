@@ -101,5 +101,13 @@
   "bannerPlayRetrying": "Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి, లేదా వేరే పద్ధతిలో కట్టండి.",
   "playRetryingPaidApp": "Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. మీ సెలూన్‌కి {day} వరకు డబ్బు కట్టారు. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి.",
   "playRetryingApp": "Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది, మళ్లీ ప్రయత్నిస్తోంది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి.",
-  "bannerPlayRetryingApp": "Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి."
+  "bannerPlayRetryingApp": "Google Play మీ గత పేమెంట్ తీసుకోలేకపోయింది. Play Store లో మీ పేమెంట్ పద్ధతిని చూడండి.",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken.",
+  "bannerEndedPick": "{what}. Pick your plan and pay to keep your salon on Clozest.",
+  "summaryGraceTrialPick": "Free trial ended: pick your plan and pay to keep your salon on Clozest",
+  "summaryGraceFailedPick": "Payment failed: pick your plan and pay to keep your salon on Clozest",
+  "summaryHiddenPick": "Not paid: pick your plan and pay to keep your salon on Clozest"
 }

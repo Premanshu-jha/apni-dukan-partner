@@ -21,6 +21,7 @@ import { useNumberState, whatsAppKeys } from '../../api/whatsapp'
 import { NO_PICK, type BirthdayPick } from '../customers/Birthday'
 import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
 import { walkInPricing, type WalkInPricing } from '../../api/pro'
+import { BUSINESS } from '../../lib/business'
 import { byReward, CounterLoyaltyLine, useCounterLoyalty } from '../loyalty/counter'
 
 /** The last prices read, for which number and which time. */
@@ -420,7 +421,7 @@ export function WalkIn() {
                 autoComplete="off"
                 label={t('day.walkInPhoneLabel')}
                 // Pooja's M5: ask first, and how long Clozest keeps it (the privacy policy's walk-in section)
-                hint={t('day.walkInPhoneHint')}
+                hint={<PrivacyHint />}
                 placeholder={t('auth.phonePlaceholder')}
                 value={phone}
                 maxLength={16}
@@ -462,5 +463,27 @@ export function WalkIn() {
         </>
       )}
     </Page>
+  )
+}
+
+/**
+ * Pooja's M5 hint, its address a real link (Ananya's review): the customers' privacy policy's walk-in section is on
+ * the customer site (clozest.in), not this app's own privacy page. The words stay exactly as written.
+ */
+function PrivacyHint() {
+  const t = useT()
+  const text = t('day.walkInPhoneHint')
+  // Each language's own address (Lakshmi's: clozest.in/privacy?lang=hi#walk-in), linked as written
+  const found = /clozest\.in\/privacy(\?lang=[a-z]{2})?#walk-in/.exec(text)
+  if (!found) return <>{text}</>
+  const shown = found[0]
+  return (
+    <>
+      {text.slice(0, found.index)}
+      <a href={`${BUSINESS.customerSite}${shown.slice('clozest.in'.length)}`} target="_blank" rel="noopener noreferrer" className="text-link underline">
+        {shown}
+      </a>
+      {text.slice(found.index + shown.length)}
+    </>
   )
 }

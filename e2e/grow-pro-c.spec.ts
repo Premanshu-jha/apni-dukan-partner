@@ -242,6 +242,8 @@ test('Pro owner: Call me back once; the request shows with the time and their nu
   // The Pro card (the rest of Help is as today)
   expect(await smallTargets(page, 'main > div:first-child')).toEqual([])
   await page.getByRole('button', { name: 'Call me back' }).click()
+  // Asked first (Ananya's review): one more tap sends it
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText("Asked today at 3:12 PM. We'll call you on 98480 12345. Our call hours are 10 AM–7 PM.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Call me back' })).toHaveCount(0)
   await page.reload()
@@ -264,6 +266,8 @@ test('asked after 7 PM: we call you after 10 AM (P03)', async ({ page, context, 
   await page.clock.setFixedTime(new Date('2026-12-17T16:15:00Z'))
   await page.goto('/help')
   await page.getByRole('button', { name: 'Call me back' }).click()
+  // Asked first (Ananya's review): one more tap sends it
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText("Asked today at 9:40 PM. We'll call you on 98480 12345 after 10 AM. Our call hours are 10 AM–7 PM.")).toBeVisible()
 })
 
@@ -273,8 +277,10 @@ test('too many requests: says so, nothing asked, the button stays', async ({ pag
   api.growPro.pro.callbackRefusal = { status: 429, code: 'TOO_MANY_TICKETS' }
   await page.goto('/help')
   await page.getByRole('button', { name: 'Call me back' }).click()
+  // Asked first (Ananya's review): one more tap sends it
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText(/many requests/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Call me back' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   expect(api.growPro.pro.callback).toBeNull()
 })
 
@@ -285,8 +291,10 @@ test('offline: the network words, nothing asked, the button stays (P04)', async 
   await expect(page.getByRole('button', { name: 'Call me back' })).toBeVisible()
   await page.route('**/api/v1/help/callback', (r) => (r.request().method() === 'POST' ? r.abort('internetdisconnected') : r.fallback()))
   await page.getByRole('button', { name: 'Call me back' }).click()
+  // Asked first (Ananya's review): one more tap sends it
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText(/offline/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Call me back' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   expect(api.growPro.pro.callback).toBeNull()
 })
 
@@ -510,8 +518,12 @@ test('Ananya P9: Call me back keeps focus while it asks and when it fails', asyn
   })
   await button.focus()
   await button.press('Enter')
-  await expect(button).toHaveAttribute('aria-disabled', 'true')
-  await expect(button).toBeFocused()
+  // Asked first (Ananya's review): focus goes to Send, which keeps it while it asks and when it fails
+  const send = page.getByRole('button', { name: 'Send', exact: true })
+  await expect(send).toBeFocused()
+  await send.press('Enter')
+  await expect(send).toHaveAttribute('aria-disabled', 'true')
+  await expect(send).toBeFocused()
   await expect(page.getByText(/offline/)).toBeVisible()
-  await expect(button).toBeFocused()
+  await expect(send).toBeFocused()
 })

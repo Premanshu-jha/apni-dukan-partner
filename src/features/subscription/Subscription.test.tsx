@@ -126,7 +126,12 @@ describe('the subscription line', () => {
     expect(summary(sub({ state: 'GRACE', autoPayFailed: true }))).toMatch(/^Clozest Pro · Payment failed: pay by /)
     expect(summary(sub({ state: 'HIDDEN' }))).toBe("Clozest Pro · Not paid: customers can't find your salon")
     // Before live payments nothing is hidden: it doesn't say so
-    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Pro · Not paid: pay ₹1999 to keep your salon on Clozest')
+    expect(summary(sub({ state: 'HIDDEN', enforced: false }))).toBe('Clozest Pro · Not paid: pick your plan and pay to keep your salon on Clozest')
+    // Ananya's review: no paid month yet, no price (never the trial plan's as if it were due); after a paid month, its own
+    expect(summary(sub({ state: 'GRACE', enforced: false }))).toBe('Clozest Pro · Free trial ended: pick your plan and pay to keep your salon on Clozest')
+    expect(summary(sub({ state: 'GRACE', enforced: false, autoPayFailed: true, razorpayStatus: 'PENDING' }))).toBe('Clozest Pro · Payment failed: pick your plan and pay to keep your salon on Clozest')
+    expect(summary(sub({ state: 'GRACE', enforced: false, paidUntil: iso(-DAY), plans: plansOf({ plan: 'GROW' }) }))).toBe('Clozest Grow · Paid month ended: pay ₹999 to keep your salon on Clozest')
+    expect(summary(sub({ state: 'HIDDEN', enforced: false, paidUntil: iso(-4 * DAY), plans: plansOf({ plan: 'GROW' }) }))).toBe('Clozest Grow · Not paid: pay ₹999 to keep your salon on Clozest')
   })
 
   it('Google Play retrying a failed renewal (backend #149) is told from a Razorpay AutoPay that failed by Row.autoPayFailed’s own terms', () => {
@@ -154,7 +159,7 @@ describe('the subscription line', () => {
     expect(screen.getByText("Google Play couldn't take your last payment and is trying again. Your salon is paid until 23 Dec 2026. Check your payment method in the Play Store, or pay another way below.")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Manage in Play Store' }).getAttribute('href')).toContain('sku=clozest_grow')
     expect(screen.queryByText(/Check your bank or UPI app/)).toBeNull()
-    expect(screen.queryByText(/open AutoPay and cancel Clozest/)).toBeNull()
+    expect(screen.queryByText(/cancel Clozest in your UPI app/)).toBeNull()
     expect(screen.getByText(/^To stop AutoPay: tap Manage in Play Store/)).toBeInTheDocument()
     expect(screen.queryByText(/AutoPay is on|AutoPay on\b/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
@@ -231,6 +236,17 @@ describe('the banner on Today', () => {
     expect(screen.getByText(/Your free trial ends on (.*)\. Pick your plan and set up AutoPay \(first payment on \1\) so customers can keep booking you\./)).toBeInTheDocument()
     // Setting up AutoPay, not paying: the link says so
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
+  })
+
+  it('after the free trial (no paid month yet): no price, the plan is his to pick (Ananya’s review); after a paid month: its own plan’s price', () => {
+    state.sub = sub({ state: 'GRACE', accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), enforced: false })
+    const { unmount } = show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Your free trial has ended\. Pick your plan and pay to keep your salon on Clozest\./)).toBeInTheDocument()
+    expect(screen.queryByText(/₹/)).toBeNull()
+    unmount()
+    state.sub = sub({ state: 'GRACE', paidUntil: iso(-DAY), accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), enforced: false, plans: plansOf({ plan: 'GROW' }) })
+    show(<SubscriptionBanner />)
+    expect(screen.getByText(/^Your paid month has ended\. Pay ₹999 to keep your salon on Clozest\./)).toBeInTheDocument()
   })
 
   it('tells the owner at once when an AutoPay payment failed', () => {
@@ -619,6 +635,14 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'BILLING_UNAVAILABLE' }))
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/isn't available on this phone/))
+  })
+
+  it('Stop AutoPay for a Google Play renewal (M2): the Play Store’s page, never the stop call', () => {
+    state.app = true
+    state.sub = inApp({ state: 'AUTOPAY', canPay: false, googlePlay: true, razorpayStatus: null })
+    show(<SubscriptionPage />)
+    expect(screen.getByRole('link', { name: 'Stop AutoPay' })).toHaveAttribute('href', 'https://play.google.com/store/account/subscriptions?sku=clozest_salon_monthly&package=com.clozest.partner')
+    expect(screen.queryByRole('button', { name: 'Stop AutoPay' })).toBeNull()
   })
 
   it('Google Play couldn’t take a renewal: the page and Today send the owner to the Play Store, not the UPI app', () => {

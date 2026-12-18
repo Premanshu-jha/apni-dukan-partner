@@ -101,5 +101,13 @@
   "bannerPlayRetrying": "Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள், அல்லது வேறு வழியில் பணம் கட்டுங்கள்.",
   "playRetryingPaidApp": "Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. உங்கள் சலூனுக்கு {day} வரை பணம் கட்டப்பட்டுள்ளது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள்.",
   "playRetryingApp": "Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை, மீண்டும் முயற்சி செய்கிறது. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள்.",
-  "bannerPlayRetryingApp": "Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள்."
+  "bannerPlayRetryingApp": "Google Play உங்கள் கடைசி பேமெண்டை எடுக்க முடியவில்லை. Play Store-இல் உங்கள் பணம் செலுத்தும் முறையைப் பாருங்கள்.",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken.",
+  "bannerEndedPick": "{what}. Pick your plan and pay to keep your salon on Clozest.",
+  "summaryGraceTrialPick": "Free trial ended: pick your plan and pay to keep your salon on Clozest",
+  "summaryGraceFailedPick": "Payment failed: pick your plan and pay to keep your salon on Clozest",
+  "summaryHiddenPick": "Not paid: pick your plan and pay to keep your salon on Clozest"
 }
