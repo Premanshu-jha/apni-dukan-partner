@@ -113,5 +113,6 @@
   "fSupportHow": "Pro ಸಲೂನ್‌ಗಳಿಗೆ ನಾವು ಮೊದಲು ಉತ್ತರಿಸುತ್ತೇವೆ, ಮತ್ತು ಮಾಲೀಕರು ನಮ್ಮನ್ನು ವಾಪಸ್ ಕಾಲ್ ಮಾಡಲು ಕೇಳಬಹುದು",
   "fEveryPlan": "ಪ್ರತಿ ಪ್ಲಾನ್‌ನಲ್ಲಿ: ಆಫರ್‌ಗಳು, ವಾಕ್-ಇನ್‌ಗಳು, ರೇಟಿಂಗ್‌ಗಳು ಮತ್ತು ಮುಚ್ಚಿರುವ ದಿನಗಳು.",
   "pickFirst": "ಮೊದಲು ಮೇಲೆ ಒಂದು ಪ್ಲಾನ್ ಆರಿಸಿ",
-  "noGst": "Prices are the full amount: no GST is added."
+  "noGst": "Prices are the full amount: no GST is added.",
+  "errNeedsPayment": "Pay for this month another way first; then you can change your plan."
 }

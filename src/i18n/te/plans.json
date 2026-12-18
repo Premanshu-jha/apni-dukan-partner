@@ -113,5 +113,6 @@
   "fSupportHow": "Pro సెలూన్లకు మేము ముందు జవాబు ఇస్తాం, ఓనర్ మమ్మల్ని తిరిగి కాల్ చేయమని అడగవచ్చు",
   "fEveryPlan": "ప్రతి ప్లాన్‌లో: ఆఫర్లు, వాక్-ఇన్‌లు, రేటింగ్‌లు, సెలూన్ మూసి ఉండే రోజులు.",
   "pickFirst": "ముందు పైన ఒక ప్లాన్ ఎంచుకోండి",
-  "noGst": "Prices are the full amount: no GST is added."
+  "noGst": "Prices are the full amount: no GST is added.",
+  "errNeedsPayment": "Pay for this month another way first; then you can change your plan."
 }

@@ -25,10 +25,12 @@ export function daysLeft(instant: string, now: Date = new Date()): number {
 /**
  * Google Play couldn't take the salon's renewal and is retrying it (its grace period or account hold). Backend #149
  * (3120afc, Neha's N1) reports it as a failed AutoPay: autoPayFailed, googlePlay false, no autoPayPlan, state PAID, then
- * GRACE and HIDDEN. Told from a Razorpay failure by Row.autoPayFailed's own terms: Razorpay's is PENDING or HALTED, or an
+ * GRACE and HIDDEN. The view's playRetrying says so; from an older backend without it, told from a Razorpay failure by Row.autoPayFailed's own terms: Razorpay's is PENDING or HALTED, or an
  * AutoPay set up (AUTHENTICATED, ACTIVE) whose charge is overdue; any other failure is Google Play's.
  */
 export function playRetrying(s: SubscriptionView): boolean {
+  // The backend's own word when it sends it (Arjun's playRetrying), so a Razorpay failure is never put on Google
+  if (typeof s.playRetrying === 'boolean') return s.playRetrying
   return Boolean(s.autoPayFailed) && !s.googlePlay && !['PENDING', 'HALTED', 'AUTHENTICATED', 'ACTIVE'].includes(s.razorpayStatus ?? '')
 }
 

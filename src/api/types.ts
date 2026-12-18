@@ -793,6 +793,11 @@ export interface SubscriptionView {
   /** AutoPay runs through Google Play (bought in the app): changed or stopped in the Play Store */
   googlePlay?: boolean
   /**
+   * Google Play couldn't take a renewal and is retrying it (its grace period or account hold): Arjun's flag (backend,
+   * coming). Missing from an older backend: text.ts playRetrying works it out instead
+   */
+  playRetrying?: boolean
+  /**
    * From when the Play Store app offers paying: the free or paid time is then over (Google Play, and Razorpay from the
    * app, charge at once); null when the app can't take payments
    */
