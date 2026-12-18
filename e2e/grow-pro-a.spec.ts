@@ -292,7 +292,7 @@ test('S01–S03: the cap in each plan’s details, this month’s count, and use
   api.onPlan('GROW')
   api.growPro.walkIns.used = 42
   await page.goto('/subscription')
-  await expect(page.getByText('WhatsApp: up to 150 messages a month on Grow, 300 on Pro. The count starts again on the 1st of each month.').first()).toBeVisible()
+  await expect(page.getByText('WhatsApp: up to 150 messages a month on Grow and in the free trial, 300 on Pro. The count starts again on the 1st of each month.').first()).toBeVisible()
   await expect(page.getByText('WhatsApp this month: 42 of 150 used')).toBeVisible()
   api.growPro.walkIns.used = 150
   await page.reload()
@@ -503,3 +503,13 @@ for (const lang of ['te', 'ta', 'hi'] as const) {
     expect(await past()).toEqual([])
   })
 }
+
+test('in the free trial (Pro, backend #142): this month’s WhatsApp count is out of 150, never 300; the cap line names the trial', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.growPro.walkIns.used = 20
+  const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
+  await page.goto('/subscription')
+  expect(((await (await month).json()) as { cap: number }).cap).toBe(150)
+  await expect(page.getByText('WhatsApp: up to 150 messages a month on Grow and in the free trial, 300 on Pro. The count starts again on the 1st of each month.').first()).toBeVisible()
+  await expect(page.getByText(/of 300 used/)).toHaveCount(0)
+})

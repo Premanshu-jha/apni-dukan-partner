@@ -917,7 +917,7 @@ export class MockApi {
   plansView(inPlayApp = false): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
-      return { plan: 'START', trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+      return { plan: 'START', trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
     }
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
@@ -925,7 +925,9 @@ export class MockApi {
     // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
     const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
     return {
-      plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
+      // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
+      trialWhatsAppCap: 150, whatsAppCap: r.now < r.access && r.trial ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,

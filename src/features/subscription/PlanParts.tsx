@@ -29,9 +29,11 @@ export function featureHow(feature: string, live: boolean): string {
   return `${feature}How`
 }
 
-function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
+function Features({ plan, caps, trialCap: trialCapIn }: { plan: PlanName; caps: Caps; trialCap?: number | null }) {
   const t = useT()
   const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
+  // The free trial's cap (backend #142's trialWhatsAppCap); its line names it with Grow's when they are the same (150)
+  const trialCap = trialCapIn ?? capOf(caps, 'GROW')
   const p = PLAN_TEXT[plan]
   return (
     <>
@@ -50,7 +52,7 @@ function Features({ plan, caps }: { plan: PlanName; caps: Caps }) {
       {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
       {/* The WhatsApp caps, under Grow's and Pro's lists (S01, S03): Pooja's line, the numbers from the backend */}
       {/* Only once WhatsApp goes out (backend #132: while it isn't set up, nothing is promised) */}
-      {live && capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && (
+      {live && capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && trialCap === capOf(caps, 'GROW') && (
         <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
       )}
     </>
@@ -73,7 +75,7 @@ function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills
       <p className="text-lg font-bold" id={ids.price}>{t('subscription.priceAMonth', { price: priceOf(p, plan) })}</p>
       <div id={ids.desc} className="flex flex-col gap-1">
         <p className="text-sm text-muted">{t(PLAN_TEXT[plan].for)}</p>
-        <Features plan={plan} caps={p.whatsAppCaps} />
+        <Features plan={plan} caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} />
       </div>
     </>
   )
