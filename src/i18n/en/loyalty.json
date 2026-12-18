@@ -1,6 +1,6 @@
 {
   "rowTitle": "Loyalty",
-  "rule": "Every {every}th visit {percent}% off",
+  "rule": "Every {nth} visit {percent}% off",
   "title": "Loyalty",
   "intro": "Customers who keep coming get a reward. Clozest counts their visits for you.",
   "everyLabel": "Which visit gets the reward",
@@ -11,7 +11,7 @@
   "customersSee": "The rule for your customers",
   "terms": "Every {every}th visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.",
   "save": "Save",
-  "saved": "Saved. Every {every}th visit is {percent}% off.",
+  "saved": "Saved. Every {nth} visit is {percent}% off.",
   "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",
   "rewardsTitle": "Rewards given",
   "rewardRow": "{name} · {percent}% off · ₹{amount}",
@@ -19,7 +19,7 @@
   "badEvery": "Pick a number from 4 to 10.",
   "badPercent": "Pick a discount from 10 to 100.",
   "afterPro": "If your salon leaves Pro (also when the free trial ends), rewards customers have earned can be used for 30 days, then end. No new visits count.",
-  "onCard": "Loyalty is on: every {every}th visit {percent}% off",
+  "onCard": "Loyalty is on: every {nth} visit {percent}% off",
   "onCardChange": "Change",
   "onCardOk": "Got it"
 }
