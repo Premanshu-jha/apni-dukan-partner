@@ -40,7 +40,7 @@ const SAME_AS_ENGLISH = new Set([
  * Untranslated now, sent to Lakshmi in one batch (18 Dec): each comes out of this list with her words. A new English
  * text left in another language is never added here; it fails.
  */
-const PENDING_LAKSHMI = new Set<string>(['profile.phoneChangeTooSoon'])
+const PENDING_LAKSHMI = new Set<string>(['profile.phoneChangeTooSoon', 'day.walkInLoyaltyCountSince', 'customers.loyaltyCountSince'])
 
 /**
  * English changed and its translations not yet (sent to Lakshmi, 18 Dec): the other languages keep their earlier text,

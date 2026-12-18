@@ -340,6 +340,7 @@
   "walkInKeptWa": "उन्हें 1 घंटा पहले WhatsApp रिमाइंडर मिलेगा।",
   "walkInLoyaltyNumber": "उनके नंबर के साथ यह विज़िट लॉयल्टी में गिनी जाती है।",
   "walkInLoyaltyCount": "लॉयल्टी: {every} में से यह विज़िट नंबर {count} है। विज़िट नंबर {every} पर {percent}% छूट।",
+  "walkInLoyaltyCountSince": "Loyalty: this is visit {count} of {every}, counted since {day}. Visit {every} is {percent}% off.",
   "walkInRewardToday": "लॉयल्टी इनाम: इस विज़िट पर {percent}% छूट।",
   "walkInRewardKept": "आज ऑफ़र की क़ीमत कम है, इसलिए लॉयल्टी इनाम अगली विज़िट के लिए रहता है।",
   "rewardPrice": "लॉयल्टी इनाम",
