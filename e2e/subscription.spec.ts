@@ -149,3 +149,46 @@ test('AutoPay stopped by Clozest (backend e42a052): its message opens Subscripti
   await expect(page.getByText("Your Google Play renewal is being stopped. Google hasn't confirmed it yet.")).toBeVisible()
   await expect(page.getByText(/AutoPay is being stopped/)).toHaveCount(0)
 })
+
+test('Google Play retrying a failed renewal (backend #149, 3120afc): a failed payment, paid until its day, pay another way; never "AutoPay on", never stopped in a UPI app', async ({ page, context, api }) => {
+  await fakeRazorpay(context)
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  api.playProducts = { START: 'clozest_start', GROW: 'clozest_grow', PRO: 'clozest_pro' }
+  const now = Date.now()
+  const paidUntil = new Date(now + 5 * DAY).toISOString()
+  api.subscription = { trialEndsAt: new Date(now - 25 * DAY).toISOString(), paidUntil, status: null, subscriptionId: null, madeAt: now - 26 * DAY, plan: null, paidPlan: 'GROW', playRetrying: true }
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(paidUntil))
+  await page.goto('/salon/day')
+  await expect(page.getByText("Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way.")).toBeVisible()
+  await expect(page.getByText(/Check your bank/)).toHaveCount(0)
+
+  const view = page.waitForResponse((r) => /\/api\/v1\/shops\/me\/subscription(\?|$)/.test(r.url()) && r.request().method() === 'GET')
+  await page.goto('/subscription')
+  // The backend's shape for it, as the fake backend gives it
+  expect(await (await view).json()).toMatchObject({ state: 'PAID', googlePlay: false, autoPayFailed: true, canPay: true, plans: { autoPayPlan: null } })
+  await expect(page.getByText(`Google Play couldn't take your last payment and is trying again. Your salon is paid until ${day}. Check your payment method in the Play Store, or pay another way below.`)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Manage in Play Store' })).toHaveAttribute('href', /sku=clozest_grow/)
+  // Paying another way: Clozest's own AutoPay (Google's purchase is dropped once it is approved, backend #149)
+  await expect(page.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })).toBeVisible()
+  // Nothing says AutoPay is on or off, nor sends him to a bank or UPI app to stop it
+  await expect(page.getByText(/AutoPay is on|AutoPay on\b|AutoPay off/)).toHaveCount(0)
+  await expect(page.getByText(/open AutoPay and cancel Clozest|Check your bank/)).toHaveCount(0)
+  await expect(page.getByText('To stop AutoPay: tap Manage in Play Store and cancel Clozest. You keep the month already paid; nothing more is taken.')).toBeVisible()
+  // No change of plan beside Google's retry
+  await expect(page.getByRole('button', { name: 'Change plan' })).toHaveCount(0)
+  await page.goto('/subscription/plan')
+  await expect(page).toHaveURL(/\/subscription$/)
+
+  // The paid time over, Google still retrying: GRACE, pay by its day, the same advice without "paid until"
+  api.subscription = { ...api.subscription!, paidUntil: new Date(now - DAY).toISOString() }
+  const grace = page.waitForResponse((r) => /\/api\/v1\/shops\/me\/subscription(\?|$)/.test(r.url()) && r.request().method() === 'GET')
+  await page.reload()
+  expect(await (await grace).json()).toMatchObject({ state: 'GRACE', googlePlay: false, autoPayFailed: true, plans: { autoPayPlan: null } })
+  await expect(page.getByText(/^Your AutoPay payment didn't go through\. Pay by .*, or customers won't find your salon from the next day\.$/)).toBeVisible()
+  await expect(page.getByText("Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below.")).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pay ₹999' })).toBeVisible()
+  await expect(page.getByText(/AutoPay is on|AutoPay on\b|AutoPay off|open AutoPay and cancel Clozest|Check your bank/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Pay ₹999' }).click()
+  await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toBeVisible()
+})

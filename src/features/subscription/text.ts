@@ -22,6 +22,16 @@ export function daysLeft(instant: string, now: Date = new Date()): number {
   return Math.ceil((Date.parse(instant) - now.getTime()) / 86_400_000) || 0   // never -0
 }
 
+/**
+ * Google Play couldn't take the salon's renewal and is retrying it (its grace period or account hold). Backend #149
+ * (3120afc, Neha's N1) reports it as a failed AutoPay: autoPayFailed, googlePlay false, no autoPayPlan, state PAID, then
+ * GRACE and HIDDEN. Told from a Razorpay failure by Row.autoPayFailed's own terms: Razorpay's is PENDING or HALTED, or an
+ * AutoPay set up (AUTHENTICATED, ACTIVE) whose charge is overdue; any other failure is Google Play's.
+ */
+export function playRetrying(s: SubscriptionView): boolean {
+  return Boolean(s.autoPayFailed) && !s.googlePlay && !['PENDING', 'HALTED', 'AUTHENTICATED', 'ACTIVE'].includes(s.razorpayStatus ?? '')
+}
+
 /** What ended: the free trial, a paid month, or an AutoPay payment that didn't go through. */
 export function whatEnded(s: SubscriptionView): string {
   if (s.autoPayFailed) return t('subscription.endedAutoPay')

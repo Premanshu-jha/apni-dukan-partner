@@ -20,7 +20,7 @@ import { CheckoutStopped, payWithRazorpay } from '../../lib/razorpay'
 import { screensBehind } from '../../lib/nav'
 import { isApp } from '../../lib/platform'
 import { chooseInApp, inAppErrorCode, onLatePurchase, playSubscriptionsUrl, unconfirmedPurchases } from '../../lib/playBilling'
-import { dayIst, payByDay, whatEnded } from './text'
+import { dayIst, payByDay, playRetrying, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst } from './plans'
 import { EnglishNext, LockedCard, PlanChoice, Problem, ReadOnlyPlans, WhatsIn } from './PlanParts'
@@ -368,10 +368,13 @@ function Details({
   // The backend's price when it gave another for step 2 than was shown (a new price): shown, the tap asked again
   const step2Price = waiting && step2.served?.plan === waiting.plan ? String(step2.served.priceRupees) : waiting ? priceOf(p, waiting.plan) : ''
   const blocked = p.changeBlocked
+  // Google Play retrying a failed renewal (backend #149): no change of plan here meanwhile (a Razorpay change would be
+  // a second AutoPay beside Google's); paying another way comes first
+  const retrying = playRetrying(s)
   const canChange =
-    owner && !suspended && !inFlight && (s.state === 'AUTOPAY' || s.state === 'PAID') &&
+    owner && !suspended && !inFlight && !retrying && (s.state === 'AUTOPAY' || s.state === 'PAID') &&
     (blocked == null || (blocked === 'PLAN_CHANGE_TOO_CLOSE' && autoPayNow) || (blocked === 'PLAN_CHANGE_IN_GOOGLE_PLAY' && isApp()))
-  const changeLine = owner && !suspended && !s.googlePlay && !trial && (s.state === 'AUTOPAY' || s.state === 'PAID') && blocked !== 'PLAN_CHANGE_UNPAID'
+  const changeLine = owner && !suspended && !s.googlePlay && !retrying && !trial && (s.state === 'AUTOPAY' || s.state === 'PAID') && blocked !== 'PLAN_CHANGE_UNPAID'
   const listed = owner && !suspended && (chooses || mode === 'NONE' || mode === 'NOT_OPEN' || mode === 'NOT_READY' || mode === 'LATER')
   // A change made here: its result, once the view says it is through (or that it didn't go through)
   const result =
@@ -473,6 +476,21 @@ function Details({
         <Banner tone="warn" live={false}>
           {t('subscription.autoPayFailedGooglePlay')}
         </Banner>
+      ) : retrying ? (
+        // Never the bank-or-UPI advice of a Razorpay AutoPay: Google's payment method, or paying another way here
+        <Banner tone="warn" live={false}>
+          <p>
+            {s.state === 'PAID' || s.state === 'TRIAL'
+              ? t('subscription.playRetryingPaid', { day: dayIst(s.accessUntil!) })
+              : t('subscription.playRetrying')}
+          </p>
+          {s.inAppProductId && (
+            // A plain link: the app hands play.google.com to the Play Store app
+            <a href={playSubscriptionsUrl(p.inAppProducts[p.plan] ?? s.inAppProductId)} className="inline-flex min-h-12 items-center font-medium underline">
+              {t('subscription.googlePlayManageButton')}
+            </a>
+          )}
+        </Banner>
       ) : (
         s.autoPayFailed && (s.state === 'TRIAL' || s.state === 'PAID') && (
           <Banner tone="warn" live={false}>
@@ -572,7 +590,8 @@ function Details({
           <li>{t('subscription.goodFree')}</li>
           {changeLine && <li>{t('plans.goodChange')}</li>}
           <li>{t('subscription.goodTold')}</li>
-          <li>{t(s.googlePlay ? 'subscription.goodStopGooglePlay' : 'subscription.goodStop')}</li>
+          {/* A Google Play renewal is stopped in the Play Store, never in a UPI app (also while Google retries it) */}
+          <li>{t(s.googlePlay || (retrying && s.inAppProductId) ? 'subscription.goodStopGooglePlay' : retrying ? 'subscription.googlePlayManage' : 'subscription.goodStop')}</li>
           <li>{t('subscription.goodNoRefund')}</li>
         </ul>
         <div className="mt-1 flex flex-wrap gap-x-4">
