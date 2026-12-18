@@ -23,6 +23,8 @@ export interface MockReward {
   offPaise: number
   day: string
   barber: string | null
+  /** The customer the visit was (backend 97b396d, LoyaltyStore.Given): null for a walk-in without a page */
+  customerId?: string | null
 }
 
 /**
@@ -114,6 +116,8 @@ export class ProMock implements GrowProPart {
         offPaise: 10_000,
         day: at.toISOString().slice(0, 10),
         barber: i % 2 ? 'Suresh' : 'Raju',
+        // Every third one a walk-in without a page (no customer id)
+        customerId: i % 3 === 2 ? null : `c${i + 1}`,
       }
     })
   }
@@ -124,7 +128,7 @@ export class ProMock implements GrowProPart {
     const last = items[items.length - 1]
     const more = from + PAGE < this.rewards.length
     return {
-      rewards: items.map(({ name, percent, offPaise, day, barber }) => ({ name, percent, offPaise, day, barber })),
+      rewards: items.map(({ name, percent, offPaise, day, barber, customerId }) => ({ name, percent, offPaise, day, barber, customerId: customerId ?? null })),
       rewardsNext: more && last ? { afterAt: last.at, afterId: last.id } : null,
     }
   }
