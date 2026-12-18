@@ -570,7 +570,7 @@ for (const c of [
   })
 }
 
-test('PlanRules.trialInEffect: once a Pro month is recorded after the trial, Pro’s own 300; a Start AutoPay on its way after the trial: Start’s 0 in the month (SalonFeatures.capNow), 150 in the plans view', async ({ page, context, api }) => {
+test('PlanRules.trialInEffect: once a Pro month is recorded after the trial, Pro’s own 300; a Start AutoPay on its way after the trial: Start’s 0 in the month and in the plans view (PlanRules.whatsAppCap, backend 823f1d6; Sneha M1)', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   const now = Date.now()
   api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 86_400_000).toISOString(), paidUntil: new Date(now + 28 * 86_400_000).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'PRO', paidPlan: 'PRO' }
@@ -579,7 +579,10 @@ test('PlanRules.trialInEffect: once a Pro month is recorded after the trial, Pro
   expect(((await (await month).json()) as { cap: number }).cap).toBe(300)
   expect(api.plansView()).toMatchObject({ plan: 'PRO', whatsAppCap: 300 })
   api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 3_600_000).toISOString(), paidUntil: null, status: 'AUTHENTICATED', plan: 'START', paidPlan: null }
-  expect(api.plansView()).toMatchObject({ plan: 'START', whatsAppCap: 150 })
+  // The trial's 150 is Pro's only: on Start it is Start's 0, in the view as in the month (the mock said 150 before)
+  expect(api.plansView()).toMatchObject({ plan: 'START', whatsAppCap: 0 })
+  const view = await page.evaluate(async (a) => (await (await fetch('http://api.test/api/v1/shops/me/subscription', { headers: { Authorization: a } })).json()).plans.whatsAppCap, api.calls.filter((c) => c.auth).at(-1)!.auth!)
+  expect(view).toBe(0)
   // On Start the app doesn't ask for the month: asked directly, as the backend would answer it
   const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
   const cap = await page.evaluate(async (a) => (await (await fetch('http://api.test/api/v1/salon/whatsapp/month', { headers: { Authorization: a } })).json()).cap, auth)

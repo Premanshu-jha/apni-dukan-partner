@@ -116,5 +116,6 @@
   "noGst": "याच पूर्ण किमती आहेत: वरून GST लागत नाही.",
   "errNeedsPayment": "आधी या महिन्याचे पैसे दुसऱ्या पद्धतीने भरा; मग तुम्ही तुमचा प्लॅन बदलू शकता.",
   "fAllStartAbove": "All of Start (see above), plus:",
-  "fAllGrowAbove": "All of Grow (see above), plus:"
+  "fAllGrowAbove": "All of Grow (see above), plus:",
+  "errPlanNeeded": "Update the app to pick your plan."
 }

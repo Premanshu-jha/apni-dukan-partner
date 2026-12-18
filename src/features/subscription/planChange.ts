@@ -69,6 +69,9 @@ export function refusalText(e: unknown, s: SubscriptionView): string | null {
     // Google Play retrying this month's renewal (Arjun): this month is paid another way before any change
     case 'PLAN_CHANGE_NEEDS_PAYMENT':
       return t('plans.errNeedsPayment')
+    // A checkout naming no plan (only an old app sends none: Pooja's M6)
+    case 'PLAN_NEEDED':
+      return t('plans.errPlanNeeded')
     case 'PLAN_CHANGE_NEEDS_AUTOPAY':
       return t('plans.errNeedsAutoPay')
     case 'PAYMENT_STARTING':
