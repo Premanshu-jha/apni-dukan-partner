@@ -11,7 +11,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
   await page.goto('/salon/day')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await expect(page.getByRole('heading', { name: 'Our privacy policy changed' })).toBeVisible()
-  await expect(page.getByText(/It changed on 11 December 2026/)).toBeVisible()
+  await expect(page.getByText(/It changed on 17 December 2026/)).toBeVisible()
 
   // Read it first: the policy opens, Back comes back with the tick kept
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
@@ -24,7 +24,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
 
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-11')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-17')
 })
 
 test('a barber is asked too; the policy changing meanwhile clears the tick and asks again', async ({ page, context, api }) => {
@@ -43,7 +43,7 @@ test('a barber is asked too; the policy changing meanwhile clears the tick and a
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).not.toHaveURL(/\/welcome\//)
   const agreed = api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => c.body)
-  expect(agreed).toEqual([{ version: '2026-12-11', adult: true }, { version: '2026-12-12', adult: true }])
+  expect(agreed).toEqual([{ version: '2026-12-17', adult: true }, { version: '2026-12-12', adult: true }])
 })
 
 test('a new phone: nothing else opens before agreeing, not even the email step; "Not now" signs out', async ({ page, context, api }) => {
@@ -52,6 +52,8 @@ test('a new phone: nothing else opens before agreeing, not even the email step; 
   await expect(page.getByText(/Clozest is for people aged 18 or over/)).toBeVisible()
   await page.getByLabel('Mobile number').fill('98480 12345')
   await page.getByRole('button', { name: 'Send code' }).click()
+  // The partner app names itself, so the SMS carries its hash (SMS Retriever fills the code in)
+  await expect.poll(() => api.calls.find((c) => c.path.endsWith('/auth/otp/send'))?.body).toMatchObject({ phone: '9848012345', app: 'PARTNER' })
   await page.getByLabel('Code').fill('123456')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   for (const typed of ['/register', '/welcome/email', '/welcome/name']) {
@@ -83,5 +85,5 @@ test('the agree screen on a 360px phone in Kannada: readable, nothing sideways, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await agree.click()
   await expect(page).toHaveURL(/\/welcome\/email$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-11')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-17')
 })

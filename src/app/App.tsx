@@ -49,6 +49,7 @@ import { InvitesPage } from '../features/shop/InviteOffers'
 import { Start } from '../features/shop/Start'
 import { Team } from '../features/team/Team'
 import { SubscriptionPage } from '../features/subscription/SubscriptionPage'
+import { ChangePlanPage } from '../features/subscription/ChangePlanPage'
 import { NeedHelp } from '../features/help/NeedHelp'
 import { SharePage } from '../features/share/SharePage'
 import { MyRequests, RequestDetail } from '../features/help/MyRequests'
@@ -57,7 +58,10 @@ import { EmptyState, Page } from '../components/ui'
 import { useT } from '../i18n'
 import { LanguageFirst, LanguageFirstGate } from '../i18n/LanguageFirst'
 import { kiranaOn } from '../lib/config'
-import { FinishingProfile, KindOnly, PastRegistration, RoleOnly, SignedIn, SignedOutOnly } from './guards'
+import { FinishingProfile, KindOnly, PastRegistration, PlanOnly, RoleOnly, SignedIn, SignedOutOnly } from './guards'
+import { AskLeave } from '../features/roster/AskLeave'
+import { BarbersWeek } from '../features/roster/BarbersWeek'
+import { Loyalty } from '../features/loyalty/Loyalty'
 import { kiranaKindRoute, kiranaRegisterRoutes, kiranaScreenRoutes, kiranaTabRoutes } from './kiranaRoutes'
 import { Bare, Shell } from './Shell'
 
@@ -209,8 +213,13 @@ export function App() {
               <Route path="/salon/info" element={<SalonInfo />} />
               {/* Anyone in the salon sees the subscription; only the owner pays */}
               <Route path="/subscription" element={<SubscriptionPage />} />
+              <Route path="/subscription/plan" element={<ChangePlanPage />} />
               {/* Anyone in the salon: its link and counter poster for customers (a barber shares with his regulars too) */}
               <Route path="/salon/share" element={<SharePage />} />
+              {/* Grow: a barber asks for leave (L02, L03), from Today's "Ask for leave" */}
+              <Route element={<PlanOnly feature="ASK_LEAVE" />}>
+                <Route path="/salon/leave" element={<AskLeave />} />
+              </Route>
               <Route element={<RoleOnly roles={['OWNER', 'HELPER']} />}>
                 <Route path="/setup/services" element={<Services />} />
                 <Route path="/setup/staff" element={<StaffList />} />
@@ -221,6 +230,14 @@ export function App() {
                 <Route path="/salon/customers" element={<Customers />} />
                 <Route path="/salon/customers/:id" element={<CustomerDetail />} />
                 <Route path="/salon/offers" element={<Offers />} />
+                {/* Grow: who works which day, and leave requests to answer (R01–R06) */}
+                <Route element={<PlanOnly feature="BARBERS_WEEK" />}>
+                  <Route path="/salon/week" element={<BarbersWeek />} />
+                </Route>
+                {/* Pro: the loyalty rule and the rewards given (Y01–Y06) */}
+                <Route element={<PlanOnly feature="LOYALTY" />}>
+                  <Route path="/salon/loyalty" element={<Loyalty />} />
+                </Route>
               </Route>
               <Route element={<RoleOnly roles={['OWNER']} />}>
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}

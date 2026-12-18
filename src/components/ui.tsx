@@ -28,20 +28,32 @@ export function Button({
   children,
   disabled,
   ref,
+  keepFocus = false,
+  waiting = false,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean; ref?: Ref<HTMLButtonElement> }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant
+  busy?: boolean
+  ref?: Ref<HTMLButtonElement>
+  keepFocus?: boolean
+  /** Waits for a step first (a plan to pick): looks off at full contrast (no fading), stays focusable (aria-disabled), a tap does nothing */
+  waiting?: boolean
+}) {
+  // The main button stays orange while busy (with the spinner): the tap, and Enter in a form (it clicks the default
+  // button), are only blocked. Other buttons are disabled while busy, as before, unless they keep focus (keepFocus:
+  // aria-disabled instead, so focus stays on the button when the call fails)
+  const held = busy && (variant === 'primary' || keepFocus)
+  const blocked = held || waiting
   return (
     <button
       ref={ref}
       type="button"
       {...rest}
-      // The main button stays orange while busy (with the spinner): the tap, and Enter in a form (it clicks the default
-      // button), are only blocked. Other buttons are disabled while busy, as before.
-      disabled={disabled || (busy && variant !== 'primary')}
+      disabled={disabled || (busy && !held)}
       aria-busy={busy || rest['aria-busy'] || undefined}
-      aria-disabled={(busy && variant === 'primary') || rest['aria-disabled'] || undefined}
-      onClick={busy && variant === 'primary' ? (e) => e.preventDefault() : rest.onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
+      aria-disabled={blocked || rest['aria-disabled'] || undefined}
+      onClick={blocked ? (e) => e.preventDefault() : rest.onClick}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 ${waiting ? 'cursor-not-allowed border border-line bg-raised font-semibold text-muted' : `aria-disabled:cursor-progress ${variants[variant]}`} ${className}`}
     >
       {busy && <Spinner small />}
       {children}
@@ -60,7 +72,7 @@ export function Field({
   error,
   id,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; id: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string; id: string }) {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium text-muted">
@@ -365,7 +377,7 @@ export function Page({
                 if (typeof back === 'string') navigate(back, { replace: backReplace })
                 else navigate(-1)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-raised"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-xl hover:bg-raised"
             >
               ←
             </button>

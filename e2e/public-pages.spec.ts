@@ -13,7 +13,7 @@ test('a first-time visitor chooses the language first, then sees About (for salo
   await expect(page).toHaveURL(/\/about$/)
   await expect(page.getByRole('heading', { name: 'Clozest for salons' })).toBeVisible()
   await expect(page.getByText('Clozest is operated by Clozest Network Private Limited.')).toBeVisible()
-  await expect(page.getByText(/₹500 a month per salon/)).toBeVisible()
+  await expect(page.getByText(/Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon/)).toBeVisible()
   // The front page has no Back (nothing before it)
   await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
 
@@ -34,7 +34,7 @@ test('a first-time visitor picks Telugu on the first screen: About is in Telugu,
   await expect(page.getByRole('heading', { level: 1, name: te('about').title })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'te')
   // The amounts are the same figures, inside the Telugu sentence
-  await expect(page.getByText(te('about').priceLine.replace('{price}', '500').replace('{days}', '30'))).toBeVisible()
+  await expect(page.getByText(te('about').priceLine.replace('{start}', '499').replace('{grow}', '999').replace('{pro}', '1,999').replace('{days}', '30'))).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Clozest for salons' })).toHaveCount(0)
 
   await page.getByRole('link', { name: te('about').signInOrUp }).click()

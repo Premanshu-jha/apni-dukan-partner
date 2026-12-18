@@ -1,5 +1,7 @@
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
+import { GrowProMock, type PlanName } from './growPro'
+import { walkInPhone } from './growPro/walkInsMock'
 import { dashboardView, type DashboardState } from './dashboardMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -53,7 +55,7 @@ export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
 /** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
-export const POLICY_VERSION = '2026-12-11'
+export const POLICY_VERSION = '2026-12-17'
 
 export interface MockUser {
   id: string
@@ -314,6 +316,8 @@ export class MockApi {
   loseAnswersOf: RegExp = /$^/
   /** The kirana counter's fake (/kirana/...): its products, bills, khata and UPI ID. */
   kirana = new KiranaMock()
+  /** The Grow and Pro endpoints (e2e/growPro: a part per stream). */
+  growPro = new GrowProMock()
   role: Role = 'OWNER'
   services: Json[] = SERVICES.map((s) => ({ ...s, createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z' }))
   staff: Json[] = [
@@ -343,10 +347,17 @@ export class MockApi {
   dashboardMissing = false
   /** The next N lists answer 503 SERVICE_BUSY with Retry-After: 2, as SalonCustomers' bulkhead does when full. */
   customersBusy = 0
-  /** The Dashboard (DASHBOARD_ENABLED): off by default, as on the backend (no tab, 404 DASHBOARD_OFF). */
-  dashboardOn = false
-  /** The Dashboard's salon: its plan and states (dashboardMock.ts: the design's sample, dated from today). */
-  dashboard: DashboardState = { plan: 'START', empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /**
+   * The Dashboard's salon: its states (dashboardMock.ts: the design's sample, dated from today). Its plan is the plan in
+   * effect (plansView().plan: the free trial's Pro too), as the backend's SalonDashboard follows it; a test may still
+   * set `dashboard.plan` for a plan the subscription doesn't model.
+   */
+  dashboard: Omit<DashboardState, 'plan'> & { plan?: DashboardState['plan'] } = { empty: false, default14: false, busyWaiting: null, approvedOn: null }
+  /** The plan the Dashboard answers for: the one a test set on `dashboard.plan`, else the plan in effect. */
+  private dashboardState(): DashboardState {
+    const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
+    return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
@@ -358,7 +369,7 @@ export class MockApi {
   /** The walk-ins asked for (their bodies), oldest first. */
   walkInRequests: Record<string, unknown>[] = []
   /** This person's day summaries (SalonSummaries): both on until switched off. */
-  summaries = { morning: true, evening: true }
+  summaries = { morning: true, evening: true, weekly: true }
   /** The owner's "Get found on Google Maps too" card (GoogleListingService): shown while true. */
   googleMissing = false
   /** The owner's answer to that card. */
@@ -373,7 +384,75 @@ export class MockApi {
    * The salon's subscription (salon_subscriptions): null before approval (NONE). approvedSalon() starts a trial that
    * ends in 20 days. status is Razorpay's (null, CREATED, AUTHENTICATED, ACTIVE, HALTED, ...).
    */
-  subscription: { trialEndsAt: string; paidUntil: string | null; status: string | null; subscriptionId: string | null; madeAt: number } | null = null
+  subscription: {
+    trialEndsAt: string; paidUntil: string | null; status: string | null; subscriptionId: string | null; madeAt: number
+    /** The plan the AutoPay (or the open checkout) is on (salon_subscriptions.plan); null: the trial's */
+    plan?: string | null
+    /** The plan the paid month was paid for (paid_plan); null: the trial's */
+    paidPlan?: string | null
+    /** Razorpay says the AutoPay is a card's (changed in place, no new approval) */
+    card?: boolean
+    /**
+     * The salon pays through Google Play and Google is retrying a failed renewal (its grace period or account hold:
+     * play_state IN_GRACE_PERIOD or ON_HOLD). Backend #149 (3120afc, Neha's N1): not AutoPay running, autoPayFailed
+     */
+    playRetrying?: boolean
+  } | null = null
+  /** The plans on sale and their prices (PlanCatalog: a plan without its Razorpay plan isn't listed). */
+  planPrices: Record<string, number> = { START: 499, GROW: 999, PRO: 1999 }
+  /** PlanCatalog.playProducts: the plans' Google Play products ({}: Google Play not set up on the server) */
+  playProducts: Record<string, string> = {}
+  /** The salon's waiting change of plan (salon_plan_changes: OPEN, PAID, APPROVED; then DONE, DROPPED, REPLACED). */
+  planChange: {
+    id: string; fromPlan: string | null; toPlan: string; status: string; amountPaise: number; daysLeft: number; cycleDays: number
+    periodEnd: string; orderId: string | null; subscriptionId: string | null; startedAt: string | null; createdAt: number; card: boolean
+  } | null = null
+  /**
+   * The salon's Razorpay AutoPay was opened in the Play Store app and its first payment was reported to Google: the
+   * external transaction id its payments name there ("s-<subscription>", or a change's "d-<payment>"). The view sends
+   * it only with ?app=play (PlansView.originalExternalTransactionId); null: the website's AutoPay, or not reported yet.
+   */
+  playOriginalId: string | null = null
+  /** Razorpay was asked to cancel the AutoPay and hasn't confirmed (the view's autoPayStopPending, M3). */
+  autoPayStopPending = false
+  /** RateLimiter.tryHit's windows (key: [count, ends at]): an hour from the first hit, every hit counted */
+  private hits = new Map<string, { count: number; endsAt: number }>()
+  /** The clock the hourly limits read (a test pins it, follow-process §3a) */
+  hourlyNow: () => number = () => Date.now()
+  /** One more hit on {@code key}: null while within {@code max} this hour, else the refusal's message and Retry-After. */
+  hourly(key: string, max: number, message: string): { message: string; retryAfter: number } | null {
+    const now = this.hourlyNow()
+    let w = this.hits.get(key)
+    if (!w || now >= w.endsAt) {
+      w = { count: 0, endsAt: now + 3_600_000 }
+      this.hits.set(key, w)
+    }
+    w.count++
+    return w.count <= max ? null : { message, retryAfter: Math.max(1, Math.round((w.endsAt - now) / 1000)) }
+  }
+  /** POST stop-autopay calls (a double tap is one stop) */
+  stopAutoPayCalls = 0
+  /** The salon's AutoPay is Google Play's: stop-autopay answers 409 STOP_IN_GOOGLE_PLAY */
+  stopInGooglePlay = false
+  /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
+  googlePlayStopPending = false
+  /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
+  numberReads = new Map<string, { numbers: Set<string>; endsAt: number }>()
+  /** The clock the number-lookup window reads (a test pins it, follow-process §3a); the backend's is Redis's TTL. */
+  numberReadsNow: () => number = () => Date.now()
+  /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
+  numberReadsBusy = 0
+  /** The next this many POST /salon/walk-ins/prices (a typed number's prices) answer 503 SERVICE_BUSY. */
+  pricesBusy = 0
+  /** Numbers a shop is never handed over to (the Play review number, test phones and accounts): 409 HANDOVER_NOT_ALLOWED. */
+  handoverNotAllowed = new Set<string>()
+  /** The externalTransactionToken each POST /plan carried, as the backend keeps it: only with ?app=play, else null. */
+  planTokens: Array<string | null> = []
+  /** A change dropped this month with money on it (PlanChanges.Dropped), as the view sends it. */
+  planDropped: Json | null = null
+  /** Razorpay orders and subscriptions made for changes of plan, and the card AutoPays changed in place. */
+  planOrdersMade = 0
+  cardUpdates: string[] = []
   /** Razorpay's keys and plan are set (else 503 SUBSCRIPTIONS_OFF); and whether lapsed salons are really hidden. */
   paymentsReady = true
   subscriptionsEnforced = true
@@ -400,6 +479,8 @@ export class MockApi {
         priceIsFrom: v.priceIsFrom,
         listPricePaise: covered ? v.pricePaise : null,
         offerUntil: covered ? (o.until ?? null) : null,
+        // api.md §4.3: every item says how it is priced (GET has no number: an offer or the own price)
+        pricedAs: covered ? 'OFFER' : 'LIST',
       }
     })
   }
@@ -516,6 +597,14 @@ export class MockApi {
   phoneChangeCodes = new Map<string, { second: 'EMAIL' | 'PHONE'; phoneTries: number; secondTries: number }>()
   /** Phone-change sends today (5 at most, taken numbers included). */
   phoneChangeTries = 0
+  /** Set: the account isn't settled until then (a sign-in or an email verified under 24 hours ago): PHONE_CHANGE_TOO_SOON */
+  phoneChangeTooSoonUntil: string | null = null
+  /** 409 PHONE_CHANGE_TOO_SOON as AuthService.requireSettled answers it: retryAt, Retry-After, and the India-time words */
+  private tooSoon(ok: (status: number, json?: unknown, headers?: Record<string, string>) => Promise<void>) {
+    const at = this.phoneChangeTooSoonUntil!
+    const words = new Date(Date.parse(at) + 5.5 * 3_600_000).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).replace(' am', ' AM').replace(' pm', ' PM')
+    return ok(409, { code: 'PHONE_CHANGE_TOO_SOON', message: `For your safety, you can change your number after ${words}.`, details: { retryAt: at } }, { 'Retry-After': String(Math.max(1, Math.round((Date.parse(at) - Date.now()) / 1000))) })
+  }
   /** The next phone change goes through but its answer is lost on the way back. */
   loseNextPhoneChange = false
   /**
@@ -603,6 +692,18 @@ export class MockApi {
       this.staff[1].loginPhone = this.user.phone
     }
     if (role === 'HELPER') this.walkIns = false
+  }
+
+  /**
+   * The salon on {@code plan} for a paid month (AutoPay on it, paid until 12 days from now): what Grow and Pro tests
+   * start from. A trial (approvedSalon) is Pro (Premanshu, 18 Dec: the free trial gives Clozest Pro).
+   */
+  onPlan(plan: PlanName) {
+    const paidUntil = new Date(Date.now() + 12 * 86_400_000).toISOString()
+    this.subscription = {
+      trialEndsAt: new Date(Date.now() - 18 * 86_400_000).toISOString(), paidUntil, status: 'ACTIVE', subscriptionId: 'sub_plan', madeAt: Date.now() - 18 * 86_400_000,
+      plan, paidPlan: plan,
+    }
   }
 
   /**
@@ -820,15 +921,240 @@ export class MockApi {
     return (day + 1) * 86_400_000 - ist
   }
 
+  /** PlanQuote.of: the pro-rated difference for the days left (today in India counts), rounded down. */
+  static planQuote(fromPrice: number, toPrice: number, nextPay: string, now = Date.now()) {
+    const day = (ms: number) => { const d = new Date(ms + IST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) }
+    const next = day(Date.parse(nextPay))
+    const n = new Date(next)
+    const back = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1))
+    const lastOfBack = new Date(Date.UTC(back.getUTCFullYear(), back.getUTCMonth() + 1, 0)).getUTCDate()
+    const prev = Date.UTC(back.getUTCFullYear(), back.getUTCMonth(), Math.min(n.getUTCDate(), lastOfBack))
+    const cycle = Math.round((next - prev) / 86_400_000)
+    const left = Math.max(0, Math.min(cycle, Math.round((next - day(now)) / 86_400_000)))
+    const diff = toPrice - fromPrice
+    const amount = diff <= 0 || left === 0 ? 0 : Math.floor((diff * left) / cycle)
+    return { amount, diff, left, cycle, exact: amount === 0 && (diff <= 0 || left === 0) ? '0.00' : ((diff * left) / cycle).toFixed(2) }
+  }
+
+  /** SalonDayService.walkInPhone: +91, 0 and spaces off; null where the backend answers 400 INVALID_PHONE before counting. */
+  static walkInPhone(typed: unknown): string | null {
+    let d = String(typed ?? '').replace(/\D/g, '')
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2)
+    else if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
+    return /^[6-9]\d{9}$/.test(d) ? d : null
+  }
+
+  /** PlanRules, as the backend works them out from the subscription row. */
+  planRules() {
+    const s = this.subscription!
+    const now = Date.now()
+    const trialEnd = Date.parse(s.trialEndsAt)
+    const access = Math.max(trialEnd, s.paidUntil ? Date.parse(s.paidUntil) : 0)
+    const hidden = MockApi.bookableAfter(access)
+    const setUp = s.status === 'AUTHENTICATED' || s.status === 'ACTIVE'
+    const autoPayOn = setUp && now < Math.max(access, s.madeAt) + 86_400_000
+    const trial = !s.paidUntil || Date.parse(s.paidUntil) <= trialEnd
+    const autoPayPlan = s.plan ?? 'GROW'
+    const paidPlan = s.paidPlan ?? 'GROW'
+    // The free trial gives Clozest Pro (Premanshu, 18 Dec; Plan.TRIAL), to trial_ends_at whatever was paid meanwhile
+    // (PlanRules.inEffect at backend 85b6629, Neha's 1a)
+    const inEffect = now < trialEnd ? 'PRO' : now < access ? (trial ? 'PRO' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
+    // PlanRules.trialInEffect: the trial's 150 WhatsApp messages before trial_ends_at (whatever was paid), and after it
+    // while no paid month is recorded and AutoPay's first charge is on its way (Neha's 2a)
+    const trialInEffect = now < trialEnd || (trial && autoPayOn)
+    let blocked: string | null = null
+    // PlanRules.blocked (backend 823f1d6): Google Play retrying a failed renewal comes first
+    if (s.playRetrying) blocked = 'PLAN_CHANGE_NEEDS_PAYMENT'
+    else if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
+    else if (now >= access) blocked = setUp && autoPayOn ? 'PLAN_CHANGE_TOO_CLOSE' : 'PLAN_CHANGE_UNPAID'
+    else if (now >= access - 25 * 3_600_000) blocked = 'PLAN_CHANGE_TOO_CLOSE'
+    else if (!setUp && trial) blocked = 'PLAN_CHANGE_NEEDS_AUTOPAY'
+    return { now, access, trial, trialInEffect, setUp, autoPayPlan: setUp ? autoPayPlan : null, paidPlan, inEffect, blocked }
+  }
+
+  /** SubscriptionService.PlansView */
+  plansView(inPlayApp = false): Json {
+    const prices = { ...this.planPrices }
+    if (!this.subscription) {
+      // SubscriptionService.view with no row (backend 85b6629): every PlansView field, nulls included (Jackson sends them)
+      return {
+        plan: 'START', trialPlan: 'PRO', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: { ...this.playProducts }, change: null,
+        changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null, autoPayCard: null, dropped: null, upgradeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY',
+        upgradesUntil: null, originalExternalTransactionId: null, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0,
+      }
+    }
+    const r = this.planRules()
+    const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
+    const c = this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status) ? this.planChange : null
+    // Until when an upgrade can start: the cutoff, an hour earlier for two steps (not a card's AutoPay)
+    const upgradesUntil = r.blocked || r.trial || r.paidPlan === 'PRO' ? null : r.access - 25 * 3_600_000 - (this.subscription!.card ? 0 : 3_600_000)
+    return {
+      plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
+      // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
+      // PlanRules.whatsAppCap (backend 823f1d6): the trial's 150 only on Pro, else the plan's own (Start's 0)
+      trialWhatsAppCap: 150, whatsAppCap: r.inEffect === 'PRO' && r.trialInEffect ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: { ...this.playProducts },
+      change: c && {
+        id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
+        from: c.periodEnd, approveBy: new Date(Date.parse(c.periodEnd) - 25 * 3_600_000).toISOString(), startedAt: c.startedAt, card: c.card,
+      },
+      changeBlocked: r.blocked,
+      changesFrom: r.blocked === 'PLAN_CHANGE_TOO_CLOSE' ? new Date(r.access + 86_400_000).toISOString() : null,
+      // Razorpay's payment method of the live AutoPay (null: none, or not known yet)
+      autoPayCard: r.setUp && this.subscription!.subscriptionId ? Boolean(this.subscription!.card) : null,
+      dropped: this.planDropped,
+      upgradeBlocked: r.blocked ?? (upgradesUntil != null && r.now >= upgradesUntil ? 'PLAN_CHANGE_TOO_CLOSE' : null),
+      upgradesUntil: upgradesUntil == null ? null : new Date(upgradesUntil).toISOString(),
+      // Only the Play Store app gets it, and only for an AutoPay it opened (SubscriptionService.originalExternalTransactionId)
+      originalExternalTransactionId: inPlayApp ? this.playOriginalId : null,
+    }
+  }
+
+  /** Razorpay's webhook for a change's new AutoPay (subscription.authenticated): it becomes the salon's, the old one cancelled. */
+  razorpayConfirmsChange() {
+    const c = this.planChange!
+    const s = this.subscription!
+    if (c.status !== 'APPROVED') throw new Error(`change is ${c.status}`)
+    if (Date.now() >= Date.parse(c.periodEnd) - 25 * 3_600_000) {
+      // Approved too late: cancelled, never two AutoPays for one month
+      this.razorpayCancelled.push(c.subscriptionId!)
+      c.status = 'DROPPED'
+      return
+    }
+    if (s.subscriptionId) this.razorpayCancelled.push(s.subscriptionId)
+    s.subscriptionId = c.subscriptionId
+    s.plan = c.toPlan
+    s.status = 'AUTHENTICATED'
+    c.status = 'DONE'
+  }
+
+  /** SubscriptionController's plan calls (PlanChanges): change, the difference's answer, the new AutoPay's answer. */
+  private planCall(p: string, b: Json | undefined, ok: (status: number, json?: unknown) => Promise<void>, fail: (status: number, code: string, message: string, details?: Json) => Promise<void>, inPlayApp = false) {
+    if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
+    if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
+    const s = this.subscription
+    if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+    // Google Play retrying the renewal: no plan change on any of the three calls (Arjun's PLAN_CHANGE_NEEDS_PAYMENT)
+    if (s.playRetrying && ['/shops/me/subscription/plan', '/shops/me/subscription/plan/difference', '/shops/me/subscription/plan/confirm'].includes(p)) {
+      return fail(409, 'PLAN_CHANGE_NEEDS_PAYMENT', 'Pay for this month another way first')
+    }
+    const label = (x: string) => ({ START: 'Clozest Start', GROW: 'Clozest Grow', PRO: 'Clozest Pro' } as Record<string, string>)[x]
+    const day = (iso: string) => new Date(Date.parse(iso) + IST).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    const notConfirmed = () => fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
+    const waiting = this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status) ? this.planChange : null
+    const inProgress = (w: NonNullable<MockApi['planChange']>) => fail(409, 'PLAN_CHANGE_WAITING',
+      'A change to your plan was made on another phone and is still being confirmed. Wait a few minutes, then try again.',
+      { plan: w.toPlan, status: w.status, startedAt: w.startedAt ?? new Date(w.createdAt).toISOString(), approveBy: new Date(Date.parse(w.periodEnd) - 25 * 3_600_000).toISOString() })
+    if (p === '/shops/me/subscription/plan') {
+      const to = String(b?.plan ?? '')
+      // Google's token is taken only from the Play Store app (?app=play); from anywhere else it is ignored
+      const token = inPlayApp && typeof b?.externalTransactionToken === 'string' && b.externalTransactionToken.trim() ? b.externalTransactionToken.trim() : null
+      if (!['START', 'GROW', 'PRO'].includes(to)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
+      if (this.planPrices[to] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
+      const r = this.planRules()
+      if (r.blocked) {
+        const messages: Record<string, string> = {
+          PLAN_CHANGE_TOO_CLOSE: `Your next payment is too close. You can change your plan after it, from ${day(new Date(r.access + 86_400_000).toISOString())}.`,
+          PLAN_CHANGE_UNPAID: 'Please pay this month first; then you can change your plan.',
+          PLAN_CHANGE_NEEDS_AUTOPAY: 'Set up AutoPay with the plan you pick.',
+        }
+        return fail(409, r.blocked, messages[r.blocked] ?? '', r.blocked === 'PLAN_CHANGE_TOO_CLOSE' ? { chargeOn: new Date(r.access).toISOString(), changesFrom: new Date(r.access + 86_400_000).toISOString() } : {})
+      }
+      let c = waiting
+      if (c) {
+        if (c.startedAt && c.toPlan !== to) return inProgress(c)
+        if (c.toPlan === to && c.status === 'APPROVED') return inProgress(c)
+        if (!(c.toPlan === to && (c.status === 'PAID' || Date.now() - c.createdAt < 3_600_000))) {
+          if (c.subscriptionId) this.razorpayCancelled.push(c.subscriptionId)
+          c.status = 'REPLACED'
+          c = null
+        }
+      }
+      const paid = r.trial ? null : r.paidPlan
+      if (!c) {
+        if (r.setUp && r.autoPayPlan === to && (r.trial || ['START', 'GROW', 'PRO'].indexOf(paid!) >= ['START', 'GROW', 'PRO'].indexOf(to))) {
+          return fail(409, 'PLAN_UNCHANGED', 'This is your plan already.')
+        }
+        const q = paid ? MockApi.planQuote(this.planPrices[paid], this.planPrices[to], new Date(r.access).toISOString()) : { amount: 0, left: 0, cycle: 0 }
+        const card = Boolean(s.card && s.subscriptionId && r.setUp)
+        if (q.amount > 0 && !card && Date.now() >= r.access - 26 * 3_600_000) {
+          return fail(409, 'PLAN_CHANGE_TOO_CLOSE', 'Your next payment is too close.', { chargeOn: new Date(r.access).toISOString(), changesFrom: new Date(r.access + 86_400_000).toISOString() })
+        }
+        c = this.planChange = {
+          id: `00000000-0000-4000-8000-${String(++this.planOrdersMade).padStart(12, '0')}`, fromPlan: paid, toPlan: to, status: 'OPEN',
+          amountPaise: q.amount * 100, daysLeft: q.left, cycleDays: q.cycle, periodEnd: new Date(r.access).toISOString(),
+          orderId: null, subscriptionId: null, startedAt: null, createdAt: Date.now(), card,
+        }
+      }
+      const diffDue = c.status === 'OPEN' && c.amountPaise > 0
+      const step = c.card ? (diffDue ? 'PAY_DIFFERENCE' : 'DONE') : diffDue ? 'PAY_DIFFERENCE' : 'APPROVE_AUTOPAY'
+      if (step === 'PAY_DIFFERENCE' && !c.orderId) c.orderId = `order_E2E${this.planOrdersMade}`
+      if (step === 'APPROVE_AUTOPAY' && !c.subscriptionId) c.subscriptionId = `sub_E2EP${this.planOrdersMade}`
+      if (step === 'DONE') {
+        // A card's AutoPay changed in place, from its next charge
+        this.cardUpdates.push(to)
+        s.plan = to
+        c.status = 'DONE'
+      }
+      const diff = c.fromPlan ? this.planPrices[to] - this.planPrices[c.fromPlan] : 0
+      const amount = c.amountPaise / 100
+      const prefill = { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }
+      this.planTokens.push(token)
+      return ok(200, {
+        changeId: c.id, plan: to, kind: !c.fromPlan ? 'TRIAL' : diff > 0 ? 'UPGRADE' : diff < 0 ? 'DOWNGRADE' : 'SAME', step,
+        amountRupees: amount, diffRupees: diff, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
+        exact: c.amountPaise === 0 ? '0.00' : ((diff * c.daysLeft) / c.cycleDays).toFixed(2), from: c.periodEnd, priceRupees: this.planPrices[to],
+        approveBy: new Date(Date.parse(c.periodEnd) - 25 * 3_600_000).toISOString(),
+        difference: step === 'PAY_DIFFERENCE' ? {
+          keyId: 'rzp_test_e2e', orderId: c.orderId, amountPaise: c.amountPaise, name: 'Clozest', description: `Upgrade to ${label(to)}: ₹${amount} for the rest of this month`,
+          image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44', prefill, testMode: !this.liveKeys,
+        } : null,
+        autoPay: step === 'APPROVE_AUTOPAY' ? {
+          keyId: 'rzp_test_e2e', subscriptionId: c.subscriptionId, name: 'Clozest', description: `${label(to)}: ₹${this.planPrices[to]} a month, first payment on ${day(c.periodEnd)}`,
+          image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44', prefill, firstChargeAt: c.periodEnd, testMode: !this.liveKeys,
+        } : null,
+      })
+    }
+    if (p === '/shops/me/subscription/plan/difference') {
+      const c = this.planChange
+      if (!c || c.id !== b?.changeId || b?.razorpayOrderId !== c.orderId || b?.razorpaySignature !== `sig:${String(b?.razorpayPaymentId)}|${String(b?.razorpayOrderId)}`) return notConfirmed()
+      if (c.status === 'OPEN') {
+        c.status = 'PAID'
+        c.startedAt = new Date().toISOString()
+        s.paidPlan = c.toPlan
+        if (!s.paidUntil || Date.parse(s.paidUntil) <= Date.parse(s.trialEndsAt)) s.paidUntil = c.periodEnd
+        if (c.card) {
+          // The card's AutoPay then moves to the new plan (no new approval)
+          this.cardUpdates.push(c.toPlan)
+          s.plan = c.toPlan
+          c.status = 'DONE'
+        }
+      }
+      return ok(200, this.subscriptionView(inPlayApp))
+    }
+    if (p === '/shops/me/subscription/plan/confirm') {
+      const c = this.planChange
+      if (!c || c.id !== b?.changeId || b?.razorpaySubscriptionId !== c.subscriptionId || b?.razorpaySignature !== `sig:${String(b?.razorpayPaymentId)}|${String(b?.razorpaySubscriptionId)}`) return notConfirmed()
+      if (['OPEN', 'PAID'].includes(c.status)) {
+        c.status = 'APPROVED'
+        c.startedAt ??= new Date().toISOString()
+      }
+      return ok(200, this.subscriptionView(inPlayApp))
+    }
+    return fail(404, 'NOT_FOUND', `No mock for POST ${p}`)
+  }
+
   /** SubscriptionService.view: the salon's subscription as the partner app gets it. */
-  subscriptionView(): Json {
+  subscriptionView(inPlayApp = false): Json {
     const s = this.subscription
     const base = {
-      pricePerMonth: 500, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
-      testMode: this.paymentsReady && !this.liveKeys, testSalon: false,
+      pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
+      testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending, googlePlayStopPending: this.googlePlayStopPending,
     }
+    // The default plan's Google Play product while Google Play is set up (SubscriptionService.view's inApp)
+    const inApp = this.playProducts.GROW ?? null
     if (!s) {
-      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base }
+      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499, inAppProductId: inApp, googlePlay: false, inAppPayFrom: null, playRetrying: false }
     }
     const trial = Date.parse(s.trialEndsAt)
     const access = Math.max(trial, s.paidUntil ? Date.parse(s.paidUntil) : 0)
@@ -842,7 +1168,12 @@ export class MockApi {
     return {
       state, trialEndsAt: s.trialEndsAt, paidUntil: s.paidUntil, accessUntil: new Date(access).toISOString(), hiddenFrom: new Date(hidden).toISOString(),
       razorpayStatus: s.status, canPay: this.role === 'OWNER' && this.paymentsReady && !autoPay,
-      autoPayFailed: s.status === 'PENDING' || s.status === 'HALTED' || (setUp && !autoPay), ...base,
+      // Row.autoPayFailed: also Google Play retrying a failed renewal (backend #149: then googlePlay false, and it isn't
+      // AutoPay running, so the state is PAID, then GRACE and HIDDEN)
+      autoPayFailed: s.status === 'PENDING' || s.status === 'HALTED' || (setUp && !autoPay) || Boolean(s.playRetrying), ...base,
+      inAppProductId: inApp, googlePlay: false, inAppPayFrom: inApp == null ? null : new Date(access - 15 * 60_000).toISOString(),
+      // Arjun's flag (boolean, never null)
+      playRetrying: Boolean(s.playRetrying),
     }
   }
 
@@ -877,6 +1208,9 @@ export class MockApi {
       customerPhone: this.role === 'BARBER' ? null : (a.customerPhone ?? null),
       // SalonDayService.view: on a walk-in only while the viewer may still add walk-ins
       addedByMe: a.createdBy === this.user.id && (a.kind === 'BLOCK' || this.role !== 'BARBER' || this.walkIns),
+      // api.md 1.6: a kept walk-in's WhatsApp reminder while it waits; null otherwise, once it went or was cancelled
+      whatsAppReminderAt:
+        a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
     delete out.code
     delete out.createdBy
@@ -1068,7 +1402,13 @@ export class MockApi {
       this.otpTryLater = null
       return ok(429, { code: 'TRY_LATER', message: "Many tries for this number today. For its owner's safety, wait a little and try again.", details: {} }, { 'Retry-After': String(wait) })
     }
-    if (p === '/auth/otp/send') return ok(202)
+    // AuthRequests.SendOtp (backend 3861623): phone, captchaToken and the optional app ("CUSTOMER" or "PARTNER": the
+    // SMS then carries that app's hash; missing or unknown: the plain SMS)
+    if (p === '/auth/otp/send') {
+      const unknown = Object.keys((body as Json | undefined) ?? {}).find((k) => !['phone', 'captchaToken', 'app'].includes(k))
+      if (unknown) return fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown })
+      return ok(202)
+    }
     if (p === '/auth/otp/verify') {
       if (body.code !== '123456') return fail(400, 'WRONG_CODE', 'That code is not right. 4 tries left.')
       // A new account (no name yet) has agreed to nothing; one set up by the test before has
@@ -1135,13 +1475,63 @@ export class MockApi {
       return this.kirana.handle(p, method, url, body, { userId: this.user.id, name: this.user.name ?? '', role: this.role, shopName: this.shop.name as string, editLocked: this.editLocked(), status: this.shop.status as string }, (st, j) => ok(st, j), fail)
     }
 
+    // ---------- Grow and Pro (e2e/growPro, backend feat/grow-pro docs/grow-pro/api.md): a salon's people ----------
+    if (this.shop && this.shop.type !== 'KIRANA' && (p.startsWith('/salon/') || p.startsWith('/help/callback'))) {
+      const me = {
+        userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
+        plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
+        // In the free trial (Pro's features, Grow's WhatsApp cap of 150): PlanRules.trialInEffect (backend 85b6629)
+        trial: this.subscription != null && this.planRules().trialInEffect,
+      }
+      // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
+      this.growPro.roster.host = this
+      // Stream C: the walk-in prices a number's loyalty is priced from (Megha)
+      this.growPro.pro.basePrices = () => (this.walkInPricesDown ? null : this.walkInPricesNow())
+      // The counter's two number lookups share one count of 120 an hour per person; 503 SERVICE_BUSY while it can't be
+      // checked (api.md §1.2, backend d5bd0d2: never let through)
+      // POST /salon/walk-ins/prices with a number counts too (backend f91e838, 21R.23); the next this.pricesBusy of them are busy
+      if (method === 'POST' && p === '/salon/walk-ins/prices' && this.pricesBusy > 0) {
+        this.pricesBusy--
+        return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
+      }
+      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number' || p === '/salon/walk-ins/prices')) {
+        if (this.numberReadsBusy > 0) {
+          this.numberReadsBusy--
+          return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
+        }
+        // 120 distinct numbers per person in a window of one hour from the first of them; the same number again is
+        // free (NumberReads with RateLimiter.tryAddDistinct, backend 85b6629: one Redis set that expires an hour after
+        // its first number, all of it at once, never number by number). Retry-After: the set's TTL in seconds
+        const number = MockApi.walkInPhone((body as { phone?: unknown } | undefined)?.phone)
+        if (number) {
+          const now = this.numberReadsNow()
+          let set = this.numberReads.get(this.user.id)
+          if (set && now >= set.endsAt) set = undefined
+          if (!set?.numbers.has(number)) {
+            if (set && set.numbers.size >= 120) {
+              return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.max(1, Math.round((set.endsAt - now) / 1000))) })
+            }
+            if (!set) {
+              set = { numbers: new Set(), endsAt: now + 3_600_000 }
+              this.numberReads.set(this.user.id, set)
+            }
+            set.numbers.add(number)
+          }
+        }
+      }
+      if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
+    }
+
     // ---------- changing the phone number (AuthService.sendPhoneChangeCode, changePhone), in its order ----------
     if (p === '/auth/me/phone/send-code') {
       const phone = normalize(body.newPhone)
       if (!phone) return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
       if (phone === this.user.phone) return fail(400, 'SAME_PHONE', 'This is already your number.')
-      if (++this.phoneChangeTries > 5) return fail(429, 'TOO_MANY_CODES', "You've asked for codes to change your number 5 times today. Try again tomorrow.")
       if (this.takenPhones.has(phone)) return fail(409, 'PHONE_IN_USE', 'This phone number already has its own account')
+      // AuthService.requireSettled (backend 795da3f, Nikhil's follow-up): a sign-in, or an email verified, under 24 hours
+      // ago: not settled yet (adding an email doesn't help: an attacker could add their own)
+      if (this.phoneChangeTooSoonUntil) return this.tooSoon(ok)
+      if (++this.phoneChangeTries > 5) return fail(429, 'TOO_MANY_CODES', "You've asked for codes to change your number 5 times today. Try again tomorrow.")
       // The second code: to the verified email, else to the number the account has now
       const toEmail = this.user.emailVerified
       this.phoneChangeCodes.set(phone, { second: toEmail ? 'EMAIL' : 'PHONE', phoneTries: 0, secondTries: 0 })
@@ -1150,6 +1540,8 @@ export class MockApi {
         : { secondCodeTo: 'PHONE', sentTo: `ending ${this.user.phone.slice(6)}` })
     }
     if (p === '/auth/me/phone') {
+      // Checked again at step 2 (the codes may have been asked for before)
+      if (this.phoneChangeTooSoonUntil) return this.tooSoon(ok)
       if (!body.phoneCode || !body.secondCode) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { secondCode: 'must not be blank' })
       const phone = normalize(body.newPhone)
       if (!phone) return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
@@ -1752,6 +2144,7 @@ export class MockApi {
       }
       if (body.version !== this.shop.version) return shopChanged()
       if (phone === this.user.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'is your own number' })
+      if (this.handoverNotAllowed.has(phone)) return fail(409, 'HANDOVER_NOT_ALLOWED', "A shop can't be handed over to this number. Ask Clozest support if you need help.")
       if (this.ownHandover) return fail(409, 'HANDOVER_PENDING', 'You already asked someone to take over this shop. Cancel that request first.')
       const now = Date.now()
       this.ownHandover = { id: `h${++this.n}`, phone, createdAt: new Date(now).toISOString(), expiresAt: new Date(now + 7 * 86400_000).toISOString() }
@@ -1775,6 +2168,7 @@ export class MockApi {
         h.status = 'DECLINED'
         return ok(204)
       }
+      if (this.handoverNotAllowed.has(this.user.phone)) return fail(409, 'HANDOVER_NOT_ALLOWED', "A shop can't be handed over to this number. Ask Clozest support if you need help.")
       if (this.shop && this.shop.id !== h.shop.id) return fail(409, 'ALREADY_IN_A_SHOP', 'You work in another shop. Leave it first, then accept.')
       h.status = 'ACCEPTED'
       // A helper or barber of this shop is promoted (a barber's own sign-in on his profile goes); anyone else joins as owner
@@ -1985,17 +2379,15 @@ export class MockApi {
       o.endedAt = new Date().toISOString()
       return ok(200, { ...o, state: offerState(o) })
     }
-    // SalonDashboard: the owner only, while DASHBOARD_ENABLED is on
+    // SalonDashboard: the owner only (always on: no switch)
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
-      const on = this.dashboardOn && owner
-      return ok(200, { enabled: on, plan: on ? this.dashboard.plan : null })
+      return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
     }
     if (p === '/salon/dashboard' && method === 'GET') {
-      if (!this.dashboardOn) return fail(404, 'DASHBOARD_OFF', "The dashboard isn't open yet.")
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
-      const view = dashboardView(this.dashboard, url.searchParams.get('week'), url.searchParams.get('month'))
+      const view = dashboardView(this.dashboardState(), url.searchParams.get('week'), url.searchParams.get('month'))
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json
@@ -2482,12 +2874,19 @@ export class MockApi {
       )
     }
     if (p === '/salon/summaries') {
-      // SalonSummaries: anyone of the salon; a field left out stays as it is
+      // SalonSummaries: anyone of the salon; a field left out stays as it is. `weekly` (api.md §5, Megha): the Monday
+      // summary, the owner on Pro (null for anyone else); a PUT with it from anyone else: 403 OWNER_ONLY / 409 PLAN_FEATURE
+      const weeklyHere = this.role === 'OWNER' && this.plansView().plan === 'PRO'
       if (method === 'PUT') {
+        const extra = Object.keys((body ?? {}) as Json).find((k) => !['morning', 'evening', 'weekly'].includes(k))
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra })
+        if (body.weekly !== undefined && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+        if (body.weekly !== undefined && !weeklyHere) return fail(409, 'PLAN_FEATURE', 'This is part of Clozest Grow and Pro.')
         if (typeof body.morning === 'boolean') this.summaries.morning = body.morning
         if (typeof body.evening === 'boolean') this.summaries.evening = body.evening
+        if (typeof body.weekly === 'boolean') this.summaries.weekly = body.weekly
       }
-      return ok(200, { ...this.summaries })
+      return ok(200, { morning: this.summaries.morning, evening: this.summaries.evening, weekly: weeklyHere ? this.summaries.weekly : null })
     }
     if (p === '/salon/walk-ins') {
       if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
@@ -2495,12 +2894,17 @@ export class MockApi {
       if (!key) return fail(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Send an Idempotency-Key.')
       const earlier = this.appointments.find((a) => a.key === key)
       if (earlier) return ok(201, this.view(earlier))
+      // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
+      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay']
+      const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
+      if (walkInUnknown) return fail(400, 'UNKNOWN_FIELD', `'${walkInUnknown}' is not a field of this request`, { field: walkInUnknown })
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { name: 'must be 2 to 60 letters' })
       }
       this.walkInRequests.push(body)
       // SalonDayService.addWalkIn: the total the screen showed must still be the price now (nothing added otherwise)
-      const total = this.walkInPricesNow().filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
+      // Priced for the number (a Pro loyalty reward: api.md §4.3, e2e/growPro/proMock.ts), as the screen showed
+      const total = this.growPro.pro.pricedFor(this.walkInPricesNow(), body.phone, (this.plansView().plan as PlanName) ?? 'START').prices.filter((x) => (body.serviceIds as string[]).includes(x.serviceId as string))
         .reduce((t, x) => t + (x.pricePaise as number), 0)
       if (body.expectedPricePaise != null && body.expectedPricePaise !== total) {
         return fail(409, 'PRICE_CHANGED', 'The price changed just now. Check the new total with the customer, then add again.', { pricePaise: total })
@@ -2510,6 +2914,11 @@ export class MockApi {
         return fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
       }
       if (body.whatsappOk === true && !body.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { whatsappOk: "needs the customer's phone number" })
+      // Grow and Pro (api.md 1.1): the tick's words' version and the birthday, checked before anything is added
+      const waPhone = walkInPhone(body.phone)
+      const waBad = this.growPro.walkIns.checkWalkIn(body, waPhone)
+      if (waBad) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { [waBad.field]: waBad.message })
+      const waPlan = (this.plansView().plan as PlanName) ?? 'START'
       // A later time today (CONFIRMED, its time taken)
       if (body.startAt != null) {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
@@ -2520,9 +2929,12 @@ export class MockApi {
           return fail(409, 'BARBER_BUSY', `${st?.name ?? 'He'} isn't free at that time any more. Pick another time.`, { freeNow: false, freeAt: 'not today' })
         }
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
+        this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
+        kept.whatsAppReminderAt = this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now())
         return ok(201, this.view(kept))
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })
+      this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
       return ok(201, this.view(a))
     }
 
@@ -2635,23 +3047,58 @@ export class MockApi {
     // ---------- the salon's subscription (SubscriptionController) ----------
     if (p === '/shops/me/subscription' && method === 'GET') {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
-      return ok(200, this.subscriptionView())
+      return ok(200, this.subscriptionView(url.searchParams.get('app') === 'play'))
     }
+    // The backend refuses unknown JSON fields (fail-on-unknown-properties): only what each call takes
+    const takes: Record<string, string[]> = {
+      '/shops/me/subscription/checkout': ['externalTransactionToken', 'plan'],
+      '/shops/me/subscription/confirm': ['razorpayPaymentId', 'razorpaySubscriptionId', 'razorpaySignature'],
+      '/shops/me/subscription/plan': ['plan', 'externalTransactionToken'],
+      '/shops/me/subscription/plan/difference': ['changeId', 'razorpayPaymentId', 'razorpayOrderId', 'razorpaySignature'],
+      '/shops/me/subscription/plan/confirm': ['changeId', 'razorpayPaymentId', 'razorpaySubscriptionId', 'razorpaySignature'],
+    }
+    if (method === 'POST' && takes[p] && body && typeof body === 'object') {
+      const unknown = Object.keys(body as Json).find((k) => !takes[p].includes(k))
+      if (unknown) return fail(400, 'UNKNOWN_FIELD', `'${unknown}' is not a field of this request`, { field: unknown })
+    }
+    if (p === '/shops/me/subscription/plan' && method === 'POST') {
+      // SubscriptionController.requirePlanPicksLeft: 10 plan picks an hour per owner, with the checkouts naming a plan
+      const limited = this.hourly(`plan-picks:${this.user.id}`, 10, "You've picked a plan many times in the last hour. Please try again a little later.")
+      if (limited) return ok(429, { code: 'TOO_MANY_REQUESTS', message: limited.message, details: {} }, { 'Retry-After': String(limited.retryAfter) })
+    }
+    if (p.startsWith('/shops/me/subscription/plan') && method === 'POST') return this.planCall(p, body as Json | undefined, ok, fail, url.searchParams.get('app') === 'play')
     if (p === '/shops/me/subscription/checkout' && method === 'POST') {
+      // SubscriptionController (backend 823f1d6): 10 checkouts an hour per owner (Nikhil's F1; stop-autopay left out
+      // of it on purpose, Arjun: an owner can always stop), and a checkout naming a plan is a plan pick too (10 an hour)
+      const limited = this.hourly(`autopay-calls:${this.user.id}`, 10, "You've opened or stopped AutoPay many times in the last hour. Please try again a little later.")
+        ?? (typeof (body as Json | undefined)?.plan === 'string' && ((body as Json).plan as string).trim() ? this.hourly(`plan-picks:${this.user.id}`, 10, "You've picked a plan many times in the last hour. Please try again a little later.") : null)
+      if (limited) return ok(429, { code: 'TOO_MANY_REQUESTS', message: limited.message, details: {} }, { 'Retry-After': String(limited.retryAfter) })
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
       if (!this.paymentsReady) return fail(503, 'SUBSCRIPTIONS_OFF', "Payments aren't set up yet. Please try again later.")
       const s = this.subscription
       if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
       if (this.subscriptionView().state === 'AUTOPAY') return fail(409, 'ALREADY_SUBSCRIBED', 'AutoPay is already on for your salon. Nothing more to do.')
-      // The same one again within the hour (a closed checkout, a second tap); else a new one, any old one still live
-      // at Razorpay cancelled first
-      if (!(s.subscriptionId && s.status === 'CREATED' && Date.now() - s.madeAt < 3_600_000)) {
+      const asked = (body as Json | undefined)?.plan as string | undefined
+      if (asked !== undefined && !['START', 'GROW', 'PRO'].includes(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
+      // SubscriptionService.checkoutPlan (Pooja's M6): the plan asked, else the one picked before, else (Google Play
+      // retrying) the Play purchase's (Grow here); none: 409 PLAN_NEEDED, never Grow by default
+      const plan = asked ?? s.plan ?? (s.playRetrying ? 'GROW' : null)
+      if (plan == null) return fail(409, 'PLAN_NEEDED', 'Update the app to pick your plan.')
+      if (this.planPrices[plan] == null) return fail(409, 'PLAN_NOT_OFFERED', "This plan isn't available yet.")
+      if (this.planChange && ['OPEN', 'PAID', 'APPROVED'].includes(this.planChange.status)) {
+        if (this.planChange.startedAt) return fail(409, 'PLAN_CHANGE_WAITING', 'A change to your plan was made on another phone and is still being confirmed. Wait a few minutes, then try again.', { plan: this.planChange.toPlan, status: this.planChange.status, startedAt: this.planChange.startedAt })
+        this.planChange.status = 'REPLACED'
+      }
+      // The same one again within the hour (a closed checkout, a second tap) for the same plan; else a new one, any
+      // old one still live at Razorpay cancelled first
+      if (!(s.subscriptionId && s.status === 'CREATED' && Date.now() - s.madeAt < 3_600_000 && (s.plan ?? 'GROW') === plan)) {
         if (s.subscriptionId && !['CANCELLED', 'COMPLETED', 'EXPIRED'].includes(s.status ?? '')) this.razorpayCancelled.push(s.subscriptionId)
         this.razorpaySubscriptionsMade++
         s.subscriptionId = `sub_E2E${this.razorpaySubscriptionsMade}`
         s.status = 'CREATED'
         s.madeAt = Date.now()
+        s.plan = plan
       }
       const v = this.subscriptionView()
       const first = Date.parse(v.accessUntil as string) > Date.now() + 15 * 60_000 ? (v.accessUntil as string) : null
@@ -2659,7 +3106,7 @@ export class MockApi {
       const day = (iso: string) => new Date(Date.parse(iso) + IST).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
       return ok(200, {
         keyId: 'rzp_test_e2e', subscriptionId: s.subscriptionId, name: 'Clozest',
-        description: `Salon subscription: ₹500 a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
+        description: `${({ START: 'Clozest Start', GROW: 'Clozest Grow', PRO: 'Clozest Pro' } as Json)[plan]}: ₹${this.planPrices[plan]} a month, first payment ${first ? `on ${day(first)}` : 'today'}`,
         image: 'https://partner.clozest.in/icon-512.png', themeColor: '#0A1F44',
         prefill: { name: this.user.name ?? '', email: this.user.email ?? '', contact: this.user.phone }, firstChargeAt: first,
         testMode: !this.liveKeys,
@@ -2677,6 +3124,23 @@ export class MockApi {
         return fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
       }
       if (!s.status || s.status === 'CREATED') s.status = 'AUTHENTICATED'
+      return ok(200, this.subscriptionView())
+    }
+    // M2 (Arjun, not built yet: the names as decided): the owner stops the Razorpay AutoPay; no body; the View back,
+    // the paid month kept; the same 200 for a double tap, one already stopped or no AutoPay at all
+    if (p === '/shops/me/subscription/stop-autopay' && method === 'POST') {
+      this.stopAutoPayCalls++
+      if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
+      if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
+      const s = this.subscription
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (this.stopInGooglePlay) return fail(409, 'STOP_IN_GOOGLE_PLAY', 'Your AutoPay is through Google Play: stop it in the Play Store.')
+      // SubscriptionService.stopRazorpay: any live subscription (a failed charge Razorpay retries too) is cancelled
+      // (Razorpay confirms later: autoPayStopPending); AutoPay no longer runs
+      if (s.status && ['CREATED', 'AUTHENTICATED', 'ACTIVE', 'PENDING', 'HALTED'].includes(s.status)) {
+        s.status = 'CANCELLED'
+        this.autoPayStopPending = true
+      }
       return ok(200, this.subscriptionView())
     }
     return fail(404, 'NOT_FOUND', `No mock for ${method} ${p}`)

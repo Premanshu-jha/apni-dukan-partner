@@ -1,7 +1,9 @@
 import { languageChosen } from '../i18n'
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { Loading } from '../components/ui'
+import { ErrorState, Loading } from '../components/ui'
+import { messageOf } from '../api/errors'
+import { type Feature, featurePlan, featureRoles, planHas, usePlanFeatures } from '../features/subscription/features'
 import { isApp } from '../lib/platform'
 import { useShop } from '../api/shop'
 import type { ShopRole, ShopType } from '../api/types'
@@ -107,6 +109,24 @@ export function RoleOnly({ roles }: { roles: ShopRole[] }) {
   const shop = useShop()
   // Today says why they landed there, and who can open it (never a silent jump)
   if (!roles.includes(shop.myRole)) return <Navigate to="/" replace state={{ refused: refusedFor(roles) }} />
+  return <Outlet />
+}
+
+/**
+ * Screens of a Grow or Pro feature (features.ts): opened only on a plan, and by a role, that has it. Anyone else goes
+ * home (a message or an old link to a screen the salon's plan no longer has); while the plan is read, the screen
+ * waits; a failed read says so with Try again (never a silent jump).
+ */
+export function PlanOnly({ feature }: { feature: Feature }) {
+  const f = usePlanFeatures()
+  if (f.pending) return <Loading />
+  if (f.error) return <ErrorState message={messageOf(f.error)} onRetry={f.retry} />
+  // Today says why (Ananya's review): the plan the screen comes with, with See plans; or, on a plan that has it, who may
+  // open it (as RoleOnly)
+  if (!f.sees(feature)) {
+    const state = planHas(f.plan, feature) ? { refused: refusedFor(featureRoles(feature)) } : { refusedPlan: featurePlan(feature) }
+    return <Navigate to="/" replace state={state} />
+  }
   return <Outlet />
 }
 

@@ -4,7 +4,8 @@ import { useShop } from '../../api/shop'
 import { Banner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
-import { dayIst, daysLeft, payByDay, whatEnded } from './text'
+import { dayIst, daysLeft, payByDay, playRetrying, whatEnded } from './text'
+import { priceOf } from './plans'
 
 /**
  * On Today: the owner's reminder in the last week of the trial or paid month (nothing while AutoPay is on), a failed
@@ -30,10 +31,12 @@ export function SubscriptionBanner() {
   }
   const who = shop.ownerName
   // Printed as it is ("₹1500"), not grouped
-  const price = String(s.pricePerMonth)
+  // Printed only after a paid month (its own plan's); with no paid month the plan is yet to pick: no price
+  const price = priceOf(s.plans, s.plans.plan)
   // The Play Store app before in-app paying is set up (Google Play's rules), or before its paying starts (the free or
   // paid time is over): the link only shows the details
-  const app = isApp() && (!s.inAppProductId || (s.inAppPayFrom != null && Date.parse(s.inAppPayFrom) > Date.now()))
+  // Google Play retrying a failed renewal in the app: no other way to pay there for now (P60), so Details too
+  const app = isApp() && (!s.inAppProductId || (s.inAppPayFrom != null && Date.parse(s.inAppPayFrom) > Date.now()) || playRetrying(s))
   const link = (label: string) => (
     <Link to="/subscription" className="font-medium underline">
       {app ? t('subscription.details') : label}
@@ -63,7 +66,10 @@ export function SubscriptionBanner() {
       <Banner tone={s.enforced ? 'warn' : 'info'} live={false}>
         {s.enforced
           ? t('subscription.bannerEndedPayBy', { what: whatEnded(s), day: payByDay(s) })
-          : t('subscription.bannerEndedPay', { what: whatEnded(s), price })}{' '}
+          : s.paidUntil
+            ? t('subscription.bannerEndedPay', { what: whatEnded(s), price })
+            : // No paid month yet: the plan is his to pick, so no price (never the trial plan's as if it were due)
+              t('subscription.bannerEndedPick', { what: whatEnded(s) })}{' '}
         {link(s.paymentsReady ? t('subscription.payNow') : t('subscription.details'))}
       </Banner>
     )
@@ -73,20 +79,21 @@ export function SubscriptionBanner() {
   if (s.autoPayFailed) {
     return (
       <Banner tone="warn" live={false}>
-        {t('subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
+        {t(playRetrying(s) ? (isApp() ? 'subscription.bannerPlayRetryingApp' : 'subscription.bannerPlayRetrying') : 'subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
       </Banner>
     )
   }
   if (daysLeft(s.accessUntil!) > 7) return null
+  // The trial's last week asks him to pick his plan (no one price); a paid month's names its own plan's price
   return (
     <Banner tone="info" live={false}>
       {t(
         isApp()
           ? s.state === 'TRIAL'
-            ? 'subscription.bannerTrialEndsApp'
+            ? 'plans.bannerTrialEndsApp'
             : 'subscription.bannerPaidEndsApp'
           : s.state === 'TRIAL'
-            ? 'subscription.bannerTrialEnds'
+            ? 'plans.bannerTrialEnds'
             : 'subscription.bannerPaidEnds',
         { day: dayIst(s.accessUntil!), price },
       )}{' '}

@@ -115,5 +115,5 @@ test('the You tab keeps only what is rare; the morning and evening messages swit
   await expect(morning).toBeChecked()
   await morning.click()
   await expect(morning).not.toBeChecked()
-  expect(api.summaries).toEqual({ morning: false, evening: true })
+  expect(api.summaries).toEqual({ morning: false, evening: true, weekly: true })   // the Monday one (Pro owner) untouched
 })

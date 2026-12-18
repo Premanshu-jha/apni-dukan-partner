@@ -23,6 +23,8 @@ export const MESSAGE_SCREENS: readonly string[] = [
   '/register/photos',
   '/handover',
   '/invites',
+  // SUBSCRIPTION_NEW_PLANS (the plans and the changed terms, backend #129): the terms page
+  '/terms',
 ]
 
 /**

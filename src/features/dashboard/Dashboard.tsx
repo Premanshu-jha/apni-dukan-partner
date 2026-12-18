@@ -1,7 +1,7 @@
+import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { useQueryClient } from '@tanstack/react-query'
-import { salonKeys, useDashboard } from '../../api/salon'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useDashboard } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
 import type { BusyWindow, DashboardDay, DashboardView, SalonPlan } from '../../api/types'
@@ -74,13 +74,6 @@ export function Dashboard() {
   useEffect(() => {
     if (refused) setParams({}, { replace: true })
   }, [refused, setParams])
-  // Switched off since the tab was shown: read the status again, so the tab goes too (not only this screen)
-  const off = isApiError(dash.error, 'DASHBOARD_OFF')
-  const queryClient = useQueryClient()
-  useEffect(() => {
-    if (off) void queryClient.invalidateQueries({ queryKey: salonKeys.dashboardStatus })
-  }, [off, queryClient])
-  if (off) return <Navigate to="/salon/day" replace />
 
   const head = (
     <div className="min-w-0">
@@ -89,10 +82,13 @@ export function Dashboard() {
       {data && <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p>}
     </div>
   )
+  // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
+  const next = <LeaveRequestsCard />
   if (dash.isPending) {
     return (
       <Page>
         {head}
+        {next}
         <Loading />
       </Page>
     )
@@ -101,6 +97,7 @@ export function Dashboard() {
     return (
       <Page>
         {head}
+        {next}
         <ErrorState message={messageOf(dash.error)} onRetry={() => void dash.refetch()} />
       </Page>
     )
@@ -109,6 +106,7 @@ export function Dashboard() {
     return (
       <Page>
         {head}
+        {next}
         <EmptyState
           title={t('dash.emptyTitle')}
           body={t('dash.emptyBody')}
@@ -133,6 +131,7 @@ export function Dashboard() {
   return (
     <Page>
       {head}
+      {next}
       {failed && (isApiError(dash.error, 'NETWORK')
         ? <Banner tone="warn">{t('dash.offlineKept', { time: timeIst(data.readAt) })}</Banner>
         : <ErrorBanner message={messageOf(dash.error)} />)}

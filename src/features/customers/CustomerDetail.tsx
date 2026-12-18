@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { useCustomerVisits } from '../../api/salon'
 import { isApiError, messageOf } from '../../api/errors'
@@ -9,6 +10,10 @@ import { dateOfIst, dateTimeIst, fullDate } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
 import { serviceName } from '../../lib/serviceName'
 import { cameFrom } from '../shop/Register'
+import { usePlanFeatures } from '../subscription/features'
+import { useCustomerWhatsApp } from '../../api/whatsapp'
+import { useCustomerWhatsAppParts } from './CustomerWhatsApp'
+import { CustomerLoyaltyRow } from '../loyalty/counter'
 
 /**
  * One customer (owner and helpers): how often and when they came, their usual services, and every visit, newest first,
@@ -39,7 +44,7 @@ export function CustomerDetail() {
         <ErrorState message={messageOf(visits.error)} onRetry={() => visits.refetch()} />
       ) : (
         <>
-          {customer && <Summary customer={customer} />}
+          {customer && <Summary id={id} customer={customer} />}
           <h2 className="font-display text-lg font-semibold">{t('customers.visitsTitle')}</h2>
           <div ref={pager.listRef} aria-busy={visits.isFetchingNextPage}>
             <ul className="flex flex-col gap-2">
@@ -72,8 +77,14 @@ export function CustomerDetail() {
   )
 }
 
-function Summary({ customer: c }: { customer: Customer }) {
+function Summary({ id, customer: c }: { id: string; customer: Customer }) {
   const t = useT()
+  // Grow and Pro: the WhatsApp and Birthday rows (C01–C07); nothing of them on Start or before the plan is known
+  const plan = usePlanFeatures()
+  const wa = plan.sees('WHATSAPP')
+  const rows = useCustomerWhatsApp(id, wa)
+  const parts = useCustomerWhatsAppParts(id, c.name ?? t('ratings.customer'), rows)
+  const shown = wa ? parts : { rows: [], actions: [], sheetNode: null }
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -87,6 +98,13 @@ function Summary({ customer: c }: { customer: Customer }) {
         <dd className="font-medium">{fullDate(dateOfIst(c.lastVisitAt))}</dd>
         <dt className="text-muted">{t('customers.firstLabel')}</dt>
         <dd>{fullDate(dateOfIst(c.firstVisitAt))}</dd>
+        {shown.rows.map((r) => (
+          <Fragment key={r.label}>
+            <dt className="text-muted">{r.label}</dt>
+            <dd className="min-w-0 break-words">{r.value}</dd>
+          </Fragment>
+        ))}
+        <CustomerLoyaltyRow customer={c} />
       </dl>
       {c.usual.length > 0 && (
         <p className="text-sm">
@@ -101,6 +119,8 @@ function Summary({ customer: c }: { customer: Customer }) {
           {t('day.callPhone', { phone: formatPhone(c.phone) })}
         </a>
       )}
+      {shown.actions}
+      {shown.sheetNode}
     </Card>
   )
 }

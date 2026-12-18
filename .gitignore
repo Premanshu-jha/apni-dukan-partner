@@ -36,3 +36,7 @@ playwright-report
 
 # The kirana build of the end-to-end tests (playwright.config.ts)
 dist-kirana
+
+# Python bytecode (scripts/policy)
+__pycache__/
+*.pyc

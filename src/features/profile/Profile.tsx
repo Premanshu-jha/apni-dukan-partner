@@ -330,7 +330,8 @@ function SubscriptionRow() {
   const sub = useSubscription()
   if (!sub.data || shop.status === 'SUSPENDED') return null
   return (
-    <Link to="/subscription" aria-label={t('profile.subscription')} className="block">
+    // Named by its own words (the plan and the line), so a screen reader reads them too
+    <Link to="/subscription" className="block">
       <Card className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">{t('profile.subscription')}</p>

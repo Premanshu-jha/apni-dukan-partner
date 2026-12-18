@@ -12,10 +12,74 @@ function read(lang: string): Messages {
 }
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
 const texts = (e: unknown): string[] => (typeof e === 'string' ? [e] : Object.values(e as Record<string, string>))
+/**
+ * Pooja's 18 Dec English (the ₹5 check, H1) names {day} twice in these; until Lakshmi's translations come, a language
+ * may still name it once: the same blanks, only fewer times. Nothing else is let through. Empty this once they land.
+ */
+const ENGLISH_AHEAD = new Set<string>([])
+const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',')
+
+/**
+ * Texts that are rightly the same as English in every language: names and terms (the brand, the plans' names, UPI,
+ * WhatsApp, FSSAI, MRP, AM/PM), examples to type (an email, a phone number), and the map's legal attribution.
+ * Anything else the same as English is an English text left untranslated (Deepak's review: about 15 slipped through).
+ */
+const SAME_AS_ENGLISH = new Set([
+  'about.contactCin', // "CIN": the company's identity number's name
+  'auth.brandName', 'auth.brandPartner', 'register.appName', // the app's name
+  'plans.start', 'plans.grow', 'plans.pro', // the plans' names (Clozest Start, Grow, Pro)
+  'auth.emailPlaceholder', 'auth.phonePlaceholder', // examples to type
+  'customers.waLabel', // WhatsApp
+  'day.clockAm', 'day.clockPm', // AM and PM after a time, as the app writes times
+  'kiranaCounter.upi', 'kiranaCounter.upiAria', 'kiranaProducts.paidByUpi', 'kiranaProducts.upiTitle', 'kiranaRegister.upiTitle', 'kiranaRegister.reviewUpiId', 'register.stepUpi', // UPI, UPI ID
+  'kiranaRegister.reviewFssai', 'kiranaSetup.mrp', // FSSAI, MRP
+  'ui.mapAttribution', // © OpenStreetMap contributors: the licence's own words
+])
+
+/**
+ * Untranslated now, sent to Lakshmi in one batch (18 Dec): each comes out of this list with her words. A new English
+ * text left in another language is never added here; it fails.
+ */
+const PENDING_LAKSHMI = new Set<string>([])
+
+/**
+ * English changed and its translations not yet (sent to Lakshmi, 18 Dec): the other languages keep their earlier text,
+ * and with it the earlier blanks named here (loyalty.terms: {every} until her {nth}). Out of this list with her words.
+ */
+const ENGLISH_CHANGED: Record<string, string[]> = {}
+
+/** Words to translate in a text: what is left once the blanks ({x}) and everything but letters are taken out. */
+const words = (s: string) => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '')
 
 describe('languages', () => {
   const en = read('en')
   const others = LANGUAGES.map((l) => l.code).filter((c) => c !== 'en')
+
+  it.each(others)('%s translates every text with words in it (none left as the English, names and terms aside)', (lang) => {
+    const mine = read(lang)
+    const same: string[] = []
+    for (const [area, entries] of Object.entries(en)) {
+      for (const [key, value] of Object.entries(entries)) {
+        const id = `${area}.${key}`
+        if (SAME_AS_ENGLISH.has(id) || PENDING_LAKSHMI.has(id)) continue
+        const theirs = mine[area]?.[key]
+        if (theirs === undefined) continue // the test below says it is missing
+        const pairs: Array<[string, string | undefined]> = typeof value === 'string'
+          ? [[value, typeof theirs === 'string' ? theirs : undefined]]
+          : Object.entries(value as Record<string, string>).map(([form, v]) => [v, typeof theirs === 'string' ? undefined : (theirs as Record<string, string>)[form]])
+        if (pairs.some(([e, x]) => x !== undefined && x === e && words(e) !== '')) same.push(id)
+      }
+    }
+    expect(same).toEqual([])
+  })
+
+  it('the pending list holds only texts still the same as English somewhere (out once translated everywhere)', () => {
+    const done = [...PENDING_LAKSHMI].filter((id) => {
+      const [area, key] = id.split('.')
+      return others.every((lang) => JSON.stringify(read(lang)[area]?.[key]) !== JSON.stringify(en[area]?.[key]))
+    })
+    expect(done).toEqual([])
+  })
 
   it.each(others)('%s has every text English has, with the same blanks to fill', (lang) => {
     const mine = read(lang)
@@ -32,12 +96,14 @@ describe('languages', () => {
         for (const text of texts(theirs)) {
           if (!text.trim()) problems.push(`${lang}/${area}.${key} is empty`)
           for (const p of placeholders(text).split(',').filter(Boolean)) {
-            if (!want.includes(p)) problems.push(`${lang}/${area}.${key} has an unknown blank {${p}}`)
+            if (!want.includes(p) && !(ENGLISH_CHANGED[`${area}.${key}`] ?? []).includes(p)) problems.push(`${lang}/${area}.${key} has an unknown blank {${p}}`)
           }
         }
         const other = typeof theirs === 'string' ? theirs : theirs.other
         const enOther = typeof value === 'string' ? value : value.other
-        if (placeholders(other) !== placeholders(enOther)) {
+        const ahead = ENGLISH_AHEAD.has(`${area}.${key}`) && unique(placeholders(other)) === unique(placeholders(enOther))
+        const changed = `${area}.${key}` in ENGLISH_CHANGED
+        if (placeholders(other) !== placeholders(enOther) && !ahead && !changed) {
           problems.push(`${lang}/${area}.${key} blanks differ: {${placeholders(other)}} vs {${placeholders(enOther)}}`)
         }
       }
@@ -66,7 +132,11 @@ describe('languages', () => {
     for (const lang of readdirSync(root).filter((d) => !d.includes('.'))) {
       for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
         const text = readFileSync(join(root, lang, f), 'utf8')
-        for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) glued.push(`${lang}/${f}: ${m[0]}`)
+        for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) {
+          // An ordinal ending belongs to its number: "6वीं", "6ನೇ", "6వ", "6व्या", never "6 वीं"
+          if (/^\{(every|count)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
+          glued.push(`${lang}/${f}: ${m[0]}`)
+        }
       }
     }
     expect(glued).toEqual([])

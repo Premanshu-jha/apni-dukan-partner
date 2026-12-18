@@ -13,6 +13,7 @@ import { language, useT } from '../../i18n'
 import { helpHref } from '../help/links'
 import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
+import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
 import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
@@ -30,6 +31,8 @@ import { Tips, tipsKey } from '../guide/Tips'
 import { useSeen } from '../guide/storage'
 import { useLanguageOffer } from '../guide/languageOffer'
 import { PriceLine } from './PriceLine'
+import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
+import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
 
 /**
  * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
@@ -113,7 +116,8 @@ export function Today() {
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
   const location = useLocation()
-  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
+  // wa: its WhatsApp reminder is waiting (the walk-in answer's whatsAppReminderAt, W07)
+  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string; wa?: boolean } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
     if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
@@ -251,7 +255,16 @@ export function Today() {
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
-      {kept && <Banner tone="good">{t('day.walkInKeptDone', kept)}</Banner>}
+      {kept && (
+        <Banner tone="good">
+          <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
+          {kept.wa && <p className="mt-1">{t('day.walkInKeptWa')}</p>}
+        </Banner>
+      )}
+      {/* Grow: a barber's leave request just sent (L04) */}
+      <LeaveSentBanner />
+      {/* Grow: leave requests waiting for the owner's answer, one tap to Barbers' week */}
+      <LeaveRequestsCard />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
@@ -324,6 +337,8 @@ export function Today() {
             </div>
           )}
           {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} />}
+          {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
+          {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {live.length === 0 ? (
             <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
           ) : (
@@ -355,6 +370,8 @@ export function Today() {
       {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
+      {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
+      {!suspended && <LoyaltyOnCard />}
 
       {open && (
         <AppointmentSheet
@@ -419,6 +436,8 @@ function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; dat
           {t('day.addBreak')}
         </Button>
       )}
+      {/* Grow: a barber asks the owner for leave, its own button beside Add break (L01); gone while one waits */}
+      {barber && <AskLeaveButton />}
     </div>
   )
 }

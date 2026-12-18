@@ -315,8 +315,10 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await page.getByLabel('Haircut').check()
   await page.getByRole('button', { name: /Ravi/ }).click()
   await page.getByLabel("Customer's name (optional)").fill('Venu')
-  const tick = page.getByLabel('Customer is OK with WhatsApp reminders from Clozest for this salon')
+  const tick = page.getByRole('checkbox', { name: /Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon/ })
   await expect(tick).toHaveCount(0)
+  // Pooja's M5: under the number, ask first and how long it is kept (read with the field)
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveAccessibleDescription('Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).')
   await page.getByLabel("Customer's mobile number (optional)").fill('12345')
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page.getByText('Enter a 10-digit Indian mobile number')).toBeVisible()
@@ -324,7 +326,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await expect(page.getByLabel("Customer's mobile number (optional)")).toBeFocused()
 
   await page.getByLabel("Customer's mobile number (optional)").fill('+91 98480 12345')
-  await expect(page.getByText('Ask them first. Tick only if they say yes. Reminders start later.')).toBeVisible()
+  await expect(page.getByText('Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18.')).toBeVisible()
   await expect(tick).not.toBeChecked()
   // A changed number unticks it (the yes was for the number they gave)
   await tick.check()
@@ -334,7 +336,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await tick.check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(api.walkInRequests.at(-1)).toMatchObject({ name: 'Venu', phone: '9848012345', whatsappOk: true })
+  expect(api.walkInRequests.at(-1)).toMatchObject({ name: 'Venu', phone: '9848012345', whatsappOk: true, waWords: '2026-12-17' })
 })
 
 test('a walk-in without a number sends neither field', async ({ page, context, api }) => {

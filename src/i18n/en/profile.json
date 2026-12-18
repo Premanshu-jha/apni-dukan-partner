@@ -124,5 +124,7 @@
   "summariesIntro": "Messages about your day:",
   "summaryMorning": "Morning (8 am): today's bookings",
   "summaryEvening": "Evening (8 pm): tomorrow's bookings",
-  "linkSalonTab": "Services, hours, team, offers: in the {salon} tab"
+  "linkSalonTab": "Services, hours, team, offers: in the {salon} tab",
+  "summaryWeekly": "Monday (8 am): last week's numbers",
+  "phoneChangeTooSoon": "For your safety, you can change your number after {time}."
 }

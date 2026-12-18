@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 
 // The screens a message may open: a copy of MESSAGE_SCREENS and KIRANA_SCREENS in src/lib/messageLinks.ts (sw.test.ts
 // checks they agree). A kirana's are sent only when the backend's kirana switch is on, which goes with the app's.
-const MESSAGE_SCREENS = ['/subscription', '/setup', '/setup/document', '/setup/address', '/register/photos', '/handover', '/invites']
+const MESSAGE_SCREENS = ['/subscription', '/setup', '/setup/document', '/setup/address', '/register/photos', '/handover', '/invites', '/terms']
 const KIRANA_SCREENS = ['/kirana/licences', '/register/licences']
 const SHOP_NEWS_SCREEN = '/more'
 const FIX_SCREEN = '/setup?fix=1'

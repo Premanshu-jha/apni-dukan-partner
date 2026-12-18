@@ -36,16 +36,21 @@ export const BUSINESS = {
   website: 'https://partner.clozest.in',
   /** The customer app, where customers find salons and book */
   customerSite: 'https://clozest.in',
-  /** The salons' monthly price, in rupees, and the free trial before it */
-  salonPricePerMonth: 500,
+  /** The three plans' monthly prices, in rupees (Premanshu, 16 Dec 2026), and the free trial before them, which gives Pro (backend #142) */
+  plans: { start: 499, grow: 999, pro: 1999 },
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "11 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "17 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-11',
+  policiesUpdated: '2026-12-17',
 } as const
+
+/** A plan's monthly price as the policies show it, with en-IN grouping: "499", "1,999" (never "1999"). */
+export function planPrice(plan: keyof typeof BUSINESS.plans): string {
+  return BUSINESS.plans[plan].toLocaleString('en-IN')
+}
 
 /** "Clozest is operated by Clozest Network Private Limited." — the line every public page carries. */
 export const OPERATED_BY = `${BUSINESS.brand} is operated by ${BUSINESS.operator}.`

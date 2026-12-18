@@ -51,5 +51,13 @@
   "aboutMessage": "அந்த மெசேஜ் இதைப் பற்றியது: {title}",
   "olderFailed": "பழைய செய்திகளை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
   "refreshFailed": "உங்கள் செய்திகளைப் புதுப்பிக்க முடியவில்லை. நீங்கள் பார்ப்பது சற்று பழையதாக இருக்கலாம்.",
-  "markFailed": "படித்ததாகக் குறிக்க முடியவில்லை. மீண்டும் முயலவும்."
+  "markFailed": "படித்ததாகக் குறிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+  "typeSALON_LEAVE_REQUESTED": "லீவு கோரிக்கை",
+  "typeSALON_LEAVE_APPROVED": "உங்கள் லீவுக்கு அனுமதி கிடைத்தது",
+  "typeSALON_LEAVE_DECLINED": "உங்கள் லீவு கோரிக்கைக்கு அனுமதி கிடைக்கவில்லை",
+  "typeSALON_WEEK_SUMMARY": "போன வாரம்",
+  "typeSALON_LEAVE_CLOSED": "லீவு கோரிக்கை மூடப்பட்டது",
+  "typeSALON_LEAVE_LAPSED": "லீவு கோரிக்கைக்குப் பதில் வரவில்லை",
+  "typeSUBSCRIPTION_NEW_PLANS": "புதிய பிளான்கள்",
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest உங்கள் AutoPay-ஐ நிறுத்தியது"
 }

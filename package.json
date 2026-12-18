@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint src",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"src/**/*.scale.test.tsx\" && vitest run --no-file-parallelism src/features/day/Today.scale.test.tsx",
     "preview": "vite preview",
     "e2e": "playwright test",
     "icons": "node scripts/icons.mjs",
