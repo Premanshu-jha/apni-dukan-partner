@@ -94,7 +94,7 @@ export function PlanChoice({
   above: line,
 }: {
   p: PlansView
-  picked: PlanName
+  picked: PlanName | null
   onPick: (plan: PlanName) => void
   pills: (plan: PlanName) => Pill[]
   intro?: boolean

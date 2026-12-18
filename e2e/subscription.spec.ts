@@ -13,7 +13,11 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
 
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()
   await expect(page.getByText('Clozest Pro', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
+  // Nothing preselected (P56): the button waits for the owner's own tap
+  await expect(page.getByRole('radio')).toHaveCount(3)
+  for (const r of await page.getByRole('radio').all()) await expect(r).not.toBeChecked()
+  await expect(page.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+  await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check()
   await expect(page.getByText(/Nothing is taken today: the first ₹1999 on/)).toBeVisible()
   await expect(page.getByText('Test mode: nothing real is charged.')).toBeVisible()
   await page.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }).click()
@@ -45,6 +49,7 @@ test('after the trial: a failed payment says so, closing says nothing, and a tap
   await page.goto('/salon/day')
   await expect(page.getByText(/Your free trial has ended: pay by .* to stay visible to customers/)).toBeVisible()
   await page.goto('/subscription')
+  await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check() // nothing preselected after the trial (P56)
   await page.getByRole('button', { name: 'Pay ₹1999' }).click()
   const checkout = page.getByRole('dialog', { name: 'Razorpay checkout' })
   await expect(checkout).toContainText('first payment today')
@@ -86,6 +91,7 @@ test('approved at Razorpay but the answer never reached us: no second payment of
   api.subscription!.trialEndsAt = new Date(Date.now() - DAY).toISOString()
   api.dropNextConfirm = true
   await page.goto('/subscription')
+  await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check() // nothing preselected after the trial (P56)
   await page.getByRole('button', { name: 'Pay ₹1999' }).click()
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText("You approved the payment. We're checking it with Razorpay: please don't pay again.")).toBeVisible()
@@ -104,6 +110,7 @@ test('a failed AutoPay payment is shown on Today, and paying again cancels the o
   await expect(page.getByText(/Your AutoPay payment didn't go through/)).toBeVisible()
   await page.getByRole('link', { name: 'Details' }).click()
   await expect(page.getByText(/Check your bank or UPI app has money and AutoPay is on/)).toBeVisible()
+  await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check() // in the trial nothing is preselected (P56)
   await page.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }).click()
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
   await expect(page.getByText(/^AutoPay is on\./)).toBeVisible()

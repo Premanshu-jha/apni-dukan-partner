@@ -154,7 +154,7 @@ describe('the Subscription page', () => {
     expect(screen.queryByRole('button', { name: /Pay|AutoPay|Change plan/ })).toBeNull()
   })
 
-  it('in the trial (Pro): one radio group, Pro picked "In your free trial"; picking Start changes the price in and under the button', async () => {
+  it('in the trial (Pro): one radio group, nothing preselected (P56), Pro carries "In your free trial"; picking Start changes the price in and under the button', async () => {
     state.sub = trialSub()
     state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1', firstChargeAt: NEXT })
     state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
@@ -162,10 +162,20 @@ describe('the Subscription page', () => {
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(3)
     expect(new Set(radios.map((r) => r.getAttribute('name'))).size).toBe(1)
-    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
+    // Nothing preselected (P56): no radio checked, the button waits, no price under it
+    radios.forEach((r) => expect(r).not.toBeChecked())
+    expect(screen.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /Set up AutoPay|Pay ₹/ })).toBeNull()
+    expect(screen.queryByText(/Nothing is taken today/)).toBeNull()
     expect(screen.getByText('In your free trial')).toBeInTheDocument()
     expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Pro.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).toBeInTheDocument()
+    // Pooja's condition: the three cards equal in size and emphasis (the one pill apart), and Pro never "recommended"
+    expect(new Set(radios.map((r) => r.closest('label')!.className)).size).toBe(1)
+    expect(document.body).not.toHaveTextContent(/recommend/i)
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Pick a plan above first' })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
     expect(screen.getByText(/the first ₹499 on 29 Dec 2026/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
@@ -244,13 +254,13 @@ describe('the Subscription page', () => {
       ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
       ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; a Monday summary'],
       ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
-      ['Priority support', 'We reply to Pro salons first, and call you back when you ask'],
+      ['Priority support', 'We answer Pro salons first, and the owner can ask us to call back'],
     ]) {
       expect(screen.getAllByText(how)[0].closest('li')).toHaveTextContent(word)
     }
     expect(screen.getAllByText('In every plan: offers, walk-ins, ratings and closed days.').length).toBeGreaterThan(0)
     // WhatsApp not known to go out here: Smart reminders promises no WhatsApp
-    expect(screen.getAllByText("Come-back reminders timed to each customer's own visits")[0].closest('li')).toHaveTextContent('Smart reminders')
+    expect(screen.getAllByText("Come-back reminders timed to each customer's own gap between visits, once they have come 3 times")[0].closest('li')).toHaveTextContent('Smart reminders')
     expect(screen.queryByText(/WhatsApp reminders and birthday wishes/)).toBeNull()
   })
 
@@ -277,7 +287,7 @@ describe('the Subscription page', () => {
     expect(screen.queryByRole('radio')).toBeNull()
   })
 
-  it('after the trial (Pro) ended unpaid (website): Start’s features, data kept; Pro picked, "Your trial plan", Pay ₹1999', () => {
+  it('after the trial (Pro) ended unpaid (website): Start’s features, data kept; nothing preselected (P56), Pro carries "Your trial plan"; Pay ₹1999 after the tap', () => {
     state.sub = sub(
       { state: 'GRACE', paidUntil: null, trialEndsAt: '2026-12-13T04:30:00Z', accessUntil: '2026-12-13T04:30:00Z', hiddenFrom: '2026-12-16T18:30:00Z', razorpayStatus: null, canPay: true },
       { plan: 'START', trialPlan: 'PRO', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
@@ -285,9 +295,12 @@ describe('the Subscription page', () => {
     show()
     expect(screen.getByText('Clozest Start', { selector: 'p.text-2xl' })).toBeInTheDocument()
     expect(screen.getByText('Until you pay, your salon has the features of Clozest Start. Nothing is deleted.')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
+    screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked())
     expect(screen.getByText('Your trial plan')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pick a plan above first' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /^Pay ₹/ })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeEnabled()
   })
 
   it('a helper: the plan to read and one owner line; no radios, no Change plan, no locked card', () => {

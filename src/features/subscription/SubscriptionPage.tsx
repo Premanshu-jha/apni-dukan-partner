@@ -124,8 +124,10 @@ function Details({
   const [outcome, setOutcome] = useState<Outcome | null>(() => (handed?.kind === 'playChecking' ? { kind: 'checkingPlay', purchaseToken: handed.purchaseToken, change: true } : null))
   const [planOutcome, setPlanOutcome] = useState<PlanOutcome | null>(() => (handed?.kind === 'playChecking' ? null : handed))
   const step2 = usePlanChange(s, shopId, onWatch)
-  // The trial's pick, or after the trial or a month ended unpaid: the plan to pay for (the trial's, or the month's)
-  const [picked, setPicked] = useState<PlanName>(() => (s.paidUntil && s.state !== 'TRIAL' ? (p.autoPayPlan ?? p.plan) : p.trialPlan))
+  // The plan to pay for. A paid month that ended unpaid: the plan that month was on. In the trial and after it: none
+  // until the owner taps one (no plan is preselected for them, so the choice is the owner's own), and the pay
+  // button waits for that tap
+  const [picked, setPicked] = useState<PlanName | null>(() => (s.paidUntil && s.state !== 'TRIAL' ? (p.autoPayPlan ?? p.plan) : null))
   // Left the page meanwhile: don't open Razorpay's sheet over another screen
   const here = useRef(true)
   useEffect(() => {
@@ -145,9 +147,9 @@ function Details({
   const mode = modeOf(s, Object.values(p.inAppProducts).find(Boolean) ?? s.inAppProductId ?? null)
   // Which plan a payment here is for: the radios' pick where they show, else the plan AutoPay or the month is on
   const chooses = owner && !suspended && (mode === 'PAY_APP' || mode === 'PAY_WEB') && s.state !== 'PAID'
-  const payPlan: PlanName = chooses ? picked : (p.autoPayPlan ?? p.plan)
-  // Printed as it is ("₹1500"), not grouped
-  const price = priceOf(p, payPlan)
+  const payPlan: PlanName | null = chooses ? picked : (p.autoPayPlan ?? p.plan)
+  // Printed as it is ("₹1500"), not grouped; null until a plan is picked
+  const price = payPlan ? priceOf(p, payPlan) : null
 
   function productFor(plan: PlanName): string | null {
     return p.inAppProducts[plan] ?? null
@@ -244,6 +246,10 @@ function Details({
     setOutcome(null)
     const plan = payPlan
     const paidPrice = price
+    if (!plan || !paidPrice) {
+      setBusy(false)
+      return
+    }
     try {
       // The Play Store app: Google's choice screen first (user choice billing). Google Play picked: Google charged,
       // the backend checks it; Razorpay picked: Razorpay's checkout as on the website, with Google's token
@@ -327,7 +333,7 @@ function Details({
   async function checkAgain(answer: PaymentAnswer) {
     setBusy(true)
     try {
-      await confirm(answer, null, price)
+      await confirm(answer, null, price ?? '')
     } finally {
       setBusy(false)
     }
@@ -618,8 +624,8 @@ function OwnerActions({
 }: {
   s: SubscriptionView
   mode: Mode
-  /** The price of the plan a payment here is for */
-  price: string
+  /** The price of the plan a payment here is for; null until one is picked (the button waits) */
+  price: string | null
   busy: boolean
   problem: string | null
   writeToUs: string
@@ -708,11 +714,17 @@ function OwnerActions({
         <div className="flex flex-col gap-2">
           {problem && <Banner tone="bad">{problem}</Banner>}
           {/* Google's choice screen comes next: say what it asks before it opens */}
-          <p className="text-sm">{t('subscription.inAppChoiceGuide', { price })}</p>
-          <Button busy={busy} onClick={onPay}>
-            {t('subscription.payPrice', { price })}
-          </Button>
-          <p className="text-center text-sm text-muted">{t('subscription.payNowThenMonthlyApp', { price })}</p>
+          {price ? (
+            <>
+              <p className="text-sm">{t('subscription.inAppChoiceGuide', { price })}</p>
+              <Button busy={busy} onClick={onPay}>
+                {t('subscription.payPrice', { price })}
+              </Button>
+              <p className="text-center text-sm text-muted">{t('subscription.payNowThenMonthlyApp', { price })}</p>
+            </>
+          ) : (
+            <Button disabled>{t('plans.pickFirst')}</Button>
+          )}
           {s.testMode && <p className="text-center text-xs text-muted">{t('subscription.testMode')}</p>}
           {changeButton}
         </div>
@@ -725,15 +737,22 @@ function OwnerActions({
       {choice}
       <div className="flex flex-col gap-2">
         {problem && <Banner tone="bad">{problem}</Banner>}
-        <EnglishNext />
-        <Button busy={busy} onClick={onPay}>
-          {later ? t('plans.setUpAutoPayPrice', { price }) : t('subscription.payPrice', { price })}
-        </Button>
-        <p className="text-center text-sm text-muted">
-          {later
-            ? t('subscription.approveOnce', { price, day: dayIst(s.accessUntil!) })
-            : t('subscription.payNowThenMonthly', { price })}
-        </p>
+        {price ? (
+          <>
+            <EnglishNext />
+            <Button busy={busy} onClick={onPay}>
+              {later ? t('plans.setUpAutoPayPrice', { price }) : t('subscription.payPrice', { price })}
+            </Button>
+            <p className="text-center text-sm text-muted">
+              {later
+                ? t('subscription.approveOnce', { price, day: dayIst(s.accessUntil!) })
+                : t('subscription.payNowThenMonthly', { price })}
+            </p>
+          </>
+        ) : (
+          // Nothing picked yet: the button waits for the owner's own pick
+          <Button disabled>{t('plans.pickFirst')}</Button>
+        )}
         {s.testMode && <p className="text-center text-xs text-muted">{t('subscription.testMode')}</p>}
         {changeButton}
       </div>

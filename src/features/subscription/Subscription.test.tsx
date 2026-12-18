@@ -88,6 +88,11 @@ function plansOf(over: Partial<PlansView> = {}): PlansView {
   }
 }
 
+/** The owner taps Pro: in and after the trial no plan is preselected, and Pay waits for this tap (P56). */
+function pickPro() {
+  fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+}
+
 function show(node: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -214,6 +219,7 @@ describe('the subscription page', () => {
       return state.sub
     })
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     expect(screen.getAllByText('₹1999 a month')[0]).toBeInTheDocument()
     expect(screen.getByText(/Nothing is taken today: the first ₹1999 on/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }))
@@ -234,6 +240,7 @@ describe('the subscription page', () => {
     let answer: (v: unknown) => void = () => {}
     state.checkout.mockReturnValue(new Promise((r) => (answer = r)))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     const button = screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })
     expect(button).toHaveClass('bg-action', 'text-action-ink')
     expect(button).toBeEnabled()
@@ -257,6 +264,7 @@ describe('the subscription page', () => {
     state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1' })
     state.pay.mockRejectedValue(new CheckoutStopped('FAILED', 'Your bank declined it.'))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     expect(
       screen.getByText(/Your free trial has ended\. Pay by .*, or customers won't find your salon from the next day/),
     ).toBeInTheDocument()
@@ -287,6 +295,7 @@ describe('the subscription page', () => {
     })
     state.confirm.mockRejectedValueOnce(new TypeError('Failed to fetch'))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() =>
       expect(screen.getByText(/We're checking it with Razorpay: please don't pay again/)).toBeInTheDocument(),
@@ -318,6 +327,7 @@ describe('the subscription page', () => {
       return new Promise(() => {})
     })
     const { unmount } = show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(state.pay).toHaveBeenCalled())
     unmount()
@@ -336,6 +346,7 @@ describe('the subscription page', () => {
     state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1' })
     state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeEnabled())
     expect(screen.queryByRole('alert')).toBeNull()
@@ -425,6 +436,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
       return state.sub
     })
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     expect(screen.getByText(/Google asks how you want to pay: Razorpay \(UPI AutoPay\) or Google Play/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByText(/AutoPay is on: ₹1999 is being paid now/)).toBeInTheDocument())
@@ -438,6 +450,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-1' })
     state.googlePlay.mockResolvedValue(due({ state: 'AUTOPAY', canPay: false, googlePlay: true }))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByText(/your subscription is with Google Play/)).toBeInTheDocument())
     expect(state.googlePlay).toHaveBeenCalledWith('gp-1')
@@ -456,6 +469,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-2', pending: true })
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByText(/Google Play is still confirming your payment/)).toBeInTheDocument())
     expect(screen.queryByText(/your subscription is with Google Play/)).toBeNull()
@@ -469,6 +483,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockResolvedValue({ choice: 'GOOGLE_PLAY', purchaseToken: 'gp-3' })
     state.googlePlay.mockRejectedValueOnce(new Error('offline'))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByText(/Google Play has your payment\. We're confirming it/)).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Pay ₹1999' })).toBeNull()
@@ -484,12 +499,14 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.unconfirmed.mockResolvedValue([{ purchaseToken: 'gp-lost' }])
     state.googlePlay.mockResolvedValue(due({ state: 'AUTOPAY', canPay: false, googlePlay: true }))
     const { unmount } = show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     await waitFor(() => expect(state.googlePlay).toHaveBeenCalledWith('gp-lost'))
     unmount()
     // Pay tapped, Google says it is owned already: that purchase is confirmed, no second payment
     state.unconfirmed.mockResolvedValueOnce([]).mockResolvedValueOnce([{ purchaseToken: 'gp-owned' }])
     state.choose.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 'ALREADY_OWNED' }))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(state.googlePlay).toHaveBeenCalledWith('gp-owned'))
     expect(screen.queryByText(/Couldn't open the payment screen/)).toBeNull()
@@ -500,6 +517,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 'ALREADY_OWNED' }))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/already pays for a Clozest subscription/))
   })
@@ -510,6 +528,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.unconfirmed.mockResolvedValue([{ purchaseToken: 'gp-old' }])
     state.googlePlay.mockRejectedValue(new ApiError(409, { code: 'PLAY_PURCHASE_TAKEN', message: 'Taken' }))
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     await waitFor(() => expect(state.googlePlay).toHaveBeenCalledWith('gp-old'))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeInTheDocument()
@@ -520,6 +539,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.sub = due()
     state.choose.mockResolvedValueOnce({ choice: 'CANCELLED' })
     show(<SubscriptionPage />)
+    pickPro() // nothing is preselected in or after the trial (P56)
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(state.choose).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('alert')).toBeNull()
