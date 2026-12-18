@@ -383,9 +383,16 @@ export class MockApi {
     paidPlan?: string | null
     /** Razorpay says the AutoPay is a card's (changed in place, no new approval) */
     card?: boolean
+    /**
+     * The salon pays through Google Play and Google is retrying a failed renewal (its grace period or account hold:
+     * play_state IN_GRACE_PERIOD or ON_HOLD). Backend #149 (3120afc, Neha's N1): not AutoPay running, autoPayFailed
+     */
+    playRetrying?: boolean
   } | null = null
   /** The plans on sale and their prices (PlanCatalog: a plan without its Razorpay plan isn't listed). */
   planPrices: Record<string, number> = { START: 499, GROW: 999, PRO: 1999 }
+  /** PlanCatalog.playProducts: the plans' Google Play products ({}: Google Play not set up on the server) */
+  playProducts: Record<string, string> = {}
   /** The salon's waiting change of plan (salon_plan_changes: OPEN, PAID, APPROVED; then DONE, DROPPED, REPLACED). */
   planChange: {
     id: string; fromPlan: string | null; toPlan: string; status: string; amountPaise: number; daysLeft: number; cycleDays: number
@@ -933,7 +940,7 @@ export class MockApi {
     if (!this.subscription) {
       // SubscriptionService.view with no row (backend 85b6629): every PlansView field, nulls included (Jackson sends them)
       return {
-        plan: 'START', trialPlan: 'PRO', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null,
+        plan: 'START', trialPlan: 'PRO', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: { ...this.playProducts }, change: null,
         changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null, autoPayCard: null, dropped: null, upgradeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY',
         upgradesUntil: null, originalExternalTransactionId: null, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0,
       }
@@ -947,7 +954,7 @@ export class MockApi {
       plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
       // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
       trialWhatsAppCap: 150, whatsAppCap: r.trialInEffect ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
-      scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
+      scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: { ...this.playProducts },
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
         from: c.periodEnd, approveBy: new Date(Date.parse(c.periodEnd) - 25 * 3_600_000).toISOString(), startedAt: c.startedAt, card: c.card,
@@ -1101,8 +1108,10 @@ export class MockApi {
       pricePerMonth: 999, enforced: this.subscriptionsEnforced, paymentsReady: this.paymentsReady,
       testMode: this.paymentsReady && !this.liveKeys, testSalon: false, plans: this.plansView(inPlayApp), autoPayStopPending: this.autoPayStopPending, googlePlayStopPending: this.googlePlayStopPending,
     }
+    // The default plan's Google Play product while Google Play is set up (SubscriptionService.view's inApp)
+    const inApp = this.playProducts.GROW ?? null
     if (!s) {
-      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499 }
+      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499, inAppProductId: inApp, googlePlay: false, inAppPayFrom: null }
     }
     const trial = Date.parse(s.trialEndsAt)
     const access = Math.max(trial, s.paidUntil ? Date.parse(s.paidUntil) : 0)
@@ -1116,7 +1125,10 @@ export class MockApi {
     return {
       state, trialEndsAt: s.trialEndsAt, paidUntil: s.paidUntil, accessUntil: new Date(access).toISOString(), hiddenFrom: new Date(hidden).toISOString(),
       razorpayStatus: s.status, canPay: this.role === 'OWNER' && this.paymentsReady && !autoPay,
-      autoPayFailed: s.status === 'PENDING' || s.status === 'HALTED' || (setUp && !autoPay), ...base,
+      // Row.autoPayFailed: also Google Play retrying a failed renewal (backend #149: then googlePlay false, and it isn't
+      // AutoPay running, so the state is PAID, then GRACE and HIDDEN)
+      autoPayFailed: s.status === 'PENDING' || s.status === 'HALTED' || (setUp && !autoPay) || Boolean(s.playRetrying), ...base,
+      inAppProductId: inApp, googlePlay: false, inAppPayFrom: inApp == null ? null : new Date(access - 15 * 60_000).toISOString(),
     }
   }
 

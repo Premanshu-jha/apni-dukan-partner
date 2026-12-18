@@ -95,5 +95,8 @@
   "bannerPaidEndsApp": "ನೀವು ಕಟ್ಟಿದ ತಿಂಗಳು {day} ರಂದು ಮುಗಿಯುತ್ತದೆ. ಅಂದಿನಿಂದ ಇಲ್ಲಿ ತಿಂಗಳಿಗೆ ₹{price} ಕಟ್ಟಿ, ಗ್ರಾಹಕರು ಬುಕ್ ಮಾಡುತ್ತಲೇ ಇರುತ್ತಾರೆ.",
   "googlePlayAlreadyOwned": "ನಿಮ್ಮ Google ಖಾತೆ ಈಗಾಗಲೇ ಒಂದು Clozest ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್‌ಗೆ ಕಟ್ಟುತ್ತಿದೆ. ಅದನ್ನು Play Store › Payments & subscriptions ನಲ್ಲಿ ನೋಡಿ, ಅಥವಾ ನಮಗೆ ಬರೆಯಿರಿ.",
   "autoPayStopPending": "ನಿಮ್ಮ AutoPay ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ. Razorpay ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ.",
-  "googlePlayStopPending": "ನಿಮ್ಮ Google Play ರಿನ್ಯೂವಲ್ ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ. Google ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ."
+  "googlePlayStopPending": "ನಿಮ್ಮ Google Play ರಿನ್ಯೂವಲ್ ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ. Google ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ.",
+  "playRetryingPaid": "Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below.",
+  "playRetrying": "Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below.",
+  "bannerPlayRetrying": "Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way."
 }

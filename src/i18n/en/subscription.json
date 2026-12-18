@@ -18,7 +18,7 @@
   "summaryHiddenPay": "Not paid: pay ₹{price} to keep your salon on Clozest",
 
   "title": "Subscription",
-  "autoPayOnFirst": "AutoPay is on. Nothing is taken today; the first ₹{price} on {day}, then each month.",
+  "autoPayOnFirst": "AutoPay is on. Razorpay took ₹5 to check it and gives it back automatically. Your first ₹{price} is on {day}, then each month.",
   "autoPayOnNow": "AutoPay is on: ₹{price} is being paid now, then each month. Customers can find your salon as soon as it's through (usually a minute).",
   "checking": "You approved the payment. We're checking it with Razorpay: please don't pay again.",
   "checkAgain": "Check again",
@@ -59,7 +59,7 @@
   "payingNotReady": "Paying in the app isn't available yet. We'll tell you before anything is due.",
   "setUpAutoPay": "Set up AutoPay",
   "payPrice": "Pay ₹{price}",
-  "approveOnce": "Approve once with your UPI PIN. Nothing is taken today: the first ₹{price} on {day}, then every month.",
+  "approveOnce": "Approve once with your UPI PIN. Razorpay takes ₹5 to check AutoPay and gives it back automatically. Your first ₹{price} is on {day}, then every month.",
   "payNowThenMonthly": "₹{price} now for the next month, then ₹{price} each month by AutoPay (stop any time). UPI, card or netbanking.",
   "testMode": "Test mode: nothing real is charged.",
   "failedMoneyTaken": "{reason} If money was taken anyway, it shows here within a few minutes.",
@@ -79,8 +79,8 @@
   "bannerEndedPayBy": "{what}: pay by {day} to stay visible to customers.",
   "bannerEndedPay": "{what}. Pay ₹{price} to keep your salon on Clozest.",
   "bannerAutoPayFailed": "Your AutoPay payment didn't go through. Check your bank or UPI app, or pay another way.",
-  "bannerTrialEnds": "Your free trial ends on {day}. Set up AutoPay (₹{price} a month, nothing taken before then) so customers can keep booking you.",
-  "bannerPaidEnds": "Your paid month ends on {day}. Set up AutoPay (₹{price} a month, nothing taken before then) so customers can keep booking you.",
+  "bannerTrialEnds": "Your free trial ends on {day}. Set up AutoPay (₹{price} a month from then) so customers can keep booking you.",
+  "bannerPaidEnds": "Your paid month ends on {day}. Set up AutoPay (₹{price} a month from then) so customers can keep booking you.",
   "inAppNotOpen": "Paying from this app isn't open yet. Write to us and we'll help you pay.",
   "inAppFrom": "Nothing to pay now. You can pay here from {day}.",
   "inAppChoiceGuide": "Next, Google asks how you want to pay: Razorpay (UPI AutoPay) or Google Play. Both are ₹{price} a month.",
@@ -95,5 +95,8 @@
   "bannerPaidEndsApp": "Your paid month ends on {day}. From then, pay ₹{price} a month here so customers can keep booking you.",
   "googlePlayAlreadyOwned": "Your Google account already pays for a Clozest subscription. See it in Play Store › Payments & subscriptions, or write to us.",
   "autoPayStopPending": "Your AutoPay is being stopped. Razorpay hasn't confirmed it yet.",
-  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet."
+  "googlePlayStopPending": "Your Google Play renewal is being stopped. Google hasn't confirmed it yet.",
+  "playRetryingPaid": "Google Play couldn't take your last payment and is trying again. Your salon is paid until {day}. Check your payment method in the Play Store, or pay another way below.",
+  "playRetrying": "Google Play couldn't take your last payment and is trying again. Check your payment method in the Play Store, or pay another way below.",
+  "bannerPlayRetrying": "Google Play couldn't take your last payment. Check your payment method in the Play Store, or pay another way."
 }
