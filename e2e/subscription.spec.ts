@@ -8,7 +8,7 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   api.approvedSalon('OWNER')
   api.subscription!.trialEndsAt = new Date(Date.now() + 5 * DAY).toISOString()
   await page.goto('/salon/day')
-  await expect(page.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(your first payment is on that day\)/)).toBeVisible()
+  await expect(page.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(first payment on \d{1,2} [A-Z][a-z]{2} \d{4}\) so customers can keep booking you\./)).toBeVisible()
   await page.getByRole('link', { name: 'Set up AutoPay' }).click()
 
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()
@@ -22,7 +22,7 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   await waiting.focus()
   await expect(waiting).toBeFocused()
   await page.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }).check()
-  await expect(page.getByText(/Razorpay takes ₹5 to check AutoPay and gives it back automatically\. Your first ₹1999 is on/)).toBeVisible()
+  await expect(page.getByText(/Razorpay takes ₹5 to check your AutoPay and gives it back automatically\. Your first ₹1999 is on/)).toBeVisible()
   await expect(page.getByText('Test mode: nothing real is charged.')).toBeVisible()
   await page.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }).click()
 
@@ -35,7 +35,7 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   expect(opened.prefill).toMatchObject({ contact: api.user.phone })
   await checkout.getByRole('button', { name: 'Approve with UPI PIN' }).click()
 
-  await expect(page.getByText(/^AutoPay is on\. Razorpay took ₹5 to check it and gives it back automatically\. Your first ₹1999 is on \d{1,2} [A-Z][a-z]{2} \d{4}, then each month\.$/)).toBeVisible()
+  await expect(page.getByText(/^AutoPay is on\. The ₹5 Razorpay took to check it comes back to you automatically\. Your first ₹1999 is on \d{1,2} [A-Z][a-z]{2} \d{4}, then each month\.$/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Set up AutoPay' })).toHaveCount(0)
   expect(api.calls.filter((c) => c.path === '/api/v1/shops/me/subscription/confirm').map((c) => c.body)).toEqual([
     { razorpayPaymentId: 'pay_e2e', razorpaySubscriptionId: 'sub_E2E1', razorpaySignature: 'sig:pay_e2e|sub_E2E1' },

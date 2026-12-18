@@ -317,6 +317,8 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await page.getByLabel("Customer's name (optional)").fill('Venu')
   const tick = page.getByRole('checkbox', { name: /Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon/ })
   await expect(tick).toHaveCount(0)
+  // Pooja's M5: under the number, ask first and how long it is kept (read with the field)
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveAccessibleDescription('Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).')
   await page.getByLabel("Customer's mobile number (optional)").fill('12345')
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page.getByText('Enter a 10-digit Indian mobile number')).toBeVisible()

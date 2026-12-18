@@ -419,6 +419,8 @@ export function WalkIn() {
                 inputMode="tel"
                 autoComplete="off"
                 label={t('day.walkInPhoneLabel')}
+                // Pooja's M5: ask first, and how long Clozest keeps it (the privacy policy's walk-in section)
+                hint={t('day.walkInPhoneHint')}
                 placeholder={t('auth.phonePlaceholder')}
                 value={phone}
                 maxLength={16}

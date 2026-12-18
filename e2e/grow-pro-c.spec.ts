@@ -80,6 +80,9 @@ test('rewards given: newest first, 30 a page; Show more brings the 31st', async 
   api.onPlan('PRO')
   api.growPro.pro.giveRewards(31)
   await page.goto('/salon/loyalty')
+  // Pooja's H2 (b), until the customer app shows the terms: "The rule for your customers", not "What customers see"
+  await expect(page.getByText('The rule for your customers', { exact: true })).toBeVisible()
+  await expect(page.getByText('What customers see', { exact: true })).toHaveCount(0)
   const list = page.getByRole('list', { name: 'Rewards given' })
   await expect(list.getByRole('listitem')).toHaveCount(30)
   await expect(list.getByRole('listitem').first()).toContainText('Customer 1 · 50% off · ₹100')

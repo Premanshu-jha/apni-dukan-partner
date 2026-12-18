@@ -114,7 +114,7 @@ test('step 2 approved after its deadline: the backend cancels it, and the page s
   try {
     api.razorpayConfirmsChange()
     await page.clock.fastForward('02:00:00')
-    await expect(page.getByText(/^Your AutoPay approval came after .*, too close to the next payment, so we cancelled it: it won't take any payment\. Clozest Pro stays until /)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(/^Your AutoPay approval came after .*, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically\. Clozest Pro stays until /)).toBeVisible({ timeout: 15_000 })
   } finally {
     Date.now = realNow
   }
@@ -252,7 +252,7 @@ test('in the trial the owner picks Start: the checkout is for Start, and the tri
   await page.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }).click()
   await expect(page.getByRole('dialog', { name: 'Razorpay checkout' })).toContainText('Clozest Start: ₹499 a month, first payment on')
   await page.getByRole('dialog', { name: 'Razorpay checkout' }).getByRole('button', { name: 'Approve with UPI PIN' }).click()
-  await expect(page.getByText(/^AutoPay is on\. Razorpay took ₹5 to check it and gives it back automatically\. Your first ₹499 is on /)).toBeVisible()
+  await expect(page.getByText(/^AutoPay is on\. The ₹5 Razorpay took to check it comes back to you automatically\. Your first ₹499 is on /)).toBeVisible()
   expect(api.calls.filter((c) => c.path.endsWith('/subscription/checkout')).map((c) => c.body)).toEqual([{ plan: 'START' }])
   // Pro until the trial ends, Start from then
   await expect(page.getByText('Clozest Pro', { exact: true }).first()).toBeVisible()

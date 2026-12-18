@@ -186,13 +186,15 @@ describe('the Subscription page', () => {
     // Pooja's condition: the three cards equal in size and emphasis (the one pill apart), and Pro never "recommended"
     expect(new Set(radios.map((r) => r.closest('label')!.className)).size).toBe(1)
     expect(document.body).not.toHaveTextContent(/recommend/i)
+    // Pooja's L1: under the picker, the prices are the full amount
+    expect(screen.getByText('Prices are the full amount: no GST is added.').closest('fieldset')).not.toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
     expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).toBeEnabled()
     expect(screen.queryByText('Pick a plan above first')).toBeNull()
     expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).not.toHaveAttribute('aria-disabled')
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
-    expect(screen.getByText(/Your first ₹499 is on 29 Dec 2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Razorpay takes ₹5 to check your AutoPay and gives it back automatically\. Your first ₹499 is on 29 Dec 2026/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
     await waitFor(() => expect(state.checkout).toHaveBeenCalledWith(undefined, 'START'))
     expect(screen.queryByText('More with a bigger plan')).toBeNull()
@@ -477,7 +479,7 @@ describe('Change plan', () => {
     expect(screen.getByText('Until then you keep everything in Clozest Grow. Nothing is refunded.')).toBeInTheDocument()
     expect(screen.getByText('From 29 Dec 2026: ₹499 a month by AutoPay.')).toBeInTheDocument()
     // Razorpay's ₹5 check for a new AutoPay starting later (support ticket 22411531, Tanvi's P5): said, and that it comes back
-    expect(screen.getByText('Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Razorpay takes ₹5 to check it and gives it back automatically. Your old AutoPay stops only after the new one is approved.')).toBeInTheDocument()
+    expect(screen.getByText('Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Your old AutoPay stops only after the new one is approved. Razorpay takes ₹5 to check it and gives it back automatically.')).toBeInTheDocument()
     expect(screen.queryByText(/[Nn]othing is taken/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Change from 29 Dec 2026' }))
     await waitFor(() => expect(state.approval).toHaveBeenCalledWith({ changeId: 'c1', razorpayPaymentId: 'pay_2', razorpaySubscriptionId: 'sub_2', razorpaySignature: 'sig2' }))
@@ -550,7 +552,7 @@ describe('how a change waiting for Razorpay’s word ended', () => {
   it('through, too late, or not at all', () => {
     expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'PRO' }))).toBe("Done: you're on Clozest Pro from today. ₹433 paid now; the next ₹1999 on 29 Dec 2026. Your old AutoPay is stopped.")
     expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'GROW', changesFrom: '2026-12-30T04:30:00Z' }), Date.parse('2026-12-28T04:00:00Z'))).toBe(
-      "Your AutoPay approval came after 9:00 AM on 28 Dec 2026, too close to the next payment, so we cancelled it: it won't take any payment. Clozest Pro stays until 29 Dec 2026; you can upgrade again from 30 Dec 2026.",
+      "Your AutoPay approval came after 9:00 AM on 28 Dec 2026, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. Clozest Pro stays until 29 Dec 2026; you can upgrade again from 30 Dec 2026.",
     )
     expect(settled(made, sub())).toBe("Nothing changed: you're still on Clozest Grow, and your AutoPay is as before.")
     expect(settled(made, sub({}, { change: waiting({ status: 'APPROVED' }) })) ).toBeNull()
@@ -753,5 +755,72 @@ describe('the review round (Neha, Ananya)', () => {
     show()
     expect(screen.queryByText('Free trial')).toBeNull()
     expect(screen.getByText('29 Dec 2026', { selector: 'dd' })).toHaveClass('font-medium')
+  })
+})
+
+describe('Razorpay’s ₹5 check (Pooja’s H1): before the approve button wherever AutoPay starts on a later day, never for a card’s change in place or Pay now', () => {
+  const FIVE = /Razorpay takes ₹5 to check (your AutoPay|it) and gives it back automatically/
+  /** The ₹5 line comes before the button in the page's order (read first, and above it on screen). */
+  const before = (line: HTMLElement, button: HTMLElement) => expect(line.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+  it('the trial, once a plan is picked', () => {
+    state.sub = trialSub()
+    show()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    before(screen.getByText('Approve once with your UPI PIN. Razorpay takes ₹5 to check your AutoPay and gives it back automatically. Your first ₹1999 is on 29 Dec 2026, then every month.'), screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' }))
+  })
+
+  it('setting up AutoPay early, before a paid month ends', () => {
+    state.sub = sub({ state: 'PAID', razorpayStatus: null, canPay: true }, { autoPayPlan: null })
+    show()
+    before(screen.getByText(/^Approve once with your UPI PIN\. Razorpay takes ₹5 .* Your first ₹999 is on 29 Dec 2026/), screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' }))
+  })
+
+  it('a UPI or netbanking upgrade’s step 2: on Subscription, and on Change plan (paid here or on another phone)', () => {
+    state.sub = sub({}, { plan: 'PRO', change: waiting({}) })
+    const page = show()
+    before(screen.getByText(/^Approve once with your UPI PIN\. Razorpay takes ₹5 .* Your first ₹1999 is on 29 Dec 2026/), screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' }))
+    page.unmount()
+    show('/subscription/plan')
+    before(screen.getByText(/^Approve once with your UPI PIN\. Razorpay takes ₹5 .* Your first ₹1999 is on 29 Dec 2026/), screen.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1999 a month' }))
+  })
+
+  it('a UPI downgrade and a trial’s change of plan', () => {
+    state.sub = sub()
+    const page = show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
+    before(screen.getByText(FIVE), screen.getByRole('button', { name: 'Change from 29 Dec 2026' }))
+    page.unmount()
+    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null })
+    show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    before(screen.getByText(FIVE), screen.getByRole('button', { name: 'Change to Clozest Pro' }))
+  })
+
+  it('not for a card’s change in place (no new AutoPay), nor an upgrade’s step 1, nor Pay now', () => {
+    state.sub = sub({}, { autoPayCard: true })
+    const card = show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
+    expect(screen.getByText(/^Your card's AutoPay changes to the new price/)).toBeInTheDocument()
+    expect(screen.queryByText(/₹5/)).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.queryByText(/₹5/)).toBeNull()
+    card.unmount()
+    state.sub = sub()
+    const upi = show('/subscription/plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByRole('button', { name: 'Step 1 of 2: pay ₹433' })).toBeInTheDocument()
+    expect(screen.queryByText(/₹5/)).toBeNull()
+    upi.unmount()
+    // After the trial, unpaid: the month is paid now, nothing to check
+    state.sub = sub(
+      { state: 'GRACE', paidUntil: null, trialEndsAt: '2026-12-13T04:30:00Z', accessUntil: '2026-12-13T04:30:00Z', hiddenFrom: '2026-12-16T18:30:00Z', razorpayStatus: null, canPay: true },
+      { plan: 'START', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
+    )
+    vi.setSystemTime(new Date('2026-12-14T05:30:00Z'))
+    show()
+    fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
+    expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeInTheDocument()
+    expect(screen.queryByText(/₹5/)).toBeNull()
   })
 })

@@ -430,6 +430,8 @@ function Details({
             {step2.note && <Banner tone="info">{step2.note}</Banner>}
             {step2.problem && <Problem text={step2.problem} />}
             <EnglishNext />
+            {/* Step 2's AutoPay starts on the next payment day: Razorpay's ₹5 check before the button (Pooja's H1) */}
+            <p className="text-sm">{t('subscription.approveOnce', { price: step2Price, day: dayIst(waiting.from) })}</p>
             <Button busy={step2.busy} onClick={() => void step2.start(waiting.plan, { amount: 0, price: Number(step2Price) })}>
               {t('plans.fallbackStep2', { price: step2Price })}
             </Button>
@@ -552,7 +554,6 @@ function Details({
             price={price}
             busy={busy}
             problem={problem}
-            writeToUs={writeToUs}
             onPay={() => void pay()}
             canChange={canChange}
             onChange={() => navigate('/subscription/plan')}
@@ -636,7 +637,6 @@ function OwnerActions({
   price,
   busy,
   problem,
-  writeToUs,
   onPay,
   canChange,
   onChange,
@@ -648,7 +648,6 @@ function OwnerActions({
   price: string | null
   busy: boolean
   problem: string | null
-  writeToUs: string
   onPay: () => void
   canChange: boolean
   onChange: () => void
@@ -709,10 +708,7 @@ function OwnerActions({
   if (mode === 'NOT_OPEN') {
     return (
       <Card>
-        <p className="text-sm text-muted">
-          {t('subscription.inAppNotOpen')}{' '}
-          <Link to={writeToUs} className="text-link underline">{t('subscription.askUs')}</Link>
-        </p>
+        <p className="text-sm text-muted">{t('subscription.inAppNotOpen')}</p>
       </Card>
     )
   }
@@ -760,14 +756,13 @@ function OwnerActions({
         {price ? (
           <>
             <EnglishNext />
+            {/* AutoPay starting on a later day (the trial, or early before a paid month ends): Razorpay's ₹5 check, said
+                before the button (Pooja's H1); paying now takes the month at once, no check */}
+            {later && <p className="text-sm">{t('subscription.approveOnce', { price, day: dayIst(s.accessUntil!) })}</p>}
             <Button busy={busy} onClick={onPay}>
               {later ? t('plans.setUpAutoPayPrice', { price }) : t('subscription.payPrice', { price })}
             </Button>
-            <p className="text-center text-sm text-muted">
-              {later
-                ? t('subscription.approveOnce', { price, day: dayIst(s.accessUntil!) })
-                : t('subscription.payNowThenMonthly', { price })}
-            </p>
+            {!later && <p className="text-center text-sm text-muted">{t('subscription.payNowThenMonthly', { price })}</p>}
           </>
         ) : (
           // Nothing picked yet: the button waits for the owner's own pick

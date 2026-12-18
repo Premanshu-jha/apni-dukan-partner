@@ -356,5 +356,6 @@
   "walkInBirthdayKnown": "Birthday: {day}",
   "walkInWaOld": "Said yes to reminders only, on {day}. Ask again for the messages below, and tick only if they say yes.",
   "numberBusy": "We're busy right now: we couldn't look this number up. Try again in a moment.",
-  "pricesMayBeOld": "Prices may be a minute old."
+  "pricesMayBeOld": "Prices may be a minute old.",
+  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in)."
 }
