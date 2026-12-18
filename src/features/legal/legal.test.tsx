@@ -92,10 +92,12 @@ describe('public pages', () => {
       "If your month was paid without AutoPay, it is the same two steps. If you don't set up the new AutoPay, nothing more is taken, and your paid month, on the bigger plan, ends on its date.",
       "With a card, it is one step: you pay the difference, and your card's AutoPay changes to the new price by itself.",
       "A smaller plan starts from your next payment date. Until then you keep the bigger plan. Nothing is refunded.",
-      "In the free trial, once you have set up AutoPay, changing plan costs nothing: the trial goes on as before, and the plan you pick is paid when it ends. Without AutoPay, you simply pick the plan when you set it up.",
+      // Pooja's H1/M4 (18 Dec), ahead of drafts.md
+      "In the free trial, once you have set up AutoPay, changing plan adds nothing to pay: the trial goes on as before, and the plan you pick is paid when it ends. With UPI or netbanking you approve a new AutoPay, with its ₹5 check (above). Without AutoPay, you simply pick the plan when you set it up.",
+      "When you set up AutoPay before its first payment day (in the free trial, before a paid month ends, or for a plan change), Razorpay takes ₹5 to check your AutoPay and gives it back to you automatically. It is not a payment for your plan.",
       "A plan change can't start in the last 25 hours before a payment, because your bank has already been told the amount; you can change plan again once that payment is in. In the Play Store app, Google Play works out the amount and shows the new price, and anything to pay today, before you confirm.",
       "Subscription payments are not refunded, including for a month that has already started, whether or not the salon took bookings in it. This includes the difference paid for a bigger plan, and the rest of a month when you move to a smaller plan.",
-      "If we ever take two payments for the same month, or a difference after its plan change was cancelled or replaced, we refund it in full at once, without you asking.",
+      "We refund a payment in full, without you asking, if we take two payments for the same month, a difference after its plan change was cancelled or replaced, or a payment after your AutoPay was stopped through Clozest, your salon was closed or your account was deleted. We start the refund at once; your bank or UPI app shows it in a few working days.",
       "Payments through Google Play follow Google Play's own refund rules.",
       "Paid through Google Play? Cancel in the Play Store (Subscriptions).",
     ]) {
