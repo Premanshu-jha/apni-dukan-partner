@@ -591,6 +591,11 @@ function Details({
           <p className="text-sm text-muted">{ownerName ? t('plans.onlyOwnerNamed', { name: ownerName }) : t('plans.onlyOwner')}</p>
         </Card>
       )}
+      {/* Google Play retrying (backend: changeBlocked PLAN_CHANGE_NEEDS_PAYMENT): why there is no Change plan, said
+          before anything is tapped; on the website (the Play Store app offers no other way to pay meanwhile, P60) */}
+      {owner && !suspended && blocked === 'PLAN_CHANGE_NEEDS_PAYMENT' && !isApp() && (
+        <p className="text-sm text-muted">{t('plans.errNeedsPayment')}</p>
+      )}
       {listed && !chooses && <ReadOnlyPlans p={p} />}
       {s.state !== 'NONE' && !listed && <WhatsIn plan={p.plan} caps={p.whatsAppCaps} />}
 

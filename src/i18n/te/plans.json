@@ -116,5 +116,6 @@
   "noGst": "ఇవే పూర్తి ధరలు: పైన GST ఏమీ కలపరు.",
   "errNeedsPayment": "ముందు ఈ నెల డబ్బు వేరే పద్ధతిలో కట్టండి; తర్వాత మీ ప్లాన్ మార్చుకోవచ్చు.",
   "fAllStartAbove": "All of Start (see above), plus:",
-  "fAllGrowAbove": "All of Grow (see above), plus:"
+  "fAllGrowAbove": "All of Grow (see above), plus:",
+  "errPlanNeeded": "Update the app to pick your plan."
 }

@@ -828,5 +828,7 @@ describe('Razorpay’s ₹5 check (Pooja’s H1): before the approve button wher
 describe('a plan change refused while Google Play retries the renewal (Arjun’s 409 PLAN_CHANGE_NEEDS_PAYMENT)', () => {
   it('says to pay this month another way first', () => {
     expect(refusalText(new ApiError(409, { code: 'PLAN_CHANGE_NEEDS_PAYMENT', message: 'Pay for this month another way first' }), sub())).toBe('Pay for this month another way first; then you can change your plan.')
+    // Sneha M3: a checkout naming no plan (only an old app): the backend's 409 PLAN_NEEDED, in the app's words
+    expect(refusalText(new ApiError(409, { code: 'PLAN_NEEDED', message: 'Update the app to pick your plan.' }), sub())).toBe('Update the app to pick your plan.')
   })
 })
