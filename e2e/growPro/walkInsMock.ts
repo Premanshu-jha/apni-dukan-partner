@@ -74,8 +74,15 @@ export class WalkInsMock implements GrowProPart {
     this.numbers.set(phone, { ...this.number(phone), ...rec })
   }
 
+  /** SalonFeatures.capNow (backend 85b6629): the plan's cap, the trial's (Grow's 150) only on Pro in the free trial. */
+  private capNow(plan: PlanName, trial = false): number {
+    return includes(plan, 'PRO') && trial ? CAP.GROW : CAP[plan]
+  }
+
+  /** SalonWhatsApp.capUsedUp: null when the cap is 0 (Start). */
   private capUsedUp(plan: PlanName, trial = false): boolean | null {
-    return plan === 'START' ? null : this.used >= (trial ? CAP.GROW : CAP[plan])
+    const cap = this.capNow(plan, trial)
+    return cap === 0 ? null : this.used >= cap
   }
 
   private rows(c: WaCustomer, plan: PlanName): Json {
@@ -168,7 +175,7 @@ export class WalkInsMock implements GrowProPart {
     if (p === '/salon/whatsapp/month' && method === 'GET') {
       const now = new Date(Date.now() + 5.5 * 3600_000)
       const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`
-      await ok(200, { used: this.used, cap: me.trial ? CAP.GROW : CAP[me.plan], month, live: this.live })
+      await ok(200, { used: this.used, cap: this.capNow(me.plan, me.trial), month, live: this.live })
       return true
     }
 

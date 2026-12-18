@@ -402,7 +402,9 @@ export class MockApi {
   /** Google was asked to stop the salon's Google Play renewal and hasn't confirmed (googlePlayStopPending). */
   googlePlayStopPending = false
   /** The counter's number reads (the WhatsApp state, the loyalty number, a number's prices): 120 distinct numbers an hour. */
-  numberReads: Array<{ number: string; at: number }> = []
+  numberReads = new Map<string, { numbers: Set<string>; endsAt: number }>()
+  /** The clock the number-lookup window reads (a test pins it, follow-process §3a); the backend's is Redis's TTL. */
+  numberReadsNow: () => number = () => Date.now()
   /** The next this many number lookups answer 503 SERVICE_BUSY (Retry-After 5), as while Redis doesn't answer. */
   numberReadsBusy = 0
   /** The next this many POST /salon/walk-ins/prices (a typed number's prices) answer 503 SERVICE_BUSY. */
@@ -891,6 +893,14 @@ export class MockApi {
     return { amount, diff, left, cycle, exact: amount === 0 && (diff <= 0 || left === 0) ? '0.00' : ((diff * left) / cycle).toFixed(2) }
   }
 
+  /** SalonDayService.walkInPhone: +91, 0 and spaces off; null where the backend answers 400 INVALID_PHONE before counting. */
+  static walkInPhone(typed: unknown): string | null {
+    let d = String(typed ?? '').replace(/\D/g, '')
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2)
+    else if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
+    return /^[6-9]\d{9}$/.test(d) ? d : null
+  }
+
   /** PlanRules, as the backend works them out from the subscription row. */
   planRules() {
     const s = this.subscription!
@@ -903,21 +913,30 @@ export class MockApi {
     const trial = !s.paidUntil || Date.parse(s.paidUntil) <= trialEnd
     const autoPayPlan = s.plan ?? 'GROW'
     const paidPlan = s.paidPlan ?? 'GROW'
-    // The free trial gives Clozest Pro (Premanshu, 18 Dec; Plan.TRIAL)
-    const inEffect = now < access ? (trial ? 'PRO' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
+    // The free trial gives Clozest Pro (Premanshu, 18 Dec; Plan.TRIAL), to trial_ends_at whatever was paid meanwhile
+    // (PlanRules.inEffect at backend 85b6629, Neha's 1a)
+    const inEffect = now < trialEnd ? 'PRO' : now < access ? (trial ? 'PRO' : paidPlan) : autoPayOn ? autoPayPlan : now < hidden ? (trial ? 'START' : paidPlan) : 'START'
+    // PlanRules.trialInEffect: the trial's 150 WhatsApp messages before trial_ends_at (whatever was paid), and after it
+    // while no paid month is recorded and AutoPay's first charge is on its way (Neha's 2a)
+    const trialInEffect = now < trialEnd || (trial && autoPayOn)
     let blocked: string | null = null
     if (s.status === 'PENDING' || s.status === 'HALTED') blocked = 'PLAN_CHANGE_UNPAID'
     else if (now >= access) blocked = setUp && autoPayOn ? 'PLAN_CHANGE_TOO_CLOSE' : 'PLAN_CHANGE_UNPAID'
     else if (now >= access - 25 * 3_600_000) blocked = 'PLAN_CHANGE_TOO_CLOSE'
     else if (!setUp && trial) blocked = 'PLAN_CHANGE_NEEDS_AUTOPAY'
-    return { now, access, trial, setUp, autoPayPlan: setUp ? autoPayPlan : null, paidPlan, inEffect, blocked }
+    return { now, access, trial, trialInEffect, setUp, autoPayPlan: setUp ? autoPayPlan : null, paidPlan, inEffect, blocked }
   }
 
   /** SubscriptionService.PlansView */
   plansView(inPlayApp = false): Json {
     const prices = { ...this.planPrices }
     if (!this.subscription) {
-      return { plan: 'START', trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null }
+      // SubscriptionService.view with no row (backend 85b6629): every PlansView field, nulls included (Jackson sends them)
+      return {
+        plan: 'START', trialPlan: 'PRO', prices, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null, inAppProducts: {}, change: null,
+        changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null, autoPayCard: null, dropped: null, upgradeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY',
+        upgradesUntil: null, originalExternalTransactionId: null, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 }, trialWhatsAppCap: 150, whatsAppCap: 0,
+      }
     }
     const r = this.planRules()
     const later = r.autoPayPlan != null && r.autoPayPlan !== r.inEffect && r.now < r.access
@@ -927,7 +946,7 @@ export class MockApi {
     return {
       plan: r.inEffect, trialPlan: 'PRO', prices, whatsAppCaps: { START: 0, GROW: 150, PRO: 300 },
       // backend #142: the trial's cap is Grow's 150 though it gives Pro; whatsAppCap is this salon's cap now
-      trialWhatsAppCap: 150, whatsAppCap: r.now < r.access && r.trial ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
+      trialWhatsAppCap: 150, whatsAppCap: r.trialInEffect ? 150 : ({ START: 0, GROW: 150, PRO: 300 } as Record<string, number>)[r.inEffect as string], autoPayPlan: r.autoPayPlan, scheduledPlan: later ? r.autoPayPlan : null,
       scheduledFrom: later ? new Date(r.access).toISOString() : null, inAppProducts: {},
       change: c && {
         id: c.id, plan: c.toPlan, status: c.status, amountRupees: c.amountPaise / 100, daysLeft: c.daysLeft, cycleDays: c.cycleDays,
@@ -1398,8 +1417,8 @@ export class MockApi {
       const me = {
         userId: this.user.id, role: this.role, staffId: this.role === 'BARBER' ? this.myStaffId : null, walkIns: this.role === 'OWNER' || this.walkIns,
         plan: (this.plansView().plan as PlanName) ?? 'START', shopName: this.shop.name as string,
-        // In the free trial (Pro's features, Grow's WhatsApp cap of 150)
-        trial: this.subscription != null && this.planRules().trial && Date.now() < this.planRules().access,
+        // In the free trial (Pro's features, Grow's WhatsApp cap of 150): PlanRules.trialInEffect (backend 85b6629)
+        trial: this.subscription != null && this.planRules().trialInEffect,
       }
       // Stream B's part works out Barbers' week from this salon (its barbers, hours, closed days and the board)
       this.growPro.roster.host = this
@@ -1417,15 +1436,24 @@ export class MockApi {
           this.numberReadsBusy--
           return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
         }
-        // 120 distinct numbers an hour; the same number again is free (NumberReads, backend 71103af)
-        const hourAgo = Date.now() - 3_600_000
-        this.numberReads = this.numberReads.filter((r) => r.at > hourAgo)
-        const number = String((body as { phone?: unknown } | undefined)?.phone ?? '').replace(/\D/g, '').slice(-10)
-        if (!this.numberReads.some((r) => r.number === number)) {
-          if (this.numberReads.length >= 120) {
-            return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.ceil((this.numberReads[0].at + 3_600_000 - Date.now()) / 1000)) })
+        // 120 distinct numbers per person in a window of one hour from the first of them; the same number again is
+        // free (NumberReads with RateLimiter.tryAddDistinct, backend 85b6629: one Redis set that expires an hour after
+        // its first number, all of it at once, never number by number). Retry-After: the set's TTL in seconds
+        const number = MockApi.walkInPhone((body as { phone?: unknown } | undefined)?.phone)
+        if (number) {
+          const now = this.numberReadsNow()
+          let set = this.numberReads.get(this.user.id)
+          if (set && now >= set.endsAt) set = undefined
+          if (!set?.numbers.has(number)) {
+            if (set && set.numbers.size >= 120) {
+              return ok(429, { code: 'TOO_MANY_REQUESTS', message: 'Too many numbers looked up in the last hour. Please try again a little later.', details: {} }, { 'Retry-After': String(Math.max(1, Math.round((set.endsAt - now) / 1000))) })
+            }
+            if (!set) {
+              set = { numbers: new Set(), endsAt: now + 3_600_000 }
+              this.numberReads.set(this.user.id, set)
+            }
+            set.numbers.add(number)
           }
-          this.numberReads.push({ number, at: Date.now() })
         }
       }
       if (await this.growPro.handle(p, method, url, body as Record<string, unknown> | undefined, me, (st, j) => ok(st, j), fail)) return
