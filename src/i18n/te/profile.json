@@ -125,5 +125,6 @@
   "summaryMorning": "ఉదయం (8కి): ఈరోజు బుకింగ్‌లు",
   "summaryEvening": "రాత్రి (8కి): రేపటి బుకింగ్‌లు",
   "linkSalonTab": "సర్వీస్‌లు, టైమింగ్స్, టీమ్, ఆఫర్లు: {salon} ట్యాబ్‌లో",
-  "summaryWeekly": "సోమవారం (8కి): గత వారం లెక్కలు"
+  "summaryWeekly": "సోమవారం (8కి): గత వారం లెక్కలు",
+  "phoneChangeTooSoon": "For your safety, you can change your number after {time}."
 }
