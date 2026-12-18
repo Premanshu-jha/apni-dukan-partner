@@ -64,7 +64,7 @@ const TODAY = new Date('2026-12-16T05:30:00Z')
 
 function plans(over: Partial<PlansView> = {}): PlansView {
   return {
-    plan: 'GROW', trialPlan: 'GROW', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: 'GROW', scheduledPlan: null, scheduledFrom: null,
+    plan: 'GROW', trialPlan: 'PRO', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: 'GROW', scheduledPlan: null, scheduledFrom: null,
     inAppProducts: {}, change: null, changeBlocked: null, changesFrom: null, ...over,
   }
 }
@@ -82,8 +82,9 @@ function sub(over: Partial<SubscriptionView> = {}, p: Partial<PlansView> = {}): 
   }
 }
 
+/** In the free trial, which gives Clozest Pro (Premanshu, 18 Dec; the backend's plans.trialPlan PRO). */
 const trialSub = (p: Partial<PlansView> = {}) =>
-  sub({ state: 'TRIAL', trialEndsAt: NEXT, paidUntil: null, accessUntil: NEXT, razorpayStatus: null, canPay: true }, { autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', ...p })
+  sub({ state: 'TRIAL', trialEndsAt: NEXT, paidUntil: null, accessUntil: NEXT, razorpayStatus: null, canPay: true }, { plan: 'PRO', trialPlan: 'PRO', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', ...p })
 
 function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>
@@ -153,7 +154,7 @@ describe('the Subscription page', () => {
     expect(screen.queryByRole('button', { name: /Pay|AutoPay|Change plan/ })).toBeNull()
   })
 
-  it('in the trial: one radio group, Grow picked "In your free trial"; picking Start changes the price in and under the button', async () => {
+  it('in the trial (Pro): one radio group, Pro picked "In your free trial"; picking Start changes the price in and under the button', async () => {
     state.sub = trialSub()
     state.checkout.mockResolvedValue({ keyId: 'k', subscriptionId: 'sub_1', firstChargeAt: NEXT })
     state.pay.mockRejectedValue(new CheckoutStopped('CLOSED', 'Closed'))
@@ -161,10 +162,10 @@ describe('the Subscription page', () => {
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(3)
     expect(new Set(radios.map((r) => r.getAttribute('name'))).size).toBe(1)
-    expect(screen.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
     expect(screen.getByText('In your free trial')).toBeInTheDocument()
-    expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Grow.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹999 a month' })).toBeInTheDocument()
+    expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Pro.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
     expect(screen.getByText(/the first ₹499 on 29 Dec 2026/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
@@ -201,15 +202,21 @@ describe('the Subscription page', () => {
     expect(summary(sub())).toBe('Clozest Grow · AutoPay on: ₹999 a month, next on 29 Dec 2026')
   })
 
-  it('the trial with AutoPay set for Pro: Grow now, Pro from the trial’s end; the locked card says when, no link', () => {
-    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null }, { autoPayPlan: 'PRO', scheduledPlan: 'PRO', scheduledFrom: NEXT })
+  it('the trial (Pro) with AutoPay set for Grow: Pro now, Grow from the trial’s end; no locked card (Pro has everything)', () => {
+    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null }, { plan: 'PRO', trialPlan: 'PRO', autoPayPlan: 'GROW', scheduledPlan: 'GROW', scheduledFrom: NEXT })
     show()
     expect(screen.getByText('In your free trial', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.getByText('Clozest Pro, ₹1999 a month')).toBeInTheDocument()
+    expect(screen.getByText('Clozest Grow, ₹999 a month')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'More with a bigger plan' })).toBeNull()
+    expect(screen.queryByText(/^Change plan any time/)).toBeNull()
+  })
+
+  it('a trial on the old plan (Grow) with AutoPay set for Pro: the locked card still says when Pro comes, no link', () => {
+    state.sub = sub({ trialEndsAt: NEXT, paidUntil: null }, { autoPayPlan: 'PRO', scheduledPlan: 'PRO', scheduledFrom: NEXT })
+    show()
     const locked = screen.getByRole('region', { name: 'More with a bigger plan' })
     expect(within(locked).getByText('Comes with your Clozest Pro from 29 Dec 2026')).toBeInTheDocument()
     expect(within(locked).queryByRole('link')).toBeNull()
-    expect(screen.queryByText(/^Change plan any time/)).toBeNull()
   })
 
   it('an AutoPay stop Razorpay hasn’t confirmed yet: "being stopped", never "stopped"', () => {
@@ -236,7 +243,7 @@ describe('the Subscription page', () => {
       ['Staff scheduling', "Barbers' week and leave requests"],
       ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
       ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; a Monday summary'],
-      ['Loyalty management', 'A reward every 6th visit, 50% off to start: you choose both'],
+      ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
       ['Priority support', 'We reply to Pro salons first, and call you back when you ask'],
     ]) {
       expect(screen.getAllByText(how)[0].closest('li')).toHaveTextContent(word)
@@ -270,17 +277,17 @@ describe('the Subscription page', () => {
     expect(screen.queryByRole('radio')).toBeNull()
   })
 
-  it('after the trial ended unpaid (website): Start’s features, data kept; Grow picked, "Your trial plan", Pay ₹999', () => {
+  it('after the trial (Pro) ended unpaid (website): Start’s features, data kept; Pro picked, "Your trial plan", Pay ₹1999', () => {
     state.sub = sub(
       { state: 'GRACE', paidUntil: null, trialEndsAt: '2026-12-13T04:30:00Z', accessUntil: '2026-12-13T04:30:00Z', hiddenFrom: '2026-12-16T18:30:00Z', razorpayStatus: null, canPay: true },
-      { plan: 'START', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
+      { plan: 'START', trialPlan: 'PRO', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
     )
     show()
     expect(screen.getByText('Clozest Start', { selector: 'p.text-2xl' })).toBeInTheDocument()
     expect(screen.getByText('Until you pay, your salon has the features of Clozest Start. Nothing is deleted.')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Clozest Grow ₹999 a month' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' })).toBeChecked()
     expect(screen.getByText('Your trial plan')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay ₹1999' })).toBeInTheDocument()
   })
 
   it('a helper: the plan to read and one owner line; no radios, no Change plan, no locked card', () => {

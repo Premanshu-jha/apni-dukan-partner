@@ -812,12 +812,12 @@ export type PlanName = 'START' | 'GROW' | 'PRO'
 export interface PlansView {
   /** The plan in effect now (its features) */
   plan: PlanName
-  /** The free trial's plan (GROW) */
+  /** The free trial's plan (PRO since 18 Dec; GROW before) */
   trialPlan: PlanName
   /** The plans on sale and their monthly prices (a plan not set up isn't listed) */
   prices: Partial<Record<PlanName, number>>
   /**
-   * Each plan's WhatsApp messages a month (START 0, GROW 150, PRO 300; the trial is GROW), for the cap line in the plan
+   * Each plan's WhatsApp messages a month (START 0, GROW 150, PRO 300; the free trial has Grow's 150), for the cap line in the plan
    * details. Absent (an older backend): no cap line.
    */
   whatsAppCaps?: Partial<Record<PlanName, number>> | null

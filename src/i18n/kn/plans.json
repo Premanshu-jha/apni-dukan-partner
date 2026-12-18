@@ -96,7 +96,7 @@
   "upgradeTooClose": "ನಿಮ್ಮ ಮುಂದಿನ ₹{price} {day} ರಂದು ಕಟ್ ಆಗುತ್ತದೆ, ಹಾಗಾಗಿ ಈಗ ಅಪ್‌ಗ್ರೇಡ್ ಶುರುವಾಗುವುದಿಲ್ಲ. ಆ ಪೇಮೆಂಟ್ ನಂತರ, {after} ರಿಂದ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಬಹುದು.",
   "droppedRefunding": "{plan} ಗಾಗಿ ಕಟ್ಟಿದ ₹{amount} ಬದಲಾವಣೆ ಮುಗಿದ ನಂತರ ಬಂತು, ಹಾಗಾಗಿ ಪೂರ್ತಿ ಹಣ ರೀಫಂಡ್ ಆಗುತ್ತಿದೆ. ನೀವು {current} ನಲ್ಲೇ ಇರುತ್ತೀರಿ.",
   "droppedRefunded": "{plan} ಗಾಗಿ ಕಟ್ಟಿದ ₹{amount} ಬದಲಾವಣೆ ಮುಗಿದ ನಂತರ ಬಂತು, ಹಾಗಾಗಿ ಪೂರ್ತಿ ಹಣ ರೀಫಂಡ್ ಆಗಿದೆ. ನೀವು {current} ನಲ್ಲೇ ಇರುತ್ತೀರಿ.",
-  "fWhatsAppCaps": "WhatsApp: Grow ನಲ್ಲಿ ತಿಂಗಳಿಗೆ {grow} ಮೆಸೇಜ್‌ಗಳವರೆಗೆ, Pro ನಲ್ಲಿ {pro}. ಪ್ರತಿ ತಿಂಗಳ 1ನೇ ತಾರೀಖಿನಂದು ಎಣಿಕೆ ಮತ್ತೆ ಶುರುವಾಗುತ್ತದೆ.",
+  "fWhatsAppCaps": "WhatsApp: up to {grow} messages a month on Grow and in the free trial, {pro} on Pro. The count starts again on the 1st of each month.",
   "waUsed": "ಈ ತಿಂಗಳ WhatsApp: {cap} ರಲ್ಲಿ {used} ಬಳಸಲಾಗಿದೆ",
   "waUsedUp": "ಈ ತಿಂಗಳ {cap} WhatsApp ಮೆಸೇಜ್‌ಗಳು ಮುಗಿದಿವೆ. ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಹೋಗುತ್ತಲೇ ಇರುತ್ತವೆ. {day} ರಿಂದ WhatsApp ಮತ್ತೆ ಶುರುವಾಗುತ್ತದೆ.",
   "waNotLive": "WhatsApp ಮೆಸೇಜ್‌ಗಳು ಇನ್ನೂ ಶುರುವಾಗಿಲ್ಲ.",
@@ -109,7 +109,7 @@
   "fStaffHow": "Barbers' week and leave requests",
   "fAnalyticsHow": "See regulars, new customers, who hasn't come lately and who's due",
   "fInsightsHow": "Recorded income by month, service and barber; how your offers did; a Monday summary",
-  "fLoyaltyHow": "A reward every 6th visit, 50% off to start: you choose both",
+  "fLoyaltyHow": "A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days",
   "fSupportHow": "We reply to Pro salons first, and call you back when you ask",
   "fEveryPlan": "In every plan: offers, walk-ins, ratings and closed days."
 }

@@ -16,8 +16,10 @@ export interface Caller {
   staffId: string | null
   /** May add walk-ins (owner; a helper or barber given walk-in access) */
   walkIns: boolean
-  /** The plan in effect (MockApi.plansView().plan: the trial is GROW) */
+  /** The plan in effect (MockApi.plansView().plan: the trial is PRO) */
   plan: PlanName
+  /** In the free trial: Pro's features with Grow's WhatsApp cap (150; decided 18 Dec) */
+  trial?: boolean
   shopName: string
 }
 

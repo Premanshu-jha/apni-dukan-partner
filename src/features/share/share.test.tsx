@@ -74,7 +74,7 @@ function sub(over: Partial<SubscriptionView>): SubscriptionView {
     state: 'TRIAL', trialEndsAt: later, paidUntil: null, accessUntil: later, hiddenFrom: later, razorpayStatus: null,
     pricePerMonth: 999, enforced: true, canPay: true, paymentsReady: true, testMode: false,
     plans: {
-      plan: 'GROW', trialPlan: 'GROW', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null,
+      plan: 'GROW', trialPlan: 'PRO', prices: { START: 499, GROW: 999, PRO: 1999 }, autoPayPlan: null, scheduledPlan: null, scheduledFrom: null,
       inAppProducts: {}, change: null, changeBlocked: 'PLAN_CHANGE_NEEDS_AUTOPAY', changesFrom: null,
     },
     ...over,

@@ -96,7 +96,7 @@
   "upgradeTooClose": "Your next ₹{price} is taken on {day}, so an upgrade can't start now. You can upgrade after that payment, from {after}.",
   "droppedRefunding": "₹{amount} paid for {plan} came after the change had ended, so all of it is being refunded. You stay on {current}.",
   "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}.",
-  "fWhatsAppCaps": "WhatsApp: up to {grow} messages a month on Grow, {pro} on Pro. The count starts again on the 1st of each month.",
+  "fWhatsAppCaps": "WhatsApp: up to {grow} messages a month on Grow and in the free trial, {pro} on Pro. The count starts again on the 1st of each month.",
   "waUsed": "WhatsApp this month: {used} of {cap} used",
   "waUsedUp": "This month's {cap} WhatsApp messages are used up. App notifications still go. WhatsApp starts again on {day}.",
   "waNotLive": "WhatsApp messages aren't on yet.",
@@ -109,7 +109,7 @@
   "fStaffHow": "Barbers' week and leave requests",
   "fAnalyticsHow": "See regulars, new customers, who hasn't come lately and who's due",
   "fInsightsHow": "Recorded income by month, service and barber; how your offers did; a Monday summary",
-  "fLoyaltyHow": "A reward every 6th visit, 50% off to start: you choose both",
+  "fLoyaltyHow": "A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days",
   "fSupportHow": "We reply to Pro salons first, and call you back when you ask",
   "fEveryPlan": "In every plan: offers, walk-ins, ratings and closed days."
 }
