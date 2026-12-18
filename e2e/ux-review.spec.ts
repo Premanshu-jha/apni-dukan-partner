@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addDays, todayIst } from './mockApi'
 import { atSalon, expect, signedIn, test } from './helpers'
+import { ordinal } from '../src/features/loyalty/ordinal'
 
 /** Ananya's full review (18 Dec), the partner app: each fix as the owner, helper or barber meets it. */
 
@@ -150,7 +151,7 @@ for (const lang of ['en', 'hi', 'te']) {
     api.approvedSalon('OWNER')
     api.onPlan('PRO')
     await page.goto('/salon/day')
-    const card = page.getByText(text(lang, 'loyalty.onCard', { every: 6, percent: 50 }), { exact: true })
+    const card = page.getByText(text(lang, 'loyalty.onCard', { nth: ordinal(6, lang as Parameters<typeof ordinal>[1]), percent: 50 }), { exact: true })
     await expect(card).toBeVisible()
     await fits(page)
     await page.getByRole('link', { name: text(lang, 'loyalty.onCardChange') }).click()

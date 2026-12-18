@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useLoyalty } from '../../api/pro'
 import { useShop } from '../../api/shop'
 import { Card } from '../../components/ui'
-import { useT } from '../../i18n'
+import { useLanguage, useT } from '../../i18n'
+import { ordinal } from './ordinal'
 import { usePlanFeatures } from '../subscription/features'
 
 const KEY = (shopId: string) => `loyaltyOnCardSeen:${shopId}`
@@ -23,6 +24,7 @@ function dismissed(shopId: string): boolean {
  */
 export function LoyaltyOnCard() {
   const t = useT()
+  const lang = useLanguage()
   const shop = useShop()
   const features = usePlanFeatures()
   const owner = shop.myRole === 'OWNER'
@@ -41,7 +43,7 @@ export function LoyaltyOnCard() {
   }
   return (
     <Card className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p className="min-w-0 flex-1 text-sm">{t('loyalty.onCard', { every: rule.every, percent: rule.percent })}</p>
+      <p className="min-w-0 flex-1 text-sm">{t('loyalty.onCard', { nth: ordinal(rule.every, lang), percent: rule.percent })}</p>
       <Link to="/salon/loyalty" onClick={close} className="inline-flex min-h-12 items-center font-medium text-link underline">
         {t('loyalty.onCardChange')}
       </Link>
