@@ -357,5 +357,5 @@
   "walkInWaOld": "{day} को सिर्फ़ रिमाइंडर के लिए हाँ कहा। नीचे वाले मैसेज के लिए फिर से पूछें, हाँ कहें तभी टिक करें।",
   "numberBusy": "अभी हमारे यहाँ भीड़ है: यह नंबर देख नहीं पाए। थोड़ी देर में फिर कोशिश करें।",
   "pricesMayBeOld": "दाम एक मिनट पुराने हो सकते हैं।",
-  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in)."
+  "walkInPhoneHint": "नंबर डालने से पहले ग्राहक से पूछ लें। Clozest इसे आपके सैलून के लिए उनकी आख़िरी विज़िट के 12 महीने बाद तक रखता है (clozest.in/privacy?lang=hi#walk-in)।"
 }
