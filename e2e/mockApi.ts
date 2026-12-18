@@ -995,6 +995,10 @@ export class MockApi {
     if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
     const s = this.subscription
     if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+    // Google Play retrying the renewal: no plan change on any of the three calls (Arjun's PLAN_CHANGE_NEEDS_PAYMENT)
+    if (s.playRetrying && ['/shops/me/subscription/plan', '/shops/me/subscription/plan/difference', '/shops/me/subscription/plan/confirm'].includes(p)) {
+      return fail(409, 'PLAN_CHANGE_NEEDS_PAYMENT', 'Pay for this month another way first')
+    }
     const label = (x: string) => ({ START: 'Clozest Start', GROW: 'Clozest Grow', PRO: 'Clozest Pro' } as Record<string, string>)[x]
     const day = (iso: string) => new Date(Date.parse(iso) + IST).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
     const notConfirmed = () => fail(400, 'PAYMENT_NOT_CONFIRMED', "We couldn't confirm that payment. If money was taken, it will show here within a few minutes.")
@@ -1111,7 +1115,7 @@ export class MockApi {
     // The default plan's Google Play product while Google Play is set up (SubscriptionService.view's inApp)
     const inApp = this.playProducts.GROW ?? null
     if (!s) {
-      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499, inAppProductId: inApp, googlePlay: false, inAppPayFrom: null }
+      return { state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null, canPay: false, autoPayFailed: false, ...base, pricePerMonth: 499, inAppProductId: inApp, googlePlay: false, inAppPayFrom: null, playRetrying: false }
     }
     const trial = Date.parse(s.trialEndsAt)
     const access = Math.max(trial, s.paidUntil ? Date.parse(s.paidUntil) : 0)
@@ -1129,6 +1133,8 @@ export class MockApi {
       // AutoPay running, so the state is PAID, then GRACE and HIDDEN)
       autoPayFailed: s.status === 'PENDING' || s.status === 'HALTED' || (setUp && !autoPay) || Boolean(s.playRetrying), ...base,
       inAppProductId: inApp, googlePlay: false, inAppPayFrom: inApp == null ? null : new Date(access - 15 * 60_000).toISOString(),
+      // Arjun's flag (boolean, never null)
+      playRetrying: Boolean(s.playRetrying),
     }
   }
 

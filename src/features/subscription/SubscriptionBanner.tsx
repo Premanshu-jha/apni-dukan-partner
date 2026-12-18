@@ -34,7 +34,8 @@ export function SubscriptionBanner() {
   const price = priceOf(s.plans, s.paidUntil ? s.plans.plan : s.plans.trialPlan)
   // The Play Store app before in-app paying is set up (Google Play's rules), or before its paying starts (the free or
   // paid time is over): the link only shows the details
-  const app = isApp() && (!s.inAppProductId || (s.inAppPayFrom != null && Date.parse(s.inAppPayFrom) > Date.now()))
+  // Google Play retrying a failed renewal in the app: no other way to pay there for now (P60), so Details too
+  const app = isApp() && (!s.inAppProductId || (s.inAppPayFrom != null && Date.parse(s.inAppPayFrom) > Date.now()) || playRetrying(s))
   const link = (label: string) => (
     <Link to="/subscription" className="font-medium underline">
       {app ? t('subscription.details') : label}
@@ -74,7 +75,7 @@ export function SubscriptionBanner() {
   if (s.autoPayFailed) {
     return (
       <Banner tone="warn" live={false}>
-        {t(playRetrying(s) ? 'subscription.bannerPlayRetrying' : 'subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
+        {t(playRetrying(s) ? (isApp() ? 'subscription.bannerPlayRetryingApp' : 'subscription.bannerPlayRetrying') : 'subscription.bannerAutoPayFailed')} {link(t('subscription.details'))}
       </Banner>
     )
   }

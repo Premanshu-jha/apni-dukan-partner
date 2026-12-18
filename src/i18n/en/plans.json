@@ -113,5 +113,6 @@
   "fSupportHow": "We answer Pro salons first, and the owner can ask us to call back",
   "fEveryPlan": "In every plan: offers, walk-ins, ratings and closed days.",
   "pickFirst": "Pick a plan above first",
-  "noGst": "Prices are the full amount: no GST is added."
+  "noGst": "Prices are the full amount: no GST is added.",
+  "errNeedsPayment": "Pay for this month another way first; then you can change your plan."
 }
