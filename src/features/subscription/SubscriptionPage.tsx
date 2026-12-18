@@ -24,6 +24,7 @@ import { dayIst, payByDay, playRetrying, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst } from './plans'
 import { EnglishNext, LockedCard, PlanChoice, Problem, ReadOnlyPlans, WhatsIn } from './PlanParts'
+import { StopAutoPay } from './StopAutoPay'
 import { doneText, droppedText, type PlanOutcome, refusalText, settled, usePlanChange } from './planChange'
 
 /** After a checkout, the page reads the subscription every 5 seconds for this long (Razorpay's word may lag). */
@@ -124,6 +125,8 @@ function Details({
   const [outcome, setOutcome] = useState<Outcome | null>(() => (handed?.kind === 'playChecking' ? { kind: 'checkingPlay', purchaseToken: handed.purchaseToken, change: true } : null))
   const [planOutcome, setPlanOutcome] = useState<PlanOutcome | null>(() => (handed?.kind === 'playChecking' ? null : handed))
   const step2 = usePlanChange(s, shopId, onWatch)
+  // Stop AutoPay tapped and confirmed here (M2)
+  const [stopped, setStopped] = useState(false)
   // The plan to pay for. A paid month that ended unpaid: the plan that month was on. In the trial and after it: none
   // until the owner taps one (no plan is preselected for them, so the choice is the owner's own), and the pay
   // button waits for that tap
@@ -390,6 +393,7 @@ function Details({
         </Banner>
       )}
       {outcome?.kind === 'googlePlay' && <Banner tone="good">{t('subscription.googlePlayDone')}</Banner>}
+      {stopped && <Banner tone="info">{t('subscription.stopAutoPayDone')}</Banner>}
       {outcome?.kind === 'playPending' && !autoPayNow && <Banner tone="info">{t('subscription.googlePlayPending')}</Banner>}
       {/* A change of plan's purchase is checked while AutoPay is already on */}
       {outcome?.kind === 'checkingPlay' && (!autoPayNow || outcome.change) && (
@@ -561,6 +565,7 @@ function Details({
             onPay={() => void pay()}
             canChange={canChange}
             onChange={() => navigate('/subscription/plan')}
+            onStopped={() => setStopped(true)}
             choice={
               chooses ? (
                 <PlanChoice
@@ -644,6 +649,7 @@ function OwnerActions({
   onPay,
   canChange,
   onChange,
+  onStopped,
   choice,
 }: {
   s: SubscriptionView
@@ -655,6 +661,8 @@ function OwnerActions({
   onPay: () => void
   canChange: boolean
   onChange: () => void
+  /** AutoPay stopped here (M2): the page says so */
+  onStopped: () => void
   /** The plans to pick from, above the button */
   choice: React.ReactNode
 }) {
@@ -704,6 +712,8 @@ function OwnerActions({
         ) : (
           changeButton
         )}
+        {/* M2: the owner stops it here (Razorpay's after asking; Google Play's on the Play Store's page) */}
+        <StopAutoPay s={s} onStopped={onStopped} />
       </Card>
     )
   }

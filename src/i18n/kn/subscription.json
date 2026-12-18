@@ -101,5 +101,9 @@
   "bannerPlayRetrying": "Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ, ಅಥವಾ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹಣ ಕಟ್ಟಿ.",
   "playRetryingPaidApp": "Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. ನಿಮ್ಮ ಸಲೂನ್‌ಗೆ {day} ವರೆಗೆ ಹಣ ಕಟ್ಟಲಾಗಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ.",
   "playRetryingApp": "Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ.",
-  "bannerPlayRetryingApp": "Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ."
+  "bannerPlayRetryingApp": "Google Play ನಿಮ್ಮ ಕೊನೆಯ ಪೇಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. Play Store ನಲ್ಲಿ ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿಧಾನ ನೋಡಿ.",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken."
 }

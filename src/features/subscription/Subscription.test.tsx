@@ -154,7 +154,7 @@ describe('the subscription line', () => {
     expect(screen.getByText("Google Play couldn't take your last payment and is trying again. Your salon is paid until 23 Dec 2026. Check your payment method in the Play Store, or pay another way below.")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Manage in Play Store' }).getAttribute('href')).toContain('sku=clozest_grow')
     expect(screen.queryByText(/Check your bank or UPI app/)).toBeNull()
-    expect(screen.queryByText(/open AutoPay and cancel Clozest/)).toBeNull()
+    expect(screen.queryByText(/cancel Clozest in your UPI app/)).toBeNull()
     expect(screen.getByText(/^To stop AutoPay: tap Manage in Play Store/)).toBeInTheDocument()
     expect(screen.queryByText(/AutoPay is on|AutoPay on\b/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
@@ -619,6 +619,14 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.choose.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'BILLING_UNAVAILABLE' }))
     fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1999' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/isn't available on this phone/))
+  })
+
+  it('Stop AutoPay for a Google Play renewal (M2): the Play Store’s page, never the stop call', () => {
+    state.app = true
+    state.sub = inApp({ state: 'AUTOPAY', canPay: false, googlePlay: true, razorpayStatus: null })
+    show(<SubscriptionPage />)
+    expect(screen.getByRole('link', { name: 'Stop AutoPay' })).toHaveAttribute('href', 'https://play.google.com/store/account/subscriptions?sku=clozest_salon_monthly&package=com.clozest.partner')
+    expect(screen.queryByRole('button', { name: 'Stop AutoPay' })).toBeNull()
   })
 
   it('Google Play couldn’t take a renewal: the page and Today send the owner to the Play Store, not the UPI app', () => {

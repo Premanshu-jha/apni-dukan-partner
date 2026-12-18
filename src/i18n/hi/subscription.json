@@ -101,5 +101,9 @@
   "bannerPlayRetrying": "Google Play आपका पिछला पेमेंट नहीं ले पाया। Play Store में अपने पेमेंट का तरीका देखें, या किसी और तरीक़े से पेमेंट करें।",
   "playRetryingPaidApp": "Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। आपके सैलून का पेमेंट {day} तक हो चुका है। Play Store में अपने पेमेंट का तरीका देखें।",
   "playRetryingApp": "Google Play आपका पिछला पेमेंट नहीं ले पाया और फिर से कोशिश कर रहा है। Play Store में अपने पेमेंट का तरीका देखें।",
-  "bannerPlayRetryingApp": "Google Play आपका पिछला पेमेंट नहीं ले पाया। Play Store में अपने पेमेंट का तरीका देखें।"
+  "bannerPlayRetryingApp": "Google Play आपका पिछला पेमेंट नहीं ले पाया। Play Store में अपने पेमेंट का तरीका देखें।",
+  "stopAutoPay": "Stop AutoPay",
+  "stopAutoPayTitle": "Stop AutoPay?",
+  "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken."
 }

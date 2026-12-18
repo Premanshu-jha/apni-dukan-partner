@@ -91,6 +91,15 @@ export interface PaymentAnswer {
   razorpaySignature: string
 }
 
+/**
+ * Owner: stop the salon's Razorpay AutoPay (Arjun's M2; no body). The View back, the paid month kept; the same answer
+ * for a double tap, one already stopped or none at all. 403 OWNER_ONLY, 404 NO_SHOP, 409 SUBSCRIPTION_NOT_STARTED,
+ * 409 STOP_IN_GOOGLE_PLAY (stopped in the Play Store instead).
+ */
+export function stopAutoPay(): Promise<SubscriptionView> {
+  return api<SubscriptionView>('POST', `${S}/stop-autopay`)
+}
+
 /** Owner: the checkout's signed answer; AutoPay shows as on at once. */
 export function confirmPayment(answer: PaymentAnswer): Promise<SubscriptionView> {
   return api<SubscriptionView>('POST', `${S}/confirm`, { body: answer })
