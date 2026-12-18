@@ -180,7 +180,7 @@ describe('the Subscription page', () => {
     expect(screen.queryByRole('button', { name: /Set up AutoPay:|Pay ₹/ })).toBeNull()
     // In the trial the pill keeps the brand tone
     expect(screen.getByText('In your free trial').className).toContain('bg-brand/15')
-    expect(screen.queryByText(/Nothing is taken today/)).toBeNull()
+    expect(screen.queryByText(/Razorpay takes ₹5/)).toBeNull()
     expect(screen.getByText('In your free trial')).toBeInTheDocument()
     expect(screen.getByText('Pick the plan to pay for after your trial. Until 29 Dec 2026 you keep everything in Clozest Pro.')).toBeInTheDocument()
     // Pooja's condition: the three cards equal in size and emphasis (the one pill apart), and Pro never "recommended"
@@ -192,7 +192,7 @@ describe('the Subscription page', () => {
     expect(screen.queryByText('Pick a plan above first')).toBeNull()
     expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1999 a month' })).not.toHaveAttribute('aria-disabled')
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
-    expect(screen.getByText(/the first ₹499 on 29 Dec 2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Your first ₹499 is on 29 Dec 2026/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹499 a month' }))
     await waitFor(() => expect(state.checkout).toHaveBeenCalledWith(undefined, 'START'))
     expect(screen.queryByText('More with a bigger plan')).toBeNull()
@@ -475,8 +475,10 @@ describe('Change plan', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Start ₹499 a month' }))
     expect(screen.getByText('Change to Clozest Start from 29 Dec 2026')).toBeInTheDocument()
     expect(screen.getByText('Until then you keep everything in Clozest Grow. Nothing is refunded.')).toBeInTheDocument()
-    expect(screen.getByText('Nothing is taken today. From 29 Dec 2026: ₹499 a month by AutoPay.')).toBeInTheDocument()
-    expect(screen.getByText(/^Your UPI app asks you to approve a new AutoPay once/)).toBeInTheDocument()
+    expect(screen.getByText('From 29 Dec 2026: ₹499 a month by AutoPay.')).toBeInTheDocument()
+    // Razorpay's ₹5 check for a new AutoPay starting later (support ticket 22411531, Tanvi's P5): said, and that it comes back
+    expect(screen.getByText('Your UPI app asks you to approve a new AutoPay once, with your UPI PIN. Razorpay takes ₹5 to check it and gives it back automatically. Your old AutoPay stops only after the new one is approved.')).toBeInTheDocument()
+    expect(screen.queryByText(/[Nn]othing is taken/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Change from 29 Dec 2026' }))
     await waitFor(() => expect(state.approval).toHaveBeenCalledWith({ changeId: 'c1', razorpayPaymentId: 'pay_2', razorpaySubscriptionId: 'sub_2', razorpaySignature: 'sig2' }))
     expect(await screen.findByText(/^Changing to Clozest Start: we're checking your approval/)).toBeInTheDocument()
@@ -501,11 +503,13 @@ describe('Change plan', () => {
     expect(screen.queryByRole('button', { name: /Step|Upgrade|Change from/ })).toBeNull()
   })
 
-  it('in the trial with AutoPay set: nothing to pay now either way', () => {
+  it('in the trial with AutoPay set: the switch says when it is paid, never that nothing is taken (a new AutoPay’s ₹5 check, P5)', () => {
     state.sub = sub({ trialEndsAt: NEXT, paidUntil: null })
     show('/subscription/plan')
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1999 a month' }))
-    expect(screen.getByText('Your free trial goes on as now until 29 Dec 2026. Nothing is taken today; then ₹1999 a month by AutoPay.')).toBeInTheDocument()
+    expect(screen.getByText('Your free trial goes on as now until 29 Dec 2026; then ₹1999 a month by AutoPay.')).toBeInTheDocument()
+    expect(screen.getByText(/Razorpay takes ₹5 to check it and gives it back automatically/)).toBeInTheDocument()
+    expect(screen.queryByText(/[Nn]othing is taken/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Change to Clozest Pro' })).toBeInTheDocument()
   })
 
