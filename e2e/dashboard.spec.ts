@@ -37,6 +37,8 @@ const visits = (page: Page) => page.getByRole('region', { name: 'Visits' })
 
 test('the owner finds the Dashboard second in the bar, with Visits, Busy hours and the graphs higher plans add', async ({ page, context, api }) => {
   await atSalon(page, context, api)
+  // A Start salon (the trial salon atSalon makes is on Pro: see "in the free trial…" below)
+  api.dashboard.plan = 'START'
   const tabs = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
   await expect(tabs).toHaveText(['Today', 'Dashboard', 'Bookings', 'Salon', 'You'])
   await openDashboard(page)
@@ -433,4 +435,17 @@ test('at 360 px with 130% text in Tamil, the five tabs fit, 4 px apart, and the 
   await expect(page.getByRole('heading', { name: 'நிலவரம்', level: 1 })).toBeVisible()
   await expect(page.getByRole('region').first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test('in the free trial (Pro, Ananya’s review): the Dashboard has every graph, no locked preview', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  // The trial salon: the plan in effect is Pro, and the Dashboard follows it (as the backend's SalonDashboard does)
+  expect(api.plansView().plan).toBe('PRO')
+  await openDashboard(page)
+  await expect(page.getByText(/^Updated .* · India time$/)).toBeVisible()
+  for (const name of ['Your customers', 'Recorded income', 'Best services', 'Each barber']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+  }
+  await expect(page.locator('[data-preview]')).toHaveCount(0)
+  await expect(page.getByText(/^Available on Clozest (Grow|Pro)$/)).toHaveCount(0)
 })

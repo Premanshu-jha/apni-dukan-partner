@@ -105,5 +105,9 @@
   "stopAutoPay": "Stop AutoPay",
   "stopAutoPayTitle": "Stop AutoPay?",
   "stopAutoPayAsk": "You keep the month already paid; nothing more is taken.",
-  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken."
+  "stopAutoPayDone": "Stop AutoPay: you keep the month already paid; nothing more is taken.",
+  "bannerEndedPick": "{what}. Pick your plan and pay to keep your salon on Clozest.",
+  "summaryGraceTrialPick": "Free trial ended: pick your plan and pay to keep your salon on Clozest",
+  "summaryGraceFailedPick": "Payment failed: pick your plan and pay to keep your salon on Clozest",
+  "summaryHiddenPick": "Not paid: pick your plan and pay to keep your salon on Clozest"
 }

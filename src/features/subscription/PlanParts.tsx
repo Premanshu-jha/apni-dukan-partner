@@ -29,15 +29,34 @@ export function featureHow(feature: string, live: boolean): string {
   return `${feature}How`
 }
 
-function Features({ plan, caps, trialCap: trialCapIn }: { plan: PlanName; caps: Caps; trialCap?: number | null }) {
+/**
+ * The WhatsApp caps in one line (S01, S03): Pooja's line, the numbers from the backend; only once WhatsApp goes out
+ * (backend #132: while it isn't set up, nothing is promised), and only when the trial's cap is Grow's (its line names
+ * the trial with Grow).
+ */
+function CapsLine({ caps, trialCap: trialCapIn, on }: { caps: Caps; trialCap?: number | null; on: boolean }) {
   const t = useT()
-  const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
+  const live = useWhatsAppLive(on) === true
   // The free trial's cap (backend #142's trialWhatsAppCap); its line names it with Grow's when they are the same (150)
   const trialCap = trialCapIn ?? capOf(caps, 'GROW')
+  if (!(on && live && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && trialCap === capOf(caps, 'GROW'))) return null
+  return <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
+}
+
+/**
+ * @param inList the plan stands in the list of plans (`listed`: those shown): its "All of Start, plus:" points up to
+ *               that plan's card when it is there; the caps line then shows once, under the list, not in each card
+ */
+function Features({ plan, caps, trialCap, listed }: { plan: PlanName; caps: Caps; trialCap?: number | null; listed?: PlanName[] }) {
+  const t = useT()
+  const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
   const p = PLAN_TEXT[plan]
+  const leadPlan: PlanName | null = plan === 'GROW' ? 'START' : plan === 'PRO' ? 'GROW' : null
+  // In the list with that plan's card above: "(see above)" (Ananya's review); elsewhere (What's in…) the plain lead
+  const lead = p.lead && leadPlan && listed?.includes(leadPlan) ? `${p.lead}Above` : p.lead
   return (
     <>
-      {p.lead && <p className="text-sm text-muted">{t(p.lead)}</p>}
+      {lead && <p className="text-sm text-muted">{t(lead)}</p>}
       <ul className="ml-5 flex list-disc flex-col gap-1 text-sm">
         {p.features.map((f) => (
           <li key={f}>
@@ -49,18 +68,15 @@ function Features({ plan, caps, trialCap: trialCapIn }: { plan: PlanName; caps: 
       </ul>
       {/* The everyday tools are in every plan (none of them depends on the plan) */}
       {plan === 'START' && <p className="text-xs text-muted">{t('plans.fEveryPlan')}</p>}
-      {/* The WhatsApp cap, under Grow's and Pro's lists (S01, S03) */}
-      {/* The WhatsApp caps, under Grow's and Pro's lists (S01, S03): Pooja's line, the numbers from the backend */}
-      {/* Only once WhatsApp goes out (backend #132: while it isn't set up, nothing is promised) */}
-      {live && capOf(caps, plan) > 0 && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && trialCap === capOf(caps, 'GROW') && (
-        <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
-      )}
+      {/* A single plan's card (What's in…): its caps line here; in the list of plans, once under it */}
+      {!listed && <CapsLine caps={caps} trialCap={trialCap} on={capOf(caps, plan) > 0} />}
     </>
   )
 }
 
 /** A plan's name, pills, price, "for" line and features (inside a radio or a plain card). */
 function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills: Pill[]; ids: { name: string; price: string; desc: string } }) {
+  const listed = shownPlans(p)
   const t = useT()
   return (
     <>
@@ -75,7 +91,7 @@ function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills
       <p className="text-lg font-bold" id={ids.price}>{t('subscription.priceAMonth', { price: priceOf(p, plan) })}</p>
       <div id={ids.desc} className="flex flex-col gap-1">
         <p className="text-sm text-muted">{t(PLAN_TEXT[plan].for)}</p>
-        <Features plan={plan} caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} />
+        <Features plan={plan} caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} listed={listed} />
       </div>
     </>
   )
@@ -110,6 +126,8 @@ export function PlanChoice({
       {shownPlans(p).map((k) => (
         <PlanRadio key={k} plan={k} p={p} group={group} checked={k === picked} onPick={() => onPick(k)} pills={pills(k)} />
       ))}
+      {/* The WhatsApp caps, once under the plans (Ananya's review: not under both Grow and Pro) */}
+      <CapsLine caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} on={shownPlans(p).some((k) => capOf(p.whatsAppCaps, k) > 0)} />
       {/* Pooja's L1: the prices are what is paid */}
       <p className="text-sm text-muted">{t('plans.noGst')}</p>
     </fieldset>
@@ -163,6 +181,7 @@ export function ReadOnlyPlans({ p }: { p: PlansView }) {
           </div>
         </Card>
       ))}
+      <CapsLine caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} on={shownPlans(p).some((k) => capOf(p.whatsAppCaps, k) > 0)} />
     </section>
   )
 }

@@ -332,7 +332,7 @@
   "walkInWaFrom": "Messages come from Clozest's WhatsApp number {phone}.",
   "walkInWaUsedUp": "This month's WhatsApp messages are used up. They start again on {day}.",
   "walkInWaStopped": "This number replied STOP, so no WhatsApp goes to it. To get messages again, the customer sends START to {phone}.",
-  "walkInBirthday": "Birthday (day and month, optional)",
+  "walkInBirthday": "Birthday (month and day, optional)",
   "walkInBirthdayDay": "Day",
   "walkInBirthdayMonth": "Month",
   "walkInBirthdayHint": "Clozest wishes them on WhatsApp on the day, from your salon. Never the year.",
@@ -357,5 +357,6 @@
   "walkInWaOld": "Said yes to reminders only, on {day}. Ask again for the messages below, and tick only if they say yes.",
   "numberBusy": "We're busy right now: we couldn't look this number up. Try again in a moment.",
   "pricesMayBeOld": "Prices may be a minute old.",
-  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in)."
+  "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).",
+  "refusedPlan": "That screen comes with {plan}."
 }

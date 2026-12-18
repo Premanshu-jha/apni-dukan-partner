@@ -13,6 +13,7 @@ import { language, useT } from '../../i18n'
 import { helpHref } from '../help/links'
 import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
+import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
 import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
@@ -369,6 +370,8 @@ export function Today() {
       {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
+      {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
+      {!suspended && <LoyaltyOnCard />}
 
       {open && (
         <AppointmentSheet

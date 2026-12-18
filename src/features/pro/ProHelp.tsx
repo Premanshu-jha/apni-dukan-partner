@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { authApi } from '../../api/auth'
 import { useSession } from '../../store/session'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isApiError, messageOf, type ApiError } from '../../api/errors'
 import { callbackApi, proKeys, useCallbackRequest, type Callback } from '../../api/pro'
 import type { Shop } from '../../api/types'
@@ -62,15 +62,24 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
   const waiting = useCallbackRequest(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  // The question opened: focus on its Send (the tapped button is gone), so a keyboard or screen reader goes on there
+  const sendRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (confirming) sendRef.current?.focus()
+  }, [confirming])
   const done = useRef<HTMLParagraphElement>(null)
   const asked = waiting.data ?? null
 
-  async function ask() {
+  /** True once there is a request waiting (asked now, or found already asked). */
+  async function ask(): Promise<boolean> {
+    if (busy) return false
     setBusy(true)
     setError(null)
     try {
       qc.setQueryData(proKeys.callback, await callbackApi.ask())
       requestAnimationFrame(() => done.current?.focus())
+      return true
     } catch (e) {
       // Asked already (another phone, a tap whose answer was lost): show that one, nothing asked twice
       const w = waitingOf(e)
@@ -82,6 +91,7 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
         const fresh = await authApi.me().catch(() => null)
         if (fresh) setUser(fresh)
       }
+      return Boolean(w)
     } finally {
       setBusy(false)
     }
@@ -97,11 +107,27 @@ function CallMeBack({ myPhone }: { myPhone: string | null | undefined }) {
       ) : waiting.isPending ? null : (
         <>
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button variant="secondary" keepFocus className="min-h-14 font-semibold" busy={busy} onClick={() => void ask()}>
-            <PhoneIcon />
-            {t('help.callMeBack')}
-          </Button>
-          {myPhone && <p className="text-center text-sm text-muted">{t('help.callBackHint', { phone: formatPhone(myPhone) })}</p>}
+          {confirming ? (
+            // Asked first, in place (Ananya's review): a mis-tap never sends it; Help may itself be in a sheet
+            <div role="group" aria-labelledby="callback-confirm" className="flex flex-col gap-2">
+              <p id="callback-confirm" className="text-sm">{myPhone ? t('help.callBackConfirm', { phone: formatPhone(myPhone) }) : t('help.callBackConfirmNoPhone')}</p>
+              {/* Help's one orange button stays Write to us (the orange rule): this pair is the secondary style */}
+              <Button ref={sendRef} variant="secondary" className="font-semibold" keepFocus busy={busy} onClick={() => void ask().then((ok) => ok && setConfirming(false))}>
+                {t('help.callBackSend')}
+              </Button>
+              <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button variant="secondary" className="min-h-14 font-semibold" onClick={() => setConfirming(true)}>
+                <PhoneIcon />
+                {t('help.callMeBack')}
+              </Button>
+              {myPhone && <p className="text-center text-sm text-muted">{t('help.callBackHint', { phone: formatPhone(myPhone) })}</p>}
+            </>
+          )}
         </>
       )}
     </Card>

@@ -49,6 +49,11 @@ const RULES: Record<Feature, { plan: PlanName; roles: ShopRole[] }> = {
   PRO_HELP: { plan: 'PRO', roles: ['OWNER'] },
 }
 
+/** The roles that may use a feature (on a plan that has it). */
+export function featureRoles(f: Feature): ShopRole[] {
+  return RULES[f].roles
+}
+
 /** The plan a feature comes with. */
 export function featurePlan(f: Feature): PlanName {
   return RULES[f].plan

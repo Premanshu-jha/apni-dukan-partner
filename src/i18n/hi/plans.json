@@ -114,5 +114,7 @@
   "fEveryPlan": "हर प्लान में: ऑफ़र, वॉक-इन, रेटिंग और बंद के दिन।",
   "pickFirst": "पहले ऊपर से एक प्लान चुनें",
   "noGst": "ये ही पूरे दाम हैं: ऊपर से कोई GST नहीं लगता।",
-  "errNeedsPayment": "पहले इस महीने का पेमेंट किसी और तरीक़े से करें; फिर आप अपना प्लान बदल सकते हैं।"
+  "errNeedsPayment": "पहले इस महीने का पेमेंट किसी और तरीक़े से करें; फिर आप अपना प्लान बदल सकते हैं।",
+  "fAllStartAbove": "All of Start (see above), plus:",
+  "fAllGrowAbove": "All of Grow (see above), plus:"
 }

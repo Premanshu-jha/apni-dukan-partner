@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ErrorState, Loading } from '../components/ui'
 import { messageOf } from '../api/errors'
-import { type Feature, usePlanFeatures } from '../features/subscription/features'
+import { type Feature, featurePlan, featureRoles, planHas, usePlanFeatures } from '../features/subscription/features'
 import { isApp } from '../lib/platform'
 import { useShop } from '../api/shop'
 import type { ShopRole, ShopType } from '../api/types'
@@ -121,7 +121,12 @@ export function PlanOnly({ feature }: { feature: Feature }) {
   const f = usePlanFeatures()
   if (f.pending) return <Loading />
   if (f.error) return <ErrorState message={messageOf(f.error)} onRetry={f.retry} />
-  if (!f.sees(feature)) return <Navigate to="/" replace />
+  // Today says why (Ananya's review): the plan the screen comes with, with See plans; or, on a plan that has it, who may
+  // open it (as RoleOnly)
+  if (!f.sees(feature)) {
+    const state = planHas(f.plan, feature) ? { refused: refusedFor(featureRoles(feature)) } : { refusedPlan: featurePlan(feature) }
+    return <Navigate to="/" replace state={state} />
+  }
   return <Outlet />
 }
 
