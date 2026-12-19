@@ -21,7 +21,7 @@ screens.sort((a, b) => a.area - b.area || parseInt(a.id.split('.')[1]) - parseIn
 const APP = { c: 'Customer app', p: 'Partner app', a: 'Admin website' }
 const LANG = { en: 'English', te: 'Telugu', hi: 'Hindi' }
 
-const fig = (s, lang) => `<figure class="shot ${s.frame}" id="${lang}-${s.id}" data-lang="${lang}"><figcaption><b>${s.id}</b> <span class="app app-${s.app}">${APP[s.app]}</span><strong>${esc(s.name)}</strong><span>${esc(s.why)}</span></figcaption><div class="frame ${s.frame}" lang="${lang}">${s.draw(words(s.app === 'a' ? 'p' : s.app, lang), lang)}</div></figure>`
+const fig = (s, lang) => `<figure class="shot ${s.frame}" id="${lang}-${s.id}" data-lang="${lang}"><figcaption><b>${s.id}</b> <span class="app app-${s.app}">${APP[s.app]}</span><strong>${s.later ? '<i class="later">LATER, not at launch</i> ' : ''}${esc(s.name)}</strong><span>${esc(s.why)}</span></figcaption><div class="frame ${s.frame}" lang="${lang}">${s.draw(words(s.app === 'a' ? 'p' : s.app, lang), lang)}</div></figure>`
 function body(list) {
   return LANGS.map((lang) => {
     let area = null
@@ -57,7 +57,7 @@ header.doc{position:sticky;top:0;z-index:99;background:#fff;border-bottom:1px so
 header.doc nav{display:flex;flex-wrap:wrap;gap:4px 14px}header.doc nav a{color:#1c63c4;text-decoration:underline}.ctls{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}.ctl{border:1px solid #b7c3da;padding:6px 10px;border-radius:8px;margin-right:4px;background:#fff}.ctl[aria-pressed=true]{background:#1c63c4;color:#fff;border-color:#1c63c4}
 section[data-lang-set]{display:flex;flex-wrap:wrap;gap:32px 28px;padding:24px;align-items:flex-start}section[hidden]{display:none}
 h2.area{flex-basis:100%;font:600 24px Poppins,sans-serif;margin-top:12px}
-.shot{width:var(--w)}.shot.wide{width:1180px;max-width:none}.shot figcaption{display:flex;flex-direction:column;gap:3px;min-height:112px;padding:0 4px 10px;position:relative}.shot figcaption strong{font-size:16px}.shot figcaption .app{position:absolute;right:4px;top:0;font-size:12px;border-radius:20px;padding:1px 10px;background:#dbe5f8}.app-p{background:#fbe3c6!important}.app-a{background:#d8efe3!important}
+.shot{width:var(--w)}.shot.wide{width:1180px;max-width:none}.shot figcaption{display:flex;flex-direction:column;gap:3px;min-height:112px;padding:0 4px 10px;position:relative}.shot figcaption strong{font-size:16px}.shot figcaption .app{position:absolute;right:4px;top:0;font-size:12px;border-radius:20px;padding:1px 10px;background:#dbe5f8}.later{font-style:normal;background:#7a2f34;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px}.app-p{background:#fbe3c6!important}.app-a{background:#d8efe3!important}
 body{--w:390px}body[data-w="360"]{--w:360px}body[data-w="412"]{--w:412px}
 .frame{background:var(--color-bg);color:var(--color-ink);overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate;border-radius:26px;box-shadow:0 10px 34px rgb(10 31 68/.28)}.frame.phone{width:var(--w);min-height:780px}.frame.wide{width:1180px;min-height:760px;border-radius:14px}
 .help-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}body[data-w="390"] .help-word,body[data-w="412"] .help-word{position:static;width:auto;height:auto;clip:auto}body[data-w="390"] .help-pill,body[data-w="412"] .help-pill{border:1px solid var(--color-line);padding:0 12px;gap:6px}

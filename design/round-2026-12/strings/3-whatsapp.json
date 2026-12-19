@@ -1,63 +1,87 @@
 {
-"=p/day.walkInWaOk": ["Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: a thank-you after a visit, visit reminders and birthday wishes. Reply STOP to stop.", "ग्राहक 18 साल या उससे बड़ा है और इस सैलून के लिए Clozest से WhatsApp मैसेज लेने को तैयार है: विज़िट के बाद धन्यवाद, विज़िट रिमाइंडर और जन्मदिन की शुभकामनाएँ। रोकने के लिए STOP लिखकर जवाब दें।", "కస్టమర్ వయసు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ, ఈ సెలూన్ కోసం Clozest నుంచి WhatsApp మెసేజ్‌లు రావడానికి వాళ్లు సరే అన్నారు: విజిట్ తర్వాత ధన్యవాదాలు, విజిట్ రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు. ఆపడానికి STOP అని రిప్లై చేయండి."],
-"p/remind.waOldWords": ["Said yes on {day}, before the thank-you was added. Ask again, and tick only if they say yes.", "{day} को हाँ कहा था, तब धन्यवाद मैसेज नहीं था। फिर से पूछें, हाँ कहें तभी टिक करें।", "{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. మళ్లీ అడగండి, సరే అంటేనే టిక్ చేయండి."],
-"p/remind.cardTitle": [{"one": "Time to remind {count} customer", "other": "Time to remind {count} customers"}, {"one": "{count} ग्राहक को याद दिलाने का समय", "other": "{count} ग्राहकों को याद दिलाने का समय"}, {"one": "{count} కస్టమర్‌కు గుర్తుచేసే సమయం", "other": "{count} మంది కస్టమర్లకు గుర్తుచేసే సమయం"}],
-"p/remind.cardBody": ["Their next visit is due. Send them all a WhatsApp in one go.", "उनकी अगली विज़िट का समय हो गया है। सबको एक साथ WhatsApp भेजें।", "వారి తర్వాతి విజిట్ సమయం అయింది. అందరికీ ఒకేసారి WhatsApp పంపండి."],
-"p/remind.see": ["See who", "देखें कौन", "ఎవరో చూడండి"],
-"p/remind.title": ["Time to remind", "याद दिलाने का समय", "గుర్తుచేసే సమయం"],
-"p/remind.all": ["All {count}", "सभी {count}", "అందరూ {count}"],
-"p/remind.picked": ["{count} of {total} picked", "{total} में से {count} चुने", "{total} లో {count} ఎంచుకున్నారు"],
-"p/remind.left": ["{count} messages left this month", "इस महीने {count} मैसेज बाकी", "ఈ నెల {count} మెసేజ్‌లు మిగిలాయి"],
-"p/remind.lastWeeks": [{"one": "Last {service} {count} week ago", "other": "Last {service} {count} weeks ago"}, {"one": "पिछली बार {service}, {count} हफ़्ते पहले", "other": "पिछली बार {service}, {count} हफ़्ते पहले"}, {"one": "చివరి {service} {count} వారం క్రితం", "other": "చివరి {service} {count} వారాల క్రితం"}],
-"p/remind.whoHere": ["Only customers who said yes to WhatsApp and don't have the Clozest app. App customers are reminded free, by themselves.", "सिर्फ़ वे ग्राहक जिन्होंने WhatsApp के लिए हाँ कहा और जिनके पास Clozest ऐप नहीं है। ऐप वालों को अपने आप मुफ़्त याद दिलाया जाता है।", "WhatsApp కు సరే అని, Clozest యాప్ లేని కస్టమర్లు మాత్రమే. యాప్ ఉన్నవారికి ఉచితంగా, దానంతట అదే గుర్తుచేస్తాం."],
-"p/remind.next": ["Next: choose the message", "आगे: मैसेज चुनें", "తర్వాత: మెసేజ్ ఎంచుకోండి"],
-"p/remind.pickOne": ["Pick at least one customer", "कम से कम एक ग्राहक चुनें", "కనీసం ఒక కస్టమర్‌ను ఎంచుకోండి"],
-"p/remind.chooseTitle": ["Choose the message", "मैसेज चुनें", "మెసేజ్ ఎంచుకోండి"],
-"p/remind.w1": ["Time for your next {service} at {salon}?", "{salon} में आपकी अगली {service} का समय हो गया?", "{salon} లో మీ తర్వాతి {service} కి సమయం అయిందా?"],
-"p/remind.w2": ["It's been a while since your last {service} at {salon}. Come in when it suits you.", "{salon} में आपकी पिछली {service} को कुछ समय हो गया। जब ठीक लगे, आइए।", "{salon} లో మీ చివరి {service} అయి కొంతకాలమైంది. మీకు వీలైనప్పుడు రండి."],
-"p/remind.w3": ["{salon} has times free for your next {service}. Book one that suits you.", "{salon} में आपकी अगली {service} के लिए समय खाली है। अपनी पसंद का समय बुक करें।", "{salon} లో మీ తర్వాతి {service} కి సమయాలు ఖాళీగా ఉన్నాయి. మీకు నచ్చిన సమయం బుక్ చేసుకోండి."],
-"p/remind.preview": ["What {name} gets", "{name} को यह मिलेगा", "{name} కు ఇది వస్తుంది"],
-"p/remind.foot1": ["You get this because you said yes at {salon}.", "आपको यह इसलिए मिला क्योंकि आपने {salon} में हाँ कहा था।", "మీరు {salon} లో సరే అన్నారు కాబట్టి ఇది వచ్చింది."],
-"p/remind.foot2": ["See {salon} on Clozest:", "Clozest पर {salon} देखें:", "Clozest లో {salon} చూడండి:"],
-"p/remind.foot3": ["Reply STOP to stop all WhatsApp from Clozest.", "Clozest के सभी WhatsApp रोकने के लिए STOP लिखें।", "Clozest నుంచి అన్ని WhatsApp ఆపడానికి STOP అని రిప్లై చేయండి."],
-"p/remind.eachOwn": ["Each customer gets their own service and your salon's name.", "हर ग्राहक को उसकी अपनी सर्विस और आपके सैलून का नाम दिखेगा।", "ప్రతి కస్టమర్‌కు వారి సర్వీస్, మీ సెలూన్ పేరు కనిపిస్తాయి."],
-"p/remind.sendAll": [{"one": "Send to {count} customer", "other": "Send to all {count}"}, {"one": "{count} ग्राहक को भेजें", "other": "सभी {count} को भेजें"}, {"one": "{count} కస్టమర్‌కు పంపండి", "other": "{count} మందికీ పంపండి"}],
-"p/remind.uses": ["Uses {count} of your {left} messages", "आपके {left} में से {count} मैसेज लगेंगे", "మీ {left} మెసేజ్‌లలో {count} వాడుతుంది"],
-"p/remind.sentTitle": ["Sent to {count} customers", "{count} ग्राहकों को भेजा", "{count} మంది కస్టమర్లకు పంపాం"],
-"p/remind.sentBody": ["You can leave this screen. The result fills in by itself.", "आप यह स्क्रीन छोड़ सकते हैं। नतीजा अपने आप आ जाएगा।", "ఈ స్క్రీన్ నుంచి వెళ్లవచ్చు. ఫలితం దానంతట అదే వస్తుంది."],
-"p/remind.delivered": ["Delivered", "पहुँच गया", "చేరింది"],
-"p/remind.onWay": ["On the way", "रास्ते में", "వెళ్తోంది"],
-"p/remind.notDelivered": ["Not delivered", "नहीं पहुँचा", "చేరలేదు"],
-"p/remind.noWhatsApp": ["This number isn't on WhatsApp", "यह नंबर WhatsApp पर नहीं है", "ఈ నంబర్ WhatsApp లో లేదు"],
-"p/remind.phoneOff": ["Their phone couldn't be reached", "उनका फ़ोन नहीं लग सका", "వారి ఫోన్‌కు చేరలేదు"],
-"p/remind.askedStop": ["Asked to stop. Nothing more goes to them.", "बंद करने को कहा। अब इन्हें कुछ नहीं जाएगा।", "ఆపమన్నారు. ఇకపై వారికి ఏదీ వెళ్లదు."],
-"p/remind.notCounted": ["Messages that don't arrive aren't counted.", "जो मैसेज नहीं पहुँचते, वे गिने नहीं जाते।", "చేరని మెసేజ్‌లను లెక్కించం."],
-"p/remind.cameBack": [{"one": "{count} came back so far", "other": "{count} came back so far"}, {"one": "अब तक {count} वापस आए", "other": "अब तक {count} वापस आए"}, {"one": "ఇప్పటివరకు {count} తిరిగి వచ్చారు", "other": "ఇప్పటివరకు {count} మంది తిరిగి వచ్చారు"}],
-"p/remind.lastSent": ["Last sent", "पिछली बार भेजा", "చివరిసారి పంపినవి"],
-"p/remind.usedTitle": ["This month's messages are used up", "इस महीने के मैसेज ख़त्म हो गए", "ఈ నెల మెసేజ్‌లు అయిపోయాయి"],
-"p/remind.usedBody": ["You sent all {count}. {next} new ones come on {day}. App customers are still reminded free.", "आपने सभी {count} भेज दिए। {day} को {next} नए मिलेंगे। ऐप वाले ग्राहकों को मुफ़्त याद दिलाना जारी है।", "మీరు {count} పంపేశారు. {day} న {next} కొత్తవి వస్తాయి. యాప్ కస్టమర్లకు ఉచితంగా గుర్తుచేస్తూనే ఉంటాం."],
-"p/remind.buy": ["Get {count} more messages", "{count} और मैसेज लें", "మరో {count} మెసేజ్‌లు తీసుకోండి"],
-"p/remind.waitDay": ["Wait until {day}", "{day} तक रुकें", "{day} వరకు ఆగుతాను"],
-"p/remind.fewTitle": ["{left} messages left, {count} customers picked", "{left} मैसेज बाकी, {count} ग्राहक चुने", "{left} మెసేజ్‌లు మిగిలాయి, {count} మందిని ఎంచుకున్నారు"],
-"p/remind.fewFirst": ["Send to the {left} waiting longest", "सबसे ज़्यादा देर से न आए {left} को भेजें", "ఎక్కువ కాలంగా రాని {left} మందికి పంపండి"],
-"p/remind.fewPick": ["Pick {left} myself", "{left} मैं खुद चुनूँगा/चुनूँगी", "{left} మందిని నేనే ఎంచుకుంటాను"],
-"p/remind.packTitle": ["{count} more messages", "{count} और मैसेज", "మరో {count} మెసేజ్‌లు"],
-"p/remind.packOnce": ["Pay once. It doesn't repeat.", "एक बार भुगतान। दोबारा नहीं कटेगा।", "ఒక్కసారే చెల్లింపు. మళ్లీ కట్ అవ్వదు."],
-"p/remind.packKeep": ["They stay until you use them. Your monthly messages go first.", "इस्तेमाल होने तक रहेंगे। पहले महीने वाले मैसेज लगेंगे।", "వాడే వరకు ఉంటాయి. ముందు నెలవారీ మెసేజ్‌లు వాడతాం."],
-"p/remind.packEnd": ["No refund for messages not used.", "बचे हुए मैसेज का पैसा वापस नहीं होगा।", "వాడని మెసేజ్‌లకు డబ్బు తిరిగి రాదు."],
-"p/remind.payNow": ["Pay ₹{price}", "₹{price} दें", "₹{price} చెల్లించండి"],
-"p/remind.onlyOwner": ["Only the owner can buy more messages.", "सिर्फ़ मालिक और मैसेज खरीद सकते हैं।", "ఓనర్ మాత్రమే మరిన్ని మెసేజ్‌లు కొనగలరు."],
-"p/remind.packDone": ["{count} messages added", "{count} मैसेज जुड़ गए", "{count} మెసేజ్‌లు జోడించాం"],
-"p/remind.dayTitle": ["{now} go today, {later} go tomorrow", "{now} आज जाएँगे, {later} कल", "{now} ఈరోజు, {later} రేపు వెళ్తాయి"],
-"p/remind.dayBody": ["WhatsApp lets us send only so many a day. The other {later} go by themselves tomorrow after 10 AM. You don't have to do anything.", "WhatsApp एक दिन में गिने-चुने मैसेज ही भेजने देता है। बाकी {later} कल सुबह 10 के बाद अपने आप जाएँगे। आपको कुछ नहीं करना।", "WhatsApp రోజుకు కొన్ని మెసేజ్‌లే పంపనిస్తుంది. మిగతా {later} రేపు ఉదయం 10 తర్వాత దానంతట అవే వెళ్తాయి. మీరేమీ చేయనక్కర్లేదు."],
-"p/remind.tomorrow": ["Goes tomorrow", "कल जाएगा", "రేపు వెళ్తుంది"],
-"p/remind.cancelRest": ["Don't send the other {later}", "बाकी {later} न भेजें", "మిగతా {later} పంపవద్దు"],
-"p/remind.noneTitle": ["Nobody to remind today", "आज किसी को याद नहीं दिलाना", "ఈరోజు గుర్తుచేయాల్సిన వారు లేరు"],
-"p/remind.noneBody": ["When a customer's next visit is due, their name shows here.", "जब किसी ग्राहक की अगली विज़िट का समय होगा, नाम यहाँ दिखेगा।", "కస్టమర్ తర్వాతి విజిట్ సమయం వచ్చినప్పుడు వారి పేరు ఇక్కడ కనిపిస్తుంది."],
-"p/remind.noneHow": ["How names get here", "नाम यहाँ कैसे आते हैं", "పేర్లు ఇక్కడికి ఎలా వస్తాయి"],
-"p/remind.how1": ["Add a walk-in with their mobile number", "वॉक-इन जोड़ते समय मोबाइल नंबर लिखें", "వాక్-ఇన్ జోడించేటప్పుడు మొబైల్ నంబర్ రాయండి"],
-"p/remind.how2": ["Ask if WhatsApp is OK, and tick", "पूछें कि WhatsApp ठीक है, फिर टिक करें", "WhatsApp సరేనా అని అడిగి టిక్ చేయండి"],
-"p/remind.how3": ["About 2 weeks later they show here", "करीब 2 हफ़्ते बाद वे यहाँ दिखेंगे", "సుమారు 2 వారాల తర్వాత ఇక్కడ కనిపిస్తారు"],
-"p/remind.failTitle": ["Nothing was sent", "कुछ नहीं भेजा गया", "ఏదీ పంపలేదు"],
-"p/remind.failBody": ["No internet. Your choice is kept: tap Send again when you're back.", "इंटरनेट नहीं है। आपकी पसंद सुरक्षित है: इंटरनेट आने पर फिर भेजें।", "ఇంటర్నెట్ లేదు. మీ ఎంపిక అలాగే ఉంది: ఇంటర్నెట్ రాగానే మళ్లీ పంపండి."]
+"=p/day.walkInWaOk": [
+"Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: a thank-you after a visit, visit reminders and birthday wishes. Reply STOP to stop.",
+"ग्राहक 18 साल या उससे बड़ा है और इस सैलून के लिए Clozest से WhatsApp मैसेज लेने को तैयार है: विज़िट के बाद धन्यवाद, विज़िट रिमाइंडर और जन्मदिन की शुभकामनाएँ। रोकने के लिए STOP लिखकर जवाब दें।",
+"కస్టమర్ వయసు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ, ఈ సెలూన్ కోసం Clozest నుంచి WhatsApp మెసేజ్‌లు రావడానికి వాళ్లు సరే అన్నారు: విజిట్ తర్వాత ధన్యవాదాలు, విజిట్ రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు. ఆపడానికి STOP అని రిప్లై చేయండి."
+],
+"p/remind.waOldWords": [
+"Said yes on {day}, before the thank-you was added. Ask again, and tick only if they say yes.",
+"{day} को हाँ कहा था, तब धन्यवाद मैसेज नहीं था। फिर से पूछें, हाँ कहें तभी टिक करें।",
+"{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. మళ్లీ అడగండి, సరే అంటేనే టిక్ చేయండి."
+],
+"p/remind.packTitle": [
+"{count} more messages",
+"{count} और मैसेज",
+"మరో {count} మెసేజ్‌లు"
+],
+"p/remind.packOnce": [
+"Pay once. It doesn't repeat.",
+"एक बार भुगतान। दोबारा नहीं कटेगा।",
+"ఒక్కసారే చెల్లింపు. మళ్లీ కట్ అవ్వదు."
+],
+"p/remind.packKeep": [
+"They stay until you use them. Your monthly messages go first.",
+"इस्तेमाल होने तक रहेंगे। पहले महीने वाले मैसेज लगेंगे।",
+"వాడే వరకు ఉంటాయి. ముందు నెలవారీ మెసేజ్‌లు వాడతాం."
+],
+"p/remind.packEnd": [
+"No refund for messages not used.",
+"बचे हुए मैसेज का पैसा वापस नहीं होगा।",
+"వాడని మెసేజ్‌లకు డబ్బు తిరిగి రాదు."
+],
+"p/remind.payNow": [
+"Pay ₹{price}",
+"₹{price} दें",
+"₹{price} చెల్లించండి"
+],
+"p/remind.waTitle": [
+"WhatsApp messages",
+"WhatsApp मैसेज",
+"WhatsApp మెసేజ్‌లు"
+],
+"p/remind.seeMessages": [
+"See the messages they get",
+"उन्हें मिलने वाले मैसेज देखें",
+"వారికి వచ్చే మెసేజ్‌లు చూడండి"
+],
+"p/remind.msgTitle": [
+"What the customer gets",
+"ग्राहक को क्या मिलता है",
+"కస్టమర్‌కు ఏమి వస్తుంది"
+],
+"p/remind.msgAuto": [
+"These go by themselves. You don't have to do anything.",
+"ये अपने आप जाते हैं। आपको कुछ नहीं करना।",
+"ఇవి దానంతట అవే వెళ్తాయి. మీరేమీ చేయనక్కర్లేదు."
+],
+"p/remind.msgThanks": [
+"After the first visit",
+"पहली विज़िट के बाद",
+"మొదటి విజిట్ తర్వాత"
+],
+"p/remind.msgNext": [
+"When the next visit is due, after about 2 weeks",
+"अगली विज़िट का समय होने पर, करीब 2 हफ़्ते बाद",
+"తర్వాతి విజిట్ సమయానికి, సుమారు 2 వారాల తర్వాత"
+],
+"p/remind.msgBirthday": [
+"On their birthday they get a wish, if you added the day and month.",
+"जन्मदिन पर शुभकामना जाती है, अगर आपने तारीख़ और महीना जोड़ा हो।",
+"మీరు తేదీ, నెల జోడిస్తే, పుట్టినరోజున శుభాకాంక్షలు వెళ్తాయి."
+],
+"p/remind.msgEnglish": [
+"WhatsApp sends these in English for now.",
+"अभी WhatsApp इन्हें अंग्रेज़ी में भेजता है।",
+"ప్రస్తుతం WhatsApp వీటిని ఇంగ్లీష్‌లో పంపుతుంది."
+],
+"p/remind.rowOldWords": [
+"Said yes on {day}, before the thank-you was added. They get reminders and birthday wishes.",
+"{day} को हाँ कहा, तब धन्यवाद मैसेज नहीं था। उन्हें रिमाइंडर और जन्मदिन की शुभकामनाएँ मिलती हैं।",
+"{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. వారికి రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు వస్తాయి."
+],
+"=p/plans.fRemindersHowWa": [
+"Come-back reminders timed to each customer's own gap once they have come 3 times, and a WhatsApp thank-you, visit reminders and birthday wishes to walk-ins who say yes",
+"3 बार आ चुके हर ग्राहक को उसके अपने अंतर के हिसाब से फिर आने की याद, और हाँ कहने वाले वॉक-इन को WhatsApp पर धन्यवाद, विज़िट रिमाइंडर और जन्मदिन की शुभकामनाएँ",
+"3 సార్లు వచ్చిన ప్రతి కస్టమర్‌కి వాళ్ల సొంత గ్యాప్‌కి తగ్గట్టు మళ్లీ రమ్మని గుర్తు, సరే అన్న వాక్-ఇన్‌లకు WhatsApp లో ధన్యవాదాలు, విజిట్ రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు"
+]
 }

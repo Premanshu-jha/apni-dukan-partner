@@ -164,7 +164,7 @@ export const mark = `<span class="flex h-7 w-7 items-center justify-center round
 // ---------- the screens ----------
 export const screens = []
 /** frame: phone (default) or wide (the admin website on a laptop) */
-export const screen = (area, id, app, name, why, draw, { frame = 'phone', langs = LANGS } = {}) => {
+export const screen = (area, id, app, name, why, draw, { frame = 'phone', langs = LANGS, later = false } = {}) => {
   if (screens.some((s) => s.id === id)) throw new Error(`screen ${id} twice`)
-  screens.push({ area, id, app, name, why, draw, frame, langs })
+  screens.push({ area, id, app, name, why, draw, frame, langs, later })
 }
