@@ -1,21 +1,106 @@
 {
-"c/city.near": ["Near you", "आपके पास", "మీ దగ్గర్లో"],
-"c/city.rest": ["Elsewhere in {city}", "{city} में और जगह", "{city} లో ఇతర చోట్ల"],
-"c/city.foundName": [{"one": "{count} salon named ‘{q}’ in {city}", "other": "{count} salons named ‘{q}’ in {city}"}, {"one": "{city} में ‘{q}’ नाम का {count} सैलून", "other": "{city} में ‘{q}’ नाम के {count} सैलून"}, {"one": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్", "other": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్లు"}],
-"c/city.onlyFar": ["None near you, but here it is:", "आपके पास नहीं, पर यहाँ है:", "మీ దగ్గర్లో లేదు, కానీ ఇక్కడ ఉంది:"],
-"c/city.noneTitle": ["No salon named ‘{q}’ in {city}", "{city} में ‘{q}’ नाम का कोई सैलून नहीं", "{city} లో ‘{q}’ పేరుతో సెలూన్ లేదు"],
-"c/city.noneBody": ["Check the spelling, or type only the first word.", "वर्तनी देखें, या सिर्फ़ पहला शब्द लिखें।", "స్పెల్లింగ్ చూడండి, లేదా మొదటి పదం మాత్రమే టైప్ చేయండి."],
-"c/city.tellUs": ["Ask us to add this salon", "इस सैलून को जोड़ने को कहें", "ఈ సెలూన్‌ను చేర్చమని అడగండి"],
-"c/city.serviceNear": ["Service searches show salons near you. To find one salon anywhere in {city}, type its name.", "सर्विस खोजने पर पास के सैलून दिखते हैं। {city} में कहीं का भी सैलून ढूँढने के लिए नाम लिखें।", "సర్వీస్‌తో వెతికితే దగ్గర్లోని సెలూన్లు కనిపిస్తాయి. {city} లో ఎక్కడి సెలూన్ అయినా పేరు టైప్ చేయండి."],
-"p/year.month": ["Months", "महीने", "నెలలు"],
-"p/year.year": ["Year", "साल", "సంవత్సరం"],
-"p/year.so": ["₹{amount} so far in {year}", "{year} में अब तक ₹{amount}", "{year} లో ఇప్పటివరకు ₹{amount}"],
-"p/year.whole": ["₹{amount} in {year}", "{year} में ₹{amount}", "{year} లో ₹{amount}"],
-"p/year.more": ["₹{diff} more than by this day in {year}", "{year} के इस दिन तक से ₹{diff} ज़्यादा", "{year} లో ఈ రోజు వరకు కంటే ₹{diff} ఎక్కువ"],
-"p/year.best": ["Best month", "सबसे अच्छा महीना", "అత్యుత్తమ నెల"],
-"p/year.avg": ["A usual month", "एक आम महीना", "సాధారణ నెల"],
-"p/year.prev": ["Previous year", "पिछला साल", "గత సంవత్సరం"],
-"p/year.next": ["Next year", "अगला साल", "తర్వాతి సంవత్సరం"],
-"p/year.since": ["You joined Clozest in {month}, so the year starts there.", "आप {month} में Clozest से जुड़े, इसलिए साल वहीं से शुरू है।", "మీరు {month} లో Clozest లో చేరారు, కాబట్టి సంవత్సరం అక్కడి నుంచి మొదలవుతుంది."],
-"p/year.few": ["The year shows once 2 months are complete.", "2 महीने पूरे होने पर साल दिखेगा।", "2 నెలలు పూర్తయ్యాక సంవత్సరం కనిపిస్తుంది."]
+"c/city.near": [
+"Near you",
+"आपके पास",
+"మీ దగ్గర్లో"
+],
+"c/city.rest": [
+"Elsewhere in {city}",
+"{city} में और जगह",
+"{city} లో ఇతర చోట్ల"
+],
+"c/city.foundName": [
+{
+"one": "{count} salon named ‘{q}’ in {city}",
+"other": "{count} salons named ‘{q}’ in {city}"
+},
+{
+"one": "{city} में ‘{q}’ नाम का {count} सैलून",
+"other": "{city} में ‘{q}’ नाम के {count} सैलून"
+},
+{
+"one": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్",
+"other": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్లు"
+}
+],
+"c/city.onlyFar": [
+"None near you, but here it is:",
+"आपके पास नहीं, पर यहाँ है:",
+"మీ దగ్గర్లో లేదు, కానీ ఇక్కడ ఉంది:"
+],
+"c/city.noneTitle": [
+"No salon named ‘{q}’ in {city}",
+"{city} में ‘{q}’ नाम का कोई सैलून नहीं",
+"{city} లో ‘{q}’ పేరుతో సెలూన్ లేదు"
+],
+"c/city.noneBody": [
+"Check the spelling, or type only the first word.",
+"वर्तनी देखें, या सिर्फ़ पहला शब्द लिखें।",
+"స్పెల్లింగ్ చూడండి, లేదా మొదటి పదం మాత్రమే టైప్ చేయండి."
+],
+"c/city.tellUs": [
+"Ask us to add this salon",
+"इस सैलून को जोड़ने को कहें",
+"ఈ సెలూన్‌ను చేర్చమని అడగండి"
+],
+"c/city.serviceNear": [
+"Service searches show salons near you. To find one salon anywhere in {city}, type its name.",
+"सर्विस खोजने पर पास के सैलून दिखते हैं। {city} में कहीं का भी सैलून ढूँढने के लिए नाम लिखें।",
+"సర్వీస్‌తో వెతికితే దగ్గర్లోని సెలూన్లు కనిపిస్తాయి. {city} లో ఎక్కడి సెలూన్ అయినా పేరు టైప్ చేయండి."
+],
+"p/year.month": [
+"Months",
+"महीने",
+"నెలలు"
+],
+"p/year.year": [
+"Year",
+"साल",
+"సంవత్సరం"
+],
+"p/year.so": [
+"₹{amount} so far in {year}",
+"{year} में अब तक ₹{amount}",
+"{year} లో ఇప్పటివరకు ₹{amount}"
+],
+"p/year.whole": [
+"₹{amount} in {year}",
+"{year} में ₹{amount}",
+"{year} లో ₹{amount}"
+],
+"p/year.best": [
+"Best month",
+"सबसे अच्छा महीना",
+"అత్యుత్తమ నెల"
+],
+"p/year.avg": [
+"A usual month",
+"एक आम महीना",
+"సాధారణ నెల"
+],
+"p/year.prev": [
+"Previous year",
+"पिछला साल",
+"గత సంవత్సరం"
+],
+"p/year.next": [
+"Next year",
+"अगला साल",
+"తర్వాతి సంవత్సరం"
+],
+"p/year.since": [
+"You joined Clozest in {month}, so the year starts there.",
+"आप {month} में Clozest से जुड़े, इसलिए साल वहीं से शुरू है।",
+"మీరు {month} లో Clozest లో చేరారు, కాబట్టి సంవత్సరం అక్కడి నుంచి మొదలవుతుంది."
+],
+"p/year.few": [
+"The year shows once 2 months are complete.",
+"2 महीने पूरे होने पर साल दिखेगा।",
+"2 నెలలు పూర్తయ్యాక సంవత్సరం కనిపిస్తుంది."
+],
+"p/year.moreSame": [
+"₹{diff} more than {from} to {to} last year, the months you were here",
+"पिछले साल {from} से {to} के मुकाबले ₹{diff} ज़्यादा, जब आप यहाँ थे",
+"గత సంవత్సరం {from} నుంచి {to} కంటే ₹{diff} ఎక్కువ, మీరు ఇక్కడ ఉన్న నెలలు"
+]
 }

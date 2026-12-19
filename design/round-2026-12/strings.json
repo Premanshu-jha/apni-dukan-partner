@@ -312,14 +312,6 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
- "customer/chat.msgSeen": {
-  "en": "Tap to read it in the chat.",
-  "hi": "चैट में पढ़ने के लिए टैप करें।",
-  "te": "చాట్‌లో చదవడానికి నొక్కండి.",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
  "customer/look.photoOf": {
   "en": "Photo {at} of {total}",
   "hi": "{total} में से फ़ोटो {at}",
@@ -425,6 +417,54 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "customer/look.km": {
+  "en": "{km} km",
+  "hi": "{km} km",
+  "te": "{km} km",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/look.openTill": {
+  "en": "Open till {time}",
+  "hi": "{time} तक खुला",
+  "te": "{time} వరకు తెరిచి ఉంటుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/look.filterOn": {
+  "en": "Filter, {count} on",
+  "hi": "फ़िल्टर, {count} चालू",
+  "te": "ఫిల్టర్, {count} ఆన్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/look.removeFilter": {
+  "en": "Remove {name}",
+  "hi": "{name} हटाएँ",
+  "te": "{name} తీసేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/look.prevPhoto": {
+  "en": "Previous photo",
+  "hi": "पिछली फ़ोटो",
+  "te": "ముందు ఫోటో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/look.nextPhoto": {
+  "en": "Next photo",
+  "hi": "अगली फ़ोटो",
+  "te": "తర్వాతి ఫోటో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "customer/google.button": {
   "en": "Continue with Google",
   "hi": "Google के साथ जारी रखें",
@@ -450,9 +490,9 @@
   "ta": "TO TRANSLATE"
  },
  "customer/google.what": {
-  "en": "We take only your email address from Google. Your mobile number stays your sign-in.",
-  "hi": "Google से हम सिर्फ़ आपका ईमेल पता लेते हैं। साइन-इन आपके मोबाइल नंबर से ही रहेगा।",
-  "te": "Google నుంచి మీ ఈమెయిల్ అడ్రస్ మాత్రమే తీసుకుంటాం. సైన్-ఇన్ మీ మొబైల్ నంబర్‌తోనే ఉంటుంది.",
+  "en": "We take only your email address from Google.",
+  "hi": "Google से हम सिर्फ़ आपका ईमेल पता लेते हैं।",
+  "te": "Google నుంచి మీ ఈమెయిల్ అడ్రస్ మాత్రమే తీసుకుంటాం.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -918,9 +958,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.readyPhotosBody": {
-  "en": "The front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
-  "hi": "सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
-  "te": "ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి.",
+  "en": "You, the front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
+  "hi": "आपकी, सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
+  "te": "మీ ఫోటో, ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1001,14 +1041,6 @@
   "en": "Which branch is this?",
   "hi": "यह कौन सी ब्रांच है?",
   "te": "ఇది ఏ బ్రాంచ్?",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "partner/sign.brandCount": {
-  "en": "How many branches in all?",
-  "hi": "कुल कितनी ब्रांच हैं?",
-  "te": "మొత్తం ఎన్ని బ్రాంచ్‌లు?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1341,14 +1373,6 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
- "partner/sign.videoStopAt": {
-  "en": "You can stop after {seconds} seconds",
-  "hi": "{seconds} सेकंड के बाद रोक सकते हैं",
-  "te": "{seconds} సెకన్ల తర్వాత ఆపవచ్చు",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
  "partner/sign.camTitle": {
   "en": "Your camera is off for Clozest Partner",
   "hi": "Clozest Partner के लिए कैमरा बंद है",
@@ -1606,22 +1630,6 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
- "partner/sign.oldBody": {
-  "en": "New: 2 to 6 photos on your page. It takes 2 minutes.",
-  "hi": "नया: आपके पेज पर 2 से 6 फ़ोटो। 2 मिनट लगेंगे।",
-  "te": "కొత్తది: మీ పేజీలో 2 నుంచి 6 ఫోటోలు. 2 నిమిషాలు పడుతుంది.",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "partner/sign.oldButton": {
-  "en": "Take the photos",
-  "hi": "फ़ोटो लें",
-  "te": "ఫోటోలు తీయండి",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
  "partner/sign.managePhoto": {
   "en": "This photo",
   "hi": "यह फ़ोटो",
@@ -1686,6 +1694,231 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "partner/register.yourPhotoHint": {
+  "changes": "words of a key the app has",
+  "en": "A clear photo of your face. Only our team sees it, to check who runs the salon.",
+  "hi": "आपके चेहरे की साफ़ फ़ोटो। इसे सिर्फ़ हमारी टीम देखती है, यह जानने के लिए कि सैलून कौन चलाता है।",
+  "te": "మీ ముఖం స్పష్టంగా కనిపించే ఫోటో. సెలూన్ ఎవరు నడుపుతున్నారో తెలుసుకోవడానికి మా టీమ్ మాత్రమే చూస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.readyIntro": {
+  "en": "Each step is saved when you finish it, so you can stop and come back.",
+  "hi": "हर कदम पूरा होते ही सेव हो जाता है, आप रुककर बाद में लौट सकते हैं।",
+  "te": "ప్రతి దశ పూర్తి కాగానే సేవ్ అవుతుంది, ఆపి తర్వాత మళ్లీ రావచ్చు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.selfieFit": {
+  "en": "Put your face in the circle",
+  "hi": "अपना चेहरा गोले में लाएँ",
+  "te": "మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.brandCheck": {
+  "en": "We check the brand first. Customers see it once our team has approved it.",
+  "hi": "पहले हम ब्रांड की जाँच करते हैं। मंज़ूरी के बाद ही ग्राहकों को दिखेगा।",
+  "te": "ముందు బ్రాండ్‌ను సరిచూస్తాం. మా టీమ్ ఆమోదించాకే కస్టమర్లకు కనిపిస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowAddress": {
+  "en": "Address",
+  "hi": "पता",
+  "te": "అడ్రస్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowPin": {
+  "en": "Place on the map",
+  "hi": "मैप पर जगह",
+  "te": "మ్యాప్‌లో చోటు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowPinSet": {
+  "en": "Pin is on your door",
+  "hi": "पिन आपके दरवाज़े पर है",
+  "te": "పిన్ మీ డోర్ మీద ఉంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowOwner": {
+  "en": "Owner",
+  "hi": "मालिक",
+  "te": "ఓనర్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowServices": {
+  "en": "Services",
+  "hi": "सर्विस",
+  "te": "సర్వీసులు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowHours": {
+  "en": "Opening hours",
+  "hi": "खुलने का समय",
+  "te": "తెరిచే సమయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowStaff": {
+  "en": "People working",
+  "hi": "काम करने वाले",
+  "te": "పనిచేసేవారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowVideo": {
+  "en": "Video",
+  "hi": "वीडियो",
+  "te": "వీడియో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowFront": {
+  "en": "Name, kind and photos",
+  "hi": "नाम, प्रकार और फ़ोटो",
+  "te": "పేరు, రకం, ఫోటోలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.changeThe": {
+  "en": "Change: {what}",
+  "hi": "बदलें: {what}",
+  "te": "మార్చండి: {what}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.goToday": {
+  "en": "Go to Today",
+  "hi": "आज पर जाएँ",
+  "te": "ఈరోజు పేజీకి వెళ్లండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.oldRowSub": {
+  "en": "Kind, level and inside photos",
+  "hi": "प्रकार, स्तर और अंदर की फ़ोटो",
+  "te": "రకం, స్థాయి, లోపలి ఫోటోలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.oldIntro": {
+  "en": "Customers can now search by these. Your salon stays open for bookings meanwhile.",
+  "hi": "ग्राहक अब इनसे खोज सकते हैं। तब तक आपके सैलून की बुकिंग चालू रहेगी।",
+  "te": "కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్ బుకింగ్‌లు కొనసాగుతాయి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.notPicked": {
+  "en": "Not picked yet",
+  "hi": "अभी नहीं चुना",
+  "te": "ఇంకా ఎంచుకోలేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.kindRow": {
+  "en": "Kind of salon and people",
+  "hi": "सैलून का प्रकार और लोग",
+  "te": "సెలూన్ రకం, మనుషులు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.levelRow": {
+  "en": "Level",
+  "hi": "स्तर",
+  "te": "స్థాయి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.atLeast2": {
+  "en": "None yet, take at least 2",
+  "hi": "अभी कोई नहीं, कम से कम 2 लें",
+  "te": "ఇంకా లేవు, కనీసం 2 తీయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.shownAfter": {
+  "en": "Customers see new photos only after our team has checked them.",
+  "hi": "नई फ़ोटो हमारी टीम के देखने के बाद ही ग्राहकों को दिखती हैं।",
+  "te": "మా టీమ్ చూసిన తర్వాతే కొత్త ఫోటోలు కస్టమర్లకు కనిపిస్తాయి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.canStopNow": {
+  "en": "You can stop now",
+  "hi": "अब रोक सकते हैं",
+  "te": "ఇప్పుడు ఆపవచ్చు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.videoCheck": {
+  "en": "Does it show the board and the chairs?",
+  "hi": "क्या बोर्ड और कुर्सियाँ दिख रही हैं?",
+  "te": "బోర్డ్, కుర్చీలు కనిపిస్తున్నాయా?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.keepVideo": {
+  "en": "Keep this video",
+  "hi": "यह वीडियो रखें",
+  "te": "ఈ వీడియో ఉంచండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.mark20": {
+  "en": "20 seconds",
+  "hi": "20 सेकंड",
+  "te": "20 సెకన్లు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.msgBack": {
+  "en": "Your photos need a change",
+  "hi": "आपकी फ़ोटो में बदलाव चाहिए",
+  "te": "మీ ఫోటోల్లో మార్పు కావాలి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.msgBackBody": {
+  "en": "{count} to take again. Tap to see which, and the camera opens.",
+  "hi": "{count} फिर से लेनी हैं। कौन सी, देखने के लिए टैप करें।",
+  "te": "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "partner/year.month": {
   "en": "Months",
   "hi": "महीने",
@@ -1714,14 +1947,6 @@
   "en": "₹{amount} in {year}",
   "hi": "{year} में ₹{amount}",
   "te": "{year} లో ₹{amount}",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "partner/year.more": {
-  "en": "₹{diff} more than by this day in {year}",
-  "hi": "{year} के इस दिन तक से ₹{diff} ज़्यादा",
-  "te": "{year} లో ఈ రోజు వరకు కంటే ₹{diff} ఎక్కువ",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1770,6 +1995,14 @@
   "en": "The year shows once 2 months are complete.",
   "hi": "2 महीने पूरे होने पर साल दिखेगा।",
   "te": "2 నెలలు పూర్తయ్యాక సంవత్సరం కనిపిస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.moreSame": {
+  "en": "₹{diff} more than {from} to {to} last year, the months you were here",
+  "hi": "पिछले साल {from} से {to} के मुकाबले ₹{diff} ज़्यादा, जब आप यहाँ थे",
+  "te": "గత సంవత్సరం {from} నుంచి {to} కంటే ₹{diff} ఎక్కువ, మీరు ఇక్కడ ఉన్న నెలలు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2278,6 +2511,14 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "both/chat.msgSeen": {
+  "en": "Tap to read it in the chat.",
+  "hi": "चैट में पढ़ने के लिए टैप करें।",
+  "te": "చాట్‌లో చదవడానికి నొక్కండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "both/kind.mens": {
   "en": "Men's Salon",
   "hi": "मेन्स सैलून",
@@ -2378,6 +2619,46 @@
   "en": "A famous name, 10 or more branches",
   "hi": "मशहूर नाम, 10 या ज़्यादा ब्रांच",
   "te": "ప్రసిద్ధ పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/kind.mensShort": {
+  "en": "Men's",
+  "hi": "मेन्स",
+  "te": "మెన్స్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/kind.beautyShort": {
+  "en": "Beauty",
+  "hi": "ब्यूटी",
+  "te": "బ్యూటీ",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/kind.unisexShort": {
+  "en": "Unisex",
+  "hi": "यूनिसेक्स",
+  "te": "యూనిసెక్స్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/kind.spaShort": {
+  "en": "Spa",
+  "hi": "स्पा",
+  "te": "స్పా",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/kind.otherShort": {
+  "en": "Other",
+  "hi": "अन्य",
+  "te": "ఇతర",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

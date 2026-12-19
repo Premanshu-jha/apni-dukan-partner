@@ -70,9 +70,9 @@
 "మీరు ఫోటోలు, ఒక చిన్న వీడియో తీస్తారు"
 ],
 "p/sign.readyPhotosBody": [
-"The front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
-"सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
-"ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి."
+"You, the front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
+"आपकी, सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
+"మీ ఫోటో, ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి."
 ],
 "p/sign.readyNoVisit": [
 "Nobody has to visit you",
@@ -123,11 +123,6 @@
 "Which branch is this?",
 "यह कौन सी ब्रांच है?",
 "ఇది ఏ బ్రాంచ్?"
-],
-"p/sign.brandCount": [
-"How many branches in all?",
-"कुल कितनी ब्रांच हैं?",
-"మొత్తం ఎన్ని బ్రాంచ్‌లు?"
 ],
 "p/sign.brandEach": [
 "Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
@@ -334,11 +329,6 @@
 "अब धीरे से अंदर आएँ",
 "ఇప్పుడు నెమ్మదిగా లోపలికి రండి"
 ],
-"p/sign.videoStopAt": [
-"You can stop after {seconds} seconds",
-"{seconds} सेकंड के बाद रोक सकते हैं",
-"{seconds} సెకన్ల తర్వాత ఆపవచ్చు"
-],
 "p/sign.camTitle": [
 "Your camera is off for Clozest Partner",
 "Clozest Partner के लिए कैमरा बंद है",
@@ -503,16 +493,6 @@
 "ग्राहकों को सैलून अंदर से दिखाएँ",
 "మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి"
 ],
-"p/sign.oldBody": [
-"New: 2 to 6 photos on your page. It takes 2 minutes.",
-"नया: आपके पेज पर 2 से 6 फ़ोटो। 2 मिनट लगेंगे।",
-"కొత్తది: మీ పేజీలో 2 నుంచి 6 ఫోటోలు. 2 నిమిషాలు పడుతుంది."
-],
-"p/sign.oldButton": [
-"Take the photos",
-"फ़ोटो लें",
-"ఫోటోలు తీయండి"
-],
 "p/sign.managePhoto": [
 "This photo",
 "यह फ़ोटो",
@@ -621,5 +601,200 @@
 "Pick the kind and how many people",
 "सैलून का प्रकार और लोगों की संख्या चुनें",
 "సెలూన్ రకం, ఎంతమందో ఎంచుకోండి"
+],
+"=p/register.yourPhotoHint": [
+"A clear photo of your face. Only our team sees it, to check who runs the salon.",
+"आपके चेहरे की साफ़ फ़ोटो। इसे सिर्फ़ हमारी टीम देखती है, यह जानने के लिए कि सैलून कौन चलाता है।",
+"మీ ముఖం స్పష్టంగా కనిపించే ఫోటో. సెలూన్ ఎవరు నడుపుతున్నారో తెలుసుకోవడానికి మా టీమ్ మాత్రమే చూస్తుంది."
+],
+"p/sign.readyIntro": [
+"Each step is saved when you finish it, so you can stop and come back.",
+"हर कदम पूरा होते ही सेव हो जाता है, आप रुककर बाद में लौट सकते हैं।",
+"ప్రతి దశ పూర్తి కాగానే సేవ్ అవుతుంది, ఆపి తర్వాత మళ్లీ రావచ్చు."
+],
+"p/sign.selfieFit": [
+"Put your face in the circle",
+"अपना चेहरा गोले में लाएँ",
+"మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి"
+],
+"p/sign.brandCheck": [
+"We check the brand first. Customers see it once our team has approved it.",
+"पहले हम ब्रांड की जाँच करते हैं। मंज़ूरी के बाद ही ग्राहकों को दिखेगा।",
+"ముందు బ్రాండ్‌ను సరిచూస్తాం. మా టీమ్ ఆమోదించాకే కస్టమర్లకు కనిపిస్తుంది."
+],
+"p/sign.rowAddress": [
+"Address",
+"पता",
+"అడ్రస్"
+],
+"p/sign.rowPin": [
+"Place on the map",
+"मैप पर जगह",
+"మ్యాప్‌లో చోటు"
+],
+"p/sign.rowPinSet": [
+"Pin is on your door",
+"पिन आपके दरवाज़े पर है",
+"పిన్ మీ డోర్ మీద ఉంది"
+],
+"p/sign.rowOwner": [
+"Owner",
+"मालिक",
+"ఓనర్"
+],
+"p/sign.rowServices": [
+"Services",
+"सर्विस",
+"సర్వీసులు"
+],
+"p/sign.rowHours": [
+"Opening hours",
+"खुलने का समय",
+"తెరిచే సమయం"
+],
+"p/sign.rowStaff": [
+"People working",
+"काम करने वाले",
+"పనిచేసేవారు"
+],
+"p/sign.rowVideo": [
+"Video",
+"वीडियो",
+"వీడియో"
+],
+"p/sign.rowFront": [
+"Name, kind and photos",
+"नाम, प्रकार और फ़ोटो",
+"పేరు, రకం, ఫోటోలు"
+],
+"p/sign.changeThe": [
+"Change: {what}",
+"बदलें: {what}",
+"మార్చండి: {what}"
+],
+"p/sign.goToday": [
+"Go to Today",
+"आज पर जाएँ",
+"ఈరోజు పేజీకి వెళ్లండి"
+],
+"p/sign.oldRowSub": [
+"Kind, level and inside photos",
+"प्रकार, स्तर और अंदर की फ़ोटो",
+"రకం, స్థాయి, లోపలి ఫోటోలు"
+],
+"p/sign.oldIntro": [
+"Customers can now search by these. Your salon stays open for bookings meanwhile.",
+"ग्राहक अब इनसे खोज सकते हैं। तब तक आपके सैलून की बुकिंग चालू रहेगी।",
+"కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్ బుకింగ్‌లు కొనసాగుతాయి."
+],
+"p/sign.notPicked": [
+"Not picked yet",
+"अभी नहीं चुना",
+"ఇంకా ఎంచుకోలేదు"
+],
+"p/sign.kindRow": [
+"Kind of salon and people",
+"सैलून का प्रकार और लोग",
+"సెలూన్ రకం, మనుషులు"
+],
+"p/sign.levelRow": [
+"Level",
+"स्तर",
+"స్థాయి"
+],
+"p/sign.atLeast2": [
+"None yet, take at least 2",
+"अभी कोई नहीं, कम से कम 2 लें",
+"ఇంకా లేవు, కనీసం 2 తీయండి"
+],
+"p/sign.shownAfter": [
+"Customers see new photos only after our team has checked them.",
+"नई फ़ोटो हमारी टीम के देखने के बाद ही ग्राहकों को दिखती हैं।",
+"మా టీమ్ చూసిన తర్వాతే కొత్త ఫోటోలు కస్టమర్లకు కనిపిస్తాయి."
+],
+"p/sign.canStopNow": [
+"You can stop now",
+"अब रोक सकते हैं",
+"ఇప్పుడు ఆపవచ్చు"
+],
+"p/sign.videoCheck": [
+"Does it show the board and the chairs?",
+"क्या बोर्ड और कुर्सियाँ दिख रही हैं?",
+"బోర్డ్, కుర్చీలు కనిపిస్తున్నాయా?"
+],
+"p/sign.keepVideo": [
+"Keep this video",
+"यह वीडियो रखें",
+"ఈ వీడియో ఉంచండి"
+],
+"p/sign.mark20": [
+"20 seconds",
+"20 सेकंड",
+"20 సెకన్లు"
+],
+"p/sign.msgBack": [
+"Your photos need a change",
+"आपकी फ़ोटो में बदलाव चाहिए",
+"మీ ఫోటోల్లో మార్పు కావాలి"
+],
+"p/sign.msgBackBody": [
+"{count} to take again. Tap to see which, and the camera opens.",
+"{count} फिर से लेनी हैं। कौन सी, देखने के लिए टैप करें।",
+"{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి."
+],
+"both/kind.mensShort": [
+"Men's",
+"मेन्स",
+"మెన్స్"
+],
+"both/kind.beautyShort": [
+"Beauty",
+"ब्यूटी",
+"బ్యూటీ"
+],
+"both/kind.unisexShort": [
+"Unisex",
+"यूनिसेक्स",
+"యూనిసెక్స్"
+],
+"both/kind.spaShort": [
+"Spa",
+"स्पा",
+"స్పా"
+],
+"both/kind.otherShort": [
+"Other",
+"अन्य",
+"ఇతర"
+],
+"c/look.km": [
+"{km} km",
+"{km} km",
+"{km} km"
+],
+"c/look.openTill": [
+"Open till {time}",
+"{time} तक खुला",
+"{time} వరకు తెరిచి ఉంటుంది"
+],
+"c/look.filterOn": [
+"Filter, {count} on",
+"फ़िल्टर, {count} चालू",
+"ఫిల్టర్, {count} ఆన్"
+],
+"c/look.removeFilter": [
+"Remove {name}",
+"{name} हटाएँ",
+"{name} తీసేయండి"
+],
+"c/look.prevPhoto": [
+"Previous photo",
+"पिछली फ़ोटो",
+"ముందు ఫోటో"
+],
+"c/look.nextPhoto": [
+"Next photo",
+"अगली फ़ोटो",
+"తర్వాతి ఫోటో"
 ]
 }
