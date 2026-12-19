@@ -5,9 +5,9 @@
 "ఎవరు కావాలి?"
 ],
 "c/barber.any": [
-"Any barber",
-"कोई भी बार्बर",
-"ఏ బార్బర్ అయినా"
+"Anyone",
+"कोई भी",
+"ఎవరైనా"
 ],
 "c/barber.anySub": [
 "Most free times",
@@ -30,14 +30,14 @@
 "ఆ రోజు {name} దగ్గర ఖాళీ టైమ్ లేదు"
 ],
 "c/barber.noneBody": [
-"See times with any barber, or {name}'s next free day.",
-"किसी भी बार्बर का समय देखें, या वह अगला दिन जब {name} खाली हैं।",
-"ఏ బార్బర్ దగ్గరైనా ఉన్న టైమ్‌లు చూడండి, లేదా {name} ఖాళీగా ఉండే తర్వాతి రోజు చూడండి."
+"See times with anyone, or {name}'s next free day.",
+"किसी के भी साथ का समय देखें, या वह अगला दिन जब {name} खाली हैं।",
+"ఎవరి దగ్గరైనా ఉన్న టైమ్‌లు చూడండి, లేదా {name} ఖాళీగా ఉండే తర్వాతి రోజు చూడండి."
 ],
 "c/barber.showAny": [
-"Show any barber's times",
-"किसी भी बार्बर का समय दिखाएँ",
-"ఏ బార్బర్ టైమ్‌లైనా చూపించండి"
+"Show anyone's times",
+"किसी का भी समय दिखाएँ",
+"ఎవరి టైమ్‌లైనా చూపించండి"
 ],
 "c/barber.nextDay": [
 "{name}: {day}",
@@ -45,9 +45,9 @@
 "{name}: {day}"
 ],
 "c/barber.taken": [
-"Someone just booked that time with {name}. Pick another time, or any barber.",
-"{name} का वह समय अभी-अभी किसी ने बुक कर लिया। दूसरा समय चुनें, या कोई भी बार्बर।",
-"{name} దగ్గర ఆ టైమ్‌ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే టైమ్ ఎంచుకోండి, లేదా ఏ బార్బర్ అయినా ఎంచుకోండి."
+"Someone just booked that time with {name}. Pick another time, or choose 'Anyone'.",
+"{name} का वह समय अभी-अभी किसी ने बुक कर लिया। दूसरा समय चुनें, या 'कोई भी' चुनें।",
+"{name} దగ్గర ఆ టైమ్‌ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే టైమ్ ఎంచుకోండి, లేదా 'ఎవరైనా' ఎంచుకోండి."
 ],
 "c/barber.with": [
 "With {name}",
@@ -85,9 +85,9 @@
 "సరే. మీ బుకింగ్ {name} దగ్గర ఉంది."
 ],
 "c/barber.gone": [
-"{name} isn't taking bookings here any more. We chose any barber for you.",
-"अब यहाँ {name} की बुकिंग नहीं होती। हमने आपके लिए 'कोई भी बार्बर' चुन दिया है।",
-"{name} ఇప్పుడు ఇక్కడ బుకింగ్‌లు తీసుకోవడం లేదు. మీ కోసం 'ఏ బార్బర్ అయినా' ఎంచుకున్నాం."
+"{name} isn't taking bookings here any more. We chose 'Anyone' for you.",
+"अब यहाँ {name} की बुकिंग नहीं होती। हमने आपके लिए 'कोई भी' चुन दिया है।",
+"{name} ఇప్పుడు ఇక్కడ బుకింగ్‌లు తీసుకోవడం లేదు. మీ కోసం 'ఎవరైనా' ఎంచుకున్నాం."
 ],
 "p/barber.asked": [
 "Asked for {name}",
@@ -105,9 +105,9 @@
 "వేరే బార్బర్‌కి ఇవ్వాలా?"
 ],
 "p/barber.giveWarn": [
-"{customer} asked for {name}. We'll tell {customer}, who can keep the booking or cancel it.",
-"{customer} ने {name} को चुना है। हम {customer} को बताएँगे। वे बुकिंग रख सकते हैं या कैंसल कर सकते हैं।",
-"{customer}, {name} కావాలన్నారు. మేము {customer} కి చెబుతాం. వాళ్లు బుకింగ్ ఉంచవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు."
+"{customer} asked for {name}. We'll tell {customer}, who can keep the booking, pick another time or cancel it.",
+"{customer} ने {name} को चुना है। हम {customer} को बताएँगे। वे बुकिंग रख सकते हैं, दूसरा समय चुन सकते हैं या कैंसल कर सकते हैं।",
+"{customer}, {name} కావాలన్నారు. మేము {customer} కి చెబుతాం. వాళ్లు బుకింగ్ ఉంచవచ్చు, వేరే టైమ్ ఎంచుకోవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు."
 ],
 "p/barber.freeAt": [
 "Free at {time}",

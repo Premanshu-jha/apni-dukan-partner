@@ -3,12 +3,12 @@
 // placeholder left unfilled or an untranslated new word stops the build. Classes are the apps' own, with their theme.
 //   TOOLS=/home/claude/riya-tools node design/round-2026-12/build.mjs [--shots] [--area 1]
 // TOOLS: a folder outside the repo with tailwindcss, @tailwindcss/cli, playwright-core and @fontsource/{poppins,roboto,
-// google-sans,noto-sans-telugu,noto-sans-devanagari}.
+// google-sans,noto-sans-{telugu,devanagari,tamil,kannada}}.
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
 import path from 'node:path'
-import { ROOT, REPO, LANGS, screens, words, used, fresh, changed, esc } from './lib/kit.mjs'
+import { ROOT, REPO, LANGS, MORE, screens, words, used, fresh, changed, esc } from './lib/kit.mjs'
 
 const TOOLS = process.env.TOOLS || '/home/claude/riya-tools'
 const arg = (n) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null)
@@ -22,10 +22,10 @@ const APP = { c: 'Customer app', p: 'Partner app', a: 'Admin website' }
 const LANG = { en: 'English', te: 'Telugu', hi: 'Hindi' }
 
 const fig = (s, lang) => `<figure class="shot ${s.frame}" id="${lang}-${s.id}" data-lang="${lang}"><figcaption><b>${s.id}</b> <span class="app app-${s.app}">${APP[s.app]}</span><strong>${s.later ? '<i class="later">LATER, not at launch</i> ' : ''}${esc(s.name)}</strong><span>${esc(s.why)}</span></figcaption><div class="frame ${s.frame}" lang="${lang}">${s.draw(words(s.app === 'a' ? 'p' : s.app, lang), lang)}</div></figure>`
-function body(list) {
-  return LANGS.map((lang) => {
+function body(list, langs) {
+  return langs.map((lang) => {
     let area = null
-    const figs = list.filter((s) => s.langs.includes(lang)).map((s) => {
+    const figs = list.filter((s) => s.langs.includes(MORE.includes(lang) ? 'te' : lang)).map((s) => {
       const h = s.area !== area ? `<h2 class="area">${s.area}. ${esc(AREAS[s.area][1])}</h2>` : ''
       area = s.area
       return h + fig(s, lang)
@@ -38,18 +38,21 @@ function pick(g,v){document.querySelectorAll('[data-'+g+']').forEach(function(b)
 function setLang(l){document.querySelectorAll('[data-lang-set]').forEach(function(s){s.hidden=s.dataset.langSet!==l});pick('l',l);big(document.body.dataset.big==='1')}
 function setW(w){big(false);document.body.dataset.w=w==='130'?'360':w;document.body.dataset.big=w==='130'?'1':'0';big(w==='130');pick('w',w)}
 document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){setLang(b.dataset.l)}});document.querySelectorAll('[data-w].ctl').forEach(function(b){b.onclick=function(){setW(b.dataset.w)}});`
-function html(title, list, head) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${head}</head><body data-w="390"><header class="doc"><h1>${title}</h1><nav>${Object.entries(AREAS).map(([n, [f, name]]) => `<a href="${n}-${f}.html">${n}. ${name}</a>`).join('')}<a href="all.html">All</a></nav><div class="ctls"><span>${LANGS.map((l) => `<button class="ctl" data-l="${l}" aria-pressed="${l === 'en'}">${LANG[l]}</button>`).join('')}</span><span>${[360, 390, 412].map((w) => `<button class="ctl" data-w="${w}" aria-pressed="${w === 390}">${w}</button>`).join('')}<button class="ctl" data-w="130" aria-pressed="false">360, big text</button></span></div></header>${body(list)}<script>${SCRIPT}</script></body></html>`
+function html(title, list, head, langs = LANGS) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${head}</head><body data-w="390"><header class="doc"><h1>${title}</h1><nav>${Object.entries(AREAS).map(([n, [f, name]]) => `<a href="${n}-${f}.html">${n}. ${name}</a>`).join('')}<a href="all.html">All</a></nav><div class="ctls"><span>${LANGS.map((l) => `<button class="ctl" data-l="${l}" aria-pressed="${l === 'en'}">${LANG[l]}</button>`).join('')}</span><span>${[360, 390, 412].map((w) => `<button class="ctl" data-w="${w}" aria-pressed="${w === 390}">${w}</button>`).join('')}<button class="ctl" data-w="130" aria-pressed="false">360, big text</button></span></div></header>${body(list, langs)}<script>${SCRIPT}</script></body></html>`
 }
 const font = (pkg, file, family, weight, range = '') => `@font-face{font-family:'${family}';font-weight:${weight};font-display:block;${range ? `unicode-range:${range};` : ''}src:url(data:font/woff2;base64,${fs.readFileSync(path.join(TOOLS, 'node_modules/@fontsource', pkg, 'files', file + '.woff2')).toString('base64')}) format('woff2')}`
-const TE = 'U+0C00-0C7F,U+200C-200D,U+25CC', DE = 'U+0900-097F,U+200C-200D,U+20B9,U+25CC'
+const TE = 'U+0C00-0C7F,U+200C-200D,U+25CC', DE = 'U+0900-097F,U+200C-200D,U+20B9,U+25CC', TA = 'U+0B80-0BFF,U+200C-200D,U+25CC', KN = 'U+0C80-0CFF,U+200C-200D,U+25CC'
 const fonts = [
   ...[500, 600, 700].map((w) => font('poppins', `poppins-latin-${w}-normal`, 'Poppins', w)),
   ...[400, 500, 600, 700].flatMap((w) => [font('roboto', `roboto-latin-${w}-normal`, 'Roboto', w)]),
   font('google-sans', 'google-sans-latin-500-normal', 'Google Sans', 500), font('google-sans', 'google-sans-telugu-500-normal', 'Google Sans', 500, TE), font('google-sans', 'google-sans-devanagari-500-normal', 'Google Sans', 500, DE),
   ...[400, 500, 600, 700].flatMap((w) => [font('noto-sans-telugu', `noto-sans-telugu-telugu-${w}-normal`, 'Noto Sans Telugu', w, TE), font('noto-sans-devanagari', `noto-sans-devanagari-devanagari-${w}-normal`, 'Noto Sans Devanagari', w, DE)]),
 ].join('\n')
-const FB = "'Noto Sans Telugu','Noto Sans Devanagari',sans-serif"
+// Tamil and Kannada: for the checks only, not in round.css
+const moreFonts = [font('google-sans', 'google-sans-tamil-500-normal', 'Google Sans', 500, TA), font('google-sans', 'google-sans-kannada-500-normal', 'Google Sans', 500, KN),
+  ...[400, 500, 600, 700].flatMap((w) => [font('noto-sans-tamil', `noto-sans-tamil-tamil-${w}-normal`, 'Noto Sans Tamil', w, TA), font('noto-sans-kannada', `noto-sans-kannada-kannada-${w}-normal`, 'Noto Sans Kannada', w, KN)])].join('\n')
+const FB = "'Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada',sans-serif"
 const DOC = `
 body{background:#e9edf5;color:#17233f;font:14px/1.45 Roboto,${FB};height:auto}html{height:auto;color-scheme:light}
 .frame{font-family:Roboto,${FB};font-size:16px;line-height:1.5;color-scheme:dark}.font-display{font-family:Poppins,${FB}}.font-google{font-family:'Google Sans',${FB};font-weight:500}
@@ -61,6 +64,7 @@ h2.area{flex-basis:100%;font:600 24px Poppins,sans-serif;margin-top:12px}
 body{--w:390px}body[data-w="360"]{--w:360px}body[data-w="412"]{--w:412px}
 .frame{background:var(--color-bg);color:var(--color-ink);overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate;border-radius:26px;box-shadow:0 10px 34px rgb(10 31 68/.28)}.frame.phone{width:var(--w);min-height:780px}.shot.land{width:760px}.frame.land{width:760px;height:360px;border-radius:26px}.frame.wide{width:1180px;min-height:760px;border-radius:14px}
 .help-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}body[data-w="390"] .help-word,body[data-w="412"] .help-word{position:static;width:auto;height:auto;clip:auto}body[data-w="390"] .help-pill,body[data-w="412"] .help-pill{border:1px solid var(--color-line);padding:0 12px;gap:6px}
+body[data-big="1"] .small-big,body[data-big="1"] .small-big *{font-size:15.6px!important}body[data-big="1"] .bphoto{height:56px}body[data-big="1"] .bcard-long{width:164px}body[data-big="1"] .frame:has(.bphoto) [data-foot]{padding-block:8px}
 .sx{overflow-x:auto;scrollbar-width:none}.sx::-webkit-scrollbar{display:none}
 .shade{background:linear-gradient(180deg,rgb(4 16 42/0) 35%,rgb(4 16 42/.9) 88%)}
 `
@@ -98,17 +102,22 @@ const { chromium } = createRequire(path.join(TOOLS, 'package.json'))('playwright
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] })
 const only = arg('--area')
 const list = screens.filter((s) => !only || String(s.area) === only)
-const SETS = [['en-360', 'en', '360'], ['en-390', 'en', '390'], ['en-412', 'en', '412'], ['hi-360', 'hi', '360'], ['te-360', 'te', '360'], ['te-360-130', 'te', '130']]
+const SETS = [['en-360', 'en', '360'], ['en-390', 'en', '390'], ['en-412', 'en', '412'], ['hi-360', 'hi', '360'], ['te-360', 'te', '360'], ['te-360-130', 'te', '130'],
+  ['hi-360-130', 'hi', '130'], ['ta-360', 'ta', '360'], ['ta-360-130', 'ta', '130'], ['kn-360', 'kn', '360'], ['kn-360-130', 'kn', '130'], ['mr-360', 'mr', '360'], ['mr-360-130', 'mr', '130']]
+const PICS = ['en-360', 'en-390', 'en-412', 'hi-360', 'te-360', 'te-360-130', 'ta-360-130'] // the other sets are checked without pictures
+const CHECK = path.join(ROOT, 'check.tmp.html')
+fs.writeFileSync(CHECK, html('check', screens, `<link rel="stylesheet" href="round.css"><style>${moreFonts}</style>`, MORE))
 const bad = []
 for (const [label, lang, w] of SETS) {
   const tab = await browser.newPage({ viewport: { width: 1500, height: 1000 }, deviceScaleFactor: 1 })
-  await tab.goto('file://' + path.join(ROOT, 'all.html'))
+  await tab.goto('file://' + (MORE.includes(lang) ? CHECK : path.join(ROOT, 'all.html')))
   await tab.evaluate(([l, w]) => { setLang(l); setW(w); document.querySelector('header.doc').style.position = 'static' }, [lang, w])
   await tab.evaluate(() => document.fonts.ready)
   const dir = path.join(ROOT, 'screenshots', label)
-  fs.mkdirSync(dir, { recursive: true })
-  const ids = list.filter((s) => s.langs.includes(lang)).map((s) => s.id)
-  for (const f of fs.readdirSync(dir)) if (!screens.some((s) => f === s.id + '.jpg')) fs.rmSync(path.join(dir, f))
+  const pics = PICS.includes(label)
+  if (pics) fs.mkdirSync(dir, { recursive: true })
+  const ids = list.filter((s) => s.langs.includes(MORE.includes(lang) ? 'te' : lang)).map((s) => s.id)
+  if (pics) for (const f of fs.readdirSync(dir)) if (!screens.some((s) => f === s.id + '.jpg')) fs.rmSync(path.join(dir, f))
   const problems = await tab.evaluate(([lang, ids]) => {
     const rgb = (c) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
     const cache = {}; const col = (c) => (cache[c] ??= rgb(c))
@@ -146,8 +155,9 @@ for (const [label, lang, w] of SETS) {
     return out
   }, [lang, ids])
   bad.push(...problems.map((p) => `${label} ${p}`))
-  for (const id of ids) await tab.locator(`[id="${lang}-${id}"] .frame`).screenshot({ path: path.join(dir, `${id}.jpg`), type: 'jpeg', quality: 82 })
+  if (pics) for (const id of ids) await tab.locator(`[id="${lang}-${id}"] .frame`).screenshot({ path: path.join(dir, `${id}.jpg`), type: 'jpeg', quality: 82 })
   await tab.close()
 }
 await browser.close()
+if (!process.env.KEEP) fs.rmSync(CHECK)
 console.log(bad.length ? `PROBLEMS ${bad.length}\n${[...new Set(bad)].join('\n')}` : 'checks: no overflow, cut text, small target or low contrast')

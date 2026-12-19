@@ -9,10 +9,12 @@ export const ROOT = path.resolve(HERE, '..')
 export const REPO = path.resolve(ROOT, '../..')
 const CUSTOMER = process.env.CUSTOMER_REPO || '/home/claude/repos/apni-dukan-customer'
 export const LANGS = ['en', 'te', 'hi']
+/** Only checked, and drawn in screenshots: the pages themselves stay in the three above. Example data is in English here */
+export const MORE = ['ta', 'kn', 'mr']
 
 // ---------- words: today's from the apps, new ones from strings/*.json ([en, hi, te]) ----------
 const old = { c: {}, p: {} }
-for (const lang of LANGS) for (const [app, dir] of [['c', CUSTOMER], ['p', REPO]]) {
+for (const lang of [...LANGS, ...MORE]) for (const [app, dir] of [['c', CUSTOMER], ['p', REPO]]) {
   const d = {}
   const at = path.join(dir, 'src/i18n', lang)
   for (const f of fs.readdirSync(at).filter((f) => f.endsWith('.json'))) d[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(at, f), 'utf8'))
@@ -37,6 +39,10 @@ for (const f of fs.readdirSync(path.join(ROOT, 'strings')).filter((f) => /^\d.*\
     if (vars(v[0]) !== vars(v[1]) || vars(v[0]) !== vars(v[2])) throw new Error(`${full}: placeholders differ`)
     fresh[app][key] = { en: v[0], hi: v[1], te: v[2] }
   }
+}
+for (const lang of MORE) for (const [id, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'strings', lang + '.json'), 'utf8')))) {
+  const [app, key] = id.replace(/^customer/, 'c').replace(/^partner/, 'p').split('/')
+  if (fresh[app][key]) fresh[app][key][lang] = v
 }
 export const used = new Set()
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -63,7 +69,7 @@ export function words(app, lang) {
   t.lang = lang
   t.app = app
   /** Example data in the reader's script: a long name stays long in every language */
-  t.d = (en, hi, te) => esc({ en, hi, te }[lang])
+  t.d = (en, hi, te) => esc({ en, hi, te }[lang] ?? en)
   return t
 }
 
@@ -150,7 +156,7 @@ export function tabs(t, at, body, { initial = 'A', dot = false, badge = 0 } = {}
   const c = t.app === 'c'
   const list = c ? [['home', 'app.tabHome'], ['bookings', 'app.tabBookings'], ['you', 'app.tabProfile']] : [['today', 'app.tabToday'], ['chart', 'dash.tab'], ['bookings', 'app.tabBookings'], ['salon', 'app.tabSalon'], ['you', 'app.tabMore']]
   return `<div class="flex flex-1 flex-col"><header data-today class="relative z-20 flex h-[56px] items-center justify-between gap-[8px] bg-surface px-[12px] shadow-bar"><span class="flex shrink-0 flex-col items-start"><img src="brand/logo-on-dark.svg" alt="Clozest" class="block h-[28px] w-auto"><span class="mt-[2px] font-display text-[10px] leading-none font-medium tracking-wide text-muted ${c ? '' : 'uppercase'}">${c ? 'Near You. For You.' : t('auth.brandPartner')}</span></span>
-<span class="flex shrink-0 items-center gap-[4px]"><button type="button" class="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-line px-[10px] text-link">${icon('globe', 18)}<span class="text-xs font-semibold">${{ en: 'EN', hi: 'हि', te: 'తె' }[t.lang]}</span></button>${helpPill(t, dot)}<button type="button" class="relative flex h-[44px] w-[44px] items-center justify-center rounded-full text-link" aria-label="${c ? t('notifications.messages') : t('notifications.bell')}">${icon('bell')}${badge ? `<span class="absolute top-[2px] right-[2px] min-w-[18px] rounded-full bg-accent px-1 text-center text-[11px] leading-[18px] font-bold text-action-ink">${badge}</span>` : ''}</button><span class="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-brand font-semibold text-brand-ink">${initial}</span></span></header>
+<span class="flex shrink-0 items-center gap-[4px]"><button type="button" class="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-line px-[10px] text-link">${icon('globe', 18)}<span class="text-xs font-semibold">${{ en: 'EN', hi: 'हि', te: 'తె', mr: 'म', ta: 'த', kn: 'ಕ' }[t.lang]}</span></button>${helpPill(t, dot)}<button type="button" class="relative flex h-[44px] w-[44px] items-center justify-center rounded-full text-link" aria-label="${c ? t('notifications.messages') : t('notifications.bell')}">${icon('bell')}${badge ? `<span class="absolute top-[2px] right-[2px] min-w-[18px] rounded-full bg-accent px-1 text-center text-[11px] leading-[18px] font-bold text-action-ink">${badge}</span>` : ''}</button><span class="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-brand font-semibold text-brand-ink">${initial}</span></span></header>
 <main class="flex flex-1 flex-col gap-4 px-4 pt-3 pb-5">${body}</main><nav data-today class="grid bg-surface px-1 shadow-bar-up" style="grid-template-columns:repeat(${list.length},${c ? 'minmax(0,1fr)' : 'auto'})">${list.map(([ic, k]) => `<span class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-center text-xs leading-tight ${ic === at ? 'font-semibold text-link' : 'text-muted'}">${icon(ic)}<span class="flex flex-col items-center gap-0.5">${t(k)}<span class="h-[3px] w-full rounded-full ${ic === at ? 'bg-link' : 'bg-transparent'}"></span></span></span>`).join('')}</nav></div>`
 }
 /** A sheet that slides up over a screen (Sheet in ui.tsx) */

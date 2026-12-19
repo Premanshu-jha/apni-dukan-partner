@@ -102,5 +102,10 @@
 "{from} to {to}: ₹{diff} more than last year",
 "{from} से {to}: पिछले साल से ₹{diff} ज़्यादा",
 "{from} నుంచి {to}: గత సంవత్సరం కంటే ₹{diff} ఎక్కువ"
+],
+"p/year.lessSame": [
+"{from} to {to}: ₹{diff} less than last year",
+"{from} से {to}: पिछले साल से ₹{diff} कम",
+"{from} నుంచి {to}: గత సంవత్సరం కంటే ₹{diff} తక్కువ"
 ]
 }

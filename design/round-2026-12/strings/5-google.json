@@ -68,5 +68,10 @@
 "You still sign in with your mobile number.",
 "साइन इन पहले की तरह आपके मोबाइल नंबर से ही होगा।",
 "లాగిన్ ఎప్పటిలాగే మీ మొబైల్ నంబర్‌తోనే."
+],
+"c/google.notProven": [
+"Google can't confirm this email for us. Type it below: we send a code.",
+"Google इस ईमेल की पुष्टि नहीं कर सकता। इसे नीचे लिखें, हम कोड भेजेंगे।",
+"ఈ ఈమెయిల్‌ని Google నిర్ధారించలేకపోయింది. కింద టైప్ చేయండి, మేము కోడ్ పంపుతాం."
 ]
 }
