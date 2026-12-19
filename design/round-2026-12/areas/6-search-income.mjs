@@ -8,7 +8,7 @@ const COMB = (t) => t.d('Silver Comb', 'सिल्वर कॉम्ब', '�
 const A = (t, k) => ({ yapral: t.d('Yapral', 'याप्रल', 'యాప్రాల్'), kukat: t.d('Kukatpally', 'कुकटपल्ली', 'కూకట్‌పల్లి'), hills: t.d('Banjara Hills', 'बंजारा हिल्स', 'బంజారా హిల్స్'), dil: t.d('Dilsukhnagar', 'दिलसुखनगर', 'దిల్‌సుఖ్‌నగర్') }[k])
 const PEARL = (t) => t.d('Pearl', 'पर्ल', 'పెర్ల్'), PEARLS = (t) => t.d('Pearl Beauty Lounge', 'पर्ल ब्यूटी लाउंज', 'పెర్ల్ బ్యూటీ లౌంజ్')
 const home = (t, body) => tabs(t, 'home', body, { initial: t.d('A', 'आ', 'ఆ') })
-const comb = (t, area, km, o = {}) => salonCard(t, { name: COMB(t), photo: 'chairs', tone: 3, rating: '4.5', level: 'big', kind: 'mens', where: A(t, area), km, extra: ` · ${t('look.branchOf', { count: 12 })}`, ...o })
+const comb = (t, area, km, o = {}) => salonCard(t, { name: COMB(t), photo: 'mirrors', tone: 3, rating: '4.5', level: 'big', kind: 'mens', where: A(t, area), km, extra: ` · ${t('look.branchOf', { count: 12 })}`, ...o })
 const sec = (s) => `<h2 class="mt-1 font-display text-lg font-semibold">${s}</h2>`
 screen(6, '6.01', 'c', 'Typing a salon\'s name', 'The near ones first, then the rest of the city, each with its area and distance.', (t) =>
   home(t, `${searchBar(t, { text: COMB(t) })}<p class="text-sm text-muted">${t('city.foundName', { count: 4, q: COMB(t), city: CITY(t) })}</p>${sec(t('city.near'))}${comb(t, 'yapral', '1.6')}${sec(t('city.rest', { city: CITY(t) }))}${comb(t, 'kukat', '14.2')}${comb(t, 'hills', '17.8', { open: false })}${comb(t, 'dil', '21.5')}`))

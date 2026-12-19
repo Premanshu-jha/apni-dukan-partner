@@ -143,22 +143,25 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 | 2 | Pick two kinds | One only; a second tap moves the choice. "Unisex Salon" covers both | 4.02b |
 | 3 | Continue with nothing picked | The button is grey and says what is missing | 4.02 |
 | 4 | Pick a better level than it is | Our team checks it against the photos and can correct it; the owner is told | 4.03, 4.31 |
-| 5 | A brand with many branches | Brand name, which branch, how many. Each branch signs up with its own number | 4.00, 4.04 |
+| 5 | A brand with many branches | Brand name and which branch. Each branch signs up with its own number. Customers see the brand only after our team approves it | 4.00, 4.04 |
+| 5b | Wonder why we want their own photo | Said on the screen: only our team sees it, to check who runs the salon | 4.04b, 4.04c |
 | 6 | Use a photo from the gallery | Not offered; the reason is under the button | 4.05, 4.06 |
 | 7 | Take a dark or shaky photo | The phone says so at once, and how to fix it; "Use it anyway" stays | 4.07, 4.08 |
 | 8 | Stop after one inside photo | The button counts: "1 more to go on". It is saved | 4.10b |
 | 9 | Add a seventh | The add box is gone at 6 | spec only |
 | 10 | Change the order, replace or remove | Tap the photo | 4.12 |
 | 11 | Worry who sees the video | Said first: only our team | 4.13 |
-| 12 | Stop the video too early | Stop works from 20 seconds and says so | 4.14 |
+| 12 | Stop the video too early | A mark at 20 seconds; Stop turns red there and says so. Close works at any time | 4.14, 4.14b |
+| 12b | Not happy with the video | Play it, keep it or take it again; nothing goes until kept | 4.14c |
+| 12c | Hold the phone upright for the video | The app asks to turn it sideways before recording starts | spec only |
 | 13 | A call comes during the video | It stops; from 20 seconds it can be kept, else again | spec only |
 | 14 | Refuse the camera | Three steps, or later | 4.15 |
 | 15 | Slow or no internet | Kept on the phone, goes up by itself; only Send waits for it | 4.16 |
 | 16 | Close the app half way | Opens at the same step | as today |
-| 17 | Change something before sending | From the check screen | 4.17 |
+| 17 | Change something before sending | Name, kind and photos, address, pin, services, hours, owner, people and video each have their own Change, and come back here | 4.17 |
 | 18 | Ask "how long?" | No time is promised; a notification comes | 4.18 |
-| 19 | Sent back | Each wrong photo with its reason and the camera; the rest stays | 4.19, 4.20 |
-| 20 | Already on Clozest | A card asks for inside photos; "Not now" hides it, the Salon tab keeps it | 4.22 |
+| 19 | Sent back | Each wrong photo, the owner's too, with its reason and the camera; the rest stays | 4.19, 4.19b, 4.20 |
+| 20 | Already on Clozest | One slim row under the day's bookings opens kind, level and inside photos; gone when done, and always in the Salon tab. Never two such rows on Today | 4.22, 4.22b |
 | 21 | Replace a photo later | The old one shows until the new one is checked | 4.23 |
 | 22 | A helper opens photos | Can look; only the owner changes | as today |
 | 23 | Customer swipes, opens one large, goes back | Back closes the photo, not the salon | 4.24, 4.25 |
@@ -170,13 +173,19 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 ### Proposal: level names and brands
 See 4.00. Recommended: **Neighbourhood, Premium, City Brand, Big Brand**. Branch numbers (3 to 9, 10 or more) are my proposal so the team can check the claim. With one number per salon in the backend (`ALREADY_HAS_SHOP`), each branch signs up by itself; our team links them under one brand name.
 
+**Stays as today:** services, opening hours, holidays, address and pin on the map, invitations, offers, directions and the opening hours on the salon's page, how busy a salon is and its offers on the list (under the three lines drawn).
+
+### New words for Pooja
+The line under "Your photo" no longer speaks of a visit: "A clear photo of your face. Only our team sees it, to check who runs the salon." (`register.yourPhotoHint`).
+
 ### Dropped from today's sign-up
-- The owner's own face photo: it was "to know who to meet", and nobody visits now. Fewer steps, less personal data.
 - Trade licence, the Licensed badge, "field team visits" wording, "Choose from gallery".
 
 ### Needs from the backend
-- Shop: `category`, `staffRange`, `level` (asked, confirmed), `brandName`, `branchName`, `branchCount`, link to other branches.
-- Photos: front 1, inside 2 to 6 in order, each with state `CHECKING`, `OK`, `SENT_BACK {reason}`; a replaced photo keeps the old one until the new one is OK. A flag that it came from the in-app camera (web cameras can't prove it fully: say so to Farhan for the risk note).
+- Shop: `category`, `staffRange`, `level` (asked, confirmed), `brandName`, `branchName`, link to other branches (the branch count comes from the links or our team, never typed by the owner). A brand level shows to customers only after our approval; until then the card shows no level.
+- Inside photos stay hidden from customers until our team has approved them.
+- A changed salon name is checked by our team before it is used in WhatsApp messages; the app shows the new name at once.
+- Photos: owner 1 (team only), front 1, inside 2 to 6 in order, each with state `CHECKING`, `OK`, `SENT_BACK {reason}`; a replaced photo keeps the old one until the new one is OK. A flag that it came from the in-app camera (web cameras can't prove it fully: say so to Farhan for the risk note).
 - Send back per photo, with reason codes the app turns into words in six languages.
 - Salon list and page for customers: level, category, photos in order, brand and branch count; filters on category and level with a count before showing.
 - Admin: approve only when every photo is good; change the level with a notice to the owner.
@@ -231,7 +240,7 @@ Needs from the backend: for `q`, the salons within 2 km by name or service, and 
 | # | They try | What happens | Screen |
 |---|---|---|---|
 | 1 | Switch Months to Year | Same card; the choice is remembered on this phone | 6.05 |
-| 2 | Compare with last year | One line, up to the same day last year (none in the first year) | 6.05 |
+| 2 | Compare with last year | The same full months only. Last year complete: January to last month. Last year partial: only the months they were here both years. None in common: no line | 6.05 |
 | 3 | Go back a year, and forward | Arrows; grey where there is nothing | 6.06 |
 | 4 | Tap a month | Goes to that month below, as today's chart does | as today |
 | 5 | Joined in the middle of a year | Said under the chart; the usual month counts only full months | 6.06 |
@@ -242,7 +251,18 @@ Needs from the backend: for `q`, the salons within 2 km by name or service, and 
 | 10 | Helper or barber | No Dashboard, as today | as today |
 | 11 | No internet | Today's "You're offline. These are the graphs from ..." | as today |
 
-Calendar year, January to December. Needs from the backend: `year` in the dashboard answer: twelve month amounts, total, last year's total to the same day, first month, which years exist. Today it sends the last 6 months or so only.
+Calendar year, January to December. Needs from the backend: `year` in the dashboard answer: twelve month amounts, total, the two sums for the months compared and which months they are, first month, which years exist. Today it sends the last 6 months or so only.
+
+## Reading aloud, focus and keyboard (all areas)
+
+- **Opening a sheet** moves focus to its title; closing it, by X, Cancel, Back or Escape, gives focus back to what opened it. Nothing behind a sheet can be reached.
+- **Opening a camera or a full photo** moves focus to its hidden heading ("The front of your salon", "Photo 2 of 5"). After taking a photo, focus goes to the result ("Too dark to see your salon"), then the first button.
+- **Chat:** opens with focus on the screen title, not the keyboard. A new message is read out politely and never moves focus. After Send, focus stays in the message box; after Delete on a failed one, on the box too. Recording: focus goes to Stop, then to Play.
+- **Choosing a barber:** focus stays on the card; "times changed" is read out politely.
+- **Filter:** the button says "Filter, 2 on". Taking a filter off moves focus to the next one, or to the Filter button.
+- **A photo taken again** in "things to fix": focus goes to the next thing to fix, or to Send again.
+- Groups (kind, people, level, barbers, times, services) have names. Voice messages say their length, and their button says Play or Pause. X buttons say what they close or clear.
+- Motion (spinners, the recording dot) stops with the phone's reduced-motion setting.
 
 ## Counting, checks and what is not drawn
 
@@ -250,5 +270,6 @@ Calendar year, January to December. Needs from the backend: `year` in the dashbo
 - The build stops on an unknown word, a missing translation, a placeholder that differs, or a word that clashes with one in the app. The screenshot run checks every screen for overflow, cut text, touch targets under 48 px and contrast under 4.5 to 1. Words on photos were checked by eye.
 - Exempt from 48 px: today's top bar (44 px, already live).
 - New and changed words: `strings.json`, with Hindi and Telugu **drafts** for Lakshmi to check; Kannada, Marathi and Tamil are marked TO TRANSLATE.
+- `LATER` on a caption means not in the first release (3.10). Dashed frames marked NEW (1.25 to 1.27) are notes to the reader, not part of the app. Landscape frames (4.14) are the phone held sideways.
 - Every name of a person, salon or brand is made up, and every photo is drawn. Wordings in chats are examples.
 - Not drawn, because they are today's screens: offline lists, "too many searches", pausing, plans.
