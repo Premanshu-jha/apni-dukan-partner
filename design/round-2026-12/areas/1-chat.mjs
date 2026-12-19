@@ -24,7 +24,8 @@ export const longSalon = (t) => t.d('Lakshmi Hair Studio and Beauty Parlour', '�
 export const who = (t) => t.d('Asha', 'आशा', 'ఆశ')
 const agent = (t) => t.d('Meena', 'मीना', 'మీనా')
 export const D = (t, d, m) => `${d} ${t({ 11: t.app === 'c' ? 'misc.monthShortNov' : 'misc.monthShortNov', 12: 'misc.monthShortDec' }[m])}`
-export const clock = (t, x, am) => t(am ? 'misc.clockAm' : 'misc.clockPm', { time: x })
+/** Never breaks between the time and AM or PM */
+export const clock = (t, x, am) => t(am ? 'misc.clockAm' : 'misc.clockPm', { time: x }).replace(/ (?=[AP]M)/, '\u00a0')
 const svcN = (t, k) => t(`misc.icon${k}`)
 const visit = (t, { name, when, what, pic = 'mirrors', tone = 0, bare = false }) => `<span class="h-14 w-14 shrink-0 overflow-hidden rounded-xl">${scene(pic, 'h-full w-full', { tone })}</span><span class="flex min-w-0 flex-1 flex-col text-left break-words"><span class="font-semibold">${name}</span><span class="text-sm text-muted">${when}</span>${bare ? '' : `<span class="text-sm text-muted">${what}</span>`}</span>`
 const aboutVisit = (t) => `<div class="rounded-2xl border border-line bg-raised p-3"><div class="flex items-center gap-3">${visit(t, { name: salonName(t), when: `${D(t, 12, 12)}, ${clock(t, '5:30', false)}`, what: svcN(t, 'Haircut') })}</div></div>`

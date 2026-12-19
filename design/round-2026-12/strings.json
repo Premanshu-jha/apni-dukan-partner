@@ -2033,6 +2033,14 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "partner/sign.pickKind": {
+  "en": "Pick the kind and how many people",
+  "hi": "सैलून का प्रकार और लोगों की संख्या चुनें",
+  "te": "సెలూన్ రకం, ఎంతమందో ఎంచుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "partner/year.month": {
   "en": "Months",
   "hi": "महीने",

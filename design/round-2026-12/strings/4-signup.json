@@ -616,5 +616,10 @@
 "{min} to {max} seconds. Hold the phone sideways.",
 "{min} से {max} सेकंड। फ़ोन आड़ा पकड़ें।",
 "{min} నుంచి {max} సెకన్లు. ఫోన్ అడ్డంగా పట్టుకోండి."
+],
+"p/sign.pickKind": [
+"Pick the kind and how many people",
+"सैलून का प्रकार और लोगों की संख्या चुनें",
+"సెలూన్ రకం, ఎంతమందో ఎంచుకోండి"
 ]
 }

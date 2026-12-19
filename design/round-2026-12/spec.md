@@ -14,7 +14,7 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 3 | Tap "Problem with a salon" | Pick the visit from recent visits, with photo, day and service | 1.05 |
 | 4 | Has no visits | The visit step is skipped; they just write | 1.06 |
 | 5 | The visit is not in the list | "Show older visits" loads them; "It is not about a visit" goes on | 1.05 |
-| 6 | Picked the wrong visit | The visit card above the message box has Change and a cross | 1.07 |
+| 6 | Picked the wrong visit | The visit card above the message box has Change | 1.07 |
 | 7 | Go back half way through typing | The words stay as a draft on this phone | 1.07 |
 | 8 | Send a voice message | Tap the microphone, talk, tap Stop, listen, then Send or Delete. Nothing goes out by itself | 1.09, 1.10 |
 | 9 | Microphone refused | Plain steps to allow it, with typing still possible | 1.18 |
@@ -22,13 +22,13 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 11 | Send a photo, video or file | One plus button, three large choices; preview before sending | 1.12 to 1.15 |
 | 12 | File too big or wrong kind | Said before upload, with the limit and what to do | 1.12 to 1.15 |
 | 13 | No internet | The message waits with "Waiting for internet" and goes by itself later | 1.16 |
-| 14 | Sending fails | The message stays, marked "Not sent", with Try again and Delete | 1.17 |
+| 14 | Sending fails | The message stays, marked "Not sent", with Send again and Delete | 1.17 |
 | 15 | Tap Send twice | One message only (each has its own id) | backend |
 | 16 | Reply comes while the app is closed | Notification opens the chat at the reply; a dot on Help | 1.02, 1.11 |
 | 17 | Problem solved | A quiet "Solved" line; the box stays open | 1.19 |
 | 18 | Write again within 7 days | Same problem opens again and says so | 1.20 |
 | 19 | Write after 7 days | A new problem in the same chat, history still above | 1.21 |
-| 20 | Scroll up to old messages | Older ones load; day labels split them; a "New message" chip brings them back down | 1.02, 1.11 |
+| 20 | Scroll up to old messages | Older ones load; day labels split them; a "New reply" chip brings them back down | spec only |
 | 21 | Two phones or two tabs | Both show the same chat; drafts stay on each phone | spec only |
 | 22 | Partner: helper, not owner | A helper has their own chat and sees only their own messages | spec only |
 | 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | te-360-130 |
@@ -137,7 +137,7 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | # | They try | What happens | Screen |
 |---|---|---|---|
 | 1 | Start while not at the salon | "I'm not at my salon now"; nothing is lost | 4.01 |
-| 2 | Pick two kinds | One only; a second tap moves the choice. "Unisex Salon" covers both | 4.02 |
+| 2 | Pick two kinds | One only; a second tap moves the choice. "Unisex Salon" covers both | 4.02b |
 | 3 | Continue with nothing picked | The button is grey and says what is missing | 4.02 |
 | 4 | Pick a better level than it is | Our team checks it against the photos and can correct it; the owner is told | 4.03, 4.31 |
 | 5 | A brand with many branches | Brand name, which branch, how many. Each branch signs up with its own number | 4.00, 4.04 |
