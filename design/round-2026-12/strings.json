@@ -457,6 +457,531 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "partner/day.walkInWaOk": {
+  "changes": "words of a key the app has",
+  "en": "Customer is 18 or older and OK with WhatsApp messages from Clozest for this salon: a thank-you after a visit, visit reminders and birthday wishes. Reply STOP to stop.",
+  "hi": "ग्राहक 18 साल या उससे बड़ा है और इस सैलून के लिए Clozest से WhatsApp मैसेज लेने को तैयार है: विज़िट के बाद धन्यवाद, विज़िट रिमाइंडर और जन्मदिन की शुभकामनाएँ। रोकने के लिए STOP लिखकर जवाब दें।",
+  "te": "కస్టమర్ వయసు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ, ఈ సెలూన్ కోసం Clozest నుంచి WhatsApp మెసేజ్‌లు రావడానికి వాళ్లు సరే అన్నారు: విజిట్ తర్వాత ధన్యవాదాలు, విజిట్ రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు. ఆపడానికి STOP అని రిప్లై చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.waOldWords": {
+  "en": "Said yes on {day}, before the thank-you was added. Ask again, and tick only if they say yes.",
+  "hi": "{day} को हाँ कहा था, तब धन्यवाद मैसेज नहीं था। फिर से पूछें, हाँ कहें तभी टिक करें।",
+  "te": "{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. మళ్లీ అడగండి, సరే అంటేనే టిక్ చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.cardTitle": {
+  "en": {
+   "one": "Time to remind {count} customer",
+   "other": "Time to remind {count} customers"
+  },
+  "hi": {
+   "one": "{count} ग्राहक को याद दिलाने का समय",
+   "other": "{count} ग्राहकों को याद दिलाने का समय"
+  },
+  "te": {
+   "one": "{count} కస్టమర్‌కు గుర్తుచేసే సమయం",
+   "other": "{count} మంది కస్టమర్లకు గుర్తుచేసే సమయం"
+  },
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.cardBody": {
+  "en": "Their next visit is due. Send them all a WhatsApp in one go.",
+  "hi": "उनकी अगली विज़िट का समय हो गया है। सबको एक साथ WhatsApp भेजें।",
+  "te": "వారి తర్వాతి విజిట్ సమయం అయింది. అందరికీ ఒకేసారి WhatsApp పంపండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.see": {
+  "en": "See who",
+  "hi": "देखें कौन",
+  "te": "ఎవరో చూడండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.title": {
+  "en": "Time to remind",
+  "hi": "याद दिलाने का समय",
+  "te": "గుర్తుచేసే సమయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.all": {
+  "en": "All {count}",
+  "hi": "सभी {count}",
+  "te": "అందరూ {count}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.picked": {
+  "en": "{count} of {total} picked",
+  "hi": "{total} में से {count} चुने",
+  "te": "{total} లో {count} ఎంచుకున్నారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.left": {
+  "en": "{count} messages left this month",
+  "hi": "इस महीने {count} मैसेज बाकी",
+  "te": "ఈ నెల {count} మెసేజ్‌లు మిగిలాయి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.lastWeeks": {
+  "en": {
+   "one": "Last {service} {count} week ago",
+   "other": "Last {service} {count} weeks ago"
+  },
+  "hi": {
+   "one": "पिछली बार {service}, {count} हफ़्ते पहले",
+   "other": "पिछली बार {service}, {count} हफ़्ते पहले"
+  },
+  "te": {
+   "one": "చివరి {service} {count} వారం క్రితం",
+   "other": "చివరి {service} {count} వారాల క్రితం"
+  },
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.whoHere": {
+  "en": "Only customers who said yes to WhatsApp and don't have the Clozest app. App customers are reminded free, by themselves.",
+  "hi": "सिर्फ़ वे ग्राहक जिन्होंने WhatsApp के लिए हाँ कहा और जिनके पास Clozest ऐप नहीं है। ऐप वालों को अपने आप मुफ़्त याद दिलाया जाता है।",
+  "te": "WhatsApp కు సరే అని, Clozest యాప్ లేని కస్టమర్లు మాత్రమే. యాప్ ఉన్నవారికి ఉచితంగా, దానంతట అదే గుర్తుచేస్తాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.next": {
+  "en": "Next: choose the message",
+  "hi": "आगे: मैसेज चुनें",
+  "te": "తర్వాత: మెసేజ్ ఎంచుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.pickOne": {
+  "en": "Pick at least one customer",
+  "hi": "कम से कम एक ग्राहक चुनें",
+  "te": "కనీసం ఒక కస్టమర్‌ను ఎంచుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.chooseTitle": {
+  "en": "Choose the message",
+  "hi": "मैसेज चुनें",
+  "te": "మెసేజ్ ఎంచుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.w1": {
+  "en": "Time for your next {service} at {salon}?",
+  "hi": "{salon} में आपकी अगली {service} का समय हो गया?",
+  "te": "{salon} లో మీ తర్వాతి {service} కి సమయం అయిందా?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.w2": {
+  "en": "It's been a while since your last {service} at {salon}. Come in when it suits you.",
+  "hi": "{salon} में आपकी पिछली {service} को कुछ समय हो गया। जब ठीक लगे, आइए।",
+  "te": "{salon} లో మీ చివరి {service} అయి కొంతకాలమైంది. మీకు వీలైనప్పుడు రండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.w3": {
+  "en": "{salon} has times free for your next {service}. Book one that suits you.",
+  "hi": "{salon} में आपकी अगली {service} के लिए समय खाली है। अपनी पसंद का समय बुक करें।",
+  "te": "{salon} లో మీ తర్వాతి {service} కి సమయాలు ఖాళీగా ఉన్నాయి. మీకు నచ్చిన సమయం బుక్ చేసుకోండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.preview": {
+  "en": "What {name} gets",
+  "hi": "{name} को यह मिलेगा",
+  "te": "{name} కు ఇది వస్తుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.foot1": {
+  "en": "You get this because you said yes at {salon}.",
+  "hi": "आपको यह इसलिए मिला क्योंकि आपने {salon} में हाँ कहा था।",
+  "te": "మీరు {salon} లో సరే అన్నారు కాబట్టి ఇది వచ్చింది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.foot2": {
+  "en": "See {salon} on Clozest:",
+  "hi": "Clozest पर {salon} देखें:",
+  "te": "Clozest లో {salon} చూడండి:",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.foot3": {
+  "en": "Reply STOP to stop all WhatsApp from Clozest.",
+  "hi": "Clozest के सभी WhatsApp रोकने के लिए STOP लिखें।",
+  "te": "Clozest నుంచి అన్ని WhatsApp ఆపడానికి STOP అని రిప్లై చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.eachOwn": {
+  "en": "Each customer gets their own service and your salon's name.",
+  "hi": "हर ग्राहक को उसकी अपनी सर्विस और आपके सैलून का नाम दिखेगा।",
+  "te": "ప్రతి కస్టమర్‌కు వారి సర్వీస్, మీ సెలూన్ పేరు కనిపిస్తాయి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.sendAll": {
+  "en": {
+   "one": "Send to {count} customer",
+   "other": "Send to all {count}"
+  },
+  "hi": {
+   "one": "{count} ग्राहक को भेजें",
+   "other": "सभी {count} को भेजें"
+  },
+  "te": {
+   "one": "{count} కస్టమర్‌కు పంపండి",
+   "other": "{count} మందికీ పంపండి"
+  },
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.uses": {
+  "en": "Uses {count} of your {left} messages",
+  "hi": "आपके {left} में से {count} मैसेज लगेंगे",
+  "te": "మీ {left} మెసేజ్‌లలో {count} వాడుతుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.sentTitle": {
+  "en": "Sent to {count} customers",
+  "hi": "{count} ग्राहकों को भेजा",
+  "te": "{count} మంది కస్టమర్లకు పంపాం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.sentBody": {
+  "en": "You can leave this screen. The result fills in by itself.",
+  "hi": "आप यह स्क्रीन छोड़ सकते हैं। नतीजा अपने आप आ जाएगा।",
+  "te": "ఈ స్క్రీన్ నుంచి వెళ్లవచ్చు. ఫలితం దానంతట అదే వస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.delivered": {
+  "en": "Delivered",
+  "hi": "पहुँच गया",
+  "te": "చేరింది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.onWay": {
+  "en": "On the way",
+  "hi": "रास्ते में",
+  "te": "వెళ్తోంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.notDelivered": {
+  "en": "Not delivered",
+  "hi": "नहीं पहुँचा",
+  "te": "చేరలేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.noWhatsApp": {
+  "en": "This number isn't on WhatsApp",
+  "hi": "यह नंबर WhatsApp पर नहीं है",
+  "te": "ఈ నంబర్ WhatsApp లో లేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.phoneOff": {
+  "en": "Their phone couldn't be reached",
+  "hi": "उनका फ़ोन नहीं लग सका",
+  "te": "వారి ఫోన్‌కు చేరలేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.askedStop": {
+  "en": "Asked to stop. Nothing more goes to them.",
+  "hi": "बंद करने को कहा। अब इन्हें कुछ नहीं जाएगा।",
+  "te": "ఆపమన్నారు. ఇకపై వారికి ఏదీ వెళ్లదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.notCounted": {
+  "en": "Messages that don't arrive aren't counted.",
+  "hi": "जो मैसेज नहीं पहुँचते, वे गिने नहीं जाते।",
+  "te": "చేరని మెసేజ్‌లను లెక్కించం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.cameBack": {
+  "en": {
+   "one": "{count} came back so far",
+   "other": "{count} came back so far"
+  },
+  "hi": {
+   "one": "अब तक {count} वापस आए",
+   "other": "अब तक {count} वापस आए"
+  },
+  "te": {
+   "one": "ఇప్పటివరకు {count} తిరిగి వచ్చారు",
+   "other": "ఇప్పటివరకు {count} మంది తిరిగి వచ్చారు"
+  },
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.lastSent": {
+  "en": "Last sent",
+  "hi": "पिछली बार भेजा",
+  "te": "చివరిసారి పంపినవి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.usedTitle": {
+  "en": "This month's messages are used up",
+  "hi": "इस महीने के मैसेज ख़त्म हो गए",
+  "te": "ఈ నెల మెసేజ్‌లు అయిపోయాయి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.usedBody": {
+  "en": "You sent all {count}. {next} new ones come on {day}. App customers are still reminded free.",
+  "hi": "आपने सभी {count} भेज दिए। {day} को {next} नए मिलेंगे। ऐप वाले ग्राहकों को मुफ़्त याद दिलाना जारी है।",
+  "te": "మీరు {count} పంపేశారు. {day} న {next} కొత్తవి వస్తాయి. యాప్ కస్టమర్లకు ఉచితంగా గుర్తుచేస్తూనే ఉంటాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.buy": {
+  "en": "Get {count} more messages",
+  "hi": "{count} और मैसेज लें",
+  "te": "మరో {count} మెసేజ్‌లు తీసుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.waitDay": {
+  "en": "Wait until {day}",
+  "hi": "{day} तक रुकें",
+  "te": "{day} వరకు ఆగుతాను",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.fewTitle": {
+  "en": "{left} messages left, {count} customers picked",
+  "hi": "{left} मैसेज बाकी, {count} ग्राहक चुने",
+  "te": "{left} మెసేజ్‌లు మిగిలాయి, {count} మందిని ఎంచుకున్నారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.fewFirst": {
+  "en": "Send to the {left} waiting longest",
+  "hi": "सबसे ज़्यादा देर से न आए {left} को भेजें",
+  "te": "ఎక్కువ కాలంగా రాని {left} మందికి పంపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.fewPick": {
+  "en": "Pick {left} myself",
+  "hi": "{left} मैं खुद चुनूँगा/चुनूँगी",
+  "te": "{left} మందిని నేనే ఎంచుకుంటాను",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.packTitle": {
+  "en": "{count} more messages",
+  "hi": "{count} और मैसेज",
+  "te": "మరో {count} మెసేజ్‌లు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.packOnce": {
+  "en": "Pay once. It doesn't repeat.",
+  "hi": "एक बार भुगतान। दोबारा नहीं कटेगा।",
+  "te": "ఒక్కసారే చెల్లింపు. మళ్లీ కట్ అవ్వదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.packKeep": {
+  "en": "They stay until you use them. Your monthly messages go first.",
+  "hi": "इस्तेमाल होने तक रहेंगे। पहले महीने वाले मैसेज लगेंगे।",
+  "te": "వాడే వరకు ఉంటాయి. ముందు నెలవారీ మెసేజ్‌లు వాడతాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.packEnd": {
+  "en": "No refund for messages not used.",
+  "hi": "बचे हुए मैसेज का पैसा वापस नहीं होगा।",
+  "te": "వాడని మెసేజ్‌లకు డబ్బు తిరిగి రాదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.payNow": {
+  "en": "Pay ₹{price}",
+  "hi": "₹{price} दें",
+  "te": "₹{price} చెల్లించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.onlyOwner": {
+  "en": "Only the owner can buy more messages.",
+  "hi": "सिर्फ़ मालिक और मैसेज खरीद सकते हैं।",
+  "te": "ఓనర్ మాత్రమే మరిన్ని మెసేజ్‌లు కొనగలరు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.packDone": {
+  "en": "{count} messages added",
+  "hi": "{count} मैसेज जुड़ गए",
+  "te": "{count} మెసేజ్‌లు జోడించాం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.dayTitle": {
+  "en": "{now} go today, {later} go tomorrow",
+  "hi": "{now} आज जाएँगे, {later} कल",
+  "te": "{now} ఈరోజు, {later} రేపు వెళ్తాయి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.dayBody": {
+  "en": "WhatsApp lets us send only so many a day. The other {later} go by themselves tomorrow after 10 AM. You don't have to do anything.",
+  "hi": "WhatsApp एक दिन में गिने-चुने मैसेज ही भेजने देता है। बाकी {later} कल सुबह 10 के बाद अपने आप जाएँगे। आपको कुछ नहीं करना।",
+  "te": "WhatsApp రోజుకు కొన్ని మెసేజ్‌లే పంపనిస్తుంది. మిగతా {later} రేపు ఉదయం 10 తర్వాత దానంతట అవే వెళ్తాయి. మీరేమీ చేయనక్కర్లేదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.tomorrow": {
+  "en": "Goes tomorrow",
+  "hi": "कल जाएगा",
+  "te": "రేపు వెళ్తుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.cancelRest": {
+  "en": "Don't send the other {later}",
+  "hi": "बाकी {later} न भेजें",
+  "te": "మిగతా {later} పంపవద్దు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.noneTitle": {
+  "en": "Nobody to remind today",
+  "hi": "आज किसी को याद नहीं दिलाना",
+  "te": "ఈరోజు గుర్తుచేయాల్సిన వారు లేరు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.noneBody": {
+  "en": "When a customer's next visit is due, their name shows here.",
+  "hi": "जब किसी ग्राहक की अगली विज़िट का समय होगा, नाम यहाँ दिखेगा।",
+  "te": "కస్టమర్ తర్వాతి విజిట్ సమయం వచ్చినప్పుడు వారి పేరు ఇక్కడ కనిపిస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.noneHow": {
+  "en": "How names get here",
+  "hi": "नाम यहाँ कैसे आते हैं",
+  "te": "పేర్లు ఇక్కడికి ఎలా వస్తాయి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.how1": {
+  "en": "Add a walk-in with their mobile number",
+  "hi": "वॉक-इन जोड़ते समय मोबाइल नंबर लिखें",
+  "te": "వాక్-ఇన్ జోడించేటప్పుడు మొబైల్ నంబర్ రాయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.how2": {
+  "en": "Ask if WhatsApp is OK, and tick",
+  "hi": "पूछें कि WhatsApp ठीक है, फिर टिक करें",
+  "te": "WhatsApp సరేనా అని అడిగి టిక్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.how3": {
+  "en": "About 2 weeks later they show here",
+  "hi": "करीब 2 हफ़्ते बाद वे यहाँ दिखेंगे",
+  "te": "సుమారు 2 వారాల తర్వాత ఇక్కడ కనిపిస్తారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.failTitle": {
+  "en": "Nothing was sent",
+  "hi": "कुछ नहीं भेजा गया",
+  "te": "ఏదీ పంపలేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/remind.failBody": {
+  "en": "No internet. Your choice is kept: tap Send again when you're back.",
+  "hi": "इंटरनेट नहीं है। आपकी पसंद सुरक्षित है: इंटरनेट आने पर फिर भेजें।",
+  "te": "ఇంటర్నెట్ లేదు. మీ ఎంపిక అలాగే ఉంది: ఇంటర్నెట్ రాగానే మళ్లీ పంపండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "both/chat.title": {
   "en": "Clozest support",
   "hi": "Clozest सपोर्ट",
