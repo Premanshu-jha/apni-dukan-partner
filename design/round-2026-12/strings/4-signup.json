@@ -489,9 +489,9 @@
 "కస్టమర్లకు {level} గా కనిపిస్తుంది"
 ],
 "p/sign.oldTitle": [
-"Show customers inside your salon",
-"ग्राहकों को सैलून अंदर से दिखाएँ",
-"మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి"
+"Complete your salon page",
+"अपने सैलून का पेज पूरा करें",
+"మీ సెలూన్ పేజీని పూర్తి చేయండి"
 ],
 "p/sign.managePhoto": [
 "This photo",
@@ -613,9 +613,9 @@
 "ప్రతి దశ పూర్తి కాగానే సేవ్ అవుతుంది, ఆపి తర్వాత మళ్లీ రావచ్చు."
 ],
 "p/sign.selfieFit": [
-"Put your face in the circle",
-"अपना चेहरा गोले में लाएँ",
-"మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి"
+"Put your face in the frame",
+"अपना चेहरा फ़्रेम में लाएँ",
+"మీ ముఖాన్ని ఫ్రేమ్‌లోకి తీసుకురండి"
 ],
 "p/sign.brandCheck": [
 "We check the brand first. Customers see it once our team has approved it.",
@@ -633,9 +633,9 @@
 "మ్యాప్‌లో చోటు"
 ],
 "p/sign.rowPinSet": [
-"Pin is on your door",
-"पिन आपके दरवाज़े पर है",
-"పిన్ మీ డోర్ మీద ఉంది"
+"Pin set",
+"पिन लगा है",
+"పిన్ పెట్టారు"
 ],
 "p/sign.rowOwner": [
 "Owner",
@@ -663,9 +663,9 @@
 "వీడియో"
 ],
 "p/sign.rowFront": [
-"Name, kind and photos",
-"नाम, प्रकार और फ़ोटो",
-"పేరు, రకం, ఫోటోలు"
+"Name and kind",
+"नाम और प्रकार",
+"పేరు, రకం"
 ],
 "p/sign.changeThe": [
 "Change: {what}",
@@ -738,7 +738,7 @@
 "మీ ఫోటోల్లో మార్పు కావాలి"
 ],
 "p/sign.msgBackBody": [
-"{count} to take again. Tap to see which, and the camera opens.",
+"{count} to take again. Tap to see which.",
 "{count} फिर से लेनी हैं। कौन सी, देखने के लिए टैप करें।",
 "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి."
 ],
@@ -796,5 +796,20 @@
 "Next photo",
 "अगली फ़ोटो",
 "తర్వాతి ఫోటో"
+],
+"p/sign.rowPhotos": [
+"Photos",
+"फ़ोटो",
+"ఫోటోలు"
+],
+"p/sign.dayOff": [
+"Closed on {day}",
+"{day} को बंद",
+"{day} సెలవు"
+],
+"p/sign.faceDark": [
+"Too dark to see your face. Switch on all lights, or take it in daylight.",
+"अँधेरे में आपका चेहरा नहीं दिख रहा। सारी लाइट जलाएँ, या दिन की रोशनी में लें।",
+"చీకటిగా ఉంది, మీ ముఖం కనిపించడం లేదు. అన్ని లైట్లు వేయండి, లేదా పగటి వెలుతురులో తీయండి."
 ]
 }

@@ -123,7 +123,7 @@
  "customer/barber.title": {
   "en": "Who would you like?",
   "hi": "आप किससे करवाना चाहेंगे?",
-  "te": "ఎవరితో చేయించుకుంటారు?",
+  "te": "ఎవరు కావాలి?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -209,9 +209,9 @@
   "ta": "TO TRANSLATE"
  },
  "customer/barber.ifAway": {
-  "en": "If the salon changes your barber, we tell you. You can keep, move or cancel.",
-  "hi": "अगर सैलून आपका नाई बदले, तो हम आपको बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
-  "te": "సెలూన్ మీ బార్బర్‌ను మారిస్తే, మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "en": "If the salon changes your barber, we tell you, and you choose what to do.",
+  "hi": "अगर सैलून आपका नाई बदले, तो हम आपको बताएँगे, और आप तय करेंगे कि क्या करना है।",
+  "te": "సెలూన్ మీ బార్బర్‌ను మారిస్తే, మీకు చెబుతాం. ఏం చేయాలో మీరే ఎంచుకోవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -305,9 +305,9 @@
   "ta": "TO TRANSLATE"
  },
  "customer/barber.msgChangedBody": {
-  "en": "{salon}: {now} instead of {old}, same time. Tap to keep, move or cancel.",
-  "hi": "{salon}: {old} की जगह {now}, समय वही। रखने, बदलने या रद्द करने के लिए टैप करें।",
-  "te": "{salon}: {old} బదులు {now}, సమయం అదే. ఉంచడానికి, మార్చడానికి లేదా రద్దు చేయడానికి నొక్కండి.",
+  "en": "{salon}: {now} instead of {old}, same time. Tap to see your choices.",
+  "hi": "{salon}: {old} की जगह {now}, समय वही। आप क्या कर सकते हैं, देखने के लिए टैप करें।",
+  "te": "{salon}: {old} బదులు {now}, సమయం అదే. మీరు ఏం చేయవచ్చో చూడటానికి నొక్కండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -569,6 +569,14 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "customer/google.stays": {
+  "en": "You still sign in with your mobile number.",
+  "hi": "साइन-इन आपके मोबाइल नंबर से ही रहेगा।",
+  "te": "సైన్-ఇన్ మీ మొబైల్ నంబర్‌తోనే ఉంటుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "customer/city.near": {
   "en": "Near you",
   "hi": "आपके पास",
@@ -724,9 +732,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/barber.giveWarn": {
-  "en": "{customer} asked for {name}. We'll tell {customer}, who can keep, move or cancel.",
-  "hi": "{customer} ने {name} को चुना है। हम {customer} को बताएँगे; वे रख, बदल या रद्द कर सकते हैं।",
-  "te": "{customer}, {name} ను అడిగారు. మేము {customer} కు చెబుతాం; వారు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "en": "{customer} asked for {name}. We'll tell {customer}, who can keep the booking or cancel it.",
+  "hi": "{customer} ने {name} को चुना है। हम {customer} को बताएँगे; वे बुकिंग रख सकते हैं या रद्द कर सकते हैं।",
+  "te": "{customer}, {name} ను అడిగారు. మేము {customer} కు చెబుతాం; వారు బుకింగ్ ఉంచవచ్చు లేదా రద్దు చేయవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1623,9 +1631,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.oldTitle": {
-  "en": "Show customers inside your salon",
-  "hi": "ग्राहकों को सैलून अंदर से दिखाएँ",
-  "te": "మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి",
+  "en": "Complete your salon page",
+  "hi": "अपने सैलून का पेज पूरा करें",
+  "te": "మీ సెలూన్ పేజీని పూర్తి చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1712,9 +1720,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.selfieFit": {
-  "en": "Put your face in the circle",
-  "hi": "अपना चेहरा गोले में लाएँ",
-  "te": "మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి",
+  "en": "Put your face in the frame",
+  "hi": "अपना चेहरा फ़्रेम में लाएँ",
+  "te": "మీ ముఖాన్ని ఫ్రేమ్‌లోకి తీసుకురండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1744,9 +1752,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.rowPinSet": {
-  "en": "Pin is on your door",
-  "hi": "पिन आपके दरवाज़े पर है",
-  "te": "పిన్ మీ డోర్ మీద ఉంది",
+  "en": "Pin set",
+  "hi": "पिन लगा है",
+  "te": "పిన్ పెట్టారు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1792,9 +1800,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.rowFront": {
-  "en": "Name, kind and photos",
-  "hi": "नाम, प्रकार और फ़ोटो",
-  "te": "పేరు, రకం, ఫోటోలు",
+  "en": "Name and kind",
+  "hi": "नाम और प्रकार",
+  "te": "పేరు, రకం",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1912,9 +1920,33 @@
   "ta": "TO TRANSLATE"
  },
  "partner/sign.msgBackBody": {
-  "en": "{count} to take again. Tap to see which, and the camera opens.",
+  "en": "{count} to take again. Tap to see which.",
   "hi": "{count} फिर से लेनी हैं। कौन सी, देखने के लिए टैप करें।",
   "te": "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.rowPhotos": {
+  "en": "Photos",
+  "hi": "फ़ोटो",
+  "te": "ఫోటోలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.dayOff": {
+  "en": "Closed on {day}",
+  "hi": "{day} को बंद",
+  "te": "{day} సెలవు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/sign.faceDark": {
+  "en": "Too dark to see your face. Switch on all lights, or take it in daylight.",
+  "hi": "अँधेरे में आपका चेहरा नहीं दिख रहा। सारी लाइट जलाएँ, या दिन की रोशनी में लें।",
+  "te": "చీకటిగా ఉంది, మీ ముఖం కనిపించడం లేదు. అన్ని లైట్లు వేయండి, లేదా పగటి వెలుతురులో తీయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2000,9 +2032,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/year.moreSame": {
-  "en": "₹{diff} more than {from} to {to} last year, the months you were here",
-  "hi": "पिछले साल {from} से {to} के मुकाबले ₹{diff} ज़्यादा, जब आप यहाँ थे",
-  "te": "గత సంవత్సరం {from} నుంచి {to} కంటే ₹{diff} ఎక్కువ, మీరు ఇక్కడ ఉన్న నెలలు",
+  "en": "{from} to {to}: ₹{diff} more than last year",
+  "hi": "{from} से {to}: पिछले साल से ₹{diff} ज़्यादा",
+  "te": "{from} నుంచి {to}: గత సంవత్సరం కంటే ₹{diff} ఎక్కువ",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

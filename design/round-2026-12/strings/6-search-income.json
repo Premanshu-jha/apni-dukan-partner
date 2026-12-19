@@ -99,8 +99,8 @@
 "2 నెలలు పూర్తయ్యాక సంవత్సరం కనిపిస్తుంది."
 ],
 "p/year.moreSame": [
-"₹{diff} more than {from} to {to} last year, the months you were here",
-"पिछले साल {from} से {to} के मुकाबले ₹{diff} ज़्यादा, जब आप यहाँ थे",
-"గత సంవత్సరం {from} నుంచి {to} కంటే ₹{diff} ఎక్కువ, మీరు ఇక్కడ ఉన్న నెలలు"
+"{from} to {to}: ₹{diff} more than last year",
+"{from} से {to}: पिछले साल से ₹{diff} ज़्यादा",
+"{from} నుంచి {to}: గత సంవత్సరం కంటే ₹{diff} ఎక్కువ"
 ]
 }

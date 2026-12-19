@@ -103,6 +103,8 @@ const ICONS = {
   light: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
   building: '<path d="M4 20.500V5.500l8-2v17M12 9l8 2v9.500M2.500 20.500h19M7 9h2M7 12.500h2M7 16h2M15 14h2M15 17h2"/>',
   expand: '<path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/>', swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>', flash: '<path d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>',
+  best: '<circle cx="12" cy="9" r="5.500"/><path d="m8.500 13.500-1.500 7 5-2.500 5 2.500-1.500-7M9.800 9.200l1.500 1.500 2.900-3"/>',
+  arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   gift: '<rect x="4" y="10" width="16" height="10.500" rx="1.500"/><path d="M3 7h18v3H3zM12 7v13.500M12 7c-4 0-5.500-4-3-4s3 4 3 4 .500-4 3-4 1 4-3 4z"/>',
 }
 export const icon = (name, size = 22, cls = '') => {

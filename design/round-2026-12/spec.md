@@ -34,6 +34,9 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | te-360-130 |
 | 24 | Admin: find, answer, pass on and resolve | Today's Tickets list and ticket page, unchanged | 1.25, 1.26 |
 | 25 | Admin: hear a voice message, see what it is about | Added on the ticket page: player, topic, the visit and its salon | 1.26, 1.27 |
+| 25b | Admin: wants to know at once when someone writes | A push notification with the name and ticket number, also with the page closed; tapping opens the ticket | 1.28, 1.30 |
+| 25c | Admin: said no to notifications, or a new device | "Notifications are off on this device. Turn on" stays on the list until they are on. Blocked in the browser: Turn on shows where to allow them | 1.29 |
+| 25d | Admin: the page is open behind another tab | The tab's title carries the count: "(2) Clozest Admin" | 1.31 |
 | 26 | Writes or calls at night | The chat says our team replies 10 AM to 7 PM; Call offers a voice message instead | 1.08b, 1.08c |
 | 27 | Looks for a request from before the chat | "Your earlier requests" in Help and at the top of the chat opens today's My requests | 1.02, 1.21b |
 
@@ -46,6 +49,8 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 - Visits to pick: coming bookings, then past ones with salon photo, services and time (the past bookings list has all but the photo).
 - Voice: up to 3 minutes; upload like today's ticket files. Photo 10 MB, video 100 MB, file 10 MB as today.
 - Admin: today's ticket answers plus `topic`, the linked visit (salon, times booked, started and finished, barber), and voice files with their length. Resolving a ticket is what shows "Solved" in the chat.
+- Support notifications (admin website): web push per device, title "{name} wrote in ticket {number}", never the words of the message. Goes to the person the ticket is with; an unassigned one goes to the super admins. One per ticket, replaced when they write again; none for our own notes and replies. Signing out stops them on that device. On an iPhone, web push works only after the website is added to the Home Screen: Turn on says so there.
+- The count on the tab is the number on today's Tickets tab.
 - Reply hours (10 AM to 7 PM) are today's **call** hours: the manager confirms that chat replies keep them too.
 - A salon never sees a customer's chat.
 
@@ -65,7 +70,8 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 8 | One working barber | No row | 2.05 |
 | 9 | Many barbers | Slide, or "See all" from 7 | 2.11 |
 | 10 | No photo | Large first letter on blue; long names wrap | 2.03 |
-| 9b | Wants to know who is good at what | Star and service pictures on the photo, read out in words; words in "See all" and on Confirm | 2.01, 2.11 |
+| 9b | Wants to know who is good at what | A rosette and one service under the name, one of this booking first, then "+1"; all of them in words in "See all" and on Confirm. A star always means rating. At large text "+1" goes first, then a long name ends in an ellipsis; a screen reader always gets the full words | 2.01, 2.07, 2.11 |
+| 9c | Compares "Any barber" with one barber | Any barber shows every barber's times, so each time of one barber is there too | 2.01, 2.02 |
 | 11 | Someone takes the time meanwhile | Said on top; the barber stays chosen | 2.06 |
 | 12 | Comes back later, the barber has left | Said on top; any barber chosen | 2.10 |
 | 13 | Goes Back from Confirm | Barber, day and time are as they left them | spec only |
@@ -160,7 +166,8 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 | 16 | Close the app half way | Opens at the same step | as today |
 | 17 | Change something before sending | Name, kind and photos, address, pin, services, hours, owner, people and video each have their own Change, and come back here | 4.17 |
 | 18 | Ask "how long?" | No time is promised; a notification comes | 4.18 |
-| 19 | Sent back | Each wrong photo, the owner's too, with its reason and the camera; the rest stays | 4.19, 4.19b, 4.20 |
+| 19 | Sent back | Each wrong photo, the owner's too, with its reason and the camera; pin, address or hours with the reason and Change; the rest stays | 4.19, 4.19b, 4.19c, 4.20 |
+| 19b | Our team: one photo is wrong | Send back on that photo only, with its reasons; nothing to tap on good ones. Approve is off while one is marked; Undo takes the mark off | 4.31, 4.31b, 4.31c |
 | 20 | Already on Clozest | One slim row under the day's bookings opens kind, level and inside photos; gone when done, and always in the Salon tab. Never two such rows on Today | 4.22, 4.22b |
 | 21 | Replace a photo later | The old one shows until the new one is checked | 4.23 |
 | 22 | A helper opens photos | Can look; only the owner changes | as today |
@@ -173,7 +180,7 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 ### Proposal: level names and brands
 See 4.00. Recommended: **Neighbourhood, Premium, City Brand, Big Brand**. Branch numbers (3 to 9, 10 or more) are my proposal so the team can check the claim. With one number per salon in the backend (`ALREADY_HAS_SHOP`), each branch signs up by itself; our team links them under one brand name.
 
-**Stays as today:** services, opening hours, holidays, address and pin on the map, invitations, offers, directions and the opening hours on the salon's page, how busy a salon is and its offers on the list (under the three lines drawn).
+**Stays as today:** the video and the owner's photo in Photos and video (4.23), services, opening hours, holidays, address and pin on the map, invitations, offers, directions and the opening hours on the salon's page, how busy a salon is and its offers on the list (under the three lines drawn).
 
 ### New words for Pooja
 The line under "Your photo" no longer speaks of a visit: "A clear photo of your face. Only our team sees it, to check who runs the salon." (`register.yourPhotoHint`).
@@ -186,9 +193,9 @@ The line under "Your photo" no longer speaks of a visit: "A clear photo of your 
 - Inside photos stay hidden from customers until our team has approved them.
 - A changed salon name is checked by our team before it is used in WhatsApp messages; the app shows the new name at once.
 - Photos: owner 1 (team only), front 1, inside 2 to 6 in order, each with state `CHECKING`, `OK`, `SENT_BACK {reason}`; a replaced photo keeps the old one until the new one is OK. A flag that it came from the in-app camera (web cameras can't prove it fully: say so to Farhan for the risk note).
-- Send back per photo, with reason codes the app turns into words in six languages.
+- Send back with a **reason per photo** (today `reasonCodes` are for the whole shop): photo id plus codes `OWNER_PHOTO_UNCLEAR`, `BOARD_NOT_VISIBLE`, `TOO_DARK`, `SHAKY`, `SHOWS_A_FACE`, `NOT_THIS_SALON`. The other reasons stay for the whole shop; the four licence reasons go. The app turns each into words in six languages, with how to fix it.
 - Salon list and page for customers: level, category, photos in order, brand and branch count; filters on category and level with a count before showing.
-- Admin: approve only when every photo is good; change the level with a notice to the owner.
+- Admin: Approve is refused while a photo is marked; change the level with a notice to the owner. All of it on today's shop page, no new page.
 
 ## 5. Continue with Google, for the email step (customer app)
 
@@ -202,7 +209,7 @@ The line under "Your photo" no longer speaks of a visit: "A clear photo of your 
 | 4 | Pick an email another account has | Use a different one, or get that account back | 5.05 |
 | 5 | Old phone, no Google services, Google down | The Google button goes; typing stays | 5.06 |
 | 6 | No internet | Today's offline words; what is typed stays | as 5.06 |
-| 7 | Think Google replaces the phone number | One line says the mobile number stays the sign-in | 5.01 |
+| 7 | Think Google replaces the phone number | "You still sign in with your mobile number." | 5.01 |
 | 8 | Signed in, email already checked | The step never shows | as today |
 | 9 | Change the email later | The same button can sit on Change email; after the SMS code, as today | spec only |
 | 10 | Tap twice | One window | spec only |
@@ -270,6 +277,6 @@ Calendar year, January to December. Needs from the backend: `year` in the dashbo
 - The build stops on an unknown word, a missing translation, a placeholder that differs, or a word that clashes with one in the app. The screenshot run checks every screen for overflow, cut text, touch targets under 48 px and contrast under 4.5 to 1. Words on photos were checked by eye.
 - Exempt from 48 px: today's top bar (44 px, already live).
 - New and changed words: `strings.json`, with Hindi and Telugu **drafts** for Lakshmi to check; Kannada, Marathi and Tamil are marked TO TRANSLATE.
-- `LATER` on a caption means not in the first release (3.10). Dashed frames marked NEW (1.25 to 1.27) are notes to the reader, not part of the app. Landscape frames (4.14) are the phone held sideways.
+- `LATER` on a caption means not in the first release (3.10). Dashed frames marked NEW (1.25 to 1.31, 4.31) are notes to the reader, not part of the app. Landscape frames (4.14) are the phone held sideways.
 - Every name of a person, salon or brand is made up, and every photo is drawn. Wordings in chats are examples.
 - Not drawn, because they are today's screens: offline lists, "too many searches", pausing, plans.
