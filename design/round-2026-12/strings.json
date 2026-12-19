@@ -1,0 +1,612 @@
+{
+ "customer/help.needHelpTitle": {
+  "changes": "words of a key the app has",
+  "en": "Help",
+  "hi": "मदद",
+  "te": "సహాయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.hello": {
+  "en": "Hi {name}. What can we help you with?",
+  "hi": "नमस्ते {name}। हम आपकी क्या मदद करें?",
+  "te": "నమస్తే {name}. మీకు ఏ సహాయం కావాలి?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.q1": {
+  "en": "My booking",
+  "hi": "मेरी बुकिंग",
+  "te": "నా బుకింగ్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.q1s": {
+  "en": "Time, price, moving or cancelling",
+  "hi": "समय, कीमत, बदलना या रद्द करना",
+  "te": "సమయం, ధర, మార్చడం, రద్దు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.q2": {
+  "en": "Problem with a salon",
+  "hi": "सैलून से परेशानी",
+  "te": "సెలూన్‌తో సమస్య",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.q2s": {
+  "en": "Something went wrong at a visit",
+  "hi": "विज़िट पर कुछ गलत हुआ",
+  "te": "సెలూన్‌కు వెళ్లినప్పుడు సమస్య వచ్చింది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.q3s": {
+  "en": "The app, your account, anything",
+  "hi": "ऐप, आपका खाता, कुछ भी",
+  "te": "యాప్, మీ అకౌంట్, ఏదైనా",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.whichVisit": {
+  "en": "Which visit?",
+  "hi": "कौन सी विज़िट?",
+  "te": "ఏ విజిట్?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.whichVisitHint": {
+  "en": "Tap it, so you don't have to explain.",
+  "hi": "उस पर टैप करें, फिर समझाना नहीं पड़ेगा।",
+  "te": "దానిపై నొక్కండి, వివరించే పని ఉండదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.olderVisits": {
+  "en": "Show older visits",
+  "hi": "पुरानी विज़िट दिखाएँ",
+  "te": "పాత విజిట్లు చూపించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.notAVisit": {
+  "en": "It's not about a visit",
+  "hi": "यह किसी विज़िट की बात नहीं",
+  "te": "ఇది విజిట్ గురించి కాదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.noVisits": {
+  "en": "No visits yet. Tell us the salon's name and what happened.",
+  "hi": "अभी कोई विज़िट नहीं। सैलून का नाम और क्या हुआ, बताएँ।",
+  "te": "ఇంకా విజిట్లు లేవు. సెలూన్ పేరు, ఏం జరిగిందో చెప్పండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.tellSalon": {
+  "en": "Tell us what happened. The salon doesn't see this chat.",
+  "hi": "क्या हुआ, बताएँ। सैलून को यह चैट नहीं दिखती।",
+  "te": "ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కు కనిపించదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.somethingWrong": {
+  "en": "Something wrong with this visit?",
+  "hi": "इस विज़िट में कोई परेशानी?",
+  "te": "ఈ విజిట్‌లో ఏదైనా సమస్యా?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.tellUsChat": {
+  "en": "Tell us in a chat",
+  "hi": "चैट में बताएँ",
+  "te": "చాట్‌లో చెప్పండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/help.title": {
+  "changes": "words of a key the app has",
+  "en": "Help",
+  "hi": "मदद",
+  "te": "సహాయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.hello": {
+  "en": "Hi {name}. What can we help you with?",
+  "hi": "नमस्ते {name}। हम आपकी क्या मदद करें?",
+  "te": "నమస్తే {name}. మీకు ఏ సహాయం కావాలి?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.q1": {
+  "en": "A booking",
+  "hi": "कोई बुकिंग",
+  "te": "ఒక బుకింగ్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.q1s": {
+  "en": "A customer, a time or a barber",
+  "hi": "ग्राहक, समय या नाई",
+  "te": "కస్టమర్, సమయం లేదా బార్బర్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.q2": {
+  "en": "My salon or plan",
+  "hi": "मेरा सैलून या प्लान",
+  "te": "నా సెలూన్ లేదా ప్లాన్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.q2s": {
+  "en": "Photos, details, payment",
+  "hi": "फ़ोटो, जानकारी, पेमेंट",
+  "te": "ఫోటోలు, వివరాలు, పేమెంట్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/chat.q3s": {
+  "en": "The app, your account, anything",
+  "hi": "ऐप, आपका खाता, कुछ भी",
+  "te": "యాప్, మీ అకౌంట్, ఏదైనా",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.title": {
+  "en": "Clozest support",
+  "hi": "Clozest सपोर्ट",
+  "te": "Clozest సపోర్ట్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.person": {
+  "en": "A person reads every message",
+  "hi": "हर मैसेज एक इंसान पढ़ता है",
+  "te": "ప్రతి మెసేజ్‌ను మా టీమ్‌లోని వ్యక్తి చదువుతారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.cardTitle": {
+  "en": "Chat with us",
+  "hi": "हमसे चैट करें",
+  "te": "మాతో చాట్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.cardBody": {
+  "en": "Type, or send a voice message. We reply right here.",
+  "hi": "लिखें, या बोलकर भेजें। जवाब यहीं मिलेगा।",
+  "te": "టైప్ చేయండి, లేదా వాయిస్ మెసేజ్ పంపండి. ఇక్కడే జవాబిస్తాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.start": {
+  "en": "Start chat",
+  "hi": "चैट शुरू करें",
+  "te": "చాట్ మొదలుపెట్టండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.open": {
+  "en": "Open chat",
+  "hi": "चैट खोलें",
+  "te": "చాట్ తెరవండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.newReply": {
+  "en": "New reply",
+  "hi": "नया जवाब",
+  "te": "కొత్త జవాబు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.otherWays": {
+  "en": "Or talk to us directly",
+  "hi": "या सीधे हमसे बात करें",
+  "te": "లేదా నేరుగా మాతో మాట్లాడండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.email": {
+  "en": "Email us",
+  "hi": "ईमेल करें",
+  "te": "ఈమెయిల్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.quick": {
+  "en": "Quick answers",
+  "hi": "झटपट जवाब",
+  "te": "త్వరిత సమాధానాలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.quickSub": {
+  "en": "How booking, moving and cancelling work",
+  "hi": "बुक करना, समय बदलना और रद्द करना",
+  "te": "బుకింగ్, సమయం మార్పు, రద్దు ఎలా చేయాలి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.helloHint": {
+  "en": "Tap one, or just start typing below.",
+  "hi": "एक चुनें, या नीचे लिखना शुरू करें।",
+  "te": "ఒకటి నొక్కండి, లేదా కింద టైప్ చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.q3": {
+  "en": "Something else",
+  "hi": "कुछ और",
+  "te": "వేరే విషయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.about": {
+  "en": "About",
+  "hi": "किस बारे में",
+  "te": "దీని గురించి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.change": {
+  "en": "Change",
+  "hi": "बदलें",
+  "te": "మార్చండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.ph": {
+  "en": "Type a message",
+  "hi": "मैसेज लिखें",
+  "te": "మెసేజ్ టైప్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.send": {
+  "en": "Send",
+  "hi": "भेजें",
+  "te": "పంపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.speak": {
+  "en": "Record a voice message",
+  "hi": "वॉइस मैसेज रिकॉर्ड करें",
+  "te": "వాయిస్ మెసేజ్ రికార్డ్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.add": {
+  "en": "Add a photo, video or file",
+  "hi": "फ़ोटो, वीडियो या फ़ाइल जोड़ें",
+  "te": "ఫోటో, వీడియో లేదా ఫైల్ జోడించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.gotIt": {
+  "en": "We've got your message. We'll reply here, and you'll get a notification.",
+  "hi": "आपका मैसेज मिल गया। जवाब यहीं देंगे और नोटिफ़िकेशन भी आएगा।",
+  "te": "మీ మెసేజ్ అందింది. ఇక్కడే జవాబిస్తాం, నోటిఫికేషన్ కూడా వస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.recording": {
+  "en": "Recording",
+  "hi": "रिकॉर्ड हो रहा है",
+  "te": "రికార్డ్ అవుతోంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.speakNow": {
+  "en": "Speak now. Nothing is sent until you tap Send.",
+  "hi": "अब बोलें। 'भेजें' दबाने तक कुछ नहीं जाएगा।",
+  "te": "ఇప్పుడు మాట్లాడండి. 'పంపండి' నొక్కే వరకు ఏదీ వెళ్లదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.stop": {
+  "en": "Stop",
+  "hi": "रोकें",
+  "te": "ఆపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.upTo": {
+  "en": "Up to {minutes} minutes",
+  "hi": "ज़्यादा से ज़्यादा {minutes} मिनट",
+  "te": "గరిష్ఠంగా {minutes} నిమిషాలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.listenFirst": {
+  "en": "Listen first, then send",
+  "hi": "पहले सुनें, फिर भेजें",
+  "te": "ముందు వినండి, తర్వాత పంపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.delete": {
+  "en": "Delete",
+  "hi": "मिटाएँ",
+  "te": "తొలగించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.play": {
+  "en": "Play",
+  "hi": "चलाएँ",
+  "te": "ప్లే చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.seen": {
+  "en": "Seen",
+  "hi": "देखा गया",
+  "te": "చూశారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.sent": {
+  "en": "Sent",
+  "hi": "भेजा गया",
+  "te": "పంపాం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.sending": {
+  "en": "Sending… {percent}%",
+  "hi": "भेजा जा रहा है… {percent}%",
+  "te": "పంపుతున్నాం… {percent}%",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.takePhoto": {
+  "en": "Take a photo",
+  "hi": "फ़ोटो खींचें",
+  "te": "ఫోటో తీయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.gallery": {
+  "en": "Photo or video from your phone",
+  "hi": "फ़ोन से फ़ोटो या वीडियो",
+  "te": "ఫోన్‌లోని ఫోటో లేదా వీడియో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.document": {
+  "en": "A file",
+  "hi": "फ़ाइल",
+  "te": "ఫైల్",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.addWords": {
+  "en": "Add a few words (optional)",
+  "hi": "कुछ लिखें (ज़रूरी नहीं)",
+  "te": "కొన్ని మాటలు రాయండి (తప్పనిసరి కాదు)",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.tooBig": {
+  "en": "This video is {size}. The most is 100 MB.",
+  "hi": "यह वीडियो {size} का है। सीमा 100 MB है।",
+  "te": "ఈ వీడియో {size} ఉంది. గరిష్ఠంగా 100 MB.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.tooBigDo": {
+  "en": "Send a shorter one, under a minute. Or send a photo.",
+  "hi": "एक मिनट से छोटा वीडियो भेजें। या फ़ोटो भेजें।",
+  "te": "ఒక నిమిషం లోపు వీడియో పంపండి. లేదా ఫోటో పంపండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.chooseOther": {
+  "en": "Choose another",
+  "hi": "दूसरा चुनें",
+  "te": "వేరేది ఎంచుకోండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.offline": {
+  "en": "No internet. You can still write: it goes by itself when you're back.",
+  "hi": "इंटरनेट नहीं है। आप लिख सकते हैं: इंटरनेट आते ही अपने आप चला जाएगा।",
+  "te": "ఇంటర్నెట్ లేదు. మీరు రాయవచ్చు: ఇంటర్నెట్ రాగానే దానంతట అదే వెళ్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.waiting": {
+  "en": "Waiting for internet",
+  "hi": "इंटरनेट का इंतज़ार",
+  "te": "ఇంటర్నెట్ కోసం ఎదురుచూస్తోంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.notSent": {
+  "en": "Not sent",
+  "hi": "नहीं गया",
+  "te": "వెళ్లలేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.again": {
+  "en": "Send again",
+  "hi": "फिर भेजें",
+  "te": "మళ్లీ పంపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.micTitle": {
+  "en": "Your microphone is off for Clozest",
+  "hi": "Clozest के लिए माइक बंद है",
+  "te": "Clozest కోసం మైక్ ఆఫ్‌లో ఉంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.micBody": {
+  "en": "To send a voice message, turn it on:",
+  "hi": "बोलकर भेजने के लिए इसे चालू करें:",
+  "te": "వాయిస్ మెసేజ్ పంపడానికి ఆన్ చేయండి:",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.mic1": {
+  "en": "Tap Open settings",
+  "hi": "'सेटिंग खोलें' दबाएँ",
+  "te": "'సెట్టింగ్‌లు తెరవండి' నొక్కండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.mic2": {
+  "en": "Tap Permissions, then Microphone",
+  "hi": "'अनुमतियाँ', फिर 'माइक्रोफ़ोन' दबाएँ",
+  "te": "'అనుమతులు', తర్వాత 'మైక్రోఫోన్' నొక్కండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.mic3": {
+  "en": "Tap Allow, then come back",
+  "hi": "'अनुमति दें' दबाएँ और वापस आएँ",
+  "te": "'అనుమతించు' నొక్కి తిరిగి రండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.openSettings": {
+  "en": "Open settings",
+  "hi": "सेटिंग खोलें",
+  "te": "సెట్టింగ్‌లు తెరవండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.typeInstead": {
+  "en": "Type instead",
+  "hi": "लिखकर भेजें",
+  "te": "టైప్ చేస్తాను",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.solved": {
+  "en": "Solved on {day}",
+  "hi": "{day} को हल हुआ",
+  "te": "{day} న పరిష్కారమైంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.solvedHint": {
+  "en": "Still not right? Just write below and we'll pick it up again.",
+  "hi": "अब भी ठीक नहीं? नीचे लिखें, हम फिर से देखेंगे।",
+  "te": "ఇంకా సరిగా లేదా? కింద రాయండి, మళ్లీ చూస్తాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.reopened": {
+  "en": "Opened again. We can see everything above.",
+  "hi": "फिर से खोला गया। ऊपर का सब हमें दिखता है।",
+  "te": "మళ్లీ తెరిచాం. పైనున్నదంతా మాకు కనిపిస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.newTopic": {
+  "en": "New question",
+  "hi": "नया सवाल",
+  "te": "కొత్త ప్రశ్న",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.ref": {
+  "en": "Ref {number}",
+  "hi": "नंबर {number}",
+  "te": "నంబర్ {number}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.from": {
+  "en": "{name}, Clozest",
+  "hi": "{name}, Clozest",
+  "te": "{name}, Clozest",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ }
+}
