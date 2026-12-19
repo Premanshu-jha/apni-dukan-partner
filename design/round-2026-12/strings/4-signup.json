@@ -21,12 +21,12 @@
 ],
 "both/kind.other": [
 "Other",
-"अन्य",
+"कुछ और",
 "ఇతర"
 ],
 "both/level.local": [
 "Neighbourhood",
-"इलाके का सैलून",
+"मोहल्ले का सैलून",
 "ఏరియా సెలూన్"
 ],
 "both/level.premium": [
@@ -66,12 +66,12 @@
 ],
 "p/sign.readyPhotos": [
 "You'll take photos and a short video",
-"आप फ़ोटो और एक छोटा वीडियो लेंगे",
+"फ़ोटो और एक छोटा वीडियो लेना होगा",
 "మీరు ఫోటోలు, ఒక చిన్న వీడియో తీస్తారు"
 ],
 "p/sign.readyPhotosBody": [
 "You, the front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
-"आपकी, सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
+"आपकी, सामने की, और अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
 "మీ ఫోటో, ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి."
 ],
 "p/sign.readyNoVisit": [
@@ -106,7 +106,7 @@
 ],
 "p/sign.levelHint": [
 "Customers see this and can search by it. Our team checks it with your photos.",
-"ग्राहक इसे देखते हैं और इससे खोज सकते हैं। हमारी टीम फ़ोटो से मिलाती है।",
+"ग्राहक इसे देखते हैं और इससे खोज सकते हैं। हमारी टीम आपकी फ़ोटो देखकर इसे जाँचती है।",
 "కస్టమర్లు దీన్ని చూస్తారు, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలతో సరిచూస్తుంది."
 ],
 "p/sign.brandTitle": [
@@ -126,7 +126,7 @@
 ],
 "p/sign.brandEach": [
 "Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
-"हर ब्रांच अलग से जुड़ती है: अपना मोबाइल नंबर, फ़ोटो और नाई। हम उन्हें एक ब्रांड नाम के नीचे दिखाते हैं।",
+"हर ब्रांच अलग से जुड़ती है: अपना मोबाइल नंबर, अपनी फ़ोटो और अपने बार्बर। हम सबको एक ब्रांड नाम के नीचे दिखाते हैं।",
 "ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: తన మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం."
 ],
 "p/sign.frontTitle": [
@@ -236,7 +236,7 @@
 ],
 "p/sign.goodCheck": [
 "Can you read the board? Is the whole front in?",
-"क्या बोर्ड पढ़ा जा रहा है? पूरा सामने का हिस्सा आया?",
+"क्या बोर्ड पढ़ा जा रहा है? क्या सामने का पूरा हिस्सा आया है?",
 "బోర్డ్ చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?"
 ],
 "p/sign.insideTitle": [
@@ -341,12 +341,12 @@
 ],
 "p/sign.cam2": [
 "Tap Permissions, then Camera",
-"'अनुमतियाँ', फिर 'कैमरा' दबाएँ",
+"Permissions (अनुमतियाँ) दबाएँ, फिर Camera (कैमरा)",
 "'అనుమతులు', తర్వాత 'కెమెరా' నొక్కండి"
 ],
 "p/sign.later": [
 "Do it later",
-"बाद में करूँगा/करूँगी",
+"बाद में करें",
 "తర్వాత చేస్తాను"
 ],
 "p/sign.savedPhone": [
@@ -396,12 +396,12 @@
 ],
 "p/sign.waitBody": [
 "A person looks at every photo. You'll get a notification here when it's done.",
-"हर फ़ोटो एक इंसान देखता है। हो जाने पर यहाँ नोटिफ़िकेशन आएगा।",
+"हर फ़ोटो हमारी टीम का कोई व्यक्ति खुद देखता है। हो जाने पर यहाँ नोटिफ़िकेशन आएगा।",
 "ప్రతి ఫోటోను మా టీమ్‌లోని వ్యక్తి చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది."
 ],
 "p/sign.sentDone": [
 "Sent {when}",
-"{when} को भेजा",
+"भेजा: {when}",
 "{when} పంపారు"
 ],
 "p/sign.nowChecking": [
@@ -421,7 +421,7 @@
 ],
 "p/sign.meanBarbers": [
 "Add your barbers and their photos",
-"अपने नाई और उनकी फ़ोटो जोड़ें",
+"अपने बार्बर और उनकी फ़ोटो जोड़ें",
 "మీ బార్బర్లను, వారి ఫోటోలను జోడించండి"
 ],
 "p/sign.fixTitle": [
@@ -460,7 +460,7 @@
 ],
 "p/sign.sendAgain": [
 "Send again",
-"फिर से भेजें",
+"फिर भेजें",
 "మళ్లీ పంపండి"
 ],
 "p/sign.fixLeft": [
@@ -515,7 +515,7 @@
 ],
 "p/sign.checking": [
 "Being checked",
-"देखी जा रही है",
+"जाँच हो रही है",
 "చూస్తున్నాం"
 ],
 "c/look.photoOf": [
@@ -550,7 +550,7 @@
 ],
 "c/look.level": [
 "Level",
-"स्तर",
+"लेवल",
 "స్థాయి"
 ],
 "c/look.show": [
@@ -574,7 +574,7 @@
 ],
 "c/look.noneTitle": [
 "No {filters} within {km} km",
-"{km} km में कोई {filters} नहीं",
+"{km} km के अंदर नहीं मिला: {filters}",
 "{km} km లోపు {filters} లేవు"
 ],
 "c/look.noneBody": [
@@ -619,7 +619,7 @@
 ],
 "p/sign.brandCheck": [
 "We check the brand first. Customers see it once our team has approved it.",
-"पहले हम ब्रांड की जाँच करते हैं। मंज़ूरी के बाद ही ग्राहकों को दिखेगा।",
+"पहले हम ब्रांड की जाँच करते हैं। हमारी टीम की मंज़ूरी के बाद ही वह ग्राहकों को दिखेगा।",
 "ముందు బ్రాండ్‌ను సరిచూస్తాం. మా టీమ్ ఆమోదించాకే కస్టమర్లకు కనిపిస్తుంది."
 ],
 "p/sign.rowAddress": [
@@ -669,7 +669,7 @@
 ],
 "p/sign.changeThe": [
 "Change: {what}",
-"बदलें: {what}",
+"{what}: बदलें",
 "మార్చండి: {what}"
 ],
 "p/sign.goToday": [
@@ -679,7 +679,7 @@
 ],
 "p/sign.oldRowSub": [
 "Kind, level and inside photos",
-"प्रकार, स्तर और अंदर की फ़ोटो",
+"प्रकार, लेवल और अंदर की फ़ोटो",
 "రకం, స్థాయి, లోపలి ఫోటోలు"
 ],
 "p/sign.oldIntro": [
@@ -699,7 +699,7 @@
 ],
 "p/sign.levelRow": [
 "Level",
-"स्तर",
+"लेवल",
 "స్థాయి"
 ],
 "p/sign.atLeast2": [
@@ -734,12 +734,12 @@
 ],
 "p/sign.msgBack": [
 "Your photos need a change",
-"आपकी फ़ोटो में बदलाव चाहिए",
+"आपकी कुछ फ़ोटो फिर से लेनी हैं",
 "మీ ఫోటోల్లో మార్పు కావాలి"
 ],
 "p/sign.msgBackBody": [
 "{count} to take again. Tap to see which, and the camera opens.",
-"{count} फिर से लेनी हैं। कौन सी, देखने के लिए टैप करें।",
+"{count} फ़ोटो फिर से लेनी हैं। कौन सी, यह देखने के लिए टैप करें। वहीं कैमरा खुलेगा।",
 "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి."
 ],
 "both/kind.mensShort": [
@@ -764,7 +764,7 @@
 ],
 "both/kind.otherShort": [
 "Other",
-"अन्य",
+"कुछ और",
 "ఇతర"
 ],
 "c/look.km": [
