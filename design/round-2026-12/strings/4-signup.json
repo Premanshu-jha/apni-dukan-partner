@@ -42,7 +42,7 @@
 "both/level.big": [
 "Big Brand",
 "बड़ा ब्रांड",
-"బిగ్ బ్రాండ్"
+"పెద్ద బ్రాండ్"
 ],
 "both/level.localSub": [
 "The salon people nearby know",
@@ -62,12 +62,12 @@
 "both/level.bigSub": [
 "A famous name, 10 or more branches",
 "मशहूर नाम, 10 या ज़्यादा ब्रांच",
-"ప్రసిద్ధ పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు"
+"అందరికీ తెలిసిన పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు"
 ],
 "p/sign.readyPhotos": [
 "You'll take photos and a short video",
 "फ़ोटो और एक छोटा वीडियो लेना होगा",
-"మీరు ఫోటోలు, ఒక చిన్న వీడియో తీస్తారు"
+"ఫోటోలు, ఒక చిన్న వీడియో తీయాలి"
 ],
 "p/sign.readyPhotosBody": [
 "You, the front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
@@ -77,7 +77,7 @@
 "p/sign.readyNoVisit": [
 "Nobody has to visit you",
 "किसी के आने की ज़रूरत नहीं",
-"ఎవరూ రావాల్సిన అవసరం లేదు"
+"మీ దగ్గరికి ఎవరూ రావాల్సిన అవసరం లేదు"
 ],
 "p/sign.readyNoVisitBody": [
 "Our team checks your photos and video. No papers needed.",
@@ -102,12 +102,12 @@
 "p/sign.levelQ": [
 "Which one is most like yours?",
 "इनमें से कौन सा आपके जैसा है?",
-"వీటిలో మీ సెలూన్ ఎలాంటిది?"
+"వీటిలో మీ సెలూన్‌కి దగ్గరగా ఉన్నది ఏది?"
 ],
 "p/sign.levelHint": [
 "Customers see this and can search by it. Our team checks it with your photos.",
 "ग्राहक इसे देखते हैं और इससे खोज सकते हैं। हमारी टीम आपकी फ़ोटो देखकर इसे जाँचती है।",
-"కస్టమర్లు దీన్ని చూస్తారు, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలతో సరిచూస్తుంది."
+"కస్టమర్లకు ఇది కనిపిస్తుంది, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలు చూసి దీన్ని చెక్ చేస్తుంది."
 ],
 "p/sign.brandTitle": [
 "Tell us about the brand",
@@ -117,7 +117,7 @@
 "p/sign.brandName": [
 "Brand name on the board",
 "बोर्ड पर लिखा ब्रांड का नाम",
-"బోర్డ్ మీద ఉన్న బ్రాండ్ పేరు"
+"బోర్డు మీద ఉన్న బ్రాండ్ పేరు"
 ],
 "p/sign.brandBranch": [
 "Which branch is this?",
@@ -127,7 +127,7 @@
 "p/sign.brandEach": [
 "Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
 "हर ब्रांच अलग से जुड़ती है: अपना मोबाइल नंबर, अपनी फ़ोटो और अपने बार्बर। हम सबको एक ब्रांड नाम के नीचे दिखाते हैं।",
-"ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: తన మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం."
+"ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: సొంత మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. అన్నిటినీ ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం."
 ],
 "p/sign.frontTitle": [
 "The front of your salon",
@@ -137,7 +137,7 @@
 "p/sign.frontHint": [
 "Stand across the road so the whole board fits.",
 "सड़क के उस पार खड़े हों ताकि पूरा बोर्ड आए।",
-"బోర్డ్ మొత్తం కనిపించేలా రోడ్డు అవతల నిలబడండి."
+"బోర్డు మొత్తం కనిపించేలా రోడ్డు అవతల నిలబడండి."
 ],
 "p/sign.like": [
 "Like this",
@@ -147,17 +147,17 @@
 "p/sign.notLike": [
 "Not like this",
 "ऐसे नहीं",
-"ఇలా వద్దు"
+"ఇలా కాదు"
 ],
 "p/sign.badDark": [
 "Too dark",
 "बहुत अँधेरा",
-"చీకటిగా ఉంది"
+"చాలా చీకటి"
 ],
 "p/sign.badCut": [
 "Tilted or cut",
 "टेढ़ी या कटी हुई",
-"వంకరగా, తెగిపోయి"
+"వంకరగా లేదా కట్ అయింది"
 ],
 "p/sign.badFace": [
 "People's faces",
@@ -182,7 +182,7 @@
 "p/sign.fitBoard": [
 "Fit the whole board in the frame",
 "पूरा बोर्ड फ़्रेम में लाएँ",
-"బోర్డ్ మొత్తం ఫ్రేమ్‌లోకి తీసుకురండి"
+"బోర్డు మొత్తం ఫ్రేమ్‌లోకి తీసుకురండి"
 ],
 "p/sign.takeIt": [
 "Take the photo",
@@ -207,7 +207,7 @@
 "p/sign.blurTitle": [
 "The photo is shaky",
 "फ़ोटो हिल गई है",
-"ఫోటో కదిలింది"
+"ఫోటో షేక్ అయింది"
 ],
 "p/sign.blurFix": [
 "Hold the phone with both hands, wait a second, then tap.",
@@ -237,7 +237,7 @@
 "p/sign.goodCheck": [
 "Can you read the board? Is the whole front in?",
 "क्या बोर्ड पढ़ा जा रहा है? क्या सामने का पूरा हिस्सा आया है?",
-"బోర్డ్ చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?"
+"బోర్డు చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?"
 ],
 "p/sign.insideTitle": [
 "Inside your salon",
@@ -247,7 +247,7 @@
 "p/sign.insideHint": [
 "Take 2 to 6. Good photos bring more bookings.",
 "2 से 6 फ़ोटो लें। अच्छी फ़ोटो से ज़्यादा बुकिंग आती हैं।",
-"2 నుంచి 6 తీయండి. మంచి ఫోటోలు ఎక్కువ బుకింగ్‌లు తెస్తాయి."
+"2 నుంచి 6 తీయండి. మంచి ఫోటోలు ఉంటే ఎక్కువ బుకింగ్‌లు వస్తాయి."
 ],
 "p/sign.insideCount": [
 "{count} of 6",
@@ -267,7 +267,7 @@
 "p/sign.ideaWait": [
 "Waiting place",
 "इंतज़ार की जगह",
-"వెయిటింగ్ ప్లేస్"
+"వెయిట్ చేసే చోటు"
 ],
 "p/sign.ideaRoom": [
 "Another room",
@@ -277,12 +277,12 @@
 "p/sign.oneMore": [
 "{count} more to go on",
 "आगे बढ़ने के लिए {count} और",
-"కొనసాగడానికి ఇంకా {count}"
+"కొనసాగడానికి ఇంకా {count} కావాలి"
 ],
 "p/sign.addMore": [
 "Add one more",
 "एक और जोड़ें",
-"ఇంకొకటి జోడించండి"
+"ఇంకొకటి యాడ్ చేయండి"
 ],
 "p/sign.firstShown": [
 "Shown first",
@@ -302,17 +302,17 @@
 "p/sign.videoWhy": [
 "It shows us the salon is real, so nobody has to visit.",
 "इससे पता चलता है कि सैलून असली है, इसलिए किसी को आना नहीं पड़ता।",
-"సెలూన్ నిజమైనదని దీనితో తెలుస్తుంది, కాబట్టి ఎవరూ రావాల్సిన పని లేదు."
+"సెలూన్ నిజంగా ఉందని దీనితో తెలుస్తుంది, కాబట్టి ఎవరూ రావాల్సిన పని లేదు."
 ],
 "p/sign.video1": [
 "Start outside, show the board",
 "बाहर से शुरू करें, बोर्ड दिखाएँ",
-"బయట మొదలుపెట్టి, బోర్డ్ చూపించండి"
+"బయట మొదలుపెట్టి, బోర్డు చూపించండి"
 ],
 "p/sign.video2": [
 "Walk in through the door",
 "दरवाज़े से अंदर आएँ",
-"డోర్ నుంచి లోపలికి రండి"
+"తలుపు లోంచి లోపలికి వెళ్లండి"
 ],
 "p/sign.video3": [
 "Turn slowly, show the chairs",
@@ -327,7 +327,7 @@
 "p/sign.videoNow": [
 "Now walk in slowly",
 "अब धीरे से अंदर आएँ",
-"ఇప్పుడు నెమ్మదిగా లోపలికి రండి"
+"ఇప్పుడు నెమ్మదిగా లోపలికి వెళ్లండి"
 ],
 "p/sign.camTitle": [
 "Your camera is off for Clozest Partner",
@@ -342,12 +342,12 @@
 "p/sign.cam2": [
 "Tap Permissions, then Camera",
 "Permissions (अनुमतियाँ) दबाएँ, फिर Camera (कैमरा)",
-"'అనుమతులు', తర్వాత 'కెమెరా' నొక్కండి"
+"Permissions (అనుమతులు) నొక్కి, తర్వాత Camera (కెమెరా) నొక్కండి"
 ],
 "p/sign.later": [
 "Do it later",
 "बाद में करें",
-"తర్వాత చేస్తాను"
+"తర్వాత చేయండి"
 ],
 "p/sign.savedPhone": [
 "Saved on this phone",
@@ -357,7 +357,7 @@
 "p/sign.upWait": [
 "Slow internet. Your photos are safe on this phone and go up by themselves. Keep going.",
 "इंटरनेट धीमा है। फ़ोटो इस फ़ोन में सुरक्षित हैं और अपने आप चली जाएँगी। आगे बढ़ें।",
-"ఇంటర్నెట్ నెమ్మదిగా ఉంది. మీ ఫోటోలు ఈ ఫోన్‌లో భద్రం, దానంతట అవే వెళ్తాయి. కొనసాగించండి."
+"ఇంటర్నెట్ నెమ్మదిగా ఉంది. మీ ఫోటోలు ఈ ఫోన్‌లో భద్రంగా ఉన్నాయి, వాటంతట అవే వెళ్తాయి. కొనసాగించండి."
 ],
 "p/sign.checkSend": [
 "Check and send",
@@ -367,7 +367,7 @@
 "p/sign.sendNow": [
 "Send to Clozest",
 "Clozest को भेजें",
-"Clozest కు పంపండి"
+"Clozest కి పంపండి"
 ],
 "p/sign.sendHint": [
 "Our team checks it and tells you here. Customers can book after that.",
@@ -392,17 +392,17 @@
 "p/sign.waitTitle": [
 "We're checking your salon",
 "हम आपका सैलून देख रहे हैं",
-"మీ సెలూన్‌ను చూస్తున్నాం"
+"మీ సెలూన్‌ని చూస్తున్నాం"
 ],
 "p/sign.waitBody": [
 "A person looks at every photo. You'll get a notification here when it's done.",
 "हर फ़ोटो हमारी टीम का कोई व्यक्ति खुद देखता है। हो जाने पर यहाँ नोटिफ़िकेशन आएगा।",
-"ప్రతి ఫోటోను మా టీమ్‌లోని వ్యక్తి చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది."
+"ప్రతి ఫోటోను మా టీమ్‌లో ఒకరు స్వయంగా చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది."
 ],
 "p/sign.sentDone": [
 "Sent {when}",
 "भेजा: {when}",
-"{when} పంపారు"
+"పంపింది: {when}"
 ],
 "p/sign.nowChecking": [
 "Our team is checking",
@@ -422,7 +422,7 @@
 "p/sign.meanBarbers": [
 "Add your barbers and their photos",
 "अपने बार्बर और उनकी फ़ोटो जोड़ें",
-"మీ బార్బర్లను, వారి ఫోటోలను జోడించండి"
+"మీ బార్బర్లను, వాళ్ల ఫోటోలను యాడ్ చేయండి"
 ],
 "p/sign.fixTitle": [
 {
@@ -446,7 +446,7 @@
 "p/sign.fixFront": [
 "We can't read the board. Take it from further back.",
 "बोर्ड पढ़ा नहीं जा रहा। थोड़ा पीछे से लें।",
-"బోర్డ్ చదవలేకపోతున్నాం. కొంచెం వెనక నుంచి తీయండి."
+"బోర్డు చదవలేకపోతున్నాం. కొంచెం వెనక్కి వెళ్లి తీయండి."
 ],
 "p/sign.fixInside": [
 "This one shows a customer's face. Take it when the chair is empty.",
@@ -476,12 +476,12 @@
 "p/sign.liveBody": [
 "Customers nearby can find and book you now.",
 "आस-पास के ग्राहक अब आपको ढूँढकर बुक कर सकते हैं।",
-"దగ్గర్లోని కస్టమర్లు ఇప్పుడు మిమ్మల్ని కనుగొని బుక్ చేయవచ్చు."
+"దగ్గర్లోని కస్టమర్లు ఇప్పుడు మీ సెలూన్‌ని చూసి బుక్ చేయవచ్చు."
 ],
 "p/sign.seeAsCustomer": [
 "See it as a customer",
 "ग्राहक की तरह देखें",
-"కస్టమర్‌లా చూడండి"
+"కస్టమర్‌కి ఎలా కనిపిస్తుందో చూడండి"
 ],
 "p/sign.levelSet": [
 "Shown to customers as {level}",
@@ -491,7 +491,7 @@
 "p/sign.oldTitle": [
 "Show customers inside your salon",
 "ग्राहकों को सैलून अंदर से दिखाएँ",
-"మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి"
+"మీ సెలూన్ లోపల ఎలా ఉందో కస్టమర్లకు చూపించండి"
 ],
 "p/sign.managePhoto": [
 "This photo",
@@ -506,7 +506,7 @@
 "p/sign.remove": [
 "Remove it",
 "हटाएँ",
-"తీసేయండి"
+"తీసివేయండి"
 ],
 "p/sign.newChecked": [
 "A new photo shows once our team has checked it. The old one stays until then.",
@@ -516,17 +516,17 @@
 "p/sign.checking": [
 "Being checked",
 "जाँच हो रही है",
-"చూస్తున్నాం"
+"చెక్ చేస్తున్నాం"
 ],
 "c/look.photoOf": [
 "Photo {at} of {total}",
 "{total} में से फ़ोटो {at}",
-"{total} లో ఫోటో {at}"
+"{total} ఫోటోల్లో {at}వది"
 ],
 "c/look.seeAll": [
 "See all {count} photos",
 "सभी {count} फ़ोटो देखें",
-"అన్ని {count} ఫోటోలు చూడండి"
+"మొత్తం {count} ఫోటోలు చూడండి"
 ],
 "c/look.branchOf": [
 "{count} branches",
@@ -551,7 +551,7 @@
 "c/look.level": [
 "Level",
 "लेवल",
-"స్థాయి"
+"లెవెల్"
 ],
 "c/look.show": [
 {
@@ -575,7 +575,7 @@
 "c/look.noneTitle": [
 "No {filters} within {km} km",
 "{km} km के अंदर नहीं मिला: {filters}",
-"{km} km లోపు {filters} లేవు"
+"{km} km లోపు ఇవి లేవు: {filters}"
 ],
 "c/look.noneBody": [
 "{count} other salons are near you.",
@@ -585,12 +585,12 @@
 "c/look.showAll": [
 "Show all salons",
 "सभी सैलून दिखाएँ",
-"అన్ని సెలూన్లు చూపించండి"
+"అన్ని సెలూన్‌లు చూపించండి"
 ],
 "p/sign.badShaky": [
 "Shaky",
 "हिली हुई",
-"కదిలింది"
+"షేక్ అయింది"
 ],
 "p/sign.videoLength": [
 "{min} to {max} seconds. Hold the phone sideways.",
@@ -600,7 +600,7 @@
 "p/sign.pickKind": [
 "Pick the kind and how many people",
 "सैलून का प्रकार और लोगों की संख्या चुनें",
-"సెలూన్ రకం, ఎంతమందో ఎంచుకోండి"
+"సెలూన్ రకం, ఎంతమంది పనిచేస్తారో ఎంచుకోండి"
 ],
 "=p/register.yourPhotoHint": [
 "A clear photo of your face. Only our team sees it, to check who runs the salon.",
@@ -610,17 +610,17 @@
 "p/sign.readyIntro": [
 "Each step is saved when you finish it, so you can stop and come back.",
 "हर कदम पूरा होते ही सेव हो जाता है, आप रुककर बाद में लौट सकते हैं।",
-"ప్రతి దశ పూర్తి కాగానే సేవ్ అవుతుంది, ఆపి తర్వాత మళ్లీ రావచ్చు."
+"ప్రతి స్టెప్ పూర్తి కాగానే సేవ్ అవుతుంది, మధ్యలో ఆపి తర్వాత మళ్లీ రావచ్చు."
 ],
 "p/sign.selfieFit": [
 "Put your face in the circle",
 "अपना चेहरा गोले में लाएँ",
-"మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి"
+"మీ ముఖాన్ని గుండ్రని గీత లోపలికి తీసుకురండి"
 ],
 "p/sign.brandCheck": [
 "We check the brand first. Customers see it once our team has approved it.",
 "पहले हम ब्रांड की जाँच करते हैं। हमारी टीम की मंज़ूरी के बाद ही वह ग्राहकों को दिखेगा।",
-"ముందు బ్రాండ్‌ను సరిచూస్తాం. మా టీమ్ ఆమోదించాకే కస్టమర్లకు కనిపిస్తుంది."
+"ముందు బ్రాండ్‌ని చెక్ చేస్తాం. మా టీమ్ ఓకే చేశాకే కస్టమర్లకు కనిపిస్తుంది."
 ],
 "p/sign.rowAddress": [
 "Address",
@@ -635,7 +635,7 @@
 "p/sign.rowPinSet": [
 "Pin is on your door",
 "पिन आपके दरवाज़े पर है",
-"పిన్ మీ డోర్ మీద ఉంది"
+"పిన్ మీ తలుపు దగ్గరే ఉంది"
 ],
 "p/sign.rowOwner": [
 "Owner",
@@ -645,17 +645,17 @@
 "p/sign.rowServices": [
 "Services",
 "सर्विस",
-"సర్వీసులు"
+"సర్వీస్‌లు"
 ],
 "p/sign.rowHours": [
 "Opening hours",
 "खुलने का समय",
-"తెరిచే సమయం"
+"తెరిచి ఉండే టైమ్"
 ],
 "p/sign.rowStaff": [
 "People working",
 "काम करने वाले",
-"పనిచేసేవారు"
+"పనిచేసేవాళ్లు"
 ],
 "p/sign.rowVideo": [
 "Video",
@@ -670,7 +670,7 @@
 "p/sign.changeThe": [
 "Change: {what}",
 "{what}: बदलें",
-"మార్చండి: {what}"
+"{what}: మార్చండి"
 ],
 "p/sign.goToday": [
 "Go to Today",
@@ -680,12 +680,12 @@
 "p/sign.oldRowSub": [
 "Kind, level and inside photos",
 "प्रकार, लेवल और अंदर की फ़ोटो",
-"రకం, స్థాయి, లోపలి ఫోటోలు"
+"రకం, లెవెల్, లోపలి ఫోటోలు"
 ],
 "p/sign.oldIntro": [
 "Customers can now search by these. Your salon stays open for bookings meanwhile.",
 "ग्राहक अब इनसे खोज सकते हैं। तब तक आपके सैलून की बुकिंग चालू रहेगी।",
-"కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్ బుకింగ్‌లు కొనసాగుతాయి."
+"కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్‌లో బుకింగ్‌లు మామూలుగానే కొనసాగుతాయి."
 ],
 "p/sign.notPicked": [
 "Not picked yet",
@@ -695,12 +695,12 @@
 "p/sign.kindRow": [
 "Kind of salon and people",
 "सैलून का प्रकार और लोग",
-"సెలూన్ రకం, మనుషులు"
+"సెలూన్ రకం, పనిచేసేవాళ్లు"
 ],
 "p/sign.levelRow": [
 "Level",
 "लेवल",
-"స్థాయి"
+"లెవెల్"
 ],
 "p/sign.atLeast2": [
 "None yet, take at least 2",
@@ -720,7 +720,7 @@
 "p/sign.videoCheck": [
 "Does it show the board and the chairs?",
 "क्या बोर्ड और कुर्सियाँ दिख रही हैं?",
-"బోర్డ్, కుర్చీలు కనిపిస్తున్నాయా?"
+"బోర్డు, కుర్చీలు కనిపిస్తున్నాయా?"
 ],
 "p/sign.keepVideo": [
 "Keep this video",
@@ -735,12 +735,12 @@
 "p/sign.msgBack": [
 "Your photos need a change",
 "आपकी कुछ फ़ोटो फिर से लेनी हैं",
-"మీ ఫోటోల్లో మార్పు కావాలి"
+"మీ ఫోటోల్లో కొన్ని మళ్లీ తీయాలి"
 ],
 "p/sign.msgBackBody": [
 "{count} to take again. Tap to see which, and the camera opens.",
 "{count} फ़ोटो फिर से लेनी हैं। कौन सी, यह देखने के लिए टैप करें। वहीं कैमरा खुलेगा।",
-"{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి."
+"{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి, అక్కడే కెమెరా తెరుచుకుంటుంది."
 ],
 "both/kind.mensShort": [
 "Men's",
@@ -785,12 +785,12 @@
 "c/look.removeFilter": [
 "Remove {name}",
 "{name} हटाएँ",
-"{name} తీసేయండి"
+"{name} తీసివేయండి"
 ],
 "c/look.prevPhoto": [
 "Previous photo",
 "पिछली फ़ोटो",
-"ముందు ఫోటో"
+"ముందటి ఫోటో"
 ],
 "c/look.nextPhoto": [
 "Next photo",

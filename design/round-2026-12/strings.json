@@ -27,7 +27,7 @@
  "customer/chat.q1s": {
   "en": "Time, price, moving or cancelling",
   "hi": "समय, दाम, बुकिंग बदलना या कैंसल करना",
-  "te": "సమయం, ధర, మార్చడం, రద్దు",
+  "te": "టైమ్, ధర, మార్చడం, క్యాన్సిల్ చేయడం",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -43,7 +43,7 @@
  "customer/chat.q2s": {
   "en": "Something went wrong at a visit",
   "hi": "विज़िट में कुछ गलत हुआ",
-  "te": "సెలూన్‌కు వెళ్లినప్పుడు సమస్య వచ్చింది",
+  "te": "విజిట్‌లో ఏదో పొరపాటు జరిగింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -67,7 +67,7 @@
  "customer/chat.whichVisitHint": {
   "en": "Tap it, so you don't have to explain.",
   "hi": "उस पर टैप करें, फिर समझाना नहीं पड़ेगा।",
-  "te": "దానిపై నొక్కండి, వివరించే పని ఉండదు.",
+  "te": "దాని మీద నొక్కండి, వివరంగా చెప్పాల్సిన పని ఉండదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -99,7 +99,7 @@
  "customer/chat.tellSalon": {
   "en": "Tell us what happened. The salon doesn't see this chat.",
   "hi": "बताएँ क्या हुआ। सैलून को यह चैट नहीं दिखती।",
-  "te": "ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కు కనిపించదు.",
+  "te": "ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కి కనిపించదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -107,7 +107,7 @@
  "customer/chat.somethingWrong": {
   "en": "Something wrong with this visit?",
   "hi": "इस विज़िट में कोई परेशानी?",
-  "te": "ఈ విజిట్‌లో ఏదైనా సమస్యా?",
+  "te": "ఈ విజిట్‌లో ఏదైనా సమస్య ఉందా?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -131,7 +131,7 @@
  "customer/barber.any": {
   "en": "Any barber",
   "hi": "कोई भी बार्बर",
-  "te": "ఎవరైనా సరే",
+  "te": "ఏ బార్బర్ అయినా",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -139,7 +139,7 @@
  "customer/barber.anySub": {
   "en": "Most free times",
   "hi": "सबसे ज़्यादा खाली समय",
-  "te": "ఎక్కువ ఖాళీ సమయాలు",
+  "te": "ఎక్కువ ఖాళీ టైమ్‌లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -147,7 +147,7 @@
  "customer/barber.bestAt": {
   "en": "Best at {services}",
   "hi": "{services} में माहिर",
-  "te": "{services} లో నేర్పరి",
+  "te": "{services} బాగా చేస్తారు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -155,7 +155,7 @@
  "customer/barber.seeAll": {
   "en": "See all {count}",
   "hi": "सभी {count} देखें",
-  "te": "అందరూ ({count})",
+  "te": "మొత్తం {count} మందిని చూడండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -163,7 +163,7 @@
  "customer/barber.noneTitle": {
   "en": "No free time with {name} this day",
   "hi": "इस दिन {name} के पास खाली समय नहीं",
-  "te": "ఈ రోజు {name} దగ్గర ఖాళీ సమయం లేదు",
+  "te": "ఆ రోజు {name} దగ్గర ఖాళీ టైమ్ లేదు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -171,7 +171,7 @@
  "customer/barber.noneBody": {
   "en": "See times with any barber, or {name}'s next free day.",
   "hi": "किसी भी बार्बर का समय देखें, या वह अगला दिन जब {name} खाली हैं।",
-  "te": "ఎవరైనా బార్బర్ సమయాలు చూడండి, లేదా {name} తర్వాతి ఖాళీ రోజు చూడండి.",
+  "te": "ఏ బార్బర్ దగ్గరైనా ఉన్న టైమ్‌లు చూడండి, లేదా {name} ఖాళీగా ఉండే తర్వాతి రోజు చూడండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -179,7 +179,7 @@
  "customer/barber.showAny": {
   "en": "Show any barber's times",
   "hi": "किसी भी बार्बर का समय दिखाएँ",
-  "te": "ఎవరైనా బార్బర్ సమయాలు చూపించండి",
+  "te": "ఏ బార్బర్ టైమ్‌లైనా చూపించండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -195,7 +195,7 @@
  "customer/barber.taken": {
   "en": "Someone just booked that time with {name}. Pick another time, or any barber.",
   "hi": "{name} का वह समय अभी-अभी किसी ने बुक कर लिया। दूसरा समय चुनें, या कोई भी बार्बर।",
-  "te": "{name} తో ఆ సమయాన్ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే సమయం, లేదా ఎవరైనా బార్బర్‌ను ఎంచుకోండి.",
+  "te": "{name} దగ్గర ఆ టైమ్‌ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే టైమ్ ఎంచుకోండి, లేదా ఏ బార్బర్ అయినా ఎంచుకోండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -203,7 +203,7 @@
  "customer/barber.with": {
   "en": "With {name}",
   "hi": "{name} के साथ",
-  "te": "{name} తో",
+  "te": "{name} దగ్గర",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -211,7 +211,7 @@
  "customer/barber.ifAway": {
   "en": "If the salon changes your barber, we tell you. You can keep, move or cancel.",
   "hi": "अगर सैलून आपका बार्बर बदले, तो हम आपको बताएँगे। आप बुकिंग वैसे ही रख सकते हैं, समय बदल सकते हैं या कैंसल कर सकते हैं।",
-  "te": "సెలూన్ మీ బార్బర్‌ను మారిస్తే, మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "te": "సెలూన్ మీ బార్బర్‌ని మారిస్తే, మీకు చెబుతాం. మీరు బుకింగ్ అలాగే ఉంచవచ్చు, టైమ్ మార్చవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -219,7 +219,7 @@
  "customer/barber.changedTitle": {
   "en": "The salon changed your barber to {now}, same time.",
   "hi": "सैलून ने आपका बार्बर बदलकर {now} कर दिया है। समय वही है।",
-  "te": "సెలూన్ మీ బార్బర్‌ను {now} కు మార్చింది, సమయం అదే.",
+  "te": "సెలూన్ మీ బార్బర్‌ని మార్చింది. ఇప్పుడు {now}, టైమ్ అదే.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -227,7 +227,7 @@
  "customer/barber.keep": {
   "en": "Keep it with {name}",
   "hi": "{name} के साथ ही रखें",
-  "te": "{name} తో ఉంచండి",
+  "te": "{name} దగ్గరే ఉంచండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -235,7 +235,7 @@
  "customer/barber.cancelFree": {
   "en": "Cancel (it won't count against you)",
   "hi": "कैंसल करें (इसे आपकी गलती नहीं गिनेंगे)",
-  "te": "రద్దు చేయండి (మీకు వ్యతిరేకంగా లెక్కించం)",
+  "te": "క్యాన్సిల్ చేయండి (మీ తప్పుగా లెక్కించం)",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -243,7 +243,7 @@
  "customer/barber.noAnswer": {
   "en": "If you don't answer, it stays with {name}.",
   "hi": "आप जवाब नहीं देंगे तो बुकिंग {name} के साथ ही रहेगी।",
-  "te": "మీరు జవాబివ్వకపోతే, {name} తోనే ఉంటుంది.",
+  "te": "మీరు జవాబు ఇవ్వకపోతే, బుకింగ్ {name} దగ్గరే ఉంటుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -251,7 +251,7 @@
  "customer/barber.kept": {
   "en": "Done. See you with {name}.",
   "hi": "हो गया। आपकी बुकिंग {name} के साथ है।",
-  "te": "సరే. {name} మిమ్మల్ని కలుస్తారు.",
+  "te": "సరే. మీ బుకింగ్ {name} దగ్గర ఉంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -259,7 +259,7 @@
  "customer/barber.gone": {
   "en": "{name} isn't taking bookings here any more. We chose any barber for you.",
   "hi": "अब यहाँ {name} की बुकिंग नहीं होती। हमने आपके लिए 'कोई भी बार्बर' चुन दिया है।",
-  "te": "{name} ఇక్కడ ఇప్పుడు బుకింగ్‌లు తీసుకోవడం లేదు. 'ఎవరైనా సరే' ఎంచుకున్నాం.",
+  "te": "{name} ఇప్పుడు ఇక్కడ బుకింగ్‌లు తీసుకోవడం లేదు. మీ కోసం 'ఏ బార్బర్ అయినా' ఎంచుకున్నాం.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -267,7 +267,7 @@
  "customer/barber.changedAgain": {
   "en": "The salon changed your barber again, to {now}. The time is the same.",
   "hi": "सैलून ने आपका बार्बर फिर से बदला है, अब {now}। समय वही है।",
-  "te": "సెలూన్ మీ బార్బర్‌ను మళ్లీ మార్చింది, ఇప్పుడు {now}. సమయం అదే.",
+  "te": "సెలూన్ మీ బార్బర్‌ని మళ్లీ మార్చింది. ఇప్పుడు {now}, టైమ్ అదే.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -275,7 +275,7 @@
  "customer/barber.youChose": {
   "en": "You chose {name}.",
   "hi": "आपने {name} को चुना था।",
-  "te": "మీరు {name} ను ఎంచుకున్నారు.",
+  "te": "మీరు {name} ని ఎంచుకున్నారు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -283,7 +283,7 @@
  "customer/barber.another": {
   "en": "Another time with {name}",
   "hi": "{name} के साथ दूसरा समय",
-  "te": "{name} తో వేరే సమయం",
+  "te": "{name} దగ్గర వేరే టైమ్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -291,7 +291,7 @@
  "customer/barber.tooClose": {
   "en": "Your visit is in {minutes} minutes, so it can't be moved now.",
   "hi": "आपकी विज़िट {minutes} मिनट में है, इसलिए अब समय नहीं बदला जा सकता।",
-  "te": "మీ విజిట్ {minutes} నిమిషాల్లో ఉంది, కాబట్టి ఇప్పుడు మార్చలేరు.",
+  "te": "మీ విజిట్‌కి ఇంకా {minutes} నిమిషాలే ఉంది, కాబట్టి ఇప్పుడు టైమ్ మార్చలేరు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -307,7 +307,7 @@
  "customer/barber.msgChangedBody": {
   "en": "{salon}: {now} instead of {old}, same time. Tap to keep, move or cancel.",
   "hi": "{salon}: {old} की जगह {now}, समय वही। बुकिंग रखने, समय बदलने या कैंसल करने के लिए टैप करें।",
-  "te": "{salon}: {old} బదులు {now}, సమయం అదే. ఉంచడానికి, మార్చడానికి లేదా రద్దు చేయడానికి నొక్కండి.",
+  "te": "{salon}: {old} బదులు {now}, టైమ్ అదే. బుకింగ్ ఉంచడానికి, టైమ్ మార్చడానికి లేదా క్యాన్సిల్ చేయడానికి నొక్కండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -315,7 +315,7 @@
  "customer/look.photoOf": {
   "en": "Photo {at} of {total}",
   "hi": "{total} में से फ़ोटो {at}",
-  "te": "{total} లో ఫోటో {at}",
+  "te": "{total} ఫోటోల్లో {at}వది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -323,7 +323,7 @@
  "customer/look.seeAll": {
   "en": "See all {count} photos",
   "hi": "सभी {count} फ़ोटो देखें",
-  "te": "అన్ని {count} ఫోటోలు చూడండి",
+  "te": "మొత్తం {count} ఫోటోలు చూడండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -363,7 +363,7 @@
  "customer/look.level": {
   "en": "Level",
   "hi": "लेवल",
-  "te": "స్థాయి",
+  "te": "లెవెల్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -396,7 +396,7 @@
  "customer/look.noneTitle": {
   "en": "No {filters} within {km} km",
   "hi": "{km} km के अंदर नहीं मिला: {filters}",
-  "te": "{km} km లోపు {filters} లేవు",
+  "te": "{km} km లోపు ఇవి లేవు: {filters}",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -412,7 +412,7 @@
  "customer/look.showAll": {
   "en": "Show all salons",
   "hi": "सभी सैलून दिखाएँ",
-  "te": "అన్ని సెలూన్లు చూపించండి",
+  "te": "అన్ని సెలూన్‌లు చూపించండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -444,7 +444,7 @@
  "customer/look.removeFilter": {
   "en": "Remove {name}",
   "hi": "{name} हटाएँ",
-  "te": "{name} తీసేయండి",
+  "te": "{name} తీసివేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -452,7 +452,7 @@
  "customer/look.prevPhoto": {
   "en": "Previous photo",
   "hi": "पिछली फ़ोटो",
-  "te": "ముందు ఫోటో",
+  "te": "ముందటి ఫోటో",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -476,7 +476,7 @@
  "customer/google.fast": {
   "en": "One tap. No code to type.",
   "hi": "एक टैप। कोई कोड नहीं लिखना।",
-  "te": "ఒక్క ట్యాప్. కోడ్ టైప్ చేయనక్కర్లేదు.",
+  "te": "ఒక్కసారి నొక్కితే చాలు. కోడ్ టైప్ చేయక్కర్లేదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -508,7 +508,7 @@
  "customer/google.whyBody": {
   "en": "If you lose your phone number, your email gets your account back.",
   "hi": "अगर आपका फ़ोन नंबर चला जाए, तो ईमेल से आपका अकाउंट वापस मिल जाता है।",
-  "te": "మీ ఫోన్ నంబర్ పోతే, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది.",
+  "te": "మీ ఫోన్ నంబర్ పోయినా, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -524,7 +524,7 @@
  "customer/google.done": {
   "en": "Email checked: {email}",
   "hi": "ईमेल की जाँच हो गई: {email}",
-  "te": "ఈమెయిల్ సరిచూశాం: {email}",
+  "te": "ఈమెయిల్ చెక్ అయింది: {email}",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -564,7 +564,7 @@
  "customer/google.failed": {
   "en": "Google isn't answering on this phone. Type your email: we send a code.",
   "hi": "इस फ़ोन पर Google जवाब नहीं दे रहा। अपना ईमेल लिखें, हम कोड भेजेंगे।",
-  "te": "ఈ ఫోన్‌లో Google స్పందించడం లేదు. ఈమెయిల్ టైప్ చేయండి: కోడ్ పంపుతాం.",
+  "te": "ఈ ఫోన్‌లో Google పని చేయడం లేదు. మీ ఈమెయిల్ టైప్ చేయండి, కోడ్ పంపుతాం.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -580,7 +580,7 @@
  "customer/city.rest": {
   "en": "Elsewhere in {city}",
   "hi": "{city} में दूसरी जगहों पर",
-  "te": "{city} లో ఇతర చోట్ల",
+  "te": "{city} లో వేరే చోట్ల",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -621,7 +621,7 @@
  "customer/city.noneBody": {
   "en": "Check the spelling, or type only the first word.",
   "hi": "स्पेलिंग देख लें, या सिर्फ़ पहला शब्द लिखें।",
-  "te": "స్పెల్లింగ్ చూడండి, లేదా మొదటి పదం మాత్రమే టైప్ చేయండి.",
+  "te": "స్పెల్లింగ్ చూసుకోండి, లేదా మొదటి పదం మాత్రమే టైప్ చేయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -629,7 +629,7 @@
  "customer/city.tellUs": {
   "en": "Ask us to add this salon",
   "hi": "यह सैलून जोड़ने के लिए हमसे कहें",
-  "te": "ఈ సెలూన్‌ను చేర్చమని అడగండి",
+  "te": "ఈ సెలూన్‌ని యాడ్ చేయమని అడగండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -637,7 +637,7 @@
  "customer/city.serviceNear": {
   "en": "Service searches show salons near you. To find one salon anywhere in {city}, type its name.",
   "hi": "सर्विस खोजने पर आपके पास के सैलून दिखते हैं। {city} में कहीं का भी सैलून ढूँढने के लिए उसका नाम लिखें।",
-  "te": "సర్వీస్‌తో వెతికితే దగ్గర్లోని సెలూన్లు కనిపిస్తాయి. {city} లో ఎక్కడి సెలూన్ అయినా పేరు టైప్ చేయండి.",
+  "te": "సర్వీస్ పేరుతో వెతికితే మీ దగ్గర్లోని సెలూన్‌లు కనిపిస్తాయి. {city} లో ఎక్కడున్న సెలూన్ అయినా కావాలంటే, దాని పేరు టైప్ చేయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -670,7 +670,7 @@
  "partner/chat.q1s": {
   "en": "A customer, a time or a barber",
   "hi": "ग्राहक, समय या बार्बर",
-  "te": "కస్టమర్, సమయం లేదా బార్బర్",
+  "te": "కస్టమర్, టైమ్ లేదా బార్బర్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -702,7 +702,7 @@
  "partner/barber.asked": {
   "en": "Asked for {name}",
   "hi": "{name} को चुना है",
-  "te": "{name} ను అడిగారు",
+  "te": "{name} కావాలన్నారు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -710,7 +710,7 @@
  "partner/barber.askedLong": {
   "en": "The customer asked for {name}",
   "hi": "ग्राहक ने {name} को चुना है",
-  "te": "కస్టమర్ {name} ను అడిగారు",
+  "te": "కస్టమర్ {name} కావాలన్నారు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -718,7 +718,7 @@
  "partner/barber.giveTitle": {
   "en": "Give it to another barber?",
   "hi": "दूसरे बार्बर को दें?",
-  "te": "వేరే బార్బర్‌కు ఇవ్వాలా?",
+  "te": "వేరే బార్బర్‌కి ఇవ్వాలా?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -726,7 +726,7 @@
  "partner/barber.giveWarn": {
   "en": "{customer} asked for {name}. We'll tell {customer}, who can keep, move or cancel.",
   "hi": "{customer} ने {name} को चुना है। हम {customer} को बताएँगे। वे बुकिंग रख सकते हैं, समय बदल सकते हैं या कैंसल कर सकते हैं।",
-  "te": "{customer}, {name} ను అడిగారు. మేము {customer} కు చెబుతాం; వారు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "te": "{customer}, {name} కావాలన్నారు. మేము {customer} కి చెబుతాం. వాళ్లు బుకింగ్ ఉంచవచ్చు, టైమ్ మార్చవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -742,7 +742,7 @@
  "partner/barber.bestAt": {
   "en": "Best at",
   "hi": "किसमें माहिर",
-  "te": "ఎందులో నేర్పరి",
+  "te": "బాగా చేసేవి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -750,7 +750,7 @@
  "partner/barber.bestHint": {
   "en": "Tap up to 3. Customers see them when they choose a barber. You can leave this empty.",
   "hi": "3 तक चुनें। बार्बर चुनते समय ग्राहक इन्हें देखेंगे। खाली भी छोड़ सकते हैं।",
-  "te": "3 వరకు నొక్కండి. బార్బర్‌ను ఎంచుకునేటప్పుడు కస్టమర్లకు కనిపిస్తాయి. ఖాళీగా వదిలేయవచ్చు.",
+  "te": "3 వరకు నొక్కండి. కస్టమర్లు బార్బర్‌ని ఎంచుకునేటప్పుడు ఇవి కనిపిస్తాయి. ఖాళీగా వదిలేసినా పర్వాలేదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -774,7 +774,7 @@
  "partner/barber.bestNoServices": {
   "en": "First tick the services {name} does, above.",
   "hi": "पहले ऊपर {name} की सर्विस पर टिक करें।",
-  "te": "ముందు పైన {name} చేసే సర్వీసులను ఎంచుకోండి.",
+  "te": "ముందు పైన {name} చేసే సర్వీస్‌లకు టిక్ పెట్టండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -782,7 +782,7 @@
  "partner/barber.addPhoto": {
   "en": "Add a photo",
   "hi": "फ़ोटो जोड़ें",
-  "te": "ఫోటో జోడించండి",
+  "te": "ఫోటో యాడ్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -790,7 +790,7 @@
  "partner/barber.photoOk": {
   "en": "Ask {name} before you add a photo.",
   "hi": "फ़ोटो जोड़ने से पहले {name} से पूछें।",
-  "te": "ఫోటో జోడించే ముందు {name} ను అడగండి.",
+  "te": "ఫోటో యాడ్ చేసే ముందు {name} ని అడగండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -798,7 +798,7 @@
  "partner/barber.photoWhy": {
   "en": "Customers choose a barber by photo. Add one for {name}.",
   "hi": "ग्राहक फ़ोटो देखकर बार्बर चुनते हैं। {name} की फ़ोटो जोड़ें।",
-  "te": "కస్టమర్లు ఫోటో చూసి బార్బర్‌ను ఎంచుకుంటారు. {name} ఫోటో జోడించండి.",
+  "te": "కస్టమర్లు ఫోటో చూసి బార్బర్‌ని ఎంచుకుంటారు. {name} ఫోటో యాడ్ చేయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -806,7 +806,7 @@
  "partner/barber.pickOne": {
   "en": "Pick a barber",
   "hi": "बार्बर चुनें",
-  "te": "బార్బర్‌ను ఎంచుకోండి",
+  "te": "బార్బర్‌ని ఎంచుకోండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -839,7 +839,7 @@
  "partner/remind.packOnce": {
   "en": "Pay once. It doesn't repeat.",
   "hi": "एक बार पेमेंट। दोबारा नहीं कटेगा।",
-  "te": "ఒక్కసారే చెల్లింపు. మళ్లీ కట్ అవ్వదు.",
+  "te": "ఒక్కసారి కడితే చాలు. మళ్లీ కట్ అవ్వదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -847,7 +847,7 @@
  "partner/remind.packKeep": {
   "en": "They stay until you use them. Your monthly messages go first.",
   "hi": "जब तक इस्तेमाल न हों, बने रहेंगे। पहले महीने वाले मैसेज लगेंगे।",
-  "te": "వాడే వరకు ఉంటాయి. ముందు నెలవారీ మెసేజ్‌లు వాడతాం.",
+  "te": "మీరు వాడే వరకు ఉంటాయి. ముందు నెలవారీ మెసేజ్‌లు వాడతాం.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -863,7 +863,7 @@
  "partner/remind.payNow": {
   "en": "Pay ₹{price}",
   "hi": "₹{price} का पेमेंट करें",
-  "te": "₹{price} చెల్లించండి",
+  "te": "₹{price} కట్టండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -879,7 +879,7 @@
  "partner/remind.seeMessages": {
   "en": "See the messages they get",
   "hi": "उन्हें मिलने वाले मैसेज देखें",
-  "te": "వారికి వచ్చే మెసేజ్‌లు చూడండి",
+  "te": "వాళ్లకు వచ్చే మెసేజ్‌లు చూడండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -887,7 +887,7 @@
  "partner/remind.msgTitle": {
   "en": "What the customer gets",
   "hi": "ग्राहक को क्या मिलता है",
-  "te": "కస్టమర్‌కు ఏమి వస్తుంది",
+  "te": "కస్టమర్‌కి ఏం వస్తుంది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -895,7 +895,7 @@
  "partner/remind.msgAuto": {
   "en": "These go by themselves. You don't have to do anything.",
   "hi": "ये अपने आप जाते हैं। आपको कुछ नहीं करना।",
-  "te": "ఇవి దానంతట అవే వెళ్తాయి. మీరేమీ చేయనక్కర్లేదు.",
+  "te": "ఇవి వాటంతట అవే వెళ్తాయి. మీరేమీ చేయక్కర్లేదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -911,7 +911,7 @@
  "partner/remind.msgNext": {
   "en": "When the next visit is due, after about 2 weeks",
   "hi": "अगली विज़िट का समय होने पर, करीब 2 हफ़्ते बाद",
-  "te": "తర్వాతి విజిట్ సమయానికి, సుమారు 2 వారాల తర్వాత",
+  "te": "తర్వాతి విజిట్ టైమ్ వచ్చినప్పుడు, సుమారు 2 వారాల తర్వాత",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -919,7 +919,7 @@
  "partner/remind.msgBirthday": {
   "en": "On their birthday they get a wish, if you added the day and month.",
   "hi": "जन्मदिन पर शुभकामना जाती है, अगर आपने तारीख़ और महीना जोड़ा हो।",
-  "te": "మీరు తేదీ, నెల జోడిస్తే, పుట్టినరోజున శుభాకాంక్షలు వెళ్తాయి.",
+  "te": "మీరు తేదీ, నెల యాడ్ చేసి ఉంటే, పుట్టినరోజున శుభాకాంక్షలు వెళ్తాయి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -935,7 +935,7 @@
  "partner/remind.rowOldWords": {
   "en": "Said yes on {day}, before the thank-you was added. They get reminders and birthday wishes.",
   "hi": "{day} को हाँ कहा, तब धन्यवाद मैसेज नहीं था। उन्हें रिमाइंडर और जन्मदिन की शुभकामनाएँ मिलती हैं।",
-  "te": "{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. వారికి రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు వస్తాయి.",
+  "te": "{day} న సరే అన్నారు, అప్పుడు ధన్యవాదాల మెసేజ్ లేదు. వాళ్లకు రిమైండర్లు, పుట్టినరోజు శుభాకాంక్షలు వస్తాయి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -952,7 +952,7 @@
  "partner/sign.readyPhotos": {
   "en": "You'll take photos and a short video",
   "hi": "फ़ोटो और एक छोटा वीडियो लेना होगा",
-  "te": "మీరు ఫోటోలు, ఒక చిన్న వీడియో తీస్తారు",
+  "te": "ఫోటోలు, ఒక చిన్న వీడియో తీయాలి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -968,7 +968,7 @@
  "partner/sign.readyNoVisit": {
   "en": "Nobody has to visit you",
   "hi": "किसी के आने की ज़रूरत नहीं",
-  "te": "ఎవరూ రావాల్సిన అవసరం లేదు",
+  "te": "మీ దగ్గరికి ఎవరూ రావాల్సిన అవసరం లేదు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1008,7 +1008,7 @@
  "partner/sign.levelQ": {
   "en": "Which one is most like yours?",
   "hi": "इनमें से कौन सा आपके जैसा है?",
-  "te": "వీటిలో మీ సెలూన్ ఎలాంటిది?",
+  "te": "వీటిలో మీ సెలూన్‌కి దగ్గరగా ఉన్నది ఏది?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1016,7 +1016,7 @@
  "partner/sign.levelHint": {
   "en": "Customers see this and can search by it. Our team checks it with your photos.",
   "hi": "ग्राहक इसे देखते हैं और इससे खोज सकते हैं। हमारी टीम आपकी फ़ोटो देखकर इसे जाँचती है।",
-  "te": "కస్టమర్లు దీన్ని చూస్తారు, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలతో సరిచూస్తుంది.",
+  "te": "కస్టమర్లకు ఇది కనిపిస్తుంది, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలు చూసి దీన్ని చెక్ చేస్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1032,7 +1032,7 @@
  "partner/sign.brandName": {
   "en": "Brand name on the board",
   "hi": "बोर्ड पर लिखा ब्रांड का नाम",
-  "te": "బోర్డ్ మీద ఉన్న బ్రాండ్ పేరు",
+  "te": "బోర్డు మీద ఉన్న బ్రాండ్ పేరు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1048,7 +1048,7 @@
  "partner/sign.brandEach": {
   "en": "Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
   "hi": "हर ब्रांच अलग से जुड़ती है: अपना मोबाइल नंबर, अपनी फ़ोटो और अपने बार्बर। हम सबको एक ब्रांड नाम के नीचे दिखाते हैं।",
-  "te": "ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: తన మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం.",
+  "te": "ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: సొంత మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. అన్నిటినీ ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1064,7 +1064,7 @@
  "partner/sign.frontHint": {
   "en": "Stand across the road so the whole board fits.",
   "hi": "सड़क के उस पार खड़े हों ताकि पूरा बोर्ड आए।",
-  "te": "బోర్డ్ మొత్తం కనిపించేలా రోడ్డు అవతల నిలబడండి.",
+  "te": "బోర్డు మొత్తం కనిపించేలా రోడ్డు అవతల నిలబడండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1080,7 +1080,7 @@
  "partner/sign.notLike": {
   "en": "Not like this",
   "hi": "ऐसे नहीं",
-  "te": "ఇలా వద్దు",
+  "te": "ఇలా కాదు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1088,7 +1088,7 @@
  "partner/sign.badDark": {
   "en": "Too dark",
   "hi": "बहुत अँधेरा",
-  "te": "చీకటిగా ఉంది",
+  "te": "చాలా చీకటి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1096,7 +1096,7 @@
  "partner/sign.badCut": {
   "en": "Tilted or cut",
   "hi": "टेढ़ी या कटी हुई",
-  "te": "వంకరగా, తెగిపోయి",
+  "te": "వంకరగా లేదా కట్ అయింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1136,7 +1136,7 @@
  "partner/sign.fitBoard": {
   "en": "Fit the whole board in the frame",
   "hi": "पूरा बोर्ड फ़्रेम में लाएँ",
-  "te": "బోర్డ్ మొత్తం ఫ్రేమ్‌లోకి తీసుకురండి",
+  "te": "బోర్డు మొత్తం ఫ్రేమ్‌లోకి తీసుకురండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1176,7 +1176,7 @@
  "partner/sign.blurTitle": {
   "en": "The photo is shaky",
   "hi": "फ़ोटो हिल गई है",
-  "te": "ఫోటో కదిలింది",
+  "te": "ఫోటో షేక్ అయింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1224,7 +1224,7 @@
  "partner/sign.goodCheck": {
   "en": "Can you read the board? Is the whole front in?",
   "hi": "क्या बोर्ड पढ़ा जा रहा है? क्या सामने का पूरा हिस्सा आया है?",
-  "te": "బోర్డ్ చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?",
+  "te": "బోర్డు చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1240,7 +1240,7 @@
  "partner/sign.insideHint": {
   "en": "Take 2 to 6. Good photos bring more bookings.",
   "hi": "2 से 6 फ़ोटो लें। अच्छी फ़ोटो से ज़्यादा बुकिंग आती हैं।",
-  "te": "2 నుంచి 6 తీయండి. మంచి ఫోటోలు ఎక్కువ బుకింగ్‌లు తెస్తాయి.",
+  "te": "2 నుంచి 6 తీయండి. మంచి ఫోటోలు ఉంటే ఎక్కువ బుకింగ్‌లు వస్తాయి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1272,7 +1272,7 @@
  "partner/sign.ideaWait": {
   "en": "Waiting place",
   "hi": "इंतज़ार की जगह",
-  "te": "వెయిటింగ్ ప్లేస్",
+  "te": "వెయిట్ చేసే చోటు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1288,7 +1288,7 @@
  "partner/sign.oneMore": {
   "en": "{count} more to go on",
   "hi": "आगे बढ़ने के लिए {count} और",
-  "te": "కొనసాగడానికి ఇంకా {count}",
+  "te": "కొనసాగడానికి ఇంకా {count} కావాలి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1296,7 +1296,7 @@
  "partner/sign.addMore": {
   "en": "Add one more",
   "hi": "एक और जोड़ें",
-  "te": "ఇంకొకటి జోడించండి",
+  "te": "ఇంకొకటి యాడ్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1328,7 +1328,7 @@
  "partner/sign.videoWhy": {
   "en": "It shows us the salon is real, so nobody has to visit.",
   "hi": "इससे पता चलता है कि सैलून असली है, इसलिए किसी को आना नहीं पड़ता।",
-  "te": "సెలూన్ నిజమైనదని దీనితో తెలుస్తుంది, కాబట్టి ఎవరూ రావాల్సిన పని లేదు.",
+  "te": "సెలూన్ నిజంగా ఉందని దీనితో తెలుస్తుంది, కాబట్టి ఎవరూ రావాల్సిన పని లేదు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1336,7 +1336,7 @@
  "partner/sign.video1": {
   "en": "Start outside, show the board",
   "hi": "बाहर से शुरू करें, बोर्ड दिखाएँ",
-  "te": "బయట మొదలుపెట్టి, బోర్డ్ చూపించండి",
+  "te": "బయట మొదలుపెట్టి, బోర్డు చూపించండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1344,7 +1344,7 @@
  "partner/sign.video2": {
   "en": "Walk in through the door",
   "hi": "दरवाज़े से अंदर आएँ",
-  "te": "డోర్ నుంచి లోపలికి రండి",
+  "te": "తలుపు లోంచి లోపలికి వెళ్లండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1368,7 +1368,7 @@
  "partner/sign.videoNow": {
   "en": "Now walk in slowly",
   "hi": "अब धीरे से अंदर आएँ",
-  "te": "ఇప్పుడు నెమ్మదిగా లోపలికి రండి",
+  "te": "ఇప్పుడు నెమ్మదిగా లోపలికి వెళ్లండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1392,7 +1392,7 @@
  "partner/sign.cam2": {
   "en": "Tap Permissions, then Camera",
   "hi": "Permissions (अनुमतियाँ) दबाएँ, फिर Camera (कैमरा)",
-  "te": "'అనుమతులు', తర్వాత 'కెమెరా' నొక్కండి",
+  "te": "Permissions (అనుమతులు) నొక్కి, తర్వాత Camera (కెమెరా) నొక్కండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1400,7 +1400,7 @@
  "partner/sign.later": {
   "en": "Do it later",
   "hi": "बाद में करें",
-  "te": "తర్వాత చేస్తాను",
+  "te": "తర్వాత చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1416,7 +1416,7 @@
  "partner/sign.upWait": {
   "en": "Slow internet. Your photos are safe on this phone and go up by themselves. Keep going.",
   "hi": "इंटरनेट धीमा है। फ़ोटो इस फ़ोन में सुरक्षित हैं और अपने आप चली जाएँगी। आगे बढ़ें।",
-  "te": "ఇంటర్నెట్ నెమ్మదిగా ఉంది. మీ ఫోటోలు ఈ ఫోన్‌లో భద్రం, దానంతట అవే వెళ్తాయి. కొనసాగించండి.",
+  "te": "ఇంటర్నెట్ నెమ్మదిగా ఉంది. మీ ఫోటోలు ఈ ఫోన్‌లో భద్రంగా ఉన్నాయి, వాటంతట అవే వెళ్తాయి. కొనసాగించండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1432,7 +1432,7 @@
  "partner/sign.sendNow": {
   "en": "Send to Clozest",
   "hi": "Clozest को भेजें",
-  "te": "Clozest కు పంపండి",
+  "te": "Clozest కి పంపండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1472,7 +1472,7 @@
  "partner/sign.waitTitle": {
   "en": "We're checking your salon",
   "hi": "हम आपका सैलून देख रहे हैं",
-  "te": "మీ సెలూన్‌ను చూస్తున్నాం",
+  "te": "మీ సెలూన్‌ని చూస్తున్నాం",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1480,7 +1480,7 @@
  "partner/sign.waitBody": {
   "en": "A person looks at every photo. You'll get a notification here when it's done.",
   "hi": "हर फ़ोटो हमारी टीम का कोई व्यक्ति खुद देखता है। हो जाने पर यहाँ नोटिफ़िकेशन आएगा।",
-  "te": "ప్రతి ఫోటోను మా టీమ్‌లోని వ్యక్తి చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది.",
+  "te": "ప్రతి ఫోటోను మా టీమ్‌లో ఒకరు స్వయంగా చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1488,7 +1488,7 @@
  "partner/sign.sentDone": {
   "en": "Sent {when}",
   "hi": "भेजा: {when}",
-  "te": "{when} పంపారు",
+  "te": "పంపింది: {when}",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1520,7 +1520,7 @@
  "partner/sign.meanBarbers": {
   "en": "Add your barbers and their photos",
   "hi": "अपने बार्बर और उनकी फ़ोटो जोड़ें",
-  "te": "మీ బార్బర్లను, వారి ఫోటోలను జోడించండి",
+  "te": "మీ బార్బర్లను, వాళ్ల ఫోటోలను యాడ్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1553,7 +1553,7 @@
  "partner/sign.fixFront": {
   "en": "We can't read the board. Take it from further back.",
   "hi": "बोर्ड पढ़ा नहीं जा रहा। थोड़ा पीछे से लें।",
-  "te": "బోర్డ్ చదవలేకపోతున్నాం. కొంచెం వెనక నుంచి తీయండి.",
+  "te": "బోర్డు చదవలేకపోతున్నాం. కొంచెం వెనక్కి వెళ్లి తీయండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1601,7 +1601,7 @@
  "partner/sign.liveBody": {
   "en": "Customers nearby can find and book you now.",
   "hi": "आस-पास के ग्राहक अब आपको ढूँढकर बुक कर सकते हैं।",
-  "te": "దగ్గర్లోని కస్టమర్లు ఇప్పుడు మిమ్మల్ని కనుగొని బుక్ చేయవచ్చు.",
+  "te": "దగ్గర్లోని కస్టమర్లు ఇప్పుడు మీ సెలూన్‌ని చూసి బుక్ చేయవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1609,7 +1609,7 @@
  "partner/sign.seeAsCustomer": {
   "en": "See it as a customer",
   "hi": "ग्राहक की तरह देखें",
-  "te": "కస్టమర్‌లా చూడండి",
+  "te": "కస్టమర్‌కి ఎలా కనిపిస్తుందో చూడండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1625,7 +1625,7 @@
  "partner/sign.oldTitle": {
   "en": "Show customers inside your salon",
   "hi": "ग्राहकों को सैलून अंदर से दिखाएँ",
-  "te": "మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి",
+  "te": "మీ సెలూన్ లోపల ఎలా ఉందో కస్టమర్లకు చూపించండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1649,7 +1649,7 @@
  "partner/sign.remove": {
   "en": "Remove it",
   "hi": "हटाएँ",
-  "te": "తీసేయండి",
+  "te": "తీసివేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1665,7 +1665,7 @@
  "partner/sign.checking": {
   "en": "Being checked",
   "hi": "जाँच हो रही है",
-  "te": "చూస్తున్నాం",
+  "te": "చెక్ చేస్తున్నాం",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1673,7 +1673,7 @@
  "partner/sign.badShaky": {
   "en": "Shaky",
   "hi": "हिली हुई",
-  "te": "కదిలింది",
+  "te": "షేక్ అయింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1689,7 +1689,7 @@
  "partner/sign.pickKind": {
   "en": "Pick the kind and how many people",
   "hi": "सैलून का प्रकार और लोगों की संख्या चुनें",
-  "te": "సెలూన్ రకం, ఎంతమందో ఎంచుకోండి",
+  "te": "సెలూన్ రకం, ఎంతమంది పనిచేస్తారో ఎంచుకోండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1706,7 +1706,7 @@
  "partner/sign.readyIntro": {
   "en": "Each step is saved when you finish it, so you can stop and come back.",
   "hi": "हर कदम पूरा होते ही सेव हो जाता है, आप रुककर बाद में लौट सकते हैं।",
-  "te": "ప్రతి దశ పూర్తి కాగానే సేవ్ అవుతుంది, ఆపి తర్వాత మళ్లీ రావచ్చు.",
+  "te": "ప్రతి స్టెప్ పూర్తి కాగానే సేవ్ అవుతుంది, మధ్యలో ఆపి తర్వాత మళ్లీ రావచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1714,7 +1714,7 @@
  "partner/sign.selfieFit": {
   "en": "Put your face in the circle",
   "hi": "अपना चेहरा गोले में लाएँ",
-  "te": "మీ ముఖాన్ని వృత్తంలోకి తీసుకురండి",
+  "te": "మీ ముఖాన్ని గుండ్రని గీత లోపలికి తీసుకురండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1722,7 +1722,7 @@
  "partner/sign.brandCheck": {
   "en": "We check the brand first. Customers see it once our team has approved it.",
   "hi": "पहले हम ब्रांड की जाँच करते हैं। हमारी टीम की मंज़ूरी के बाद ही वह ग्राहकों को दिखेगा।",
-  "te": "ముందు బ్రాండ్‌ను సరిచూస్తాం. మా టీమ్ ఆమోదించాకే కస్టమర్లకు కనిపిస్తుంది.",
+  "te": "ముందు బ్రాండ్‌ని చెక్ చేస్తాం. మా టీమ్ ఓకే చేశాకే కస్టమర్లకు కనిపిస్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1746,7 +1746,7 @@
  "partner/sign.rowPinSet": {
   "en": "Pin is on your door",
   "hi": "पिन आपके दरवाज़े पर है",
-  "te": "పిన్ మీ డోర్ మీద ఉంది",
+  "te": "పిన్ మీ తలుపు దగ్గరే ఉంది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1762,7 +1762,7 @@
  "partner/sign.rowServices": {
   "en": "Services",
   "hi": "सर्विस",
-  "te": "సర్వీసులు",
+  "te": "సర్వీస్‌లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1770,7 +1770,7 @@
  "partner/sign.rowHours": {
   "en": "Opening hours",
   "hi": "खुलने का समय",
-  "te": "తెరిచే సమయం",
+  "te": "తెరిచి ఉండే టైమ్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1778,7 +1778,7 @@
  "partner/sign.rowStaff": {
   "en": "People working",
   "hi": "काम करने वाले",
-  "te": "పనిచేసేవారు",
+  "te": "పనిచేసేవాళ్లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1802,7 +1802,7 @@
  "partner/sign.changeThe": {
   "en": "Change: {what}",
   "hi": "{what}: बदलें",
-  "te": "మార్చండి: {what}",
+  "te": "{what}: మార్చండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1818,7 +1818,7 @@
  "partner/sign.oldRowSub": {
   "en": "Kind, level and inside photos",
   "hi": "प्रकार, लेवल और अंदर की फ़ोटो",
-  "te": "రకం, స్థాయి, లోపలి ఫోటోలు",
+  "te": "రకం, లెవెల్, లోపలి ఫోటోలు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1826,7 +1826,7 @@
  "partner/sign.oldIntro": {
   "en": "Customers can now search by these. Your salon stays open for bookings meanwhile.",
   "hi": "ग्राहक अब इनसे खोज सकते हैं। तब तक आपके सैलून की बुकिंग चालू रहेगी।",
-  "te": "కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్ బుకింగ్‌లు కొనసాగుతాయి.",
+  "te": "కస్టమర్లు ఇప్పుడు వీటితో వెతకవచ్చు. ఈలోగా మీ సెలూన్‌లో బుకింగ్‌లు మామూలుగానే కొనసాగుతాయి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1842,7 +1842,7 @@
  "partner/sign.kindRow": {
   "en": "Kind of salon and people",
   "hi": "सैलून का प्रकार और लोग",
-  "te": "సెలూన్ రకం, మనుషులు",
+  "te": "సెలూన్ రకం, పనిచేసేవాళ్లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1850,7 +1850,7 @@
  "partner/sign.levelRow": {
   "en": "Level",
   "hi": "लेवल",
-  "te": "స్థాయి",
+  "te": "లెవెల్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1882,7 +1882,7 @@
  "partner/sign.videoCheck": {
   "en": "Does it show the board and the chairs?",
   "hi": "क्या बोर्ड और कुर्सियाँ दिख रही हैं?",
-  "te": "బోర్డ్, కుర్చీలు కనిపిస్తున్నాయా?",
+  "te": "బోర్డు, కుర్చీలు కనిపిస్తున్నాయా?",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1906,7 +1906,7 @@
  "partner/sign.msgBack": {
   "en": "Your photos need a change",
   "hi": "आपकी कुछ फ़ोटो फिर से लेनी हैं",
-  "te": "మీ ఫోటోల్లో మార్పు కావాలి",
+  "te": "మీ ఫోటోల్లో కొన్ని మళ్లీ తీయాలి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1914,7 +1914,7 @@
  "partner/sign.msgBackBody": {
   "en": "{count} to take again. Tap to see which, and the camera opens.",
   "hi": "{count} फ़ोटो फिर से लेनी हैं। कौन सी, यह देखने के लिए टैप करें। वहीं कैमरा खुलेगा।",
-  "te": "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి.",
+  "te": "{count} మళ్లీ తీయాలి. ఏవో చూడటానికి నొక్కండి, అక్కడే కెమెరా తెరుచుకుంటుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1954,7 +1954,7 @@
  "partner/year.best": {
   "en": "Best month",
   "hi": "सबसे अच्छा महीना",
-  "te": "అత్యుత్తమ నెల",
+  "te": "బాగా నడిచిన నెల",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1962,7 +1962,7 @@
  "partner/year.avg": {
   "en": "A usual month",
   "hi": "आम महीना",
-  "te": "సాధారణ నెల",
+  "te": "మామూలు నెల",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -1970,7 +1970,7 @@
  "partner/year.prev": {
   "en": "Previous year",
   "hi": "उससे पहले का साल",
-  "te": "గత సంవత్సరం",
+  "te": "అంతకుముందు సంవత్సరం",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2002,7 +2002,7 @@
  "partner/year.moreSame": {
   "en": "₹{diff} more than {from} to {to} last year, the months you were here",
   "hi": "पिछले साल {from} से {to} के मुकाबले ₹{diff} ज़्यादा। सिर्फ़ वही महीने, जब आप Clozest पर थे।",
-  "te": "గత సంవత్సరం {from} నుంచి {to} కంటే ₹{diff} ఎక్కువ, మీరు ఇక్కడ ఉన్న నెలలు",
+  "te": "గత సంవత్సరం {from} నుంచి {to} వరకు కంటే ₹{diff} ఎక్కువ. మీరు Clozest లో ఉన్న నెలలు మాత్రమే.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2018,7 +2018,7 @@
  "both/chat.person": {
   "en": "A person reads every message",
   "hi": "हर मैसेज हमारी टीम का कोई व्यक्ति पढ़ता है",
-  "te": "ప్రతి మెసేజ్‌ను మా టీమ్‌లోని వ్యక్తి చదువుతారు",
+  "te": "ప్రతి మెసేజ్‌ని మా టీమ్‌లో ఒకరు స్వయంగా చదువుతారు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2074,7 +2074,7 @@
  "both/chat.email": {
   "en": "Email us",
   "hi": "हमें ईमेल करें",
-  "te": "ఈమెయిల్ చేయండి",
+  "te": "మాకు ఈమెయిల్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2082,7 +2082,7 @@
  "both/chat.quick": {
   "en": "Quick answers",
   "hi": "झटपट जवाब",
-  "te": "త్వరిత సమాధానాలు",
+  "te": "వెంటనే జవాబులు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2090,7 +2090,7 @@
  "both/chat.quickSub": {
   "en": "How booking, moving and cancelling work",
   "hi": "बुक करना, समय बदलना और कैंसल करना",
-  "te": "బుకింగ్, సమయం మార్పు, రద్దు ఎలా చేయాలి",
+  "te": "బుకింగ్, టైమ్ మార్పు, క్యాన్సిల్ ఎలా చేయాలి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2114,7 +2114,7 @@
  "both/chat.about": {
   "en": "About",
   "hi": "किस बारे में",
-  "te": "దీని గురించి",
+  "te": "దేని గురించి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2154,7 +2154,7 @@
  "both/chat.add": {
   "en": "Add a photo, video or file",
   "hi": "फ़ोटो, वीडियो या फ़ाइल जोड़ें",
-  "te": "ఫోటో, వీడియో లేదా ఫైల్ జోడించండి",
+  "te": "ఫోటో, వీడియో లేదా ఫైల్ యాడ్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2194,7 +2194,7 @@
  "both/chat.upTo": {
   "en": "Up to {minutes} minutes",
   "hi": "ज़्यादा से ज़्यादा {minutes} मिनट",
-  "te": "గరిష్ఠంగా {minutes} నిమిషాలు",
+  "te": "ఎక్కువలో ఎక్కువ {minutes} నిమిషాలు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2210,7 +2210,7 @@
  "both/chat.delete": {
   "en": "Delete",
   "hi": "डिलीट करें",
-  "te": "తొలగించండి",
+  "te": "డిలీట్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2234,7 +2234,7 @@
  "both/chat.sent": {
   "en": "Sent",
   "hi": "भेजा गया",
-  "te": "పంపాం",
+  "te": "వెళ్లింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2242,7 +2242,7 @@
  "both/chat.sending": {
   "en": "Sending… {percent}%",
   "hi": "भेजा जा रहा है… {percent}%",
-  "te": "పంపుతున్నాం… {percent}%",
+  "te": "వెళ్తోంది… {percent}%",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2274,7 +2274,7 @@
  "both/chat.addWords": {
   "en": "Add a few words (optional)",
   "hi": "कुछ लिखें (ज़रूरी नहीं)",
-  "te": "కొన్ని మాటలు రాయండి (తప్పనిసరి కాదు)",
+  "te": "ఏదైనా రాయండి (రాయకపోయినా పర్వాలేదు)",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2282,7 +2282,7 @@
  "both/chat.tooBig": {
   "en": "This video is {size}. The most is 100 MB.",
   "hi": "यह वीडियो {size} का है। ज़्यादा से ज़्यादा 100 MB भेज सकते हैं।",
-  "te": "ఈ వీడియో {size} ఉంది. గరిష్ఠంగా 100 MB.",
+  "te": "ఈ వీడియో {size} ఉంది. 100 MB వరకే పంపవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2306,7 +2306,7 @@
  "both/chat.offline": {
   "en": "No internet. You can still write: it goes by itself when you're back.",
   "hi": "इंटरनेट नहीं है। आप फिर भी लिख सकते हैं: इंटरनेट आते ही मैसेज अपने आप चला जाएगा।",
-  "te": "ఇంటర్నెట్ లేదు. మీరు రాయవచ్చు: ఇంటర్నెట్ రాగానే దానంతట అదే వెళ్తుంది.",
+  "te": "ఇంటర్నెట్ లేదు. అయినా మీరు రాయవచ్చు: ఇంటర్నెట్ రాగానే దానంతట అదే వెళ్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2362,7 +2362,7 @@
  "both/chat.mic2": {
   "en": "Tap Permissions, then Microphone",
   "hi": "Permissions (अनुमतियाँ) दबाएँ, फिर Microphone (माइक्रोफ़ोन)",
-  "te": "'అనుమతులు', తర్వాత 'మైక్రోఫోన్' నొక్కండి",
+  "te": "Permissions (అనుమతులు) నొక్కి, తర్వాత Microphone (మైక్రోఫోన్) నొక్కండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2370,7 +2370,7 @@
  "both/chat.mic3": {
   "en": "Tap Allow, then come back",
   "hi": "Allow (अनुमति दें) दबाएँ और यहाँ वापस आएँ",
-  "te": "'అనుమతించు' నొక్కి తిరిగి రండి",
+  "te": "Allow (అనుమతించు) నొక్కి ఇక్కడికి తిరిగి రండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2386,7 +2386,7 @@
  "both/chat.typeInstead": {
   "en": "Type instead",
   "hi": "लिखकर भेजें",
-  "te": "టైప్ చేస్తాను",
+  "te": "టైప్ చేసి పంపండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2394,7 +2394,7 @@
  "both/chat.solved": {
   "en": "Solved on {day}",
   "hi": "{day} को हल हो गया",
-  "te": "{day} న పరిష్కారమైంది",
+  "te": "{day} న పరిష్కారం అయింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2442,7 +2442,7 @@
  "both/chat.pause": {
   "en": "Pause",
   "hi": "पॉज़ करें",
-  "te": "ఆపండి",
+  "te": "పాజ్ చేయండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2506,7 +2506,7 @@
  "both/chat.msgReplied": {
   "en": "Clozest support replied",
   "hi": "Clozest सपोर्ट ने जवाब दिया",
-  "te": "Clozest సపోర్ట్ జవాబిచ్చింది",
+  "te": "Clozest సపోర్ట్ జవాబు ఇచ్చింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2586,7 +2586,7 @@
  "both/level.big": {
   "en": "Big Brand",
   "hi": "बड़ा ब्रांड",
-  "te": "బిగ్ బ్రాండ్",
+  "te": "పెద్ద బ్రాండ్",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2618,7 +2618,7 @@
  "both/level.bigSub": {
   "en": "A famous name, 10 or more branches",
   "hi": "मशहूर नाम, 10 या ज़्यादा ब्रांच",
-  "te": "ప్రసిద్ధ పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు",
+  "te": "అందరికీ తెలిసిన పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

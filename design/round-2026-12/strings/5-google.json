@@ -7,7 +7,7 @@
 "c/google.fast": [
 "One tap. No code to type.",
 "एक टैप। कोई कोड नहीं लिखना।",
-"ఒక్క ట్యాప్. కోడ్ టైప్ చేయనక్కర్లేదు."
+"ఒక్కసారి నొక్కితే చాలు. కోడ్ టైప్ చేయక్కర్లేదు."
 ],
 "c/google.or": [
 "or type your email",
@@ -27,7 +27,7 @@
 "c/google.whyBody": [
 "If you lose your phone number, your email gets your account back.",
 "अगर आपका फ़ोन नंबर चला जाए, तो ईमेल से आपका अकाउंट वापस मिल जाता है।",
-"మీ ఫోన్ నంబర్ పోతే, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది."
+"మీ ఫోన్ నంబర్ పోయినా, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది."
 ],
 "c/google.waiting": [
 "Checking with Google…",
@@ -37,7 +37,7 @@
 "c/google.done": [
 "Email checked: {email}",
 "ईमेल की जाँच हो गई: {email}",
-"ఈమెయిల్ సరిచూశాం: {email}"
+"ఈమెయిల్ చెక్ అయింది: {email}"
 ],
 "c/google.closed": [
 "Nothing was shared with us. Try again, or type your email below.",
@@ -62,6 +62,6 @@
 "c/google.failed": [
 "Google isn't answering on this phone. Type your email: we send a code.",
 "इस फ़ोन पर Google जवाब नहीं दे रहा। अपना ईमेल लिखें, हम कोड भेजेंगे।",
-"ఈ ఫోన్‌లో Google స్పందించడం లేదు. ఈమెయిల్ టైప్ చేయండి: కోడ్ పంపుతాం."
+"ఈ ఫోన్‌లో Google పని చేయడం లేదు. మీ ఈమెయిల్ టైప్ చేయండి, కోడ్ పంపుతాం."
 ]
 }
