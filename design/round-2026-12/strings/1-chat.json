@@ -16,8 +16,8 @@
 ],
 "both/chat.person": [
 "A person reads every message",
-"हर मैसेज एक इंसान पढ़ता है",
-"ప్రతి మెసేజ్‌ను మా టీమ్‌లోని వ్యక్తి చదువుతారు"
+"हर मैसेज हमारी टीम का कोई व्यक्ति पढ़ता है",
+"ప్రతి మెసేజ్‌ని మా టీమ్‌లో ఒకరు స్వయంగా చదువుతారు"
 ],
 "both/chat.cardTitle": [
 "Chat with us",
@@ -51,18 +51,18 @@
 ],
 "both/chat.email": [
 "Email us",
-"ईमेल करें",
-"ఈమెయిల్ చేయండి"
+"हमें ईमेल करें",
+"మాకు ఈమెయిల్ చేయండి"
 ],
 "both/chat.quick": [
 "Quick answers",
 "झटपट जवाब",
-"త్వరిత సమాధానాలు"
+"వెంటనే జవాబులు"
 ],
 "both/chat.quickSub": [
 "How booking, moving and cancelling work",
-"बुक करना, समय बदलना और रद्द करना",
-"బుకింగ్, సమయం మార్పు, రద్దు ఎలా చేయాలి"
+"बुक करना, समय बदलना और कैंसल करना",
+"బుకింగ్, టైమ్ మార్పు, క్యాన్సిల్ ఎలా చేయాలి"
 ],
 "c/chat.hello": [
 "Hi {name}. What can we help you with?",
@@ -86,8 +86,8 @@
 ],
 "c/chat.q1s": [
 "Time, price, moving or cancelling",
-"समय, कीमत, बदलना या रद्द करना",
-"సమయం, ధర, మార్చడం, రద్దు"
+"समय, दाम, बुकिंग बदलना या कैंसल करना",
+"టైమ్, ధర, మార్చడం, క్యాన్సిల్ చేయడం"
 ],
 "c/chat.q2": [
 "Problem with a salon",
@@ -96,8 +96,8 @@
 ],
 "c/chat.q2s": [
 "Something went wrong at a visit",
-"विज़िट पर कुछ गलत हुआ",
-"సెలూన్‌కు వెళ్లినప్పుడు సమస్య వచ్చింది"
+"विज़िट में कुछ गलत हुआ",
+"విజిట్‌లో ఏదో పొరపాటు జరిగింది"
 ],
 "both/chat.q3": [
 "Something else",
@@ -106,7 +106,7 @@
 ],
 "c/chat.q3s": [
 "The app, your account, anything",
-"ऐप, आपका खाता, कुछ भी",
+"ऐप, आपका अकाउंट, कुछ भी",
 "యాప్, మీ అకౌంట్, ఏదైనా"
 ],
 "p/chat.q1": [
@@ -116,8 +116,8 @@
 ],
 "p/chat.q1s": [
 "A customer, a time or a barber",
-"ग्राहक, समय या नाई",
-"కస్టమర్, సమయం లేదా బార్బర్"
+"ग्राहक, समय या बार्बर",
+"కస్టమర్, టైమ్ లేదా బార్బర్"
 ],
 "p/chat.q2": [
 "My salon or plan",
@@ -131,7 +131,7 @@
 ],
 "p/chat.q3s": [
 "The app, your account, anything",
-"ऐप, आपका खाता, कुछ भी",
+"ऐप, आपका अकाउंट, कुछ भी",
 "యాప్, మీ అకౌంట్, ఏదైనా"
 ],
 "c/chat.whichVisit": [
@@ -142,7 +142,7 @@
 "c/chat.whichVisitHint": [
 "Tap it, so you don't have to explain.",
 "उस पर टैप करें, फिर समझाना नहीं पड़ेगा।",
-"దానిపై నొక్కండి, వివరించే పని ఉండదు."
+"దాని మీద నొక్కండి, వివరంగా చెప్పాల్సిన పని ఉండదు."
 ],
 "c/chat.olderVisits": [
 "Show older visits",
@@ -156,18 +156,18 @@
 ],
 "c/chat.noVisits": [
 "No visits yet. Tell us the salon's name and what happened.",
-"अभी कोई विज़िट नहीं। सैलून का नाम और क्या हुआ, बताएँ।",
+"अभी कोई विज़िट नहीं। सैलून का नाम लिखें और बताएँ क्या हुआ।",
 "ఇంకా విజిట్లు లేవు. సెలూన్ పేరు, ఏం జరిగిందో చెప్పండి."
 ],
 "c/chat.tellSalon": [
 "Tell us what happened. The salon doesn't see this chat.",
-"क्या हुआ, बताएँ। सैलून को यह चैट नहीं दिखती।",
-"ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కు కనిపించదు."
+"बताएँ क्या हुआ। सैलून को यह चैट नहीं दिखती।",
+"ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కి కనిపించదు."
 ],
 "both/chat.about": [
-"About",
-"किस बारे में",
-"దీని గురించి"
+"Your chat is about",
+"आपकी चैट इस बारे में है",
+"మీ చాట్ దీని గురించి"
 ],
 "both/chat.change": [
 "Change",
@@ -192,7 +192,7 @@
 "both/chat.add": [
 "Add a photo, video or file",
 "फ़ोटो, वीडियो या फ़ाइल जोड़ें",
-"ఫోటో, వీడియో లేదా ఫైల్ జోడించండి"
+"ఫోటో, వీడియో లేదా ఫైల్ యాడ్ చేయండి"
 ],
 "both/chat.gotIt": [
 "We've got your message. We'll reply here, and you'll get a notification.",
@@ -217,7 +217,7 @@
 "both/chat.upTo": [
 "Up to {minutes} minutes",
 "ज़्यादा से ज़्यादा {minutes} मिनट",
-"గరిష్ఠంగా {minutes} నిమిషాలు"
+"ఎక్కువలో ఎక్కువ {minutes} నిమిషాలు"
 ],
 "both/chat.listenFirst": [
 "Listen first, then send",
@@ -226,8 +226,8 @@
 ],
 "both/chat.delete": [
 "Delete",
-"मिटाएँ",
-"తొలగించండి"
+"डिलीट करें",
+"డిలీట్ చేయండి"
 ],
 "both/chat.play": [
 "Play",
@@ -242,12 +242,12 @@
 "both/chat.sent": [
 "Sent",
 "भेजा गया",
-"పంపాం"
+"వెళ్లింది"
 ],
 "both/chat.sending": [
 "Sending… {percent}%",
 "भेजा जा रहा है… {percent}%",
-"పంపుతున్నాం… {percent}%"
+"వెళ్తోంది… {percent}%"
 ],
 "both/chat.takePhoto": [
 "Take a photo",
@@ -267,12 +267,12 @@
 "both/chat.addWords": [
 "Add a few words (optional)",
 "कुछ लिखें (ज़रूरी नहीं)",
-"కొన్ని మాటలు రాయండి (తప్పనిసరి కాదు)"
+"ఏదైనా రాయండి (రాయకపోయినా పర్వాలేదు)"
 ],
 "both/chat.tooBig": [
 "This video is {size}. The most is 100 MB.",
-"यह वीडियो {size} का है। सीमा 100 MB है।",
-"ఈ వీడియో {size} ఉంది. గరిష్ఠంగా 100 MB."
+"यह वीडियो {size} का है। ज़्यादा से ज़्यादा 100 MB भेज सकते हैं।",
+"ఈ వీడియో {size} ఉంది. 100 MB వరకే పంపవచ్చు."
 ],
 "both/chat.tooBigDo": [
 "Send a shorter one, under a minute. Or send a photo.",
@@ -286,8 +286,8 @@
 ],
 "both/chat.offline": [
 "No internet. You can still write: it goes by itself when you're back.",
-"इंटरनेट नहीं है। आप लिख सकते हैं: इंटरनेट आते ही अपने आप चला जाएगा।",
-"ఇంటర్నెట్ లేదు. మీరు రాయవచ్చు: ఇంటర్నెట్ రాగానే దానంతట అదే వెళ్తుంది."
+"इंटरनेट नहीं है। आप फिर भी लिख सकते हैं: इंटरनेट आते ही मैसेज अपने आप चला जाएगा।",
+"ఇంటర్నెట్ లేదు. అయినా మీరు రాయవచ్చు: ఇంటర్నెట్ రాగానే దానంతట అదే వెళ్తుంది."
 ],
 "both/chat.waiting": [
 "Waiting for internet",
@@ -321,13 +321,13 @@
 ],
 "both/chat.mic2": [
 "Tap Permissions, then Microphone",
-"'अनुमतियाँ', फिर 'माइक्रोफ़ोन' दबाएँ",
-"'అనుమతులు', తర్వాత 'మైక్రోఫోన్' నొక్కండి"
+"Permissions (अनुमतियाँ) दबाएँ, फिर Microphone (माइक्रोफ़ोन)",
+"Permissions (అనుమతులు) నొక్కి, తర్వాత Microphone (మైక్రోఫోన్) నొక్కండి"
 ],
 "both/chat.mic3": [
 "Tap Allow, then come back",
-"'अनुमति दें' दबाएँ और वापस आएँ",
-"'అనుమతించు' నొక్కి తిరిగి రండి"
+"Allow (अनुमति दें) दबाएँ और यहाँ वापस आएँ",
+"Allow (అనుమతించు) నొక్కి ఇక్కడికి తిరిగి రండి"
 ],
 "both/chat.openSettings": [
 "Open settings",
@@ -337,12 +337,12 @@
 "both/chat.typeInstead": [
 "Type instead",
 "लिखकर भेजें",
-"టైప్ చేస్తాను"
+"టైప్ చేసి పంపండి"
 ],
 "both/chat.solved": [
 "Solved on {day}",
-"{day} को हल हुआ",
-"{day} న పరిష్కారమైంది"
+"{day} को हल हो गया",
+"{day} న పరిష్కారం అయింది"
 ],
 "both/chat.solvedHint": [
 "Still not right? Just write below and we'll pick it up again.",
@@ -360,14 +360,14 @@
 "కొత్త ప్రశ్న"
 ],
 "both/chat.ref": [
-"Ref {number}",
-"नंबर {number}",
-"నంబర్ {number}"
+"Request {number}",
+"रिक्वेस्ट {number}",
+"రిక్వెస్ట్ {number}"
 ],
 "c/chat.somethingWrong": [
 "Something wrong with this visit?",
 "इस विज़िट में कोई परेशानी?",
-"ఈ విజిట్‌లో ఏదైనా సమస్యా?"
+"ఈ విజిట్‌లో ఏదైనా సమస్య ఉందా?"
 ],
 "c/chat.tellUsChat": [
 "Tell us in a chat",
@@ -381,8 +381,8 @@
 ],
 "both/chat.pause": [
 "Pause",
-"रोकें",
-"ఆపండి"
+"पॉज़ करें",
+"పాజ్ చేయండి"
 ],
 "both/chat.voiceLen": [
 "Voice message, {seconds} seconds",
@@ -401,7 +401,7 @@
 ],
 "both/chat.callsClosed": [
 "We take calls 10 AM–7 PM",
-"हम सुबह 10 से शाम 7 तक फ़ोन उठाते हैं",
+"हम सुबह 10 से शाम 7 तक कॉल लेते हैं",
 "ఉదయం 10 నుంచి సాయంత్రం 7 వరకు కాల్స్ తీసుకుంటాం"
 ],
 "both/chat.callsClosedBody": [
@@ -411,12 +411,12 @@
 ],
 "both/chat.earlier": [
 "Your earlier requests",
-"आपके पुराने अनुरोध",
+"आपकी पुरानी रिक्वेस्ट",
 "మీ పాత రిక్వెస్ట్‌లు"
 ],
 "both/chat.earlierSub": [
 "What you wrote before the chat, and our replies",
-"चैट से पहले आपने जो लिखा और हमारे जवाब",
+"चैट से पहले आपने जो लिखा, और हमारे जवाब",
 "చాట్‌కు ముందు మీరు రాసినవి, మా జవాబులు"
 ]
 }

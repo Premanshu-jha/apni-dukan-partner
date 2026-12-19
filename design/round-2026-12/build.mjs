@@ -81,7 +81,13 @@ for (const [n, [f, name]] of Object.entries(AREAS)) {
 fs.writeFileSync(path.join(ROOT, 'all.html'), html('Clozest, December 2026 round', screens, '<link rel="stylesheet" href="round.css">'))
 // The new words, per language, as the developers need them
 const out = {}
-for (const [app, keys] of Object.entries(fresh)) for (const [k, v] of Object.entries(keys)) out[`${app === 'c' ? 'customer' : app === 'p' ? 'partner' : 'both'}/${k}`] = { ...(changed.has(`${app}/${k}`) ? { changes: 'words of a key the app has' } : {}), ...v, kn: 'TO TRANSLATE', mr: 'TO TRANSLATE', ta: 'TO TRANSLATE' }
+// Kannada, Marathi and Tamil: strings/<lang>.json. A new word without one yet says TO TRANSLATE; strings/check.py lists it.
+const others = Object.fromEntries(['kn', 'mr', 'ta'].map((l) => [l, JSON.parse(fs.readFileSync(path.join(ROOT, 'strings', l + '.json'), 'utf8'))]))
+for (const [app, keys] of Object.entries(fresh)) for (const [k, v] of Object.entries(keys)) {
+  const id = `${app === 'c' ? 'customer' : app === 'p' ? 'partner' : 'both'}/${k}`
+  out[id] = { ...(changed.has(`${app}/${k}`) ? { changes: 'words of a key the app has' } : {}), ...v }
+  for (const l of ['kn', 'mr', 'ta']) out[id][l] = others[l][id] ?? 'TO TRANSLATE'
+}
 fs.writeFileSync(path.join(ROOT, 'strings.json'), JSON.stringify(out, null, 1) + '\n')
 const idle = Object.entries(fresh).flatMap(([a, ks]) => Object.keys(ks).map((k) => `${a}/${k}`)).filter((k) => !used.has(k))
 console.log(`${screens.length} screens, ${Object.keys(out).length} new or changed keys${idle.length ? `; not drawn: ${idle.join(', ')}` : ''}`)

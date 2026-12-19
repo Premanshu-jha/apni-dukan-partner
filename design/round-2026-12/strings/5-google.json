@@ -1,13 +1,13 @@
 {
 "c/google.button": [
 "Continue with Google",
-"Google के साथ जारी रखें",
+"Google के साथ आगे बढ़ें",
 "Google తో కొనసాగించండి"
 ],
 "c/google.fast": [
 "One tap. No code to type.",
 "एक टैप। कोई कोड नहीं लिखना।",
-"ఒక్క ట్యాప్. కోడ్ టైప్ చేయనక్కర్లేదు."
+"ఒక్కసారి నొక్కితే చాలు. కోడ్ టైప్ చేయక్కర్లేదు."
 ],
 "c/google.or": [
 "or type your email",
@@ -26,8 +26,8 @@
 ],
 "c/google.whyBody": [
 "If you lose your phone number, your email gets your account back.",
-"अगर मोबाइल नंबर खो जाए, तो ईमेल से खाता वापस मिलता है।",
-"మీ ఫోన్ నంబర్ పోతే, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది."
+"अगर आपका फ़ोन नंबर चला जाए, तो ईमेल से आपका अकाउंट वापस मिल जाता है।",
+"మీ ఫోన్ నంబర్ పోయినా, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది."
 ],
 "c/google.waiting": [
 "Checking with Google…",
@@ -37,7 +37,7 @@
 "c/google.done": [
 "Email checked: {email}",
 "ईमेल की जाँच हो गई: {email}",
-"ఈమెయిల్ సరిచూశాం: {email}"
+"ఈమెయిల్ చెక్ అయింది: {email}"
 ],
 "c/google.closed": [
 "Nothing was shared with us. Try again, or type your email below.",
@@ -46,27 +46,27 @@
 ],
 "c/google.taken": [
 "{email} is already used by another Clozest account.",
-"{email} पहले से किसी और Clozest खाते में है।",
+"{email} पहले से किसी और Clozest अकाउंट में है।",
 "{email} ఇప్పటికే వేరే Clozest అకౌంట్‌లో ఉంది."
 ],
 "c/google.takenDo": [
 "Use a different email. If that account is yours, get it back with your email.",
-"दूसरा ईमेल इस्तेमाल करें। अगर वह खाता आपका है, तो ईमेल से वापस पाएँ।",
+"दूसरा ईमेल इस्तेमाल करें। अगर वह अकाउंट आपका है, तो उसे ईमेल से वापस पाएँ।",
 "వేరే ఈమెయిల్ వాడండి. ఆ అకౌంట్ మీదే అయితే, ఈమెయిల్‌తో తిరిగి పొందండి."
 ],
 "c/google.getBack": [
 "Get that account back",
-"वह खाता वापस पाएँ",
+"वह अकाउंट वापस पाएँ",
 "ఆ అకౌంట్ తిరిగి పొందండి"
 ],
 "c/google.failed": [
 "Google isn't answering on this phone. Type your email: we send a code.",
-"इस फ़ोन पर Google जवाब नहीं दे रहा। ईमेल लिखें: हम कोड भेजेंगे।",
-"ఈ ఫోన్‌లో Google స్పందించడం లేదు. ఈమెయిల్ టైప్ చేయండి: కోడ్ పంపుతాం."
+"इस फ़ोन पर Google जवाब नहीं दे रहा। अपना ईमेल लिखें, हम कोड भेजेंगे।",
+"ఈ ఫోన్‌లో Google పని చేయడం లేదు. మీ ఈమెయిల్ టైప్ చేయండి, కోడ్ పంపుతాం."
 ],
 "c/google.stays": [
 "You still sign in with your mobile number.",
-"साइन-इन आपके मोबाइल नंबर से ही रहेगा।",
-"సైన్-ఇన్ మీ మొబైల్ నంబర్‌తోనే ఉంటుంది."
+"साइन इन पहले की तरह आपके मोबाइल नंबर से ही होगा।",
+"లాగిన్ ఎప్పటిలాగే మీ మొబైల్ నంబర్‌తోనే."
 ]
 }
