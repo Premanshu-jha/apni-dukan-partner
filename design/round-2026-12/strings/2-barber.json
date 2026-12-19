@@ -2,7 +2,7 @@
 "c/barber.title": [
 "Who would you like?",
 "आप किससे करवाना चाहेंगे?",
-"ఎవరితో చేయించుకుంటారు?"
+"ఎవరు కావాలి?"
 ],
 "c/barber.any": [
 "Any barber",
@@ -25,7 +25,7 @@
 "అందరినీ చూడండి ({count})"
 ],
 "c/barber.noneTitle": [
-"No free time with {name} this day",
+"No free time with {name} on this day",
 "इस दिन {name} के पास खाली समय नहीं",
 "ఆ రోజు {name} దగ్గర ఖాళీ టైమ్ లేదు"
 ],
@@ -55,9 +55,9 @@
 "{name} దగ్గర"
 ],
 "c/barber.ifAway": [
-"If the salon changes your barber, we tell you. You can keep, move or cancel.",
-"अगर सैलून आपका बार्बर बदले, तो हम आपको बताएँगे। आप बुकिंग वैसे ही रख सकते हैं, समय बदल सकते हैं या कैंसल कर सकते हैं।",
-"సెలూన్ మీ బార్బర్‌ని మారిస్తే, మీకు చెబుతాం. మీరు బుకింగ్ అలాగే ఉంచవచ్చు, టైమ్ మార్చవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు."
+"If the salon changes your barber, we tell you, and you choose what to do.",
+"अगर सैलून आपका बार्बर बदले, तो हम आपको बताएँगे, और क्या करना है यह आप तय करेंगे।",
+"సెలూన్ మీ బార్బర్‌ని మారిస్తే, మీకు చెబుతాం. ఏం చేయాలో మీరే ఎంచుకోవచ్చు."
 ],
 "c/barber.changedTitle": [
 "The salon changed your barber to {now}, same time.",
@@ -70,9 +70,9 @@
 "{name} దగ్గరే ఉంచండి"
 ],
 "c/barber.cancelFree": [
-"Cancel (it won't count against you)",
-"कैंसल करें (इसे आपकी गलती नहीं गिनेंगे)",
-"క్యాన్సిల్ చేయండి (మీ తప్పుగా లెక్కించం)"
+"Cancel (this won't count as a late cancel)",
+"कैंसल करें (देर से कैंसल करना नहीं गिना जाएगा)",
+"క్యాన్సిల్ చేయండి (ఆలస్యంగా చేసినట్టు లెక్కించం)"
 ],
 "c/barber.noAnswer": [
 "If you don't answer, it stays with {name}.",
@@ -105,9 +105,9 @@
 "వేరే బార్బర్‌కి ఇవ్వాలా?"
 ],
 "p/barber.giveWarn": [
-"{customer} asked for {name}. We'll tell {customer}, who can keep, move or cancel.",
-"{customer} ने {name} को चुना है। हम {customer} को बताएँगे। वे बुकिंग रख सकते हैं, समय बदल सकते हैं या कैंसल कर सकते हैं।",
-"{customer}, {name} కావాలన్నారు. మేము {customer} కి చెబుతాం. వాళ్లు బుకింగ్ ఉంచవచ్చు, టైమ్ మార్చవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు."
+"{customer} asked for {name}. We'll tell {customer}, who can keep the booking or cancel it.",
+"{customer} ने {name} को चुना है। हम {customer} को बताएँगे। वे बुकिंग रख सकते हैं या कैंसल कर सकते हैं।",
+"{customer}, {name} కావాలన్నారు. మేము {customer} కి చెబుతాం. వాళ్లు బుకింగ్ ఉంచవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు."
 ],
 "p/barber.freeAt": [
 "Free at {time}",
@@ -170,9 +170,18 @@
 "{name} దగ్గర వేరే టైమ్"
 ],
 "c/barber.tooClose": [
-"Your visit is in {minutes} minutes, so it can't be moved now.",
-"आपकी विज़िट {minutes} मिनट में है, इसलिए अब समय नहीं बदला जा सकता।",
-"మీ విజిట్‌కి ఇంకా {minutes} నిమిషాలే ఉంది, కాబట్టి ఇప్పుడు టైమ్ మార్చలేరు."
+{
+"one": "Your visit is in {count} minute, so it can't be moved now.",
+"other": "Your visit is in {count} minutes, so it can't be moved now."
+},
+{
+"one": "आपकी विज़िट {count} मिनट में है, इसलिए अब समय नहीं बदला जा सकता।",
+"other": "आपकी विज़िट {count} मिनट में है, इसलिए अब समय नहीं बदला जा सकता।"
+},
+{
+"one": "మీ విజిట్‌కి ఇంకా {count} నిమిషమే ఉంది, కాబట్టి ఇప్పుడు టైమ్ మార్చలేరు.",
+"other": "మీ విజిట్‌కి ఇంకా {count} నిమిషాలే ఉంది, కాబట్టి ఇప్పుడు టైమ్ మార్చలేరు."
+}
 ],
 "p/barber.pickOne": [
 "Pick a barber",
@@ -185,9 +194,9 @@
 "మీ బార్బర్ మారారు"
 ],
 "c/barber.msgChangedBody": [
-"{salon}: {now} instead of {old}, same time. Tap to keep, move or cancel.",
-"{salon}: {old} की जगह {now}, समय वही। बुकिंग रखने, समय बदलने या कैंसल करने के लिए टैप करें।",
-"{salon}: {old} బదులు {now}, టైమ్ అదే. బుకింగ్ ఉంచడానికి, టైమ్ మార్చడానికి లేదా క్యాన్సిల్ చేయడానికి నొక్కండి."
+"{salon}: {now} instead of {old}, same time. Tap to see your choices.",
+"{salon}: {old} की जगह {now}, समय वही। आप क्या कर सकते हैं, देखने के लिए टैप करें।",
+"{salon}: {old} బదులు {now}, టైమ్ అదే. మీరు ఏం చేయవచ్చో చూడటానికి నొక్కండి."
 ],
 "both/chat.msgReplied": [
 "Clozest support replied",

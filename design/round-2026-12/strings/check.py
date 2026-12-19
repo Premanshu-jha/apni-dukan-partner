@@ -1,4 +1,4 @@
-"""Puts every language into strings.json and checks it. Run after build.mjs, which writes kn, mr and ta as TO TRANSLATE.
+"""Checks the words in all six languages and refreshes strings.json. A new key: run build.mjs first, then this.
    python3 design/round-2026-12/strings/check.py
 hi and te live in the [en, hi, te] lists of 1-chat.json to 6-search-income.json; kn, mr and ta in <lang>.json here."""
 import json, pathlib, re, sys

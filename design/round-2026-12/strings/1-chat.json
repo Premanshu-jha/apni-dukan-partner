@@ -165,9 +165,9 @@
 "ఏం జరిగిందో చెప్పండి. ఈ చాట్ సెలూన్‌కి కనిపించదు."
 ],
 "both/chat.about": [
-"About",
-"किस बारे में",
-"దేని గురించి"
+"Your chat is about",
+"आपकी चैट इस बारे में है",
+"మీ చాట్ దీని గురించి"
 ],
 "both/chat.change": [
 "Change",
@@ -360,9 +360,9 @@
 "కొత్త ప్రశ్న"
 ],
 "both/chat.ref": [
-"Ref {number}",
-"नंबर {number}",
-"నంబర్ {number}"
+"Request {number}",
+"रिक्वेस्ट {number}",
+"రిక్వెస్ట్ {number}"
 ],
 "c/chat.somethingWrong": [
 "Something wrong with this visit?",
