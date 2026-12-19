@@ -393,6 +393,191 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "customer/google.button": {
+  "en": "Continue with Google",
+  "hi": "Google के साथ जारी रखें",
+  "te": "Google తో కొనసాగించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.fast": {
+  "en": "One tap. No code to type.",
+  "hi": "एक टैप। कोई कोड नहीं लिखना।",
+  "te": "ఒక్క ట్యాప్. కోడ్ టైప్ చేయనక్కర్లేదు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.or": {
+  "en": "or type your email",
+  "hi": "या अपना ईमेल लिखें",
+  "te": "లేదా మీ ఈమెయిల్ టైప్ చేయండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.what": {
+  "en": "We take only your email address from Google. Your mobile number stays your sign-in.",
+  "hi": "Google से हम सिर्फ़ आपका ईमेल पता लेते हैं। साइन-इन आपके मोबाइल नंबर से ही रहेगा।",
+  "te": "Google నుంచి మీ ఈమెయిల్ అడ్రస్ మాత్రమే తీసుకుంటాం. సైన్-ఇన్ మీ మొబైల్ నంబర్‌తోనే ఉంటుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.why": {
+  "en": "Why we ask",
+  "hi": "हम क्यों पूछते हैं",
+  "te": "ఎందుకు అడుగుతున్నాం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.whyBody": {
+  "en": "If you lose your phone number, your email gets your account back.",
+  "hi": "अगर मोबाइल नंबर खो जाए, तो ईमेल से खाता वापस मिलता है।",
+  "te": "మీ ఫోన్ నంబర్ పోతే, ఈమెయిల్‌తో మీ అకౌంట్ తిరిగి వస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.waiting": {
+  "en": "Checking with Google…",
+  "hi": "Google से जाँच रहे हैं…",
+  "te": "Google తో చూస్తున్నాం…",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.done": {
+  "en": "Email checked: {email}",
+  "hi": "ईमेल की जाँच हो गई: {email}",
+  "te": "ఈమెయిల్ సరిచూశాం: {email}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.backTo": {
+  "en": "Back to your booking",
+  "hi": "वापस आपकी बुकिंग पर",
+  "te": "తిరిగి మీ బుకింగ్‌కు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.closed": {
+  "en": "Nothing was shared with us. Try again, or type your email below.",
+  "hi": "हमें कुछ नहीं मिला। फिर कोशिश करें, या नीचे ईमेल लिखें।",
+  "te": "మాకు ఏమీ అందలేదు. మళ్లీ ప్రయత్నించండి, లేదా కింద ఈమెయిల్ టైప్ చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.taken": {
+  "en": "{email} is already used by another Clozest account.",
+  "hi": "{email} पहले से किसी और Clozest खाते में है।",
+  "te": "{email} ఇప్పటికే వేరే Clozest అకౌంట్‌లో ఉంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.takenDo": {
+  "en": "Use a different email. If that account is yours, get it back with your email.",
+  "hi": "दूसरा ईमेल इस्तेमाल करें। अगर वह खाता आपका है, तो ईमेल से वापस पाएँ।",
+  "te": "వేరే ఈమెయిల్ వాడండి. ఆ అకౌంట్ మీదే అయితే, ఈమెయిల్‌తో తిరిగి పొందండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.getBack": {
+  "en": "Get that account back",
+  "hi": "वह खाता वापस पाएँ",
+  "te": "ఆ అకౌంట్ తిరిగి పొందండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/google.failed": {
+  "en": "Google isn't answering on this phone. Type your email: we send a code.",
+  "hi": "इस फ़ोन पर Google जवाब नहीं दे रहा। ईमेल लिखें: हम कोड भेजेंगे।",
+  "te": "ఈ ఫోన్‌లో Google స్పందించడం లేదు. ఈమెయిల్ టైప్ చేయండి: కోడ్ పంపుతాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.near": {
+  "en": "Near you",
+  "hi": "आपके पास",
+  "te": "మీ దగ్గర్లో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.rest": {
+  "en": "Elsewhere in {city}",
+  "hi": "{city} में और जगह",
+  "te": "{city} లో ఇతర చోట్ల",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.foundName": {
+  "en": {
+   "one": "{count} salon named ‘{q}’ in {city}",
+   "other": "{count} salons named ‘{q}’ in {city}"
+  },
+  "hi": {
+   "one": "{city} में ‘{q}’ नाम का {count} सैलून",
+   "other": "{city} में ‘{q}’ नाम के {count} सैलून"
+  },
+  "te": {
+   "one": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్",
+   "other": "{city} లో ‘{q}’ పేరుతో {count} సెలూన్లు"
+  },
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.onlyFar": {
+  "en": "None near you, but here it is:",
+  "hi": "आपके पास नहीं, पर यहाँ है:",
+  "te": "మీ దగ్గర్లో లేదు, కానీ ఇక్కడ ఉంది:",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.noneTitle": {
+  "en": "No salon named ‘{q}’ in {city}",
+  "hi": "{city} में ‘{q}’ नाम का कोई सैलून नहीं",
+  "te": "{city} లో ‘{q}’ పేరుతో సెలూన్ లేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.noneBody": {
+  "en": "Check the spelling, or type only the first word.",
+  "hi": "वर्तनी देखें, या सिर्फ़ पहला शब्द लिखें।",
+  "te": "స్పెల్లింగ్ చూడండి, లేదా మొదటి పదం మాత్రమే టైప్ చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.tellUs": {
+  "en": "Ask us to add this salon",
+  "hi": "इस सैलून को जोड़ने को कहें",
+  "te": "ఈ సెలూన్‌ను చేర్చమని అడగండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/city.serviceNear": {
+  "en": "Service searches show salons near you. To find one salon anywhere in {city}, type its name.",
+  "hi": "सर्विस खोजने पर पास के सैलून दिखते हैं। {city} में कहीं का भी सैलून ढूँढने के लिए नाम लिखें।",
+  "te": "సర్వీస్‌తో వెతికితే దగ్గర్లోని సెలూన్లు కనిపిస్తాయి. {city} లో ఎక్కడి సెలూన్ అయినా పేరు టైప్ చేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "partner/help.title": {
   "changes": "words of a key the app has",
   "en": "Help",
@@ -1852,6 +2037,94 @@
   "en": "{min} to {max} seconds. Hold the phone sideways.",
   "hi": "{min} से {max} सेकंड। फ़ोन आड़ा पकड़ें।",
   "te": "{min} నుంచి {max} సెకన్లు. ఫోన్ అడ్డంగా పట్టుకోండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.month": {
+  "en": "Months",
+  "hi": "महीने",
+  "te": "నెలలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.year": {
+  "en": "Year",
+  "hi": "साल",
+  "te": "సంవత్సరం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.so": {
+  "en": "₹{amount} so far in {year}",
+  "hi": "{year} में अब तक ₹{amount}",
+  "te": "{year} లో ఇప్పటివరకు ₹{amount}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.whole": {
+  "en": "₹{amount} in {year}",
+  "hi": "{year} में ₹{amount}",
+  "te": "{year} లో ₹{amount}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.more": {
+  "en": "₹{diff} more than by this day in {year}",
+  "hi": "{year} के इस दिन तक से ₹{diff} ज़्यादा",
+  "te": "{year} లో ఈ రోజు వరకు కంటే ₹{diff} ఎక్కువ",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.best": {
+  "en": "Best month",
+  "hi": "सबसे अच्छा महीना",
+  "te": "అత్యుత్తమ నెల",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.avg": {
+  "en": "A usual month",
+  "hi": "एक आम महीना",
+  "te": "సాధారణ నెల",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.prev": {
+  "en": "Previous year",
+  "hi": "पिछला साल",
+  "te": "గత సంవత్సరం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.next": {
+  "en": "Next year",
+  "hi": "अगला साल",
+  "te": "తర్వాతి సంవత్సరం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.since": {
+  "en": "You joined Clozest in {month}, so the year starts there.",
+  "hi": "आप {month} में Clozest से जुड़े, इसलिए साल वहीं से शुरू है।",
+  "te": "మీరు {month} లో Clozest లో చేరారు, కాబట్టి సంవత్సరం అక్కడి నుంచి మొదలవుతుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/year.few": {
+  "en": "The year shows once 2 months are complete.",
+  "hi": "2 महीने पूरे होने पर साल दिखेगा।",
+  "te": "2 నెలలు పూర్తయ్యాక సంవత్సరం కనిపిస్తుంది.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
