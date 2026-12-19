@@ -549,9 +549,9 @@
 "అన్ని {count} ఫోటోలు చూడండి"
 ],
 "c/look.branchOf": [
-"{brand} · {count} branches",
-"{brand} · {count} ब्रांच",
-"{brand} · {count} బ్రాంచ్‌లు"
+"{count} branches",
+"{count} ब्रांच",
+"{count} బ్రాంచ్‌లు"
 ],
 "c/look.filter": [
 "Filter",

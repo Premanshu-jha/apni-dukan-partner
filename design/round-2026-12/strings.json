@@ -305,9 +305,9 @@
   "ta": "TO TRANSLATE"
  },
  "customer/look.branchOf": {
-  "en": "{brand} · {count} branches",
-  "hi": "{brand} · {count} ब्रांच",
-  "te": "{brand} · {count} బ్రాంచ్‌లు",
+  "en": "{count} branches",
+  "hi": "{count} ब्रांच",
+  "te": "{count} బ్రాంచ్‌లు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -453,14 +453,6 @@
   "en": "Email checked: {email}",
   "hi": "ईमेल की जाँच हो गई: {email}",
   "te": "ఈమెయిల్ సరిచూశాం: {email}",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "customer/google.backTo": {
-  "en": "Back to your booking",
-  "hi": "वापस आपकी बुकिंग पर",
-  "te": "తిరిగి మీ బుకింగ్‌కు",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

@@ -1,7 +1,7 @@
 # Round 2026-12: screens for approval
 
 Designer: Riya (Claude in that role). Plan: ROUND-2026-12-19.md. Partner main a191d22, customer main 1ce7857, admin main fc07161.
-Status: in progress. Screens are drawn per area, in order 1 to 6.
+Status: all six areas drawn, waiting for the independent review. Not shown to Premanshu yet.
 
 ## 1. Support chat (customer app, partner app, admin website)
 
@@ -9,31 +9,31 @@ Status: in progress. Screens are drawn per area, in order 1 to 6.
 
 | # | They try | What happens | Screen |
 |---|---|---|---|
-| 1 | Find help from anywhere | The header Help button and the Profile / More row open the same chat | entry |
-| 2 | Open it for the first time | A short hello and three tappable choices; typing straight away also works | first open |
-| 3 | Tap "Problem with a salon" | Pick the visit from recent visits, with photo, day and service | pick visit |
-| 4 | Has no visits | The visit step is skipped; they just write | pick visit, empty |
-| 5 | The visit is not in the list | "Another visit" loads older ones; "It is not about a visit" goes on | pick visit |
-| 6 | Picked the wrong visit | The visit card above the message box has Change and a cross | typing |
-| 7 | Go back half way through typing | The words stay as a draft on this phone | typing |
-| 8 | Send a voice message | Tap the microphone, talk, tap Stop, listen, then Send or Delete. Nothing goes out by itself | recording, check |
-| 9 | Microphone refused | Plain steps to allow it, with typing still possible | mic refused |
+| 1 | Find help from anywhere | Every Help button opens Help, with the chat as its one big choice. Links about one visit open the chat directly | 1.01, 1.03 |
+| 2 | Open it for the first time | A short hello and three tappable choices; typing straight away also works | 1.04 |
+| 3 | Tap "Problem with a salon" | Pick the visit from recent visits, with photo, day and service | 1.05 |
+| 4 | Has no visits | The visit step is skipped; they just write | 1.06 |
+| 5 | The visit is not in the list | "Show older visits" loads them; "It is not about a visit" goes on | 1.05 |
+| 6 | Picked the wrong visit | The visit card above the message box has Change and a cross | 1.07 |
+| 7 | Go back half way through typing | The words stay as a draft on this phone | 1.07 |
+| 8 | Send a voice message | Tap the microphone, talk, tap Stop, listen, then Send or Delete. Nothing goes out by itself | 1.09, 1.10 |
+| 9 | Microphone refused | Plain steps to allow it, with typing still possible | 1.18 |
 | 10 | A call comes while recording | Recording stops and what was recorded waits in the check step | spec only |
-| 11 | Send a photo, video or file | One plus button, three large choices; preview before sending | attach |
-| 12 | File too big or wrong kind | Said before upload, with the limit and what to do | attach |
-| 13 | No internet | The message waits with "Waiting for internet" and goes by itself later | offline |
-| 14 | Sending fails | The message stays, marked "Not sent", with Try again and Delete | failed |
+| 11 | Send a photo, video or file | One plus button, three large choices; preview before sending | 1.12 to 1.15 |
+| 12 | File too big or wrong kind | Said before upload, with the limit and what to do | 1.12 to 1.15 |
+| 13 | No internet | The message waits with "Waiting for internet" and goes by itself later | 1.16 |
+| 14 | Sending fails | The message stays, marked "Not sent", with Try again and Delete | 1.17 |
 | 15 | Tap Send twice | One message only (each has its own id) | backend |
-| 16 | Reply comes while the app is closed | Notification opens the chat at the reply; a dot on Help | reply |
-| 17 | Problem solved | A quiet "Solved" line; the box stays open | resolved |
-| 18 | Write again within 7 days | Same problem opens again and says so | reopened |
-| 19 | Write after 7 days | A new problem in the same chat, history still above | new ticket |
-| 20 | Scroll up to old messages | Older ones load; day labels split them; a "New message" chip brings them back down | reply |
+| 16 | Reply comes while the app is closed | Notification opens the chat at the reply; a dot on Help | 1.02, 1.11 |
+| 17 | Problem solved | A quiet "Solved" line; the box stays open | 1.19 |
+| 18 | Write again within 7 days | Same problem opens again and says so | 1.20 |
+| 19 | Write after 7 days | A new problem in the same chat, history still above | 1.21 |
+| 20 | Scroll up to old messages | Older ones load; day labels split them; a "New message" chip brings them back down | 1.02, 1.11 |
 | 21 | Two phones or two tabs | Both show the same chat; drafts stay on each phone | spec only |
 | 22 | Partner: helper, not owner | A helper has their own chat and sees only their own messages | spec only |
-| 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | screenshots |
-| 24 | Admin: two team members open one chat | The name of the person answering shows; sending takes it over with a notice | admin |
-| 25 | Admin: wants the visit, salon and history | They sit beside the conversation, or one tap away on a phone | admin |
+| 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | te-360-130 |
+| 24 | Admin: two team members open one chat | The name of the person answering shows; they leave it or take it over | 1.28 |
+| 25 | Admin: wants the visit, salon and history | They sit beside the conversation, or one tap away on a phone | 1.25 to 1.29 |
 
 ### What each screen needs from the backend
 - One chat per person and app: messages in order, each `TEXT`, `VOICE` (length in seconds), `PHOTO`, `VIDEO` or `FILE`, with the sender (me, or a team member's first name), time, and delivered/seen state. Paged, newest first.
@@ -177,3 +177,75 @@ See 4.00. Recommended: **Neighbourhood, Premium, City Brand, Big Brand**. Branch
 - Send back per photo, with reason codes the app turns into words in six languages.
 - Salon list and page for customers: level, category, photos in order, brand and branch count; filters on category and level with a count before showing.
 - Admin: approve only when every photo is good; change the level with a notice to the owner.
+
+## 5. Continue with Google, for the email step (customer app)
+
+### What people will obviously try
+
+| # | They try | What happens | Screen |
+|---|---|---|---|
+| 1 | Tap Continue with Google | Google's own window; then straight back to what they were doing | 5.01, 5.02, 5.03 |
+| 2 | Type an email instead | As today: code by email | 5.01 |
+| 3 | Close Google's window or go Back | A calm line; both ways stay | 5.04 |
+| 4 | Pick an email another account has | Use a different one, or get that account back | 5.05 |
+| 5 | Old phone, no Google services, Google down | The Google button goes; typing stays | 5.06 |
+| 6 | No internet | Today's offline words; what is typed stays | as 5.06 |
+| 7 | Think Google replaces the phone number | One line says the mobile number stays the sign-in | 5.01 |
+| 8 | Signed in, email already checked | The step never shows | as today |
+| 9 | Change the email later | The same button can sit on Change email; after the SMS code, as today | spec only |
+| 10 | Tap twice | One window | spec only |
+
+### Google's rules used ([branding page](https://developers.google.com/identity/branding-guidelines), read 19 Dec 2026)
+Light button: fill #FFFFFF, 1 px inside stroke #747775, text #1F1F1F, Google Sans Medium 14/20, 12 px before the G, 10 px after, 12 px at the end. The G in its own colours, never alone. "Continue with Google" may be translated. It is the first and widest choice on the screen. The G drawn here is a stand-in: take the file from Google's `signin-assets.zip`. Rounded corners match ours: Google ships rectangular and pill buttons, so check the final button against its assets.
+
+### Needs from the backend
+- An endpoint that takes Google's ID token, checks audience, issuer, expiry and `email_verified`, and sets the email. Answers: the user, `EMAIL_IN_USE`, `GOOGLE_TOKEN_INVALID`, `SERVICE_BUSY`.
+- Only the email is kept: no Google name, photo or id.
+- The privacy policy has to name this: Pooja.
+
+## 6. City-wide name search, and yearly income
+
+### What people will obviously try: search
+
+| # | They try | What happens | Screen |
+|---|---|---|---|
+| 1 | Type a salon's name | Near ones first, then the rest of the city with area and distance | 6.01 |
+| 2 | A salon that is only far away | Found, and said to be far | 6.02 |
+| 3 | A name that isn't there | Spelling tip, all near salons, ask us to add it | 6.03 |
+| 4 | A service word | Near only, with one line on how to reach the city | 6.04 |
+| 5 | A word that is both ("Beard" and "Beard Studio") | Near salons with the service first, then names in the city | 6.01 layout |
+| 6 | A name in Telugu or Hindi letters | Matches the salon's name as the owner typed it; other scripts don't match yet | spec only |
+| 7 | Search from a saved place in another city | That place's city is used, and named | 6.01 |
+| 8 | Filters on while searching | They apply to both groups; chips show them | 4.29 |
+| 9 | Outside any known city | The nearest city's district; else near only, as today | spec only |
+| 10 | Too many searches, no internet, one letter | Today's words | as today |
+| 11 | Open a far salon and go back | Same words, same place in the list | as today |
+
+Needs from the backend: for `q`, the salons within 2 km by name or service, and the salons in the point's city by name, each with distance, area, level, category, brand and branch count; which city it used; paging for the second group.
+
+### What people will obviously try: yearly income (Pro, owner only)
+
+| # | They try | What happens | Screen |
+|---|---|---|---|
+| 1 | Switch Months to Year | Same card; the choice is remembered on this phone | 6.05 |
+| 2 | Compare with last year | One line, up to the same day last year (none in the first year) | 6.05 |
+| 3 | Go back a year, and forward | Arrows; grey where there is nothing | 6.06 |
+| 4 | Tap a month | Goes to that month below, as today's chart does | as today |
+| 5 | Joined in the middle of a year | Said under the chart; the usual month counts only full months | 6.06 |
+| 6 | A new salon | Says when the year comes | 6.07 |
+| 7 | Read exact amounts | "See the numbers" opens the table | as today |
+| 8 | Less than last year | Same line with "less", in plain white, not red: ₹{diff} less than by this day in {year} | spec only |
+| 9 | Grow or Start | Today's locked Pro card, with the year named in it; no pop-up | today's card |
+| 10 | Helper or barber | No Dashboard, as today | as today |
+| 11 | No internet | Today's "You're offline. These are the graphs from ..." | as today |
+
+Calendar year, January to December. Needs from the backend: `year` in the dashboard answer: twelve month amounts, total, last year's total to the same day, first month, which years exist. Today it sends the last 6 months or so only.
+
+## Counting, checks and what is not drawn
+
+- All screens are in `all.html` and one page per area; each can be switched between English, Telugu and Hindi, and 360, 390, 412 and 360 with 130% text. Screenshots: `screenshots/<set>/<id>.jpg`, for en at 360, 390 and 412, hi at 360, te at 360 and te at 360 with 130% text. Admin screens are English only.
+- The build stops on an unknown word, a missing translation, a placeholder that differs, or a word that clashes with one in the app. The screenshot run checks every screen for overflow, cut text, touch targets under 48 px and contrast under 4.5 to 1. Words on photos were checked by eye.
+- Exempt from 48 px: today's top bar (44 px, already live).
+- New and changed words: `strings.json`, with Hindi and Telugu **drafts** for Lakshmi to check; Kannada, Marathi and Tamil are marked TO TRANSLATE.
+- Every name of a person, salon or brand is made up, and every photo is drawn. Wordings in chats are examples.
+- Not drawn, because they are today's screens: offline lists, "too many searches", pausing, plans.
