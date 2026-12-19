@@ -89,7 +89,7 @@
  "customer/barber.bestAt": "{services} मध्ये तरबेज",
  "customer/barber.seeAll": "सगळे {count} पहा",
  "customer/barber.noneTitle": "त्या दिवशी {name} कडे मोकळी वेळ नाही",
- "customer/barber.noneBody": "कोणाकडेही असलेल्या वेळा पहा, किंवा {name} मोकळे असतील तो पुढचा दिवस पहा.",
+ "customer/barber.noneBody": "कोणाच्याही मोकळ्या वेळा पहा, किंवा {name} मोकळे असतील तो पुढचा दिवस पहा.",
  "customer/barber.showAny": "कोणाच्याही वेळा दाखवा",
  "customer/barber.nextDay": "{name}: {day}",
  "customer/barber.taken": "{name} कडची ती वेळ आत्ताच कोणीतरी बुक केली. दुसरी वेळ निवडा, किंवा 'कोणीही' निवडा.",
@@ -150,12 +150,12 @@
  "both/kind.other": "इतर",
  "both/level.local": "एरियातले सलून",
  "both/level.premium": "प्रीमियम",
- "both/level.city": "शहरातला ब्रँड",
+ "both/level.city": "सिटी ब्रँड",
  "both/level.big": "मोठा ब्रँड",
- "both/level.localSub": "आसपासच्या लोकांना माहीत असलेले सलून",
+ "both/level.localSub": "घराजवळचे सलून",
  "both/level.premiumSub": "AC, आतून स्टायलिश, एक किंवा दोन सलून",
  "both/level.citySub": "एकच नाव, 3 ते 9 शाखा",
- "both/level.bigSub": "प्रसिद्ध नाव, 10 किंवा जास्त शाखा",
+ "both/level.bigSub": "एकच नाव, 10 किंवा जास्त शाखा",
  "partner/sign.readyPhotos": "फोटो आणि एक छोटा व्हिडिओ काढावा लागेल",
  "partner/sign.readyPhotosBody": "तुमचा, समोरचा, आतले 2 ते 6 फोटो, आणि {min}–{max} सेकंदांचा व्हिडिओ. लाईट चालू ठेवा.",
  "partner/sign.readyNoVisit": "कोणालाही तुमच्याकडे यायची गरज नाही",
@@ -351,5 +351,5 @@
  "partner/year.few": "2 महिने पूर्ण झाल्यावर वर्ष दिसेल.",
  "partner/year.moreSame": "{from} ते {to}: मागच्या वर्षापेक्षा ₹{diff} जास्त",
  "partner/year.lessSame": "{from} ते {to}: मागच्या वर्षापेक्षा ₹{diff} कमी",
- "customer/google.notProven": "Google ला या ईमेलची खात्री देता आली नाही. खाली टाइप करा, आम्ही कोड पाठवतो."
+ "customer/google.notProven": "Google ला हा ईमेल कन्फर्म करता आला नाही. तो खाली टाइप करा, आम्ही कोड पाठवतो."
 }

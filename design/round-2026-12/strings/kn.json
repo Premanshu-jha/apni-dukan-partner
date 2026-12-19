@@ -89,7 +89,7 @@
  "customer/barber.bestAt": "{services} ಚೆನ್ನಾಗಿ ಮಾಡುತ್ತಾರೆ",
  "customer/barber.seeAll": "ಎಲ್ಲರನ್ನೂ ನೋಡಿ ({count})",
  "customer/barber.noneTitle": "ಆ ದಿನ {name} ಅವರ ಹತ್ತಿರ ಖಾಲಿ ಸಮಯ ಇಲ್ಲ",
- "customer/barber.noneBody": "ಯಾರೇ ಆದರೂ ಸರಿ ಎಂದು ಸಮಯ ನೋಡಿ, ಅಥವಾ {name} ಖಾಲಿ ಇರುವ ಮುಂದಿನ ದಿನ ನೋಡಿ.",
+ "customer/barber.noneBody": "ಯಾರ ಹತ್ತಿರವಾದರೂ ಇರುವ ಸಮಯ ನೋಡಿ, ಅಥವಾ {name} ಖಾಲಿ ಇರುವ ಮುಂದಿನ ದಿನ ನೋಡಿ.",
  "customer/barber.showAny": "ಎಲ್ಲರ ಸಮಯ ತೋರಿಸಿ",
  "customer/barber.nextDay": "{name}: {day}",
  "customer/barber.taken": "{name} ಅವರ ಆ ಸಮಯವನ್ನು ಈಗಷ್ಟೇ ಬೇರೆಯವರು ಬುಕ್ ಮಾಡಿದ್ದಾರೆ. ಬೇರೆ ಸಮಯ ಆರಿಸಿ, ಅಥವಾ 'ಯಾರೇ ಆಗಲಿ' ಆರಿಸಿ.",
@@ -152,10 +152,10 @@
  "both/level.premium": "ಪ್ರೀಮಿಯಂ",
  "both/level.city": "ಸಿಟಿ ಬ್ರ್ಯಾಂಡ್",
  "both/level.big": "ದೊಡ್ಡ ಬ್ರ್ಯಾಂಡ್",
- "both/level.localSub": "ಅಕ್ಕಪಕ್ಕದವರಿಗೆ ಗೊತ್ತಿರುವ ಸಲೂನ್",
+ "both/level.localSub": "ಮನೆ ಹತ್ತಿರದ ಸಲೂನ್",
  "both/level.premiumSub": "AC, ಒಳಗೆ ಸ್ಟೈಲಿಶ್, ಒಂದು ಅಥವಾ ಎರಡು ಸಲೂನ್",
  "both/level.citySub": "ಒಂದೇ ಹೆಸರು, 3 ರಿಂದ 9 ಬ್ರ್ಯಾಂಚ್‌ಗಳು",
- "both/level.bigSub": "ಎಲ್ಲರಿಗೂ ಗೊತ್ತಿರುವ ಹೆಸರು, 10 ಅಥವಾ ಹೆಚ್ಚು ಬ್ರ್ಯಾಂಚ್‌ಗಳು",
+ "both/level.bigSub": "ಒಂದೇ ಹೆಸರು, 10 ಅಥವಾ ಹೆಚ್ಚು ಬ್ರ್ಯಾಂಚ್‌ಗಳು",
  "partner/sign.readyPhotos": "ಫೋಟೋಗಳು ಮತ್ತು ಒಂದು ಚಿಕ್ಕ ವೀಡಿಯೊ ತೆಗೆಯಬೇಕು",
  "partner/sign.readyPhotosBody": "ನಿಮ್ಮ ಫೋಟೋ, ಮುಂಭಾಗ, ಒಳಗಿನ 2 ರಿಂದ 6 ಫೋಟೋ, ಮತ್ತು {min}–{max} ಸೆಕೆಂಡ್‌ಗಳ ವೀಡಿಯೊ. ಲೈಟ್ ಆನ್ ಇರಲಿ.",
  "partner/sign.readyNoVisit": "ಯಾರೂ ನಿಮ್ಮಲ್ಲಿಗೆ ಬರಬೇಕಿಲ್ಲ",
@@ -351,5 +351,5 @@
  "partner/year.few": "2 ತಿಂಗಳು ಪೂರ್ತಿಯಾದ ಮೇಲೆ ವರ್ಷದ ಲೆಕ್ಕ ಕಾಣುತ್ತದೆ.",
  "partner/year.moreSame": "{from} ರಿಂದ {to}: ಹೋದ ವರ್ಷಕ್ಕಿಂತ ₹{diff} ಹೆಚ್ಚು",
  "partner/year.lessSame": "{from} ರಿಂದ {to}: ಹೋದ ವರ್ಷಕ್ಕಿಂತ ₹{diff} ಕಡಿಮೆ",
- "customer/google.notProven": "ಈ ಇಮೇಲ್ ಅನ್ನು Google ಖಚಿತಪಡಿಸಲು ಆಗಲಿಲ್ಲ. ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ, ನಾವು ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ."
+ "customer/google.notProven": "ಈ ಇಮೇಲ್ ಅನ್ನು ಕನ್ಫರ್ಮ್ ಮಾಡಲು Google ಗೆ ಆಗಲಿಲ್ಲ. ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ, ನಾವು ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ."
 }

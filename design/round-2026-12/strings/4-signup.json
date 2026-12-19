@@ -26,7 +26,7 @@
 ],
 "both/level.local": [
 "Neighbourhood",
-"मोहल्ले का सैलून",
+"पड़ोस का सैलून",
 "ఏరియా సెలూన్"
 ],
 "both/level.premium": [
@@ -36,7 +36,7 @@
 ],
 "both/level.city": [
 "City Brand",
-"शहर का ब्रांड",
+"सिटी ब्रांड",
 "సిటీ బ్రాండ్"
 ],
 "both/level.big": [
@@ -45,9 +45,9 @@
 "పెద్ద బ్రాండ్"
 ],
 "both/level.localSub": [
-"The salon people nearby know",
-"आस-पास के लोगों का जाना-पहचाना",
-"చుట్టుపక్కల వారికి తెలిసిన సెలూన్"
+"The salon close to home",
+"घर के पास वाला सैलून",
+"ఇంటి దగ్గరి సెలూన్"
 ],
 "both/level.premiumSub": [
 "AC, stylish inside, one or two salons",
@@ -60,9 +60,9 @@
 "ఒకే పేరు, 3 నుంచి 9 బ్రాంచ్‌లు"
 ],
 "both/level.bigSub": [
-"A famous name, 10 or more branches",
-"मशहूर नाम, 10 या ज़्यादा ब्रांच",
-"అందరికీ తెలిసిన పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు"
+"One name, 10 or more branches",
+"एक नाम, 10 या ज़्यादा ब्रांच",
+"ఒకే పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు"
 ],
 "p/sign.readyPhotos": [
 "You'll take photos and a short video",
@@ -485,7 +485,7 @@
 ],
 "p/sign.levelSet": [
 "Shown to customers as {level}",
-"ग्राहकों को {level} दिखेगा",
+"ग्राहकों को ऐसे दिखेगा: {level}",
 "కస్టమర్లకు {level} గా కనిపిస్తుంది"
 ],
 "p/sign.oldTitle": [
