@@ -120,6 +120,174 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
+ "customer/barber.title": {
+  "en": "Who would you like?",
+  "hi": "आप किससे करवाना चाहेंगे?",
+  "te": "ఎవరితో చేయించుకుంటారు?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.any": {
+  "en": "Any barber",
+  "hi": "कोई भी नाई",
+  "te": "ఎవరైనా సరే",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.anySub": {
+  "en": "Most free times",
+  "hi": "सबसे ज़्यादा खाली समय",
+  "te": "ఎక్కువ ఖాళీ సమయాలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.bestAt": {
+  "en": "Best at {services}",
+  "hi": "{services} में माहिर",
+  "te": "{services} లో నేర్పరి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.timesOf": {
+  "en": "Free times with {name}",
+  "hi": "{name} के खाली समय",
+  "te": "{name} ఖాళీ సమయాలు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.seeAll": {
+  "en": "See all {count}",
+  "hi": "सभी {count} देखें",
+  "te": "అందరూ ({count})",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.noneTitle": {
+  "en": "No free time with {name} this day",
+  "hi": "इस दिन {name} के पास खाली समय नहीं",
+  "te": "ఈ రోజు {name} దగ్గర ఖాళీ సమయం లేదు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.noneBody": {
+  "en": "See times with any barber, or {name}'s next free day.",
+  "hi": "किसी भी नाई का समय देखें, या {name} का अगला खाली दिन।",
+  "te": "ఎవరైనా బార్బర్ సమయాలు చూడండి, లేదా {name} తర్వాతి ఖాళీ రోజు చూడండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.showAny": {
+  "en": "Show any barber's times",
+  "hi": "किसी भी नाई का समय दिखाएँ",
+  "te": "ఎవరైనా బార్బర్ సమయాలు చూపించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.nextDay": {
+  "en": "{name}: {day}",
+  "hi": "{name}: {day}",
+  "te": "{name}: {day}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.taken": {
+  "en": "Someone just booked that time with {name}. Pick another time, or any barber.",
+  "hi": "{name} का वह समय अभी किसी ने बुक कर लिया। दूसरा समय या कोई भी नाई चुनें।",
+  "te": "{name} తో ఆ సమయాన్ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే సమయం, లేదా ఎవరైనా బార్బర్‌ను ఎంచుకోండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.with": {
+  "en": "With {name}",
+  "hi": "{name} के साथ",
+  "te": "{name} తో",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.ifAway": {
+  "en": "If {name} can't make it, we tell you first. You can keep, move or cancel.",
+  "hi": "अगर {name} न आ पाएँ, तो हम आपको पहले बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
+  "te": "{name} రాలేకపోతే, ముందే మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.changedTitle": {
+  "en": "{old} can't make it. {now} is free at your time.",
+  "hi": "{old} नहीं आ पाएँगे। आपके समय पर {now} खाली हैं।",
+  "te": "{old} రాలేరు. మీ సమయానికి {now} ఖాళీగా ఉన్నారు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.changedBody": {
+  "en": "The salon changed your barber. Is this OK?",
+  "hi": "सैलून ने आपका नाई बदला है। क्या यह ठीक है?",
+  "te": "సెలూన్ మీ బార్బర్‌ను మార్చింది. ఇది సరేనా?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.keep": {
+  "en": "Keep it with {name}",
+  "hi": "{name} के साथ रखें",
+  "te": "{name} తో ఉంచండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.move": {
+  "en": "Move to another time",
+  "hi": "दूसरे समय पर बदलें",
+  "te": "వేరే సమయానికి మార్చండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.cancelFree": {
+  "en": "Cancel (it won't count against you)",
+  "hi": "रद्द करें (आपके खिलाफ़ नहीं गिना जाएगा)",
+  "te": "రద్దు చేయండి (మీకు వ్యతిరేకంగా లెక్కించం)",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.noAnswer": {
+  "en": "If you don't answer, it stays with {name}.",
+  "hi": "जवाब नहीं देंगे तो {name} के साथ ही रहेगा।",
+  "te": "మీరు జవాబివ్వకపోతే, {name} తోనే ఉంటుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.kept": {
+  "en": "Done. See you with {name}.",
+  "hi": "हो गया। {name} आपसे मिलेंगे।",
+  "te": "సరే. {name} మిమ్మల్ని కలుస్తారు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.gone": {
+  "en": "{name} isn't taking bookings here any more. We chose any barber for you.",
+  "hi": "{name} अब यहाँ बुकिंग नहीं लेते। हमने 'कोई भी नाई' चुन दिया है।",
+  "te": "{name} ఇక్కడ ఇప్పుడు బుకింగ్‌లు తీసుకోవడం లేదు. 'ఎవరైనా సరే' ఎంచుకున్నాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
  "partner/help.title": {
   "changes": "words of a key the app has",
   "en": "Help",
@@ -173,6 +341,118 @@
   "en": "The app, your account, anything",
   "hi": "ऐप, आपका खाता, कुछ भी",
   "te": "యాప్, మీ అకౌంట్, ఏదైనా",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.asked": {
+  "en": "Asked for {name}",
+  "hi": "{name} को चुना",
+  "te": "{name} ను అడిగారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.askedLong": {
+  "en": "The customer asked for {name}",
+  "hi": "ग्राहक ने {name} को चुना है",
+  "te": "కస్టమర్ {name} ను అడిగారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.giveTitle": {
+  "en": "Give it to another barber?",
+  "hi": "दूसरे नाई को दें?",
+  "te": "వేరే బార్బర్‌కు ఇవ్వాలా?",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.giveWarn": {
+  "en": "{customer} asked for {name}. We'll tell {customer}, who can keep, move or cancel.",
+  "hi": "{customer} ने {name} को चुना है। हम {customer} को बताएँगे; वे रख, बदल या रद्द कर सकते हैं।",
+  "te": "{customer}, {name} ను అడిగారు. మేము {customer} కు చెబుతాం; వారు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.freeAt": {
+  "en": "Free at {time}",
+  "hi": "{time} पर खाली",
+  "te": "{time} కి ఖాళీ",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.bestAt": {
+  "en": "Best at",
+  "hi": "सबसे माहिर",
+  "te": "ఎందులో నేర్పరి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.bestHint": {
+  "en": "Tap up to 3. Customers see them when they choose a barber. You can leave this empty.",
+  "hi": "3 तक चुनें। नाई चुनते समय ग्राहक इन्हें देखेंगे। खाली भी छोड़ सकते हैं।",
+  "te": "3 వరకు నొక్కండి. బార్బర్‌ను ఎంచుకునేటప్పుడు కస్టమర్లకు కనిపిస్తాయి. ఖాళీగా వదిలేయవచ్చు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.bestFull": {
+  "en": "That's 3. Tap one to take it off first.",
+  "hi": "3 हो गए। पहले एक हटाएँ।",
+  "te": "3 అయ్యాయి. ముందు ఒకటి తీసేయండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.bestCount": {
+  "en": "{count} of 3",
+  "hi": "3 में से {count}",
+  "te": "3 లో {count}",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.bestNoServices": {
+  "en": "First tick the services {name} does, below.",
+  "hi": "पहले नीचे {name} की सर्विस चुनें।",
+  "te": "ముందు కింద {name} చేసే సర్వీసులను ఎంచుకోండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.customersSee": {
+  "en": "What customers see",
+  "hi": "ग्राहकों को ऐसा दिखेगा",
+  "te": "కస్టమర్లకు ఇలా కనిపిస్తుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.addPhoto": {
+  "en": "Add a photo",
+  "hi": "फ़ोटो जोड़ें",
+  "te": "ఫోటో జోడించండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.photoOk": {
+  "en": "Ask {name} before you add a photo.",
+  "hi": "फ़ोटो जोड़ने से पहले {name} से पूछें।",
+  "te": "ఫోటో జోడించే ముందు {name} ను అడగండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.photoWhy": {
+  "en": "Customers choose a barber by photo. Add one for {name}.",
+  "hi": "ग्राहक फ़ोटो देखकर नाई चुनते हैं। {name} की फ़ोटो जोड़ें।",
+  "te": "కస్టమర్లు ఫోటో చూసి బార్బర్‌ను ఎంచుకుంటారు. {name} ఫోటో జోడించండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

@@ -1,0 +1,177 @@
+{
+"c/barber.title": [
+"Who would you like?",
+"आप किससे करवाना चाहेंगे?",
+"ఎవరితో చేయించుకుంటారు?"
+],
+"c/barber.any": [
+"Any barber",
+"कोई भी नाई",
+"ఎవరైనా సరే"
+],
+"c/barber.anySub": [
+"Most free times",
+"सबसे ज़्यादा खाली समय",
+"ఎక్కువ ఖాళీ సమయాలు"
+],
+"c/barber.bestAt": [
+"Best at {services}",
+"{services} में माहिर",
+"{services} లో నేర్పరి"
+],
+"c/barber.timesOf": [
+"Free times with {name}",
+"{name} के खाली समय",
+"{name} ఖాళీ సమయాలు"
+],
+"c/barber.seeAll": [
+"See all {count}",
+"सभी {count} देखें",
+"అందరూ ({count})"
+],
+"c/barber.noneTitle": [
+"No free time with {name} this day",
+"इस दिन {name} के पास खाली समय नहीं",
+"ఈ రోజు {name} దగ్గర ఖాళీ సమయం లేదు"
+],
+"c/barber.noneBody": [
+"See times with any barber, or {name}'s next free day.",
+"किसी भी नाई का समय देखें, या {name} का अगला खाली दिन।",
+"ఎవరైనా బార్బర్ సమయాలు చూడండి, లేదా {name} తర్వాతి ఖాళీ రోజు చూడండి."
+],
+"c/barber.showAny": [
+"Show any barber's times",
+"किसी भी नाई का समय दिखाएँ",
+"ఎవరైనా బార్బర్ సమయాలు చూపించండి"
+],
+"c/barber.nextDay": [
+"{name}: {day}",
+"{name}: {day}",
+"{name}: {day}"
+],
+"c/barber.taken": [
+"Someone just booked that time with {name}. Pick another time, or any barber.",
+"{name} का वह समय अभी किसी ने बुक कर लिया। दूसरा समय या कोई भी नाई चुनें।",
+"{name} తో ఆ సమయాన్ని ఇప్పుడే ఎవరో బుక్ చేశారు. వేరే సమయం, లేదా ఎవరైనా బార్బర్‌ను ఎంచుకోండి."
+],
+"c/barber.with": [
+"With {name}",
+"{name} के साथ",
+"{name} తో"
+],
+"c/barber.ifAway": [
+"If {name} can't make it, we tell you first. You can keep, move or cancel.",
+"अगर {name} न आ पाएँ, तो हम आपको पहले बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
+"{name} రాలేకపోతే, ముందే మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు."
+],
+"c/barber.changedTitle": [
+"{old} can't make it. {now} is free at your time.",
+"{old} नहीं आ पाएँगे। आपके समय पर {now} खाली हैं।",
+"{old} రాలేరు. మీ సమయానికి {now} ఖాళీగా ఉన్నారు."
+],
+"c/barber.changedBody": [
+"The salon changed your barber. Is this OK?",
+"सैलून ने आपका नाई बदला है। क्या यह ठीक है?",
+"సెలూన్ మీ బార్బర్‌ను మార్చింది. ఇది సరేనా?"
+],
+"c/barber.keep": [
+"Keep it with {name}",
+"{name} के साथ रखें",
+"{name} తో ఉంచండి"
+],
+"c/barber.move": [
+"Move to another time",
+"दूसरे समय पर बदलें",
+"వేరే సమయానికి మార్చండి"
+],
+"c/barber.cancelFree": [
+"Cancel (it won't count against you)",
+"रद्द करें (आपके खिलाफ़ नहीं गिना जाएगा)",
+"రద్దు చేయండి (మీకు వ్యతిరేకంగా లెక్కించం)"
+],
+"c/barber.noAnswer": [
+"If you don't answer, it stays with {name}.",
+"जवाब नहीं देंगे तो {name} के साथ ही रहेगा।",
+"మీరు జవాబివ్వకపోతే, {name} తోనే ఉంటుంది."
+],
+"c/barber.kept": [
+"Done. See you with {name}.",
+"हो गया। {name} आपसे मिलेंगे।",
+"సరే. {name} మిమ్మల్ని కలుస్తారు."
+],
+"c/barber.gone": [
+"{name} isn't taking bookings here any more. We chose any barber for you.",
+"{name} अब यहाँ बुकिंग नहीं लेते। हमने 'कोई भी नाई' चुन दिया है।",
+"{name} ఇక్కడ ఇప్పుడు బుకింగ్‌లు తీసుకోవడం లేదు. 'ఎవరైనా సరే' ఎంచుకున్నాం."
+],
+"p/barber.asked": [
+"Asked for {name}",
+"{name} को चुना",
+"{name} ను అడిగారు"
+],
+"p/barber.askedLong": [
+"The customer asked for {name}",
+"ग्राहक ने {name} को चुना है",
+"కస్టమర్ {name} ను అడిగారు"
+],
+"p/barber.giveTitle": [
+"Give it to another barber?",
+"दूसरे नाई को दें?",
+"వేరే బార్బర్‌కు ఇవ్వాలా?"
+],
+"p/barber.giveWarn": [
+"{customer} asked for {name}. We'll tell {customer}, who can keep, move or cancel.",
+"{customer} ने {name} को चुना है। हम {customer} को बताएँगे; वे रख, बदल या रद्द कर सकते हैं।",
+"{customer}, {name} ను అడిగారు. మేము {customer} కు చెబుతాం; వారు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు."
+],
+"p/barber.freeAt": [
+"Free at {time}",
+"{time} पर खाली",
+"{time} కి ఖాళీ"
+],
+"p/barber.bestAt": [
+"Best at",
+"सबसे माहिर",
+"ఎందులో నేర్పరి"
+],
+"p/barber.bestHint": [
+"Tap up to 3. Customers see them when they choose a barber. You can leave this empty.",
+"3 तक चुनें। नाई चुनते समय ग्राहक इन्हें देखेंगे। खाली भी छोड़ सकते हैं।",
+"3 వరకు నొక్కండి. బార్బర్‌ను ఎంచుకునేటప్పుడు కస్టమర్లకు కనిపిస్తాయి. ఖాళీగా వదిలేయవచ్చు."
+],
+"p/barber.bestFull": [
+"That's 3. Tap one to take it off first.",
+"3 हो गए। पहले एक हटाएँ।",
+"3 అయ్యాయి. ముందు ఒకటి తీసేయండి."
+],
+"p/barber.bestCount": [
+"{count} of 3",
+"3 में से {count}",
+"3 లో {count}"
+],
+"p/barber.bestNoServices": [
+"First tick the services {name} does, below.",
+"पहले नीचे {name} की सर्विस चुनें।",
+"ముందు కింద {name} చేసే సర్వీసులను ఎంచుకోండి."
+],
+"p/barber.customersSee": [
+"What customers see",
+"ग्राहकों को ऐसा दिखेगा",
+"కస్టమర్లకు ఇలా కనిపిస్తుంది"
+],
+"p/barber.addPhoto": [
+"Add a photo",
+"फ़ोटो जोड़ें",
+"ఫోటో జోడించండి"
+],
+"p/barber.photoOk": [
+"Ask {name} before you add a photo.",
+"फ़ोटो जोड़ने से पहले {name} से पूछें।",
+"ఫోటో జోడించే ముందు {name} ను అడగండి."
+],
+"p/barber.photoWhy": [
+"Customers choose a barber by photo. Add one for {name}.",
+"ग्राहक फ़ोटो देखकर नाई चुनते हैं। {name} की फ़ोटो जोड़ें।",
+"కస్టమర్లు ఫోటో చూసి బార్బర్‌ను ఎంచుకుంటారు. {name} ఫోటో జోడించండి."
+]
+}
