@@ -83,3 +83,49 @@ Status: in progress. Screens are drawn per area, in order 1 to 6.
 - Giving an asked-for booking to another barber sends the customer a notification and sets `barberChange {from, to, answered}`; answers KEEP, MOVE, CANCEL; cancel from there is free.
 - Staff: `bestAt` up to 3, only services the barber does; the owner only.
 - The barber's photo is now seen by customers, so the partner screen asks the owner to ask the barber first.
+
+## 3. Walk-ins and WhatsApp (partner app, Grow, Pro and the trial)
+
+### What people will obviously try
+
+| # | They try | What happens | Screen |
+|---|---|---|---|
+| 1 | Add a walk-in with a number | The question shows, not ticked. No number: no question | 3.01 |
+| 2 | Tick, then change the number | The tick and the birthday clear (today's rule) | spec only |
+| 3 | The customer said yes before the thank-you was added | Ask again; their older yes still covers reminders and birthday | 3.03 |
+| 4 | Said yes to these words before | One line, no tick (today) | today's screen |
+| 5 | See who is due | A card on Today, and a row in Customers on every day | 3.04, 3.05 |
+| 6 | Send to everybody | All are ticked: See who, Next, Send. Three taps | 3.05, 3.07 |
+| 7 | Leave someone out | Untick; the top tick shows a dash | 3.06 |
+| 8 | Untick all | The button says "Pick at least one customer" | 3.19 |
+| 9 | Change the words | Not possible. Three wordings to choose from | 3.07 |
+| 10 | Tap Send twice, or on two phones | Sent once: each customer is due once until their next visit | backend |
+| 11 | Leave after sending | The result fills in by itself; "Last sent" opens it again | 3.09, 3.10 |
+| 12 | Send late in the evening or early morning | Goes after 10 AM; the same "go tomorrow" screen says so | 3.16 |
+| 13 | A number not on WhatsApp | Said per person; not counted against the month | 3.10 |
+| 14 | A customer replied STOP | Out of the list for good; their page says it; only they can undo it | 3.10, 3.11 |
+| 15 | Month used up | When new ones come, and the pack | 3.12 |
+| 16 | 12 picked, 5 left | They choose which; nothing goes by itself | 3.13 |
+| 17 | The day's limit is reached | 8 today, 4 tomorrow by themselves; can be stopped | 3.16 |
+| 18 | Nobody is due | Says how names get here | 3.17 |
+| 19 | No internet | Nothing sent, the choice kept | 3.18 |
+| 20 | A helper opens it | Can send; can't buy | 3.20 |
+| 21 | A barber opens it | Not shown to barbers | spec only |
+| 22 | Start plan | Not shown; today's one card "More with a bigger plan" names it | today's screen |
+| 23 | A due customer books or walks in before the send | Drops out of the list | backend |
+| 24 | A due customer installs the app | Drops out; the app reminds them | backend |
+
+### Wording status
+- Wording 1 is the come-back text in docs/policy/drafts.md (design/policy-plans). The text Meta actually received as `clozest_come_back_a` is in a project document I could not open: compare before building.
+- Wordings 2 and 3 are **my drafts**: they need Pooja's check, then Meta's approval. Until then only wording 1 may show, with no choice. The link line follows the plan: `https://clozest.in/?from=<shop code>`. The privacy link in the older draft is left out here because the plan doesn't name it: Pooja to confirm.
+- Template languages decide which language a customer gets; the preview must show that one, not the owner's.
+
+### Needs from the backend
+- `whatsappOk` with the new words' version; state `YES_OLD_WORDS` when the yes is older than the thank-you.
+- Due list: name, last service, last visit, sorted longest away first, with the total, the month's messages left and the pack's left.
+- Wordings: id, exact text per language, approved or not.
+- Send: customer ids, wording id, a client id. Answer: how many go now, how many tomorrow. All or nothing on failure. Error `NOT_ENOUGH_MESSAGES {left}`.
+- Result: counts and per customer `ON_THE_WAY`, `DELIVERED`, `NOT_ON_WHATSAPP`, `NOT_REACHED`, `STOPPED`, `TOMORROW`; "came back" = a visit after the message.
+- Stop the ones waiting for tomorrow.
+- Pack: one-time payment, 100 messages, owner only; off until Meta's 2,000-a-day level.
+- Assumption to confirm with MSG91's bill: a message that fails isn't charged, so it isn't counted.
