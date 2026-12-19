@@ -54,10 +54,11 @@ export function words(app, lang) {
       if (typeof vars.count !== 'number') throw new Error(`${key}: needs count`)
       v = v[new Intl.PluralRules(lang).select(vars.count)] ?? v.other
     }
-    return esc(v.replace(/\{(\w+)\}/g, (_, name) => {
+    // Values come from t() or t.d(), so they are escaped already
+    return esc(v).replace(/\{(\w+)\}/g, (_, name) => {
       if (vars[name] === undefined) throw new Error(`${key} (${lang}): {${name}} not filled`)
       return String(vars[name])
-    }))
+    })
   }
   t.lang = lang
   t.app = app
@@ -147,7 +148,7 @@ export function tabs(t, at, body, { initial = 'A', dot = false, badge = 0 } = {}
   const c = t.app === 'c'
   const list = c ? [['home', 'app.tabHome'], ['bookings', 'app.tabBookings'], ['you', 'app.tabProfile']] : [['today', 'app.tabToday'], ['chart', 'dash.tab'], ['bookings', 'app.tabBookings'], ['salon', 'app.tabSalon'], ['you', 'app.tabMore']]
   return `<div class="flex flex-1 flex-col"><header data-today class="relative z-20 flex h-[56px] items-center justify-between gap-[8px] bg-surface px-[12px] shadow-bar"><span class="flex shrink-0 flex-col items-start"><img src="brand/logo-on-dark.svg" alt="Clozest" class="block h-[28px] w-auto"><span class="mt-[2px] font-display text-[10px] leading-none font-medium tracking-wide text-muted ${c ? '' : 'uppercase'}">${c ? 'Near You. For You.' : t('auth.brandPartner')}</span></span>
-<span class="flex shrink-0 items-center gap-[4px]"><button type="button" class="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-line px-[10px] text-link">${icon('globe', 18)}<span class="text-xs font-semibold">${{ en: 'EN', hi: 'हि', te: 'తె' }[t.lang]}</span></button>${helpPill(t, dot)}<button type="button" class="relative flex h-[44px] w-[44px] items-center justify-center rounded-full text-link" aria-label="${t('notifications.bell')}">${icon('bell')}${badge ? `<span class="absolute top-[2px] right-[2px] min-w-[18px] rounded-full bg-accent px-1 text-center text-[11px] leading-[18px] font-bold text-action-ink">${badge}</span>` : ''}</button><span class="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-brand font-semibold text-brand-ink">${initial}</span></span></header>
+<span class="flex shrink-0 items-center gap-[4px]"><button type="button" class="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-line px-[10px] text-link">${icon('globe', 18)}<span class="text-xs font-semibold">${{ en: 'EN', hi: 'हि', te: 'తె' }[t.lang]}</span></button>${helpPill(t, dot)}<button type="button" class="relative flex h-[44px] w-[44px] items-center justify-center rounded-full text-link" aria-label="${c ? t('notifications.messages') : t('notifications.bell')}">${icon('bell')}${badge ? `<span class="absolute top-[2px] right-[2px] min-w-[18px] rounded-full bg-accent px-1 text-center text-[11px] leading-[18px] font-bold text-action-ink">${badge}</span>` : ''}</button><span class="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-brand font-semibold text-brand-ink">${initial}</span></span></header>
 <main class="flex flex-1 flex-col gap-4 px-4 pt-3 pb-5">${body}</main><nav data-today class="grid bg-surface px-1 shadow-bar-up" style="grid-template-columns:repeat(${list.length},${c ? 'minmax(0,1fr)' : 'auto'})">${list.map(([ic, k]) => `<span class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-center text-xs leading-tight ${ic === at ? 'font-semibold text-link' : 'text-muted'}">${icon(ic)}<span class="flex flex-col items-center gap-0.5">${t(k)}<span class="h-[3px] w-full rounded-full ${ic === at ? 'bg-link' : 'bg-transparent'}"></span></span></span>`).join('')}</nav></div>`
 }
 /** A sheet that slides up over a screen (Sheet in ui.tsx) */

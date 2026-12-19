@@ -17,6 +17,7 @@ const AREAS = {
   4: ['signup', 'Salon sign-up and photos'], 5: ['google', 'Continue with Google'], 6: ['search-income', 'Search the city, yearly income'],
 }
 for (const f of fs.readdirSync(path.join(ROOT, 'areas')).sort()) await import(`./areas/${f}`)
+screens.sort((a, b) => a.area - b.area || parseInt(a.id.split('.')[1]) - parseInt(b.id.split('.')[1]) || a.id.localeCompare(b.id))
 const APP = { c: 'Customer app', p: 'Partner app', a: 'Admin website' }
 const LANG = { en: 'English', te: 'Telugu', hi: 'Hindi' }
 

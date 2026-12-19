@@ -129,3 +129,51 @@ Status: in progress. Screens are drawn per area, in order 1 to 6.
 - Stop the ones waiting for tomorrow.
 - Pack: one-time payment, 100 messages, owner only; off until Meta's 2,000-a-day level.
 - Assumption to confirm with MSG91's bill: a message that fails isn't charged, so it isn't counted.
+
+## 4. Salon sign-up, photos, level and filters
+
+### What people will obviously try
+
+| # | They try | What happens | Screen |
+|---|---|---|---|
+| 1 | Start while not at the salon | "I'm not at my salon now"; nothing is lost | 4.01 |
+| 2 | Pick two kinds | One only; a second tap moves the choice. "Unisex Salon" covers both | 4.02 |
+| 3 | Continue with nothing picked | The button is grey and says what is missing | 4.02 |
+| 4 | Pick a better level than it is | Our team checks it against the photos and can correct it; the owner is told | 4.03, 4.31 |
+| 5 | A brand with many branches | Brand name, which branch, how many. Each branch signs up with its own number | 4.00, 4.04 |
+| 6 | Use a photo from the gallery | Not offered; the reason is under the button | 4.05, 4.06 |
+| 7 | Take a dark or shaky photo | The phone says so at once, and how to fix it; "Use it anyway" stays | 4.07, 4.08 |
+| 8 | Stop after one inside photo | The button counts: "1 more to go on". It is saved | 4.10b |
+| 9 | Add a seventh | The add box is gone at 6 | spec only |
+| 10 | Change the order, replace or remove | Tap the photo | 4.12 |
+| 11 | Worry who sees the video | Said first: only our team | 4.13 |
+| 12 | Stop the video too early | Stop works from 20 seconds and says so | 4.14 |
+| 13 | A call comes during the video | It stops; from 20 seconds it can be kept, else again | spec only |
+| 14 | Refuse the camera | Three steps, or later | 4.15 |
+| 15 | Slow or no internet | Kept on the phone, goes up by itself; only Send waits for it | 4.16 |
+| 16 | Close the app half way | Opens at the same step | as today |
+| 17 | Change something before sending | From the check screen | 4.17 |
+| 18 | Ask "how long?" | No time is promised; a notification comes | 4.18 |
+| 19 | Sent back | Each wrong photo with its reason and the camera; the rest stays | 4.19, 4.20 |
+| 20 | Already on Clozest | A card asks for inside photos; "Not now" hides it, the Salon tab keeps it | 4.22 |
+| 21 | Replace a photo later | The old one shows until the new one is checked | 4.23 |
+| 22 | A helper opens photos | Can look; only the owner changes | as today |
+| 23 | Customer swipes, opens one large, goes back | Back closes the photo, not the salon | 4.24, 4.25 |
+| 24 | A salon with only a front photo | No empty boxes | 4.26 |
+| 25 | Filter to nothing | The button shows the number first; an empty list offers all salons | 4.28, 4.30 |
+| 26 | Filter, open a salon, come back | The filter is still on, and shown as chips | 4.29 |
+| 27 | Older salons with no kind or level yet | Nothing shows on their card; a filter leaves them out. The owner's card asks for both with the photos | 4.22 |
+
+### Proposal: level names and brands
+See 4.00. Recommended: **Neighbourhood, Premium, City Brand, Big Brand**. Branch numbers (3 to 9, 10 or more) are my proposal so the team can check the claim. With one number per salon in the backend (`ALREADY_HAS_SHOP`), each branch signs up by itself; our team links them under one brand name.
+
+### Dropped from today's sign-up
+- The owner's own face photo: it was "to know who to meet", and nobody visits now. Fewer steps, less personal data.
+- Trade licence, the Licensed badge, "field team visits" wording, "Choose from gallery".
+
+### Needs from the backend
+- Shop: `category`, `staffRange`, `level` (asked, confirmed), `brandName`, `branchName`, `branchCount`, link to other branches.
+- Photos: front 1, inside 2 to 6 in order, each with state `CHECKING`, `OK`, `SENT_BACK {reason}`; a replaced photo keeps the old one until the new one is OK. A flag that it came from the in-app camera (web cameras can't prove it fully: say so to Farhan for the risk note).
+- Send back per photo, with reason codes the app turns into words in six languages.
+- Salon list and page for customers: level, category, photos in order, brand and branch count; filters on category and level with a count before showing.
+- Admin: approve only when every photo is good; change the level with a notice to the owner.

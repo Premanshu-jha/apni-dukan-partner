@@ -2,7 +2,7 @@
 let n = 0
 const SKIN = ['#8d5a3b', '#a9714b', '#c68f65', '#d9a67c', '#6f452c']
 /** A drawn portrait. kind: m1..m4, w1..w3 */
-export function portrait(kind, cls = '', { fit = 'slice', label = '' } = {}) {
+export function portrait(kind, cls = '', { fit = 'slice', label = '', vb = '20 0 160 200', at = 'xMidYMin' } = {}) {
   const id = `pt${++n}`
   const P = {
     m1: { skin: SKIN[1], hair: '#1b1512', bg: ['#2d5c9e', '#122a54'], shirt: '#e8ecf5', beard: 'short', style: 'quiff' },
@@ -28,7 +28,7 @@ export function portrait(kind, cls = '', { fit = 'slice', label = '' } = {}) {
     full: `<path d="M70 78c0 30 12 46 30 46s30-16 30-46c-4 10-8 15-13 17-10-5-24-5-34 0-5-2-9-7-13-17z" fill="${P.hair}" opacity=".93"/>`,
     mous: `<path d="M86 97c5-5 11-5 14-2 3-3 9-3 14 2-5 2-10 2-14 1-4 1-9 1-14-1z" fill="${P.hair}"/>`,
   }[P.beard]
-  return `<svg class="${cls}" viewBox="20 0 160 200" preserveAspectRatio="xMidYMin ${fit}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${P.bg[0]}"/><stop offset="1" stop-color="${P.bg[1]}"/></linearGradient><radialGradient id="${id}l" cx=".3" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="${id}f"><path d="M70 70c0-28 12-40 30-40s30 12 30 40c0 32-13 50-30 50S70 102 70 70z"/></clipPath></defs>
+  return `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="${at} ${fit}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${P.bg[0]}"/><stop offset="1" stop-color="${P.bg[1]}"/></linearGradient><radialGradient id="${id}l" cx=".3" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="${id}f"><path d="M70 70c0-28 12-40 30-40s30 12 30 40c0 32-13 50-30 50S70 102 70 70z"/></clipPath></defs>
 <rect x="-200" y="-10" width="600" height="260" fill="url(#${id})"/><rect x="-200" y="-10" width="600" height="260" fill="url(#${id}l)"/>${back}
 <path d="M36 210c2-42 24-58 48-62h32c24 4 46 20 48 62z" fill="${P.shirt}"/><path d="M84 148l16 18 16-18-4-6H88z" fill="${s}"/><path d="M86 108h28v36c-4 10-24 10-28 0z" fill="${s}"/><path d="M86 118c6 8 22 8 28 0v10c-8 8-20 8-28 0z" fill="#000" opacity=".16"/><path d="M80 148l20 22-10 14-18-30zM120 148l-20 22 10 14 18-30z" fill="#fff" opacity=".2"/>
 <ellipse cx="69" cy="78" rx="5" ry="9" fill="${s}"/><ellipse cx="131" cy="78" rx="5" ry="9" fill="${s}"/><path d="M70 70c0-28 12-40 30-40s30 12 30 40c0 32-13 50-30 50S70 102 70 70z" fill="${s}"/>
@@ -37,7 +37,7 @@ export function portrait(kind, cls = '', { fit = 'slice', label = '' } = {}) {
 <path d="M90 102q10 8 20 0" stroke="${P.beard === 'full' ? '#e9b9a0' : '#7c3a32'}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${top}" fill="${P.hair}"/></svg>`
 }
 /** A drawn salon picture. kind: front, mirrors, chairs, wash, wait, spa, parlour, face, poster */
-export function scene(kind, cls = '', { label = '', dark = false, blur = false, tilt = false, tone = 0 } = {}) {
+export function scene(kind, cls = '', { label = '', dark = false, blur = false, tilt = false, tone = 0, vb = '0 0 320 240' } = {}) {
   const id = `sc${++n}`
   const T = [['#f1dfc3', '#c99a5f', '#7b4a2b', '#24365c'], ['#dfe8f1', '#8fb0cf', '#4a6a8f', '#8a4b2f'], ['#f3dfe0', '#d59aa0', '#7d3f52', '#34506e'], ['#dcebdf', '#8dbb9b', '#3f6d58', '#6e4a2c']][tone % 4]
   const [wall, mid, deep, chair] = T
@@ -57,5 +57,5 @@ export function scene(kind, cls = '', { label = '', dark = false, blur = false, 
   }
   const body = kind === 'face' ? `${B.chairs}<g transform="translate(60 10) scale(1.3)"><path d="M14 200c2-42 34-58 58-62h20c24 4 46 20 48 62z" fill="#e8ecf5"/><path d="M50 78c0-34 12-48 30-48s30 14 30 48c0 32-13 52-30 52s-30-20-30-52z" fill="#a9714b"/><path d="M48 76c-5-34 8-52 32-52s37 18 32 52c-3-14-7-20-12-26-16 3-32 2-42-2-6 6-8 16-10 28z" fill="#1b1512"/><circle cx="67" cy="82" r="3" fill="#1c1411"/><circle cx="93" cy="82" r="3" fill="#1c1411"/><path d="M70 108q10 8 20 0" stroke="#7c3a32" stroke-width="3" fill="none"/></g>` : B[kind]
   const inner = blur ? `<g filter="url(#${id}b)">${body}</g><g filter="url(#${id}b)" opacity=".5" transform="translate(9 4)">${body}</g>` : tilt ? `<g transform="rotate(14 160 120) scale(1.25) translate(-30 -10)">${body}</g>` : body
-  return `<svg class="${cls}" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><defs><radialGradient id="${id}v" cx=".5" cy=".4" r=".8"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".34"/></radialGradient><filter id="${id}b"><feGaussianBlur stdDeviation="5"/></filter></defs>${inner}<rect width="320" height="240" fill="url(#${id}v)"/>${dark ? '<rect width="320" height="240" fill="#05070d" opacity=".8"/>' : ''}</svg>`
+  return `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><defs><radialGradient id="${id}v" cx=".5" cy=".4" r=".8"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".34"/></radialGradient><filter id="${id}b"><feGaussianBlur stdDeviation="5"/></filter></defs>${inner}<rect width="320" height="240" fill="url(#${id}v)"/>${dark ? '<rect width="320" height="240" fill="#05070d" opacity=".8"/>' : ''}</svg>`
 }

@@ -1,0 +1,620 @@
+{
+"both/kind.mens": [
+"Men's Salon",
+"मेन्स सैलून",
+"మెన్స్ సెలూన్"
+],
+"both/kind.beauty": [
+"Beauty Parlour",
+"ब्यूटी पार्लर",
+"బ్యూటీ పార్లర్"
+],
+"both/kind.unisex": [
+"Unisex Salon",
+"यूनिसेक्स सैलून",
+"యూనిసెక్స్ సెలూన్"
+],
+"both/kind.spa": [
+"Spa & Wellness",
+"स्पा और वेलनेस",
+"స్పా & వెల్‌నెస్"
+],
+"both/kind.other": [
+"Other",
+"अन्य",
+"ఇతర"
+],
+"both/level.local": [
+"Neighbourhood",
+"इलाके का सैलून",
+"ఏరియా సెలూన్"
+],
+"both/level.premium": [
+"Premium",
+"प्रीमियम",
+"ప్రీమియం"
+],
+"both/level.city": [
+"City Brand",
+"शहर का ब्रांड",
+"సిటీ బ్రాండ్"
+],
+"both/level.big": [
+"Big Brand",
+"बड़ा ब्रांड",
+"బిగ్ బ్రాండ్"
+],
+"both/level.localSub": [
+"The salon people nearby know",
+"आस-पास के लोगों का जाना-पहचाना",
+"చుట్టుపక్కల వారికి తెలిసిన సెలూన్"
+],
+"both/level.premiumSub": [
+"AC, stylish inside, one or two salons",
+"AC, अंदर से स्टाइलिश, एक या दो सैलून",
+"AC, లోపల స్టైలిష్, ఒకటి లేదా రెండు సెలూన్లు"
+],
+"both/level.citySub": [
+"One name, 3 to 9 branches",
+"एक नाम, 3 से 9 ब्रांच",
+"ఒకే పేరు, 3 నుంచి 9 బ్రాంచ్‌లు"
+],
+"both/level.bigSub": [
+"A famous name, 10 or more branches",
+"मशहूर नाम, 10 या ज़्यादा ब्रांच",
+"ప్రసిద్ధ పేరు, 10 లేదా ఎక్కువ బ్రాంచ్‌లు"
+],
+"p/sign.readyPhotos": [
+"You'll take photos and a short video",
+"आप फ़ोटो और एक छोटा वीडियो लेंगे",
+"మీరు ఫోటోలు, ఒక చిన్న వీడియో తీస్తారు"
+],
+"p/sign.readyPhotosBody": [
+"The front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
+"सामने की, अंदर की 2 से 6 फ़ोटो, और {min}–{max} सेकंड का वीडियो। लाइट चालू रखें।",
+"ముందు భాగం, లోపల 2 నుంచి 6 ఫోటోలు, {min}–{max} సెకన్ల వీడియో. లైట్లు వేయండి."
+],
+"p/sign.readyNoVisit": [
+"Nobody has to visit you",
+"किसी के आने की ज़रूरत नहीं",
+"ఎవరూ రావాల్సిన అవసరం లేదు"
+],
+"p/sign.readyNoVisitBody": [
+"Our team checks your photos and video. No papers needed.",
+"हमारी टीम आपकी फ़ोटो और वीडियो देखती है। कागज़ नहीं चाहिए।",
+"మా టీమ్ మీ ఫోటోలు, వీడియో చూస్తుంది. కాగితాలు అవసరం లేదు."
+],
+"p/sign.kindQ": [
+"What kind of salon is it?",
+"यह किस तरह का सैलून है?",
+"ఇది ఎలాంటి సెలూన్?"
+],
+"p/sign.staffQ": [
+"How many people work there?",
+"वहाँ कितने लोग काम करते हैं?",
+"అక్కడ ఎంతమంది పనిచేస్తారు?"
+],
+"p/sign.staffHint": [
+"Count yourself too.",
+"खुद को भी गिनें।",
+"మిమ్మల్ని కూడా లెక్కించండి."
+],
+"p/sign.levelQ": [
+"Which one is most like yours?",
+"इनमें से कौन सा आपके जैसा है?",
+"వీటిలో మీ సెలూన్ ఎలాంటిది?"
+],
+"p/sign.levelHint": [
+"Customers see this and can search by it. Our team checks it with your photos.",
+"ग्राहक इसे देखते हैं और इससे खोज सकते हैं। हमारी टीम फ़ोटो से मिलाती है।",
+"కస్టమర్లు దీన్ని చూస్తారు, దీనితో వెతకవచ్చు. మా టీమ్ మీ ఫోటోలతో సరిచూస్తుంది."
+],
+"p/sign.brandTitle": [
+"Tell us about the brand",
+"ब्रांड के बारे में बताएँ",
+"బ్రాండ్ గురించి చెప్పండి"
+],
+"p/sign.brandName": [
+"Brand name on the board",
+"बोर्ड पर लिखा ब्रांड का नाम",
+"బోర్డ్ మీద ఉన్న బ్రాండ్ పేరు"
+],
+"p/sign.brandBranch": [
+"Which branch is this?",
+"यह कौन सी ब्रांच है?",
+"ఇది ఏ బ్రాంచ్?"
+],
+"p/sign.brandCount": [
+"How many branches in all?",
+"कुल कितनी ब्रांच हैं?",
+"మొత్తం ఎన్ని బ్రాంచ్‌లు?"
+],
+"p/sign.brandEach": [
+"Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
+"हर ब्रांच अलग से जुड़ती है: अपना मोबाइल नंबर, फ़ोटो और नाई। हम उन्हें एक ब्रांड नाम के नीचे दिखाते हैं।",
+"ప్రతి బ్రాంచ్ విడిగా చేరుతుంది: తన మొబైల్ నంబర్, ఫోటోలు, బార్బర్లతో. ఒకే బ్రాండ్ పేరు కింద చూపిస్తాం."
+],
+"p/sign.frontTitle": [
+"The front of your salon",
+"आपके सैलून का सामने का हिस्सा",
+"మీ సెలూన్ ముందు భాగం"
+],
+"p/sign.frontHint": [
+"Stand across the road so the whole board fits.",
+"सड़क के उस पार खड़े हों ताकि पूरा बोर्ड आए।",
+"బోర్డ్ మొత్తం కనిపించేలా రోడ్డు అవతల నిలబడండి."
+],
+"p/sign.like": [
+"Like this",
+"ऐसे",
+"ఇలా"
+],
+"p/sign.notLike": [
+"Not like this",
+"ऐसे नहीं",
+"ఇలా వద్దు"
+],
+"p/sign.badDark": [
+"Too dark",
+"बहुत अँधेरा",
+"చీకటిగా ఉంది"
+],
+"p/sign.badCut": [
+"Tilted or cut",
+"टेढ़ी या कटी हुई",
+"వంకరగా, తెగిపోయి"
+],
+"p/sign.badFace": [
+"People's faces",
+"लोगों के चेहरे",
+"మనుషుల ముఖాలు"
+],
+"p/sign.badPoster": [
+"A poster",
+"पोस्टर",
+"పోస్టర్"
+],
+"p/sign.openCamera": [
+"Open the camera",
+"कैमरा खोलें",
+"కెమెరా తెరవండి"
+],
+"p/sign.liveOnly": [
+"Photos are taken now, with the camera. Not from the gallery.",
+"फ़ोटो अभी कैमरे से ली जाती हैं। गैलरी से नहीं।",
+"ఫోటోలు ఇప్పుడే కెమెరాతో తీయాలి. గ్యాలరీ నుంచి కాదు."
+],
+"p/sign.fitBoard": [
+"Fit the whole board in the frame",
+"पूरा बोर्ड फ़्रेम में लाएँ",
+"బోర్డ్ మొత్తం ఫ్రేమ్‌లోకి తీసుకురండి"
+],
+"p/sign.takeIt": [
+"Take the photo",
+"फ़ोटो लें",
+"ఫోటో తీయండి"
+],
+"p/sign.flash": [
+"Light",
+"लाइट",
+"లైట్"
+],
+"p/sign.darkTitle": [
+"Too dark to see your salon",
+"सैलून ठीक से नहीं दिख रहा, बहुत अँधेरा है",
+"చీకటిగా ఉంది, మీ సెలూన్ కనిపించడం లేదు"
+],
+"p/sign.darkFix": [
+"Switch on all lights, or take it in daylight.",
+"सारी लाइट जलाएँ, या दिन की रोशनी में लें।",
+"అన్ని లైట్లు వేయండి, లేదా పగటి వెలుతురులో తీయండి."
+],
+"p/sign.blurTitle": [
+"The photo is shaky",
+"फ़ोटो हिल गई है",
+"ఫోటో కదిలింది"
+],
+"p/sign.blurFix": [
+"Hold the phone with both hands, wait a second, then tap.",
+"फ़ोन दोनों हाथों से पकड़ें, एक सेकंड रुकें, फिर दबाएँ।",
+"ఫోన్‌ను రెండు చేతులతో పట్టుకుని, ఒక సెకను ఆగి, నొక్కండి."
+],
+"p/sign.takeAgain": [
+"Take it again",
+"फिर से लें",
+"మళ్లీ తీయండి"
+],
+"p/sign.useAnyway": [
+"Use it anyway",
+"फिर भी यही रखें",
+"అయినా ఇదే వాడండి"
+],
+"p/sign.usePhoto": [
+"Use this photo",
+"यह फ़ोटो रखें",
+"ఈ ఫోటో వాడండి"
+],
+"p/sign.goodTitle": [
+"Clear and bright",
+"साफ़ और रोशन",
+"స్పష్టంగా, వెలుతురుగా ఉంది"
+],
+"p/sign.goodCheck": [
+"Can you read the board? Is the whole front in?",
+"क्या बोर्ड पढ़ा जा रहा है? पूरा सामने का हिस्सा आया?",
+"బోర్డ్ చదవగలుగుతున్నారా? ముందు భాగం మొత్తం వచ్చిందా?"
+],
+"p/sign.insideTitle": [
+"Inside your salon",
+"सैलून के अंदर",
+"మీ సెలూన్ లోపల"
+],
+"p/sign.insideHint": [
+"Take 2 to 6. Good photos bring more bookings.",
+"2 से 6 फ़ोटो लें। अच्छी फ़ोटो से ज़्यादा बुकिंग आती हैं।",
+"2 నుంచి 6 తీయండి. మంచి ఫోటోలు ఎక్కువ బుకింగ్‌లు తెస్తాయి."
+],
+"p/sign.insideCount": [
+"{count} of 6",
+"6 में से {count}",
+"6 లో {count}"
+],
+"p/sign.ideaChairs": [
+"Chairs and mirrors",
+"कुर्सियाँ और शीशे",
+"కుర్చీలు, అద్దాలు"
+],
+"p/sign.ideaWash": [
+"Hair wash",
+"हेयर वॉश",
+"హెయిర్ వాష్"
+],
+"p/sign.ideaWait": [
+"Waiting place",
+"इंतज़ार की जगह",
+"వెయిటింగ్ ప్లేస్"
+],
+"p/sign.ideaRoom": [
+"Another room",
+"दूसरा कमरा",
+"మరో గది"
+],
+"p/sign.oneMore": [
+"{count} more to go on",
+"आगे बढ़ने के लिए {count} और",
+"కొనసాగడానికి ఇంకా {count}"
+],
+"p/sign.addMore": [
+"Add one more",
+"एक और जोड़ें",
+"ఇంకొకటి జోడించండి"
+],
+"p/sign.firstShown": [
+"Shown first",
+"सबसे पहले दिखेगी",
+"ముందు కనిపిస్తుంది"
+],
+"p/sign.videoTitle": [
+"A short video for our team",
+"हमारी टीम के लिए छोटा वीडियो",
+"మా టీమ్ కోసం చిన్న వీడియో"
+],
+"p/sign.videoOnlyUs": [
+"Only our team sees this. Customers never do.",
+"इसे सिर्फ़ हमारी टीम देखती है। ग्राहकों को कभी नहीं दिखता।",
+"దీన్ని మా టీమ్ మాత్రమే చూస్తుంది. కస్టమర్లకు ఎప్పుడూ కనిపించదు."
+],
+"p/sign.videoWhy": [
+"It shows us the salon is real, so nobody has to visit.",
+"इससे पता चलता है कि सैलून असली है, इसलिए किसी को आना नहीं पड़ता।",
+"సెలూన్ నిజమైనదని దీనితో తెలుస్తుంది, కాబట్టి ఎవరూ రావాల్సిన పని లేదు."
+],
+"p/sign.video1": [
+"Start outside, show the board",
+"बाहर से शुरू करें, बोर्ड दिखाएँ",
+"బయట మొదలుపెట్టి, బోర్డ్ చూపించండి"
+],
+"p/sign.video2": [
+"Walk in through the door",
+"दरवाज़े से अंदर आएँ",
+"డోర్ నుంచి లోపలికి రండి"
+],
+"p/sign.video3": [
+"Turn slowly, show the chairs",
+"धीरे घूमें, कुर्सियाँ दिखाएँ",
+"నెమ్మదిగా తిరిగి, కుర్చీలు చూపించండి"
+],
+"p/sign.videoStart": [
+"Start recording",
+"रिकॉर्ड शुरू करें",
+"రికార్డింగ్ మొదలుపెట్టండి"
+],
+"p/sign.videoNow": [
+"Now walk in slowly",
+"अब धीरे से अंदर आएँ",
+"ఇప్పుడు నెమ్మదిగా లోపలికి రండి"
+],
+"p/sign.videoStopAt": [
+"You can stop after {seconds} seconds",
+"{seconds} सेकंड के बाद रोक सकते हैं",
+"{seconds} సెకన్ల తర్వాత ఆపవచ్చు"
+],
+"p/sign.camTitle": [
+"Your camera is off for Clozest Partner",
+"Clozest Partner के लिए कैमरा बंद है",
+"Clozest Partner కోసం కెమెరా ఆఫ్‌లో ఉంది"
+],
+"p/sign.camBody": [
+"Turn it on to take the photos:",
+"फ़ोटो लेने के लिए इसे चालू करें:",
+"ఫోటోలు తీయడానికి ఆన్ చేయండి:"
+],
+"p/sign.cam2": [
+"Tap Permissions, then Camera",
+"'अनुमतियाँ', फिर 'कैमरा' दबाएँ",
+"'అనుమతులు', తర్వాత 'కెమెరా' నొక్కండి"
+],
+"p/sign.later": [
+"Do it later",
+"बाद में करूँगा/करूँगी",
+"తర్వాత చేస్తాను"
+],
+"p/sign.savedPhone": [
+"Saved on this phone",
+"इस फ़ोन में सेव है",
+"ఈ ఫోన్‌లో సేవ్ అయింది"
+],
+"p/sign.upWait": [
+"Slow internet. Your photos are safe on this phone and go up by themselves. Keep going.",
+"इंटरनेट धीमा है। फ़ोटो इस फ़ोन में सुरक्षित हैं और अपने आप चली जाएँगी। आगे बढ़ें।",
+"ఇంటర్నెట్ నెమ్మదిగా ఉంది. మీ ఫోటోలు ఈ ఫోన్‌లో భద్రం, దానంతట అవే వెళ్తాయి. కొనసాగించండి."
+],
+"p/sign.checkSend": [
+"Check and send",
+"देखें और भेजें",
+"చూసి పంపండి"
+],
+"p/sign.sendNow": [
+"Send to Clozest",
+"Clozest को भेजें",
+"Clozest కు పంపండి"
+],
+"p/sign.sendHint": [
+"Our team checks it and tells you here. Customers can book after that.",
+"हमारी टीम देखकर यहीं बताएगी। उसके बाद ग्राहक बुक कर सकेंगे।",
+"మా టీమ్ చూసి ఇక్కడే చెబుతుంది. ఆ తర్వాత కస్టమర్లు బుక్ చేయవచ్చు."
+],
+"p/sign.customersSee": [
+"Customers see",
+"ग्राहक देखेंगे",
+"కస్టమర్లకు కనిపించేవి"
+],
+"p/sign.teamSees": [
+"Only our team sees",
+"सिर्फ़ हमारी टीम देखेगी",
+"మా టీమ్‌కు మాత్రమే కనిపించేది"
+],
+"p/sign.video": [
+"Video, {seconds} seconds",
+"वीडियो, {seconds} सेकंड",
+"వీడియో, {seconds} సెకన్లు"
+],
+"p/sign.waitTitle": [
+"We're checking your salon",
+"हम आपका सैलून देख रहे हैं",
+"మీ సెలూన్‌ను చూస్తున్నాం"
+],
+"p/sign.waitBody": [
+"A person looks at every photo. You'll get a notification here when it's done.",
+"हर फ़ोटो एक इंसान देखता है। हो जाने पर यहाँ नोटिफ़िकेशन आएगा।",
+"ప్రతి ఫోటోను మా టీమ్‌లోని వ్యక్తి చూస్తారు. అయ్యాక ఇక్కడ నోటిఫికేషన్ వస్తుంది."
+],
+"p/sign.sentDone": [
+"Sent {when}",
+"{when} को भेजा",
+"{when} పంపారు"
+],
+"p/sign.nowChecking": [
+"Our team is checking",
+"हमारी टीम देख रही है",
+"మా టీమ్ చూస్తోంది"
+],
+"p/sign.thenLive": [
+"Customers can book you",
+"ग्राहक बुक कर सकेंगे",
+"కస్టమర్లు బుక్ చేయవచ్చు"
+],
+"p/sign.meanwhile": [
+"While you wait",
+"तब तक",
+"ఈలోగా"
+],
+"p/sign.meanBarbers": [
+"Add your barbers and their photos",
+"अपने नाई और उनकी फ़ोटो जोड़ें",
+"మీ బార్బర్లను, వారి ఫోటోలను జోడించండి"
+],
+"p/sign.fixTitle": [
+{
+"one": "{count} thing to fix",
+"other": "{count} things to fix"
+},
+{
+"one": "{count} चीज़ ठीक करनी है",
+"other": "{count} चीज़ें ठीक करनी हैं"
+},
+{
+"one": "{count} విషయం సరిచేయాలి",
+"other": "{count} విషయాలు సరిచేయాలి"
+}
+],
+"p/sign.fixBody": [
+"Everything else is fine and stays as it is.",
+"बाकी सब ठीक है और वैसा ही रहेगा।",
+"మిగతావన్నీ బాగున్నాయి, అలాగే ఉంటాయి."
+],
+"p/sign.fixFront": [
+"We can't read the board. Take it from further back.",
+"बोर्ड पढ़ा नहीं जा रहा। थोड़ा पीछे से लें।",
+"బోర్డ్ చదవలేకపోతున్నాం. కొంచెం వెనక నుంచి తీయండి."
+],
+"p/sign.fixInside": [
+"This one shows a customer's face. Take it when the chair is empty.",
+"इसमें ग्राहक का चेहरा है। कुर्सी खाली हो तब लें।",
+"ఇందులో కస్టమర్ ముఖం ఉంది. కుర్చీ ఖాళీగా ఉన్నప్పుడు తీయండి."
+],
+"p/sign.fixed": [
+"New photo taken",
+"नई फ़ोटो ले ली",
+"కొత్త ఫోటో తీశారు"
+],
+"p/sign.sendAgain": [
+"Send again",
+"फिर से भेजें",
+"మళ్లీ పంపండి"
+],
+"p/sign.fixLeft": [
+"Fix {count} more to send",
+"भेजने के लिए {count} और ठीक करें",
+"పంపడానికి ఇంకా {count} సరిచేయండి"
+],
+"p/sign.liveTitle": [
+"{name} is on Clozest",
+"{name} अब Clozest पर है",
+"{name} ఇప్పుడు Clozest లో ఉంది"
+],
+"p/sign.liveBody": [
+"Customers nearby can find and book you now.",
+"आस-पास के ग्राहक अब आपको ढूँढकर बुक कर सकते हैं।",
+"దగ్గర్లోని కస్టమర్లు ఇప్పుడు మిమ్మల్ని కనుగొని బుక్ చేయవచ్చు."
+],
+"p/sign.seeAsCustomer": [
+"See it as a customer",
+"ग्राहक की तरह देखें",
+"కస్టమర్‌లా చూడండి"
+],
+"p/sign.levelSet": [
+"Shown to customers as {level}",
+"ग्राहकों को {level} दिखेगा",
+"కస్టమర్లకు {level} గా కనిపిస్తుంది"
+],
+"p/sign.oldTitle": [
+"Show customers inside your salon",
+"ग्राहकों को सैलून अंदर से दिखाएँ",
+"మీ సెలూన్ లోపల కస్టమర్లకు చూపించండి"
+],
+"p/sign.oldBody": [
+"New: 2 to 6 photos on your page. It takes 2 minutes.",
+"नया: आपके पेज पर 2 से 6 फ़ोटो। 2 मिनट लगेंगे।",
+"కొత్తది: మీ పేజీలో 2 నుంచి 6 ఫోటోలు. 2 నిమిషాలు పడుతుంది."
+],
+"p/sign.oldButton": [
+"Take the photos",
+"फ़ोटो लें",
+"ఫోటోలు తీయండి"
+],
+"p/sign.managePhoto": [
+"This photo",
+"यह फ़ोटो",
+"ఈ ఫోటో"
+],
+"p/sign.makeFirst": [
+"Show it first",
+"इसे सबसे पहले दिखाएँ",
+"దీన్ని ముందు చూపించండి"
+],
+"p/sign.remove": [
+"Remove it",
+"हटाएँ",
+"తీసేయండి"
+],
+"p/sign.newChecked": [
+"A new photo shows once our team has checked it. The old one stays until then.",
+"नई फ़ोटो हमारी टीम के देखने के बाद दिखेगी। तब तक पुरानी रहेगी।",
+"మా టీమ్ చూసిన తర్వాత కొత్త ఫోటో కనిపిస్తుంది. అప్పటివరకు పాతది ఉంటుంది."
+],
+"p/sign.checking": [
+"Being checked",
+"देखी जा रही है",
+"చూస్తున్నాం"
+],
+"c/look.photoOf": [
+"Photo {at} of {total}",
+"{total} में से फ़ोटो {at}",
+"{total} లో ఫోటో {at}"
+],
+"c/look.seeAll": [
+"See all {count} photos",
+"सभी {count} फ़ोटो देखें",
+"అన్ని {count} ఫోటోలు చూడండి"
+],
+"c/look.branchOf": [
+"{brand} · {count} branches",
+"{brand} · {count} ब्रांच",
+"{brand} · {count} బ్రాంచ్‌లు"
+],
+"c/look.filter": [
+"Filter",
+"फ़िल्टर",
+"ఫిల్టర్"
+],
+"c/look.filterTitle": [
+"Show me",
+"मुझे दिखाएँ",
+"నాకు చూపించండి"
+],
+"c/look.kind": [
+"Kind of salon",
+"सैलून का प्रकार",
+"సెలూన్ రకం"
+],
+"c/look.level": [
+"Level",
+"स्तर",
+"స్థాయి"
+],
+"c/look.show": [
+{
+"one": "Show {count} salon",
+"other": "Show {count} salons"
+},
+{
+"one": "{count} सैलून दिखाएँ",
+"other": "{count} सैलून दिखाएँ"
+},
+{
+"one": "{count} సెలూన్ చూపించండి",
+"other": "{count} సెలూన్లు చూపించండి"
+}
+],
+"c/look.clear": [
+"Clear all",
+"सब हटाएँ",
+"అన్నీ తీసేయండి"
+],
+"c/look.noneTitle": [
+"No {filters} within {km} km",
+"{km} km में कोई {filters} नहीं",
+"{km} km లోపు {filters} లేవు"
+],
+"c/look.noneBody": [
+"{count} other salons are near you.",
+"आपके पास {count} और सैलून हैं।",
+"మీ దగ్గర్లో వేరే {count} సెలూన్లు ఉన్నాయి."
+],
+"c/look.showAll": [
+"Show all salons",
+"सभी सैलून दिखाएँ",
+"అన్ని సెలూన్లు చూపించండి"
+],
+"p/sign.badShaky": [
+"Shaky",
+"हिली हुई",
+"కదిలింది"
+],
+"p/sign.videoLength": [
+"{min} to {max} seconds. Hold the phone sideways.",
+"{min} से {max} सेकंड। फ़ोन आड़ा पकड़ें।",
+"{min} నుంచి {max} సెకన్లు. ఫోన్ అడ్డంగా పట్టుకోండి."
+]
+}
