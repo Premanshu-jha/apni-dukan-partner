@@ -152,14 +152,6 @@
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
- "customer/barber.timesOf": {
-  "en": "Free times with {name}",
-  "hi": "{name} के खाली समय",
-  "te": "{name} ఖాళీ సమయాలు",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
  "customer/barber.seeAll": {
   "en": "See all {count}",
   "hi": "सभी {count} देखें",
@@ -217,25 +209,17 @@
   "ta": "TO TRANSLATE"
  },
  "customer/barber.ifAway": {
-  "en": "If {name} can't make it, we tell you first. You can keep, move or cancel.",
-  "hi": "अगर {name} न आ पाएँ, तो हम आपको पहले बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
-  "te": "{name} రాలేకపోతే, ముందే మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
+  "en": "If the salon changes your barber, we tell you. You can keep, move or cancel.",
+  "hi": "अगर सैलून आपका नाई बदले, तो हम आपको बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
+  "te": "సెలూన్ మీ బార్బర్‌ను మారిస్తే, మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
  },
  "customer/barber.changedTitle": {
-  "en": "{old} can't make it. {now} is free at your time.",
-  "hi": "{old} नहीं आ पाएँगे। आपके समय पर {now} खाली हैं।",
-  "te": "{old} రాలేరు. మీ సమయానికి {now} ఖాళీగా ఉన్నారు.",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "customer/barber.changedBody": {
-  "en": "The salon changed your barber. Is this OK?",
-  "hi": "सैलून ने आपका नाई बदला है। क्या यह ठीक है?",
-  "te": "సెలూన్ మీ బార్బర్‌ను మార్చింది. ఇది సరేనా?",
+  "en": "The salon changed your barber to {now}, same time.",
+  "hi": "सैलून ने आपका नाई बदलकर {now} कर दिया, समय वही है।",
+  "te": "సెలూన్ మీ బార్బర్‌ను {now} కు మార్చింది, సమయం అదే.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -244,14 +228,6 @@
   "en": "Keep it with {name}",
   "hi": "{name} के साथ रखें",
   "te": "{name} తో ఉంచండి",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "customer/barber.move": {
-  "en": "Move to another time",
-  "hi": "दूसरे समय पर बदलें",
-  "te": "వేరే సమయానికి మార్చండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -284,6 +260,62 @@
   "en": "{name} isn't taking bookings here any more. We chose any barber for you.",
   "hi": "{name} अब यहाँ बुकिंग नहीं लेते। हमने 'कोई भी नाई' चुन दिया है।",
   "te": "{name} ఇక్కడ ఇప్పుడు బుకింగ్‌లు తీసుకోవడం లేదు. 'ఎవరైనా సరే' ఎంచుకున్నాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.changedAgain": {
+  "en": "The salon changed your barber again, to {now}. The time is the same.",
+  "hi": "सैलून ने आपका नाई फिर बदला, अब {now}। समय वही है।",
+  "te": "సెలూన్ మీ బార్బర్‌ను మళ్లీ మార్చింది, ఇప్పుడు {now}. సమయం అదే.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.youChose": {
+  "en": "You chose {name}.",
+  "hi": "आपने {name} को चुना था।",
+  "te": "మీరు {name} ను ఎంచుకున్నారు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.another": {
+  "en": "Another time with {name}",
+  "hi": "{name} के साथ दूसरा समय",
+  "te": "{name} తో వేరే సమయం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.tooClose": {
+  "en": "Your visit is in {minutes} minutes, so it can't be moved now.",
+  "hi": "आपकी विज़िट {minutes} मिनट में है, इसलिए अब समय नहीं बदल सकते।",
+  "te": "మీ విజిట్ {minutes} నిమిషాల్లో ఉంది, కాబట్టి ఇప్పుడు మార్చలేరు.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.msgChanged": {
+  "en": "Your barber was changed",
+  "hi": "आपका नाई बदला गया",
+  "te": "మీ బార్బర్ మారారు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/barber.msgChangedBody": {
+  "en": "{salon}: {now} instead of {old}, same time. Tap to keep, move or cancel.",
+  "hi": "{salon}: {old} की जगह {now}, समय वही। रखने, बदलने या रद्द करने के लिए टैप करें।",
+  "te": "{salon}: {old} బదులు {now}, సమయం అదే. ఉంచడానికి, మార్చడానికి లేదా రద్దు చేయడానికి నొక్కండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "customer/chat.msgSeen": {
+  "en": "Tap to read it in the chat.",
+  "hi": "चैट में पढ़ने के लिए टैप करें।",
+  "te": "చాట్‌లో చదవడానికి నొక్కండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -700,17 +732,9 @@
   "ta": "TO TRANSLATE"
  },
  "partner/barber.bestNoServices": {
-  "en": "First tick the services {name} does, below.",
-  "hi": "पहले नीचे {name} की सर्विस चुनें।",
-  "te": "ముందు కింద {name} చేసే సర్వీసులను ఎంచుకోండి.",
-  "kn": "TO TRANSLATE",
-  "mr": "TO TRANSLATE",
-  "ta": "TO TRANSLATE"
- },
- "partner/barber.customersSee": {
-  "en": "What customers see",
-  "hi": "ग्राहकों को ऐसा दिखेगा",
-  "te": "కస్టమర్లకు ఇలా కనిపిస్తుంది",
+  "en": "First tick the services {name} does, above.",
+  "hi": "पहले ऊपर {name} की सर्विस चुनें।",
+  "te": "ముందు పైన {name} చేసే సర్వీసులను ఎంచుకోండి.",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -735,6 +759,14 @@
   "en": "Customers choose a barber by photo. Add one for {name}.",
   "hi": "ग्राहक फ़ोटो देखकर नाई चुनते हैं। {name} की फ़ोटो जोड़ें।",
   "te": "కస్టమర్లు ఫోటో చూసి బార్బర్‌ను ఎంచుకుంటారు. {name} ఫోటో జోడించండి.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "partner/barber.pickOne": {
+  "en": "Pick a barber",
+  "hi": "नाई चुनें",
+  "te": "బార్బర్‌ను ఎంచుకోండి",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"
@@ -2170,6 +2202,78 @@
   "en": "{name}, Clozest",
   "hi": "{name}, Clozest",
   "te": "{name}, Clozest",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.pause": {
+  "en": "Pause",
+  "hi": "रोकें",
+  "te": "ఆపండి",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.voiceLen": {
+  "en": "Voice message, {seconds} seconds",
+  "hi": "वॉइस मैसेज, {seconds} सेकंड",
+  "te": "వాయిస్ మెసేజ్, {seconds} సెకన్లు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.hours": {
+  "en": "Our team replies 10 AM–7 PM",
+  "hi": "हमारी टीम सुबह 10 से शाम 7 तक जवाब देती है",
+  "te": "మా టీమ్ ఉదయం 10 నుంచి సాయంత్రం 7 వరకు జవాబిస్తుంది",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.gotItNight": {
+  "en": "We've got your message. Our team replies 10 AM–7 PM, and you'll get a notification.",
+  "hi": "आपका मैसेज मिल गया। हमारी टीम सुबह 10 से शाम 7 तक जवाब देती है, और नोटिफ़िकेशन आएगा।",
+  "te": "మీ మెసేజ్ అందింది. మా టీమ్ ఉదయం 10 నుంచి సాయంత్రం 7 వరకు జవాబిస్తుంది, నోటిఫికేషన్ వస్తుంది.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.callsClosed": {
+  "en": "We take calls 10 AM–7 PM",
+  "hi": "हम सुबह 10 से शाम 7 तक फ़ोन उठाते हैं",
+  "te": "ఉదయం 10 నుంచి సాయంత్రం 7 వరకు కాల్స్ తీసుకుంటాం",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.callsClosedBody": {
+  "en": "You can send a voice message now. We'll answer it here.",
+  "hi": "अभी वॉइस मैसेज भेज सकते हैं। हम यहीं जवाब देंगे।",
+  "te": "ఇప్పుడు వాయిస్ మెసేజ్ పంపవచ్చు. ఇక్కడే జవాబిస్తాం.",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.earlier": {
+  "en": "Your earlier requests",
+  "hi": "आपके पुराने अनुरोध",
+  "te": "మీ పాత రిక్వెస్ట్‌లు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.earlierSub": {
+  "en": "What you wrote before the chat, and our replies",
+  "hi": "चैट से पहले आपने जो लिखा और हमारे जवाब",
+  "te": "చాట్‌కు ముందు మీరు రాసినవి, మా జవాబులు",
+  "kn": "TO TRANSLATE",
+  "mr": "TO TRANSLATE",
+  "ta": "TO TRANSLATE"
+ },
+ "both/chat.msgReplied": {
+  "en": "Clozest support replied",
+  "hi": "Clozest सपोर्ट ने जवाब दिया",
+  "te": "Clozest సపోర్ట్ జవాబిచ్చింది",
   "kn": "TO TRANSLATE",
   "mr": "TO TRANSLATE",
   "ta": "TO TRANSLATE"

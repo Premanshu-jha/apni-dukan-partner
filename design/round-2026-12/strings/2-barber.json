@@ -19,11 +19,6 @@
 "{services} में माहिर",
 "{services} లో నేర్పరి"
 ],
-"c/barber.timesOf": [
-"Free times with {name}",
-"{name} के खाली समय",
-"{name} ఖాళీ సమయాలు"
-],
 "c/barber.seeAll": [
 "See all {count}",
 "सभी {count} देखें",
@@ -60,29 +55,19 @@
 "{name} తో"
 ],
 "c/barber.ifAway": [
-"If {name} can't make it, we tell you first. You can keep, move or cancel.",
-"अगर {name} न आ पाएँ, तो हम आपको पहले बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
-"{name} రాలేకపోతే, ముందే మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు."
+"If the salon changes your barber, we tell you. You can keep, move or cancel.",
+"अगर सैलून आपका नाई बदले, तो हम आपको बताएँगे। आप रख सकते हैं, बदल सकते हैं या रद्द कर सकते हैं।",
+"సెలూన్ మీ బార్బర్‌ను మారిస్తే, మీకు చెబుతాం. మీరు ఉంచవచ్చు, మార్చవచ్చు లేదా రద్దు చేయవచ్చు."
 ],
 "c/barber.changedTitle": [
-"{old} can't make it. {now} is free at your time.",
-"{old} नहीं आ पाएँगे। आपके समय पर {now} खाली हैं।",
-"{old} రాలేరు. మీ సమయానికి {now} ఖాళీగా ఉన్నారు."
-],
-"c/barber.changedBody": [
-"The salon changed your barber. Is this OK?",
-"सैलून ने आपका नाई बदला है। क्या यह ठीक है?",
-"సెలూన్ మీ బార్బర్‌ను మార్చింది. ఇది సరేనా?"
+"The salon changed your barber to {now}, same time.",
+"सैलून ने आपका नाई बदलकर {now} कर दिया, समय वही है।",
+"సెలూన్ మీ బార్బర్‌ను {now} కు మార్చింది, సమయం అదే."
 ],
 "c/barber.keep": [
 "Keep it with {name}",
 "{name} के साथ रखें",
 "{name} తో ఉంచండి"
-],
-"c/barber.move": [
-"Move to another time",
-"दूसरे समय पर बदलें",
-"వేరే సమయానికి మార్చండి"
 ],
 "c/barber.cancelFree": [
 "Cancel (it won't count against you)",
@@ -150,14 +135,9 @@
 "3 లో {count}"
 ],
 "p/barber.bestNoServices": [
-"First tick the services {name} does, below.",
-"पहले नीचे {name} की सर्विस चुनें।",
-"ముందు కింద {name} చేసే సర్వీసులను ఎంచుకోండి."
-],
-"p/barber.customersSee": [
-"What customers see",
-"ग्राहकों को ऐसा दिखेगा",
-"కస్టమర్లకు ఇలా కనిపిస్తుంది"
+"First tick the services {name} does, above.",
+"पहले ऊपर {name} की सर्विस चुनें।",
+"ముందు పైన {name} చేసే సర్వీసులను ఎంచుకోండి."
 ],
 "p/barber.addPhoto": [
 "Add a photo",
@@ -173,5 +153,50 @@
 "Customers choose a barber by photo. Add one for {name}.",
 "ग्राहक फ़ोटो देखकर नाई चुनते हैं। {name} की फ़ोटो जोड़ें।",
 "కస్టమర్లు ఫోటో చూసి బార్బర్‌ను ఎంచుకుంటారు. {name} ఫోటో జోడించండి."
+],
+"c/barber.changedAgain": [
+"The salon changed your barber again, to {now}. The time is the same.",
+"सैलून ने आपका नाई फिर बदला, अब {now}। समय वही है।",
+"సెలూన్ మీ బార్బర్‌ను మళ్లీ మార్చింది, ఇప్పుడు {now}. సమయం అదే."
+],
+"c/barber.youChose": [
+"You chose {name}.",
+"आपने {name} को चुना था।",
+"మీరు {name} ను ఎంచుకున్నారు."
+],
+"c/barber.another": [
+"Another time with {name}",
+"{name} के साथ दूसरा समय",
+"{name} తో వేరే సమయం"
+],
+"c/barber.tooClose": [
+"Your visit is in {minutes} minutes, so it can't be moved now.",
+"आपकी विज़िट {minutes} मिनट में है, इसलिए अब समय नहीं बदल सकते।",
+"మీ విజిట్ {minutes} నిమిషాల్లో ఉంది, కాబట్టి ఇప్పుడు మార్చలేరు."
+],
+"p/barber.pickOne": [
+"Pick a barber",
+"नाई चुनें",
+"బార్బర్‌ను ఎంచుకోండి"
+],
+"c/barber.msgChanged": [
+"Your barber was changed",
+"आपका नाई बदला गया",
+"మీ బార్బర్ మారారు"
+],
+"c/barber.msgChangedBody": [
+"{salon}: {now} instead of {old}, same time. Tap to keep, move or cancel.",
+"{salon}: {old} की जगह {now}, समय वही। रखने, बदलने या रद्द करने के लिए टैप करें।",
+"{salon}: {old} బదులు {now}, సమయం అదే. ఉంచడానికి, మార్చడానికి లేదా రద్దు చేయడానికి నొక్కండి."
+],
+"both/chat.msgReplied": [
+"Clozest support replied",
+"Clozest सपोर्ट ने जवाब दिया",
+"Clozest సపోర్ట్ జవాబిచ్చింది"
+],
+"c/chat.msgSeen": [
+"Tap to read it in the chat.",
+"चैट में पढ़ने के लिए टैप करें।",
+"చాట్‌లో చదవడానికి నొక్కండి."
 ]
 }

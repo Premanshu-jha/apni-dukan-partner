@@ -139,7 +139,7 @@ export const avatar = (kind, cls = 'h-12 w-12') => `<span class="block shrink-0 
 
 const helpPill = (t, dot = false) => { const word = t(t.app === 'c' ? 'ui.help' : 'help.button'); return `<button type="button" data-today class="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-sm text-link help-pill" aria-label="${word}">${icon('help', 18)}<span class="help-word">${word}</span>${dot ? '<span class="absolute top-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-accent"></span>' : ''}</button>` }
 const backBtn = (t) => `<button type="button" data-today class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl" aria-label="${t('common.back')}">←</button>`
-const footBar = (f) => `<div class="mt-auto border-t border-line bg-bg px-4 pt-3 pb-3">${f}</div>`
+const footBar = (f) => `<div data-foot class="mt-auto border-t border-line bg-bg px-4 pt-3 pb-3">${f}</div>`
 /** An inner screen: Page in ui.tsx */
 export const page = (t, title, body, { footer = '', help = true, back = true, dot = false, mainCls = '' } = {}) =>
   `<div class="flex flex-1 flex-col"><header class="relative z-10 flex min-h-14 items-center gap-1 bg-surface px-1 shadow-bar">${back ? backBtn(t) : ''}<h1 class="min-w-0 flex-1 py-2 font-display text-lg leading-snug font-semibold break-words ${back ? '' : 'px-3'}">${title}</h1>${help ? `<span class="ml-auto shrink-0 pr-1">${helpPill(t, dot)}</span>` : ''}</header><main class="flex flex-1 flex-col gap-4 px-4 py-4 ${mainCls}">${body}</main>${footer ? footBar(footer) : ''}</div>`

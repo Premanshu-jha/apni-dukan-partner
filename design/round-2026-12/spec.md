@@ -32,8 +32,10 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 21 | Two phones or two tabs | Both show the same chat; drafts stay on each phone | spec only |
 | 22 | Partner: helper, not owner | A helper has their own chat and sees only their own messages | spec only |
 | 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | te-360-130 |
-| 24 | Admin: two team members open one chat | The name of the person answering shows; they leave it or take it over | 1.28 |
-| 25 | Admin: wants the visit, salon and history | They sit beside the conversation, or one tap away on a phone | 1.25 to 1.29 |
+| 24 | Admin: find, answer, pass on and resolve | Today's Tickets list and ticket page, unchanged | 1.25, 1.26 |
+| 25 | Admin: hear a voice message, see what it is about | Added on the ticket page: player, topic, the visit and its salon | 1.26, 1.27 |
+| 26 | Writes or calls at night | The chat says our team replies 10 AM to 7 PM; Call offers a voice message instead | 1.08b, 1.08c |
+| 27 | Looks for a request from before the chat | "Your earlier requests" in Help and at the top of the chat opens today's My requests | 1.02, 1.21b |
 
 ### What each screen needs from the backend
 - One chat per person and app: messages in order, each `TEXT`, `VOICE` (length in seconds), `PHOTO`, `VIDEO` or `FILE`, with the sender (me, or a team member's first name), time, and delivered/seen state. Paged, newest first.
@@ -43,7 +45,8 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 - `GET` a short state for the Help button: unread count and the last reply's first lines.
 - Visits to pick: coming bookings, then past ones with salon photo, services and time (the past bookings list has all but the photo).
 - Voice: up to 3 minutes; upload like today's ticket files. Photo 10 MB, video 100 MB, file 10 MB as today.
-- Admin: list with filters, unread count, who is answering now, "typing now", take over, give to, solved with a finding (`SALON_AT_FAULT`, `CUSTOMER_MISTAKEN`, `APP_AT_FAULT`, `QUESTION`); the visit's real start and end time; the salon's number of `SALON_PROBLEM` tickets and done visits in 90 days.
+- Admin: today's ticket answers plus `topic`, the linked visit (salon, times booked, started and finished, barber), and voice files with their length. Resolving a ticket is what shows "Solved" in the chat.
+- Reply hours (10 AM to 7 PM) are today's **call** hours: the manager confirms that chat replies keep them too.
 - A salon never sees a customer's chat.
 
 ## 2. Choose a barber
@@ -62,18 +65,26 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 8 | One working barber | No row | 2.05 |
 | 9 | Many barbers | Slide, or "See all" from 7 | 2.11 |
 | 10 | No photo | Large first letter on blue; long names wrap | 2.03 |
+| 9b | Wants to know who is good at what | Star and service pictures on the photo, read out in words; words in "See all" and on Confirm | 2.01, 2.11 |
 | 11 | Someone takes the time meanwhile | Said on top; the barber stays chosen | 2.06 |
 | 12 | Comes back later, the barber has left | Said on top; any barber chosen | 2.10 |
 | 13 | Goes Back from Confirm | Barber, day and time are as they left them | spec only |
 | 14 | Moves a booking with a chosen barber | Move shows that barber's times first, with the same row | same component |
 | 15 | Books again | The same barber is chosen if still there, and it shows | same component |
-| 16 | The salon changes the barber | Told at once: keep, move or cancel. No answer keeps the time. Cancelling here never counts as a late cancel | 2.08, 2.09 |
+| 16 | The salon changes the barber | Told at once: keep, another time with the barber they chose, or cancel. No answer keeps the time. Cancelling here never counts as a late cancel | 2.08, 2.09 |
+| 16b | Less than an hour before | Keep or cancel; no moving, as today | 2.08b |
+| 16c | Changed a second time | One card about the latest change; their first choice stays named | 2.08c |
+| 16d | Opens the first notification after the second change | The same latest card | 2.08c |
 | 17 | Salon: see who was asked for | "Asked for Ravi" on the card and in the sheet | 2.12, 2.13 |
 | 18 | Salon: give it to someone else | Free barbers who do the services; the sheet says the customer will be told | 2.14 |
 | 19 | Helper gives it to someone else | Same as the owner; a barber can't | today's rights |
 | 20 | Owner taps a 4th "Best at" | Quiet, with the reason | 2.16 |
 | 21 | Takes a service off a barber that is in "Best at" | It leaves "Best at" too | spec only |
 | 22 | Two phones edit "Best at" | The last save wins, and the other phone shows it on its next read | spec only |
+
+**Stays as today:** day chips and their colours, the time grid with its end times, offers and rewards on the times, cancelling and its rules, moving, directions, the start code, opening hours, earlier-time alerts. Only what is drawn here changes.
+
+**Small phones:** on 360x640 at least two rows of times show above the button, also in Telugu at 130% (checked by the build).
 
 ### Needs from the backend
 - Barbers for a salon and a set of services: id, name, photo, `bestAt` (0 to 3 service ids), and whether each has any free time on the day asked.

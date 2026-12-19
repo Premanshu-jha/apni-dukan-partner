@@ -115,7 +115,7 @@ for (const [label, lang, w] of SETS) {
       for (const e of frame.querySelectorAll('*')) {
         if (e.closest('[data-under]') || e.closest('svg') && e.tagName !== 'svg') continue
         const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
-        if (!r.width || cs.clip !== 'auto') continue
+        if (r.width < 2 || cs.clip !== 'auto') continue
         const say = (what) => out.push(`${id} ${what}: <${e.tagName.toLowerCase()}> ${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 44)}`)
         if ((r.right > R.right + .6 || r.left < R.left - .6) && !e.closest('.sx') && !e.closest('[data-bleed]')) say('past the edge')
         if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX === 'hidden' && !e.closest('[data-bleed]') && e !== frame) say('cut')
@@ -130,6 +130,12 @@ for (const [label, lang, w] of SETS) {
           if (k < (big ? 3 : 4.5)) say(`contrast ${k.toFixed(2)}`)
         }
       }
+    }
+    for (const id of ids) for (const e of document.querySelectorAll(`#${lang}-${CSS.escape(id)} [data-fold]`)) {
+      if (e.closest('main').querySelector('[role=status]')) continue // a message on top pushes the times down
+      const f = e.closest('.frame'), foot = f.querySelector('[data-foot]')
+      const need = e.getBoundingClientRect().bottom - f.getBoundingClientRect().top + (foot ? foot.getBoundingClientRect().height : 0)
+      if (need > 640.5 && document.body.dataset.w === '360') out.push(`${id} fold: needs ${Math.round(need)} px of 640`)
     }
     return out
   }, [lang, ids])
