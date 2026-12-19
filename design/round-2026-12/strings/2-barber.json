@@ -22,7 +22,7 @@
 "c/barber.seeAll": [
 "See all {count}",
 "सभी {count} देखें",
-"మొత్తం {count} మందిని చూడండి"
+"అందరినీ చూడండి ({count})"
 ],
 "c/barber.noneTitle": [
 "No free time with {name} this day",
