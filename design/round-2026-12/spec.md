@@ -1,7 +1,8 @@
-# Round 2026-12: screens for approval
+# Round 2026-12: the screens
 
 Designer: Riya (Claude in that role). Plan: ROUND-2026-12-19.md. Partner main a191d22, customer main 1ce7857, admin main fc07161.
-Status: all six areas drawn, waiting for the independent review. Not shown to Premanshu yet.
+Status: **accepted by Premanshu on 19 Dec 2026**; the choices he left to the team are written in below.
+Matches the server's contract, `docs/round-2026-12/api.md` in the backend (branch feat/round-2026-12, aaafabfe). For field names, codes and limits the contract counts. What is not settled: the last section.
 
 ## 1. Support chat (customer app, partner app, admin website)
 
@@ -30,7 +31,7 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 19 | Write after 7 days | A new problem in the same chat, history still above | 1.21 |
 | 20 | Scroll up to old messages | Older ones load; day labels split them; a "New reply" chip brings them back down | spec only |
 | 21 | Two phones or two tabs | Both show the same chat; drafts stay on each phone | spec only |
-| 22 | Partner: helper, not owner | A helper has their own chat and sees only their own messages | spec only |
+| 22 | Uses both apps, or is a helper in a salon | One chat per person, the same in the customer app and the partner app. A helper sees their own chat, never the owner's | spec only |
 | 23 | Long Telugu and Hindi names, 130 % text, 360 px | Names wrap to two lines, buttons grow, nothing is cut | te-360-130 |
 | 24 | Admin: find, answer, pass on and resolve | Today's Tickets list and ticket page, unchanged | 1.25, 1.26 |
 | 25 | Admin: hear a voice message, see what it is about | Added on the ticket page: player, topic, the visit and its salon | 1.26, 1.27 |
@@ -41,17 +42,21 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 | 27 | Looks for a request from before the chat | "Your earlier requests" in Help and at the top of the chat opens today's My requests | 1.02, 1.21b |
 
 ### What each screen needs from the backend
-- One chat per person and app: messages in order, each `TEXT`, `VOICE` (length in seconds), `PHOTO`, `VIDEO` or `FILE`, with the sender (me, or a team member's first name), time, and delivered/seen state. Paged, newest first.
-- Send takes a client id, so a repeated send makes one message. Optional `topic` (BOOKING, SALON_PROBLEM, OTHER; partner: BOOKING, MY_SALON, OTHER) and `bookingId` on the first message of a ticket.
-- The ticket is made by the first message. After "solved": a message within 7 days reopens it, later it makes a new one. Both come back in the same chat as a marker line (`SOLVED`, `REOPENED`, `NEW_TICKET` with its number).
-- No verified email is needed to write: the reply comes in the chat and as a notification (today Help asks for one, because the reply goes by email).
-- `GET` a short state for the Help button: unread count and the last reply's first lines.
-- Visits to pick: coming bookings, then past ones with salon photo, services and time (the past bookings list has all but the photo).
-- Voice: up to 3 minutes; upload like today's ticket files. Photo 10 MB, video 100 MB, file 10 MB as today.
-- Admin: today's ticket answers plus `topic`, the linked visit (salon, times booked, started and finished, barber), and voice files with their length. Resolving a ticket is what shows "Solved" in the chat.
-- Support notifications (admin website): web push per device, title "{name} wrote in ticket {number}", never the words of the message. Goes to the person the ticket is with; an unassigned one goes to the super admins. One per ticket, replaced when they write again; none for our own notes and replies. Signing out stops them on that device. On an iPhone, web push works only after the website is added to the Home Screen: Turn on says so there.
+- **One chat per person, the same in both apps.** `GET /helpdesk/chat`: the newest 30 messages, older ones with `before`, newer ones with `after`. A message has `fromSupport`, `supportName`, `body`, `at`, `files`, `requestNumber`, `topic`, `visit` and `seen`. There is no message type: what to draw comes from `files` (a voice message has `durationSeconds`). Their own messages show only "Sent" or "Seen"; the server has no "delivered".
+- `POST /helpdesk/chat/messages`: `app`, `clientMessageId` (the same one when trying again, so one message only), `message` up to 5,000 characters, up to 5 `fileIds`, `topic`, `bookingId`.
+- Topics. Customer app: `BOOKING` (My booking), `SALON_PROBLEM` (Problem with a salon), `OTHER` (Something else). Partner app: `BOOKING` (**A booking**), `MY_SALON` (**My salon or plan**), `OTHER` (**Something else**). A visit goes along only from the customer app, with the first two.
+- The first message starts a request. After "solved", a message within 7 days opens it again and a later one starts a new one; `request.writingReopens` says which. The lines between messages are `events`: `SOLVED`, `REOPENED`, `NEW_REQUEST`, each with its number and the message it stands above.
+- No email and no name are needed to write: the reply comes in the chat and as a notification.
+- `GET /helpdesk/chat/state` for the Help button and its card: `unread` (counted to 100, then "99+") and `lastReply` (name, the first 120 characters, time). `PUT /helpdesk/chat/read` once they have seen it, on all their phones. Asked when the app opens or comes back, not on a timer.
+- Visits to pick: coming bookings, then past ones; bookings now have `salonPhotoUrl`.
+- Voice: `POST /files/ticket/voice`, up to 3 minutes and 5 MB. Photo 10 MB, video 100 MB, file 10 MB as today. 30 files a day per person. A file not sent within a day is deleted, so a message that waited longer uploads it again.
+- Limits, with today's words: 60 messages an hour, 150 in 24 hours (100 without a checked email).
+- Admin: the ticket shows `topic`, the visit (salon, barber, times booked, started and finished) and voice messages with their length. It opens with the newest 100 messages; when `olderMessages` is true, a "Show older messages" button stands above them (not drawn: today's secondary button). Resolving a ticket is what shows "Solved" in the chat.
+- A new email or WhatsApp message to support makes no ticket; a reply to one of our emails still reaches its ticket.
+- Support notifications (admin website): web push per browser, "{first name} wrote in ticket {number}", never the words of the message, a phone number or a surname. They go to the person the ticket is with, also when it is given to them; an unassigned one goes to the super admins. Once per ticket until it is read; more than 3 new at once become one ("12 tickets need you."). Also at night. Signing out stops them on that browser. At most 10 browsers a person. On an iPhone, web push works only after the website is added to the Home Screen: Turn on says so there.
+- The same notifications also tell the team about call-backs, tickets running late, salons waiting for approval, refunds, payments that need a person, and security. Their words are in the contract; nothing more is drawn.
 - The count on the tab is the number on today's Tickets tab.
-- Reply hours (10 AM to 7 PM) are today's **call** hours: the manager confirms that chat replies keep them too.
+- The chat's hours are **10 AM to 7 PM**, as for calls. They are words only: writing works at any hour.
 - A salon never sees a customer's chat.
 
 ## 2. Choose a barber
@@ -60,45 +65,48 @@ Status: all six areas drawn, waiting for the independent review. Not shown to Pr
 
 | # | They try | What happens | Screen |
 |---|---|---|---|
-| 1 | Book without caring who | "Any barber" is already chosen; nothing new to tap | 2.01 |
+| 1 | Book without caring who | "Anyone" is already chosen; nothing new to tap | 2.01 |
 | 2 | Tap a barber | Times change to that barber's; the day stays if it has times | 2.02 |
 | 3 | Pick a time first, then a barber | The time stays if the barber is free then, else it is taken off and the button goes grey | spec only |
-| 4 | The barber has no time that day | Any barber's times, or the barber's next free day, one tap each | 2.04 |
-| 5 | The barber has no time on any day shown | Only "Show any barber's times" | 2.04 without the second button |
+| 4 | The barber has no time that day | Anyone's times, or the barber's next free day, one tap each | 2.04 |
+| 5 | The barber has no time on any day shown | Only "Show anyone's times" | 2.04 without the second button |
 | 6 | Nobody at all is free that day | Today's "No free times" with the next day; the barber row stays | today's screen |
-| 7 | A barber who doesn't do a chosen service | Not shown. If only one barber is left, no row | 2.05 |
-| 8 | One working barber | No row | 2.05 |
+| 7 | A barber who doesn't do a chosen service | Not in the server's list. If only one barber is in it, the app shows no row, also when `choose` is true | 2.05 |
+| 8 | One working barber | No row (`choose` is false) | 2.05 |
 | 9 | Many barbers | Slide, or "See all" from 7 | 2.11 |
 | 10 | No photo | Large first letter on blue; long names wrap | 2.03 |
 | 9b | Wants to know who is good at what | A rosette and one service under the name, one of this booking first, then "+1"; all of them in words in "See all" and on Confirm. A star always means rating. At large text "+1" goes first, then a long name ends in an ellipsis; a screen reader always gets the full words | 2.01, 2.07, 2.11 |
-| 9c | Compares "Any barber" with one barber | Any barber shows every barber's times, so each time of one barber is there too | 2.01, 2.02 |
+| 9c | Compares "Anyone" with one barber | "Anyone" shows every barber's times, so each time of one barber is there too | 2.01, 2.02 |
 | 11 | Someone takes the time meanwhile | Said on top; the barber stays chosen | 2.06 |
-| 12 | Comes back later, the barber has left | Said on top; any barber chosen | 2.10 |
+| 12 | Comes back later, the barber has left | Said on top; "Anyone" chosen | 2.10 |
 | 13 | Goes Back from Confirm | Barber, day and time are as they left them | spec only |
-| 14 | Moves a booking with a chosen barber | Move shows that barber's times first, with the same row | same component |
+| 14 | Moves a booking with a chosen barber | Move shows that barber's times first, with the same row. Moved with "Anyone" to a time with someone else, they are no longer asking for him | same component |
+| 14b | Waits for an earlier time with a chosen barber | Told only of his freed times | today's notification |
 | 15 | Books again | The same barber is chosen if still there, and it shows | same component |
-| 16 | The salon changes the barber | Told at once: keep, another time with the barber they chose, or cancel. No answer keeps the time. Cancelling here never counts as a late cancel | 2.08, 2.09 |
+| 16 | The salon changes the barber | Told at once: keep, another time with the barber they chose, or cancel. No answer keeps the time. Cancelling from this card never counts as a late cancel; after "Keep" the ordinary rule counts again | 2.08, 2.09 |
 | 16b | Less than an hour before | Keep or cancel; no moving, as today | 2.08b |
 | 16c | Changed a second time | One card about the latest change; their first choice stays named | 2.08c |
 | 16d | Opens the first notification after the second change | The same latest card | 2.08c |
+| 16e | Taps Keep just as the salon changes it once more | `BARBER_CHANGED`: the booking is read again and the card shows the latest barber | 2.08c |
 | 17 | Salon: see who was asked for | "Asked for Ravi" on the card and in the sheet | 2.12, 2.13 |
 | 18 | Salon: give it to someone else | Free barbers who do the services; the sheet says the customer will be told | 2.14 |
 | 19 | Helper gives it to someone else | Same as the owner; a barber can't | today's rights |
 | 20 | Owner taps a 4th "Best at" | Quiet, with the reason | 2.16 |
 | 21 | Takes a service off a barber that is in "Best at" | It leaves "Best at" too | spec only |
-| 22 | Two phones edit "Best at" | The last save wins, and the other phone shows it on its next read | spec only |
+| 22 | Two phones edit "Best at" | The second save answers 409 `STAFF_CHANGED`: nothing is saved, the app reads the barber again and shows the list as it is now | spec only |
 
-**Stays as today:** day chips and their colours, the time grid with its end times, offers and rewards on the times, cancelling and its rules, moving, directions, the start code, opening hours, earlier-time alerts. Only what is drawn here changes.
+**Stays as today:** day chips and their colours, the time grid with its end times, offers and rewards on the times, cancelling and its rules, moving, directions, the start code, opening hours. Only what is drawn here changes.
 
-**Small phones:** on 360x640 at least two rows of times show above the button, also in Telugu at 130% (checked by the build).
+**Small phones:** on 360x640 at least two rows of times show above the button, in all six languages, also at 130% text (checked by the build). To make that fit, at large text (about 120% and more) on a screen under 700 px high: the photos in the row are 56 px high instead of 88; the line with the salon and services, and "See all", are one step smaller (12 px before the phone enlarges them); a card with a long name is 164 px wide; the footer has 8 px above and below instead of 12. At normal text nothing changes.
 
 ### Needs from the backend
-- Barbers for a salon and a set of services: id, name, photo, `bestAt` (0 to 3 service ids), and whether each has any free time on the day asked.
-- Free times with an optional `staffId`; the next free day for that barber.
-- Book and move take an optional `staffId` and keep `askedFor` on the booking; without it, today's choice of barber.
-- Codes: `BARBER_NOT_AVAILABLE` (left, switched off or no longer does a service), `SLOT_TAKEN` as today.
-- Giving an asked-for booking to another barber sends the customer a notification and sets `barberChange {from, to, answered}`; answers KEEP, MOVE, CANCEL; cancel from there is free.
-- Staff: `bestAt` up to 3, only services the barber does; the owner only.
+- `GET /salons/{id}/barbers?services=&date=`: `choose` (false with fewer than two working barbers) and the `barbers` who do **all** the chosen services, each with `id`, `name`, `photoUrl`, `bestAt` (id and name, 0 to 3) and `freeThatDay`.
+- `GET /salons/{id}/availability` with `staffId`: only his times, and `days` coloured for him. His next free day is the first of those days that isn't full.
+- Book and reschedule take an optional `staffId`; "Anyone" sends none.
+- `SLOT_TAKEN` brings his nearest free times and `anyBarberFree`. `BARBER_NOT_AVAILABLE`: left, switched off, or no longer does a service (2.10). `NO_BARBER_FOR_SERVICES`: today's words.
+- The customer's booking: `barber` (now), `requestedBarber`, `barberChanged` (shows the card, 2.08) and `salonPhotoUrl`. Keep is `POST /bookings/{id}/keep-barber` with the barber shown.
+- The salon's appointment: `requestedStaffId` and `requestedStaffName` ("Asked for Ravi"). Giving it on is today's reassign; the customer gets `BOOKING_YOUR_BARBER_CHANGED`.
+- `PUT /salon/staff/{id}/best-at` with `version` and `serviceIds`: up to 3, only services he does, the owner only.
 - The barber's photo is now seen by customers, so the partner screen asks the owner to ask the barber first.
 
 ## 3. Walk-ins and WhatsApp (partner app, Grow, Pro and the trial)
@@ -134,7 +142,9 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 ### Needs from the backend
 - The new words' version for `whatsappOk`, and a state for a yes given to the words before it.
 - The 1-hour WhatsApp reminder is no longer sent.
-- A salon's new name is checked by our team before it goes into a WhatsApp message.
+- The thank-you goes once per person and salon, the day after their first completed visit, at 10:00.
+- A salon's new name is checked by our team before it goes into a WhatsApp message; until then the approved one goes. The service is Clozest's own name for its kind.
+- The sending itself is contract only for now: it starts after a live test message through MSG91.
 
 ### Dropped on 19 Dec (drawn in 63b2b41, not to be built)
 "Time to remind 12 customers" on Today; the list with select all; choosing a message; Send to all; the screens after sending and who got it; the daily limit and stopping the rest; fewer left than picked; nobody to remind; the helper's view of a used-up month. The extra pack (3.10) is kept for later.
@@ -149,7 +159,7 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 | 2 | Pick two kinds | One only; a second tap moves the choice. "Unisex Salon" covers both | 4.02b |
 | 3 | Continue with nothing picked | The button is grey and says what is missing | 4.02 |
 | 4 | Pick a better level than it is | Our team checks it against the photos and can correct it; the owner is told | 4.03, 4.31 |
-| 5 | A brand with many branches | Brand name and which branch. Each branch signs up with its own number. Customers see the brand only after our team approves it | 4.00, 4.04 |
+| 5 | A brand with many branches | Brand name and which branch. Each branch signs up as its own salon and our team links them. Customers see the brand only after our team approves it | 4.00, 4.04 |
 | 5b | Wonder why we want their own photo | Said on the screen: only our team sees it, to check who runs the salon | 4.04b, 4.04c |
 | 6 | Use a photo from the gallery | Not offered; the reason is under the button | 4.05, 4.06 |
 | 7 | Take a dark or shaky photo | The phone says so at once, and how to fix it; "Use it anyway" stays | 4.07, 4.08 |
@@ -177,8 +187,8 @@ WhatsApp keeps working as in today's app (Premanshu, 19 Dec, 17:49 and 17:50): e
 | 26 | Filter, open a salon, come back | The filter is still on, and shown as chips | 4.29 |
 | 27 | Older salons with no kind or level yet | Nothing shows on their card; a filter leaves them out. The owner's card asks for both with the photos | 4.22 |
 
-### Proposal: level names and brands
-See 4.00. Recommended: **Neighbourhood, Premium, City Brand, Big Brand**. Branch numbers (3 to 9, 10 or more) are my proposal so the team can check the claim. With one number per salon in the backend (`ALREADY_HAS_SHOP`), each branch signs up by itself; our team links them under one brand name.
+### Level names and brands (settled)
+The four levels are **Neighbourhood, Premium, City Brand, Big Brand**: City Brand has 3 to 9 branches, Big Brand 10 or more. **Each branch signs up as its own salon and our team links them.** An owner can't link branches, and typing a brand name claims nothing. 4.00 shows the names that were compared.
 
 **Stays as today:** the video and the owner's photo in Photos and video (4.23), services, opening hours, holidays, address and pin on the map, invitations, offers, directions and the opening hours on the salon's page, how busy a salon is and its offers on the list (under the three lines drawn).
 
@@ -189,12 +199,15 @@ The line under "Your photo" no longer speaks of a visit: "A clear photo of your 
 - Trade licence, the Licensed badge, "field team visits" wording, "Choose from gallery".
 
 ### Needs from the backend
-- Shop: `category`, `staffRange`, `level` (asked, confirmed), `brandName`, `branchName`, link to other branches (the branch count comes from the links or our team, never typed by the owner). A brand level shows to customers only after our approval; until then the card shows no level.
+- **Being built now:** `category` (`MENS_SALON`, `BEAUTY_PARLOUR`, `UNISEX_SALON`, `SPA_WELLNESS`, `OTHER`), `staffCount` (`FROM_1_TO_2`, `FROM_3_TO_5`, `FROM_6_TO_10`, `OVER_10`; customers never see it), and the filter `GET /salons?category=`, more than one allowed.
+- **Contract only for now:** level, brands, photos, dropping the licence, and the filter's number. That is everything below.
+- `level` and `levelRequested`: the owner picks Neighbourhood or Premium himself, and our team can correct it; he is told the old and the new one. City Brand and Big Brand wait for our approval: until then `level` stays as it was, so a new salon shows none. `brandName`, `branchName`, and the link to the other branches, made by our team; the branch count comes from the links, never from the owner.
 - Inside photos stay hidden from customers until our team has approved them.
 - A changed salon name is checked by our team before it is used in WhatsApp messages; the app shows the new name at once.
-- Photos: owner 1 (team only), front 1, inside 2 to 6 in order, each with state `CHECKING`, `OK`, `SENT_BACK {reason}`; a replaced photo keeps the old one until the new one is OK. A flag that it came from the in-app camera (web cameras can't prove it fully: say so to Farhan for the risk note).
-- Send back with a **reason per photo** (today `reasonCodes` are for the whole shop): photo id plus codes `OWNER_PHOTO_UNCLEAR`, `BOARD_NOT_VISIBLE`, `TOO_DARK`, `SHAKY`, `SHOWS_A_FACE`, `NOT_THIS_SALON`. The other reasons stay for the whole shop; the four licence reasons go. The app turns each into words in six languages, with how to fix it.
-- Salon list and page for customers: level, category, photos in order, brand and branch count; filters on category and level with a count before showing.
+- Photos: owner 1 (team only), front 1, inside 2 to 6 in order (`insidePhotoFileIds`), each with `state` `CHECKING`, `OK` or `SENT_BACK`. When a live salon changes one, customers see the approved ones until the new one is OK (`photosWaiting`). `capturedLive` is only what the app says; a person looks at every photo.
+- Send back photo by photo, 1 to 3 reasons each: `BOARD_NOT_VISIBLE` (front only), `OWNER_PHOTO_UNCLEAR` (owner only), `TOO_DARK`, `SHAKY`, `SHOWS_A_FACE` (front and inside), `NOT_THIS_SALON`. The other reasons stay for the whole salon; the four licence reasons go. The app turns each into words in six languages, with how to fix it.
+- Sending again while a photo is still sent back: `PHOTOS_REQUIRED` with those photos; the app goes to the first of them.
+- The owner reads `PENDING_VISIT` as "being checked". The admin website keeps today's "Waiting for approval".
 - Admin: Approve is refused while a photo is marked; change the level with a notice to the owner. All of it on today's shop page, no new page.
 
 ## 5. Continue with Google, for the email step (customer app)
@@ -207,7 +220,8 @@ The line under "Your photo" no longer speaks of a visit: "A clear photo of your 
 | 2 | Type an email instead | As today: code by email | 5.01 |
 | 3 | Close Google's window or go Back | A calm line; both ways stay | 5.04 |
 | 4 | Pick an email another account has | Use a different one, or get that account back | 5.05 |
-| 5 | Old phone, no Google services, Google down | The Google button goes; typing stays | 5.06 |
+| 4b | Picks an email that isn't Gmail or Google Workspace | `GOOGLE_EMAIL_NOT_PROVEN`: `google.notProven` in the note, and they type the email instead | as 5.04 |
+| 5 | Old phone, no Google services, Google down or not switched on (`SERVICE_BUSY`, `GOOGLE_SIGN_IN_OFF`) | The Google button goes; typing stays | 5.06 |
 | 6 | No internet | Today's offline words; what is typed stays | as 5.06 |
 | 7 | Think Google replaces the phone number | "You still sign in with your mobile number." | 5.01 |
 | 8 | Signed in, email already checked | The step never shows | as today |
@@ -218,7 +232,8 @@ The line under "Your photo" no longer speaks of a visit: "A clear photo of your 
 Light button: fill #FFFFFF, 1 px inside stroke #747775, text #1F1F1F, Google Sans Medium 14/20, 12 px before the G, 10 px after, 12 px at the end. The G in its own colours, never alone. "Continue with Google" may be translated. It is the first and widest choice on the screen. The G drawn here is a stand-in: take the file from Google's `signin-assets.zip`. Rounded corners match ours: Google ships rectangular and pill buttons, so check the final button against its assets.
 
 ### Needs from the backend
-- An endpoint that takes Google's ID token, checks audience, issuer, expiry and `email_verified`, and sets the email. Answers: the user, `EMAIL_IN_USE`, `GOOGLE_TOKEN_INVALID`, `SERVICE_BUSY`.
+- `POST /auth/email/google/start` gives a one-time `nonce` for 10 minutes. `POST /auth/email/google` takes Google's `idToken`, and `phoneCode` when a checked email is being replaced (`PHONE_CODE_REQUIRED`). It proves the email of someone already signed in; it never signs anyone in.
+- `GOOGLE_TOKEN_INVALID`: start again with a new nonce. `EMAIL_IN_USE`: 5.05. `TOO_MANY_REQUESTS` (over 20 an hour): today's words.
 - Only the email is kept: no Google name, photo or id.
 - The privacy policy has to name this: Pooja.
 
@@ -232,15 +247,15 @@ Light button: fill #FFFFFF, 1 px inside stroke #747775, text #1F1F1F, Google San
 | 2 | A salon that is only far away | Found, and said to be far | 6.02 |
 | 3 | A name that isn't there | Spelling tip, all near salons, ask us to add it | 6.03 |
 | 4 | A service word | Near only, with one line on how to reach the city | 6.04 |
-| 5 | A word that is both ("Beard" and "Beard Studio") | Near salons with the service first, then names in the city | 6.01 layout |
+| 5 | A word that is both ("Beard" and "Beard Studio") | One list, nearest first: the near salons with that name or service, then the names in the rest of the city | 6.01 layout |
 | 6 | A name in Telugu or Hindi letters | Matches the salon's name as the owner typed it; other scripts don't match yet | spec only |
 | 7 | Search from a saved place in another city | That place's city is used, and named | 6.01 |
-| 8 | Filters on while searching | They apply to both groups; chips show them | 4.29 |
-| 9 | Outside any known city | The nearest city's district; else near only, as today | spec only |
+| 8 | Filters on while searching | They apply to the whole list; chips show them | 4.29 |
+| 9 | Outside any known city | The district of the nearest pincode within 50 km; else near only, as today, and no city is named | spec only |
 | 10 | Too many searches, no internet, one letter | Today's words | as today |
 | 11 | Open a far salon and go back | Same words, same place in the list | as today |
 
-Needs from the backend: for `q`, the salons within 2 km by name or service, and the salons in the point's city by name, each with distance, area, level, category, brand and branch count; which city it used; paging for the second group.
+Needs from the backend: today's `GET /salons?q=`, one list with the same pages. `farInCity` (the city's name) is set on a salon beyond 2 km: the heading "Elsewhere in {city}" goes above the first of them. `GET /salons/city` gives the city's name for the search box and the empty answer, or null. Level, brand and branch count come later (area 4).
 
 ### What people will obviously try: yearly income (Pro, owner only)
 
@@ -250,15 +265,15 @@ Needs from the backend: for `q`, the salons within 2 km by name or service, and 
 | 2 | Compare with last year | The same full months only. Last year complete: January to last month. Last year partial: only the months they were here both years. None in common: no line | 6.05 |
 | 3 | Go back a year, and forward | Arrows; grey where there is nothing | 6.06 |
 | 4 | Tap a month | Goes to that month below, as today's chart does | as today |
-| 5 | Joined in the middle of a year | Said under the chart; the usual month counts only full months | 6.06 |
+| 5 | Joined in the middle of a year | Said under the chart. "Best month" and "A usual month" come from `months`, without those before approval (`beforeApproval`), the first month with us and the one still running (`soFar`) | 6.06 |
 | 6 | A new salon | Says when the year comes | 6.07 |
 | 7 | Read exact amounts | "See the numbers" opens the table | as today |
-| 8 | Less than last year | Same line with "less", in plain white, not red: ₹{diff} less than by this day in {year} | spec only |
+| 8 | Less than last year | The same line with `year.lessSame`: "{from} to {to}: ₹{diff} less than last year", in plain white, not red. No difference: no line | spec only |
 | 9 | Grow or Start | Today's locked Pro card, with the year named in it; no pop-up | today's card |
 | 10 | Helper or barber | No Dashboard, as today | as today |
 | 11 | No internet | Today's "You're offline. These are the graphs from ..." | as today |
 
-Calendar year, January to December. Needs from the backend: `year` in the dashboard answer: twelve month amounts, total, the two sums for the months compared and which months they are, first month, which years exist. Today it sends the last 6 months or so only.
+Calendar year, January to December. Needs from the backend: `GET /salon/dashboard/income-year?year=`, its own call, owner only and Pro only: `totalPaise`, `months`, `thisYear`, `earliestYear` (the arrows stop there; at most 5 years back), and `comparedWithYearBefore` with its months and `differencePaise`, or null (no line). The app shows the difference as it comes and never adds it up itself.
 
 ## Reading aloud, focus and keyboard (all areas)
 
@@ -273,10 +288,18 @@ Calendar year, January to December. Needs from the backend: `year` in the dashbo
 
 ## Counting, checks and what is not drawn
 
-- All screens are in `all.html` and one page per area; each can be switched between English, Telugu and Hindi, and 360, 390, 412 and 360 with 130% text. Screenshots: `screenshots/<set>/<id>.jpg`, for en at 360, 390 and 412, hi at 360, te at 360 and te at 360 with 130% text. Admin screens are English only.
+- All screens are in `all.html` and one page per area; each can be switched between English, Telugu and Hindi, and 360, 390, 412 and 360 with 130% text. Screenshots: `screenshots/<set>/<id>.jpg`, for en at 360, 390 and 412, hi at 360, te at 360, and te and ta at 360 with 130% text. The checks run on all six languages at 360 px: at normal text, and all but English at 130%. In the Tamil, Kannada and Marathi sets the example names are in English. Admin screens are English only.
 - The build stops on an unknown word, a missing translation, a placeholder that differs, or a word that clashes with one in the app. The screenshot run checks every screen for overflow, cut text, touch targets under 48 px and contrast under 4.5 to 1. Words on photos were checked by eye.
 - Exempt from 48 px: today's top bar (44 px, already live).
-- New and changed words: `strings.json`, with Hindi and Telugu **drafts** for Lakshmi to check; Kannada, Marathi and Tamil are marked TO TRANSLATE.
+- New and changed words: `strings.json`, in six languages by Lakshmi; `python3 strings/check.py` checks them. Changed after her pass, for her to read once: `barber.any`, `barber.noneBody`, `barber.showAny`, `barber.taken`, `barber.gone`, `barber.giveWarn`. New after it: `year.lessSame`, `google.notProven`.
 - `LATER` on a caption means not in the first release (3.10). Dashed frames marked NEW (1.25 to 1.31, 4.31) are notes to the reader, not part of the app. Landscape frames (4.14) are the phone held sideways.
 - Every name of a person, salon or brand is made up, and every photo is drawn. Wordings in chats are examples.
 - Not drawn, because they are today's screens: offline lists, "too many searches", pausing, plans.
+
+## Not settled between the screens and the server
+
+1. **Approving a salon:** the contract refuses approval while a photo is "not looked at" (`PHOTOS_NOT_CHECKED`). 4.31 has nothing to tap on a good photo, so Approve would have to count every photo that isn't marked as looked at. Arjun to say.
+2. **The filter's number** ("Show 12 salons", 4.28) needs `GET /salons/count`, which is contract only, while the category filter is being built now.
+3. **Level and brands** were left open in the contract until the names came. The names are settled; the server's values for them are not written yet.
+4. **"Your earlier requests"** (1.02, 1.21b): the server's chat already shows the messages of all their requests, old ones too, so that row may not be needed. My advice: leave it out once this is seen working.
+5. **The month they joined:** `months` marks the months before approval, but not that the first month with us is only part of one. The app has to leave it out of "Best month" and "A usual month" itself.
