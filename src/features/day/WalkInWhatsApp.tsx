@@ -1,6 +1,8 @@
 import { isApiError, messageOf } from '../../api/errors'
 import { WA_WORDS, type NumberState } from '../../api/whatsapp'
-import { Spinner } from '../../components/ui'
+import { useState } from 'react'
+import { useShop } from '../../api/shop'
+import { Button, Sheet, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { BUSINESS } from '../../lib/business'
 import { dateOfIst, fullDate } from '../../lib/ist'
@@ -93,6 +95,57 @@ export function WalkInWhatsApp({
           <span id="guest-whatsapp-from" className="text-sm text-muted">{t('day.walkInWaFrom', { phone: BUSINESS.phone })}</span>
         </span>
       </label>
+      <SeeTheMessage />
+    </>
+  )
+}
+
+/**
+ * The thank-you exactly as Meta approved it (clozest_thank_you), with this salon's name and code filled in. Meta approved
+ * it in English only, so it is never translated: it goes in English whatever the app's language.
+ */
+export function thankYouText(salon: string, code: number): { body: string[]; footer: string } {
+  return {
+    body: [
+      `Thank you for visiting ${salon} today!`,
+      `Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=${code}`,
+      'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
+    ],
+    footer: 'From Clozest, for your salon. Reply STOP to stop.',
+  }
+}
+
+/**
+ * "See the messages they get" (3.05): to read, or to show the customer who asks. One message only, the thank-you; it
+ * goes by itself, the owner sends nothing. No reminders or birthday wishes on WhatsApp any more.
+ */
+function SeeTheMessage() {
+  const t = useT()
+  const shop = useShop()
+  const [open, setOpen] = useState(false)
+  const message = thankYouText(shop.name, shop.shopCode)
+  return (
+    <>
+      <Button variant="ghost" className="self-start px-0 text-link underline" onClick={() => setOpen(true)}>
+        {t('remind.seeMessages')}
+      </Button>
+      <Sheet open={open} title={t('remind.msgTitle')} onClose={() => setOpen(false)}>
+        <div className="flex flex-col gap-3">
+          <p className="text-muted">{t('remind.msgAutoOne')}</p>
+          <p className="text-sm font-semibold">{t('remind.msgThanks')}</p>
+          {/* Like a WhatsApp message, in its own language (English): read out as English too */}
+          <div lang="en" className="flex flex-col gap-2 rounded-2xl rounded-tl-sm bg-raised px-4 py-3 text-sm break-words">
+            {message.body.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <p className="text-xs text-muted">{message.footer}</p>
+          </div>
+          <p className="text-sm text-muted">{t('remind.msgEnglishOne')}</p>
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            {t('common.close')}
+          </Button>
+        </div>
+      </Sheet>
     </>
   )
 }

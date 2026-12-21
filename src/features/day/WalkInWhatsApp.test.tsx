@@ -5,6 +5,17 @@ import { birthdayText } from '../customers/Birthday'
 import { waRowText } from '../customers/CustomerWhatsApp'
 import { t } from '../../i18n'
 import { WalkInWhatsApp, walkInWaFields, waView } from './WalkInWhatsApp'
+import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router'
+import { ShopContext } from '../../api/shop'
+import type { Shop } from '../../api/types'
+
+/** The counter sits inside the salon: its name and code fill the preview. */
+const salon = ({ children }: { children: ReactNode }) => (
+  <MemoryRouter>
+    <ShopContext.Provider value={{ name: 'Neem Tree Salon', shopCode: 10482 } as Shop}>{children}</ShopContext.Provider>
+  </MemoryRouter>
+)
 
 // WhatsApp to walk-ins is one thank-you only (Premanshu, 21 Dec): the tick on every plan, no birthday at the counter.
 
@@ -49,7 +60,7 @@ describe('the counter’s WhatsApp part', () => {
 
   it('the tick names one thank-you, the question to ask and the number; no birthday pickers', () => {
     const onTick = vi.fn()
-    render(<WalkInWhatsApp number={q(state())} ticked={false} onTick={onTick} disabled={false} />)
+    render(<WalkInWhatsApp number={q(state())} ticked={false} onTick={onTick} disabled={false} />, { wrapper: salon })
     expect(tick()).not.toBeChecked()
     expect(tick()).toHaveAccessibleName(/one WhatsApp thank-you from Clozest for this salon, after this visit/)
     expect(screen.getByText(/^Ask: "Can Clozest send you one WhatsApp thank-you/)).toBeInTheDocument()
@@ -61,7 +72,7 @@ describe('the counter’s WhatsApp part', () => {
 
   it('an older yes asks again; STOP, said yes, not set up, loading and a failed read', () => {
     const props = { ticked: false, onTick: () => {}, disabled: false }
-    const { rerender, container } = render(<WalkInWhatsApp number={q(state({ whatsApp: 'YES_OLD_WORDS', since: '2026-12-12T06:00:00Z' }))} {...props} />)
+    const { rerender, container } = render(<WalkInWhatsApp number={q(state({ whatsApp: 'YES_OLD_WORDS', since: '2026-12-12T06:00:00Z' }))} {...props} />, { wrapper: salon })
     expect(screen.getByText('Said yes on 12 Dec 2026 to messages that now come only in the app. Ask about the thank-you, and tick only if they say yes.')).toBeInTheDocument()
     expect(tick()).toBeInTheDocument()
     rerender(<WalkInWhatsApp number={q(state({ whatsApp: 'STOPPED' }))} {...props} />)
@@ -101,5 +112,30 @@ describe('a busy number lookup (503 SERVICE_BUSY)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(refetch).toHaveBeenCalled()
     expect(walkInWaFields(undefined, false)).toEqual({})
+  })
+})
+
+describe('the thank-you preview (3.05)', () => {
+  it('is word for word what Meta approved, with the salon and its code; English whatever the app language', async () => {
+    const { thankYouText } = await import('./WalkInWhatsApp')
+    expect(thankYouText('Neem Tree Salon', 10482)).toEqual({
+      body: [
+        'Thank you for visiting Neem Tree Salon today!',
+        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=10482',
+        'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
+      ],
+      footer: 'From Clozest, for your salon. Reply STOP to stop.',
+    })
+  })
+})
+
+describe('See the messages they get', () => {
+  it('opens one preview of the thank-you, says it goes by itself, and nothing about reminders or birthdays', () => {
+    render(<WalkInWhatsApp number={{ data: state(), isPending: false, isError: false, error: null, refetch: () => undefined }} ticked={false} onTick={() => undefined} disabled={false} />, { wrapper: salon })
+    fireEvent.click(screen.getByRole('button', { name: 'See the messages they get' }))
+    expect(screen.getByText('Thank you for visiting Neem Tree Salon today!')).toBeTruthy()
+    expect(screen.getByText('From Clozest, for your salon. Reply STOP to stop.')).toBeTruthy()
+    expect(screen.getByText("It goes by itself. You don't have to do anything.")).toBeTruthy()
+    expect(screen.queryByText(/birthday|reminder/i)).toBeNull()
   })
 })
