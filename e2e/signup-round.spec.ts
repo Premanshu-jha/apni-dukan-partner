@@ -172,7 +172,7 @@ test('inside photos (4.11, 4.12): tap one to show it first or remove it; the add
   await takePhoto(page, group.getByRole('button', { name: /Hair wash|Waiting place|Another room|Chairs and mirrors/ }).first())
   await expect(page.getByText('6 of 6')).toBeVisible()
   await expect(group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })).toHaveCount(0)
-  expect(api.insidePhotoIds).toHaveLength(6)
+  await expect.poll(() => api.insidePhotoIds.length).toBe(6)   // the screen counts one still on its way
 })
 
 test('a salon already on Clozest (4.22): one slim row on Today for the owner opens kind, level and inside photos; gone when done', async ({ page, context, api }) => {
