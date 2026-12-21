@@ -1,0 +1,16 @@
+{
+  "asked": "Asked for {name}",
+  "askedLong": "The customer asked for {name}",
+  "giveTitle": "Give it to another barber?",
+  "giveWarn": "{customer} asked for {name}. We'll tell {customer}, who can keep the booking, pick another time or cancel it.",
+  "freeAt": "Free at {time}",
+  "bestAt": "Best at",
+  "bestHint": "Tap up to 3. Customers see them when they choose a barber. You can leave this empty.",
+  "bestFull": "That's 3. Tap one to take it off first.",
+  "bestCount": "{count} of 3",
+  "bestNoServices": "First tick the services {name} does, above.",
+  "addPhoto": "Add a photo",
+  "photoOk": "Ask {name} before you add a photo.",
+  "photoWhy": "Customers choose a barber by photo. Add one for {name}.",
+  "pickOne": "Pick a barber"
+}

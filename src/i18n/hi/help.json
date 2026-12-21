@@ -1,5 +1,5 @@
 {
-  "title": "मदद चाहिए",
+  "title": "मदद",
   "filesDropped": "प्रोफ़ाइल पूरी करते समय आपकी फ़ाइलें नहीं रखी जा सकीं: उन्हें फिर से जोड़ें।",
   "messageTooShort": "थोड़ा और बताएँ (कम से कम {min} अक्षर)।",
   "atMost": "ज़्यादा से ज़्यादा {max} अक्षर (अभी {length})।",
@@ -257,5 +257,17 @@
   "callBackWhenOn": "{day} को {time} पर",
   "callBackConfirm": "हम आपको {phone} पर वापस कॉल करेंगे। भेजें?",
   "callBackConfirmNoPhone": "हम आपको आपके नंबर पर वापस कॉल करेंगे। भेजें?",
-  "callBackSend": "भेजें"
+  "callBackSend": "भेजें",
+  "sizeKb": "{size} KB",
+  "sizeMb": "{size} MB",
+  "photoTooBigHeic": "यह फ़ोटो 10 MB से बड़ी है और ऐसे फ़ॉर्मेट में है जिसे यहाँ छोटा नहीं किया जा सकता। इसका स्क्रीनशॉट भेजें, या कैमरे को JPEG (\"Most compatible\") पर कर लें।",
+  "videoKindUnplayable": "{name}: इस तरह का वीडियो यहाँ नहीं चल सकता। MP4 या MOV भेजें (जो फ़ोन के कैमरे से बनता है), या 10 MB से छोटा हो तो फ़ाइल की तरह भेजें।",
+  "fileName": "फ़ाइल",
+  "documentPdf": "डॉक्यूमेंट.pdf",
+  "removedLine": "{name}: {note}",
+  "fileRemovedNote": "हटा दी गई (रिक्वेस्ट हल होने या आख़िरी बार लिखे जाने के बाद फ़ाइलें 6 महीने तक रखी जाती हैं)",
+  "openPhoto": "फ़ोटो {name} पूरी खोलें",
+  "photo": "फ़ोटो",
+  "progressLabel": "{name} अपलोड हो रही है",
+  "tooLong": "ज़्यादा से ज़्यादा {max} अक्षर (अभी {length})।"
 }

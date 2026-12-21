@@ -1,5 +1,5 @@
 {
-  "title": "Need help",
+  "title": "Help",
   "filesDropped": "Your files couldn't be kept while you finished your profile: add them again.",
   "messageTooShort": "Tell us a little more (at least {min} characters).",
   "atMost": "At most {max} characters (now {length}).",
@@ -257,5 +257,17 @@
   "callBackWhenOn": "on {day} at {time}",
   "callBackConfirm": "We'll call you back on {phone}. Send?",
   "callBackConfirmNoPhone": "We'll call you back on your number. Send?",
-  "callBackSend": "Send"
+  "callBackSend": "Send",
+  "sizeKb": "{size} KB",
+  "sizeMb": "{size} MB",
+  "photoTooBigHeic": "This photo is over 10 MB in a format that can't be shrunk here. Send a screenshot of it, or set the camera to JPEG (\"Most compatible\").",
+  "videoKindUnplayable": "{name}: this kind of video can't be played here. Send an MP4 or MOV (the phone camera's own), or one under 10 MB as a file.",
+  "fileName": "File",
+  "documentPdf": "Document.pdf",
+  "removedLine": "{name}: {note}",
+  "fileRemovedNote": "removed (files are kept for 6 months after a request is resolved or last written on)",
+  "openPhoto": "Open the photo {name} in full",
+  "photo": "Photo",
+  "progressLabel": "{name} uploading",
+  "tooLong": "At most {max} characters (now {length})."
 }

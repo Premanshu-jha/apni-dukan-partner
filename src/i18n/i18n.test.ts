@@ -34,6 +34,8 @@ const SAME_AS_ENGLISH = new Set([
   'kiranaCounter.upi', 'kiranaCounter.upiAria', 'kiranaProducts.paidByUpi', 'kiranaProducts.upiTitle', 'kiranaRegister.upiTitle', 'kiranaRegister.reviewUpiId', 'register.stepUpi', // UPI, UPI ID
   'kiranaRegister.reviewFssai', 'kiranaSetup.mrp', // FSSAI, MRP
   'ui.mapAttribution', // © OpenStreetMap contributors: the licence's own words
+  'chat.from', // "{name}, Clozest": a name and the brand
+  'help.sizeKb', 'help.sizeMb', // a file's size: "{size} KB", "{size} MB"
 ])
 
 /**
