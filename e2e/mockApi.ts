@@ -325,8 +325,8 @@ export class MockApi {
   role: Role = 'OWNER'
   services: Json[] = SERVICES.map((s) => ({ ...s, createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z' }))
   staff: Json[] = [
-    { id: 'st1', name: 'Ravi', active: true, serviceIds: ['v1', 'v2', 'v3'], hours: week, loginPhone: null, photoFileId: null, version: 0, invitedPhone: null },
-    { id: 'st2', name: 'Imran', active: true, serviceIds: ['v1', 'v2'], hours: week, loginPhone: '9000000002', photoFileId: null, version: 0, invitedPhone: null },
+    { id: 'st1', name: 'Ravi', active: true, serviceIds: ['v1', 'v2', 'v3'], hours: week, loginPhone: null, photoFileId: null, version: 0, invitedPhone: null, bestAt: [] },
+    { id: 'st2', name: 'Imran', active: true, serviceIds: ['v1', 'v2'], hours: week, loginPhone: '9000000002', photoFileId: null, version: 0, invitedPhone: null, bestAt: [] },
   ]
   settings: Json = { minLeadMinutes: 30, maxDaysAhead: 14, version: null, updatedAt: null }
   /** The salon's opening hours (GET /salon/hours): the open days. */
@@ -826,6 +826,9 @@ export class MockApi {
       cancelReason: null,
       closureId: null,
       code: '4821',
+      // AppointmentView: the barber the customer asked for (null: anyone)
+      requestedStaffId: null,
+      requestedStaffName: null,
       ...over,
     }
     delete a.serviceIds
@@ -2528,6 +2531,23 @@ export class MockApi {
       this.joinClosures(s)
       return ok(201, s)
     }
+    // "Best at" (SalonSetupService.setBestAt): the owner only; his version, else 409 STAFF_CHANGED; up to 3, each an active
+    // service he does, else 400; the list replaces the one before, and the version moves on only when something changed
+    const best = p.match(/^\/salon\/staff\/([^/]+)\/best-at$/)
+    if (best && method === 'PUT') {
+      if (this.role !== 'OWNER') return ownerOnly()
+      const s = this.staff.find((x) => x.id === best[1])
+      if (!s) return fail(404, 'STAFF_NOT_FOUND', 'No such barber.')
+      const ids = body?.serviceIds
+      if (typeof body?.version !== 'number' || !Array.isArray(ids) || ids.length > 3) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { serviceIds: 'at most 3' })
+      if (body.version !== s.version) return fail(409, 'STAFF_CHANGED', 'Someone changed this barber meanwhile.')
+      const wanted = [...new Set(ids as string[])]
+      const bad = wanted.find((id) => !(s.serviceIds as string[]).includes(id) || !this.services.some((v) => v.id === id && v.active))
+      if (bad) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { serviceIds: `has a service this barber doesn't do, or one switched off: ${bad}` })
+      const before = (s.bestAt as string[] | undefined) ?? []
+      if (before.length !== wanted.length || before.some((x) => !wanted.includes(x))) Object.assign(s, { bestAt: wanted, version: (s.version as number) + 1 })
+      return ok(200, s)
+    }
     const st = p.match(/^\/salon\/staff\/([^/]+)(\/login|\/photo|\/services|\/hours)?$/)
     if (st && !p.includes('/blocks')) {
       if (!owner) return ownerOnly()
@@ -2597,7 +2617,11 @@ export class MockApi {
           })
         }
       }
-      if (st[2] === '/services') s.serviceIds = body.serviceIds
+      if (st[2] === '/services') {
+        s.serviceIds = body.serviceIds
+        // A service taken from him leaves his "Best at" in the same change
+        if (Array.isArray(s.bestAt)) s.bestAt = (s.bestAt as string[]).filter((x) => (body.serviceIds as string[]).includes(x))
+      }
       else if (st[2] === '/hours') s.hours = body.hours
       else {
         if (body.active === false && this.appointments.some((a) => a.staffId === s.id && a.status === 'CONFIRMED')) {

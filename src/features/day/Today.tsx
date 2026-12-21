@@ -22,7 +22,7 @@ import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
 import { PauseControl } from './Pause'
-import { isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
+import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
 import { ServiceIcon } from '../../components/ServiceIcon'
 import { iconOf } from '../../lib/serviceIcons'
@@ -526,7 +526,13 @@ export const AppointmentCard = memo(function AppointmentCard({
             <PriceLine total={total} className="text-sm" />
           </>
         )}
-        {barber && <span className="text-xs text-muted">{barber}</span>}
+        {/* The customer asked for this barber (and it is still with him): said in the light orange, also in one barber's
+            own column. Given to someone else since: his name as usual */}
+        {askedHere(a) ? (
+          <span className="text-xs font-semibold break-words text-accent">{t('barber.asked', { name: a.requestedStaffName! })}</span>
+        ) : (
+          barber && <span className="text-xs text-muted">{barber}</span>
+        )}
       </span>
     </button>
   )

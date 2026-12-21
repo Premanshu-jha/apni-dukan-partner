@@ -462,6 +462,8 @@ export interface Staff {
   /** The phone invited to sign in as him while that invitation waits (owner only); null or missing otherwise. */
   invitedPhone?: string | null
   photoFileId: string | null
+  /** "Best at": up to 3 of his active services, the owner's pick (missing from an older backend: none) */
+  bestAt?: string[]
   version: number
   createdAt: string
   updatedAt: string
@@ -529,6 +531,10 @@ export interface Appointment {
    * once it went or was cancelled. Optional: an older backend leaves it out.
    */
   whatsAppReminderAt?: string | null
+  /** The barber the customer asked for when booking (null: anyone; missing from an older backend). It stays recorded
+   *  when the salon gives the booking to another barber. */
+  requestedStaffId?: string | null
+  requestedStaffName?: string | null
 }
 
 export interface HoursBlock {

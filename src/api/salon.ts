@@ -105,6 +105,9 @@ export const setupApi = {
   setPhoto: (id: string, fileId: string | null) => api<Staff>('PUT', `${S}/staff/${id}/photo`, { body: { fileId } }),
   setServices: (id: string, version: number, serviceIds: string[]) =>
     api<Staff>('PUT', `${S}/staff/${id}/services`, { body: { version, serviceIds } }),
+  /** "Best at": up to 3 active services he does, the owner only; the list replaces the one before. 409 STAFF_CHANGED. */
+  setBestAt: (id: string, version: number, serviceIds: string[]) =>
+    api<Staff>('PUT', `${S}/staff/${id}/best-at`, { body: { version, serviceIds } }),
   setStaffHours: (id: string, version: number, hours: Shift[]) =>
     api<Staff>('PUT', `${S}/staff/${id}/hours`, { body: { version, hours } }),
 
