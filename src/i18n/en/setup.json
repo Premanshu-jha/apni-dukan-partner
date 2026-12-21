@@ -104,7 +104,7 @@
   "priceLabel": "Price (₹)",
   "priceFrom": "Price can go up at the salon (shown as \"from ₹…\")",
   "returnLabel": "Remind customers to come back after (days)",
-  "returnHint": "0 = no reminder. Customers who booked it get one push message, e.g. 21 days after a haircut.",
+  "returnHint": "0 = no reminder. On Clozest Grow and Pro, customers who use the Clozest app get one message in the app, e.g. 21 days after a haircut.",
   "picture": "Picture:",
   "thisService": "this service",
   "doneChoosingPicture": "Done choosing the picture for {name}",

@@ -67,7 +67,7 @@
   "yourServices": "Your services",
   "removeNamed": "Remove {name}",
   "removeThisService": "Remove this service",
-  "servicesIntro": "Tick what you offer and enter your price. The time is how long to keep the barber's chair for it. Customers who booked it get a reminder to come back after the days shown (0 = never).",
+  "servicesIntro": "Tick what you offer and enter your price. The time is how long to keep the barber's chair for it. On Clozest Grow and Pro, and in the free trial, customers get a reminder in the Clozest app to come back after the days shown (0 = never).",
   "serviceName": "Service name",
   "priceLabel": "Price (₹)",
   "minutesLabel": "Minutes",
