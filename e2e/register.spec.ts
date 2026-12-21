@@ -1,8 +1,10 @@
 import { addDays, MockApi, todayIst } from './mockApi'
-import { expect, fakeMp4, JPEG, signedIn, stubVideoLength, test } from './helpers'
+import { expect, recordVideo, signedIn, takePhoto, test } from './helpers'
 
-test('a new owner signs up, registers the salon in five steps and waits for the visit', async ({ page, context, api }) => {
-  await stubVideoLength(context, 30)
+/** A salon that said what kind it is, how many work there and its level (this round's sign-up, step 1). */
+const KIND = { category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' }
+
+test('a new owner signs up, registers the salon in five steps and waits while our team checks it', async ({ page, api }) => {
   // A new phone: the language first, then what Clozest offers salons (the About page), then sign-up from there
   await page.goto('/')
   await expect(page).toHaveURL(/\/language$/)
@@ -30,12 +32,13 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   await expect(page).toHaveURL(/\/start$/)
   await page.getByRole('button', { name: 'Register my salon' }).click()
 
-  // Before you start: be at the salon, the photos and video, the trade licence, about 10 minutes
+  // Before you start (4.01): be at the salon, the photos and the video taken now, nobody visits, no papers
   await expect(page).toHaveURL(/\/register\/ready$/)
   await expect(page.getByRole('heading', { name: 'Before you start' })).toBeVisible()
   await expect(page.getByText('Be at your salon')).toBeVisible()
-  await expect(page.getByText(/15–45 second video/)).toBeVisible()
-  await expect(page.getByText('Keep your trade licence handy')).toBeVisible()
+  await expect(page.getByText('You, the front, 2 to 6 photos inside, and a 20–45 second video. Lights on.')).toBeVisible()
+  await expect(page.getByText('Nobody has to visit you')).toBeVisible()
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
   await expect(page.getByText(/kirana|FSSAI/i)).toHaveCount(0)
   await page.getByRole('button', { name: "I'm at my salon. Let's start" }).click()
 
@@ -56,41 +59,73 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
   await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  // Still step 1: what kind of salon and how many work there (4.02), then its level (4.03)
+  await expect(page).toHaveURL(/\/register\/salon$/)
   const create = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/shops')!
   expect(create.body).toMatchObject({ name: 'Shine Unisex Salon', pincode: '201309', latitude: 28.627, longitude: 77.372, type: 'SALON' })
   expect(create.body).not.toHaveProperty('gstin')   // a salon has no GSTIN or Udyam number now
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)   // nothing chosen beforehand
+  await expect(page.getByRole('button', { name: 'Pick the kind and how many people' })).toHaveAttribute('aria-disabled', 'true')
+  await page.getByRole('radio', { name: "Men's Salon" }).click()
+  await page.getByRole('radio', { name: 'Unisex Salon' }).click()   // one only: a second tap moves the choice
+  await expect(page.getByRole('radiogroup', { name: 'What kind of salon is it?' }).getByRole('radio', { checked: true })).toHaveText(/Unisex Salon/)
+  await page.getByRole('radio', { name: '3–5' }).click()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page).toHaveURL(/\/register\/salon\?part=level$/)
+  expect(api.calls.filter((c) => c.method === 'PATCH').at(-1)!.body).toEqual({ version: 0, category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+  // A brand level asks for the brand and the branch, and waits for our team
+  await page.getByRole('radio', { name: /City Brand/ }).click()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  const brand = page.getByRole('dialog', { name: 'Tell us about the brand' })
+  await brand.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(brand.getByText('needed with a brand level')).toBeVisible()
+  // Changed his mind: an ordinary level is his at once
+  await brand.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('radio', { name: /Premium/ }).click()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page).toHaveURL(/\/register\/photos$/)
+  expect(api.shop).toMatchObject({ level: 'PREMIUM', levelRequested: null, brandName: null })
 
-  // Step 2: photos and papers. Uploads need the shop in the token: the app refreshed after creating the shop.
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
-  await page.getByLabel('Add your photo').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: JPEG })
-  await page.getByLabel('Add shop front').setInputFiles({ name: 'shop.jpg', mimeType: 'image/jpeg', buffer: JPEG })
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()   // the salon video too
-  await page.getByLabel('Record video').setInputFiles({ name: 'salon.mp4', mimeType: 'video/mp4', buffer: fakeMp4() })
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled()   // the trade licence is optional
-  await expect(page.getByText(/and get "Licensed" on your salon/)).toBeVisible()
-  await page.getByLabel('Add the trade licence').setInputFiles({ name: 'licence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
-  await expect(page.getByText('Added: Trade licence.')).toBeVisible()
-  await expect(page.getByText('Checking your trade licence.', { exact: false })).toBeVisible()
-  // A wrong one: removed again (it's optional), then the right one
-  await page.getByRole('button', { name: 'Remove it' }).click()
-  await expect(page.getByText('Added: Trade licence.')).toBeHidden()
-  expect(api.shop!.registrationDocFileId).toBeNull()
-  await page.getByLabel('Add the trade licence').setInputFiles({ name: 'licence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
-  await expect(page.getByText('Added: Trade licence.')).toBeVisible()
-  // The check answers while the owner is still here: the page reads the salon again by itself
-  api.finishLicenceCheck({ passedUntil: '2027-03-31' })
-  await expect(page.getByText('Checked: customers see "Licensed" on your salon until 31 Mar 2027.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  // Step 2, one part at a time, every photo with the app's own camera after its examples; nothing from the gallery
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeFocused()
+  await expect(page.getByText('Photos are taken now, with the camera. Not from the gallery.')).toBeVisible()
+  await expect(page.locator('input[type="file"]')).toHaveCount(0)
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByRole('heading', { name: 'The front of your salon' })).toBeFocused()
+  await expect(page.getByRole('img', { name: 'Like this' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'A poster' })).toBeVisible()
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  // Inside: the button counts what is missing instead of an error
+  await expect(page.getByRole('heading', { name: 'Inside your salon' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Add 2 more to continue' })).toHaveAttribute('aria-disabled', 'true')
+  await takePhoto(page, page.getByRole('button', { name: 'Chairs and mirrors' }))
+  await expect(page.getByText('1 of 6')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add 1 more to continue' })).toBeVisible()
+  await takePhoto(page, page.getByRole('button', { name: 'Hair wash' }))
+  await expect(page.getByText('2 of 6')).toBeVisible()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  // The video: who sees it first, then recorded in the app, sideways
+  await expect(page.getByText('Only our team sees this. Customers never do.')).toBeVisible()
+  await recordVideo(page, 30)
+  await expect(page.getByRole('button', { name: 'Replace video' })).toBeVisible()
   const uploads = api.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/api/v1/files?'))
-  expect(uploads.map((u) => u.path)).toEqual([
-    '/api/v1/files?purpose=OWNER_PHOTO',
-    '/api/v1/files?purpose=SHOP_PHOTO',
-    '/api/v1/files?purpose=REG_DOC',
-    '/api/v1/files?purpose=REG_DOC',   // the right one, after removing the wrong one
-  ])
+  expect(uploads.map((u) => u.path)).toEqual(['/api/v1/files?purpose=OWNER_PHOTO', ...Array(3).fill('/api/v1/files?purpose=SHOP_PHOTO')])
   expect(uploads.every((u) => MockApi.tokenHasShop(u.auth) && u.contentType?.startsWith('multipart/form-data'))).toBe(true)
-  expect(api.calls.find((c) => c.path === '/api/v1/shops/me/registration-document')!.body).toMatchObject({ type: 'TRADE_LICENCE' })
+  // Each photo is said to come from the app's camera; the inside ones go as the whole list, in order
+  const puts = api.calls.filter((c) => c.method === 'PUT' && c.path === '/api/v1/shops/me/photos').map((c) => c.body as Record<string, unknown>)
+  expect(puts.map((b) => Object.keys(b).filter((k) => k !== 'version').sort())).toEqual([
+    ['fromCamera', 'ownerPhotoFileId'],
+    ['fromCamera', 'shopPhotoFileId'],
+    ['fromCamera', 'insidePhotoFileIds'],
+    ['fromCamera', 'insidePhotoFileIds'],
+  ])
+  expect((puts[3].insidePhotoFileIds as string[]).length).toBe(2)
+  expect(api.insidePhotoIds).toHaveLength(2)
+  expect(api.calls.find((c) => c.path === '/api/v1/shops/me/video')!.body).toMatchObject({ fromCamera: true })
+  expect(api.calls.find((c) => c.path === '/api/v1/files/video-uploads')!.body).toMatchObject({ durationSeconds: 30, contentType: expect.stringMatching(/^video\/(mp4|webm)$/) })
+  expect(api.calls.some((c) => c.path.includes('registration-document'))).toBe(false)
   await page.getByRole('button', { name: 'Continue' }).click()
 
   // Step 3: services, ticked from the list with a price each, plus one of their own
@@ -126,9 +161,16 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   expect(hours.body).toMatchObject({ version: null })
   expect((hours.body as { days: unknown[] }).days).toHaveLength(6)
 
-  // Step 5: check and submit
-  await expect(page.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
-  await expect(page.getByText('Services: 2 added')).toBeVisible()
+  // Step 5: check and send (4.17), split by who sees it, each row with its own Change
+  const customers = page.getByRole('region', { name: 'Customers see' })
+  await expect(customers.getByText('Premium · Unisex Salon')).toBeVisible()
+  await expect(customers.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
+  await expect(customers.getByText('Services: 2 added')).toBeVisible()
+  await expect(customers.getByRole('link', { name: 'Change: Address' })).toBeVisible()
+  const team = page.getByRole('region', { name: 'Only our team sees' })
+  await expect(team.getByText('Ravi Kumar')).toBeVisible()
+  await expect(team.getByText('3–5')).toBeVisible()
+  await expect(page.getByText(/trade licence|visit/i)).toHaveCount(0)
   await expect(page.getByText('Sun: Closed')).toBeVisible()
   // A festival holiday though there are no barbers yet; no day is picked for him (one tap mustn't close tomorrow)
   await expect(page.getByRole('button', { name: 'Pick a day to close' })).toBeDisabled()
@@ -145,11 +187,13 @@ test('a new owner signs up, registers the salon in five steps and waits for the 
   expect(api.staff).toHaveLength(1)
   expect(api.staff[0]).toMatchObject({ loginPhone: api.user.phone, serviceIds: ['v1', 'v2'].map(() => expect.any(String)) })
   expect((api.staff[0].hours as unknown[]).length).toBe(6)
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('button', { name: 'Yes, submit' }).click()
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(page.getByRole('region', { name: 'Waiting for approval' })).toBeVisible()
-  await expect(page.getByText('What happens next')).toBeVisible()
+  // Being checked (4.18): no visit, no time promised, one useful thing to do meanwhile
+  await expect(page.getByText("We're checking your salon")).toBeVisible()
+  await expect(page.getByText('Our team is checking')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add your barbers and their photos' })).toBeVisible()
   await expect(page.getByText('10234')).toBeVisible()
 
 })
@@ -161,7 +205,7 @@ test('a half-done registration comes back where it was, with the field team’s 
   // Sent back: the review, with the field team's reason and a link to each step
   await expect(page).toHaveURL(/\/register\/review$/)
   await expect(page.getByText('The board in the photo is not readable.')).toBeVisible()
-  await page.getByRole('link', { name: 'Edit details or move the pin' }).click()
+  await page.getByRole('link', { name: 'Change: Address' }).click()
   await expect(page).toHaveURL(/\/register\?from=review$/)
   await expect(page.getByText('The board in the photo is not readable.')).toBeVisible()
   await expect(page.getByLabel('Salon name')).toHaveValue('Shine Unisex Salon')
@@ -180,9 +224,15 @@ test('a half-done registration comes back where it was, with the field team’s 
 
 test('an owner coming back to a registration lands on the first step not done, and the step pills jump', async ({ page, context, api }) => {
   await signedIn(context, api)
+  // Before this round's app it said no kind: that comes first (still step 1)
   api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null })
   await page.goto('/')
+  await expect(page).toHaveURL(/\/register\/salon$/)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null, ...KIND })
+  await page.goto('/')
   await expect(page).toHaveURL(/\/register\/photos$/)
+  // The first part not done: the front
+  await expect(page.getByRole('heading', { name: 'The front of your salon' })).toBeFocused()
   // Every step is one tap away once the salon is saved
   await page.getByRole('link', { name: /Details/ }).click()
   await expect(page).toHaveURL(/\/register$/)
@@ -204,11 +254,9 @@ test('typing is kept on the phone before the first save, and a stale save reload
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   api.failOnce.set('/shops/me/submit', { status: 409, code: 'SHOP_CHANGED', message: 'Someone changed your shop. Reload and try again.' })
   await page.goto('/register/review')
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('button', { name: 'Yes, submit' }).click()
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page.getByText('Someone changed your shop')).toBeVisible()
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('button', { name: 'Yes, submit' }).click()
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
 })
 
@@ -233,22 +281,24 @@ test('location blocked: the app shows how to turn it on', async ({ page, context
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
 })
 
-test('a photo upload answered 503 PHOTOS_BUSY says to try again in a minute, is not repeated, and a new pick works', async ({ page, context, api }) => {
+test('a photo upload answered 503 PHOTOS_BUSY says to try again in a minute, is not repeated, and Try again sends the same photo', async ({ page, context, api }) => {
   await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null })
+  api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null, ...KIND })
   const message = 'Lots of photos are being sent right now. Try again in a minute.'
   api.failOnce.set('/files', { status: 503, code: 'PHOTOS_BUSY', message, retryAfter: 60 })
-  await page.goto('/register/photos')
+  await page.goto('/register/photos?part=front')
   const busy = page.waitForResponse((r) => r.url().includes('/api/v1/files') && r.request().method() === 'POST')
-  await page.getByLabel('Add shop front').setInputFiles({ name: 'shop.jpg', mimeType: 'image/jpeg', buffer: JPEG })
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
   expect((await busy).headers()['retry-after']).toBe('60')   // as the backend sends it
   await expect(page.getByRole('alert')).toHaveText(message)
   await page.waitForTimeout(2500)   // longer than the SERVICE_BUSY wait: nothing is sent again by itself
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/api/v1/files'))).toHaveLength(1)
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
-  await page.getByLabel('Add shop front').setInputFiles({ name: 'shop.jpg', mimeType: 'image/jpeg', buffer: JPEG })
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  // The photo is still on the phone: Try again sends it, without taking it again
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect.poll(() => api.shop!.shopPhotoFileId).not.toBeNull()
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/api/v1/files'))).toHaveLength(2)
+  await expect(page.getByRole('button', { name: 'Save and continue' })).toBeEnabled()
 })
 
 test('his own barber profile switched off: the review says nobody can book his chair', async ({ page, context, api }) => {
@@ -258,40 +308,6 @@ test('his own barber profile switched off: the review says nobody can book his c
   await page.goto('/register/review')
   await expect(page.getByText("Your barber profile is switched off, so customers can't book your chair.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Yes, add me' })).toHaveCount(0)
-})
-
-test('Submit asks once more, with what is being sent; Not yet, Escape or a tap outside send nothing', async ({ page, context, api }) => {
-  await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT' })
-  await page.goto('/register/review')
-  const submits = () => api.calls.filter((c) => c.path.endsWith('/submit')).length
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  const ask = page.getByRole('dialog', { name: 'Submit for the field visit?' })
-  await expect(ask).toBeVisible()
-  // What is going: the salon, its address, how many services and open days
-  await expect(ask.getByText('Shop 12, Kondapur Main Road, Kondapur, Hyderabad 500084')).toBeVisible()
-  await expect(ask.getByText(/3 services · open \d days? a week/)).toBeVisible()
-  await expect(ask.getByText('our field team calls you to fix a time and visits Shine Unisex Salon', { exact: false })).toBeVisible()
-  // Not yet has the focus: a held Enter can't submit
-  await expect(ask.getByRole('button', { name: 'Not yet' })).toBeFocused()
-  await ask.getByRole('button', { name: 'Not yet' }).click()
-  await expect(ask).toHaveCount(0)
-  await expect(page).toHaveURL(/\/register\/review$/)
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.keyboard.press('Escape')
-  await expect(ask).toHaveCount(0)
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.mouse.click(10, 10)   // the dimmed page behind the sheet
-  await expect(ask).toHaveCount(0)
-  expect(submits()).toBe(0)
-  // Yes: sent once, even with two taps in the same instant
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await ask.getByRole('button', { name: 'Yes, submit' }).evaluate((b: HTMLButtonElement) => {
-    b.click()
-    b.click()
-  })
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(submits()).toBe(1)
 })
 
 test('a salon waiting for approval says so at the top of every tab and salon screen, and not once approved', async ({ page, context, api }) => {
@@ -311,46 +327,21 @@ test('a salon waiting for approval says so at the top of every tab and salon scr
   }
 })
 
-test('Submit while offline: the question closes, the review says why, and Submit again works', async ({ page, context, api }) => {
+test('Send while offline: the review says why and Send works again; two taps at once send once', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   await page.goto('/register/review')
+  const submits = () => api.calls.filter((c) => c.path.endsWith('/submit')).length
   await page.route('**/shops/me/submit', (r) => r.abort('internetdisconnected'), { times: 1 })
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('dialog', { name: 'Submit for the field visit?' }).getByRole('button', { name: 'Yes, submit' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page.getByRole('alert')).toContainText("You're offline or the server can't be reached. Try again.")
   await expect(page).toHaveURL(/\/register\/review$/)
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('dialog', { name: 'Submit for the field visit?' }).getByRole('button', { name: 'Yes, submit' }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-})
-
-test('while it sends, the question can’t be closed and Tab stays inside it', async ({ page, context, api }) => {
-  await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT' })
-  await page.goto('/register/review')
-  let release!: () => void
-  const held = new Promise<void>((r) => (release = r))
-  await page.route('**/shops/me/submit', async (r) => {
-    await held
-    await r.fallback()
+  await page.getByRole('button', { name: 'Send to Clozest' }).evaluate((b: HTMLButtonElement) => {
+    b.click()
+    b.click()
   })
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  const ask = page.getByRole('dialog', { name: 'Submit for the field visit?' })
-  await ask.getByRole('button', { name: 'Yes, submit' }).click()
-  await page.keyboard.press('Escape')
-  await page.mouse.click(10, 10)
-  await expect(ask).toBeVisible()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  // Focus never lands on the page behind the sheet
-  expect(await page.evaluate(() => {
-    const a = document.activeElement
-    return a !== null && a !== document.body && a.closest('[role="dialog"]') === null
-  })).toBe(false)
-  release()
   await expect(page).toHaveURL(/\/salon\/day$/)
+  expect(submits()).toBe(1)
 })
 
 test('the approval bar costs no request: moving between tabs reads the shop no more often than for an approved salon', async ({ page, context, api }) => {

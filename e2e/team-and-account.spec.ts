@@ -171,7 +171,9 @@ test('More shows the whole salon as registered, with Edit, the pin and the code 
   await page.goto('/more')
   await expect(page.getByText('Shop 12, Kondapur Main Road, Kondapur, Hyderabad 500084')).toBeVisible()
   await expect(page.getByText('Owner: Ravi Kumar')).toBeVisible()
-  await expect(page.getByText('Trade licence: Checked: customers see "Licensed" until 31 Mar 2027')).toBeVisible()
+  // No trade licence is shown any more; one stored from before can only be removed
+  await expect(page.getByRole('link', { name: 'Remove the trade licence' })).toBeVisible()
+  await expect(page.getByText(/Licensed/)).toHaveCount(0)
   await expect(page.getByText(/GSTIN/)).toHaveCount(0)   // a salon has none now
   await page.getByRole('button', { name: 'See the pin on the map' }).click()
   await expect(page.getByLabel("Map: your salon's pin, where customers find you")).toBeVisible()
@@ -185,7 +187,7 @@ test('a barber sees the salon card without the owner’s papers or Edit', async 
   await page.goto('/more')
   await expect(page.getByText('· You are the barber')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Edit salon details' })).toHaveCount(0)
-  await expect(page.getByText(/^Trade licence:/)).toHaveCount(0)
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
 })
 
 test('the Salon tab has Closed days next to the opening hours', async ({ page, context, api }) => {

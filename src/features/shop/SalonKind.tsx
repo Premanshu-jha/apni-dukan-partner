@@ -259,6 +259,9 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
               <Button busy={busy} onClick={() => level && void save({ level, brandName: brand.trim(), branchName: branch.trim() }, afterLevel)}>
                 {t('register.saveAndContinue')}
               </Button>
+              <Button variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
+                {t('common.cancel')}
+              </Button>
             </div>
           </Sheet>
         </>

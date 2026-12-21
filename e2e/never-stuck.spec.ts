@@ -165,7 +165,8 @@ test('registration: the language and Help at the top of every step; no help link
   await expect(page.getByRole('link', { name: 'Need help? Write to support' })).toHaveCount(0)
   await page.getByRole('link', { name: /^Help/ }).click()
   await expect(page.getByRole('heading', { name: 'Registering your salon' })).toBeVisible()
-  await expect(page.getByText('Which paper counts as a trade licence?')).toBeVisible()
+  await expect(page.getByText('What should the salon video show?')).toBeVisible()
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
 })
 
 test('a booking: the sheet\'s Help is at its top in every step; a barber is told who can start without the code', async ({ page, context, api }) => {

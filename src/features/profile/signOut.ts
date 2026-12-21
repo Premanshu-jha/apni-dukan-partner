@@ -7,6 +7,7 @@ import { kiranaOn } from '../../lib/config'
 import { forgetReturn } from '../auth/flow'
 import { forgetHelpDrafts } from '../help/drafts'
 import { forgetChat } from '../chat/forget'
+import { photoOutbox } from '../shop/photoOutbox'
 import { forgetLastScreen } from '../help/lastScreen'
 import { forgetProductDraft } from '../kirana/drafts'
 import { useSession } from '../../store/session'
@@ -49,6 +50,8 @@ export function forgetThisPerson(qc: QueryClient) {
   forgetHelpDrafts()
   // The chat's draft, a recording not sent and messages still waiting to go: never the next person's on this phone
   forgetChat()
+  // Sign-up photos still waiting on this phone to go up: never sent under the next person's sign-in
+  photoOutbox.clear()
   forgetTabKeys()
   // More's "Write to support" is about the screen before More: never the last person's
   forgetLastScreen()

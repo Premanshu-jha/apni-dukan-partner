@@ -1224,7 +1224,7 @@ function SalonReview() {
   const open = hours.data?.days ?? []
   const level = levelShown(shop)
   const insideOk = !shop.category || inside.length >= INSIDE_MIN
-  const ready = readyForVisit(shop) && insideOk && Boolean(level) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending
+  const ready = readyForVisit(shop) && insideOk && (!shop.category || Boolean(level)) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1323,7 +1323,7 @@ function SalonReview() {
             <p className="text-sm text-muted">{t('sign.rowPhotos')}</p>
             {change(part('front'), t('sign.rowPhotos'))}
           </div>
-          <div className="mb-1.5 flex gap-2 overflow-x-auto">
+          <div className="mb-1.5 flex gap-2 overflow-x-auto" data-scroll-x>
             {[front, ...inside].filter((p): p is ShopPhoto => Boolean(p)).map((p) => (
               <img key={p.id} src={p.url} alt="" className="h-24 w-32 shrink-0 rounded-2xl object-cover" />
             ))}
