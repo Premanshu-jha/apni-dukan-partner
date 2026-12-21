@@ -139,6 +139,42 @@ test('M1: the voice message panels hand focus on: Stop to "Listen first", then t
   await expect(box(page)).toBeFocused()
 })
 
+test('Ananya R2: leaving the chat within the 5 seconds of Undo finishes the delete: the recording is not there next time', async ({ page, context, api }) => {
+  await withMicrophone(context)
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  await page.goto('/help/chat')
+  await page.getByRole('button', { name: 'Record a voice message' }).click()
+  await page.waitForTimeout(1400)
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Voice message deleted')).toBeVisible()
+  // Out of the chat inside the app, before the 5 seconds are over
+  await page.evaluate(() => {
+    history.pushState({}, '', '/more')
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  // Nothing of the recording stays on the phone (before: it stayed, and came back as a recording waiting to be sent)
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('pd.chatVoice.')))).toEqual([])
+  await page.goto('/help/chat')
+  await expect(box(page)).toBeVisible()
+  await page.waitForTimeout(500)   // a kept recording is read back a moment after the chat opens
+  await expect(page.getByText('Listen first, then send')).toHaveCount(0)
+})
+
+test('Ananya R4: a recording that stops by itself at 3 minutes puts focus on "Listen first", as Stop does', async ({ page, context, api }) => {
+  await withMicrophone(context)
+  await page.clock.install()
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  await page.goto('/help/chat')
+  await page.getByRole('button', { name: 'Record a voice message' }).click()
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused()
+  await page.clock.fastForward('03:05')
+  await expect(page.getByText('Listen first, then send')).toBeFocused()
+})
+
 test('M1 and M2: "Remove the line" hands focus to its box, and the preview is not read out after every key', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('GROW')

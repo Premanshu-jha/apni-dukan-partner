@@ -131,6 +131,46 @@ test('the app is closed while a photo waits (R34, Ananya H2): after opening it a
   await expect(page.getByText('Saved on this phone')).toHaveCount(0)
 })
 
+test('photos left on the phone are looked for again when the photos step opens, and when the phone is back online (Ananya R1)', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND, ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null })
+  await page.goto('/register')
+  await expect(page.getByRole('heading').first()).toBeVisible()
+  // A photo is on the phone that the start didn't find (no internet then): put it in the phone's storage now
+  const put = (key: string, kind: string) =>
+    page.evaluate(
+      async ([k, userId, shopId, kd]) => {
+        const db = await new Promise<IDBDatabase>((res, rej) => {
+          const r = indexedDB.open('clozest-partner-photos', 1)
+          r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'key' })
+          r.onsuccess = () => res(r.result)
+          r.onerror = () => rej(r.error)
+        })
+        await new Promise<void>((res, rej) => {
+          const tx = db.transaction('photos', 'readwrite')
+          tx.objectStore('photos').put({ key: k, userId, shopId, kind: kd, replaces: null, blob: new Blob(['x'], { type: 'image/jpeg' }), fileId: null, upAt: null })
+          tx.oncomplete = () => res()
+          tx.onerror = () => rej(tx.error)
+        })
+      },
+      [key, api.user.id, api.shop!.id, kind] as const,
+    )
+  await put('p-left-1', 'OWNER')
+  api.offlineUploads = true
+  // The step opens (inside the app): the photo is found and shown
+  await page.evaluate(() => {
+    history.pushState({}, '', '/register/photos?part=owner')
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await expect(page.getByText('Saved on this phone')).toBeVisible()
+  // Another is left meanwhile; the phone says it is back online: found without reopening the step, and both go up
+  await put('p-left-2', 'FRONT')
+  api.offlineUploads = false
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect.poll(() => api.shop!.ownerPhotoFileId).not.toBeNull()
+  await expect.poll(() => api.shop!.shopPhotoFileId).not.toBeNull()
+})
+
 test('a photo waiting on the phone is forgotten when the owner signs out: the next sign-in sees and sends none of it', async ({ page, context, api }) => {
   await languageKept(context)
   await signedIn(context, api)

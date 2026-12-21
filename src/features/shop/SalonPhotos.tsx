@@ -8,6 +8,7 @@ import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../compon
 import { Banner, Button, Card, ErrorState, Page, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { useLeaveGuard } from '../../lib/leaveGuard'
+import { useSession } from '../../store/session'
 import { photoOutbox, usePhotoJobs, type PhotoJob } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
@@ -54,6 +55,11 @@ interface Shot {
 export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
   const t = useT()
   const qc = useQueryClient()
+  const userId = useSession((s) => s.user?.id ?? null)
+  // Opening the step looks again for photos left on the phone (the start may have had no internet); safe to repeat
+  useEffect(() => {
+    if (userId) void photoOutbox.resume(qc, userId)
+  }, [qc, userId])
   const navigate = useNavigate()
   const location = useLocation()
   const shop = useShop()

@@ -188,6 +188,16 @@ export const photoOutbox = {
     ])
     for (const p of fresh) enqueue(p.key)
   },
+  /**
+   * The phone is back online: what was left on it is looked for again, in case the first look at the app's start found
+   * no internet (the salon couldn't be read then). Safe to repeat: a photo already shown is never added twice.
+   */
+  followConnection(qc: QueryClient) {
+    window.addEventListener('online', () => {
+      const id = me()
+      if (id) void photoOutbox.resume(qc, id)
+    })
+  },
   retry(key: string) {
     enqueue(key)
   },

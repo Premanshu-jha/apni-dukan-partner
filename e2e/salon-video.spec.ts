@@ -8,6 +8,30 @@ function registering(api: MockApi, over: Record<string, unknown> = {}) {
 
 const videoCalls = (api: MockApi) => api.calls.filter((c) => c.path.includes('video-uploads') || c.path.includes('/__r2/') || c.path === '/api/v1/shops/me/video')
 
+test('the length is taken when Stop is tapped, not when the phone has finished writing the file (Sneha)', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  registering(api)
+  // The phone is slow to finish: the recorder's own stop comes 1.5 seconds after Stop was tapped (on the test clock)
+  await context.addInitScript(() => {
+    const stop = MediaRecorder.prototype.stop
+    MediaRecorder.prototype.stop = function (this: MediaRecorder) {
+      setTimeout(() => stop.call(this), 1500)
+    }
+  })
+  await page.goto('/register/photos?part=video')
+  await page.clock.install()
+  await page.getByRole('button', { name: 'Start recording' }).click()
+  const recorder = page.getByRole('dialog', { name: 'A short video for our team' })
+  await recorder.getByRole('button', { name: 'Start recording' }).click()
+  await expect(recorder.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await page.clock.fastForward(30_000)
+  await recorder.getByRole('button', { name: 'Stop' }).click()
+  await page.clock.fastForward(2000)
+  await recorder.getByRole('button', { name: 'Keep this video' }).click()
+  await expect(recorder).toBeHidden()
+  expect(videoCalls(api)[0].body).toMatchObject({ durationSeconds: 30 })
+})
+
 test('the owner records the salon video: it goes straight to storage, is saved on the salon, and then registration can go on', async ({ page, context, api }) => {
   await signedIn(context, api)
   registering(api)

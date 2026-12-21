@@ -242,20 +242,14 @@ export async function takePhoto(page: Page, open: Locator) {
  * runs for real), Stop and Keep this video. At 45 seconds or more it stops by itself.
  */
 export async function recordVideo(page: Page, seconds = 30, { opened = false } = {}) {
-  await page.evaluate(() => {
-    const w = window as unknown as { __skipMs?: number }
-    if (w.__skipMs !== undefined) return
-    w.__skipMs = 0
-    const now = Date.now.bind(Date)
-    Date.now = () => now() + (w.__skipMs ?? 0)
-  })
+  // The test clock (page.clock) stands for the seconds of filming: the length is exact, however slow this machine is.
+  // A test that installed its own clock first keeps it.
+  await page.clock.install().catch(() => undefined)
   if (!opened) await page.getByRole('button', { name: 'Start recording' }).click()
   const recorder = page.getByRole('dialog', { name: 'A short video for our team' })
   await recorder.getByRole('button', { name: 'Start recording' }).click()
   await expect(recorder.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await page.evaluate((ms) => {
-    ;(window as unknown as { __skipMs: number }).__skipMs += ms
-  }, seconds * 1000)
+  await page.clock.fastForward(seconds * 1000)
   if (seconds < 45) {
     await expect(recorder.getByRole('button', { name: 'Stop' })).not.toHaveAttribute('aria-disabled', 'true')
     await recorder.getByRole('button', { name: 'Stop' }).click()

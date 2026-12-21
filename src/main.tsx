@@ -97,6 +97,7 @@ useSession.subscribe((now, before) => {
 
 // The chat's waiting messages go again when the phone is back online or the app comes back
 followConnection()
+photoOutbox.followConnection(queryClient)
 
 followOtherTabs(() => forgetThisPerson(queryClient))
 

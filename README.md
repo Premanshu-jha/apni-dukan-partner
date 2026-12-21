@@ -920,6 +920,10 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
   - Waiting sign-up photos are kept by person and salon, and a salon's resume drops any that is for another (R54). On
     Start the own line's screen opens read only to take off a line set in the trial (R55; `lines.needPlan`, `needPlanRow`,
     `taken` are mine, for Lakshmi to read). The come-back plan texts say Grow and Pro (Pooja's addendum, Lakshmi's J).
+  - Last partner batch: photos left on the phone are looked for again on `online` and when the photos step opens (R56);
+    leaving the chat within Undo finishes a voice delete (R57); focus to "Listen first" after the 3-minute stop (R58);
+    Telugu `lines.taken`, `remind.msgThanks` "After this visit" (R59); the salon video's length is taken at Stop, and its
+    e2e uses `page.clock` (R60).
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)

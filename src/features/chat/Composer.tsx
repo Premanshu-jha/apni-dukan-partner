@@ -119,6 +119,25 @@ export function Composer({ userId, box, speakNow, onSent }: {
     setUndo(voice)
     setVoice(null)
   }
+  // Leaving the chat (or closing the page) within the 5 seconds finishes the delete: a recording the person deleted
+  // must not be there again when the chat is opened next time
+  const undoNow = useRef(false)
+  useEffect(() => {
+    undoNow.current = Boolean(undo)
+  }, [undo])
+  useEffect(() => {
+    const finishDelete = () => {
+      if (undoNow.current) {
+        undoNow.current = false
+        void dropVoice()
+      }
+    }
+    window.addEventListener('pagehide', finishDelete)
+    return () => {
+      window.removeEventListener('pagehide', finishDelete)
+      finishDelete()
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!undo) return
     const id = window.setTimeout(() => {
@@ -144,7 +163,8 @@ export function Composer({ userId, box, speakNow, onSent }: {
   const keeping = useRef(false)
   useEffect(() => {
     if (recording) {
-      keeping.current = false
+      // Stopped by the person or by itself at 3 minutes, the recording is kept and "listen first" gets focus (Cancel says no)
+      keeping.current = true
       // A new recording replaces the one kept for Undo
       setUndo(null)
     }
@@ -177,7 +197,14 @@ export function Composer({ userId, box, speakNow, onSent }: {
           {t('chat.speakNow')} {t('chat.upTo', { minutes: VOICE_MAX_SECONDS / 60 })}.
         </p>
         <div className="grid grid-cols-[1fr_2fr] gap-2">
-          <Button variant="secondary" className="px-2" onClick={recorder.cancel}>
+          <Button
+            variant="secondary"
+            className="px-2"
+            onClick={() => {
+              keeping.current = false
+              recorder.cancel()
+            }}
+          >
             {t('common.cancel')}
           </Button>
           <Button

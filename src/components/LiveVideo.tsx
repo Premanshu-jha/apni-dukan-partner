@@ -40,6 +40,8 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
   const startedAt = useRef(0)
+  /** When Stop was tapped (or the longest was reached): the length is taken then. */
+  const stoppedAt = useRef<number | null>(null)
   const [phase, setPhase] = useState<Phase>('ready')
   const [seconds, setSeconds] = useState(0)
   const [recorded, setRecorded] = useState<(Recorded & { url: string }) | null>(null)
@@ -126,7 +128,9 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
       if (e.data.size) chunks.current.push(e.data)
     }
     r.onstop = () => {
-      const length = (Date.now() - startedAt.current) / 1000
+      // The length at the moment Stop was tapped (or the longest was reached), not when the phone has finished writing
+      // the file, which comes a moment later
+      const length = ((stoppedAt.current ?? Date.now()) - startedAt.current) / 1000
       const kind = (r.mimeType || type || 'video/webm').split(';')[0]
       stopStream(stream.current)
       stream.current = null
@@ -144,6 +148,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
     }
     recorder.current = r
     startedAt.current = Date.now()
+    stoppedAt.current = null
     setStopped(false)
     setSeconds(0)
     r.start(1000)
@@ -155,6 +160,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
     if (!r || r.state !== 'recording') return
     // Stop by hand only from the mark; a call or the longest stop it any time
     if (!interrupted && (Date.now() - startedAt.current) / 1000 < VIDEO_KEEP_FROM) return
+    stoppedAt.current = Date.now()
     r.stop()
   }
 
