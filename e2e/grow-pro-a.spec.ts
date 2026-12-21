@@ -471,3 +471,35 @@ test("the salon's own line, a helper on its address (R32): no row for him, the a
   expect(put).toEqual({ status: 403, code: 'NOT_ALLOWED' })
   expect(api.messageLines).toEqual({ comeBack: 'Ask for our monsoon offer!', birthday: 'A free head massage today' })
 })
+
+test('the fake backend answers as the backend does since 21 Dec (Vikram L1, L2, L3): no monthly cap, walk-in birthdays not kept, a new yes only under the current words', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('GROW')
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const call = (method: string, path: string, body?: unknown) =>
+    page.evaluate(
+      async ([m, p, b, a]) => {
+        const r = await fetch(`http://api.test/api/v1${p}`, { method: m as string, headers: { Authorization: a as string, 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, body: b ? JSON.stringify(b) : undefined })
+        return { status: r.status, body: (await r.json().catch(() => null)) as Record<string, unknown> | null }
+      },
+      [method, path, body ?? null, auth] as const,
+    )
+  // L1: the monthly view says cap 0 on a paid plan too
+  expect((await call('GET', '/salon/whatsapp/month')).body).toMatchObject({ cap: 0 })
+  // L2: adding a walk-in's birthday is always refused, whatever the yes
+  api.growPro.walkIns.customers.set('c4', { kind: 'WALK_IN', phone: '9848012345' })
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-20T06:00:00Z' })
+  const put = await call('PUT', '/salon/customers/c4/birthday', { month: 5, day: 17 })
+  expect(put.status).toBe(409)
+  expect(put.body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
+  // L3: a yes without today's words is refused with 400 on waWords; with them it is taken; a birthday is ignored
+  const base = { serviceIds: ['v1'], staffId: 'st1', name: 'Asha', expectedPricePaise: 20000, startAt: new Date(Date.now() + 3 * 3600_000).toISOString(), phone: '9848012399' }
+  const old = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true })
+  expect(old.status).toBe(400)
+  expect(JSON.stringify(old.body), JSON.stringify(old.body)).toContain('waWords')
+  const v1 = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true, waWords: 'V1' })
+  expect(v1.status).toBe(400)
+  const now = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true, waWords: '2026-12-21', birthdayMonth: 5, birthdayDay: 17 })
+  expect(now.status).toBeLessThan(300)
+  expect(api.growPro.walkIns.number('9848012399').birthday).toBeNull()   // the birthday was ignored, not kept
+})

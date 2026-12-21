@@ -14,7 +14,7 @@ export interface ChatReply {
 
 interface Visit {
   bookingId: string
-  bookingNo: string
+  bookingNo: string | null
   salonId: string
   salonName: string
   startsAt: string

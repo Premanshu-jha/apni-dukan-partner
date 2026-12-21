@@ -924,6 +924,7 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
     leaving the chat within Undo finishes a voice delete (R57); focus to "Listen first" after the 3-minute stop (R58);
     Telugu `lines.taken`, `remind.msgThanks` "After this visit" (R59); the salon video's length is taken at Stop, and its
     e2e uses `page.clock` (R60).
+  - The e2e fake backend answers as the backend does since 21 Dec: cap 0, birthday refused, a new yes needs today's words; the chat's visit may have no booking number (R61).
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)
