@@ -91,7 +91,7 @@ test('the number’s state can’t be read: no tick, the walk-in goes without th
   expect('whatsappOk' in sentWalkIn(api)).toBe(false)
 })
 
-test('C05, C06, C07: STOP, an older yes, an online customer’s own birthday; nothing on Start', async ({ page, context, api }) => {
+test('C05, C06, C07: STOP, an older yes, an online customer’s own birthday; the number’s state on every plan, the birthday not on Start', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   customers(api)
   api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
@@ -111,9 +111,19 @@ test('C05, C06, C07: STOP, an older yes, an online customer’s own birthday; no
   await expect(page.getByText('Added by the customer. They get a birthday wish in the Clozest app.')).toBeVisible()
   await expect(page.getByText('WhatsApp', { exact: true })).toHaveCount(0)
 
+  // Start: the number's yes or STOP shows too (the thank-you goes on every plan, so the salon can see who said yes or
+  // STOP); an online customer's own birthday (Grow and Pro) doesn't
   api.onPlan('START')
   await page.goto('/salon/customers/c4')
   await expect(page.getByText('Last visit').first()).toBeVisible()
+  await expect(page.getByText('WhatsApp', { exact: true })).toBeVisible()
+  await expect(page.getByText('Said yes on 20 Nov 2026, before thank-you messages started')).toBeVisible()
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
+  await page.reload()
+  await expect(page.getByText('Replied STOP on 16 Dec 2026: nothing is sent')).toBeVisible()
+  await page.goto('/salon/customers/c7')
+  await expect(page.getByText('Last visit').first()).toBeVisible()
+  await expect(page.getByText('2 Aug')).toHaveCount(0)
   await expect(page.getByText('WhatsApp', { exact: true })).toHaveCount(0)
 })
 

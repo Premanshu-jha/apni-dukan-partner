@@ -28,7 +28,10 @@ export function waRowText(w: CustomerWhatsApp, t: (key: string, vars?: Record<st
  * (`rows`), lines under it (`actions`). No salon-side stop: the customer replies STOP. Since 21 Dec no birthday is
  * kept for a walk-in (birthday wishes come only in the app): only an online customer's own birthday shows, read-only.
  */
-export function useCustomerWhatsAppParts(_id: string, _name: string, w: { data: CustomerWhatsApp | undefined; isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown }) {
+export function useCustomerWhatsAppParts(_id: string, _name: string, w: { data: CustomerWhatsApp | undefined; isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown },
+  /** Grow or Pro: an online customer's own birthday shows (Start: only the WhatsApp row). */
+  birthdays = true,
+) {
   const t = useT()
   const rows: { label: string; value: ReactNode }[] = []
   const actions: ReactNode[] = []
@@ -54,7 +57,7 @@ export function useCustomerWhatsAppParts(_id: string, _name: string, w: { data: 
   if (!d) return { rows, actions, sheetNode }
   const waText = waRowText(d, t)
   if (waText) rows.push({ label: t('customers.waLabel'), value: waText })
-  if (d.online && d.birthday) {
+  if (birthdays && d.online && d.birthday) {
     rows.push({
       label: t('customers.birthdayLabel'),
       value: (

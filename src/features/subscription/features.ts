@@ -11,7 +11,7 @@ import { above } from './plans'
  * PLAN_FEATURE): this decides only what is shown.
  */
 export type Feature =
-  /** The walk-in WhatsApp tick, the number's state and birthdays at the counter (W01–W14), Customer page rows (C01–C07) */
+  /** The walk-in WhatsApp tick, the number's state and birthdays at the counter (W01–W14), Customer page birthday row (C01–C07). The number's yes or STOP on the Customer page and the tick itself show on every plan. */
   | 'WHATSAPP'
   /** Come-back reminders after the customer's own gap (V01's lines on Services) */
   | 'OWN_GAP'

@@ -909,6 +909,8 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
     message can be brought back for 5 seconds (R45); a barber's "Best at" and Skills in the app's language and the
     year's bar letters whole (R46); "See the message they get" (R47). New texts (`sign.photoOf`, `tileSending`,
     `stopAt20`, `chat.voiceDeleted`, `undo`) are in six languages, written for Lakshmi to read.
+  - The Customer page shows the number's WhatsApp row (yes, an older yes, STOP) on every plan, as the thank-you goes on
+    every plan (Neha N8, R48); an online customer's own birthday still only on Grow and Pro.
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)
