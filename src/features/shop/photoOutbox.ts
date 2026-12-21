@@ -26,6 +26,8 @@ export interface PhotoJob {
   error: string | null
   /** Uploaded already (a retry doesn't send the file again). */
   fileId: string | null
+  /** The salon it is for (known from the shop as read; null only for a moment). */
+  shopId: string | null
   /** When it was uploaded: a file not attached to the salon is deleted by the backend after a day. */
   upAt: number | null
 }
@@ -49,11 +51,11 @@ function patch(key: string, p: Partial<PhotoJob>) {
   changed(jobs.map((j) => (j.key === key ? { ...j, ...p } : j)))
   // What the phone keeps follows: the file's id once it is up
   const j = jobs.find((x) => x.key === key)
-  if (j && me() && ('fileId' in p || 'upAt' in p)) void keepPhoto(stored(j, me()!))
+  if (j && me() && j.shopId && ('fileId' in p || 'upAt' in p || 'shopId' in p)) void keepPhoto(stored(j, me()!))
 }
 
 function stored(j: PhotoJob, userId: string): StoredPhoto {
-  return { key: j.key, userId, kind: j.kind, replaces: j.replaces, blob: j.blob, fileId: j.fileId, upAt: j.upAt }
+  return { key: j.key, userId, shopId: j.shopId, kind: j.kind, replaces: j.replaces, blob: j.blob, fileId: j.fileId, upAt: j.upAt }
 }
 
 function offline(e: unknown): boolean {
@@ -155,10 +157,13 @@ export const photoOutbox = {
       void dropPhoto(j.key)
     }
     const key = `p${crypto.randomUUID()}`
-    const job: PhotoJob = { key, kind, replaces, blob, url, state: 'sending', error: null, fileId: null, upAt: null }
+    const shopId = qc.getQueryData<Shop>(shopKeys.mine)?.id ?? null
+    const job: PhotoJob = { key, kind, replaces, blob, url, state: 'sending', error: null, fileId: null, upAt: null, shopId }
     changed([...jobs.filter((j) => !old.includes(j)), job])
     // On the phone's storage before the first try: if the app is closed now, the photo is still there
-    if (me()) void keepPhoto(stored(job, me()!))
+    if (me() && shopId) void keepPhoto(stored(job, me()!))
+    // The salon not known yet (the shop not read): read it, then keep the photo under it
+    else void shopNow(qc).then((s) => patch(key, { shopId: s.id }), () => undefined)
     enqueue(key)
   },
   /**
@@ -167,12 +172,19 @@ export const photoOutbox = {
    */
   async resume(qc: QueryClient, userId: string): Promise<void> {
     client = qc
-    const left = await loadPhotos(userId)
+    // Only this salon's photos: the person may have another salon (or be a helper in one) on the same phone
+    let shopId: string
+    try {
+      shopId = (await shopNow(qc)).id
+    } catch {
+      return
+    }
+    const left = await loadPhotos(userId, shopId)
     const fresh = left.filter((p) => !jobs.some((j) => j.key === p.key))
     if (!fresh.length) return
     changed([
       ...jobs,
-      ...fresh.map((p): PhotoJob => ({ key: p.key, kind: p.kind, replaces: p.replaces, blob: p.blob, url: URL.createObjectURL(p.blob), state: 'waiting', error: null, fileId: p.fileId, upAt: p.upAt })),
+      ...fresh.map((p): PhotoJob => ({ key: p.key, kind: p.kind, replaces: p.replaces, blob: p.blob, url: URL.createObjectURL(p.blob), state: 'waiting', error: null, fileId: p.fileId, upAt: p.upAt, shopId: p.shopId })),
     ])
     for (const p of fresh) enqueue(p.key)
   },

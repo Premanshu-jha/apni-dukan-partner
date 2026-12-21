@@ -124,7 +124,7 @@ describe('the sign-up photos on their way up', () => {
     photoOutbox.add(qc, 'OWNER', blob(), 'blob:1')
     await settle()
     expect(states()).toEqual(['OWNER:waiting'])
-    expect(await loadPhotos('u1')).toHaveLength(1)   // on the phone, not only in memory
+    expect(await loadPhotos('u1', 's1')).toHaveLength(1)   // on the phone, not only in memory
     // The app is closed and opened again (a fresh page: nothing in memory, a new QueryClient)
     photoOutbox.closeForTests()
     expect(states()).toEqual([])
@@ -137,7 +137,7 @@ describe('the sign-up photos on their way up', () => {
     expect(upload).toHaveBeenCalledTimes(2)
     expect(setPhotos).toHaveBeenCalledWith(1, { ownerPhotoFileId: 'f1', fromCamera: ['f1'] })
     expect(states()).toEqual([])
-    expect(await loadPhotos('u1')).toEqual([])
+    expect(await loadPhotos('u1', 's1')).toEqual([])
     // Opened once more: nothing is sent again
     await photoOutbox.resume(qc, 'u1')
     await settle()
@@ -157,7 +157,7 @@ describe('the sign-up photos on their way up', () => {
     expect(upload).toHaveBeenCalledTimes(1)   // its id was kept with it
     expect(setPhotos).toHaveBeenCalledTimes(2)
     // One uploaded 21 hours ago (the backend deletes a file not saved on a salon after a day): sent up again
-    await keepPhoto({ key: 'old', userId: 'u1', kind: 'OWNER', replaces: null, blob: blob(), fileId: 'f-old', upAt: Date.now() - 21 * 3_600_000 })
+    await keepPhoto({ key: 'old', userId: 'u1', shopId: 's1', kind: 'OWNER', replaces: null, blob: blob(), fileId: 'f-old', upAt: Date.now() - 21 * 3_600_000 })
     await photoOutbox.resume(qc, 'u1')
     await settle()
     expect(upload).toHaveBeenCalledTimes(2)
@@ -168,17 +168,35 @@ describe('the sign-up photos on their way up', () => {
     upload.mockRejectedValueOnce(ApiError.network())
     photoOutbox.add(qc, 'OWNER', blob(), 'blob:1')
     await settle()
-    expect(await loadPhotos('u1')).toHaveLength(1)
+    expect(await loadPhotos('u1', 's1')).toHaveLength(1)
     photoOutbox.clear()
-    expect(await loadPhotos('u1')).toEqual([])
+    expect(await loadPhotos('u1', 's1')).toEqual([])
     // A photo left by someone else on this phone: deleted, not sent, not shown
-    await keepPhoto({ key: 'theirs', userId: 'u9', kind: 'FRONT', replaces: null, blob: blob(), fileId: null, upAt: null })
+    await keepPhoto({ key: 'theirs', userId: 'u9', shopId: 's1', kind: 'FRONT', replaces: null, blob: blob(), fileId: null, upAt: null })
     upload.mockClear()
     await photoOutbox.resume(qc, 'u1')
     await settle()
     expect(states()).toEqual([])
     expect(upload).not.toHaveBeenCalled()
-    expect(await loadPhotos('u9')).toEqual([])
+    expect(await loadPhotos('u9', 's1')).toEqual([])
+  })
+
+  it('a person in two salons: a photo waiting for one salon is never sent into the other, and is dropped', async () => {
+    upload.mockRejectedValueOnce(ApiError.network())
+    photoOutbox.add(qc, 'OWNER', blob(), 'blob:1')   // taken for salon s1
+    await settle()
+    expect(await loadPhotos('u1', 's1')).toHaveLength(1)
+    photoOutbox.closeForTests()
+    // The app opens on the person's other salon, s2
+    qc = new QueryClient()
+    shopRead.mockResolvedValue({ id: 's2', version: 4 } as unknown as Shop)
+    upload.mockClear()
+    await photoOutbox.resume(qc, 'u1')
+    await settle()
+    expect(states()).toEqual([])
+    expect(upload).not.toHaveBeenCalled()
+    expect(setPhotos).not.toHaveBeenCalledWith(4, expect.anything())
+    expect(await loadPhotos('u1', 's2')).toEqual([])
   })
 
   it('taking a photo again, or removing a failed one, takes it off the phone too', async () => {
@@ -187,9 +205,9 @@ describe('the sign-up photos on their way up', () => {
     await settle()
     photoOutbox.add(qc, 'OWNER', blob(), 'blob:2')   // taken again: replaces the one waiting
     await settle()
-    expect(await loadPhotos('u1')).toHaveLength(1)
+    expect(await loadPhotos('u1', 's1')).toHaveLength(1)
     expect(states()).toEqual(['OWNER:failed'])
     photoOutbox.drop(renderHook(() => usePhotoJobs()).result.current[0].key)
-    expect(await loadPhotos('u1')).toEqual([])
+    expect(await loadPhotos('u1', 's1')).toEqual([])
   })
 })

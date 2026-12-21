@@ -11,6 +11,8 @@ export interface StoredPhoto {
   key: string
   /** Whose it is: a photo is never sent under another person's sign-in. */
   userId: string
+  /** Which salon it is for: a person in two salons never sends a photo into the other one. */
+  shopId: string | null
   kind: PhotoKind
   replaces: string | null
   blob: Blob
@@ -68,15 +70,15 @@ export function keepPhoto(photo: StoredPhoto): Promise<void> {
   })
 }
 
-/** Everything kept for this person; what belongs to someone else is deleted on the way. */
-export function loadPhotos(userId: string): Promise<StoredPhoto[]> {
+/** Everything kept for this person and this salon; what belongs to someone else, or to another salon, is deleted on the way. */
+export function loadPhotos(userId: string, shopId: string): Promise<StoredPhoto[]> {
   return queue(async () => {
     const stored = (await run<StoredPhoto[]>('readonly', (s) => s.getAll())) ?? []
     const all = new Map<string, StoredPhoto>()
     for (const p of stored) if (p && typeof p.key === 'string' && p.blob instanceof Blob) all.set(p.key, p)
     for (const p of memory.values()) all.set(p.key, p)
     for (const p of all.values()) {
-      if (p.userId === userId) continue
+      if (p.userId === userId && p.shopId === shopId) continue
       memory.delete(p.key)
       await run('readwrite', (s) => s.delete(p.key))
       all.delete(p.key)
