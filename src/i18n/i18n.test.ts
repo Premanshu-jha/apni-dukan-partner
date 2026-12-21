@@ -135,6 +135,9 @@ describe('languages', () => {
       for (const f of readdirSync(join(root, lang)).filter((f) => f.endsWith('.json'))) {
         const text = readFileSync(join(root, lang, f), 'utf8')
         for (const m of text.matchAll(/\{\w+\}\u200c?(?=[\p{L}\p{M}])(?=[\u0900-\u0cff])/gu)) {
+          // Telugu only: a case ending (కి, లో) set right after the value with an invisible ZWNJ between them. Bare, it fuses
+          // with a Telugu-script name ("పార్లర్"+"లో" becomes ర్లో); with the ZWNJ it reads right after Latin and Telugu names (Lakshmi)
+          if (lang === 'te' && m[0].endsWith('\u200c')) continue
           // An ordinal ending belongs to its number: "6वीं", "6ನೇ", "6వ", "6व्या", never "6 वीं"
           if (/^\{(every|count)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
           glued.push(`${lang}/${f}: ${m[0]}`)
@@ -142,6 +145,14 @@ describe('languages', () => {
       }
     }
     expect(glued).toEqual([])
+  })
+
+  it('Telugu come-back message: the salon and the service take their ending with a ZWNJ, not a space and not bare', () => {
+    const te = read('te').lines as Record<string, string>
+    expect(te.comeBackTitle).toContain('{services}\u200cకి')
+    expect(te.comeBackBody).toContain('{salon}\u200cలో')
+    // The earlier spaced "{services} కి" showed "హెయిర్‌కట్ కి" for a Telugu-script service
+    expect(te.comeBackTitle + te.comeBackBody).not.toMatch(/\{(services|salon)\} (కి|లో)/)
   })
 
   it('a suffix set apart from a filled-in value still reads as a word on its own', () => {
