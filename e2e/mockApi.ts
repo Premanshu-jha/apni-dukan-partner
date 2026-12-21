@@ -2559,7 +2559,9 @@ export class MockApi {
         const unknownLineField = Object.keys(body ?? {}).find((k) => !['comeBack', 'birthday'].includes(k))
         if (unknownLineField) return fail(400, 'UNKNOWN_FIELD', `'${unknownLineField}' is not a field of this request`, { field: unknownLineField })
         if (!owner) return notAllowed()
-        if (!grow) return fail(409, 'PLAN_FEATURE', 'Your own line is part of Clozest Grow and Pro.')
+        // Taking lines off works on any plan (backend, Neha's N1); setting one is Grow and Pro
+        const onlyRemoving = ['comeBack', 'birthday'].every((k) => body?.[k] == null || !String(body[k]).trim())
+        if (!grow && !onlyRemoving) return fail(409, 'PLAN_FEATURE', 'Your own line is part of Clozest Grow and Pro.')
         const bad: Json = {}
         const next = { ...this.messageLines }
         for (const k of ['comeBack', 'birthday'] as const) {

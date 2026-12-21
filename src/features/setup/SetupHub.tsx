@@ -8,7 +8,8 @@ import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SkippedStepsRow } from '../guide/SkippedStepsRow'
 import { useBarbersWeekRow } from '../roster/rows'
 import { useLoyaltyRow } from '../loyalty/rows'
-import { usePlanFeatures } from '../subscription/features'
+import { planHas, usePlanFeatures } from '../subscription/features'
+import { useMessageLines } from '../../api/whatsapp'
 import { SalonLockedCard } from '../pro/SalonLocked'
 
 /** The salon's setup: what it offers, who works, and the booking rules. Owner edits; helpers look. */
@@ -28,6 +29,9 @@ export function SetupHub() {
   const features = usePlanFeatures()
   const week = useBarbersWeekRow(features.sees('BARBERS_WEEK'))
   const loyalty = useLoyaltyRow(features.sees('LOYALTY'))
+  // Start: a line set in the trial can still be taken off, so its row shows while one is there (the owner only)
+  const keptLine = useMessageLines(owner && !features.pending && !features.sees('OWN_LINE') && !planHas(features.plan, 'OWN_LINE'))
+  const hasKeptLine = Boolean(keptLine.data?.comeBack || keptLine.data?.birthday)
   // What the owner gave at registration: his to change any time (helpers don't see these)
   const salonRows = owner
     ? [
@@ -82,6 +86,7 @@ export function SetupHub() {
     ...(loyalty ? [{ to: '/salon/loyalty', title: t('loyalty.rowTitle'), sub: loyalty.sub, warn: false }] : []),
     // Grow: the owner's own line in the reminders and wishes his customers get in the app, beside the offers
     ...(features.sees('OWN_LINE') ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.rowSub'), warn: false }] : []),
+    ...(hasKeptLine ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.needPlanRow'), warn: false }] : []),
     { to: '/salon/ratings', title: t('setup.rowRatings'), sub: t('setup.rowRatingsSub') },
     {
       to: '/setup/rules',

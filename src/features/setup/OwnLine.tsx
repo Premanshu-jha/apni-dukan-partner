@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { fieldError, messageOf } from '../../api/errors'
 import { useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
@@ -9,6 +9,8 @@ import { Banner, Button, ErrorBanner, ErrorState, Field, Loading, Page } from '.
 import { useT } from '../../i18n'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { cameFrom } from '../shop/Register'
+import { featurePlan, featureRoles, planHas, usePlanFeatures } from '../subscription/features'
+import { refusedFor } from '../../app/guards'
 
 type Kind = 'comeBack' | 'birthday'
 
@@ -31,12 +33,16 @@ export function OwnLinePage() {
   const location = useLocation()
   const shop = useShop()
   const services = useServices()
-  const lines = useMessageLines()
+  const plan = usePlanFeatures()
+  const owner = shop.myRole === 'OWNER'
+  // Start: the screen is closed, except to take off a line that was set in the trial (read only, one button). The lines
+  // are read only for someone who may open the screen (a helper's address by hand reads nothing).
+  const removeOnly = !plan.pending && !plan.error && !plan.sees('OWN_LINE') && !planHas(plan.plan, 'OWN_LINE')
+  const lines = useMessageLines(!plan.pending && !plan.error && (plan.sees('OWN_LINE') || (removeOnly && owner)))
   const [typed, setTyped] = useState<Record<Kind, string> | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [saved, setSaved] = useState(false)
-  const owner = shop.myRole === 'OWNER'
 
   // The lines as last read or saved fill the boxes once; what is typed is never replaced by a later read
   useEffect(() => {
@@ -47,6 +53,15 @@ export function OwnLinePage() {
   const dirty = base !== undefined && typed !== null && (typed.comeBack !== (base.comeBack ?? '') || typed.birthday !== (base.birthday ?? ''))
   useLeaveGuard(dirty, t('register.unsaved'))
 
+  const back = cameFrom(location, '/setup')
+  if (plan.pending) return <Page back={back} title={t('lines.title')}><Loading /></Page>
+  if (plan.error) return <Page back={back} title={t('lines.title')}><ErrorState message={messageOf(plan.error)} onRetry={plan.retry} /></Page>
+  // Not on this plan, or not this person's: Today says why (as PlanOnly does); on Start the owner stays only for a line to take off
+  const hasLine = Boolean(base?.comeBack || base?.birthday)
+  if (!plan.sees('OWN_LINE') && !(removeOnly && owner && (lines.isPending || hasLine || saved))) {
+    const state = planHas(plan.plan, 'OWN_LINE') ? { refused: refusedFor(featureRoles('OWN_LINE')) } : { refusedPlan: featurePlan('OWN_LINE') }
+    return <Navigate to="/" replace state={state} />
+  }
   if (lines.isPending) return <Page back={cameFrom(location, '/setup')} title={t('lines.title')}><Loading /></Page>
   if (lines.isError && !lines.data) {
     return (
@@ -84,13 +99,35 @@ export function OwnLinePage() {
     }
   }
 
+  async function takeOff(k: Kind) {
+    setBusy(true)
+    setError(null)
+    setSaved(false)
+    try {
+      const next = await linesApi.put({ [k]: '' })
+      qc.setQueryData<MessageLines>(messageLinesKey, next)
+      setTyped({ comeBack: next.comeBack ?? '', birthday: next.birthday ?? '' })
+      setSaved(true)
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const general = error && !fieldError(error, 'comeBack') && !fieldError(error, 'birthday') ? messageOf(error) : null
   return (
     <Page back={cameFrom(location, '/setup')} title={t('lines.title')} leaveWarning={dirty ? t('register.unsaved') : null}>
-      <p className="text-muted">{t('lines.intro')}</p>
-      <p className="text-sm text-muted">{t('lines.optional')}</p>
+      {removeOnly ? (
+        <p className="text-muted">{t('lines.needPlan')}</p>
+      ) : (
+        <>
+          <p className="text-muted">{t('lines.intro')}</p>
+          <p className="text-sm text-muted">{t('lines.optional')}</p>
+        </>
+      )}
       {!owner && <Banner tone="info">{t('lines.onlyOwner')}</Banner>}
-      {(['comeBack', 'birthday'] as const).map((k) => {
+      {(['comeBack', 'birthday'] as const).filter((k) => !removeOnly || (base?.[k] ?? '') !== '').map((k) => {
         const p = linePreview(t, k, shop.name, service, now[k])
         return (
           <section key={k} aria-labelledby={`line-${k}`} className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4">
@@ -103,7 +140,7 @@ export function OwnLinePage() {
               hint={`${t('lines.rules')} ${t('lines.left', { count: Math.max(0, LINE_MAX - now[k].length) })}`}
               value={now[k]}
               maxLength={LINE_MAX}
-              readOnly={!owner}
+              readOnly={!owner || removeOnly}
               onChange={(e) => {
                 // One line: a pasted line break becomes a space
                 const v = e.target.value.replace(/[\r\n\u2028\u2029\u0085]+/g, ' ')
@@ -116,7 +153,10 @@ export function OwnLinePage() {
               <Button
                 variant="ghost"
                 className="self-start"
+                busy={removeOnly && busy}
                 onClick={() => {
+                  // On Start there is no Save: taking a line off is the whole job, and goes at once
+                  if (removeOnly) return void takeOff(k)
                   setTyped({ ...now, [k]: '' })
                   // This button goes away with the text: focus goes to the box, ready for a new line
                   document.getElementById(`line-${k}-input`)?.focus()
@@ -125,6 +165,7 @@ export function OwnLinePage() {
                 {t('lines.remove')}
               </Button>
             )}
+            {!removeOnly && (
             <div>
               <p className="mb-1 text-sm font-semibold text-link">{t('lines.preview')}</p>
               {/* As a notification on the customer's phone: the salon's line is the end of the text. Not a live region: it
@@ -135,12 +176,13 @@ export function OwnLinePage() {
               </div>
               <p className="mt-1 text-xs text-muted">{t('lines.previewNote')}</p>
             </div>
+            )}
           </section>
         )
       })}
       {general && <ErrorBanner message={general} />}
-      {saved && <Banner tone="good">{t('lines.saved')}</Banner>}
-      {owner && (
+      {saved && <Banner tone="good">{t(removeOnly ? 'lines.taken' : 'lines.saved')}</Banner>}
+      {owner && !removeOnly && (
         <Button busy={busy} disabled={!dirty || blocked} onClick={() => void save()}>
           {t('lines.save')}
         </Button>

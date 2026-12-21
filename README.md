@@ -917,6 +917,9 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
     removed (R50). `register.leaveDuringPhoto` says the photo is kept on the phone and goes up later; those six texts
     and `barber.photoRemove` are mine, for Lakshmi to read (R51). A message waiting in the chat's outbox goes at app
     start when signed in, without opening the chat (R52).
+  - Waiting sign-up photos are kept by person and salon, and a salon's resume drops any that is for another (R54). On
+    Start the own line's screen opens read only to take off a line set in the trial (R55; `lines.needPlan`, `needPlanRow`,
+    `taken` are mine, for Lakshmi to read). The come-back plan texts say Grow and Pro (Pooja's addendum, Lakshmi's J).
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)

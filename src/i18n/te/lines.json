@@ -21,5 +21,8 @@
   "comeBackBody": "{salon}‌లో మీ {services} చేయించుకుని {ago} అయింది. కొన్ని ట్యాప్‌లలో మీ తర్వాతి విజిట్ బుక్ చేసుకోండి.{line}",
   "twoWeeks": "2 వారాలు",
   "birthdayTitle": "పుట్టినరోజు శుభాకాంక్షలు!",
-  "birthdayBody": "Clozest ద్వారా {salon} నుంచి శుభాకాంక్షలు.{line}"
+  "birthdayBody": "Clozest ద్వారా {salon} నుంచి శుభాకాంక్షలు.{line}",
+  "needPlan": "ఈ లైన్ జోడించడానికి లేదా మార్చడానికి Clozest Grow లేదా Pro కావాలి. మీరు దీన్ని తీసివేయవచ్చు.",
+  "needPlanRow": "Grow లేదా Pro కావాలి. మీరు దీన్ని తీసివేయవచ్చు",
+  "taken": "లైన్ తీసివేయబడింది."
 }

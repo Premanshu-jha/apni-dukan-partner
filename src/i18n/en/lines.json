@@ -21,5 +21,8 @@
   "comeBackBody": "It's been {ago} since your {services} at {salon}. Book your next visit in a few taps.{line}",
   "twoWeeks": "2 weeks",
   "birthdayTitle": "Happy birthday!",
-  "birthdayBody": "Wishes from {salon}, on Clozest.{line}"
+  "birthdayBody": "Wishes from {salon}, on Clozest.{line}",
+  "needPlan": "Adding or changing this line needs Clozest Grow or Pro. You can take it off.",
+  "needPlanRow": "Needs Grow or Pro. You can take it off",
+  "taken": "The line is taken off."
 }

@@ -21,5 +21,8 @@
   "comeBackBody": "{salon}-இல் உங்கள் {services} முடிந்து {ago} ஆகிவிட்டது. சில டேப்களில் அடுத்த புக்கிங் செய்யுங்கள்.{line}",
   "twoWeeks": "2 வாரங்கள்",
   "birthdayTitle": "பிறந்தநாள் வாழ்த்துகள்!",
-  "birthdayBody": "Clozest மூலம் {salon} சார்பில் வாழ்த்துகள்.{line}"
+  "birthdayBody": "Clozest மூலம் {salon} சார்பில் வாழ்த்துகள்.{line}",
+  "needPlan": "இந்த வரியைச் சேர்க்க அல்லது மாற்ற Clozest Grow அல்லது Pro வேண்டும். நீங்கள் இதை அகற்றலாம்.",
+  "needPlanRow": "Grow அல்லது Pro வேண்டும். நீங்கள் இதை அகற்றலாம்",
+  "taken": "வரி அகற்றப்பட்டது."
 }

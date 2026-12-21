@@ -424,6 +424,30 @@ test("the salon's own line (Grow, the owner): the whole message live, a link or 
   await expect(page.getByRole('link', { name: /Your own line in messages/ })).toHaveCount(0)
 })
 
+test("the salon's own line on Start (Neha N1): a line set in the trial can be taken off, read only, one button and one line about Grow or Pro; with none, the address goes home", async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('START')
+  api.messageLines = { comeBack: 'Ask for our monsoon offer!', birthday: null }
+  await page.goto('/setup')
+  await page.getByRole('link', { name: /Your own line in messages/ }).click()
+  await expect(page).toHaveURL(/\/salon\/own-line$/)
+  await expect(page.getByText('Adding or changing this line needs Clozest Grow or Pro. You can take it off.')).toBeVisible()
+  const box = page.getByLabel('Your line')
+  await expect(box).toHaveValue('Ask for our monsoon offer!')
+  await expect(box).toHaveAttribute('readonly', '')
+  await expect(page.getByRole('button', { name: 'Save the lines' })).toHaveCount(0)
+  await expect(page.getByText('What the customer sees')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Remove the line' }).click()
+  await expect(page.getByText('The line is taken off.')).toBeVisible()
+  expect(api.messageLines.comeBack).toBeNull()
+  expect(api.calls.filter((c) => c.path === '/api/v1/salon/message-lines' && c.method === 'PUT').at(-1)!.body).toEqual({ comeBack: '' })
+  // None left: no row, and the address goes home with the plan it needs
+  await page.goto('/setup')
+  await expect(page.getByRole('link', { name: /Your own line in messages/ })).toHaveCount(0)
+  await page.goto('/salon/own-line')
+  await expect(page).toHaveURL(/\/salon\/day$/)
+})
+
 test("the salon's own line, a helper on its address (R32): no row for him, the address takes him to Today with who can open it, and the backend refuses his save", async ({ page, context, api }) => {
   await atSalon(page, context, api, 'HELPER')
   api.onPlan('GROW')

@@ -251,9 +251,8 @@ export function App() {
                   <Route path="/salon/loyalty" element={<Loyalty />} />
                 </Route>
                 {/* Grow: the owner's own line in the in-app come-back reminders and birthday wishes */}
-                <Route element={<PlanOnly feature="OWN_LINE" />}>
-                  <Route path="/salon/own-line" element={<OwnLinePage />} />
-                </Route>
+                {/* On Start it opens only to take off a line set in the trial (the page sends everyone else home) */}
+                <Route path="/salon/own-line" element={<OwnLinePage />} />
               </Route>
               <Route element={<RoleOnly roles={['OWNER']} />}>
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}

@@ -21,5 +21,8 @@
   "comeBackBody": "{salon} ನಲ್ಲಿ ನಿಮ್ಮ {services} ಮಾಡಿಸಿಕೊಂಡು {ago} ಆಯಿತು. ಕೆಲವೇ ಟ್ಯಾಪ್‌ಗಳಲ್ಲಿ ಮುಂದಿನ ಬುಕಿಂಗ್ ಮಾಡಿ.{line}",
   "twoWeeks": "2 ವಾರ",
   "birthdayTitle": "ಜನ್ಮದಿನದ ಶುಭಾಶಯಗಳು!",
-  "birthdayBody": "Clozest ಮೂಲಕ {salon} ಕಡೆಯಿಂದ ಶುಭಾಶಯಗಳು.{line}"
+  "birthdayBody": "Clozest ಮೂಲಕ {salon} ಕಡೆಯಿಂದ ಶುಭಾಶಯಗಳು.{line}",
+  "needPlan": "ಈ ಸಾಲನ್ನು ಸೇರಿಸಲು ಅಥವಾ ಬದಲಾಯಿಸಲು Clozest Grow ಅಥವಾ Pro ಬೇಕು. ನೀವು ಇದನ್ನು ತೆಗೆದುಹಾಕಬಹುದು.",
+  "needPlanRow": "Grow ಅಥವಾ Pro ಬೇಕು. ನೀವು ಇದನ್ನು ತೆಗೆದುಹಾಕಬಹುದು",
+  "taken": "ಸಾಲನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ."
 }

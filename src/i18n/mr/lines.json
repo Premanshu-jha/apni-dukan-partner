@@ -21,5 +21,8 @@
   "comeBackBody": "{ago} आधी तुम्ही {salon} मध्ये {services} साठी आला होतात. काही टॅपमध्ये पुढचे बुकिंग करा.{line}",
   "twoWeeks": "2 आठवडे",
   "birthdayTitle": "वाढदिवसाच्या शुभेच्छा!",
-  "birthdayBody": "Clozest वर {salon} कडून शुभेच्छा.{line}"
+  "birthdayBody": "Clozest वर {salon} कडून शुभेच्छा.{line}",
+  "needPlan": "ही ओळ जोडण्यासाठी किंवा बदलण्यासाठी Clozest Grow किंवा Pro लागते. तुम्ही ती काढून टाकू शकता.",
+  "needPlanRow": "Grow किंवा Pro लागते. तुम्ही ती काढून टाकू शकता",
+  "taken": "ओळ काढून टाकली."
 }

@@ -21,5 +21,8 @@
   "comeBackBody": "{ago} पहले आप {salon} में {services} के लिए आए थे। कुछ ही टैप में अगली बुकिंग करें।{line}",
   "twoWeeks": "2 हफ़्ते",
   "birthdayTitle": "जन्मदिन मुबारक!",
-  "birthdayBody": "Clozest पर {salon} की ओर से शुभकामनाएँ।{line}"
+  "birthdayBody": "Clozest पर {salon} की ओर से शुभकामनाएँ।{line}",
+  "needPlan": "यह लाइन जोड़ने या बदलने के लिए Clozest Grow या Pro चाहिए। आप इसे हटा सकते हैं।",
+  "needPlanRow": "Grow या Pro चाहिए। आप इसे हटा सकते हैं",
+  "taken": "लाइन हटा दी गई।"
 }
