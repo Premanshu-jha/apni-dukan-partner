@@ -3,7 +3,7 @@ import { useShop } from '../../api/shop'
 import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
-import { licenceSummary } from '../shop/RegistrationDoc'
+import { CATEGORY_WORD, LEVEL_WORD, levelShown } from '../shop/SalonKind'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SkippedStepsRow } from '../guide/SkippedStepsRow'
 import { useBarbersWeekRow } from '../roster/rows'
@@ -33,11 +33,16 @@ export function SetupHub() {
     ? [
         { to: '/setup/details', title: t('setup.rowDetails'), sub: `${shop.name} · ${shop.area}` },
         { to: '/setup/photos', title: t('setup.rowPhotos'), sub: t('setup.rowPhotosSub') },
+        // What kind of salon, how many work there, its level (customers search by kind and level)
         {
-          to: '/setup/document',
-          title: t('setup.rowLicence'),
-          sub: licenceSummary(shop),
+          to: '/setup/kind',
+          title: t('sign.kindRow'),
+          sub: shop.category ? `${t(CATEGORY_WORD[shop.category])}${levelShown(shop) ? ` · ${t(LEVEL_WORD[levelShown(shop)!])}` : ''}` : t('sign.notPicked'),
         },
+        // No trade licence is asked for any more: the row stays only while one from before is stored, to remove it
+        ...(shop.registrationDocFileId
+          ? [{ to: '/setup/document', title: t('setup.rowLicence'), sub: t('shop.licenceRemove') }]
+          : []),
       ]
     : []
   const rows = [

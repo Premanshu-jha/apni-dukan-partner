@@ -160,11 +160,11 @@ describe('the how-to answers', () => {
 
   it('before the salon is live: registering for its owner, joining for its staff, both with no shop; none for a kirana', () => {
     const ids = (s: Shop | null) => howToFor(s).map((h) => h.id)
-    expect(ids(shop('OWNER', 'DRAFT'))).toEqual(['regVideo', 'regLicence', 'regPin', 'regAfter', 'regSentBack'])
+    expect(ids(shop('OWNER', 'DRAFT'))).toEqual(['regVideo', 'regPin', 'regAfter', 'regSentBack'])
     expect(ids(shop('HELPER', 'PENDING_VISIT'))).toEqual(['joinWhere', 'joinWrong', 'joinOwnerNotOn'])
     expect(ids(shop('BARBER', 'DRAFT'))).toEqual(['joinWhere', 'joinWrong', 'joinOwnerNotOn'])
     // No shop yet (the start screen): how to register, and how joining works; nothing to leave
-    expect(ids(null)).toEqual(['regVideo', 'regLicence', 'regPin', 'regAfter', 'regSentBack', 'joinWhere', 'joinOwnerNotOn'])
+    expect(ids(null)).toEqual(['regVideo', 'regPin', 'regAfter', 'regSentBack', 'joinWhere', 'joinOwnerNotOn'])
     // Past registration: the salon's own answers, as before
     expect(howToFor(shop('OWNER', 'PENDING_VISIT')).some((h) => h.id === 'services')).toBe(true)
     expect(howToFor(shop('OWNER', 'PENDING_VISIT')).some((h) => h.group === 'registering')).toBe(false)

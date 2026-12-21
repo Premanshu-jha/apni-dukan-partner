@@ -203,7 +203,7 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
                 role="radio"
                 aria-checked={staff === s}
                 onClick={() => setStaff(s)}
-                className={`flex min-h-14 items-center justify-center rounded-2xl border-2 font-display text-lg font-semibold ${staff === s ? 'border-brand bg-brand-deep text-white' : 'border-line bg-surface'}`}
+                className={`flex min-h-14 items-center justify-center rounded-2xl border-2 font-display text-lg font-semibold ${staff === s ? 'border-brand bg-brand-deep text-brand-deep-ink' : 'border-line bg-surface'}`}
               >
                 {STAFF_TEXT[s]}
               </button>
@@ -211,7 +211,7 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
           </div>
           {general && <ErrorBanner message={general} />}
           {category && staff ? (
-            <Button busy={busy} onClick={() => void save({ category, staffCount: staff }, () => navigate(query('level')))}>
+            <Button busy={busy} onClick={() => void save({ category, staffCount: staff }, () => navigate(query('level'), { state: location.state }))}>
               {t('register.saveAndContinue')}
             </Button>
           ) : (

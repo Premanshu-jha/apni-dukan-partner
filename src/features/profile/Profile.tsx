@@ -16,7 +16,6 @@ import { SUPPORT_EMAIL } from '../../lib/config'
 import { LegalLinks } from '../legal/LegalPage'
 import { useSession } from '../../store/session'
 import { NotificationsRow, SummariesRow } from './Notifications'
-import { licenceSummary } from '../shop/RegistrationDoc'
 import { signOutHere } from './signOut'
 import { LeaveShop } from './LeaveShop'
 import { helpHref, topicFor } from '../help/links'
@@ -156,10 +155,11 @@ export function Profile() {
           </p>
         )}
         <p className="text-sm text-muted break-words">{t('profile.owner', { name: shop.ownerName })}</p>
-        {owner && !kirana && (
+        {/* No trade licence is asked for any more: only one stored from before, to remove it */}
+        {owner && !kirana && shop.registrationDocFileId && (
           <p className="text-sm break-words">
             <Link to="/setup/document" state={{ from: '/more' }} className="text-link underline">
-              {t('profile.tradeLicence', { summary: licenceSummary(shop) })}
+              {t('shop.licenceRemove')}
             </Link>
           </p>
         )}

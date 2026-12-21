@@ -18,6 +18,7 @@ import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard 
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
 import { WaitingForVisit } from '../shop/Home'
+import { CompleteSalonRow } from '../shop/SalonComplete'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
@@ -369,6 +370,8 @@ export function Today() {
       {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
+      {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
+      {!suspended && !waiting && !setupCard && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
       {!suspended && <LoyaltyOnCard />}
 

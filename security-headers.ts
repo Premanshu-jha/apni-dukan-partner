@@ -66,10 +66,10 @@ export function securityHeaders(env: HeaderSettings): Record<string, string> {
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Content-Type-Options': 'nosniff',
-    // The location (the salon's pin) and the microphone (a voice message to Clozest support) are used, by this page only;
-    // photos are taken through the file picker, which needs no camera permission. Everything else is off, for this page
-    // and any frame in it
-    'Permissions-Policy': 'geolocation=(self), camera=(), microphone=(self), payment=(self "https://api.razorpay.com"), usb=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()',
+    // The location (the salon's pin), the microphone (a voice message to Clozest support, the salon video's sound) and
+    // the camera (a salon's sign-up photos and video, taken in the app's own camera) are used, by this page only.
+    // Everything else is off, for this page and any frame in it
+    'Permissions-Policy': 'geolocation=(self), camera=(self), microphone=(self), payment=(self "https://api.razorpay.com"), usb=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()',
   }
 }
 

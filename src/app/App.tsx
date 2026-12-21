@@ -30,6 +30,7 @@ import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
 import { SalonKindPage } from '../features/shop/SalonKind'
+import { CompleteSalonPage } from '../features/shop/SalonComplete'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
 import { SalonInfo } from '../features/setup/SalonInfo'
@@ -211,6 +212,7 @@ export function App() {
                 {/* The kind, staff number and level: no code needed (api.md 5), a salon's only */}
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
+                  <Route path="/setup/complete" element={<CompleteSalonPage />} />
                 </Route>
               </Route>
             </Route>

@@ -3,8 +3,8 @@ import { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, t
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
-import { fileApi, ShopContext, shopApi, shopKeys, useMyShop, usePhotoLink, useShop } from '../../api/shop'
-import type { AddressIn, AddressRequest, GeocodePrecision, Shop, ShopDetailsIn, ShopType } from '../../api/types'
+import { fileApi, ShopContext, shopApi, shopKeys, useMyPhotos, useMyShop, usePhotoLink, useShop } from '../../api/shop'
+import type { AddressIn, AddressRequest, GeocodePrecision, Shop, ShopDetailsIn, ShopPhoto, ShopType } from '../../api/types'
 import { LocationGuide } from '../../components/LocationGuide'
 import { MapBoundary } from '../../components/MapBoundary'
 import { PhotoPicker } from '../../components/PhotoPicker'
@@ -14,13 +14,16 @@ import { weekLines } from '../../lib/salonHours'
 import { addOwnerAsBarber, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
 import { ClosedDaysEditor } from '../day/Closures'
 import { SalonHoursEditor } from '../setup/SalonHours'
-import { licenceSummary, useLicencePolling, licenceState } from './RegistrationDoc'
+import { licenceState } from './RegistrationDoc'
 import { PHOTO_GENERAL_CODES } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
-import { SalonRegisterPhotos } from './SalonPhotos'
+import { INSIDE_MIN, SalonRegisterPhotos } from './SalonPhotos'
+import { CATEGORY_WORD, LEVEL_WORD, levelShown, STAFF_TEXT } from './SalonKind'
+import { usePhotoJobs } from './photoOutbox'
+import { photoReasonText } from './photoReasons'
 import { shopAsk, TeamReasons, type FixShop, type TeamAsk } from './TeamReasons'
-import { Banner, Button, Card, ErrorBanner, ErrorState, Field, LanguageInHeader, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, ErrorState, Field, LanguageInHeader, Loading, Page } from '../../components/ui'
 import {
   insideIndia,
   locateOnce,
@@ -539,9 +542,9 @@ export function RegisterDetails({
       const typed = gstin.replace(/\s+/g, '').toUpperCase()
       if (shop ? typed !== (shop.gstin ?? '') : typed) details.gstin = typed
     }
-    // A trade licence that passed was matched against the name, owner and address: changing one checks it again
-    // (ShopService.update), and "Licensed" goes until it passes again. Say so first and save only on the second tap.
-    const licensed = shop !== null && licenceState(shop) === 'LICENSED'
+    // A kirana's trade licence that passed was matched against the name, owner and address: changing one checks it again
+    // (ShopService.update). Say so first and save only on the second tap. A salon's details check nothing again.
+    const licensed = shop !== null && shop.type === 'KIRANA' && licenceState(shop) === 'LICENSED'
     const matchedChanged = licensed && (details.name !== shop.name || details.ownerName !== shop.ownerName
       || (!locked && (details.addressLine !== shop.addressLine || details.area !== shop.area || details.pincode !== shop.pincode)))
     if (edit && matchedChanged && !confirmRecheck) {
@@ -1194,7 +1197,11 @@ export function RegisterReview() {
   )
 }
 
-/** Step 5: check everything and ask for the field team's visit. */
+/**
+ * Step 5, "Check and send" (4.17): everything given, split by who sees it, each row with its own Change that comes back
+ * here. Photos our team sent back come first, each with its reasons and the camera (4.19); Send again opens once all are
+ * taken again (4.20). Nobody visits: our team checks the photos and video.
+ */
 function SalonReview() {
   const t = useT()
   const qc = useQueryClient()
@@ -1202,36 +1209,40 @@ function SalonReview() {
   const shop = useShop()
   const services = useServices()
   const hours = useSalonHours()
+  const photos = useMyPhotos()
+  const jobs = usePhotoJobs()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // "Are you sure?" before the registration goes to the field team: the last chance to check, said in words
-  const [asking, setAsking] = useState(false)
-  const photos = Boolean(shop.ownerPhotoFileId && shop.shopPhotoFileId)
-  const video = Boolean(shop.shopVideoFileId)
-  const doc = Boolean(shop.registrationDocFileId)
-  // Still being checked: the line above updates by itself
-  useLicencePolling(licenceState(shop) === 'CHECKING')
+  const list = photos.data?.photos ?? []
+  const inside = list.filter((p) => p.kind === 'INSIDE')
+  const front = list.find((p) => p.kind === 'FRONT')
+  const owner = list.find((p) => p.kind === 'OWNER')
+  // A photo taken again and still on its way counts as fixed: only Send waits for it
+  const toFix = list.filter((p) => p.state === 'SENT_BACK' && !jobs.some((j) => j.replaces === p.id || (j.kind === p.kind && p.kind !== 'INSIDE')))
+  const sending = jobs.some((j) => j.state !== 'failed')
   const offered = services.data?.filter((s) => s.active).length ?? 0
   const open = hours.data?.days ?? []
-  const ready = readyForVisit(shop) && offered > 0 && open.length > 0
+  const level = levelShown(shop)
+  const insideOk = !shop.category || inside.length >= INSIDE_MIN
+  const ready = readyForVisit(shop) && insideOk && Boolean(level) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending
+  const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
+  const part = (p: string) => `/register/photos?part=${p}&from=review`
 
   // Two taps before React re-renders would both see busy=false: a ref holds the first one
-  const sending = useRef(false)
+  const submitting = useRef(false)
 
   async function submit() {
-    if (sending.current) return
-    sending.current = true
+    if (submitting.current) return
+    submitting.current = true
     setBusy(true)
     setError(null)
     try {
       qc.setQueryData(shopKeys.mine, await shopApi.submit(shop.version))
       navigate('/', { replace: true })
     } catch (e) {
-      // The reason shows on the review itself, next to what needs fixing
-      setAsking(false)
       setError(messageOf(e))
       if (isApiError(e, 'SHOP_CHANGED') || isApiError(e, 'PHOTOS_REQUIRED') || isApiError(e, 'WRONG_STATUS')) {
-        await qc.invalidateQueries({ queryKey: shopKeys.mine })
+        await Promise.all([qc.invalidateQueries({ queryKey: shopKeys.mine }), qc.invalidateQueries({ queryKey: shopKeys.photos })])
       }
       if (isApiError(e, 'REGISTRATION_INCOMPLETE')) {
         await Promise.all([
@@ -1241,129 +1252,142 @@ function SalonReview() {
         ])
       }
     } finally {
-      sending.current = false
+      submitting.current = false
       setBusy(false)
     }
   }
 
+  const change = (to: string, what: string) => (
+    <Link to={to} aria-label={t('sign.changeThe', { what })} className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 text-sm font-semibold text-link">
+      {t('chat.change')}
+    </Link>
+  )
+  const row = (what: string, value: ReactNode, to: string) => (
+    <div className="flex items-center gap-3 border-b border-line py-1.5 last:border-b-0">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted">{what}</p>
+        <div className="break-words">{value}</div>
+      </div>
+      {change(to, what)}
+    </div>
+  )
   return (
     <Page back="/register/hours" title={t('register.reviewTitle')}>
       <Steps at={5} />
       {shopAsk(shop) && <SentBack ask={shopAsk(shop)!} shop={shop} />}
-      <Card className="flex flex-col gap-3">
-        <Line label={t('register.reviewSalon')} value={shop.name} />
-        <Line label={t('register.reviewOwner')} value={shop.ownerName} />
-        <Line label={t('register.reviewAddress')} value={`${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`} />
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted">{t('register.reviewPin')}</p>
+      {toFix.length > 0 && (
+        <section aria-labelledby="to-fix" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+          <div>
+            <h2 id="to-fix" className="font-display text-xl leading-snug font-semibold">
+              {t('sign.fixTitle', { count: toFix.length })}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t('sign.fixBody')}</p>
+          </div>
+          {toFix.map((p) => (
+            <div key={p.id} className="flex items-start gap-3">
+              <img src={p.url} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover ring-[3px] ring-bad" />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <ul className="flex flex-col gap-1 text-sm">
+                  {p.reasons.map((r) => {
+                    const w = photoReasonText(p.kind, r)
+                    return <li key={r}>{w.title ? `${w.title}. ${w.fix}` : w.fix}</li>
+                  })}
+                </ul>
+                <Link to={part(p.kind === 'OWNER' ? 'owner' : p.kind === 'FRONT' ? 'front' : 'inside')} className="self-start font-semibold text-link underline">
+                  {t('sign.takeAgain')}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+      <div>
+        <h2 className="font-display text-xl leading-snug font-semibold">{t('sign.checkSend')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('sign.sendHint')}</p>
+      </div>
+      <section aria-label={t('sign.customersSee')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
+        <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.customersSee')}</h3>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-xl leading-snug font-semibold break-words">{shop.name}</p>
+            <p className="mt-1 text-sm text-link">
+              {level ? t(LEVEL_WORD[level]) : t('sign.notPicked')}
+              {shop.category && ` · ${t(CATEGORY_WORD[shop.category])}`}
+            </p>
+            {shop.brandName && <p className="text-sm text-muted break-words">{`${shop.brandName}, ${shop.branchName ?? ''}`}</p>}
+          </div>
+          {change('/register/salon?from=review', t('sign.rowFront'))}
+        </div>
+        <div className="mt-2 border-y border-line py-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted">{t('sign.rowPhotos')}</p>
+            {change(part('front'), t('sign.rowPhotos'))}
+          </div>
+          <div className="mb-1.5 flex gap-2 overflow-x-auto">
+            {[front, ...inside].filter((p): p is ShopPhoto => Boolean(p)).map((p) => (
+              <img key={p.id} src={p.url} alt="" className="h-24 w-32 shrink-0 rounded-2xl object-cover" />
+            ))}
+          </div>
+          {!insideOk && <p className="text-sm text-warn">{inside.length ? t('sign.oneMore', { count: INSIDE_MIN - inside.length }) : t('sign.atLeast2')}</p>}
+        </div>
+        {row(t('sign.rowAddress'), `${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`, '/register?from=review')}
+        <div className="flex flex-col gap-1 border-b border-line py-1.5">
+          <div className="flex items-center gap-3">
+            <p className="min-w-0 flex-1 text-sm text-muted">{t('sign.rowPin')}</p>
+            {change('/register?from=review', t('sign.rowPin'))}
+          </div>
           <MapBoundary>
             <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
               <PinMap lat={shop.latitude} lng={shop.longitude} />
             </Suspense>
           </MapBoundary>
         </div>
-        <Link to="/register?from=review" className="text-sm text-link underline">
-          {t('register.reviewEditDetails')}
-        </Link>
-      </Card>
-      <Card className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <span>{photos ? t('register.reviewPhotosAdded') : t('register.reviewPhotosMissing')}</span>
-          <Link to="/register/photos?from=review" className="text-sm text-link underline">
-            {photos ? t('common.change') : t('common.add')}
-          </Link>
-        </div>
-        {/* Small, to check the right pictures went in without opening the step */}
-        <div className="grid grid-cols-2 gap-2">
-          <Thumb fileId={shop.ownerPhotoFileId} label={t('register.yourPhoto')} />
-          <Thumb fileId={shop.shopPhotoFileId} label={t('register.shopFront')} />
-        </div>
-      </Card>
-      <Card className="flex items-center justify-between">
-        <span>{video ? t('register.reviewVideoAdded') : t('register.reviewVideoMissing')}</span>
-        <Link to="/register/photos?from=review" className="text-sm text-link underline">
-          {video ? t('common.change') : t('common.add')}
-        </Link>
-      </Card>
-      <Card className="flex items-center justify-between gap-2">
-        <span>{doc ? t('register.reviewLicence', { summary: licenceSummary(shop) }) : t('register.reviewLicenceNone')}</span>
-        <Link to="/register/photos?from=review" className="shrink-0 text-sm text-link underline">
-          {doc ? t('common.change') : t('common.add')}
-        </Link>
-      </Card>
+        {row(
+          t('sign.rowServices'),
+          !services.data ? (services.isError ? messageOf(services.error) : '…') : offered ? t('register.reviewServicesAdded', { count: offered }) : t('register.reviewServicesMissing'),
+          '/register/services',
+        )}
+        {row(
+          t('sign.rowHours'),
+          !hours.data ? (hours.isError ? messageOf(hours.error) : '…') : open.length ? weekLines(open, clock12).map((l) => <p key={l}>{l}</p>) : t('register.reviewHoursMissing'),
+          '/register/hours',
+        )}
+      </section>
       {(services.isError || hours.isError) && !(services.data && hours.data) && (
-        <Banner tone="bad">
-          {t('register.servicesHoursReadFailed', { reason: messageOf(services.error ?? hours.error) })}{' '}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => {
-              void services.refetch()
-              void hours.refetch()
-            }}
-          >
-            {t('common.retry')}
-          </button>
-        </Banner>
+        <Button variant="secondary" onClick={() => void Promise.all([services.refetch(), hours.refetch()])}>
+          {t('common.retry')}
+        </Button>
       )}
-      <Card className="flex items-center justify-between">
-        <span>{!services.data ? t('register.reviewServicesLoading') : offered ? t('register.reviewServicesAdded', { count: offered }) : t('register.reviewServicesMissing')}</span>
-        <Link to="/register/services" className="text-sm text-link underline">
-          {offered ? t('common.change') : t('common.add')}
-        </Link>
-      </Card>
-      <Card className="flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <span>{!hours.data ? t('register.reviewHoursLoading') : !open.length ? t('register.reviewHoursMissing') : t('register.openingHours')}</span>
-          <Link to="/register/hours" className="text-sm text-link underline">
-            {open.length ? t('common.change') : t('register.reviewSet')}
-          </Link>
+      <section aria-label={t('sign.teamSees')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
+        <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.teamSees')}</h3>
+        <div className="flex items-center gap-3 border-b border-line py-1.5">
+          {owner ? <img src={owner.url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : null}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted">{t('sign.rowOwner')}</p>
+            <p className="break-words">{shop.ownerName}</p>
+          </div>
+          {change(part('owner'), t('sign.rowOwner'))}
         </div>
-        {open.length > 0 && weekLines(open, clock12).map((l) => (
-          <p key={l} className="text-sm text-muted">
-            {l}
-          </p>
-        ))}
-      </Card>
+        {row(t('sign.rowStaff'), shop.staffCount ? STAFF_TEXT[shop.staffCount] : t('sign.notPicked'), '/register/salon?from=review')}
+        {row(t('sign.rowVideo'), shop.shopVideoFileId ? t('register.reviewVideoAdded') : t('register.reviewVideoMissing'), part('video'))}
+      </section>
       <section aria-labelledby="holidays" className="flex flex-col gap-2">
         <h2 id="holidays" className="font-semibold">
           {t('register.holidaysTitle')}
         </h2>
-        <p className="text-sm text-muted">
-          {t('register.holidaysBody')}
-        </p>
+        <p className="text-sm text-muted">{t('register.holidaysBody')}</p>
         <ClosedDaysEditor optional />
       </section>
       <OwnerAsBarber />
-      <p className="text-sm text-muted">
-        {t('register.afterSubmit')}
-      </p>
+      {sending && <Banner tone="info">{t('sign.upWait')}</Banner>}
       {error && <ErrorBanner message={error} />}
-      <Button disabled={!ready} onClick={() => setAsking(true)}>
-        {t('register.submitForVisit')}
-      </Button>
-      <Sheet open={asking} title={t('register.submitSheetTitle')} onClose={() => !busy && setAsking(false)}>
-        <div className="flex flex-col gap-3">
-          <ul className="flex flex-col gap-1 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
-            <li className="font-semibold">{shop.name}</li>
-            <li className="text-muted">{`${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`}</li>
-            <li>
-              {t('register.sheetServices', { count: offered })} · {t('register.sheetOpenDays', { count: open.length })}
-            </li>
-          </ul>
-          <p className="text-muted">
-            {t('register.sheetBody', { name: shop.name })}
-          </p>
-          <p className="text-sm text-muted">{t('register.sheetFixFirst')}</p>
-          {/* Not yet first: the sheet focuses it, so a held Enter can't submit by itself */}
-          <Button variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
-            {t('register.notYet')}
-          </Button>
-          <Button busy={busy} onClick={submit}>
-            {t('register.yesSubmit')}
-          </Button>
-        </div>
-      </Sheet>
+      {toFix.length > 0 ? (
+        <Button waiting>{t('sign.fixLeft', { count: toFix.length })}</Button>
+      ) : (
+        <Button disabled={!ready} busy={busy} onClick={() => void submit()}>
+          {sentBackBefore && shop.statusReasonCodes?.length ? t('sign.sendAgain') : t('sign.sendNow')}
+        </Button>
+      )}
       {/* Coming back lands here: not going ahead is one tap away, as on step 1 */}
       <DraftExits name={shop.name} />
     </Page>
