@@ -52,7 +52,7 @@
   "stateNotPaidPayBy": "अजून पैसे भरलेले नाहीत: {day} पर्यंत भरा",
   "stateNotPaid": "अजून पैसे भरलेले नाहीत",
   "stateHidden": "पैसे भरलेले नाहीत: ग्राहकांना तुमचे सलून सापडत नाही",
-  "nothingToPayYet": "अजून काही भरायचे नाही: आमच्या टीमने तुमच्या सलूनला मंजुरी दिली की तुमची फ्री ट्रायल सुरू होते.",
+  "nothingToPayYet": "अजून काही भरायचे नाही: आमच्या टीमने तुमच्या सलूनला मंजुरी दिली की तुमची फ्री ट्रायल सुरू होईल.",
   "autoPayNothingToDo": "AutoPay चालू आहे: तुम्हाला काही करायचे नाही.",
   "autoPayNothingToDoNext": "AutoPay चालू आहे: तुम्हाला काही करायचे नाही. पुढचे ₹{price} {day} ला कापले जातील.",
   "googlePlayManage": "AutoPay Google Play द्वारे आहे. बदलण्यासाठी किंवा थांबवण्यासाठी: Play Store › तुमचा प्रोफाइल फोटो › Payments & subscriptions › Subscriptions.",

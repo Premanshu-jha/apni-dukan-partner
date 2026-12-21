@@ -75,7 +75,7 @@
   "regLicenceQ": "Which paper counts as a trade licence?",
   "regLicenceA": "The trade licence for your salon from GHMC or your municipality, exactly as you got it, with its number and dates in the photo. It is optional: without it, customers just don’t see the “Licensed” badge.",
   "regPinQ": "Where should the pin go?",
-  "regPinA": "On your salon’s door. Stand inside the salon and tap “{useLocation}”, or drag the pin onto your door. Customers nearby find you by it, so put it exactly on your door.",
+  "regPinA": "On your salon’s door. Stand inside the salon and tap “{useLocation}”, or drag the pin onto your door. Customers nearby find you by it. Our team checks it and asks you to move it if it isn’t at your door.",
   "regAfterQ": "What happens after I submit?",
   "regAfterA": "A person at Clozest checks every photo and your video, and you get a notification here when it’s done. If a photo needs taking again, you see which one and why, and retake only that one. Customers can book once it’s approved. Meanwhile you can add your barbers.",
   "regSentBackQ": "Our team asked me to fix something: what do I do?",
