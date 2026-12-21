@@ -80,6 +80,8 @@ export function SetupHub() {
     { to: '/salon/offers', title: t('setup.offersTitle'), sub: t('setup.rowOffersSub') },
     // Pro: next to the offers, the other discount (H04)
     ...(loyalty ? [{ to: '/salon/loyalty', title: t('loyalty.rowTitle'), sub: loyalty.sub, warn: false }] : []),
+    // Grow: the owner's own line in the reminders and wishes his customers get in the app, beside the offers
+    ...(features.sees('OWN_LINE') ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.rowSub'), warn: false }] : []),
     { to: '/salon/ratings', title: t('setup.rowRatings'), sub: t('setup.rowRatingsSub') },
     {
       to: '/setup/rules',

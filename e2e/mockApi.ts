@@ -364,6 +364,8 @@ export class MockApi {
   }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
+  /** The salon's own lines in its in-app come-back reminders and birthday wishes (salon_message_lines). */
+  messageLines: { comeBack: string | null; birthday: string | null } = { comeBack: null, birthday: null }
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -2541,6 +2543,41 @@ export class MockApi {
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
       return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
+    }
+    // SalonWhatsApp.messageLines / setMessageLines: owner and helpers read; the owner sets, on Grow or Pro
+    if (p === '/salon/message-lines') {
+      const plan = this.subscription ? this.plansView().plan : 'START'
+      const grow = plan === 'GROW' || plan === 'PRO'
+      if (method === 'GET') {
+        if (!ownerOrHelper) return notAllowed()
+        return ok(200, { ...this.messageLines, plan: grow })
+      }
+      if (method === 'PUT') {
+        const unknownLineField = Object.keys(body ?? {}).find((k) => !['comeBack', 'birthday'].includes(k))
+        if (unknownLineField) return fail(400, 'UNKNOWN_FIELD', `'${unknownLineField}' is not a field of this request`, { field: unknownLineField })
+        if (!owner) return notAllowed()
+        if (!grow) return fail(409, 'PLAN_FEATURE', 'Your own line is part of Clozest Grow and Pro.')
+        const bad: Json = {}
+        const next = { ...this.messageLines }
+        for (const k of ['comeBack', 'birthday'] as const) {
+          const v = body[k]
+          if (v === undefined || v === null) continue
+          const typed = String(v)
+          if (!typed.trim()) {
+            next[k] = null
+            continue
+          }
+          const clean = typed.trim().replace(/\s+/g, ' ')
+          if (/[\r\n\u2028\u2029\u0085]/.test(typed)) bad[k] = 'must be one line'
+          else if (clean.length > 100) bad[k] = 'size must be between 1 and 100'
+          else if (/https?:|www\.|\.(com|in|net|org)\b|\S@\S/i.test(clean)) bad[k] = "can't have a link or a web or email address"
+          else if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(clean)) bad[k] = "can't have a phone number or 6 or more digits"
+          else next[k] = clean
+        }
+        if (Object.keys(bad).length) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', bad)
+        this.messageLines = next
+        return ok(200, { ...next, plan: grow })
+      }
     }
     // The yearly income: its own call, the owner only (403 NOT_ALLOWED), Pro only (the trial too: 409 PLAN_FEATURE)
     if (p === '/salon/dashboard/income-year' && method === 'GET') {

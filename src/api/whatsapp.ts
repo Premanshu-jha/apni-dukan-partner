@@ -140,3 +140,35 @@ export function nextMonthStart(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`
 }
+
+/**
+ * The salon's own line in its in-app come-back reminder and birthday wish (api.md 3, "The salon's own line"): one line,
+ * at most 100 characters, no link, web or email address and no run of 6 digits. Added after each message's text when it
+ * goes, so a change counts for every message not sent yet. `plan`: the salon's plan has these messages (Grow, Pro).
+ */
+export interface MessageLines {
+  comeBack: string | null
+  birthday: string | null
+  plan: boolean
+}
+export const LINE_MAX = 100
+export const messageLinesKey = ['salon', 'message-lines'] as const
+export const linesApi = {
+  /** Owner and helpers. */
+  get: () => api<MessageLines>('GET', '/api/v1/salon/message-lines'),
+  /** Owner: a field left out stays, "" removes it. 400 VALIDATION_FAILED naming the field; 409 PLAN_FEATURE on Start. */
+  put: (lines: { comeBack?: string; birthday?: string }) => api<MessageLines>('PUT', '/api/v1/salon/message-lines', { body: lines }),
+}
+export function useMessageLines(enabled = true) {
+  return useQuery({ queryKey: messageLinesKey, queryFn: linesApi.get, enabled, retry: retryBusy, retryDelay })
+}
+
+/**
+ * What the backend refuses in a line, said before sending (SalonWhatsApp.line; the backend checks again): a link or a
+ * web or email address, or 6 or more digits with at most two spaces, brackets, dots, plus or dash between them.
+ */
+export function lineProblem(line: string): 'link' | 'phone' | null {
+  if (/https?:|www\.|\b[\p{L}\p{N}-]+\.(?:com|in|net|org|co|io|me|app|info|biz|link|ly|to|xyz|shop|online|site)\b|\S@\S/iu.test(line)) return 'link'
+  if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(line)) return 'phone'
+  return null
+}

@@ -268,5 +268,9 @@
   "Take the photos we sent back again first.": "आधी आम्ही परत पाठवलेले फोटो पुन्हा घ्या.",
   "Add 2 photos of the inside of your salon first.": "आधी तुमच्या सलूनच्या आतले 2 फोटो जोडा.",
   "Pick your salon's level first.": "आधी तुमच्या सलूनचा स्तर निवडा.",
-  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest वर आता ट्रेड लायसन्सची गरज नाही. इथे काही जोडायचे नाही."
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest वर आता ट्रेड लायसन्सची गरज नाही. इथे काही जोडायचे नाही.",
+  "must be one line": "एकच ओळ असावी",
+  "can't have a link or a web or email address": "यात लिंक किंवा वेब किंवा ईमेल पत्ता असू शकत नाही",
+  "can't have a phone number or 6 or more digits": "यात फोन नंबर किंवा 6 किंवा जास्त अंक असू शकत नाहीत",
+  "needed with a brand level": "ब्रँड स्तरासोबत आवश्यक आहे"
 }

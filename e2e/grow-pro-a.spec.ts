@@ -368,3 +368,32 @@ test('the plan cards: no WhatsApp counts; every plan names the thank-you once Wh
   await expect(page.getByText(/WhatsApp reminders and birthday wishes/)).toHaveCount(0)
 })
 
+
+test("the salon's own line (Grow, the owner): the whole message live, a link or a phone said at once, saved and removed", async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.onPlan('GROW')
+  await page.goto('/setup')
+  await page.getByRole('link', { name: /Your own line in messages/ }).click()
+  await expect(page).toHaveURL(/\/salon\/own-line$/)
+  const comeBack = page.getByRole('region', { name: 'Come-back reminder' })
+  const box = comeBack.getByLabel('Your line')
+  await expect(comeBack.getByText(/Book your next visit in a few taps\.$/)).toBeVisible()
+  await box.fill('Call 98480 12345 for offers')
+  await expect(comeBack.getByText("Take out the phone number (or the 6 or more digits): messages can't carry one.")).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save the lines' })).toBeDisabled()
+  await box.fill('Ask for our monsoon offer!')
+  await expect(comeBack.getByText('Book your next visit in a few taps. Ask for our monsoon offer!', { exact: false })).toBeVisible()
+  await expect(box).toHaveAttribute('maxlength', '100')
+  await page.getByRole('button', { name: 'Save the lines' }).click()
+  await expect(page.getByText('Saved. It goes with every message from now on', { exact: false })).toBeVisible()
+  expect(api.calls.filter((c) => c.path === '/api/v1/salon/message-lines' && c.method === 'PUT').at(-1)!.body).toEqual({ comeBack: 'Ask for our monsoon offer!' })
+  expect(api.messageLines).toEqual({ comeBack: 'Ask for our monsoon offer!', birthday: null })
+  // Removed: "" takes it off
+  await comeBack.getByRole('button', { name: 'Remove the line' }).click()
+  await page.getByRole('button', { name: 'Save the lines' }).click()
+  await expect.poll(() => api.messageLines.comeBack).toBeNull()
+  // Start has no such messages: no row, and its address goes home
+  api.onPlan('START')
+  await page.goto('/setup')
+  await expect(page.getByRole('link', { name: /Your own line in messages/ })).toHaveCount(0)
+})

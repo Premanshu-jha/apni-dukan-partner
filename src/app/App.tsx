@@ -30,6 +30,7 @@ import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
 import { SalonKindPage } from '../features/shop/SalonKind'
+import { OwnLinePage } from '../features/setup/OwnLine'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
@@ -248,6 +249,10 @@ export function App() {
                 {/* Pro: the loyalty rule and the rewards given (Y01–Y06) */}
                 <Route element={<PlanOnly feature="LOYALTY" />}>
                   <Route path="/salon/loyalty" element={<Loyalty />} />
+                </Route>
+                {/* Grow: the owner's own line in the in-app come-back reminders and birthday wishes */}
+                <Route element={<PlanOnly feature="OWN_LINE" />}>
+                  <Route path="/salon/own-line" element={<OwnLinePage />} />
                 </Route>
               </Route>
               <Route element={<RoleOnly roles={['OWNER']} />}>

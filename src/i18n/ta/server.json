@@ -268,5 +268,9 @@
   "Take the photos we sent back again first.": "முதலில் நாங்கள் திருப்பி அனுப்பிய போட்டோக்களை மீண்டும் எடுங்கள்.",
   "Add 2 photos of the inside of your salon first.": "முதலில் உங்கள் சலூனின் உள்ளே 2 போட்டோக்களைச் சேர்க்கவும்.",
   "Pick your salon's level first.": "முதலில் உங்கள் சலூனின் நிலையைத் தேர்ந்தெடுக்கவும்.",
-  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest இல் இனி டிரேட் லைசென்ஸ் தேவையில்லை. இங்கே எதுவும் சேர்க்க வேண்டியதில்லை."
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest இல் இனி டிரேட் லைசென்ஸ் தேவையில்லை. இங்கே எதுவும் சேர்க்க வேண்டியதில்லை.",
+  "must be one line": "ஒரே வரியாக இருக்க வேண்டும்",
+  "can't have a link or a web or email address": "இதில் லிங்க் அல்லது வெப் அல்லது ஈமெயில் முகவரி இருக்கக்கூடாது",
+  "can't have a phone number or 6 or more digits": "இதில் போன் நம்பர் அல்லது 6 அல்லது அதிக இலக்கங்கள் இருக்கக்கூடாது",
+  "needed with a brand level": "பிராண்ட் நிலையுடன் தேவை"
 }
