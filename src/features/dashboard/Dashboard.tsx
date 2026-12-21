@@ -172,10 +172,12 @@ function ShareButton() {
 // ---------- the parts every card has ----------
 
 /** One graph card: its title, the plain sentence, the graph and what it counts, then its table. */
-function GraphCard({ id, title, sentence, top, children, table }: {
+function GraphCard({ id, title, sentence, lead, top, children, table }: {
   id: string
   title: string
   sentence: string
+  /** Above the rest, not read out when it changes (the income card's Months / Year) */
+  lead?: ReactNode
   /** The week bar: with the sentence in one polite live region, so a new week is read with its sentence */
   top?: ReactNode
   children?: ReactNode
@@ -185,6 +187,7 @@ function GraphCard({ id, title, sentence, top, children, table }: {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
       <h2 id={id} className="font-display text-lg font-semibold break-words">{title}</h2>
+      {lead}
       {top ? <div aria-live="polite" className="flex flex-col gap-3">{top}{said}</div> : said}
       {children}
       {table}
@@ -718,7 +721,7 @@ function IncomeSection({ pro, income, onMonth }: { pro: boolean; income: NonNull
   if (!showYear) return <IncomeCard income={income} onMonth={onMonth} switcher={switcher} />
   if (!yearly.data) {
     return (
-      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence="" top={switcher}>
+      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence="" lead={switcher}>
         {yearly.isError ? <ErrorState message={messageOf(yearly.error)} onRetry={() => void yearly.refetch()} /> : <Loading />}
       </GraphCard>
     )
@@ -756,15 +759,9 @@ function YearCard({ y, switcher, failed, onYear, onMonth }: {
       onNext={() => onYear(y.year + 1)}
     />
   )
-  const top = (
-    <>
-      {switcher}
-      {bar}
-    </>
-  )
   if (facts.few) {
     return (
-      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence={t('year.few')} top={top}>
+      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence={t('year.few')} lead={switcher} top={bar}>
         <p className="text-sm text-muted">{t('dash.incomeWhat')}</p>
       </GraphCard>
     )
@@ -817,7 +814,8 @@ function YearCard({ y, switcher, failed, onYear, onMonth }: {
       id="g-income"
       title={t('dash.incomeTitle')}
       sentence={sentence}
-      top={top}
+      lead={switcher}
+      top={bar}
       table={
         <Numbers id="g-income" head={[t('dash.colMonthPlain'), t('dash.colIncome')]}
           rows={y.months.map((m) => ({
@@ -919,7 +917,7 @@ function IncomeCard({ income, onMonth, switcher }: { income: NonNullable<Dashboa
       id="g-income"
       title={t('dash.incomeTitle')}
       sentence={sentence}
-      top={switcher ?? undefined}
+      lead={switcher}
       table={
         <Numbers id="g-income" head={[t('dash.colMonthPlain'), t('dash.colIncome')]}
           rows={months.map((m) => ({

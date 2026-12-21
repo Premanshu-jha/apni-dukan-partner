@@ -109,16 +109,15 @@ test('6. In Hindi the hint links its own address (Lakshmi’s ?lang=hi)', async 
   await expect(page.getByRole('link', { name: 'clozest.in/privacy?lang=hi#walk-in' })).toHaveAttribute('href', 'https://clozest.in/privacy?lang=hi#walk-in')
 })
 
-test('7. The walk-in birthday’s label names the month first, as the picker', async ({ page, context, api }) => {
+test('7. No birthday is asked at the counter any more (birthday wishes come only in the app, 21 Dec)', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('GROW')
   await page.goto('/salon/walk-in')
   await page.getByLabel('Haircut').check()
   await page.getByRole('button', { name: /Ravi/ }).click()
   await page.getByLabel("Customer's mobile number (optional)").fill('9848012345')
-  await page.getByRole('checkbox', { name: /Customer is 18 or older and OK with WhatsApp messages/ }).check()
-  await expect(page.getByRole('group', { name: 'Birthday (month and day, optional)' })).toBeVisible()
-  await expect(page.getByLabel('Month', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: /Customer is 18 or older and OK with one WhatsApp thank-you/ }).check()
+  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
 })
 
 for (const lang of ['en', 'hi', 'te']) {

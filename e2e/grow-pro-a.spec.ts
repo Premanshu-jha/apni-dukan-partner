@@ -49,11 +49,11 @@ test('W13 left unticked: whatsappOk left out, the old-words yes stays', async ({
   expect(api.growPro.walkIns.number('9848012345').whatsApp).toBe('YES_OLD_WORDS')
 })
 
-test('W13: a yes under the old words shows its line and the normal tick; W05: STOP shows one line, no tick', async ({ page, context, api }) => {
+test('W13: an older yes shows its line and the normal tick; W05: STOP shows one line, no tick', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })
   await walkInFor(page, '9848012345')
-  await expect(page.getByText('Said yes to reminders only, on 20 Nov 2026. Ask again for the messages below, and tick only if they say yes.')).toBeVisible()
+  await expect(page.getByText('Said yes on 20 Nov 2026 to messages that now come only in the app. Ask about the thank-you, and tick only if they say yes.')).toBeVisible()
   await expect(tick(page)).not.toBeChecked()
   await tick(page).check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()

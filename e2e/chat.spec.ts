@@ -330,7 +330,8 @@ test('the day\'s uploads are used up: it says so and keeps the message to send a
   api.ticketFiles.uploadsLeft = 0
   await addFile(page, 'Photo or video from your phone', { name: 'bill.png', mimeType: 'image/png', buffer: PNG })
   await page.getByRole('dialog').getByLabel('Send').click()
-  await expect(page.getByText(/That's the most files for one day/)).toBeVisible({ timeout: 20_000 })
+  // In English the backend's own words (the app's error words are for the other languages)
+  await expect(page.getByText(/many files today/)).toBeVisible({ timeout: 20_000 })
   expect(api.chat.lines).toHaveLength(0)
 })
 

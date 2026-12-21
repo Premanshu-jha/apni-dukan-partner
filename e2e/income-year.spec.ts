@@ -18,7 +18,7 @@ test('Year: the year so far, the same months against last year, Best month and A
   api.dashboard.approvedOn = `${thisYear - 1}-03-10`
   await atSalon(page, context, api)
   await openDashboard(page)
-  await income(page).getByRole('button', { name: 'Year' }).click()
+  await income(page).getByRole('button', { name: 'Year', exact: true }).click()
   const now = incomeYearView({ plan: 'PRO', empty: false, default14: false, busyWaiting: null, approvedOn: api.dashboard.approvedOn }, null).body as {
     totalPaise: number; comparedWithYearBefore: { fromMonth: number; toMonth: number; differencePaise: number } | null
   }
@@ -27,7 +27,7 @@ test('Year: the year so far, the same months against last year, Best month and A
   if (c && c.differencePaise !== 0) {
     await expect(income(page)).toContainText(`${MONTHS[c.fromMonth - 1]} to ${MONTHS[c.toMonth - 1]}: ₹${inr(Math.abs(c.differencePaise))} ${c.differencePaise > 0 ? 'more' : 'less'} than last year`)
   }
-  await expect(income(page).getByRole('button', { name: 'Year' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(income(page).getByRole('button', { name: 'Year', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(income(page).getByRole('button', { name: 'Next year' })).toHaveAttribute('aria-disabled', 'true')
   // Remembered on this phone
   await page.reload()
@@ -40,7 +40,7 @@ test('Year: the year so far, the same months against last year, Best month and A
   await expect(income(page)).toContainText('A usual month')
   await expect(income(page).getByRole('button', { name: 'Previous year' })).toHaveAttribute('aria-disabled', 'true')
   // Months is today's card
-  await income(page).getByRole('button', { name: 'Months' }).click()
+  await income(page).getByRole('button', { name: 'Months', exact: true }).click()
   await expect(income(page)).toContainText('so far this month')
 })
 
@@ -48,7 +48,7 @@ test('a new salon: the year says when it comes', async ({ page, context, api }) 
   api.dashboard.approvedOn = `${calendar().thisMonth}-01`
   await atSalon(page, context, api)
   await openDashboard(page)
-  await income(page).getByRole('button', { name: 'Year' }).click()
+  await income(page).getByRole('button', { name: 'Year', exact: true }).click()
   await expect(income(page)).toContainText('The year shows once 2 months are complete.')
 })
 
@@ -56,7 +56,7 @@ test('Grow: no Year switch and no yearly call; the locked Pro card names Months 
   await atSalon(page, context, api)
   api.dashboard.plan = 'GROW'
   await openDashboard(page)
-  await expect(page.getByRole('button', { name: 'Year' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Year', exact: true })).toHaveCount(0)
   await expect(page.getByText('Months · Year')).toBeVisible()
   expect(api.calls.filter((x) => x.path.startsWith('/api/v1/salon/dashboard/income-year'))).toHaveLength(0)
 })
