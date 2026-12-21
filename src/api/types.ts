@@ -137,9 +137,56 @@ export interface Shop {
    * the field team does. Missing from an older backend (then the save says so).
    */
   addressLocked?: boolean
+  /** What kind of salon it is, as the owner said; null until picked (older salons), and for a kirana. */
+  category?: SalonCategory | null
+  /** How many work there, as the owner said; null as category, and for barbers. */
+  staffCount?: StaffCount | null
+  /** The level customers see; null for none yet (a brand level waits for our team meanwhile). */
+  level?: SalonLevel | null
+  /** A brand level that waits for our team; null for none, and for barbers (so are the names). */
+  levelRequested?: SalonLevel | null
+  /** The owner's words for his brand and this branch, with a brand level; null otherwise. */
+  brandName?: string | null
+  branchName?: string | null
   version: number
   createdAt: string
   updatedAt: string
+}
+
+/** What kind of salon (api.md 5): customers can filter by it. */
+export type SalonCategory = 'MENS_SALON' | 'BEAUTY_PARLOUR' | 'UNISEX_SALON' | 'SPA_WELLNESS' | 'OTHER'
+export const SALON_CATEGORIES: readonly SalonCategory[] = ['MENS_SALON', 'BEAUTY_PARLOUR', 'UNISEX_SALON', 'SPA_WELLNESS', 'OTHER']
+/** How many work there; customers never see it. */
+export type StaffCount = 'FROM_1_TO_2' | 'FROM_3_TO_5' | 'FROM_6_TO_10' | 'OVER_10'
+export const STAFF_COUNTS: readonly StaffCount[] = ['FROM_1_TO_2', 'FROM_3_TO_5', 'FROM_6_TO_10', 'OVER_10']
+/** The salon's level. The two brand levels wait for our team (levelRequested); the others are the salon's at once. */
+export type SalonLevel = 'NEIGHBOURHOOD' | 'PREMIUM' | 'CITY_BRAND' | 'BIG_BRAND'
+export const SALON_LEVELS: readonly SalonLevel[] = ['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND']
+export const BRAND_LEVELS: readonly SalonLevel[] = ['CITY_BRAND', 'BIG_BRAND']
+
+/** One photo of the salon (GET /shops/me/photos): the owner's (team only), the front, or one inside. */
+export type PhotoKind = 'OWNER' | 'FRONT' | 'INSIDE'
+/** CHECKING: our team hasn't looked yet; SENT_BACK: take it again (reasons say why). */
+export type PhotoState = 'CHECKING' | 'OK' | 'SENT_BACK'
+/** Why our team sent one photo back (PhotoReason): the app has the words and the fix for each. */
+export type PhotoReason = 'BOARD_NOT_VISIBLE' | 'OWNER_PHOTO_UNCLEAR' | 'TOO_DARK' | 'SHAKY' | 'SHOWS_A_FACE' | 'NOT_THIS_SALON'
+export interface ShopPhoto {
+  /** The uploaded file's id. */
+  id: string
+  kind: PhotoKind
+  /** Valid for at least 15 minutes. */
+  url: string
+  state: PhotoState
+  /** Only when SENT_BACK. */
+  reasons: PhotoReason[]
+}
+export interface MyPhotos {
+  /** The owner's (owner only), the front, then the inside ones in order. */
+  photos: ShopPhoto[]
+  /** Some are being checked. */
+  waiting: boolean
+  /** How many to take again. */
+  sentBack: number
 }
 
 export interface ShopDetailsIn {
@@ -153,6 +200,13 @@ export interface ShopDetailsIn {
   longitude: number
   /** A kirana's GSTIN (optional; "" removes it on PATCH). A salon has none: the backend ignores it. */
   gstin?: string
+  /** A salon's kind, staff number and level (all optional; a kirana's are ignored). */
+  category?: SalonCategory
+  staffCount?: StaffCount
+  level?: SalonLevel
+  /** Only with a brand level, 2 to 60 characters each (else 400 naming them); an ordinary level clears both. */
+  brandName?: string
+  branchName?: string
 }
 
 /** A new address and pin (an address change request to the field team). */

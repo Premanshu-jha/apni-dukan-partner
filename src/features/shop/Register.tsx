@@ -204,7 +204,7 @@ export function KindLine({ leaveWarning = null }: { leaveWarning?: string | null
   )
 }
 
-type Form = Omit<ShopDetailsIn, 'latitude' | 'longitude' | 'gstin'>
+type Form = Omit<ShopDetailsIn, 'latitude' | 'longitude' | 'gstin' | 'category' | 'staffCount' | 'level' | 'brandName' | 'branchName'>
 
 /**
  * A GPS location farther than this from the address found is worth a question: an exact address is on the building,

@@ -555,6 +555,17 @@ export class MockApi {
   offline = false
   /** GET /shops/me answers 503 this many times. */
   shopDown = 0
+  /**
+   * The salon's inside photos in order (ShopPhotoStore), each photo's state as our team left it (none: CHECKING while
+   * signing up, OK on an approved salon), and the ids the app said it took with its own camera.
+   */
+  insidePhotoIds: string[] = []
+  photoStates: Record<string, { state: 'CHECKING' | 'OK' | 'SENT_BACK'; reasons: string[] }> = {}
+  fromCamera: string[] = []
+  /** What the app said of the salon video (PUT /shops/me/video fromCamera); undefined: not said. */
+  videoFromCamera: boolean | undefined = undefined
+  /** GET /shops/me/photos answers 503 this many times. */
+  photosDown = 0
   /** Helpers added from the other side: "check again" finds a shop. */
   addedToShop: Json | null = null
   /** The shop this owner closed (a retried close answers it again, as ShopOwnershipService.close). */
@@ -637,6 +648,46 @@ export class MockApi {
   /** Shop.checkable: a salon's trade licence; a kirana's trade licence or Shops and Establishments certificate. */
   private checkable(type: string, doc: string | null): boolean {
     return doc === 'TRADE_LICENCE' || (type === 'KIRANA' && doc === 'SHOPS_ESTABLISHMENT')
+  }
+
+  /**
+   * Our team sends photos back (ShopAdminService.reject with photos): those are SENT_BACK with their reasons, every other
+   * photo of the salon OK, and the salon goes back to DRAFT with the older apps' general codes (statusReasonCodes).
+   */
+  sendPhotosBack(marked: Array<{ photoId: string; reasons: string[] }>) {
+    if (!this.shop) throw new Error('no shop')
+    for (const id of this.allPhotoIds()) this.photoStates[id] = { state: 'OK', reasons: [] }
+    for (const m of marked) this.photoStates[m.photoId] = { state: 'SENT_BACK', reasons: m.reasons }
+    const general = (id: string, r: string) =>
+      r === 'OWNER_PHOTO_UNCLEAR' ? 'OWNER_PHOTO_UNCLEAR' : r === 'BOARD_NOT_VISIBLE' ? 'BOARD_NOT_VISIBLE' : id === this.shop!.shopPhotoFileId ? 'SHOP_FRONT_PHOTO' : id === this.shop!.ownerPhotoFileId ? 'OWNER_PHOTO_UNCLEAR' : 'INSIDE_PHOTOS'
+    const codes = [...new Set(marked.flatMap((m) => m.reasons.map((r) => general(m.photoId, r))))]
+    this.shop = { ...this.shop, status: 'DRAFT', statusReasonCodes: codes, statusReason: null, version: (this.shop.version as number) + 1 }
+  }
+
+  /** The owner's, the front and the inside photos the salon has now (ShopPhotos.now). */
+  private allPhotoIds(): string[] {
+    const s = this.shop!
+    return [s.ownerPhotoFileId, s.shopPhotoFileId, ...(s.type === 'SALON' ? this.insidePhotoIds : [])].filter((x): x is string => typeof x === 'string')
+  }
+
+  private photoStateOf(id: string): { state: 'CHECKING' | 'OK' | 'SENT_BACK'; reasons: string[] } {
+    return this.photoStates[id] ?? { state: this.shop!.status === 'APPROVED' ? 'OK' : 'CHECKING', reasons: [] }
+  }
+
+  /**
+   * ShopService.pickLevel on create and PATCH: an ordinary level is the salon's at once (a waiting ask is taken back,
+   * the names cleared); a brand level waits for our team with both names (400 naming the one missing). A kirana's: ignored.
+   */
+  private levelChange(body: Json): Json | { error: Json } {
+    if (body.level === undefined) return {}
+    const brand = body.level === 'CITY_BRAND' || body.level === 'BIG_BRAND'
+    if (!['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND'].includes(String(body.level))) return { error: { level: 'must be one of NEIGHBOURHOOD, PREMIUM, CITY_BRAND, BIG_BRAND' } }
+    if (!brand) return { level: body.level, levelRequested: null, brandName: null, branchName: null }
+    const name = typeof body.brandName === 'string' ? body.brandName.trim() : ''
+    const branch = typeof body.branchName === 'string' ? body.branchName.trim() : ''
+    if (name.length < 2 || name.length > 60) return { error: { brandName: 'needed with a brand level' } }
+    if (branch.length < 2 || branch.length > 60) return { error: { branchName: 'needed with a brand level' } }
+    return { levelRequested: body.level, brandName: name, branchName: branch }
   }
 
   private editLocked(): boolean {
@@ -787,6 +838,13 @@ export class MockApi {
       licenceCheckSince: '2026-10-01T04:59:00Z',
       licenceRead: null,
       recheckSince: null,
+      // ShopResponse: an older salon picked no kind, staff number or level yet
+      category: null,
+      staffCount: null,
+      level: null,
+      levelRequested: null,
+      brandName: null,
+      branchName: null,
       version: 3,
       createdAt: '2026-11-01T00:00:00Z',
       updatedAt: '2026-11-01T00:00:00Z',
@@ -1843,7 +1901,13 @@ export class MockApi {
       if (!this.user.emailVerified || !this.user.name) return fail(403, 'PROFILE_INCOMPLETE', 'Add your email and name first.')
       if (!/^[1-9]\d{5}$/.test(body.pincode)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { pincode: 'must be a 6-digit pincode' })
       this.role = 'OWNER'
-      this.shop = MockApi.shopOf({ ...body, status: 'DRAFT', myRole: 'OWNER', type: body.type ?? 'KIRANA', ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null, registrationDocType: null, registrationDocFileId: null, registrationDocCheckedAt: null, licenceCheck: null, licenceCheckReason: null, licenceValidUntil: null, gstin: body.type === 'SALON' || !body.gstin ? null : String(body.gstin).toUpperCase(), udyamNumber: null, version: 0 })
+      const salonNew = (body.type ?? 'KIRANA') === 'SALON'
+      const lv = salonNew ? this.levelChange(body) : {}
+      if ('error' in lv) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', lv.error as Json)
+      const { level: _l, brandName: _b, branchName: _br, category: _c, staffCount: _s, ...plain } = body
+      this.insidePhotoIds = []
+      this.photoStates = {}
+      this.shop = MockApi.shopOf({ ...plain, ...(salonNew ? { category: body.category ?? null, staffCount: body.staffCount ?? null, ...lv } : {}), status: 'DRAFT', myRole: 'OWNER', type: body.type ?? 'KIRANA', ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null, registrationDocType: null, registrationDocFileId: null, registrationDocCheckedAt: null, licenceCheck: null, licenceCheckReason: null, licenceValidUntil: null, gstin: body.type === 'SALON' || !body.gstin ? null : String(body.gstin).toUpperCase(), udyamNumber: null, version: 0 })
       // A new salon has no services, hours or barbers yet
       this.services = []
       this.hours = []
@@ -1854,7 +1918,16 @@ export class MockApi {
       if (!this.shop || this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can do this.')
       if (body.version !== this.shop.version) return fail(409, 'SHOP_CHANGED', 'Someone changed your shop. Reload and try again.')
       // A salon has no GSTIN or Udyam number now: anything sent for them is ignored (ShopService.update)
-      const { version: _v, gstin: _g, udyamNumber: _u, ...change } = body
+      const { version: _v, gstin: _g, udyamNumber: _u, level: _l, brandName: _b, branchName: _br, ...change } = body
+      // A salon's kind, staff number and level; a kirana's are ignored (ShopService.update)
+      if (this.shop.type !== 'SALON') {
+        delete change.category
+        delete change.staffCount
+      } else {
+        const lv = this.levelChange(body)
+        if ('error' in lv) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', lv.error as Json)
+        Object.assign(change, lv)
+      }
       // A kirana's GSTIN stays optional ("" removes it); the backend checks its form
       if (this.shop.type === 'KIRANA' && typeof body.gstin === 'string') {
         if (body.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(body.gstin)) {
@@ -1867,24 +1940,68 @@ export class MockApi {
       if (moved && this.shop.addressLocked) return fail(409, 'ADDRESS_LOCKED', 'Your address was verified by our field team, so only they can change it. Ask them with Request address change.')
       const nothing = Object.keys(change).every((k) => change[k] === this.shop![k])
       if (nothing) return ok(200, this.shop)
-      if (this.editLocked()) return fail(403, 'EDIT_LOCKED', "Your shop is verified: confirm it's you with the code we send to your phone first.")
+      // Only the details our team checked need the edit code: the kind, staff number and level don't
+      const checked = Object.keys(change).some((k) => !['category', 'staffCount', 'level', 'levelRequested', 'brandName', 'branchName'].includes(k) && change[k] !== this.shop![k])
+      // A brand level asked for on a live salon starts a re-check
+      if (change.levelRequested && change.levelRequested !== this.shop.levelRequested) this.recheckIfLive(true)
+      if (checked && this.editLocked()) return fail(403, 'EDIT_LOCKED', "Your shop is verified: confirm it's you with the code we send to your phone first.")
       // The trade licence was matched against the name, owner and address: changing one checks it again
       const matched = ['name', 'ownerName', 'addressLine', 'area', 'pincode'].some((k) => change[k] !== undefined && change[k] !== this.shop![k])
-      const recheckLicence = matched && Boolean(this.shop.registrationDocFileId) && this.checkable(this.shop.type as string, this.shop.registrationDocType as string | null)
+      const recheckLicence = matched && this.shop.type === 'KIRANA' && Boolean(this.shop.registrationDocFileId) && this.checkable(this.shop.type as string, this.shop.registrationDocType as string | null)
       this.shop = { ...this.shop, ...change, ...(recheckLicence ? MockApi.licencePending : {}), version: (this.shop.version as number) + 1 }
       return ok(200, this.shop)
     }
+    if (p === '/shops/me/photos' && method === 'GET') {
+      if (!this.shop) return fail(404, 'NO_SHOP', 'You have no shop yet.')
+      if (this.photosDown > 0) {
+        this.photosDown--
+        return fail(503, 'SERVICE_BUSY', "We're having a short problem. Try again in a few seconds.")
+      }
+      // ShopService.photos: the owner's own photo only for the owner; then the front, then the inside ones in order
+      const s = this.shop
+      const rows = [
+        ...(this.role === 'OWNER' && s.ownerPhotoFileId ? [{ id: s.ownerPhotoFileId as string, kind: 'OWNER' }] : []),
+        ...(s.shopPhotoFileId ? [{ id: s.shopPhotoFileId as string, kind: 'FRONT' }] : []),
+        ...(s.type === 'SALON' ? this.insidePhotoIds.map((id) => ({ id, kind: 'INSIDE' })) : []),
+      ]
+      const photos = rows.map((r) => {
+        const st = this.photoStateOf(r.id)
+        return { ...r, url: `${API}/blob.png`, state: st.state, reasons: st.state === 'SENT_BACK' ? st.reasons : [] }
+      })
+      return ok(200, { photos, waiting: photos.some((x) => x.state === 'CHECKING'), sentBack: photos.filter((x) => x.state === 'SENT_BACK').length })
+    }
     if (p === '/shops/me/photos') {
       if (!this.shop) return fail(404, 'NO_SHOP', 'You have no shop yet.')
+      // ShopRequests.SetPhotos: the backend refuses unknown JSON fields
+      const unknownPhotoField = Object.keys(body ?? {}).find((k) => !['version', 'ownerPhotoFileId', 'shopPhotoFileId', 'insidePhotoFileIds', 'fromCamera'].includes(k))
+      if (unknownPhotoField) return fail(400, 'UNKNOWN_FIELD', `'${unknownPhotoField}' is not a field of this request`, { field: unknownPhotoField })
+      if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can change these details.')
       if (body.version !== this.shop.version) return fail(409, 'SHOP_CHANGED', 'Someone changed your shop. Reload and try again.')
-      const newPhoto = (body.ownerPhotoFileId !== undefined && body.ownerPhotoFileId !== this.shop.ownerPhotoFileId)
-        || (body.shopPhotoFileId !== undefined && body.shopPhotoFileId !== this.shop.shopPhotoFileId)
-      if (!newPhoto) return ok(200, this.shop)
-      if (this.editLocked()) return fail(403, 'EDIT_LOCKED', "Your shop is verified: confirm it's you with the code we send to your phone first.")
-      this.recheckIfLive(
-        (body.ownerPhotoFileId !== undefined && body.ownerPhotoFileId !== this.shop.ownerPhotoFileId)
-          || (body.shopPhotoFileId !== undefined && body.shopPhotoFileId !== this.shop.shopPhotoFileId),
-      )
+      const salon = this.shop.type === 'SALON'
+      let inside: string[] | null = null
+      if (body.insidePhotoFileIds !== undefined && body.insidePhotoFileIds !== null) {
+        // ShopService.insidePhotos
+        if (!salon) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'only a salon has inside photos' })
+        const ids = body.insidePhotoFileIds as string[]
+        const everApproved = this.shop.addressLocked === true
+        if (ids.length > 6 || (everApproved && ids.length < 2)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: everApproved ? '2 to 6 photos' : 'at most 6 photos' })
+        const front = body.shopPhotoFileId ?? this.shop.shopPhotoFileId
+        if (new Set(ids).size !== ids.length || ids.includes(front)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each photo once, and not the front photo again' })
+        if (ids.some((id) => !this.files.find((f) => f.id === id && f.purpose === 'SHOP_PHOTO'))) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each must be a photo uploaded with purpose SHOP_PHOTO' })
+        inside = ids
+      }
+      const newOwner = body.ownerPhotoFileId != null && body.ownerPhotoFileId !== this.shop.ownerPhotoFileId
+      const newFront = body.shopPhotoFileId != null && body.shopPhotoFileId !== this.shop.shopPhotoFileId
+      const newInside = inside !== null && inside.some((id) => !this.insidePhotoIds.includes(id))
+      const reordered = inside !== null && !newInside && inside.join() !== this.insidePhotoIds.join()
+      if (!newOwner && !newFront && !newInside && !reordered) return ok(200, this.shop)
+      // Only another order, or fewer: nothing new to look at, no code and no re-check
+      if ((newOwner || newFront || newInside) && this.editLocked()) return fail(403, 'EDIT_LOCKED', "Your shop is verified: confirm it's you with the code we send to your phone first.")
+      this.recheckIfLive(newOwner || newFront || newInside)
+      const fresh = [newOwner ? body.ownerPhotoFileId : null, newFront ? body.shopPhotoFileId : null, ...(inside ?? []).filter((id) => !this.insidePhotoIds.includes(id))].filter(Boolean) as string[]
+      for (const id of fresh) this.photoStates[id] = { state: 'CHECKING', reasons: [] }
+      this.fromCamera.push(...((body.fromCamera ?? []) as string[]))
+      if (inside !== null) this.insidePhotoIds = inside
       this.shop = {
         ...this.shop,
         ownerPhotoFileId: body.ownerPhotoFileId ?? this.shop.ownerPhotoFileId,
@@ -1895,6 +2012,10 @@ export class MockApi {
     }
     if (p === '/shops/me/video' && method === 'PUT') {
       if (!this.shop || this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can change these details.')
+      // ShopRequests.SetVideo
+      const unknownVideoField = Object.keys(body ?? {}).find((k) => !['version', 'fileId', 'fromCamera'].includes(k))
+      if (unknownVideoField) return fail(400, 'UNKNOWN_FIELD', `'${unknownVideoField}' is not a field of this request`, { field: unknownVideoField })
+      if (body.fromCamera !== undefined) this.videoFromCamera = body.fromCamera
       if (this.shopChangedOnVideo > 0) {
         // Someone else saved the shop just now: its version moved on
         this.shopChangedOnVideo--
@@ -1912,6 +2033,8 @@ export class MockApi {
     if (p === '/shops/me/registration-document' && method === 'PUT') {
       if (!this.shop || this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can change these details.')
       if (body.version !== this.shop.version) return fail(409, 'SHOP_CHANGED', 'Someone changed your shop. Reload and try again.')
+      // ShopService.setRegistrationDoc: none is asked for, read or shown for a salon any more
+      if (this.shop.type === 'SALON') return fail(409, 'LICENCE_NOT_NEEDED', "You don't need a trade licence on Clozest any more. Nothing to add here.")
       // A salon's trade licence; a kirana's trade licence or Shops and Establishments certificate (Shop.checkable)
       if (!this.checkable(this.shop.type as string, body.type)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { type: this.shop.type === 'KIRANA' ? 'must be TRADE_LICENCE or SHOPS_ESTABLISHMENT' : 'must be TRADE_LICENCE: only a municipal trade licence counts' })
@@ -2022,6 +2145,14 @@ export class MockApi {
         if (!this.shop.shopVideoFileId) missing.shopVideoFileId = salon ? 'add a short video of the salon' : 'add a short video of the shop'
         return fail(409, 'PHOTOS_REQUIRED', `Add the owner's photo, a photo of the shop and a short video of the ${salon ? 'salon' : 'shop'} first.`, missing)
       }
+      // ShopService.requirePhotosDone: no photo sent back still there; a salon that said its kind has 2 inside photos
+      if (salon) {
+        const again = this.allPhotoIds().filter((id) => this.photoStateOf(id).state === 'SENT_BACK')
+        if (again.length) return fail(409, 'PHOTOS_REQUIRED', 'Take the photos we sent back again first.', { photoIds: again })
+        if (this.shop.category && this.insidePhotoIds.length < 2) {
+          return fail(409, 'PHOTOS_REQUIRED', 'Add 2 photos of the inside of your salon first.', { insidePhotoFileIds: `add ${2 - this.insidePhotoIds.length} more` })
+        }
+      }
       if (!salon) {
         // KiranaFacts.registrationGaps: the UPI ID, the food answer, and (selling food) an FSSAI licence not refused
         const gaps: Json = {}
@@ -2039,8 +2170,9 @@ export class MockApi {
         const missing: Json = {}
         if (!this.services.some((s) => s.active)) missing.services = 'add the services the salon offers'
         if (!this.hours.length) missing.hours = "set the salon's opening hours"
+        if (this.shop.category && !this.shop.level && !this.shop.levelRequested) missing.level = "pick the salon's level"
         if (Object.keys(missing).length) {
-          return fail(409, 'REGISTRATION_INCOMPLETE', "Add the salon's services and its opening hours first.", missing)
+          return fail(409, 'REGISTRATION_INCOMPLETE', missing.services || missing.hours ? "Add the salon's services and its opening hours first." : "Pick your salon's level first.", missing)
         }
       }
       this.shop = { ...this.shop, status: 'PENDING_VISIT', statusReason: null, statusReasonCodes: [], version: (this.shop.version as number) + 1 }
