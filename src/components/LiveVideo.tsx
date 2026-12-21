@@ -45,6 +45,8 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
   const [stopped, setStopped] = useState(false)
   const [upright, setUpright] = useState(() => window.matchMedia?.('(orientation: portrait)').matches ?? false)
   const [opened, setOpened] = useState(0)
+  /** The camera is on: Start waits for it (a tap before would find no picture to record). */
+  const [live_, setLive] = useState(false)
 
   useEffect(() => {
     const q = window.matchMedia?.('(orientation: portrait)')
@@ -59,6 +61,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
       .then((s) => {
         if (gone) return stopStream(s)
         stream.current = s
+        setLive(true)
         if (live.current) {
           live.current.srcObject = s
           void live.current.play().catch(() => undefined)
@@ -71,6 +74,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
     heading.current?.focus()
     return () => {
       gone = true
+      setLive(false)
       if (recorder.current?.state === 'recording') recorder.current.stop()
       stopStream(stream.current)
       stream.current = null
@@ -193,7 +197,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
                 <span className={`h-8 w-8 rounded-lg ${canStop ? 'bg-bad' : 'bg-white/45'}`} />
               </button>
             ) : (
-              <button type="button" aria-label={t('sign.videoStart')} onClick={start} className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white">
+              <button type="button" aria-label={t('sign.videoStart')} disabled={!live_} onClick={start} className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white disabled:opacity-50">
                 <span className="h-14 w-14 rounded-full bg-bad" />
               </button>
             )}

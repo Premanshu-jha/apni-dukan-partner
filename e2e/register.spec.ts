@@ -83,7 +83,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await brand.getByRole('button', { name: 'Cancel' }).click()
   await page.getByRole('radio', { name: /Premium/ }).click()
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/photos\?part=owner$/)
   expect(api.shop).toMatchObject({ level: 'PREMIUM', levelRequested: null, brandName: null })
 
   // Step 2, one part at a time, every photo with the app's own camera after its examples; nothing from the gallery
@@ -230,7 +230,7 @@ test('an owner coming back to a registration lands on the first step not done, a
   await expect(page).toHaveURL(/\/register\/salon$/)
   api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null, ...KIND })
   await page.goto('/')
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/photos\?part=front$/)
   // The first part not done: the front
   await expect(page.getByRole('heading', { name: 'The front of your salon' })).toBeFocused()
   // Every step is one tap away once the salon is saved

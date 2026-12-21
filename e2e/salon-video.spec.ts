@@ -288,7 +288,7 @@ test('during the upload a link inside the app asks first too', async ({ page, co
   })
   await page.getByRole('link', { name: 'Somewhere else' }).click()
   expect(dialogs[0]).toMatch(/still uploading/)
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/photos\?part=video$/)
   await expect(page.getByRole('progressbar', { name: 'Uploading the video' })).toBeVisible()
 })
 

@@ -183,9 +183,8 @@ test('details changed on another phone: the save is refused and the form shows t
   await page.goto('/setup/details')
   await page.getByLabel('Owner’s name').fill('Ravi K.')
   api.shop = { ...api.shop!, name: 'Shine Salon (new name)', version: (api.shop!.version as number) + 1 }   // another phone
+  // Saved at once (no licence is matched any more): refused, and the form shows the newest
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  // The owner's name is what the trade licence was matched against: asked first
-  await page.getByRole('button', { name: 'Save and check the licence again' }).click()
   await expect(page.getByLabel('Salon name')).toHaveValue('Shine Salon (new name)')
   expect(api.shop!.name).toBe('Shine Salon (new name)')
 })

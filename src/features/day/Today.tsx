@@ -370,7 +370,7 @@ export function Today() {
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
       {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
-      {!suspended && !waiting && !setupCard && <CompleteSalonRow />}
+      {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
       {!suspended && <LoyaltyOnCard />}
 

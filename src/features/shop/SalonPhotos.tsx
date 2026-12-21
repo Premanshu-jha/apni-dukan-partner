@@ -84,6 +84,14 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [leaveWarning])
 
+  // Opened without a part (coming back, a step pill): the first part not done is written into the address once, so a
+  // photo just taken doesn't move the page on by itself
+  const asked = params.get('part')
+  useEffect(() => {
+    if (edit || asked) return
+    navigate(`/register/photos?part=${part}${fromReview ? '&from=review' : ''}`, { replace: true })
+  }, [edit, asked, part, fromReview, navigate])
+
   useEffect(() => {
     if (!edit) heading.current?.focus()
   }, [part, edit])

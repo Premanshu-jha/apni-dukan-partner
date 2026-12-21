@@ -32,7 +32,7 @@ async function darkCamera(context: BrowserContext) {
 
 const sends = (api: MockApi) => api.calls.filter((c) => c.path.endsWith('/shops/me/submit')).length
 /** What runs past the right edge (the photo strip scrolls sideways on purpose: inside it doesn't count). */
-const at360 = (page: Page) => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => !e.closest('[data-scroll-x]') && e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
+const at360 = (page: Page) => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => !e.closest('[data-scroll-x]') && !e.closest('.leaflet-container') && e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
 
 test('sent back photo by photo (4.19): only the wrong ones, each with its reason and the camera; Send again opens when all are taken again', async ({ page, context, api }) => {
   await signedIn(context, api)
@@ -78,6 +78,8 @@ test('Send refused because a photo is still sent back (another phone) reads the 
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
   inside(api, ['f-in1', 'f-in2'])
   await page.goto('/register/review')
+  // Everything read and ready on this phone first
+  await expect(page.getByRole('button', { name: 'Send to Clozest' })).toBeEnabled()
   api.sendPhotosBack([{ photoId: 'f-owner', reasons: ['OWNER_PHOTO_UNCLEAR'] }])
   api.shop = { ...api.shop!, version: 3 }   // the page still has this version
   await page.getByRole('button', { name: 'Send to Clozest' }).click()
@@ -136,7 +138,7 @@ test('a brand level waits for our team: brand and branch asked, customers see it
   await sheet.getByLabel('Brand name on the board').fill('Silver Comb')
   await sheet.getByLabel('Which branch is this?').fill('Yapral')
   await sheet.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/photos\?part=owner$/)
   expect(api.calls.filter((c) => c.method === 'PATCH').at(-1)!.body).toEqual({ version: 3, level: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
   expect(api.shop).toMatchObject({ level: null, levelRequested: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
   // Coming back: the waiting brand level is the one picked, and it says it waits
