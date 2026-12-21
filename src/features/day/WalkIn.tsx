@@ -171,7 +171,7 @@ export function WalkIn() {
     try {
       // The total shown goes with it (the usual prices when the offer couldn't be checked): if the price now differs,
       // nothing is added (409 PRICE_CHANGED) and the screen says the new total
-      const added = await dayApi.addWalkIn(key.current, {
+      await dayApi.addWalkIn(key.current, {
         serviceIds: picked,
         staffId,
         name: name.trim() || null,
@@ -183,10 +183,10 @@ export function WalkIn() {
       })
       refreshSalonWork(qc, [salonKeys.customers])
       void qc.invalidateQueries({ queryKey: whatsAppKeys.numbers })
-      // Kept for later: Today says once what to tell the customer (the time, with whom, and whether WhatsApp reminds them)
+      // Kept for later: Today says once what to tell the customer (the time and with whom; no WhatsApp reminder any more)
       navigate('/salon/day', {
         replace: true,
-        ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name, wa: Boolean(added?.whatsAppReminderAt) } } } : {}),
+        ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name } } } : {}),
       })
     } catch (e) {
       if (isApiError(e, 'PRICE_CHANGED')) {

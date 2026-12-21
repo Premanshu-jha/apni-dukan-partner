@@ -117,8 +117,7 @@ export function Today() {
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
   const location = useLocation()
-  // wa: its WhatsApp reminder is waiting (the walk-in answer's whatsAppReminderAt, W07)
-  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string; wa?: boolean } } | null)?.walkInKept)
+  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
     if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')

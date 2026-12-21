@@ -136,12 +136,8 @@ export class WalkInsMock implements GrowProPart {
    */
   reminderAt(startAt: string, phone: string | null, plan: PlanName, now: number): string | null {
     // The 1-hour WhatsApp reminder is gone (api.md 3): always null, as the backend's answers
-    if (startAt) return null
-    if (!phone || !includes(plan, 'GROW') || !this.live) return null
-    const s = this.number(phone).whatsApp
-    if (s !== 'YES' && s !== 'YES_OLD_WORDS') return null
-    const at = Date.parse(startAt)
-    return at - now > 75 * 60_000 ? new Date(at - 60 * 60_000).toISOString() : null
+    void [startAt, phone, plan, now]
+    return null
   }
 
   async handle(p: string, method: string, _url: URL, body: Json | undefined, me: Caller, ok: Answer, fail: Fail): Promise<boolean> {

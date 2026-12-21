@@ -284,17 +284,19 @@ sequenceDiagram
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
-  O->>A: Owner photo, shop front (shrunk on the phone)
-  A->>B: POST /files?purpose=OWNER_PHOTO, SHOP_PHOTO
-  A->>B: PUT /shops/me/photos (version)
-  O->>A: Salon video (15–45 s, up to 100 MB; length checked on the phone)
+  O->>A: Kind of salon and how many work there, then its level (a brand level: the brand and the branch)
+  A->>B: PATCH /shops/me {category, staffCount}, then {level[, brandName, branchName]}
+  O->>A: Your photo, the front, 2 to 6 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
+  A->>B: POST /files?purpose=OWNER_PHOTO or SHOP_PHOTO, then PUT /shops/me/photos {version, ...FileId or insidePhotoFileIds, fromCamera} (one after another; a weak network keeps them on the phone)
+  O->>A: The salon video, recorded in the app sideways (Stop from 20 s, 45 s at most; only our team sees it)
   A->>B: POST /files/video-uploads {sizeBytes, contentType, durationSeconds}
   B-->>A: 201 one-time R2 link (15 min)
   A->>R2: PUT the file straight to R2 (progress bar, Cancel, Try again on the same link)
-  A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video (version)
-  O->>A: Submit for the visit, then "Yes, submit" (asked once more, with a summary; Not yet sends nothing)
+  A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video {version, fileId, fromCamera: true}
+  O->>A: Check and send (split by who sees it), "Send to Clozest"
   A->>B: POST /shops/me/submit (version)
-  B-->>A: PENDING_VISIT
+  B-->>A: PENDING_VISIT (shown as "being checked": nobody visits)
+  Note over A: Sent back: GET /shops/me/photos lists each photo's state and reasons; only those are taken again, then Send again
   Note over A: Every tab shows "Waiting for approval" on top; Today also says what happens next, with the shop code
 ```
 
@@ -515,7 +517,7 @@ service's variables (they are read at build time), `PHOTO_ORIGIN` (in production
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Content-Type-Options` | `nosniff` |
-| `Permissions-Policy` | `geolocation=(self)` (the salon's pin); camera (photos use the file picker), microphone, payment and the rest off |
+| `Permissions-Policy` | `geolocation=(self)` (the salon's pin), `camera=(self)` (a salon's sign-up photos and video, in the app's own camera), `microphone=(self)` (voice messages to support, the video's sound), `payment` for Razorpay; the rest off |
 
 CI's `headers` job builds as for production, starts Caddy with the `Caddyfile` (the build at `/app/dist`, as on
 Railway) and checks every header on the app, a deep link, `sw.js`, the manifest and the offline page
@@ -846,6 +848,35 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
+
+Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R36 in `docs/scenarios.md`.
+Every new text in six languages; Lakshmi (languages) reads the new ones before release.
+
+- **Chat with Clozest support** (Help): typing, voice messages, photos, videos and files, one conversation with the
+  customer app; waits and goes by itself without network; the old "My requests" screens are gone.
+- **Barbers:** "Best at" (up to 3 of his services), the photo asked for with "ask him first", and "Asked for {name}" on
+  bookings.
+- **WhatsApp to walk-ins:** the thank-you only, on every plan: the tick's new words (21 Dec, Lakshmi's corrections), no
+  birthday at the counter, no monthly counts, no 1-hour reminder; "See the messages they get" previews the thank-you as
+  Meta approved it, in English.
+- **Yearly income** on the Dashboard (Pro): Months or Year, remembered on this phone.
+- **Salon sign-up:** kind of salon and how many work there; the level (Neighbourhood, Premium, City Brand, Big Brand; a
+  brand level waits for our team with the brand's and branch's names); every photo and the video taken with the app's own
+  camera (`src/components/LiveCamera.tsx`, `LiveVideo.tsx`; no gallery), after drawn good and bad examples, with the
+  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 2 to 6 inside photos (show first, take
+  again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`); Check and send
+  split by who sees it; "being checked" instead of a visit; sent back photo by photo, each with its reason and the camera.
+- **No trade licence for salons:** no step, row or "Licensed" wording; a licence stored from before can only be removed.
+  A kirana's licences are unchanged.
+- **Older salons:** one slim row on Today for the owner ("Complete your salon page": kind, level, inside photos), gone
+  once done; the kind and level are also in the Salon tab.
+- **The salon's own line** (Grow and Pro, the owner): one optional line for the in-app come-back reminder and birthday
+  wish, the whole message shown live (`/salon/own-line`).
+- **Headers:** `Permissions-Policy` allows the camera for this page (`camera=(self)`). Android already declares CAMERA and
+  RECORD_AUDIO; Capacitor's WebView grants `getUserMedia` after the runtime permission, so the native level stays 6.
+- **Tests:** the e2e take photos and record with Chromium's made-up camera (`--use-fake-device-for-media-stream`).
 
 ### Unreleased — the policies for the three plans (17 December 2026)
 
