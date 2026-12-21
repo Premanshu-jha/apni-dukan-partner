@@ -284,17 +284,19 @@ sequenceDiagram
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
-  O->>A: Owner photo, shop front (shrunk on the phone)
-  A->>B: POST /files?purpose=OWNER_PHOTO, SHOP_PHOTO
-  A->>B: PUT /shops/me/photos (version)
-  O->>A: Salon video (15–45 s, up to 100 MB; length checked on the phone)
+  O->>A: Kind of salon and how many work there, then its level (a brand level: the brand and the branch)
+  A->>B: PATCH /shops/me {category, staffCount}, then {level[, brandName, branchName]}
+  O->>A: Your photo, the front, 2 to 6 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
+  A->>B: POST /files?purpose=OWNER_PHOTO or SHOP_PHOTO, then PUT /shops/me/photos {version, ...FileId or insidePhotoFileIds, fromCamera} (one after another; a weak network keeps them on the phone)
+  O->>A: The salon video, recorded in the app sideways (Stop from 20 s, 45 s at most; only our team sees it)
   A->>B: POST /files/video-uploads {sizeBytes, contentType, durationSeconds}
   B-->>A: 201 one-time R2 link (15 min)
   A->>R2: PUT the file straight to R2 (progress bar, Cancel, Try again on the same link)
-  A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video (version)
-  O->>A: Submit for the visit, then "Yes, submit" (asked once more, with a summary; Not yet sends nothing)
+  A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video {version, fileId, fromCamera: true}
+  O->>A: Check and send (split by who sees it), "Send to Clozest"
   A->>B: POST /shops/me/submit (version)
-  B-->>A: PENDING_VISIT
+  B-->>A: PENDING_VISIT (shown as "being checked": nobody visits)
+  Note over A: Sent back: GET /shops/me/photos lists each photo's state and reasons; only those are taken again, then Send again
   Note over A: Every tab shows "Waiting for approval" on top; Today also says what happens next, with the shop code
 ```
 
@@ -515,7 +517,7 @@ service's variables (they are read at build time), `PHOTO_ORIGIN` (in production
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Content-Type-Options` | `nosniff` |
-| `Permissions-Policy` | `geolocation=(self)` (the salon's pin); camera (photos use the file picker), microphone, payment and the rest off |
+| `Permissions-Policy` | `geolocation=(self)` (the salon's pin), `camera=(self)` (a salon's sign-up photos and video, in the app's own camera), `microphone=(self)` (voice messages to support, the video's sound), `payment` for Razorpay; the rest off |
 
 CI's `headers` job builds as for production, starts Caddy with the `Caddyfile` (the build at `/app/dist`, as on
 Railway) and checks every header on the app, a deep link, `sw.js`, the manifest and the offline page
@@ -624,8 +626,7 @@ notification icon (`res/drawable/ic_stat_clozest.xml`, the logo's "C" and globe 
 `app/build.gradle`. The launcher icons and start screens come from `public/icon.svg` and `scripts/brand/` with `npm run android-icons`.
 
 **Before the first upload to the Play Store:** a Play Console account, the app `com.clozest.partner`, its store
-listing, the privacy policy address (`https://partner.clozest.in/privacy`), the data safety form (phone number, name,
-email, location, photos and the salon's video, the subscription's status; nothing sold or shared for ads), account
+listing, the privacy policy address (`https://partner.clozest.in/privacy`), the data safety form (personal info: name, email address, phone number, and the walk-in customers' names and numbers that salon staff type in, which we declare as the safer reading; location: precise, the salon's pin; photos and videos: the owner's photo, the salon's photos and video, barbers' photos, and what is sent in the support chat; audio: voice messages to support; files and docs and messages: the support chat; financial info: purchase history, the subscription's payments and status, no card or bank details; app activity: other user-generated content, offers and the salon's own message line; device IDs: the notification token; nothing sold or shared for ads; encrypted in transit), account
 deletion (in the app: More › Delete account; on the web: the same page), content rating and target audience (adults).
 With a personal developer account Google first wants a closed test with 12 testers for 14 days.
 
@@ -846,6 +847,85 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
+
+Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R38 in `docs/scenarios.md`.
+Every new text in six languages; Lakshmi (languages) reads the new ones before release.
+
+- **Chat with Clozest support** (Help): typing, voice messages, photos, videos and files, one conversation with the
+  customer app; waits and goes by itself without network; the old "My requests" screens are gone.
+- **Barbers:** "Best at" (up to 3 of his services), the photo asked for with "ask him first", and "Asked for {name}" on
+  bookings.
+- **WhatsApp to walk-ins:** the thank-you only, on every plan: the tick's new words (21 Dec, Lakshmi's corrections), no
+  birthday at the counter, no monthly counts, no 1-hour reminder; "See the messages they get" previews the thank-you as
+  Meta approved it, in English.
+- **Yearly income** on the Dashboard (Pro): Months or Year, remembered on this phone.
+- **Salon sign-up:** kind of salon and how many work there; the level (Neighbourhood, Premium, City Brand, Big Brand; a
+  brand level waits for our team with the brand's and branch's names); every photo and the video taken with the app's own
+  camera (`src/components/LiveCamera.tsx`, `LiveVideo.tsx`; no gallery), after drawn good and bad examples, with the
+  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 2 to 6 inside photos (show first, take
+  again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`; also in the phone's storage, `photoStore.ts`, until they are up); Check and send
+  split by who sees it; "being checked" instead of a visit; sent back photo by photo, each with its reason and the camera.
+- **No trade licence for salons:** no step, row or "Licensed" wording; a licence stored from before can only be removed.
+  A kirana's licences are unchanged.
+- **Older salons:** one slim row on Today for the owner ("Complete your salon page": kind, level, inside photos), gone
+  once done; the kind and level are also in the Salon tab.
+- **The salon's own line** (Grow and Pro, the owner): one optional line for the in-app come-back reminder and birthday
+  wish, the whole message shown live (`/salon/own-line`).
+- **Headers:** `Permissions-Policy` allows the camera for this page (`camera=(self)`). Android already declares CAMERA and
+  RECORD_AUDIO; Capacitor's WebView grants `getUserMedia` after the runtime permission, so the native level stays 6.
+- **Tests:** the e2e take photos and record with Chromium's made-up camera (`--use-fake-device-for-media-stream`).
+- **No field visits in the words** (Pooja 21 Dec, Lakshmi's translations in hi, te, kn, mr, ta): every salon text that said
+  "field team" or "visit" now says our team checks the photos and video (the approval bar, "what happens after I
+  submit", the address, trial, plan and sent-back lines, `Terms.tsx`). Kirana texts and the privacy lines about the
+  trade licence are unchanged; four unused `register.*` keys are deleted. The policy version and date are not changed
+  here: they move with the release.
+  The backend's changed messages (`ADDRESS_LOCKED`, `SUBSCRIPTION_NOT_STARTED`, also from Google Play) are in `server.json`
+  by their new English (backend `acffa8d`, api.md "Texts changed").
+- **Lakshmi's corrections to the new translations** (39 strings): "level" is the sign-up word (लेवल, లెవెల్, ಲೆವೆಲ್,
+  लेव्हल, லெவல்), the come-back reminder is named as its field label, the Telugu birthday is plural, the Tamil
+  `camWeb` and `seeMessages`, "upload" in `photoFailed`, and the Hindi and Marathi come-back lines agree with "एक महीना".
+  Telugu: a case ending after a filled-in value is glued with an invisible ZWNJ (U+200C), also in the partner's preview
+  (the i18n test lets this one glue through and pins the two lines).
+- **Tests:** the photos' weak-network row R20 (`photoOutbox.test.ts`, e2e:signup-round) and the helper on the own-line
+  address R32 (e2e:grow-pro-a). The chat's "signing out forgets what was waiting" e2e was flaky because it only emptied
+  the browser's storage: the page still held the message in memory, sent it when the network came back (the `online`
+  event) and wrote it into storage again, so the new page found it. It now signs out for real (another tab's Sign out,
+  heard by this one) and checks that nothing reached the backend after signing in again.
+- **Review fixes, 21 Dec (Ananya, Neha, Pooja):**
+  - Every sheet scrolls: the shared panel has a maximum height and scrolls inside itself, so at large text on a small
+    phone the title and first lines are never cut off above the screen (e2e:sheets-scroll, 360x640, 130%, Telugu).
+  - Sign-up photos waiting for the network are really kept on the phone (IndexedDB, `features/shop/photoStore.ts`, as the
+    chat keeps its files), shown again and sent when the app is opened again, and forgotten at sign-out, so "Saved on
+    this phone" is true (R34; e2e:signup-round reloads the page).
+  - Focus (Ananya M1): after the sign-up camera or the video recorder closes, and after a voice message is stopped,
+    deleted, cancelled or sent, focus goes to the next thing to use, not to the top of the page (R40). The own line's
+    preview is no longer a live region and "Remove the line" hands focus to its box (R41). Inside photo tiles are read
+    as "Photo 2 of 3. Saved on this phone" (R42). A photo that failed isn't counted toward the 2 and is listed on Check
+    and send with Try again and Remove (R43).
+  - Ananya's Lows that apply here: "You can stop at 20 seconds" when Stop is tapped early (R44); a deleted voice
+    message can be brought back for 5 seconds (R45); a barber's "Best at" and Skills in the app's language and the
+    year's bar letters whole (R46); "See the message they get" (R47). New texts (`sign.photoOf`, `tileSending`,
+    `stopAt20`, `chat.voiceDeleted`, `undo`) are in six languages, written for Lakshmi to read.
+  - The Customer page shows the number's WhatsApp row (yes, an older yes, STOP) on every plan, as the thank-you goes on
+    every plan (Neha N8, R48); an online customer's own birthday still only on Grow and Pro.
+  - Final wording round (21 Dec): Pooja's FINAL texts and Lakshmi's five languages for the privacy page, the Terms
+    (the WhatsApp tick; the salon's own line), the contact and help texts and the barber photo hint (R49, R50); no
+    policy version or date change. Removed: `privacy.shareAi`, `about.contactHelpAfter`, `profile.myRequests`,
+    `help.urgentCall`, `setup.photoHint` and the old email-reply strings of `help.json`. A barber's photo can now be
+    removed (R50). `register.leaveDuringPhoto` says the photo is kept on the phone and goes up later; those six texts
+    and `barber.photoRemove` are mine, for Lakshmi to read (R51). A message waiting in the chat's outbox goes at app
+    start when signed in, without opening the chat (R52).
+  - Waiting sign-up photos are kept by person and salon, and a salon's resume drops any that is for another (R54). On
+    Start the own line's screen opens read only to take off a line set in the trial (R55; `lines.needPlan`, `needPlanRow`,
+    `taken` are mine, for Lakshmi to read). The come-back plan texts say Grow and Pro (Pooja's addendum, Lakshmi's J).
+  - Last partner batch: photos left on the phone are looked for again on `online` and when the photos step opens (R56);
+    leaving the chat within Undo finishes a voice delete (R57); focus to "Listen first" after the 3-minute stop (R58);
+    Telugu `lines.taken`, `remind.msgThanks` "After this visit" (R59); the salon video's length is taken at Stop, and its
+    e2e uses `page.clock` (R60).
+  - The e2e fake backend answers as the backend does since 21 Dec: cap 0, birthday refused, a new yes needs today's words; the chat's visit may have no booking number (R61).
+
 
 ### Unreleased — the policies for the three plans (17 December 2026)
 

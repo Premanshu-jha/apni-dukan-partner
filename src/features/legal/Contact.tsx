@@ -54,9 +54,7 @@ export function Contact() {
         <p>
           {t('about.contactHelpBefore')} <strong>{t('help.writeToSupport')}</strong>
           {spaceBefore(t('about.contactHelpMiddle', { more: t('app.tabMoreInText') }))}
-          {t('about.contactHelpMiddle', { more: t('app.tabMoreInText') })} <strong>{t('help.myRequests')}</strong>
-          {spaceBefore(t('about.contactHelpAfter'))}
-          {t('about.contactHelpAfter')}
+          {t('about.contactHelpMiddle', { more: t('app.tabMoreInText') })}
         </p>
       </Section>
 

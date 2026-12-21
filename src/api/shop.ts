@@ -18,6 +18,7 @@ import type {
   InviteResult,
   InviteView,
   Located,
+  MyPhotos,
   RegistrationDocType,
   Shop,
   ShopDetailsIn,
@@ -31,6 +32,8 @@ const S = '/api/v1/shops'
 
 export const shopKeys = {
   mine: ['shop'] as const,
+  /** The photos one by one, with their states (GET /shops/me/photos). */
+  photos: ['shop', 'photos'] as const,
   members: ['shop', 'members'] as const,
   /** My shop's waiting hand-over request (owner). */
   handover: ['shop', 'handover'] as const,
@@ -131,10 +134,20 @@ export const shopApi = {
     api<Described>('POST', `${S}/reverse-geocode`, { body: { latitude, longitude } }),
   update: (version: number, details: Partial<ShopDetailsIn>) =>
     api<Shop>('PATCH', `${S}/me`, { body: { version, ...details } }),
-  setPhotos: (version: number, photos: { ownerPhotoFileId?: string; shopPhotoFileId?: string }) =>
-    api<Shop>('PUT', `${S}/me/photos`, { body: { version, ...photos } }),
+  /**
+   * Set the owner's photo, the front and a salon's inside photos (owner): a field left out stays. insidePhotoFileIds is
+   * the whole list in order (at most 6; a live salon keeps 2 to 6). fromCamera: the ids among these taken with the app's
+   * own camera (what the app says; nothing depends on it).
+   */
+  setPhotos: (
+    version: number,
+    photos: { ownerPhotoFileId?: string; shopPhotoFileId?: string; insidePhotoFileIds?: string[]; fromCamera?: string[] },
+  ) => api<Shop>('PUT', `${S}/me/photos`, { body: { version, ...photos } }),
+  /** The photos one by one, with what our team said of each (everyone who works there; the owner's photo only for him). */
+  photos: () => api<MyPhotos>('GET', `${S}/me/photos`),
   /** Set the salon video (owner): the file from videoApi.complete. A video it replaces is deleted. */
-  setVideo: (version: number, fileId: string) => api<Shop>('PUT', `${S}/me/video`, { body: { version, fileId } }),
+  setVideo: (version: number, fileId: string, fromCamera?: boolean) =>
+    api<Shop>('PUT', `${S}/me/video`, { body: { version, fileId, ...(fromCamera === undefined ? {} : { fromCamera }) } }),
   /** Set the trade licence (owner; type TRADE_LICENCE): checked automatically (licenceCheck). */
   setRegistrationDoc: (version: number, type: RegistrationDocType, fileId: string) =>
     api<Shop>('PUT', `${S}/me/registration-document`, { body: { version, type, fileId } }),
@@ -385,5 +398,19 @@ export function usePhotoLink(id: string | null) {
     // Links last 5 minutes; get a new one before then.
     staleTime: 4 * 60_000,
     gcTime: 4 * 60_000,
+  })
+}
+
+/**
+ * The salon's photos one by one with their states. Their links last at least 15 minutes, so the list is read again
+ * after 10 (and on coming back to the app); no polling: a notification says when our team has looked.
+ */
+export function useMyPhotos(enabled = true) {
+  return useQuery({
+    queryKey: shopKeys.photos,
+    queryFn: () => shopApi.photos(),
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchInterval: 10 * 60_000,
   })
 }

@@ -1,23 +1,21 @@
 import { addDays, istInstant, MockApi, todayIst } from './mockApi'
-import { atSalon, expect, JPEG, signedIn, test } from './helpers'
+import { atSalon, expect, signedIn, takePhoto, test } from './helpers'
 
-test('the owner edits the salon details later; the verified address is locked, and a new name checks the licence again first', async ({ page, context, api }) => {
+test('the owner edits the salon details later; the verified address is locked, and a new name checks no licence', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/setup')
   await page.getByRole('link', { name: /Salon details/ }).click()
   await expect(page.getByRole('heading', { name: 'Salon details' })).toBeVisible()
   await expect(page.getByLabel('GSTIN')).toHaveCount(0)   // a salon has no GSTIN or Udyam number now
 
-  // The name: the trade licence passed against the old one, so the owner is told first; the salon stays live
+  // The name: saved at once, the salon stays live; no licence is checked again any more (api.md 5)
   await page.getByLabel('Salon name').fill('Shine Salon & Spa')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByText('Your trade licence is checked again against the new details', { exact: false })).toBeVisible()
-  expect(api.shop!.name).toBe('Shine Unisex Salon')   // not saved yet
-  await page.getByRole('button', { name: 'Save and check the licence again' }).click()
   await expect(page.getByText('Saved.')).toBeVisible()
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
   expect(api.shop!.name).toBe('Shine Salon & Spa')
   expect(api.shop!.status).toBe('APPROVED')
-  expect(api.shop!.licenceCheck).toBe('PENDING')
+  expect(api.shop!.licenceCheck).toBe('PASSED')   // as it was
   // Its own sign-in name isn't changed here; saved again with only the owner's name the same: no question
   await page.getByLabel('Owner’s name').fill('Ravi Kumar')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -26,18 +24,19 @@ test('the owner edits the salon details later; the verified address is locked, a
   // The address and pin: read-only, with whom to ask; no GPS or address search
   await expect(page.getByLabel('Shop number, building, street')).toHaveAttribute('readonly', '')
   await expect(page.getByLabel('Pincode')).toHaveAttribute('readonly', '')
-  await expect(page.getByText('only they can change them', { exact: false })).toBeVisible()
+  await expect(page.getByText('only we can change them', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Use my location' })).toHaveCount(0)
   await expect(page.getByLabel("Map: your salon's pin, where customers find you")).toBeVisible()
   // Saved: nothing unsaved, Back leaves without asking
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(/\/setup$/)
-  await expect(page.getByText('Being checked')).toBeVisible()   // the Trade licence row
+  // A licence stored from before: its row only offers to remove it
+  await expect(page.getByText('Remove the trade licence')).toBeVisible()
 
   // A fix asked for shows with the reason, on Today too
   api.askToFix('The board in the shop photo is not readable.')
   await page.goto('/salon/day')
-  await expect(page.getByText('Our field team asked you to fix something')).toBeVisible()
+  await expect(page.getByText('Our team asked you to fix something')).toBeVisible()
   await expect(page.getByText('The board in the shop photo is not readable.', { exact: false })).toBeVisible()
 })
 
@@ -63,84 +62,37 @@ test('leaving the salon details with unsaved changes asks first', async ({ page,
   await expect(page).toHaveURL(/\/setup$/)
 })
 
-test('photos and video can be changed later, with the re-check said first', async ({ page, context, api }) => {
+test('photos and video can be changed later: the old photo stays until the new one is checked', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/setup/photos')
-  await expect(page.getByText('A new photo or video goes to our field team for a check')).toBeVisible()
-  // Visible buttons to replace a photo on the spot: retake it or pick one from the gallery
-  await expect(page.getByRole('button', { name: 'Retake shop front' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Retake your photo' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Choose another/ })).toHaveCount(2)
-  await page.getByLabel('Pick shop front from gallery').setInputFiles({ name: 'shop.jpg', mimeType: 'image/jpeg', buffer: JPEG })
-  await expect.poll(() => api.calls.some((c) => c.path === '/api/v1/shops/me/photos')).toBe(true)
+  await expect(page.getByText('A new photo shows once our team has checked it. The old one stays until then.')).toBeVisible()
+  // Every part on one page here, each replaced on the spot with the app's own camera
+  const front = page.locator('section', { has: page.getByRole('heading', { name: 'The front of your salon' }) })
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inside your salon' })).toBeVisible()
+  await expect(page.locator('input[type="file"]')).toHaveCount(0)
+  await takePhoto(page, front.getByRole('button', { name: 'Take it again' }))
+  await expect.poll(() => api.calls.some((c) => c.method === 'PUT' && c.path === '/api/v1/shops/me/photos')).toBe(true)
+  await expect(front.getByText('Being checked')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue' })).toHaveCount(0)
   expect(api.shop!.status).toBe('APPROVED')   // stays live
-  await expect(page.getByText('Our field team is checking your changes', { exact: false })).toBeVisible()
-  // A photo format the phone can't redraw and the backend doesn't take is refused with what to do
-  await page.getByLabel('Pick your photo from gallery').setInputFiles({ name: 'me.heic', mimeType: 'image/heic', buffer: Buffer.from('not really heic') })
-  await expect(page.getByText("This photo's format can't be used", { exact: false })).toBeVisible()
+  await expect(page.getByText('Our team is checking your changes', { exact: false })).toBeVisible()
 })
 
-test('the trade licence: checked automatically on a live salon, not accepted with why, checked again, and removable', async ({ page, context, api }) => {
+test('no trade licence any more: a stored one can only be removed, and then its row is gone', async ({ page, context, api }) => {
   await atSalon(page, context, api)
-  api.shop = { ...api.shop!, registrationDocType: null, registrationDocFileId: null, registrationDocCheckedAt: null, licenceCheck: null, licenceValidUntil: null }
   await page.goto('/setup')
-  await expect(page.getByText('Not added (optional): no "Licensed" badge')).toBeVisible()
   await page.getByRole('link', { name: /Trade licence/ }).click()
-  await expect(page.getByText('No trade licence added: your salon shows no "Licensed" badge.')).toBeVisible()
-  // Not a photo or a PDF: refused on the phone with what to do
-  await page.getByLabel('Add the trade licence').setInputFiles({ name: 'notes.docx', mimeType: 'application/msword', buffer: Buffer.from('x') })
-  await expect(page.getByText('Pick a photo or a PDF of your trade licence.')).toBeVisible()
-  await page.getByLabel('Add the trade licence').setInputFiles({ name: 'licence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
-  await expect(page.getByText('Checking your trade licence.', { exact: false })).toBeVisible()
-  expect(api.shop!.status).toBe('APPROVED')   // stays live
-  expect(api.calls.find((c) => c.path === '/api/v1/shops/me/registration-document')!.body).toMatchObject({ type: 'TRADE_LICENCE' })
-
-  // Not accepted: the reason and what to do show by themselves (the page reads the salon again while it waits)
-  api.finishLicenceCheck({ failed: 'NAME_MISMATCH', read: MockApi.licenceRead({ tradeName: 'Royal Cuts', ownerName: 'Mohammed Ali' }) })
-  await expect(page.getByText('Not accepted. The name on it doesn’t match', { exact: false })).toBeVisible()
-  // What was read, to compare with his own details; and support one tap away
-  await expect(page.getByText('On the licence we read: Royal Cuts · Mohammed Ali; Shop 12, Kondapur Main Road 500084.')).toBeVisible()
-  // It opens the form itself (not the answers first), about the licence
-  await expect(page.getByRole('link', { name: 'Write to support' })).toHaveAttribute('href', /^\/help\?from=.*&write=1$/)
-  // Checked again without uploading it again (the owner fixed his details elsewhere, or thinks it is right)
-  await page.getByRole('button', { name: 'Check it again' }).click()
-  await expect(page.getByText('Checking your trade licence.', { exact: false })).toBeVisible()
-  api.finishLicenceCheck({ passedUntil: '2027-03-31' })
-  await expect(page.getByText('Checked: customers see "Licensed" on your salon until 31 Mar 2027.')).toBeVisible()
-
+  await expect(page.getByText("You don't need a trade licence on Clozest any more. Nothing to add here.")).toBeVisible()
+  await expect(page.locator('input[type="file"]')).toHaveCount(0)
+  await expect(page.getByText(/Licensed/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Remove the trade licence' }).click()
-  await expect(page.getByText('Customers will no longer see "Licensed" on your salon.')).toBeVisible()
   await page.getByRole('button', { name: 'Remove it' }).click()
-  await expect(page.getByText('No trade licence added: your salon shows no "Licensed" badge.')).toBeVisible()
-  expect(api.shop!.registrationDocFileId).toBeNull()
-})
-
-test('an expired licence and an old Udyam certificate say what to do', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  api.shop = { ...api.shop!, licenceCheck: 'PASSED', licenceValidUntil: '2026-03-31' }
-  await page.goto('/setup/document')
-  await expect(page.getByText('Your trade licence expired on 31 Mar 2026', { exact: false })).toBeVisible()
-  api.shop = { ...api.shop!, registrationDocType: 'UDYAM', licenceCheck: 'FAILED', licenceCheckReason: 'NOT_TRADE_LICENCE', licenceValidUntil: null }
+  await expect.poll(() => api.shop!.registrationDocFileId).toBeNull()
   await page.goto('/setup')
-  await expect(page.getByText('Only a trade licence counts now: add yours')).toBeVisible()
-  await page.getByRole('link', { name: /Trade licence/ }).click()
-  await expect(page.getByText('Replace your udyam certificate with your trade licence', { exact: false })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Check it again' })).toHaveCount(0)   // it isn't a trade licence
-})
-
-test('a check that waits long says so, and an expired or edited licence can’t be checked again as it is', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  // Open 3 seconds before the 10 minutes: the same page says so by itself, with no reload and the same answer polled
-  api.shop = { ...api.shop!, licenceCheck: 'PENDING', licenceValidUntil: null, licenceCheckSince: new Date(Date.now() - 10 * 60_000 + 3_000).toISOString() }
-  await page.goto('/setup/document')
-  await expect(page.getByText('This usually takes under a minute', { exact: false })).toBeVisible()
-  await expect(page.getByText('Checking your trade licence is taking longer than usual.', { exact: false })).toBeVisible({ timeout: 8_000 })
-  api.shop = { ...api.shop!, licenceCheck: 'FAILED', licenceCheckReason: 'LOOKS_EDITED' }
-  await page.reload()
-  await expect(page.getByText('Not accepted. It looks edited.', { exact: false })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Check it again' })).toHaveCount(0)
-  await expect(page.getByText('Upload another photo or PDF')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Trade licence/ })).toHaveCount(0)
+  await page.goto('/more')
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
 })
 
 test('helpers can’t open the owner’s salon details', async ({ page, context, api }) => {
@@ -231,9 +183,8 @@ test('details changed on another phone: the save is refused and the form shows t
   await page.goto('/setup/details')
   await page.getByLabel('Owner’s name').fill('Ravi K.')
   api.shop = { ...api.shop!, name: 'Shine Salon (new name)', version: (api.shop!.version as number) + 1 }   // another phone
+  // Saved at once (no licence is matched any more): refused, and the form shows the newest
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  // The owner's name is what the trade licence was matched against: asked first
-  await page.getByRole('button', { name: 'Save and check the licence again' }).click()
   await expect(page.getByLabel('Salon name')).toHaveValue('Shine Salon (new name)')
   expect(api.shop!.name).toBe('Shine Salon (new name)')
 })
@@ -301,12 +252,13 @@ test('a photo upload that fails is sent again with Try again, without taking it 
   await atSalon(page, context, api)
   await page.goto('/setup/photos')
   api.failOnce.set('/files', { status: 503, code: 'SERVICE_BUSY', message: "We're having a short problem. Try again in a few seconds." })
-  await page.getByLabel('Pick shop front from gallery').setInputFiles({ name: 'shop.jpg', mimeType: 'image/jpeg', buffer: JPEG })
+  const front = page.locator('section', { has: page.getByRole('heading', { name: 'The front of your salon' }) })
+  await takePhoto(page, front.getByRole('button', { name: 'Take it again' }))
   await expect(page.getByText("We're having a short problem.", { exact: false })).toBeVisible()
   const uploads = () => api.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/api/v1/files')).length
   const before = uploads()
-  await page.getByRole('button', { name: 'Try sending shop front again' }).click()
-  await expect.poll(() => api.calls.some((c) => c.path === '/api/v1/shops/me/photos')).toBe(true)
+  await front.getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(() => api.calls.some((c) => c.method === 'PUT' && c.path === '/api/v1/shops/me/photos')).toBe(true)
   expect(uploads()).toBe(before + 1)
-  await expect(page.getByRole('button', { name: 'Try sending shop front again' })).toHaveCount(0)
+  await expect(front.getByRole('button', { name: 'Try again' })).toHaveCount(0)
 })

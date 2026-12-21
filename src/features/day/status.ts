@@ -90,3 +90,8 @@ export function totalPaise(a: Appointment): { paise: number; from: boolean; list
 export function newIdempotencyKey(): string {
   return crypto.randomUUID()
 }
+
+/** The customer chose this booking's barber, and it is still with him (design 2.12). */
+export function askedHere(a: Appointment): boolean {
+  return Boolean(a.requestedStaffName) && a.requestedStaffId === a.staffId
+}

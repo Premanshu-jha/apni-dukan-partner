@@ -109,26 +109,26 @@ test('6. In Hindi the hint links its own address (Lakshmi’s ?lang=hi)', async 
   await expect(page.getByRole('link', { name: 'clozest.in/privacy?lang=hi#walk-in' })).toHaveAttribute('href', 'https://clozest.in/privacy?lang=hi#walk-in')
 })
 
-test('7. The walk-in birthday’s label names the month first, as the picker', async ({ page, context, api }) => {
+test('7. No birthday is asked at the counter any more (birthday wishes come only in the app, 21 Dec)', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('GROW')
   await page.goto('/salon/walk-in')
   await page.getByLabel('Haircut').check()
   await page.getByRole('button', { name: /Ravi/ }).click()
   await page.getByLabel("Customer's mobile number (optional)").fill('9848012345')
-  await page.getByRole('checkbox', { name: /Customer is 18 or older and OK with WhatsApp messages/ }).check()
-  await expect(page.getByRole('group', { name: 'Birthday (month and day, optional)' })).toBeVisible()
-  await expect(page.getByLabel('Month', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: /Customer is 18 or older and OK with one WhatsApp thank-you/ }).check()
+  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
 })
 
 for (const lang of ['en', 'hi', 'te']) {
-  test(`9. The plan cards: the WhatsApp caps once, "All of Start (see above)"; at 360 px with 130% text in ${lang}`, async ({ page, context, api }) => {
+  test(`9. The plan cards: no WhatsApp counts, "All of Start (see above)"; at 360 px with 130% text in ${lang}`, async ({ page, context, api }) => {
     await phone(page, context, lang)
     await signedIn(context, api)
     api.approvedSalon('OWNER')
     await page.goto('/subscription')
     await expect(page.getByRole('radio')).toHaveCount(3)
-    await expect(page.getByText(text(lang, 'plans.fWhatsAppCaps', { grow: 150, pro: 300 }))).toHaveCount(1)
+    // No WhatsApp counts any more (one thank-you per new walk-in, on every plan, 21 Dec)
+    await expect(page.getByText(/150|300/)).toHaveCount(0)
     await expect(page.getByText(text(lang, 'plans.fAllStartAbove'))).toBeVisible()
     await expect(page.getByText(text(lang, 'plans.fAllGrowAbove'))).toBeVisible()
     await fits(page)

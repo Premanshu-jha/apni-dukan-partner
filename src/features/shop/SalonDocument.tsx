@@ -1,17 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { explain, isApiError } from '../../api/errors'
+import { explain, isApiError, serverText } from '../../api/errors'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
-import type { RegistrationDocType, Shop } from '../../api/types'
+import type { Shop } from '../../api/types'
 import { Banner, Button, Card, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { useLocation } from 'react-router'
 import { cameFrom } from './Register'
-import { RegistrationDocCard } from './RegistrationDoc'
+
+/** The backend's own words: no salon is asked for a trade licence any more (409 LICENCE_NOT_NEEDED). */
+export const LICENCE_NOT_NEEDED = "You don't need a trade licence on Clozest any more. Nothing to add here."
 
 /**
- * The Salon tab → Trade licence (the owner): add, change or remove it at any time. The salon stays live; a new licence
- * is checked automatically, and customers see "Licensed" once it passed (until its last valid day).
+ * The Salon tab → Trade licence (the owner), only while a salon still has one stored from before: nothing is added,
+ * read or shown any more (api.md 5), and the owner can remove it. Our team deletes stored ones once the new policy text
+ * is approved.
  */
 export function SalonDocumentPage() {
   const t = useT()
@@ -19,7 +22,6 @@ export function SalonDocumentPage() {
   const shop = useShop()
   const location = useLocation()
   const [busy, setBusy] = useState(false)
-  const [docBusy, setDocBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [asking, setAsking] = useState(false)
 
@@ -59,24 +61,13 @@ export function SalonDocumentPage() {
     <Page
       back={cameFrom(location, '/setup')}
       title={t('shop.licencePageTitle')}
-      leaveWarning={docBusy ? t('shop.licenceLeaveWarning') : null}
     >
-      {!has && <p className="text-sm text-muted">{t('shop.licenceNoneNote')}</p>}
-      <RegistrationDocCard
-        shop={shop}
-        save={(type: RegistrationDocType, fileId: string) =>
-          withLatest((latest) => shopApi.setRegistrationDoc(latest.version, type, fileId))
-        }
-        onBusy={setDocBusy}
-      />
+      <p className="text-sm text-muted">{serverText(LICENCE_NOT_NEEDED)}</p>
       {has && (
         <Card className="flex flex-col gap-2">
           {asking ? (
             <>
-              <p className="text-sm">
-                {t('shop.licenceRemoveAsk')}
-              </p>
-              <Button variant="danger" busy={busy} disabled={docBusy} onClick={remove}>
+              <Button variant="danger" busy={busy} onClick={remove}>
                 {t('shop.licenceRemoveIt')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
@@ -84,7 +75,7 @@ export function SalonDocumentPage() {
               </Button>
             </>
           ) : (
-            <Button variant="secondary" disabled={docBusy} onClick={() => setAsking(true)}>
+            <Button variant="secondary" onClick={() => setAsking(true)}>
               {t('shop.licenceRemove')}
             </Button>
           )}

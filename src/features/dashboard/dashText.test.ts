@@ -1,5 +1,5 @@
 import { resetLanguageForTests, setLanguage } from '../../i18n'
-import { amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
+import { amount, yearFacts, backShare, dayMonth, dayShort, hourClock, hourShort, monthMark, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
 
 describe('the Dashboard words', () => {
   beforeEach(() => resetLanguageForTests())
@@ -55,11 +55,59 @@ describe('the Dashboard words', () => {
     expect(backShare([])).toBe(0)
   })
 
+  it('the year bars\' letter is a whole letter, with its sign (Ananya Low: फ़रवरी was cut to a bare फ)', async () => {
+    expect(monthMark('2026-02')).toBe('F')
+    await setLanguage('hi')
+    expect(monthMark('2026-02')).toBe('फ़')
+    expect(monthMark('2026-02')).not.toBe('फ')
+    await setLanguage('te')
+    expect(monthMark('2026-02')).toBe('ఫి')
+    expect(monthMark('2026-06')).toBe('జూ')
+  })
+
   it('speaks Tamil with the reviewed tab word', async () => {
     await setLanguage('ta')
     expect(weekName('2026-12-14', '2026-12-14')).not.toBe('This week')
     const { t } = await import('../../i18n')
     expect(t('dash.tab')).toBe('நிலவரம்')
     expect(t('dash.title')).toBe('நிலவரம்')
+  })
+})
+
+describe('the year\'s Best month and A usual month', () => {
+  const m = (month: string, rupeesValue: number, over: { soFar?: boolean; beforeApproval?: boolean } = {}) => ({ month, paise: rupeesValue * 100, soFar: false, beforeApproval: false, ...over })
+  const year = (over: Partial<import('../../api/types').IncomeYearView>) => ({
+    year: 2026, thisYear: 2026, earliestYear: 2025, totalPaise: 0, months: [], readAt: '2026-12-21T05:00:00Z', comparedWithYearBefore: null, ...over,
+  })
+
+  it('leaves out the months before approval, the month they joined and the one still running', () => {
+    const facts = yearFacts(year({
+      year: 2025, earliestYear: 2025,
+      months: [m('2025-01', 0, { beforeApproval: true }), m('2025-02', 0, { beforeApproval: true }), m('2025-03', 90_000), m('2025-04', 30_000), m('2025-05', 40_001)],
+    }))
+    expect(facts.joined).toBe('2025-03')
+    expect(facts.best).toEqual({ month: '2025-05', paise: 4_000_100 })
+    expect(facts.usual).toBe(3_500_000)   // (30,000 + 40,001) / 2 to the nearest ₹100
+    expect(facts.few).toBe(false)
+  })
+
+  it('this year: the running month is not a usual one; a later year has no joining month', () => {
+    const facts = yearFacts(year({ months: [m('2026-01', 48_200), m('2026-02', 45_100), m('2026-03', 99_000, { soFar: true })] }))
+    expect(facts.joined).toBeNull()
+    expect(facts.best?.month).toBe('2026-01')
+    expect(facts.usual).toBe(4_670_000)
+  })
+
+  it('a new salon: fewer than 2 complete months says when the year comes', () => {
+    const facts = yearFacts(year({ earliestYear: 2026, months: [m('2026-10', 0, { beforeApproval: true }), m('2026-11', 12_000), m('2026-12', 3_000, { soFar: true })] }))
+    expect(facts.joined).toBe('2026-11')
+    expect(facts.few).toBe(true)
+    expect(facts.best).toBeNull()
+    expect(facts.usual).toBeNull()
+  })
+
+  it('approved in January of the first year: January is the joining month; 5 years back it is a whole month', () => {
+    expect(yearFacts(year({ year: 2025, earliestYear: 2025, months: [m('2025-01', 1_000), m('2025-02', 2_000), m('2025-03', 3_000)] })).joined).toBe('2025-01')
+    expect(yearFacts(year({ year: 2021, earliestYear: 2021, months: [m('2021-01', 1_000), m('2021-02', 2_000)] })).joined).toBeNull()
   })
 })

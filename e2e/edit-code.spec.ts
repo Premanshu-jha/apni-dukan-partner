@@ -85,13 +85,13 @@ test('the owner asks the field team for a new address; the salon keeps the old o
   await expect(page.getByRole('button', { name: 'Use my location' })).toBeVisible()
 
   // The same address: said under the field
-  await page.getByRole('button', { name: 'Send to the field team' }).click()
+  await page.getByRole('button', { name: 'Send to our team' }).click()
   await expect(page.getByText('is the address you have now', { exact: false })).toBeVisible()
 
   await page.getByLabel('Shop number, building, street').fill('Shop 12, Sector 18 Market')
-  await page.getByRole('button', { name: 'Send to the field team' }).click()
+  await page.getByRole('button', { name: 'Send to our team' }).click()
   // Said next to the button too
-  await expect(page.getByText('Sent to our field team. Your salon keeps its address until they approve it.')).toBeVisible()
+  await expect(page.getByText('Sent to our team. Your salon keeps its address until we approve it.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send the changed request' })).toBeVisible()
   await expect(page.getByText('New address: Shop 12, Sector 18 Market', { exact: false })).toBeVisible()
   expect(api.addressRequests.at(-1)!.status).toBe('PENDING')
@@ -99,30 +99,30 @@ test('the owner asks the field team for a new address; the salon keeps the old o
   expect(api.shop!.status).toBe('APPROVED')
   // More says it waits
   await page.goto('/more')
-  await expect(page.getByText('New address waiting for our field team: Shop 12, Sector 18 Market', { exact: false })).toBeVisible()
+  await expect(page.getByText('New address waiting for our team: Shop 12, Sector 18 Market', { exact: false })).toBeVisible()
   await page.getByRole('link', { name: 'See the request' }).click()
-  await expect(page.getByText('Waiting for our field team')).toBeVisible()
+  await expect(page.getByText('Waiting for our team')).toBeVisible()
   // The form starts from the request, to change it
   await expect(page.getByLabel('Shop number, building, street')).toHaveValue('Shop 12, Sector 18 Market')
 
   // Taken back
   await page.getByRole('button', { name: 'Cancel the request' }).click()
-  await expect(page.getByText('Waiting for our field team')).toHaveCount(0)
+  await expect(page.getByText('Waiting for our team')).toHaveCount(0)
   expect(api.addressRequests.at(-1)!.status).toBe('CANCELLED')
   expect(api.shop!.recheckSince).toBeNull()   // nothing else was waiting for a check
 
   // Declined: the reason shows, and a new one can be sent
   await page.getByLabel('Shop number, building, street').fill('Shop 14, Sector 18 Market')
-  await page.getByRole('button', { name: 'Send to the field team' }).click()
-  await expect(page.getByText('Sent to our field team', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Send to our team' }).click()
+  await expect(page.getByText('Sent to our team', { exact: true })).toBeVisible()
   api.decideAddressRequest(false, 'The board at the new place shows another salon.')
   await page.reload()
   await expect(page.getByText("wasn't approved: “The board at the new place shows another salon.”", { exact: false })).toBeVisible()
 
   // Approved: the salon's address is the new one
   await page.getByLabel('Shop number, building, street').fill('Shop 15, Sector 18 Market')
-  await page.getByRole('button', { name: 'Send to the field team' }).click()
-  await expect(page.getByText('Sent to our field team', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Send to our team' }).click()
+  await expect(page.getByText('Sent to our team', { exact: true })).toBeVisible()
   api.decideAddressRequest(true)
   await page.goto('/more')
   await expect(page.getByText('Shop 15, Sector 18 Market', { exact: false })).toBeVisible()

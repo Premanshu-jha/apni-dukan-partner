@@ -205,10 +205,11 @@
   "You've written a lot in the last hour. We'll read those first.": "గత గంటలో మీరు చాలా రాశారు. ముందు అవి చదువుతాము.",
   "Your account changed since the codes were sent. Send the codes again.": "కోడ్‌లు పంపిన తర్వాత మీ అకౌంట్ మారింది. కోడ్‌లు మళ్లీ పంపండి.",
   "Your address isn't verified yet: change it yourself in Salon details.": "మీ అడ్రస్ ఇంకా వెరిఫై కాలేదు: \"సెలూన్ వివరాలు\"లో మీరే మార్చుకోండి.",
-  "Your address was verified by our field team, so only they can change it. Ask them with Request address change.": "మీ అడ్రస్‌ని మా ఫీల్డ్ టీమ్ వెరిఫై చేసింది, అందుకే దాన్ని వాళ్లే మార్చగలరు. \"అడ్రస్ మార్చమని రిక్వెస్ట్ చేయండి\"తో వాళ్లను అడగండి.",
+  "Your address was checked by our team, so only we can change it. Ask us with Request address change.": "మీ అడ్రస్‌ని మా టీమ్ చెక్ చేసింది, అందుకే దాన్ని మేమే మార్చగలం. \"అడ్రస్ మార్చమని రిక్వెస్ట్ చేయండి\"తో మమ్మల్ని అడగండి.",
   "Your barber profile isn't active in this salon.": "ఈ సెలూన్‌లో మీ బార్బర్ ప్రొఫైల్ ఆన్‌లో లేదు.",
   "Your salon isn't open at any time left in these dates.": "ఈ తేదీల్లో మిగిలిన ఏ టైమ్‌లోనూ మీ సెలూన్ తెరిచి ఉండదు.",
-  "Your salon's free trial starts when our field team approves it. Nothing to pay until then.": "మా ఫీల్డ్ టీమ్ అప్రూవ్ చేసినప్పుడు మీ సెలూన్ ఫ్రీ ట్రయల్ మొదలవుతుంది. అప్పటి వరకు ఏమీ కట్టాల్సిన అవసరం లేదు.",
+  "Your salon's free trial starts when our team approves it. Nothing to pay until then.": "మా టీమ్ అప్రూవ్ చేసినప్పుడు మీ సెలూన్ ఫ్రీ ట్రయల్ మొదలవుతుంది. అప్పటి వరకు ఏమీ కట్టాల్సిన అవసరం లేదు.",
+  "Your salon's free trial starts once our team approves it.": "మా టీమ్ అప్రూవ్ చేసినప్పుడు మీ సెలూన్ ఫ్రీ ట్రయల్ మొదలవుతుంది.",
   "Your salon's subscription changed just now. Check the page again.": "మీ సెలూన్ సబ్‌స్క్రిప్షన్ ఇప్పుడే మారింది. పేజీ మళ్లీ చూడండి.",
   "Your shop is closed": "మీ షాప్ మూసివేశారు",
   "Your shop is suspended": "మీ షాప్‌ని ఇప్పుడు యాప్‌లో ఆపేశాము",
@@ -264,5 +265,13 @@
   "must be 2 to 200 characters": "2 నుంచి 200 అక్షరాలు ఉండాలి",
   "is too large": "చాలా పెద్దది",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ఒక షాప్‌లో గరిష్ఠంగా 10 హెల్పర్‌లు ఉండొచ్చు, ఇంకా పెండింగ్‌లో ఉన్న ఆహ్వానాలతో కలిపి. ముందు ఒకరిని తీసేయండి లేదా ఆహ్వానం రద్దు చేయండి.",
-  "Too many customer pages at once. Wait a few seconds and try again.": "ఒకేసారి చాలా కస్టమర్ పేజీలు ఓపెన్ చేశారు. కొన్ని సెకన్లు ఆగి మళ్లీ ప్రయత్నించండి."
+  "Too many customer pages at once. Wait a few seconds and try again.": "ఒకేసారి చాలా కస్టమర్ పేజీలు ఓపెన్ చేశారు. కొన్ని సెకన్లు ఆగి మళ్లీ ప్రయత్నించండి.",
+  "Take the photos we sent back again first.": "ముందు మేము తిరిగి పంపిన ఫోటోలు మళ్ళీ తీయండి.",
+  "Add 2 photos of the inside of your salon first.": "ముందు మీ సెలూన్ లోపలి 2 ఫోటోలు జోడించండి.",
+  "Pick your salon's level first.": "ముందు మీ సెలూన్ లెవెల్ ఎంచుకోండి.",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest లో ఇక ట్రేడ్ లైసెన్స్ అవసరం లేదు. ఇక్కడ ఏమీ జోడించాల్సిన పని లేదు.",
+  "must be one line": "ఒకే లైన్ ఉండాలి",
+  "can't have a link or a web or email address": "ఇందులో లింక్ లేదా వెబ్ లేదా ఈమెయిల్ చిరునామా ఉండకూడదు",
+  "can't have a phone number or 6 or more digits": "ఇందులో ఫోన్ నంబర్ లేదా 6 లేదా ఎక్కువ అంకెలు ఉండకూడదు",
+  "needed with a brand level": "బ్రాండ్ లెవెల్‌తో అవసరం"
 }

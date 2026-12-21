@@ -1,4 +1,4 @@
-import { includes, planFeature, type Answer, type Caller, type Fail, type GrowProPart, type Json, type PlanName } from './types'
+import { includes, type Answer, type Caller, type Fail, type GrowProPart, type Json, type PlanName } from './types'
 
 /**
  * Stream A (Sana owns this file): the walk-in WhatsApp tick and number state, birthdays, the month's count (api.md §1,
@@ -27,8 +27,8 @@ export interface WaCustomer {
 }
 
 /** The words' version the new tick sends (api.md 1.1) */
-export const WA_WORDS = '2026-12-17'
-const CAP: Record<PlanName, number> = { START: 0, GROW: 150, PRO: 300 }
+/** The tick's words now (one thank-you, 21 Dec); '2026-12-17' and 'V1' are the older yeses (the app asks again). */
+export const WA_WORDS = '2026-12-21'
 const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 /** The number as the backend keeps it (walkInPhone): 10 digits, or null. */
@@ -74,15 +74,9 @@ export class WalkInsMock implements GrowProPart {
     this.numbers.set(phone, { ...this.number(phone), ...rec })
   }
 
-  /** SalonFeatures.capNow (backend 85b6629): the plan's cap, the trial's (Grow's 150) only on Pro in the free trial. */
-  private capNow(plan: PlanName, trial = false): number {
-    return includes(plan, 'PRO') && trial ? CAP.GROW : CAP[plan]
-  }
-
-  /** SalonWhatsApp.capUsedUp: null when the cap is 0 (Start). */
-  private capUsedUp(plan: PlanName, trial = false): boolean | null {
-    const cap = this.capNow(plan, trial)
-    return cap === 0 ? null : this.used >= cap
+  /** No monthly count since 21 Dec 2026: the backend answers cap 0 on every plan (SalonWhatsApp.month). */
+  private capNow(): number {
+    return 0
   }
 
   private rows(c: WaCustomer, plan: PlanName): Json {
@@ -98,7 +92,8 @@ export class WalkInsMock implements GrowProPart {
       birthday: r.birthday,
       online: false,
       wishedOn: r.wishedOn,
-      canAddBirthday: grow && this.live && r.whatsApp === 'YES' && !r.birthday,
+      // No birthday is kept for a walk-in any more (21 Dec): nothing to add
+      canAddBirthday: false,
     }
   }
 
@@ -108,17 +103,12 @@ export class WalkInsMock implements GrowProPart {
    */
   checkWalkIn(body: Json, phone: string | null): { field: string; message: string } | null {
     if (body.whatsappOk !== undefined && typeof body.whatsappOk !== 'boolean') return { field: 'whatsappOk', message: 'must be true or false' }
+    if (body.whatsappOk === true && phone == null) return { field: 'whatsappOk', message: 'needs the customer’s phone number' }
     // A known version (V1, 2026-12-17) without whatsappOk true is taken and ignored, as the backend does; another: 400
-    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
-    const hasM = body.birthdayMonth !== undefined
-    const hasD = body.birthdayDay !== undefined
-    if (hasM !== hasD) return { field: hasM ? 'birthdayDay' : 'birthdayMonth', message: 'send the month and the day together' }
-    if (hasM) {
-      if (!validBirthday(body.birthdayMonth, body.birthdayDay)) return { field: 'birthdayDay', message: 'is not a day of that month' }
-      const yesNow = body.whatsappOk === true && body.waWords === WA_WORDS
-      const yesBefore = phone != null && body.whatsappOk === undefined && this.number(phone).whatsApp === 'YES'
-      if (!phone || !(yesNow || yesBefore)) return { field: 'birthdayMonth', message: 'needs the customer’s phone and their yes to WhatsApp' }
-    }
+    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== '2026-12-17' && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
+    // P5: a new yes is only given under today's words (or 17 Dec's, kept but covering nothing); none or V1: 400
+    if (body.whatsappOk === true && body.waWords !== WA_WORDS && body.waWords !== '2026-12-17') return { field: 'waWords', message: `a new yes needs the current words (${WA_WORDS})` }
+    // Walk-ins' birthdays aren't kept since 21 Dec 2026: an older app's birthdayMonth and birthdayDay are ignored
     return null
   }
 
@@ -131,7 +121,6 @@ export class WalkInsMock implements GrowProPart {
     } else if (body.whatsappOk === false && r.whatsApp !== 'STOPPED') {
       this.setNumber(phone, { whatsApp: 'NO', since: null, birthday: null })
     }
-    if (body.birthdayMonth !== undefined) this.setNumber(phone, { birthday: { month: body.birthdayMonth as number, day: body.birthdayDay as number } })
   }
 
   /**
@@ -139,11 +128,9 @@ export class WalkInsMock implements GrowProPart {
    * the WhatsApp reminder goes 1 hour before.
    */
   reminderAt(startAt: string, phone: string | null, plan: PlanName, now: number): string | null {
-    if (!phone || !includes(plan, 'GROW') || !this.live) return null
-    const s = this.number(phone).whatsApp
-    if (s !== 'YES' && s !== 'YES_OLD_WORDS') return null
-    const at = Date.parse(startAt)
-    return at - now > 75 * 60_000 ? new Date(at - 60 * 60_000).toISOString() : null
+    // The 1-hour WhatsApp reminder is gone (api.md 3): always null, as the backend's answers
+    void [startAt, phone, plan, now]
+    return null
   }
 
   async handle(p: string, method: string, _url: URL, body: Json | undefined, me: Caller, ok: Answer, fail: Fail): Promise<boolean> {
@@ -155,7 +142,7 @@ export class WalkInsMock implements GrowProPart {
 
     if (p === '/salon/walk-ins/number' && method === 'POST') {
       this.sent.push({ path: p, body })
-      const refused = takesOnly(['phone'])
+      const refused = takesOnly(['phone', 'waWords'])
       if (refused) return refused
       if (!me.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.').then(() => true)
       if (this.numberDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.').then(() => true)
@@ -166,8 +153,10 @@ export class WalkInsMock implements GrowProPart {
         whatsApp: r.whatsApp,
         since: r.since,
         birthday: r.birthday,
-        available: includes(me.plan, 'GROW') && this.live,
-        capUsedUp: this.capUsedUp(me.plan, me.trial),
+        // The thank-you is on every plan (Premanshu, 21 Dec): available once WhatsApp is set up; no monthly count
+        // Only with today's words (backend fix 10a): an older app sends none and is offered no tick
+        available: this.live && body?.waWords === '2026-12-21',
+        capUsedUp: null,
       })
       return true
     }
@@ -175,7 +164,7 @@ export class WalkInsMock implements GrowProPart {
     if (p === '/salon/whatsapp/month' && method === 'GET') {
       const now = new Date(Date.now() + 5.5 * 3600_000)
       const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`
-      await ok(200, { used: this.used, cap: this.capNow(me.plan, me.trial), month, live: this.live })
+      await ok(200, { used: this.used, cap: this.capNow(), month, live: this.live })
       return true
     }
 
@@ -206,13 +195,8 @@ export class WalkInsMock implements GrowProPart {
           await ok(200, this.rows(c, me.plan))
           return true
         }
-        if (!includes(me.plan, 'GROW')) return planFeature(fail).then(() => true)
-        if (c.kind !== 'WALK_IN' || !c.phone || this.number(c.phone).whatsApp !== 'YES') {
-          return fail(409, 'BIRTHDAY_NEEDS_YES', 'A birthday needs the customer’s yes to WhatsApp at the counter.').then(() => true)
-        }
-        this.setNumber(c.phone, { birthday: { month: body!.month as number, day: body!.day as number } })
-        await ok(200, this.rows(c, me.plan))
-        return true
+        // Since 21 Dec 2026 the backend always refuses (SalonWhatsApp.addBirthday): walk-ins' birthdays aren't kept
+        return fail(409, 'BIRTHDAY_NOT_KEPT', 'Walk-ins’ birthdays aren’t kept any more. Customers who use the Clozest app add their own, and get the salon’s wish there.').then(() => true)
       }
     }
     return false

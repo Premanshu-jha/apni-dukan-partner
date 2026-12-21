@@ -1,33 +1,41 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
-import { useState } from 'react'
-import { daysIn, nextMonthStart, type NumberState } from '../../api/whatsapp'
-import { BirthdayPickers, birthdayText, NO_PICK, picked, type BirthdayPick } from '../customers/Birthday'
+import type { NumberState } from '../../api/whatsapp'
+import { birthdayText } from '../customers/Birthday'
 import { waRowText } from '../customers/CustomerWhatsApp'
 import { t } from '../../i18n'
 import { WalkInWhatsApp, walkInWaFields, waView } from './WalkInWhatsApp'
+import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router'
+import { ShopContext } from '../../api/shop'
+import type { Shop } from '../../api/types'
+
+/** The counter sits inside the salon: its name and code fill the preview. */
+const salon = ({ children }: { children: ReactNode }) => (
+  <MemoryRouter>
+    <ShopContext.Provider value={{ name: 'Neem Tree Salon', shopCode: 10482 } as Shop}>{children}</ShopContext.Provider>
+  </MemoryRouter>
+)
+
+// WhatsApp to walk-ins is one thank-you only (Premanshu, 21 Dec): the tick on every plan, no birthday at the counter.
 
 const state = (over: Partial<NumberState> = {}): NumberState => ({
-  whatsApp: 'NO', since: null, birthday: null, available: true, capUsedUp: false, ...over,
+  whatsApp: 'NO', since: null, birthday: null, available: true, capUsedUp: null, ...over,
 })
-const feb29: BirthdayPick = { month: 2, day: 29 }
 
 describe('the walk-in body’s WhatsApp fields (api.md 1.1)', () => {
-  it('the tick shown (W01, W13): true with the words’ version and the birthday; left out when not ticked', () => {
+  it('the tick shown (W01, and an older yes): true with the new words’ version; left out when not ticked', () => {
     for (const s of [state(), state({ whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })]) {
-      expect(walkInWaFields(s, true, feb29)).toEqual({ whatsappOk: true, waWords: '2026-12-17', birthdayMonth: 2, birthdayDay: 29 })
-      expect(walkInWaFields(s, true, NO_PICK)).toEqual({ whatsappOk: true, waWords: '2026-12-17' })
-      expect(walkInWaFields(s, false, feb29)).toEqual({})
+      expect(walkInWaFields(s, true)).toEqual({ whatsappOk: true, waWords: '2026-12-21' })
+      expect(walkInWaFields(s, false)).toEqual({})
     }
   })
 
-  it('left out where the tick isn’t shown: W12, W05, Start, nothing read yet; W14 sends only the birthday', () => {
-    expect(walkInWaFields(state({ whatsApp: 'YES', birthday: { month: 12, day: 15 } }), false, feb29)).toEqual({})
-    expect(walkInWaFields(state({ whatsApp: 'YES' }), false, feb29)).toEqual({ birthdayMonth: 2, birthdayDay: 29 })
-    expect(walkInWaFields(state({ whatsApp: 'YES' }), false, { month: 2, day: null })).toEqual({})
-    expect(walkInWaFields(state({ whatsApp: 'STOPPED' }), true, feb29)).toEqual({})
-    expect(walkInWaFields(state({ available: false }), true, feb29)).toEqual({})
-    expect(walkInWaFields(undefined, true, feb29)).toEqual({})
+  it('left out where the tick isn’t shown: said yes already, STOP, WhatsApp not set up, nothing read yet', () => {
+    expect(walkInWaFields(state({ whatsApp: 'YES' }), true)).toEqual({})
+    expect(walkInWaFields(state({ whatsApp: 'STOPPED' }), true)).toEqual({})
+    expect(walkInWaFields(state({ available: false }), true)).toEqual({})
+    expect(walkInWaFields(undefined, true)).toEqual({})
   })
 
   it('which view each state is', () => {
@@ -38,35 +46,9 @@ describe('the walk-in body’s WhatsApp fields (api.md 1.1)', () => {
     expect(waView(state({ available: false }))).toBe('NONE')
     expect(waView(undefined)).toBe('NONE')
   })
-})
 
-describe('birthdays: day and month, never the year', () => {
-  it('each month’s days, 29 February allowed; both or neither', () => {
-    expect([1, 2, 4, 12].map(daysIn)).toEqual([31, 29, 30, 31])
-    expect(picked({ month: 7, day: 14 })).toEqual({ month: 7, day: 14 })
-    expect(picked({ month: 7, day: null })).toBeNull()
-    expect(picked(NO_PICK)).toBeNull()
+  it('an online customer’s birthday reads as day and month, never the year', () => {
     expect(birthdayText({ month: 12, day: 15 })).toBe('15 Dec')
-  })
-
-  it('the 1st of the next month, across the year', () => {
-    expect(nextMonthStart('2026-12-01')).toBe('2027-01-01')
-    expect(nextMonthStart('2026-02-17')).toBe('2026-03-01')
-  })
-
-  it('the month first: the day is off until a month is picked; a shorter month clears a day it hasn’t got', () => {
-    function Harness() {
-      const [v, setV] = useState<BirthdayPick>({ month: 3, day: 31 })
-      return <BirthdayPickers id="b" value={v} onChange={setV} />
-    }
-    render(<Harness />)
-    const day = screen.getByLabelText('Day') as HTMLSelectElement
-    expect(day.value).toBe('31')
-    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '4' } })
-    expect(day.value).toBe('')
-    expect(day.options).toHaveLength(31)
-    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '' } })
-    expect(day).toBeDisabled()
   })
 })
 
@@ -76,31 +58,30 @@ describe('the counter’s WhatsApp part', () => {
   })
   const tick = () => screen.queryByRole('checkbox', { name: /Customer is 18 or older/ })
 
-  it('W01: the tick, its hint and the number; the pickers only after the tick (W02)', () => {
+  it('the tick names one thank-you, the question to ask and the number; no birthday pickers', () => {
     const onTick = vi.fn()
-    const { rerender } = render(<WalkInWhatsApp number={q(state())} ticked={false} onTick={onTick} pick={NO_PICK} onPick={() => {}} disabled={false} />)
+    render(<WalkInWhatsApp number={q(state())} ticked={false} onTick={onTick} disabled={false} />, { wrapper: salon })
     expect(tick()).not.toBeChecked()
-    expect(screen.getByText("Messages come from Clozest's WhatsApp number +91 63016 47629.")).toBeInTheDocument()
+    expect(tick()).toHaveAccessibleName(/one WhatsApp thank-you from Clozest for this salon, after this visit/)
+    expect(screen.getByText(/^Ask: "Can Clozest send you one WhatsApp thank-you/)).toBeInTheDocument()
+    expect(screen.getByText("It comes from Clozest's WhatsApp number +91 63016 47629.")).toBeInTheDocument()
     expect(screen.queryByLabelText('Month')).toBeNull()
     fireEvent.click(tick()!)
     expect(onTick).toHaveBeenCalledWith(true)
-    rerender(<WalkInWhatsApp number={q(state())} ticked onTick={onTick} pick={NO_PICK} onPick={() => {}} disabled={false} />)
-    expect(screen.getByLabelText('Month')).toBeInTheDocument()
   })
 
-  it('W05, W12, W14, W04, Start, loading and a failed read', () => {
-    const props = { ticked: false, onTick: () => {}, pick: NO_PICK, onPick: () => {}, disabled: false }
-    const { rerender, container } = render(<WalkInWhatsApp number={q(state({ whatsApp: 'STOPPED' }))} {...props} />)
+  it('an older yes asks again; STOP, said yes, not set up, loading and a failed read', () => {
+    const props = { ticked: false, onTick: () => {}, disabled: false }
+    const { rerender, container } = render(<WalkInWhatsApp number={q(state({ whatsApp: 'YES_OLD_WORDS', since: '2026-12-12T06:00:00Z' }))} {...props} />, { wrapper: salon })
+    expect(screen.getByText('Said yes on 12 Dec 2026 to messages that now come only in the app. Ask about the thank-you, and tick only if they say yes.')).toBeInTheDocument()
+    expect(tick()).toBeInTheDocument()
+    rerender(<WalkInWhatsApp number={q(state({ whatsApp: 'STOPPED' }))} {...props} />)
     expect(screen.getByText(/This number replied STOP/)).toBeInTheDocument()
     expect(tick()).toBeNull()
-    rerender(<WalkInWhatsApp number={q(state({ whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: { month: 12, day: 15 } }))} {...props} />)
-    expect(screen.getByText('Said yes to WhatsApp on 12 Dec 2026. To stop, the customer replies STOP on WhatsApp.')).toBeInTheDocument()
-    expect(screen.getByText('Birthday: 15 Dec')).toBeInTheDocument()
     rerender(<WalkInWhatsApp number={q(state({ whatsApp: 'YES', since: '2026-12-12T06:00:00Z' }))} {...props} />)
-    expect(screen.getByLabelText('Month')).toBeInTheDocument()
-    rerender(<WalkInWhatsApp number={q(state({ capUsedUp: true }))} {...props} />)
-    expect(screen.getByText(/This month's WhatsApp messages are used up/)).toBeInTheDocument()
-    rerender(<WalkInWhatsApp number={q(state({ available: false, capUsedUp: null }))} {...props} />)
+    expect(screen.getByText('Said yes to the WhatsApp thank-you on 12 Dec 2026.')).toBeInTheDocument()
+    expect(screen.queryByText(/used up/)).toBeNull()
+    rerender(<WalkInWhatsApp number={q(state({ available: false }))} {...props} />)
     expect(container).toBeEmptyDOMElement()
     rerender(<WalkInWhatsApp number={q(undefined, { isPending: true })} {...props} />)
     expect(tick()).toBeNull()
@@ -114,7 +95,7 @@ describe('the Customer page’s WhatsApp row', () => {
   it('says each state with its day; nothing for an online customer', () => {
     const w = { since: '2026-12-16T06:00:00Z', birthday: null, online: false, wishedOn: null, canAddBirthday: false }
     expect(waRowText({ ...w, whatsApp: 'YES' }, t)).toBe('Said yes on 16 Dec 2026')
-    expect(waRowText({ ...w, whatsApp: 'YES_OLD_WORDS' }, t)).toBe('Said yes to reminders only, on 16 Dec 2026')
+    expect(waRowText({ ...w, whatsApp: 'YES_OLD_WORDS' }, t)).toBe('Said yes on 16 Dec 2026, before thank-you messages started')
     expect(waRowText({ ...w, whatsApp: 'STOPPED' }, t)).toBe('Replied STOP on 16 Dec 2026: nothing is sent')
     expect(waRowText({ ...w, whatsApp: 'NO', since: null }, t)).toBe('No: nothing is sent')
     expect(waRowText({ ...w, whatsApp: null, online: true }, t)).toBeNull()
@@ -125,11 +106,36 @@ describe('a busy number lookup (503 SERVICE_BUSY)', () => {
   it('says so plainly with Try again: no tick, and the walk-in sends nothing for WhatsApp', () => {
     const refetch = vi.fn()
     const error = new ApiError(503, { code: 'SERVICE_BUSY', message: 'Busy', details: {} }, 5)
-    render(<WalkInWhatsApp number={{ data: undefined, isPending: false, isError: true, error, refetch }} ticked={false} onTick={() => {}} pick={NO_PICK} onPick={() => {}} disabled={false} />)
+    render(<WalkInWhatsApp number={{ data: undefined, isPending: false, isError: true, error, refetch }} ticked={false} onTick={() => {}} disabled={false} />)
     expect(screen.getByText(/^We're busy right now: we couldn't look this number up\. Try again in a moment\./)).toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(refetch).toHaveBeenCalled()
-    expect(walkInWaFields(undefined, false, NO_PICK)).toEqual({})
+    expect(walkInWaFields(undefined, false)).toEqual({})
+  })
+})
+
+describe('the thank-you preview (3.05)', () => {
+  it('is word for word what Meta approved, with the salon and its code; English whatever the app language', async () => {
+    const { thankYouText } = await import('./WalkInWhatsApp')
+    expect(thankYouText('Neem Tree Salon', 10482)).toEqual({
+      body: [
+        'Thank you for visiting Neem Tree Salon today!',
+        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=10482',
+        'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
+      ],
+      footer: 'From Clozest, for your salon. Reply STOP to stop.',
+    })
+  })
+})
+
+describe('See the message they get', () => {
+  it('opens one preview of the thank-you, says it goes by itself, and nothing about reminders or birthdays', () => {
+    render(<WalkInWhatsApp number={{ data: state(), isPending: false, isError: false, error: null, refetch: () => undefined }} ticked={false} onTick={() => undefined} disabled={false} />, { wrapper: salon })
+    fireEvent.click(screen.getByRole('button', { name: 'See the message they get' }))
+    expect(screen.getByText('Thank you for visiting Neem Tree Salon today!')).toBeTruthy()
+    expect(screen.getByText('From Clozest, for your salon. Reply STOP to stop.')).toBeTruthy()
+    expect(screen.getByText("It goes by itself. You don't have to do anything.")).toBeTruthy()
+    expect(screen.queryByText(/birthday|reminder/i)).toBeNull()
   })
 })

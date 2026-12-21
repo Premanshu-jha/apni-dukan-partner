@@ -57,13 +57,12 @@ test('a sent-back registration: each step shows its own reasons first, and the o
   api.shop = MockApi.shopOf({ status: 'DRAFT', statusReason: null, statusReasonCodes: ['HOURS_MISSING', 'LICENCE_EXPIRED', 'INSIDE_PHOTOS', 'OTHER'] })
   await page.goto('/register/photos')
   const list = page.getByRole('list', { name: 'What to fix:' })
+  // A salon's photos show their own reasons photo by photo, and no licence is asked: those two codes are left out
   await expect(list.getByRole('listitem')).toHaveText([
-    'The trade licence has expired',
-    'Photos of the inside are missing or not clear',
     /^Opening hours are missing/,
     'Something else (see the note)',
   ])
-  // The licence and photos are fixed on this step: first, without a link; "Something else" has no one place
+  // "Something else" has no one place
   await expect(list.getByRole('link')).toHaveCount(1)
   await list.getByRole('link', { name: 'Fix: Opening hours are missing' }).click()
   await expect(page).toHaveURL(/\/register\/hours$/)

@@ -58,7 +58,7 @@ test('the owner finds the salon from its address and the pin from the address is
   expect(search.body).toEqual({ addressLine: 'Shop 12, Ithum Tower', area: 'Sector 62', city: 'Noida', pincode: '201309' })
 
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   expect(savedPoint(api)).toMatchObject({ latitude: 28.6215, longitude: 77.3652 })
 })
 
@@ -74,7 +74,7 @@ test('address, then GPS: the GPS point is saved and the address hint goes', asyn
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
   await expect(page.getByText('Check the pin is on your door.')).toBeHidden()
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   expect(savedPoint(api)).toMatchObject({ latitude: 28.627, longitude: 77.372 })
 })
 
@@ -91,7 +91,7 @@ test('GPS, then address: the address point is saved', async ({ page, context, ap
   await expect(page.getByText("This is only close by. Drag the pin onto your salon's door.")).toBeVisible()
   await expect(page.getByText(/GPS was accurate/)).toBeHidden()
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   expect(savedPoint(api)).toMatchObject({ latitude: 28.6215, longitude: 77.3652 })
 })
 
@@ -110,7 +110,7 @@ test('a slow GPS fix that arrives after the owner moved the pin doesn’t move i
   await page.waitForTimeout(2000)   // the fix has come and been dropped
   await expect(page.getByText(/GPS was accurate/)).toBeHidden()
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   const p = savedPoint(api)
   expect([p.latitude, p.longitude]).not.toEqual([28.627, 77.372])
   expect([p.latitude, p.longitude]).not.toEqual([28.6215, 77.3652])
@@ -225,7 +225,7 @@ test('after Use my location, the empty address fields are filled from the GPS po
   await expect(page.getByLabel('Pincode')).toHaveValue('201309')
   expect(reverseCalls(api)[0].body).toEqual({ latitude: 28.627, longitude: 77.372 })
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   const create = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/shops')!
   expect(create.body).toMatchObject({ addressLine: 'Ithum Tower, Sector 62 Road', area: 'Sector 62', city: 'Noida', pincode: '201309' })
 })
@@ -341,7 +341,7 @@ test("the day's searches used up say so (not \"1437 minutes\"); the pin moves wi
   // Screen readers hear where it went
   await expect(page.locator('[aria-live="polite"].sr-only')).toHaveText('Pin moved north.')
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   const saved = savedPoint(api)
   expect(saved.longitude).toBeGreaterThan(77.3652)
   expect(saved.latitude).toBeGreaterThan(28.6215)
@@ -381,7 +381,7 @@ test('an arrow-key move while a search is on its way wins: the late answer is dr
   await page.keyboard.press('Shift+ArrowLeft')
   await page.waitForTimeout(2000)
   await page.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos$/)
+  await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind and level next (still step 1)
   const saved = savedPoint(api)
   expect(saved.latitude).toBeLessThan(28.7)   // not the late answer's point
   expect(saved.longitude).toBeLessThan(77.3652)

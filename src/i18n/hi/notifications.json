@@ -59,5 +59,6 @@
   "typeSALON_LEAVE_CLOSED": "छुट्टी की रिक्वेस्ट बंद हो गई",
   "typeSALON_LEAVE_LAPSED": "छुट्टी की रिक्वेस्ट का जवाब नहीं मिला",
   "typeSUBSCRIPTION_NEW_PLANS": "नए प्लान",
-  "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने आपका AutoPay बंद किया"
+  "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने आपका AutoPay बंद किया",
+  "typeSHOP_LEVEL_CHANGED": "आपके सैलून का लेवल बदल गया"
 }

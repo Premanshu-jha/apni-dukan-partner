@@ -1,18 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import type { MyRequest, Shop, ShopRole } from '../../api/types'
+import type { Shop, ShopRole } from '../../api/types'
 import { provideForTests, resetLanguageForTests, setLanguage } from '../../i18n'
 import { useSession } from '../../store/session'
 import { NeedHelp } from './NeedHelp'
-import { useHelpSeen } from './seen'
 
 const state = vi.hoisted(() => ({ mine: vi.fn(), shop: null as Shop | null }))
-// GET /helpdesk/tickets (My requests); nothing else is asked for here
+// GET /helpdesk/chat/state (the chat card); nothing else is asked for here
 vi.mock('../../api/client', async (orig) => ({
   ...(await orig<typeof import('../../api/client')>()),
-  // (?open=true too: Write to us's open requests, the same list here)
-  api: (method: string, path: string) => (method === 'GET' && (path === '/api/v1/helpdesk/tickets' || path === '/api/v1/helpdesk/tickets?open=true') ? state.mine() : Promise.reject(new Error(path))),
+  api: (method: string, path: string) => (method === 'GET' && path === '/api/v1/helpdesk/chat/state' ? state.mine() : Promise.reject(new Error(path))),
 }))
 vi.mock('../../api/shop', async (orig) => ({
   ...(await orig<typeof import('../../api/shop')>()),
@@ -21,9 +19,8 @@ vi.mock('../../api/shop', async (orig) => ({
 
 const USER = { id: 'u1', phone: '9876543210', name: 'Ravi', email: 'ravi@example.com', emailVerified: true, admin: false }
 const shop = (myRole: ShopRole, status: Shop['status'] = 'APPROVED') => ({ myRole, status, type: 'SALON', name: 'Style Studio' }) as Shop
-const request = (over: Partial<MyRequest>): MyRequest => ({
-  id: 't1', number: 'CLZ-1001', subject: 'Payout', status: 'OPEN', createdAt: '2026-11-01T10:00:00Z', lastMessageAt: '2026-11-02T10:00:00Z', ...over,
-})
+const noChat = { unread: 0, readSeq: 0, lastReply: null, request: null }
+const answered = { unread: 1, readSeq: 3, lastReply: { seq: 4, supportName: 'Meena', preview: 'Your new front photo is approved.', at: '2026-12-16T05:00:00Z', hasFiles: false }, request: { id: 'r1', number: 'CLZ-1190', status: 'WAITING', dueBy: null, resolvedAt: null, writingReopens: false } }
 
 function Where() {
   const l = useLocation()
@@ -48,30 +45,38 @@ beforeEach(() => {
   localStorage.clear()
   resetLanguageForTests()
   state.mine.mockReset()
-  state.mine.mockResolvedValue([])
+  state.mine.mockResolvedValue(noChat)
   state.shop = shop('OWNER')
-  useHelpSeen.setState({ userId: null, seen: {} })
   useSession.setState({ status: 'signedIn', user: USER })
 })
 
 describe('the help page', () => {
-  it('opens with Write to us and My requests first, with what is waiting', async () => {
-    state.mine.mockResolvedValue([request({}), request({ id: 't2', status: 'WAITING' }), request({ id: 't3', status: 'RESOLVED' })])
+  it('opens with the chat first: Start chat, a person reads every message, the hours', async () => {
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
-    // The first thing on the page, before My requests and the answers
-    const write = screen.getByRole('button', { name: 'Write to us' })
-    expect(write.compareDocumentPosition(screen.getByRole('link', { name: /My requests/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByText(/About: Walk-in/)).toBeInTheDocument()
-    expect(await screen.findByText('With us: 1 · We replied: 1')).toBeInTheDocument()
-    expect(screen.getByText('1 new reply from us')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Your message')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Chat with us' })).toBeInTheDocument()
+    expect(screen.getByText(/A person reads every message · Our team replies 10 AM–7 PM/)).toBeInTheDocument()
+    // The chat knows the screen it was opened from (a key for support); calling and WhatsApp come after it
+    const start = screen.getByRole('link', { name: 'Start chat' })
+    expect(start).toHaveAttribute('href', '/help/chat?from=salon%2Fwalk-in')
+    expect(start.compareDocumentPosition(screen.getByRole('link', { name: 'Call us' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /My requests/ })).not.toBeInTheDocument()
   })
 
-  it('Write to us opens the form with the screen as the subject', async () => {
-    open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
-    fireEvent.click(screen.getByRole('button', { name: 'Write to us' }))
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Walk-in')
-    expect(screen.getByTestId('where').textContent).toContain('write=1')
+  it('an answer not read yet shows itself on the card, with who wrote it; Open chat', async () => {
+    state.mine.mockResolvedValue(answered)
+    open('/help')
+    expect(await screen.findByText('Your new front photo is approved.')).toBeInTheDocument()
+    expect(screen.getByText('Clozest support · Meena')).toBeInTheDocument()
+    expect(screen.getByText('New reply')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open chat' })).toHaveAttribute('href', '/help/chat')
+  })
+
+  it('a screen\'s "Write to us" opens the chat with its words in the box, and the screen it came from', () => {
+    open('/help?write=1&about=Walk-in&text=The+app+said%3A+%E2%80%9COffline%E2%80%9D&from=%2Fsalon%2Fwalk-in')
+    const where = new URL(`http://x${screen.getByTestId('where').textContent}`)
+    expect(where.pathname).toBe('/help/chat')
+    expect(where.searchParams.get('text')).toBe('The app said: “Offline”')
+    expect(where.searchParams.get('from')).toBe('salon/walk-in')
   })
 
   it('the screen it came from comes first, and only answers for screens this role can open', () => {
@@ -100,11 +105,8 @@ describe('the help page', () => {
     fireEvent.change(screen.getByLabelText('Search the answers'), { target: { value: 'gst invoice' } })
     expect(screen.getByText('No answer for “gst invoice” yet.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Ask us instead' }))
-    // What they searched for is the subject; the message is theirs to write, so nothing is red before they do
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('gst invoice')
-    expect(screen.getByLabelText('Your message')).toHaveValue('')
-    expect(screen.queryByText(/at least|too short/i, { selector: '.text-bad' })).toBeNull()
-    expect(screen.getByLabelText('Your message')).not.toHaveAttribute('aria-invalid')
+    // What they searched for starts their words in the chat
+    expect(screen.getByTestId('where')).toHaveTextContent('/help/chat?text=gst+invoice')
   })
 
   it('in another language, the English words find an answer too', async () => {
@@ -137,7 +139,7 @@ describe('the help page', () => {
   it('while the salon is still a draft: the answers about registering (what the video shows, the licence, the pin)', () => {
     state.shop = shop('OWNER', 'DRAFT')
     open('/help')
-    expect(screen.getByRole('button', { name: 'Write to us' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start chat' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Registering your salon' })).toBeInTheDocument()
     expect(screen.getByText('What should the salon video show?')).toBeInTheDocument()
     expect(screen.getByText(/tap “Use my location”/)).toBeInTheDocument()
@@ -162,15 +164,6 @@ describe('the help page', () => {
 })
 
 describe('Call us and WhatsApp us, for everyone', () => {
-  it('on the Write to us form too (every direct "Write to us" lands there), the subject in the WhatsApp text', () => {
-    state.shop = { ...shop('BARBER'), shopCode: 482913 } as Shop
-    open('/help?write=1&about=Booking+SB7K3Q9X')
-    expect(screen.getByLabelText('Your message')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
-    const text = new URL(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href')!).searchParams.get('text')
-    expect(text).toBe('Hello Clozest, I need help. Screen: Booking SB7K3Q9X. Shop code: 482913')
-  })
-
   it('only the name missing: says the name (not the email), "Add my name"', () => {
     useSession.setState({ status: 'signedIn', user: { ...USER, name: null } })
     open('/help')
@@ -192,13 +185,13 @@ describe('Call us and WhatsApp us, for everyone', () => {
   const whatsapp = () => screen.getByRole('link', { name: 'WhatsApp us' })
   const typed = () => new URL(whatsapp().getAttribute('href')!).searchParams.get('text')
 
-  it('at the top of Need help, before Write to us; the WhatsApp message names the screen and the shop code', () => {
+  it('right under the chat; the WhatsApp message names the screen and the shop code', () => {
     state.shop = { ...shop('OWNER'), shopCode: 482913 } as Shop
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
     expect(call()).toHaveAttribute('href', 'tel:+916301647629')
     expect(whatsapp().getAttribute('href')!.startsWith('https://wa.me/916301647629?text=')).toBe(true)
     expect(typed()).toBe('Hello Clozest, I need help. Screen: Walk-in. Shop code: 482913')
-    expect(call().compareDocumentPosition(screen.getByRole('button', { name: 'Write to us' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Start chat' }).compareDocumentPosition(call()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByText('Tell us your shop code: 482913')).toBeInTheDocument()
   })
 
@@ -207,20 +200,20 @@ describe('Call us and WhatsApp us, for everyone', () => {
     open('/help?from=%2Fwelcome%2Femail')
     expect(call()).toBeInTheDocument()
     expect(screen.getByText('Writing to us needs your email')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Write to us' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Start chat' })).not.toBeInTheDocument()
     // Nothing is asked of the backend for someone who can't use it yet
     expect(state.mine).not.toHaveBeenCalled()
     expect(screen.queryByRole('link', { name: /My requests/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Add my email' }))
     expect(screen.getByTestId('where')).toHaveTextContent('/welcome/email')
-    // After the email step: the message form here, not the step again
+    // After the email step: the chat (through Write to us), not the step again
     expect(localStorage.getItem('adp.returnTo')).toBe('/help?from=%2Fwelcome%2Femail&write=1')
   })
 
-  it('a link straight to the form while the email isn\'t verified: no form, the reason, and Call us', () => {
+  it('a link straight to the chat while the email isn\'t verified: no chat, the reason, and Call us', () => {
     useSession.setState({ status: 'signedIn', user: { ...USER, emailVerified: false } })
     open('/help?write=1&about=Walk-in')
-    expect(screen.queryByLabelText('Your message')).not.toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent('/help?write=1')
     expect(screen.getByText('Writing to us needs your email')).toBeInTheDocument()
     expect(typed()).toBe('Hello Clozest, I need help. Screen: Walk-in')
   })
@@ -233,45 +226,5 @@ describe('Call us and WhatsApp us, for everyone', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByTestId('where')).toHaveTextContent('/signin')
     expect(state.mine).not.toHaveBeenCalled()
-  })
-})
-
-describe('the form never loses what was typed', () => {
-  it('a link fills subject and message when nothing was typed', async () => {
-    open('/help?about=Booking+SB7K3Q9X&text=SB7K3Q9X+%C2%B7+4%3A00+PM')
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Booking SB7K3Q9X')
-    expect(screen.getByLabelText('Your message')).toHaveValue('SB7K3Q9X · 4:00 PM')
-  })
-
-  it('their own draft stays; they choose whether to start the linked one', async () => {
-    localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Payout', message: 'My payout has not come.' }))
-    open('/help?about=Walk-in&write=1')
-    expect(screen.getByLabelText('Your message')).toHaveValue('My payout has not come.')
-    expect(screen.getByText("You had started a message before: it's kept below.")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Start a new one about “Walk-in” (clears the one below)' }))
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Walk-in')
-    expect(screen.getByLabelText('Your message')).toHaveValue('')
-  })
-
-  it('Keep mine keeps it; a draft that is only what the app filled in is replaced without asking', async () => {
-    localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Payout', message: 'My payout has not come.' }))
-    const first = open('/help?about=Walk-in')
-    fireEvent.click(screen.getByRole('button', { name: 'Keep mine' }))
-    expect(screen.queryByText("You had started a message before: it's kept below.")).not.toBeInTheDocument()
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Payout')
-    first.unmount()
-
-    localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Walk-in', message: '', auto: { subject: 'Walk-in', message: '' } }))
-    open('/help?about=Offers')
-    expect((await screen.findByLabelText("What's it about? (optional)"))).toHaveValue('Offers')
-    expect(screen.queryByText("You had started a message before: it's kept below.")).not.toBeInTheDocument()
-  })
-
-  it('the hub says Continue your message when one is waiting, and opens it as it was', () => {
-    localStorage.setItem('pd.helpDraft.u1', JSON.stringify({ subject: 'Payout', message: 'My payout has not come.' }))
-    open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
-    fireEvent.click(screen.getByRole('button', { name: 'Continue your message' }))
-    expect(screen.getByLabelText('Your message')).toHaveValue('My payout has not come.')
-    expect(screen.queryByText("You had started a message before: it's kept below.")).not.toBeInTheDocument()
   })
 })

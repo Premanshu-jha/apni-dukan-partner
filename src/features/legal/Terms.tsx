@@ -27,8 +27,8 @@ export function Terms() {
           <li>You sign in with your own mobile number, and keep your phone and codes safe.</li>
           <li>You must be 18 or over to register a salon.</li>
           <li>
-            A salon goes live only after the Clozest field team visits and approves it. The details, photos, video and
-            documents you give must be true and your salon's own.
+            A salon goes live only after a person at Clozest checks its photos and video and approves it. The details,
+            photos, video and any documents you give must be true and your salon's own.
           </li>
           <li>
             The owner decides who helps run the salon in the app (helpers and barbers) and is responsible for what they
@@ -43,8 +43,9 @@ export function Terms() {
           <li>Keep your hours, services and prices up to date, and honour the bookings you accept.</li>
           <li>Use customers' names and booking details only to serve their bookings.</li>
           <li>
-            When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your
-            salon, to your customers who said yes.
+            You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When
+            your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your
+            customers who use it.
           </li>
         </ul>
       </Section>
@@ -58,7 +59,7 @@ export function Terms() {
               {planPrice('pro')} a month
             </strong>
             , paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives
-            everything in Clozest Pro, with up to 150 WhatsApp messages a month.
+            everything in Clozest Pro.
           </li>
           <li>
             If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free:
@@ -71,10 +72,21 @@ export function Terms() {
             already made stay.
           </li>
           <li>
-            Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and a paid
-            month of Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead.
-            Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp
-            messages.
+            Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once
+            from Clozest's number, naming your salon, with your link to book in the Clozest app. It doesn't go to
+            customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and
+            Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest
+            Grow and Pro, in the Clozest app.
+          </li>
+          <li>
+            Tick the WhatsApp box only when the customer has said yes to the question shown in the app, never for
+            anyone under 18, and type only the customer's own number, as they give it. Clozest may hold or stop your
+            salon's WhatsApp thank-yous if the ticks look wrong.
+          </li>
+          <li>
+            The line you add to Clozest's come-back reminders and birthday wishes is your salon's own words and your
+            responsibility: it must be true and lawful, with no links, phone numbers or anything offensive. Clozest may
+            remove it.
           </li>
           <li>
             You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller

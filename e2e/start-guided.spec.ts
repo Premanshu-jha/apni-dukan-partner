@@ -105,7 +105,7 @@ test('Before you start: "not at my salon now" says it can wait with nothing lost
   const points = page.getByRole('list', { name: 'Before you start' }).getByRole('listitem')
   await expect(points).toHaveCount(3)
   await expect(points.nth(0)).toContainText('Be at your salon')
-  await expect(page.getByText(/about 10 minutes\. Each step is saved when you finish it/)).toBeVisible()
+  await expect(page.getByText('Each step is saved when you finish it, so you can stop and come back.')).toBeVisible()
 
   await page.getByRole('button', { name: "I'm not at my salon now" }).click()
   await expect(page.getByText('No problem')).toBeVisible()

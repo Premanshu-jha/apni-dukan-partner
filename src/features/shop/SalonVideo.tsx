@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { CameraTroubleSheet, type CameraTrouble } from '../../components/LiveCamera'
+import { LiveVideo, VIDEO_KEEP_FROM, type Recorded } from '../../components/LiveVideo'
 import { useVideoLink, videoApi } from '../../api/shop'
 import { isApiError } from '../../api/errors'
 import { useLeaveGuard } from '../../lib/leaveGuard'
@@ -27,6 +29,8 @@ interface Picked {
   type: string
   /** null: the phone couldn't read the length and the owner chose to upload anyway. */
   seconds: number | null
+  /** Recorded with the app's own camera. */
+  fromCamera?: boolean
 }
 
 /**
@@ -52,21 +56,31 @@ export function SalonVideo({
   save,
   onBusy,
   kirana = false,
+  live = false,
 }: {
   fileId: string | null
-  save: (fileId: string, signal: AbortSignal) => Promise<void>
+  /** fromCamera: recorded with the app's own camera (a salon's; what the app says, nothing depends on it). */
+  save: (fileId: string, signal: AbortSignal, fromCamera?: boolean) => Promise<void>
   onBusy?: (busy: boolean) => void
+  /**
+   * A salon's sign-up (4.13): recorded in the app only, no gallery, with who sees it first. A kirana keeps the phone's
+   * own camera and the gallery, as before.
+   */
+  live?: boolean
   /** A kirana's shop video: the same upload, its own words (the shelves and the counter). */
   kirana?: boolean
 }) {
   const t = useT()
   const recordInput = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLParagraphElement>(null)
   const galleryInput = useRef<HTMLInputElement>(null)
   const [picked, setPicked] = useState<Picked | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [progress, setProgress] = useState(0)
   const [message, setMessage] = useState<string | null>(null)
   const [replacing, setReplacing] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [trouble, setTrouble] = useState<CameraTrouble | null>(null)
   const state = useRef<Progress>({ held: null, sent: false, fileId: null })
   const abort = useRef<AbortController | null>(null)
 
@@ -136,6 +150,22 @@ export function SalonVideo({
     await send(next)
   }
 
+  /** A video recorded in the app: checked like a picked one (the length the backend takes), then sent. */
+  async function recordedVideo(r: Recorded) {
+    setRecording(false)
+    setMessage(null)
+    state.current = { held: null, sent: false, fileId: null }
+    const type = videoTypeOf({ type: r.type })
+    const problem = videoProblem({ type, size: r.blob.size, seconds: r.seconds })
+    if (problem) {
+      setMessage(problem)
+      return
+    }
+    const next = { file: r.blob, type: type!, seconds: r.seconds, fromCamera: true }
+    setPicked(next)
+    await send(next)
+  }
+
   async function send(p: Picked) {
     const controller = new AbortController()
     abort.current = controller
@@ -173,7 +203,7 @@ export function SalonVideo({
         }
       }
       setPhase('saving')
-      await save(st.fileId!, controller.signal)
+      await save(st.fileId!, controller.signal, p.fromCamera)
       state.current = { held: null, sent: false, fileId: null }
       setPicked(null)
       setReplacing(false)
@@ -216,10 +246,12 @@ export function SalonVideo({
   return (
     <Card className="flex flex-col gap-3">
       <div>
-        <p className="font-medium">{t(kirana ? 'shop.videoTitleKirana' : 'shop.videoTitle')}</p>
-        <p className="text-sm text-muted">
-          {t('shop.videoLengthNote', { min: VIDEO_MIN_SECONDS, max: VIDEO_MAX_SECONDS })}
-        </p>
+        <p ref={titleRef} tabIndex={-1} className="font-medium outline-none">{live ? t('sign.videoTitle') : t(kirana ? 'shop.videoTitleKirana' : 'shop.videoTitle')}</p>
+        {!live && (
+          <p className="text-sm text-muted">
+            {t('shop.videoLengthNote', { min: VIDEO_MIN_SECONDS, max: VIDEO_MAX_SECONDS })}
+          </p>
+        )}
       </div>
       {fileId && !replacing && (
         <>
@@ -229,7 +261,64 @@ export function SalonVideo({
           </Button>
         </>
       )}
-      {showPickers && (
+      {showPickers && live && (
+        <>
+          <div className="flex items-start gap-3 rounded-2xl border border-brand/45 bg-surface p-4">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-6 w-6 shrink-0 text-link" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            <div className="min-w-0">
+              <p className="font-semibold">{t('sign.videoOnlyUs')}</p>
+              <p className="mt-0.5 text-sm text-muted">{t('sign.videoWhy')}</p>
+            </div>
+          </div>
+          <ol className="flex flex-col gap-2">
+            {['sign.video1', 'sign.video2', 'sign.video3'].map((k, i) => (
+              <li key={k} className="flex items-center gap-3">
+                <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised font-semibold text-link">
+                  {i + 1}
+                </span>
+                <span className="min-w-0">{t(k)}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm">{t('sign.videoLength', { min: VIDEO_KEEP_FROM, max: VIDEO_MAX_SECONDS })}</p>
+          <p className="text-sm text-muted">{t('shop.videoHowSteady')}</p>
+          <p className="text-sm text-muted">{t('shop.videoHowFaces')}</p>
+          <Button variant={fileId ? 'secondary' : 'primary'} disabled={busy} onClick={() => setRecording(true)}>
+            {t('sign.videoStart')}
+          </Button>
+          {fileId && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                reset()
+                setReplacing(false)
+              }}
+            >
+              {t('shop.videoKeepCurrent')}
+            </Button>
+          )}
+        </>
+      )}
+      {recording && (
+        <LiveVideo
+          onKeep={(r) => {
+            void recordedVideo(r)
+            window.setTimeout(() => titleRef.current?.focus(), 0)
+          }}
+          onClose={(why) => {
+            setRecording(false)
+            if (why) setTrouble(why)
+            // The camera is gone: focus goes to this video's title, not to the page's top
+            else window.setTimeout(() => titleRef.current?.focus(), 0)
+          }}
+        />
+      )}
+      <CameraTroubleSheet trouble={trouble} onRetry={() => setRecording(true)} onClose={() => setTrouble(null)} />
+      {showPickers && !live && (
         <>
           <ol className="list-decimal space-y-1 pl-5 text-sm">
             <li>{t('shop.videoHowSideways')}</li>

@@ -1,4 +1,3 @@
-import { useWhatsAppLive } from '../../api/whatsapp'
 import { useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
@@ -215,9 +214,8 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
       : { name: '', minutes: '30', rupees: '', from: false, returnDays: '14', icon: null },
   )
   const [form, setForm] = useState<Form>(start)
-  // Grow and Pro: the come-back reminder on WhatsApp and after the customer's own gap (V01's two lines)
+  // Grow and Pro: the come-back reminder after the customer's own gap (in the app only since 21 Dec)
   const ownGap = usePlanFeatures().sees('OWN_GAP')
-  const waLive = useWhatsAppLive(ownGap) === true
   // Something typed or picked: the sheet's Help asks before the sheet (and this) goes
   const dirty = (Object.keys(start) as Array<keyof Form>).some((k) => form[k] !== start[k])
   const [touched, setTouched] = useState(false)
@@ -270,7 +268,6 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
         {ownGap && (
           <>
             {/* Only once WhatsApp goes out (backend #132: not set up yet, nothing is sent) */}
-            {waLive && <p className="text-sm text-muted">{t('setup.returnHintWa')}</p>}
             <p className="text-sm text-muted">{t('setup.returnHintOwnGap')}</p>
           </>
         )}

@@ -26,6 +26,9 @@ export default defineConfig({
     // The app talks to this address; every request to it is answered by the fake backend.
     geolocation: { latitude: 28.627, longitude: 77.372, accuracy: 30 },
     permissions: ['geolocation'],
+    // A salon's sign-up photos and video are taken with the app's own camera: Chromium's made-up camera and microphone,
+    // allowed without asking (a test that needs a refusal says so itself)
+    launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
   },
   projects: [
     { name: 'salon', testIgnore: KIRANA_SPECS, use: { baseURL: `http://localhost:${PORT}` } },

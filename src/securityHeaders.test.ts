@@ -33,7 +33,7 @@ describe('the security headers and R2', () => {
     expect(headers['Permissions-Policy']).toContain('payment=(self "https://api.razorpay.com")')
     // On Railway (Caddy): that value in backticks, so its quotes don't split it; the others as before
     const caddy = caddyHeaders(headers)
-    expect(caddy).toContain('\tPermissions-Policy `geolocation=(self), camera=(), microphone=(), payment=(self "https://api.razorpay.com")')
+    expect(caddy).toContain('\tPermissions-Policy `geolocation=(self), camera=(self), microphone=(self), payment=(self "https://api.razorpay.com")')
     expect(caddy).toContain('\tX-Content-Type-Options "nosniff"')
     // With Turnstile on, both
     const withTurnstile = securityHeaders({ VITE_API_URL: 'https://api.example.com', VITE_TURNSTILE_SITE_KEY: 'k' })['Content-Security-Policy']

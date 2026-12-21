@@ -1,0 +1,14 @@
+{
+  "month": "Months",
+  "year": "Year",
+  "so": "₹{amount} so far in {year}",
+  "whole": "₹{amount} in {year}",
+  "best": "Best month",
+  "avg": "A usual month",
+  "prev": "Previous year",
+  "next": "Next year",
+  "since": "You joined Clozest in {month}, so the year starts there.",
+  "few": "The year shows once 2 months are complete.",
+  "moreSame": "{from} to {to}: ₹{diff} more than last year",
+  "lessSame": "{from} to {to}: ₹{diff} less than last year"
+}

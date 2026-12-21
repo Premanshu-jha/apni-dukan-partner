@@ -205,10 +205,11 @@
   "You've written a lot in the last hour. We'll read those first.": "You've written a lot in the last hour. We'll read those first.",
   "Your account changed since the codes were sent. Send the codes again.": "Your account changed since the codes were sent. Send the codes again.",
   "Your address isn't verified yet: change it yourself in Salon details.": "Your address isn't verified yet: change it yourself in Salon details.",
-  "Your address was verified by our field team, so only they can change it. Ask them with Request address change.": "Your address was verified by our field team, so only they can change it. Ask them with Request address change.",
+  "Your address was checked by our team, so only we can change it. Ask us with Request address change.": "Your address was checked by our team, so only we can change it. Ask us with Request address change.",
   "Your barber profile isn't active in this salon.": "Your barber profile isn't active in this salon.",
   "Your salon isn't open at any time left in these dates.": "Your salon isn't open at any time left in these dates.",
-  "Your salon's free trial starts when our field team approves it. Nothing to pay until then.": "Your salon's free trial starts when our field team approves it. Nothing to pay until then.",
+  "Your salon's free trial starts when our team approves it. Nothing to pay until then.": "Your salon's free trial starts when our team approves it. Nothing to pay until then.",
+  "Your salon's free trial starts once our team approves it.": "Your salon's free trial starts once our team approves it.",
   "Your salon's subscription changed just now. Check the page again.": "Your salon's subscription changed just now. Check the page again.",
   "Your shop is closed": "Your shop is closed",
   "Your shop is suspended": "Your shop is suspended",
@@ -264,5 +265,13 @@
   "must be 2 to 200 characters": "must be 2 to 200 characters",
   "is too large": "is too large",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.",
-  "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again."
+  "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again.",
+  "Take the photos we sent back again first.": "Take the photos we sent back again first.",
+  "Add 2 photos of the inside of your salon first.": "Add 2 photos of the inside of your salon first.",
+  "Pick your salon's level first.": "Pick your salon's level first.",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "You don't need a trade licence on Clozest any more. Nothing to add here.",
+  "must be one line": "must be one line",
+  "can't have a link or a web or email address": "can't have a link or a web or email address",
+  "can't have a phone number or 6 or more digits": "can't have a phone number or 6 or more digits",
+  "needed with a brand level": "needed with a brand level"
 }

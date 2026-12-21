@@ -16,7 +16,7 @@ import { useNow } from '../../lib/useNow'
 import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
-import { kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
+import { askedHere, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
 
@@ -172,6 +172,12 @@ export function AppointmentSheet({
               </p>
             </>
           )}
+          {/* The customer chose the barber (design 2.13); kept when the salon gave it to someone else */}
+          {!block && a.requestedStaffName && (
+            <p className="my-2 rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-bg p-3 font-semibold break-words">
+              {t('barber.askedLong', { name: a.requestedStaffName })}
+            </p>
+          )}
           {a.cancelReason && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
           {a.status === 'IN_SERVICE' && a.startedWithCode === false && <p className="text-muted">{t('day.startedWithoutCode')}</p>}
           {a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
@@ -283,6 +289,12 @@ export function AppointmentSheet({
           />
         ) : mode === 'reassign' ? (
           <div className="flex flex-col gap-3">
+            {/* Giving away the barber the customer asked for: we tell the customer, who can keep, move or cancel (2.14) */}
+            {askedHere(a) && (
+              <p className="rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-bg p-3 text-sm break-words">
+                {t('barber.giveWarn', { customer: whoText(a), name: a.requestedStaffName! })}
+              </p>
+            )}
             <p className="text-sm text-muted">
               {walkInInChair
                 ? t('day.reassignInChair')

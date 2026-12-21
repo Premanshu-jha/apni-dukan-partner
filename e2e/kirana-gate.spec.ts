@@ -41,7 +41,7 @@ test('with the switch on, Start says "shop", and a salon is registered after "Wh
   // "Before you start" for the kind picked: a salon
   await expect(page).toHaveURL(/\/register\/ready$/)
   await expect(page.getByText('Be at your salon')).toBeVisible()
-  await expect(page.getByText('Keep your trade licence handy')).toBeVisible()
+  await expect(page.getByText('Nobody has to visit you')).toBeVisible()   // a salon: no papers, no visit
   await page.getByRole('button', { name: "I'm at my salon. Let's start" }).click()
   await expect(page).toHaveURL(/\/register$/)
   await expect(page.getByText('Registering a Salon / barber shop')).toBeVisible()

@@ -92,8 +92,7 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'details', group: 'account', roles: OWNER, to: '/setup/details',
     words: { salon: TAB_SALON, details: 'setup.rowDetails', edit: 'common.edit', more: TAB_MORE } },
   { id: 'photos', group: 'account', roles: OWNER, to: '/setup/photos', words: { salon: TAB_SALON, photos: 'setup.rowPhotos' } },
-  { id: 'licence', group: 'account', roles: OWNER, to: '/setup/document',
-    words: { salon: TAB_SALON, licence: 'setup.rowLicence', pick: 'shop.licenceTakePhotoOrPdf' } },
+  // No trade licence is asked for any more (api.md 5): its two answers are gone
   { id: 'address', group: 'account', roles: OWNER, to: '/setup/details',
     words: { salon: TAB_SALON, details: 'setup.rowDetails', request: 'profile.requestAddressChange' } },
   { id: 'phone', group: 'account', roles: ALL, to: '/profile/phone', words: { more: TAB_MORE, mobile: 'profile.mobile', change: 'common.change' } },
@@ -112,7 +111,6 @@ export const HOWTOS: readonly HowTo[] = [
  */
 export const EARLY_HOWTOS: readonly HowTo[] = [
   { id: 'regVideo', group: 'registering', roles: ALL, to: '/register/photos' },
-  { id: 'regLicence', group: 'registering', roles: ALL, to: '/register/photos' },
   { id: 'regPin', group: 'registering', roles: ALL, to: '/register', words: { useLocation: 'register.useMyLocation' } },
   { id: 'regAfter', group: 'registering', roles: ALL, to: '/register/review' },
   { id: 'regSentBack', group: 'registering', roles: ALL, to: '/register/review', words: { review: 'register.reviewTitle' } },

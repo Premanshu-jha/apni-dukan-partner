@@ -16,9 +16,7 @@ import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { unsavedWarning } from '../../lib/unsaved'
 import { can } from '../../lib/roles'
 import { normalizePhone } from '../../lib/phone'
-import { usePlanFeatures } from '../subscription/features'
 import { useNumberState, whatsAppKeys } from '../../api/whatsapp'
-import { NO_PICK, type BirthdayPick } from '../customers/Birthday'
 import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
 import { walkInPricing, type WalkInPricing } from '../../api/pro'
 import { BUSINESS } from '../../lib/business'
@@ -82,8 +80,6 @@ export function WalkIn() {
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
   const [phone, setPhone] = useState('')
   const [whatsappOk, setWhatsappOk] = useState(false)
-  // The birthday picked under the tick (or under a number's yes without one): month first, then the day
-  const [birthday, setBirthday] = useState<BirthdayPick>(NO_PICK)
   const [phoneError, setPhoneError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,10 +95,9 @@ export function WalkIn() {
   const unsaved = chosenIds.length > 0 || name.trim() !== '' || phone.trim() !== '' || staffId !== null
   // The number as it is stored (10 digits), or null while it isn't a mobile number yet
   const mobile = normalizePhone(phone)
-  // Grow and Pro: the WhatsApp tick and the typed number's state (none on Start, nor while the plan isn't known)
-  const plan = usePlanFeatures()
-  const wa = plan.sees('WHATSAPP')
-  const number = useNumberState(mobile, wa)
+  // The WhatsApp thank-you is on every plan (Premanshu, 21 Dec): the typed number's state is read on every plan, and
+  // the backend says whether WhatsApp is set up (`available`)
+  const number = useNumberState(mobile, true)
 
   const active = services.data?.filter((s) => s.active) ?? []
   // A service the owner switched off meanwhile drops out of the choice (it can't be booked any more).
@@ -176,7 +171,7 @@ export function WalkIn() {
     try {
       // The total shown goes with it (the usual prices when the offer couldn't be checked): if the price now differs,
       // nothing is added (409 PRICE_CHANGED) and the screen says the new total
-      const added = await dayApi.addWalkIn(key.current, {
+      await dayApi.addWalkIn(key.current, {
         serviceIds: picked,
         staffId,
         name: name.trim() || null,
@@ -184,14 +179,14 @@ export function WalkIn() {
         ...(later ? { startAt: later } : {}),
         // Sent only when typed (an older backend refuses fields it doesn't know); the WhatsApp fields only as the tick
         // shown asks (none on Start or before the number's state is known: the number keeps what it had)
-        ...(mobile ? { phone: mobile, ...(wa ? walkInWaFields(number.data, whatsappOk, birthday) : {}) } : {}),
+        ...(mobile ? { phone: mobile, ...walkInWaFields(number.data, whatsappOk) } : {}),
       })
       refreshSalonWork(qc, [salonKeys.customers])
       void qc.invalidateQueries({ queryKey: whatsAppKeys.numbers })
-      // Kept for later: Today says once what to tell the customer (the time, with whom, and whether WhatsApp reminds them)
+      // Kept for later: Today says once what to tell the customer (the time and with whom; no WhatsApp reminder any more)
       navigate('/salon/day', {
         replace: true,
-        ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name, wa: Boolean(added?.whatsAppReminderAt) } } } : {}),
+        ...(later && option ? { state: { walkInKept: { time: laterTime, name: option.name } } } : {}),
       })
     } catch (e) {
       if (isApiError(e, 'PRICE_CHANGED')) {
@@ -428,29 +423,20 @@ export function WalkIn() {
                 disabled={held}
                 error={phoneError ?? undefined}
                 onChange={(e) => {
-                  // The yes was for the number they gave: a changed number unticks it (Pooja's rule) and clears the birthday
-                  if (normalizePhone(e.target.value) !== mobile) {
-                    setWhatsappOk(false)
-                    setBirthday(NO_PICK)
-                  }
+                  // The yes was for the number they gave: a changed number unticks it (Pooja's rule)
+                  if (normalizePhone(e.target.value) !== mobile) setWhatsappOk(false)
                   setPhone(e.target.value)
                   setPhoneError(null)
                 }}
               />
               {/* Busy lookups (one count for both): one line, under the WhatsApp part when it shows; its Try again asks both */}
-              <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && wa && isApiError(number.error, 'SERVICE_BUSY'))} />
-              {/* Only with a number, on Grow and Pro: the customer's own yes, asked first (none on Start) */}
-              {mobile && wa && (
+              <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && isApiError(number.error, 'SERVICE_BUSY'))} />
+              {/* Only with a number, on every plan: the customer's own yes to the one thank-you, asked first */}
+              {mobile && (
                 <WalkInWhatsApp
                   number={{ data: number.data, isPending: number.isPending, isError: number.isError, error: number.error, refetch: () => { void number.refetch(); if (loyalty.busy) loyalty.retry() } }}
                   ticked={whatsappOk}
-                  onTick={(on) => {
-                    setWhatsappOk(on)
-                    // No birthday is kept without the yes
-                    if (!on) setBirthday(NO_PICK)
-                  }}
-                  pick={birthday}
-                  onPick={setBirthday}
+                  onTick={setWhatsappOk}
                   disabled={held}
                 />
               )}

@@ -7,8 +7,11 @@ import { retryBusy, retryDelay } from './errors'
  * and the month's WhatsApp count. The app shows what the plan has; the backend checks again (409 PLAN_FEATURE).
  */
 
-/** The version of the walk-in tick's words on screen (`day.walkInWaOk`), sent with `whatsappOk: true` (api.md 1.1). */
-export const WA_WORDS = '2026-12-17'
+/**
+ * The version of the walk-in tick's words on screen (`day.walkInWaOk`: one thank-you, 21 Dec), sent with
+ * `whatsappOk: true` (api.md 1.1). The backend's CustomerStore.WORDS_CURRENT moves to it in the same release.
+ */
+export const WA_WORDS = '2026-12-21'
 
 /**
  * A number's WhatsApp state at this salon: YES (under the current words), YES_OLD_WORDS (the first words: reminders
@@ -48,7 +51,7 @@ export interface CustomerWhatsApp {
   canAddBirthday: boolean
 }
 
-/** GET /salon/whatsapp/month (api.md 1.5): cap Grow and the free trial 150, a paid Pro month 300, Start 0; restarts on the 1st (India time) */
+/** GET /salon/whatsapp/month (api.md 1.5): `cap` is 0 on every plan since 21 Dec 2026 (no monthly count); restarts on the 1st (India time) */
 export interface WhatsAppMonth {
   used: number
   cap: number
@@ -73,7 +76,8 @@ export const whatsAppKeys = {
 
 export const whatsAppApi = {
   /** The phone goes in the body, never in a URL (api.md §0) */
-  number: (phone: string) => api<NumberState>('POST', `${S}/walk-ins/number`, { body: { phone } }),
+  number: (phone: string) => // waWords: the words of the tick this app shows; without today's, the server offers no tick (older apps' words promise reminders that no longer go)
+  api<NumberState>('POST', `${S}/walk-ins/number`, { body: { phone, waWords: WA_WORDS } }),
   customer: (id: string) => api<CustomerWhatsApp>('GET', `${S}/customers/${encodeURIComponent(id)}/whatsapp`),
   setBirthday: (id: string, b: Birthday) =>
     api<CustomerWhatsApp>('PUT', `${S}/customers/${encodeURIComponent(id)}/birthday`, { body: { month: b.month, day: b.day } }),
@@ -136,4 +140,36 @@ export function daysIn(month: number): number {
 export function nextMonthStart(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`
+}
+
+/**
+ * The salon's own line in its in-app come-back reminder and birthday wish (api.md 3, "The salon's own line"): one line,
+ * at most 100 characters, no link, web or email address and no run of 6 digits. Added after each message's text when it
+ * goes, so a change counts for every message not sent yet. `plan`: the salon's plan has these messages (Grow, Pro).
+ */
+export interface MessageLines {
+  comeBack: string | null
+  birthday: string | null
+  plan: boolean
+}
+export const LINE_MAX = 100
+export const messageLinesKey = ['salon', 'message-lines'] as const
+export const linesApi = {
+  /** Owner and helpers. */
+  get: () => api<MessageLines>('GET', '/api/v1/salon/message-lines'),
+  /** Owner: a field left out stays, "" removes it. 400 VALIDATION_FAILED naming the field; 409 PLAN_FEATURE on Start. */
+  put: (lines: { comeBack?: string; birthday?: string }) => api<MessageLines>('PUT', '/api/v1/salon/message-lines', { body: lines }),
+}
+export function useMessageLines(enabled = true) {
+  return useQuery({ queryKey: messageLinesKey, queryFn: linesApi.get, enabled, retry: retryBusy, retryDelay })
+}
+
+/**
+ * What the backend refuses in a line, said before sending (SalonWhatsApp.line; the backend checks again): a link or a
+ * web or email address, or 6 or more digits with at most two spaces, brackets, dots, plus or dash between them.
+ */
+export function lineProblem(line: string): 'link' | 'phone' | null {
+  if (/https?:|www\.|\b[\p{L}\p{N}-]+\.(?:com|in|net|org|co|io|me|app|info|biz|link|ly|to|xyz|shop|online|site)\b|\S@\S/iu.test(line)) return 'link'
+  if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(line)) return 'phone'
+  return null
 }

@@ -7,6 +7,8 @@ import { salonShifts } from '../../lib/salonHours'
 import { fileApi, useShop } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
+import { LineIcon } from '../../components/LineIcon'
+import { ServiceIcon } from '../../components/ServiceIcon'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
@@ -18,6 +20,7 @@ import { loginText } from './Staff'
 import { useSession } from '../../store/session'
 import { unsavedWarning, useReportUnsaved, useUnsavedParts } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
+import { serviceName } from '../../lib/serviceName'
 
 /** Every change on this page reloads the barber list, so the next change sends the newest version. */
 function useAfterChange() {
@@ -56,6 +59,7 @@ export function StaffDetail() {
         {/* Barbers' sign-in phones come only to the owner */}
         {edit && <Login s={s} edit={edit} onDirty={report} />}
         <Skills s={s} edit={edit} onDirty={report} />
+        <BestAt s={s} edit={shop.myRole === 'OWNER'} />
         <Hours s={s} edit={edit} onDirty={report} />
         {shop.myRole === 'OWNER' && <RemoveBarber s={s} />}
       </Fragment>
@@ -200,14 +204,41 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   )
 }
 
+/**
+ * His photo. Customers now choose a barber by it, so without one the page says so (asked for, never forced), and it
+ * always says to ask him first: it is his face that customers see.
+ */
 function StaffPhoto({ s }: { s: Staff }) {
   const t = useT()
   const after = useAfterChange()
+  const [removing, setRemoving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // The hint promises "if he changes his mind, remove it", so the button is here (the photo can be added again)
+  async function removePhoto() {
+    setRemoving(true)
+    setError(null)
+    try {
+      await setupApi.setPhoto(s.id, null)
+      await after()
+    } catch (e) {
+      setError(explain(e))
+    } finally {
+      setRemoving(false)
+    }
+  }
   return (
-    <Card>
+    <Card className="flex flex-col gap-3">
+      {!s.photoFileId && (
+        <div className="flex items-start gap-3 rounded-2xl border border-line bg-raised p-3 text-sm">
+          <span className="mt-0.5 text-link">
+            <LineIcon name="camera" />
+          </span>
+          <p className="min-w-0 break-words">{t('barber.photoWhy', { name: s.name })}</p>
+        </div>
+      )}
       <PhotoPicker
         label={t('setup.photoLabel')}
-        hint={t('setup.photoHint')}
+        hint={t('barber.photoOk', { name: s.name })}
         capture="environment"
         fileId={s.photoFileId}
         upload={async (photo) => {
@@ -216,6 +247,12 @@ function StaffPhoto({ s }: { s: Staff }) {
           await after()
         }}
       />
+      {s.photoFileId && (
+        <Button variant="secondary" busy={removing} onClick={removePhoto}>
+          {t('barber.photoRemove')}
+        </Button>
+      )}
+      {error && <ErrorBanner message={error} />}
     </Card>
   )
 }
@@ -303,7 +340,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
                   checked={picked.includes(v.id)}
                   onChange={() => setPicked((p) => (p.includes(v.id) ? p.filter((x) => x !== v.id) : [...p, v.id]))}
                 />
-                {v.name}
+                {serviceName(v.name)}
                 {!v.active && <span className="text-xs text-muted">{t('setup.switchedOff')}</span>}
               </label>
             </li>
@@ -318,6 +355,97 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
       {saved && !error && <Banner tone="good">{saved}</Banner>}
+    </Card>
+  )
+}
+
+/** The most "Best at" services a barber has (SetBestAt in the backend). */
+const BEST_MAX = 3
+
+/**
+ * "Best at": up to 3 of the services he does, tapped and saved at once (design 2.15 to 2.17). Customers see them when
+ * they choose a barber. The owner picks; a helper sees them. A 4th tap does nothing but say why; two phones at once:
+ * the second save is refused (STAFF_CHANGED) and the page shows the list as it is now.
+ */
+function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
+  const t = useT()
+  const services = useServices()
+  const after = useAfterChange()
+  const [error, setError] = useState<string | null>(null)
+  const [full, setFull] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  // Only services he does and that are on: the backend takes nothing else
+  const list = services.data?.filter((v) => v.active && s.serviceIds.includes(v.id)) ?? []
+  const picked = (s.bestAt ?? []).filter((id) => list.some((v) => v.id === id))
+  async function toggle(id: string) {
+    if (busy) return
+    const on = picked.includes(id)
+    if (!on && picked.length >= BEST_MAX) {
+      setFull(true)
+      return
+    }
+    setFull(false)
+    setError(null)
+    setBusy(id)
+    try {
+      await setupApi.setBestAt(s.id, s.version, on ? picked.filter((x) => x !== id) : [...picked, id])
+    } catch (e) {
+      setError(isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))
+    } finally {
+      setBusy(null)
+      await after()
+    }
+  }
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-semibold">{t('barber.bestAt')}</h2>
+        {list.length > 0 && (
+          <span className={`shrink-0 text-sm font-semibold ${picked.length >= BEST_MAX ? 'text-link' : 'text-muted'}`}>{t('barber.bestCount', { count: picked.length })}</span>
+        )}
+      </div>
+      {services.isPending ? (
+        <Loading />
+      ) : list.length === 0 ? (
+        <p className="text-sm text-muted">{t('barber.bestNoServices', { name: s.name })}</p>
+      ) : (
+        <>
+          <p className="text-sm text-muted">{t('barber.bestHint')}</p>
+          <div role="group" aria-label={t('barber.bestAt')} className="grid grid-cols-3 gap-2">
+            {list.map((v) => {
+              const on = picked.includes(v.id)
+              const quiet = !on && picked.length >= BEST_MAX
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={!edit}
+                  aria-busy={busy === v.id || undefined}
+                  onClick={() => void toggle(v.id)}
+                  className={`relative flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-1 py-3 text-center text-sm leading-tight ${
+                    on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : `border-line bg-bg ${quiet ? 'text-muted' : ''}`
+                  }`}
+                >
+                  <ServiceIcon service={v} size={28} className={on ? '' : quiet ? 'text-muted' : 'text-link'} />
+                  <span className="max-w-full [overflow-wrap:anywhere]">{serviceName(v.name)}</span>
+                  {on && (
+                    <span aria-hidden className="absolute top-1.5 right-1.5">
+                      <LineIcon name="check" size={18} />
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          {full && (
+            <p role="status" className="text-sm text-link">
+              {t('barber.bestFull')}
+            </p>
+          )}
+        </>
+      )}
+      {error && <ErrorBanner message={error} />}
     </Card>
   )
 }
