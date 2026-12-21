@@ -1,3 +1,4 @@
+import { kindDone } from './SalonKind'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
@@ -56,6 +57,8 @@ function ResumeRegistration() {
   const hours = useSalonHours()
   // Sent back by the field team: the review shows their reason, with a link to each step
   if (shopAsk(shop)) return <Navigate to="/register/review" replace />
+  // A salon's kind, staff number and level come right after its details (step 1)
+  if (shop.type === 'SALON' && !kindDone(shop)) return <Navigate to={shop.category && shop.staffCount ? '/register/salon?part=level' : '/register/salon'} replace />
   if (!photosDone) return <Navigate to="/register/photos" replace />
   if (services.isError || hours.isError) return <Navigate to="/register/review" replace />
   if (!services.data || !hours.data) return <Loading />

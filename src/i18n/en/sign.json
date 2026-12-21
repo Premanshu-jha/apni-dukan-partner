@@ -126,5 +126,14 @@
   },
   "rowPhotos": "Photos",
   "dayOff": "Closed on {day}",
-  "faceDark": "Too dark to see your face. Switch on all lights, or take it in daylight."
+  "faceDark": "Too dark to see your face. Switch on all lights, or take it in daylight.",
+  "camWeb": "Allow the camera for this website in your browser's settings. Then tap Open the camera again.",
+  "camBusyTitle": "The camera can't be used now",
+  "camBusyBody": "Another app or a call may be using it. Close it, then try again.",
+  "camNone": "We can't find a camera on this phone. Sign up on a phone with a camera; what you did so far is saved.",
+  "turnSideways": "Turn the phone sideways",
+  "videoStopped": "The video stopped before {seconds} seconds. Record it again.",
+  "whyOwnerUnclear": "We can't see your face clearly. Face the light and fill the frame with your face.",
+  "whyNotThisSalon": "This doesn't look like your salon. Take it at your salon, as it is today.",
+  "photoFailed": "This photo didn't go up. Your photo is still here: try again."
 }

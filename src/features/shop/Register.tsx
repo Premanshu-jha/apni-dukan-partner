@@ -4,7 +4,7 @@ import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { fileApi, ShopContext, shopApi, shopKeys, useMyShop, usePhotoLink, useShop } from '../../api/shop'
-import type { AddressIn, AddressRequest, GeocodePrecision, RegistrationDocType, Shop, ShopDetailsIn, ShopType } from '../../api/types'
+import type { AddressIn, AddressRequest, GeocodePrecision, Shop, ShopDetailsIn, ShopType } from '../../api/types'
 import { LocationGuide } from '../../components/LocationGuide'
 import { MapBoundary } from '../../components/MapBoundary'
 import { PhotoPicker } from '../../components/PhotoPicker'
@@ -14,9 +14,11 @@ import { weekLines } from '../../lib/salonHours'
 import { addOwnerAsBarber, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
 import { ClosedDaysEditor } from '../day/Closures'
 import { SalonHoursEditor } from '../setup/SalonHours'
-import { licenceSummary, RegistrationDocCard, useLicencePolling, licenceState } from './RegistrationDoc'
+import { licenceSummary, useLicencePolling, licenceState } from './RegistrationDoc'
+import { PHOTO_GENERAL_CODES } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
+import { SalonRegisterPhotos } from './SalonPhotos'
 import { shopAsk, TeamReasons, type FixShop, type TeamAsk } from './TeamReasons'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, LanguageInHeader, Loading, Page, Sheet } from '../../components/ui'
 import {
@@ -609,7 +611,8 @@ export function RegisterDetails({
         setSaved(true)
         setConfirmRecheck(false)
       } else {
-        navigate('/register/photos')
+        // A salon says what kind it is and its level next (still step 1); a kirana goes on to its photos
+        navigate(result.type === 'SALON' ? '/register/salon' : '/register/photos')
       }
     } catch (e) {
       if (isApiError(e, 'ALREADY_HAS_SHOP') || isApiError(e, 'SHOP_CHANGED')) {
@@ -910,11 +913,16 @@ export function DraftExits({ name }: { name: string }) {
 }
 
 /**
- * Step 2: the owner's photo (for the field team), the shop front (customers see it) and the salon video (field team),
- * and the optional trade licence. With `edit`, the photos and video after registration (the Salon tab →
- * Photos and video, the owner only); the document has its own page there.
+ * Step 2, and the Salon tab's "Photos and video" (edit, the owner only): a salon's live-camera photos one by one
+ * (SalonRegisterPhotos), or a kirana's owner photo, shop front and video as before (KiranaPhotos).
  */
 export function RegisterPhotos({ edit = false }: { edit?: boolean }) {
+  const shop = useShop()
+  return shop.type === 'KIRANA' ? <KiranaPhotos edit={edit} /> : <SalonRegisterPhotos edit={edit} />
+}
+
+/** A kirana's step 2: the owner's photo, the shop front (customers see it) and the shop video, with its guides. */
+function KiranaPhotos({ edit = false }: { edit?: boolean }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -982,56 +990,19 @@ export function RegisterPhotos({ edit = false }: { edit?: boolean }) {
     return run
   }
 
-  /** The trade licence, after any photo or video save under way (each needs the version the last left). */
-  function setDocument(type: RegistrationDocType, fileId: string) {
-    const run = queue.current
-      .catch(() => undefined)
-      .then(async () => {
-        const latest = qc.getQueryData<Shop>(shopKeys.mine) ?? shop
-        try {
-          qc.setQueryData(shopKeys.mine, await shopApi.setRegistrationDoc(latest.version, type, fileId))
-        } catch (e) {
-          if (isApiError(e, 'SHOP_CHANGED')) await qc.invalidateQueries({ queryKey: shopKeys.mine })
-          throw e
-        }
-      })
-    queue.current = run
-    return run
-  }
-
-  /** A wrong document uploaded: off again (it's optional), after any save under way. */
-  function removeDocument() {
-    const run = queue.current
-      .catch(() => undefined)
-      .then(async () => {
-        const latest = qc.getQueryData<Shop>(shopKeys.mine) ?? shop
-        try {
-          qc.setQueryData(shopKeys.mine, await shopApi.removeRegistrationDoc(latest.version))
-        } catch (e) {
-          if (isApiError(e, 'SHOP_CHANGED')) await qc.invalidateQueries({ queryKey: shopKeys.mine })
-          throw e
-        }
-      })
-    queue.current = run
-    return run
-  }
-
   const [videoBusy, setVideoBusy] = useState(false)
-  const [docBusy, setDocBusy] = useState(false)
   const done = readyForVisit(shop)
   // A kirana's video is the same; its papers (food answer, FSSAI, shop licence) have their own step next
   const kirana = shop.type === 'KIRANA'
   const leaveWarning = videoBusy
     ? t(kirana ? 'register.leaveDuringVideoKirana' : 'register.leaveDuringVideo')
-    : docBusy
-      ? t('register.leaveDuringDocument')
-      : photosBusy
+    : photosBusy
         ? t('register.leaveDuringPhoto')
         : null
   return (
     <Page
       back={edit ? cameFrom(location, '/setup') : fromReview ? '/register/review' : '/register'}
-      title={edit || kirana ? t('register.photosVideoTitle') : t('register.photosPapersTitle')}
+      title={t('register.photosVideoTitle')}
       leaveWarning={leaveWarning}
     >
       {!edit && (
@@ -1069,15 +1040,8 @@ export function RegisterPhotos({ edit = false }: { edit?: boolean }) {
       <SalonVideo fileId={shop.shopVideoFileId ?? null} save={setVideo} onBusy={setVideoBusy} kirana={kirana} />
       {!edit && (
         <>
-          {!kirana && <RegistrationDocCard
-            shop={shop}
-            save={setDocument}
-            remove={removeDocument}
-            onBusy={setDocBusy}
-          />}
-          {/* Not while the document is still on its way: its error would have nowhere to show */}
           <Button
-            disabled={!done || videoBusy || docBusy || photosBusy > 0}
+            disabled={!done || videoBusy || photosBusy > 0}
             onClick={() => navigate(fromReview ? '/register/review' : kirana ? '/register/licences' : '/register/services')}
           >
             {fromReview ? t('register.backToReview') : t('common.continue')}
@@ -1434,10 +1398,13 @@ export function Line({ label, value }: { label: string; value: string }) {
 }
 
 /** The field team sent the registration back: what to fix before submitting again. */
-export function SentBack({ ask, shop }: { ask: TeamAsk; shop: FixShop }) {
+export function SentBack({ ask: asked, shop }: { ask: TeamAsk; shop: FixShop }) {
   const t = useT()
   // This step's own reasons first; each other one links to its step
   const here = useLocation().pathname
+  // A salon's photos show their own reasons, one by one (the general codes are for older apps), and no licence is asked
+  const ask = shop.type === 'SALON' ? { ...asked, codes: asked.codes.filter((c) => !PHOTO_GENERAL_CODES.includes(c) && !c.startsWith('LICENCE_')) } : asked
+  if (ask.codes.length === 0 && !ask.note) return null
   // Before reason codes (or only a note): the team's words in the sentence, as always
   if (ask.codes.length === 0) {
     return (

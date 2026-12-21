@@ -29,6 +29,7 @@ import { StaffDetail } from '../features/setup/StaffDetail'
 import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
+import { SalonKindPage } from '../features/shop/SalonKind'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
 import { SalonInfo } from '../features/setup/SalonInfo'
@@ -157,6 +158,7 @@ export function App() {
           <Route element={<RegisterLayout needShop />}>
             <Route path="/register/photos" element={<RegisterPhotos />} />
             <Route element={<KindOnly kind="SALON" />}>
+              <Route path="/register/salon" element={<SalonKindPage />} />
               <Route path="/register/services" element={<RegisterServices />} />
               <Route path="/register/hours" element={<RegisterHours />} />
             </Route>
@@ -206,6 +208,10 @@ export function App() {
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}
                 <Route path="/setup/details" element={<EditGate><RegisterDetails edit /></EditGate>} />
                 <Route path="/setup/photos" element={<EditGate><RegisterPhotos edit /></EditGate>} />
+                {/* The kind, staff number and level: no code needed (api.md 5), a salon's only */}
+                <Route element={<KindOnly kind="SALON" />}>
+                  <Route path="/setup/kind" element={<SalonKindPage edit />} />
+                </Route>
               </Route>
             </Route>
             <Route element={<Bare approvalBar />}>

@@ -264,5 +264,9 @@
   "must be 2 to 200 characters": "must be 2 to 200 characters",
   "is too large": "is too large",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.",
-  "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again."
+  "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again.",
+  "Take the photos we sent back again first.": "Take the photos we sent back again first.",
+  "Add 2 photos of the inside of your salon first.": "Add 2 photos of the inside of your salon first.",
+  "Pick your salon's level first.": "Pick your salon's level first.",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "You don't need a trade licence on Clozest any more. Nothing to add here."
 }
