@@ -212,8 +212,9 @@ test('signing out forgets what was waiting to be sent', async ({ page, context, 
   await box(page).fill('Private words')
   await sendButton(page).click()
   await expect(page.getByText('Waiting for internet')).toBeVisible()
-  await context.setOffline(false)
+  // Forgotten while still offline: back online first, the waiting message could go on its way before the forgetting
   await page.evaluate(() => localStorage.clear())
+  await context.setOffline(false)
   await page.goto('/help/chat')
   await expect(page.getByText('Private words')).toHaveCount(0)
 })

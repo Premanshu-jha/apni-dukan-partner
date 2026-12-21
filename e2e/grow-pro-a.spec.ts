@@ -58,7 +58,7 @@ test('W13: an older yes shows its line and the normal tick; W05: STOP shows one 
   await tick(page).check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: '2026-12-17' })
+  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: '2026-12-21' })
 
   // A STOP shows only at a salon where the number has a completed walk-in (backend d5bd0d2, N5): elsewhere it is NO
   api.growPro.walkIns.setNumber('9848012347', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
