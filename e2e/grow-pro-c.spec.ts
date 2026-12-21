@@ -114,7 +114,7 @@ test('a barber: no Loyalty screen (home), no Call me back on Help', async ({ pag
   await page.goto('/salon/loyalty')
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
   await page.goto('/help')
-  await expect(page.getByRole('heading', { name: 'Need help' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible()
   await expect(page.getByText('We reply to Pro salons first.')).toHaveCount(0)
 })
 
@@ -148,7 +148,7 @@ test('Grow → Pro mid-month: Loyalty, Call me back and the Monday summary come,
   await expect(page.getByRole('switch').first()).toBeVisible()
   await expect(page.getByRole('switch', { name: "Monday (8 am): last week's numbers" })).toHaveCount(0)
   await page.goto('/help')
-  await expect(page.getByRole('heading', { name: 'Need help' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible()
   await expect(page.getByText('We reply to Pro salons first.')).toHaveCount(0)
 })
 
@@ -308,7 +308,7 @@ test('Grow owner and Pro helper: Help as today', async ({ page, context, api }) 
   await atSalon(page, context, api, 'HELPER')
   api.onPlan('PRO')
   await page.goto('/help')
-  await expect(page.getByRole('heading', { name: 'Need help' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible()
   await expect(page.getByText('We reply to Pro salons first.')).toHaveCount(0)
 })
 

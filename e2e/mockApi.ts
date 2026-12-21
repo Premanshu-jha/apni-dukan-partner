@@ -3,6 +3,7 @@ import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
 import { dashboardView, type DashboardState } from './dashboardMock'
+import { ChatMock, type ChatReply } from './chatMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -261,6 +262,9 @@ export class MockApi {
   tickets: MockTicket[] = []
   /** Support files (TicketFileService): photos and PDFs, videos to the fake R2. */
   ticketFiles = new TicketFilesMock(API, API)
+  /** The support chat (SupportChat: one conversation per person, the same as the customer app's); a test seeds it and
+   *  plays support with it. No visit is ever sent from this app. */
+  chat = new ChatMock(() => this.user.id, () => null)
   /** Messages of theirs in the last hour, new questions included (TicketService: 429 TOO_MANY_MESSAGES past 20). */
   addedThisHour = 0
   /** The next N reads of My requests (GET /helpdesk/tickets) answer 503 SERVICE_BUSY, as the edge does when busy. */
@@ -1609,6 +1613,25 @@ export class MockApi {
       }
       this.user = { ...this.user, ...(nameSent ? { name: String(body.name).trim() } : {}), ...(languageSent ? { language: body.language ?? null } : {}) }
       return ok(200, this.me())
+    }
+    // The support chat (api.md section 1)
+    if (p.startsWith('/helpdesk/chat')) {
+      const answer = async (r: ChatReply) => {
+        if (r.status === -1) return route.abort('connectionreset')
+        return method === 'GET'
+          ? ok(r.status, r.json, r.headers)
+          : route.fulfill({ status: r.status, headers: { ...this.cors(), 'Content-Type': 'application/json', ...(r.headers ?? {}) }, body: JSON.stringify(r.json) })
+      }
+      if (p === '/helpdesk/chat' && method === 'GET') {
+        if (this.chat.readDelayMs) await new Promise((r) => setTimeout(r, this.chat.readDelayMs))
+        return answer(this.chat.read(url))
+      }
+      if (p === '/helpdesk/chat/state' && method === 'GET') {
+        this.chat.reads.state++
+        return ok(200, this.chat.state())
+      }
+      if (p === '/helpdesk/chat/read' && method === 'PUT') return answer(this.chat.mark(body ?? {}))
+      if (p === '/helpdesk/chat/messages' && method === 'POST') return answer(this.chat.send(body ?? {}, (ids, owner) => this.ticketFiles.take(ids, owner)))
     }
     // "Need help" (TicketService.ask), in its order: the files and words (400), the screen key (400), a verified email
     // and a name (403), then 5 new ones an hour (429)
