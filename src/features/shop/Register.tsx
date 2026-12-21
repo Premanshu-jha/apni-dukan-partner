@@ -20,7 +20,7 @@ import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
 import { INSIDE_MIN, SalonRegisterPhotos } from './SalonPhotos'
 import { CATEGORY_WORD, LEVEL_WORD, levelShown, STAFF_TEXT } from './SalonKind'
-import { usePhotoJobs } from './photoOutbox'
+import { photoOutbox, usePhotoJobs } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
 import { shopAsk, TeamReasons, type FixShop, type TeamAsk } from './TeamReasons'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, LanguageInHeader, Loading, Page } from '../../components/ui'
@@ -1218,13 +1218,15 @@ function SalonReview() {
   const front = list.find((p) => p.kind === 'FRONT')
   const owner = list.find((p) => p.kind === 'OWNER')
   // A photo taken again and still on its way counts as fixed: only Send waits for it
-  const toFix = list.filter((p) => p.state === 'SENT_BACK' && !jobs.some((j) => j.replaces === p.id || (j.kind === p.kind && p.kind !== 'INSIDE')))
+  // (one whose retake failed is still to fix, and is listed below with Retry and Remove)
+  const toFix = list.filter((p) => p.state === 'SENT_BACK' && !jobs.some((j) => j.state !== 'failed' && (j.replaces === p.id || (j.kind === p.kind && p.kind !== 'INSIDE'))))
   const sending = jobs.some((j) => j.state !== 'failed')
+  const failed = jobs.filter((j) => j.state === 'failed')
   const offered = services.data?.filter((s) => s.active).length ?? 0
   const open = hours.data?.days ?? []
   const level = levelShown(shop)
   const insideOk = !shop.category || inside.length >= INSIDE_MIN
-  const ready = readyForVisit(shop) && insideOk && (!shop.category || Boolean(level)) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending
+  const ready = readyForVisit(shop) && insideOk && (!shop.category || Boolean(level)) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending && failed.length === 0
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1296,6 +1298,29 @@ function SalonReview() {
                 <Link to={part(p.kind === 'OWNER' ? 'owner' : p.kind === 'FRONT' ? 'front' : 'inside')} className="self-start font-semibold text-link underline">
                   {t('sign.takeAgain')}
                 </Link>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+      {failed.length > 0 && (
+        <section aria-labelledby="not-up" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+          <h2 id="not-up" className="font-display text-xl leading-snug font-semibold">
+            {t('sign.photoFailed')}
+          </h2>
+          {failed.map((j) => (
+            <div key={j.key} className="flex items-start gap-3">
+              <img src={j.url} alt={t(j.kind === 'OWNER' ? 'register.yourPhoto' : j.kind === 'FRONT' ? 'sign.frontTitle' : 'sign.insideTitle')} className="h-20 w-20 shrink-0 rounded-xl object-cover ring-[3px] ring-bad" />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <p className="text-sm break-words">{j.error ?? t('sign.photoFailed')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="secondary" onClick={() => photoOutbox.retry(j.key)}>
+                    {t('common.retry')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => photoOutbox.drop(j.key)}>
+                    {t('sign.remove')}
+                  </Button>
+                </div>
               </div>
             </div>
           ))}

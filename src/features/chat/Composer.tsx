@@ -16,6 +16,9 @@ import { queueMessage, type WaitingFile } from './outbox'
 import { BARS, canRecord, clockOf, useRecorder, voiceName } from './recorder'
 import { LiveWave, VoicePlayer } from './Voice'
 
+/** How long a deleted recording can be brought back. */
+const UNDO_MS = 5000
+
 /** The backend's most for one message (TicketService.MESSAGE_MAX). */
 const WORDS_MAX = 5000
 
@@ -37,6 +40,8 @@ export function Composer({ userId, box, speakNow, onSent }: {
   const [refused, setRefused] = useState<Refused | null>(null)
   const [mic, setMic] = useState<'denied' | 'busy' | null>(null)
   const [voice, setVoice] = useState<{ seconds: number; name: string; size: number; type: string } | null>(null)
+  /** A recording just deleted, kept for a few seconds so "Undo" brings it back (a slip of the thumb isn't final). */
+  const [undo, setUndo] = useState<typeof voice>(null)
   const [able] = useState(canRecord)
   const kept = `voice:${userId}`
   const picking = useRef(0)
@@ -109,12 +114,53 @@ export function Composer({ userId, box, speakNow, onSent }: {
     await dropBlob(kept)
   }
 
+  /** Delete: the panel goes at once, the recording stays on the phone for 5 seconds. */
+  function deleteVoice() {
+    setUndo(voice)
+    setVoice(null)
+  }
+  useEffect(() => {
+    if (!undo) return
+    const id = window.setTimeout(() => {
+      setUndo(null)
+      void dropVoice()
+    }, UNDO_MS)
+    return () => window.clearTimeout(id)
+  }, [undo]) // eslint-disable-line react-hooks/exhaustive-deps
+
   async function sendVoice() {
     const blob = await readBlob(kept)
     if (!blob || !voice) return
     await send([{ blob, file: { kind: 'voice', name: voice.name, type: voice.type, size: voice.size, seconds: voice.seconds } }], false)
     await dropVoice()
   }
+
+  // Focus, for TalkBack and a keyboard: Stop goes away when the recording ends, and the whole panel when it is sent or
+  // deleted, so each time focus goes to the next thing to use (the "listen first" line, then the message box), never to
+  // the top of the page
+  const listenFirst = useRef<HTMLParagraphElement>(null)
+  const recording = recorder.phase === 'recording'
+  /** Stop was tapped: the recording is being kept, and the "listen first" panel comes next (not the message box). */
+  const keeping = useRef(false)
+  useEffect(() => {
+    if (recording) {
+      keeping.current = false
+      // A new recording replaces the one kept for Undo
+      setUndo(null)
+    }
+  }, [recording])
+  useEffect(() => {
+    if (voice && keeping.current) {
+      keeping.current = false
+      listenFirst.current?.focus()
+    }
+  }, [voice])
+  const panelUp = recording || Boolean(voice)
+  const wasPanel = useRef(false)
+  useEffect(() => {
+    if (wasPanel.current && !panelUp && !keeping.current) box.current?.focus()
+    wasPanel.current = panelUp
+  }, [panelUp, box])
 
   if (recorder.phase === 'recording') {
     return (
@@ -134,7 +180,13 @@ export function Composer({ userId, box, speakNow, onSent }: {
           <Button variant="secondary" className="px-2" onClick={recorder.cancel}>
             {t('common.cancel')}
           </Button>
-          <Button autoFocus onClick={recorder.stop}>
+          <Button
+            autoFocus
+            onClick={() => {
+              keeping.current = true
+              recorder.stop()
+            }}
+          >
             <LineIcon name="stop" />
             {t('chat.stop')}
           </Button>
@@ -145,15 +197,15 @@ export function Composer({ userId, box, speakNow, onSent }: {
   if (voice) {
     return (
       <Panel>
-        <p className="mb-3 text-center font-semibold">{t('chat.listenFirst')}</p>
+        <p ref={listenFirst} tabIndex={-1} className="mb-3 text-center font-semibold outline-none">
+          {t('chat.listenFirst')}
+        </p>
         <Listen blobKey={kept} seconds={voice.seconds} />
         <div className="grid grid-cols-[1fr_2fr] gap-2">
           <Button
             variant="secondary"
             className="px-2"
-            onClick={() => {
-              void dropVoice().then(() => box.current?.focus())
-            }}
+            onClick={deleteVoice}
           >
             {t('chat.delete')}
           </Button>
@@ -168,6 +220,22 @@ export function Composer({ userId, box, speakNow, onSent }: {
 
   return (
     <div className="sticky bottom-0 z-10 border-t border-line bg-surface px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      {undo && (
+        <div role="status" className="flex items-center justify-between gap-3 px-3 pb-2 text-sm">
+          <span>{t('chat.voiceDeleted')}</span>
+          <button
+            type="button"
+            className="min-h-11 px-3 font-semibold text-link underline"
+            onClick={() => {
+              setVoice(undo)
+              setUndo(null)
+              keeping.current = true
+            }}
+          >
+            {t('chat.undo')}
+          </button>
+        </div>
+      )}
       {tooLong && (
         <p role="alert" className="px-3 pb-2 text-sm text-bad">
           {t('help.tooLong', { max: String(WORDS_MAX), length: String(length) })}

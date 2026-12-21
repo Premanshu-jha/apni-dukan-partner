@@ -13,7 +13,7 @@ import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
 import { storage } from '../../lib/storage'
 import {
-  amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthLong, monthName, monthShort, niceTop, partOfDay, shiftMonth,
+  amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthLong, monthMark, monthName, monthShort, niceTop, partOfDay, shiftMonth,
   shortRupees, weekdayFull, weekdayShort, weekName, windowText, yearFacts,
 } from './dashText'
 
@@ -800,7 +800,7 @@ function YearCard({ y, switcher, failed, onYear, onMonth }: {
             {!m.beforeApproval && hh > 0 && (m.soFar
               ? <rect x={x + 0.75} y={base - hh} width={bw - 1.5} height={hh} rx="3" fill={C.bar} fillOpacity="0.12" stroke={C.bar} strokeWidth="1.5" />
               : <rect x={x} y={base - hh} width={bw} height={hh} rx="3" fill={hi ? C.bar : C.barMuted} />)}
-            <text x={cx} y={base + 15 * k} textAnchor="middle" fontSize={10 * k} fill={hi ? C.ink : C.muted}>{monthShort(m.month).slice(0, 1)}</text>
+            <text x={cx} y={base + 15 * k} textAnchor="middle" fontSize={10 * k} fill={hi ? C.ink : C.muted}>{monthMark(m.month)}</text>
             {onMonth && !m.beforeApproval && (
               <rect x={left + colW * i} y="0" width={colW} height={base + 22 * k} fill="transparent" style={{ cursor: 'pointer' }} onClick={() => onMonth(m.month)} />
             )}

@@ -12,10 +12,19 @@ describe('the photos step opens where the owner left off', () => {
   it('the first part not done; one still on its way counts (only Send waits for it)', () => {
     expect(partToOpen(null, partsDone({ ...shop, ownerPhotoFileId: null }, 0, []))).toBe('owner')
     expect(partToOpen(null, partsDone(shop, 1, []))).toBe('inside')
-    expect(partToOpen(null, partsDone(shop, 1, [{ kind: 'INSIDE', replaces: null }]))).toBe('video')
+    expect(partToOpen(null, partsDone(shop, 1, [{ kind: 'INSIDE', replaces: null, state: 'waiting' }]))).toBe('video')
     // A photo taken again in another's place adds none
-    expect(partToOpen(null, partsDone(shop, 1, [{ kind: 'INSIDE', replaces: 'x' }]))).toBe('inside')
+    expect(partToOpen(null, partsDone(shop, 1, [{ kind: 'INSIDE', replaces: 'x', state: 'sending' }]))).toBe('inside')
     expect(partToOpen(null, partsDone({ ...shop, shopVideoFileId: 'v' }, 2, []))).toBe('video')
+  })
+  it('a photo that failed does not count (Ananya M4): its part is still to do, and so are the 2 inside photos', () => {
+    expect(partsDone({ ...shop, ownerPhotoFileId: null }, 0, [{ kind: 'OWNER', replaces: null, state: 'failed' }]).owner).toBe(false)
+    expect(partsDone({ ...shop, shopPhotoFileId: null }, 0, [{ kind: 'FRONT', replaces: null, state: 'failed' }]).front).toBe(false)
+    expect(partsDone({ ...shop, shopPhotoFileId: null }, 0, [{ kind: 'FRONT', replaces: null, state: 'waiting' }]).front).toBe(true)
+    // One inside photo up, the second refused: still one short
+    expect(partsDone(shop, 1, [{ kind: 'INSIDE', replaces: null, state: 'failed' }]).inside).toBe(false)
+    expect(partToOpen(null, partsDone(shop, 1, [{ kind: 'INSIDE', replaces: null, state: 'failed' }]))).toBe('inside')
+    expect(partsDone(shop, 1, [{ kind: 'INSIDE', replaces: null, state: 'sending' }]).inside).toBe(true)
   })
   it('the part asked for, when it is one; anything else is ignored', () => {
     expect(partToOpen('front', partsDone(shop, 0, []))).toBe('front')

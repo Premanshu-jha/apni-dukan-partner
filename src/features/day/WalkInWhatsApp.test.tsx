@@ -129,10 +129,10 @@ describe('the thank-you preview (3.05)', () => {
   })
 })
 
-describe('See the messages they get', () => {
+describe('See the message they get', () => {
   it('opens one preview of the thank-you, says it goes by itself, and nothing about reminders or birthdays', () => {
     render(<WalkInWhatsApp number={{ data: state(), isPending: false, isError: false, error: null, refetch: () => undefined }} ticked={false} onTick={() => undefined} disabled={false} />, { wrapper: salon })
-    fireEvent.click(screen.getByRole('button', { name: 'See the messages they get' }))
+    fireEvent.click(screen.getByRole('button', { name: 'See the message they get' }))
     expect(screen.getByText('Thank you for visiting Neem Tree Salon today!')).toBeTruthy()
     expect(screen.getByText('From Clozest, for your salon. Reply STOP to stop.')).toBeTruthy()
     expect(screen.getByText("It goes by itself. You don't have to do anything.")).toBeTruthy()

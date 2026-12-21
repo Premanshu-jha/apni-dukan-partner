@@ -1,5 +1,5 @@
 import { resetLanguageForTests, setLanguage } from '../../i18n'
-import { amount, yearFacts, backShare, dayMonth, dayShort, hourClock, hourShort, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
+import { amount, yearFacts, backShare, dayMonth, dayShort, hourClock, hourShort, monthMark, monthName, monthShort, niceTop, partOfDay, shiftMonth, shortRupees, weekName, windowText } from './dashText'
 
 describe('the Dashboard words', () => {
   beforeEach(() => resetLanguageForTests())
@@ -53,6 +53,16 @@ describe('the Dashboard words', () => {
   it('says who comes back in tenths of the months shown together', () => {
     expect(backShare([{ back: 14, total: 22 }, { back: 12, total: 20 }, { back: 11, total: 18 }])).toBe(6)
     expect(backShare([])).toBe(0)
+  })
+
+  it('the year bars\' letter is a whole letter, with its sign (Ananya Low: फ़रवरी was cut to a bare फ)', async () => {
+    expect(monthMark('2026-02')).toBe('F')
+    await setLanguage('hi')
+    expect(monthMark('2026-02')).toBe('फ़')
+    expect(monthMark('2026-02')).not.toBe('फ')
+    await setLanguage('te')
+    expect(monthMark('2026-02')).toBe('ఫి')
+    expect(monthMark('2026-06')).toBe('జూ')
   })
 
   it('speaks Tamil with the reviewed tab word', async () => {

@@ -116,7 +116,7 @@ export function thankYouText(salon: string, code: number): { body: string[]; foo
 }
 
 /**
- * "See the messages they get" (3.05): to read, or to show the customer who asks. One message only, the thank-you; it
+ * "See the message they get" (3.05): to read, or to show the customer who asks. One message only, the thank-you; it
  * goes by itself, the owner sends nothing. No reminders or birthday wishes on WhatsApp any more.
  */
 function SeeTheMessage() {

@@ -113,14 +113,23 @@ export function OwnLinePage() {
               error={problem(k)}
             />
             {owner && now[k] && (
-              <Button variant="ghost" className="self-start" onClick={() => setTyped({ ...now, [k]: '' })}>
+              <Button
+                variant="ghost"
+                className="self-start"
+                onClick={() => {
+                  setTyped({ ...now, [k]: '' })
+                  // This button goes away with the text: focus goes to the box, ready for a new line
+                  document.getElementById(`line-${k}-input`)?.focus()
+                }}
+              >
                 {t('lines.remove')}
               </Button>
             )}
             <div>
               <p className="mb-1 text-sm font-semibold text-link">{t('lines.preview')}</p>
-              {/* As a notification on the customer's phone: the salon's line is the end of the text */}
-              <div aria-live="polite" className="rounded-2xl bg-raised px-4 py-3 text-sm break-words">
+              {/* As a notification on the customer's phone: the salon's line is the end of the text. Not a live region: it
+                  changes with every key, and a screen reader would read the whole message after each letter. */}
+              <div className="rounded-2xl bg-raised px-4 py-3 text-sm break-words">
                 <p className="font-semibold">{p.title}</p>
                 <p>{p.body}</p>
               </div>

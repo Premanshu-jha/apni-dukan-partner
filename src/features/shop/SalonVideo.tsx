@@ -72,6 +72,7 @@ export function SalonVideo({
 }) {
   const t = useT()
   const recordInput = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLParagraphElement>(null)
   const galleryInput = useRef<HTMLInputElement>(null)
   const [picked, setPicked] = useState<Picked | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
@@ -245,7 +246,7 @@ export function SalonVideo({
   return (
     <Card className="flex flex-col gap-3">
       <div>
-        <p className="font-medium">{live ? t('sign.videoTitle') : t(kirana ? 'shop.videoTitleKirana' : 'shop.videoTitle')}</p>
+        <p ref={titleRef} tabIndex={-1} className="font-medium outline-none">{live ? t('sign.videoTitle') : t(kirana ? 'shop.videoTitleKirana' : 'shop.videoTitle')}</p>
         {!live && (
           <p className="text-sm text-muted">
             {t('shop.videoLengthNote', { min: VIDEO_MIN_SECONDS, max: VIDEO_MAX_SECONDS })}
@@ -304,10 +305,15 @@ export function SalonVideo({
       )}
       {recording && (
         <LiveVideo
-          onKeep={(r) => void recordedVideo(r)}
+          onKeep={(r) => {
+            void recordedVideo(r)
+            window.setTimeout(() => titleRef.current?.focus(), 0)
+          }}
           onClose={(why) => {
             setRecording(false)
             if (why) setTrouble(why)
+            // The camera is gone: focus goes to this video's title, not to the page's top
+            else window.setTimeout(() => titleRef.current?.focus(), 0)
           }}
         />
       )}

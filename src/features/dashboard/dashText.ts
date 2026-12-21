@@ -24,6 +24,17 @@ export function dayShort(date: string): string {
   return local(at, 'UTC', { weekday: 'short', day: 'numeric', month: 'short' }) ?? formatInTimeZone(at, 'UTC', 'EEE d MMM')
 }
 
+/**
+ * The first letter of the month's short name, for the year's bars: a whole letter, with its vowel sign or nukta (a plain
+ * `slice(0, 1)` cuts a Hindi or Telugu letter off its sign: फ़रवरी became फ). The table below the bars has the full names.
+ */
+export function monthMark(month: string): string {
+  const name = monthShort(month)
+  const Segmenter = (Intl as { Segmenter?: new (l?: string, o?: { granularity: 'grapheme' }) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter
+  if (Segmenter) for (const part of new Segmenter(undefined, { granularity: 'grapheme' }).segment(name)) return part.segment
+  return Array.from(name)[0] ?? ''
+}
+
 /** "Dec" for "2026-12". */
 export function monthShort(month: string): string {
   const m = Number(month.slice(5, 7))

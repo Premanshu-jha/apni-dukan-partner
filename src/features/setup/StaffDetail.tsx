@@ -20,6 +20,7 @@ import { loginText } from './Staff'
 import { useSession } from '../../store/session'
 import { unsavedWarning, useReportUnsaved, useUnsavedParts } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
+import { serviceName } from '../../lib/serviceName'
 
 /** Every change on this page reloads the barber list, so the next change sends the newest version. */
 function useAfterChange() {
@@ -318,7 +319,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
                   checked={picked.includes(v.id)}
                   onChange={() => setPicked((p) => (p.includes(v.id) ? p.filter((x) => x !== v.id) : [...p, v.id]))}
                 />
-                {v.name}
+                {serviceName(v.name)}
                 {!v.active && <span className="text-xs text-muted">{t('setup.switchedOff')}</span>}
               </label>
             </li>
@@ -406,7 +407,7 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
                   }`}
                 >
                   <ServiceIcon service={v} size={28} className={on ? '' : quiet ? 'text-muted' : 'text-link'} />
-                  <span className="max-w-full [overflow-wrap:anywhere]">{v.name}</span>
+                  <span className="max-w-full [overflow-wrap:anywhere]">{serviceName(v.name)}</span>
                   {on && (
                     <span aria-hidden className="absolute top-1.5 right-1.5">
                       <LineIcon name="check" size={18} />

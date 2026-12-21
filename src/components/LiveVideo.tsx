@@ -35,6 +35,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
   const t = useT()
   const live = useRef<HTMLVideoElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const check = useRef<HTMLParagraphElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
@@ -45,6 +46,8 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
   const [stopped, setStopped] = useState(false)
   const [upright, setUpright] = useState(() => window.matchMedia?.('(orientation: portrait)').matches ?? false)
   const [opened, setOpened] = useState(0)
+  /** Stop was tapped before the mark: said for a few seconds, so the tap isn't silent. */
+  const [tooSoon, setTooSoon] = useState(false)
   /** The camera is on: Start waits for it (a tap before would find no picture to record). */
   const [live_, setLive] = useState(false)
 
@@ -81,6 +84,17 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened])
+
+  // The review: focus goes to its question (the camera's controls are gone, so it would fall to the page's top)
+  useEffect(() => {
+    if (phase === 'review') check.current?.focus()
+  }, [phase])
+
+  useEffect(() => {
+    if (!tooSoon) return
+    const id = window.setTimeout(() => setTooSoon(false), 3000)
+    return () => window.clearTimeout(id)
+  }, [tooSoon])
 
   // The time, and the stop at the longest
   useEffect(() => {
@@ -176,7 +190,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
               <span className="flex items-center gap-3 rounded-full bg-scrim/85 px-4 py-2 text-lg font-semibold">
                 <span aria-hidden className="h-3 w-3 shrink-0 rounded-full bg-bad motion-safe:animate-pulse" />
                 <span className="tabular-nums">{clock}</span>
-                <span className="text-base">{canStop ? t('sign.canStopNow') : t('sign.videoNow')}</span>
+                <span className="text-base">{tooSoon && !canStop ? t('sign.stopAt20') : canStop ? t('sign.canStopNow') : t('sign.videoNow')}</span>
               </span>
             ) : (
               <>
@@ -191,7 +205,7 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
                 type="button"
                 aria-label={t('chat.stop')}
                 aria-disabled={!canStop}
-                onClick={() => finish(false)}
+                onClick={() => (canStop ? finish(false) : setTooSoon(true))}
                 className={`flex h-20 w-20 items-center justify-center rounded-full border-4 ${canStop ? 'border-white' : 'border-white/45'}`}
               >
                 <span className={`h-8 w-8 rounded-lg ${canStop ? 'bg-bad' : 'bg-white/45'}`} />
@@ -223,7 +237,9 @@ export function LiveVideo({ onKeep, onClose }: { onKeep: (r: Recorded) => void; 
               <video src={recorded.url} controls playsInline aria-label={t('sign.videoTitle')} className="absolute inset-0 h-full w-full object-contain" />
             </div>
             <div className="flex w-[300px] max-w-[45%] flex-col justify-center gap-3 bg-surface p-5 text-ink">
-              <p className="font-display text-lg leading-snug font-semibold">{t('sign.videoCheck')}</p>
+              <p ref={check} tabIndex={-1} className="font-display text-lg leading-snug font-semibold outline-none">
+                {t('sign.videoCheck')}
+              </p>
               <Button onClick={() => onKeep(recorded)}>{t('sign.keepVideo')}</Button>
               <Button variant="secondary" onClick={again}>
                 {t('sign.takeAgain')}

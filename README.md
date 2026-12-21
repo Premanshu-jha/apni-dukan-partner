@@ -900,6 +900,15 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
   - Sign-up photos waiting for the network are really kept on the phone (IndexedDB, `features/shop/photoStore.ts`, as the
     chat keeps its files), shown again and sent when the app is opened again, and forgotten at sign-out, so "Saved on
     this phone" is true (R34; e2e:signup-round reloads the page).
+  - Focus (Ananya M1): after the sign-up camera or the video recorder closes, and after a voice message is stopped,
+    deleted, cancelled or sent, focus goes to the next thing to use, not to the top of the page (R40). The own line's
+    preview is no longer a live region and "Remove the line" hands focus to its box (R41). Inside photo tiles are read
+    as "Photo 2 of 3. Saved on this phone" (R42). A photo that failed isn't counted toward the 2 and is listed on Check
+    and send with Try again and Remove (R43).
+  - Ananya's Lows that apply here: "You can stop at 20 seconds" when Stop is tapped early (R44); a deleted voice
+    message can be brought back for 5 seconds (R45); a barber's "Best at" and Skills in the app's language and the
+    year's bar letters whole (R46); "See the message they get" (R47). New texts (`sign.photoOf`, `tileSending`,
+    `stopAt20`, `chat.voiceDeleted`, `undo`) are in six languages, written for Lakshmi to read.
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)

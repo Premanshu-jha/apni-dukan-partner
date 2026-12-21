@@ -78,5 +78,7 @@
   "fileOnly": "A photo, video, voice message or file",
   "voiceMsg": "Voice message",
   "notifyOff": "Notifications are off, so our reply won't ring this phone.",
-  "qSalonProblem": "Problem with a salon"
+  "qSalonProblem": "Problem with a salon",
+  "voiceDeleted": "Voice message deleted",
+  "undo": "Undo"
 }
