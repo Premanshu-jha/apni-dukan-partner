@@ -73,6 +73,35 @@ test('sent back photo by photo (4.19): only the wrong ones, each with its reason
   expect(api.shop!.status).toBe('PENDING_VISIT')
 })
 
+test('slow or no internet while photos go up (R20, 4.16): each waits on the phone as "Saved on this phone", the owner keeps going, and both go up by themselves, once each, when the network is back', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND, ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null })
+  await page.goto('/register/photos?part=owner')
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeVisible()
+  api.offline = true   // every request fails as it does with no network
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
+  await expect(page.getByText('Saved on this phone')).toBeVisible()
+  await expect(page.getByText('Slow internet. Your photos are safe on this phone and go up by themselves. Keep going.')).toBeVisible()
+  // Nothing stops them: on to the front, which waits too
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByRole('heading', { name: 'The front of your salon' })).toBeVisible()
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
+  await expect(page.getByText('Saved on this phone')).toBeVisible()
+  expect(api.shop!.ownerPhotoFileId).toBeNull()
+  expect(api.shop!.shopPhotoFileId).toBeNull()
+  expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO' || f.purpose === 'SHOP_PHOTO')).toHaveLength(0)
+
+  // The phone says it is back: both go up, one after the other, each file once
+  api.offline = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => [api.shop!.ownerPhotoFileId, api.shop!.shopPhotoFileId].every((id) => typeof id === 'string')).toBe(true)
+  await expect(page.getByText('Saved on this phone')).toHaveCount(0)
+  await expect(page.getByText(/^Slow internet\./)).toHaveCount(0)
+  expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO')).toHaveLength(1)
+  expect(api.files.filter((f) => f.purpose === 'SHOP_PHOTO')).toHaveLength(1)
+  expect(api.fromCamera).toHaveLength(2)
+})
+
 test('Send refused because a photo is still sent back (another phone) reads the photos again and lists it', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })

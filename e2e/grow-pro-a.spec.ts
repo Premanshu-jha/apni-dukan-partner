@@ -397,3 +397,27 @@ test("the salon's own line (Grow, the owner): the whole message live, a link or 
   await page.goto('/setup')
   await expect(page.getByRole('link', { name: /Your own line in messages/ })).toHaveCount(0)
 })
+
+test("the salon's own line, a helper on its address (R32): no row for him, the address takes him to Today with who can open it, and the backend refuses his save", async ({ page, context, api }) => {
+  await atSalon(page, context, api, 'HELPER')
+  api.onPlan('GROW')
+  api.messageLines = { comeBack: 'Ask for our monsoon offer!', birthday: 'A free head massage today' }
+  // Salon setup has no row for it (features.ts: OWN_LINE is the owner's)
+  await page.goto('/setup')
+  await expect(page.getByRole('heading', { name: 'Salon', exact: true, level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Your own line in messages/ })).toHaveCount(0)
+  // The address by hand (an old link, a bookmark): Today says why, and whom to ask; the owner's lines are not read at all
+  const reads = api.calls.length
+  await page.goto('/salon/own-line')
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  await expect(page.getByText('Only the owner can open that screen. Ask Ravi Kumar.')).toBeVisible()
+  expect(api.calls.slice(reads).filter((c) => c.path === '/api/v1/salon/message-lines')).toHaveLength(0)
+  // Behind the screen the backend would refuse him too: 403 NOT_ALLOWED, and the lines stay the owner's
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const put = await page.evaluate(async (a) => {
+    const r = await fetch('http://api.test/api/v1/salon/message-lines', { method: 'PUT', headers: { Authorization: a, 'Content-Type': 'application/json' }, body: JSON.stringify({ comeBack: 'Mine now' }) })
+    return { status: r.status, code: ((await r.json()) as { code: string }).code }
+  }, auth)
+  expect(put).toEqual({ status: 403, code: 'NOT_ALLOWED' })
+  expect(api.messageLines).toEqual({ comeBack: 'Ask for our monsoon offer!', birthday: 'A free head massage today' })
+})

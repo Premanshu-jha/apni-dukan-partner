@@ -851,7 +851,7 @@ and keeps whatever was typed.
 
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
-Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R36 in `docs/scenarios.md`.
+Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R38 in `docs/scenarios.md`.
 Every new text in six languages; Lakshmi (languages) reads the new ones before release.
 
 - **Chat with Clozest support** (Help): typing, voice messages, photos, videos and files, one conversation with the
@@ -877,6 +877,21 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
 - **Headers:** `Permissions-Policy` allows the camera for this page (`camera=(self)`). Android already declares CAMERA and
   RECORD_AUDIO; Capacitor's WebView grants `getUserMedia` after the runtime permission, so the native level stays 6.
 - **Tests:** the e2e take photos and record with Chromium's made-up camera (`--use-fake-device-for-media-stream`).
+- **No field visits in the words** (Pooja 21 Dec, Lakshmi's translations in hi, te, kn, mr, ta): every salon text that said
+  "field team" or "visit" now says our team checks the photos and video (the approval bar, "what happens after I
+  submit", the address, trial, plan and sent-back lines, `Terms.tsx`). Kirana texts and the privacy lines about the
+  trade licence are unchanged; four unused `register.*` keys are deleted. The policy version and date are not changed
+  here: they move with the release.
+- **Lakshmi's corrections to the new translations** (39 strings): "level" is the sign-up word (लेवल, లెవెల్, ಲೆವೆಲ್,
+  लेव्हल, லெவல்), the come-back reminder is named as its field label, the Telugu birthday is plural, the Tamil
+  `camWeb` and `seeMessages`, "upload" in `photoFailed`, and the Hindi and Marathi come-back lines agree with "एक महीना".
+  Telugu: a case ending after a filled-in value is glued with an invisible ZWNJ (U+200C), also in the partner's preview
+  (the i18n test lets this one glue through and pins the two lines).
+- **Tests:** the photos' weak-network row R20 (`photoOutbox.test.ts`, e2e:signup-round) and the helper on the own-line
+  address R32 (e2e:grow-pro-a). The chat's "signing out forgets what was waiting" e2e was flaky because it only emptied
+  the browser's storage: the page still held the message in memory, sent it when the network came back (the `online`
+  event) and wrote it into storage again, so the new page found it. It now signs out for real (another tab's Sign out,
+  heard by this one) and checks that nothing reached the backend after signing in again.
 
 ### Unreleased — the policies for the three plans (17 December 2026)
 
