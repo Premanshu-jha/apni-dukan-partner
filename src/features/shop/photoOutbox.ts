@@ -1,14 +1,18 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { isApiError, messageOf } from '../../api/errors'
-import { fileApi, shopApi, shopKeys } from '../../api/shop'
+import { fetchMyShop, fileApi, shopApi, shopKeys } from '../../api/shop'
 import type { MyPhotos, PhotoKind, Shop } from '../../api/types'
+import { useSession } from '../../store/session'
+import { dropAllPhotos, dropPhoto, keepPhoto, loadPhotos, type StoredPhoto } from './photoStore'
 
 /**
  * The sign-up photos on their way up (4.16): each one taken goes into this list and is sent one after another, each
  * save with the version the last one left. With no network a photo stays here, shown as "Saved on this phone", and goes
- * up by itself when the network is back; leaving the step doesn't lose it (it lives as long as the app is open; a
- * reload asks first while one waits). Reordering and removing go through the same line, so they never cross a save.
+ * up by itself when the network is back; leaving the step doesn't lose it, and neither does closing the app: each photo
+ * is also kept on the phone (photoStore.ts, IndexedDB) until it is up, and `resume` sends what was left when the app
+ * is opened again. Signing out forgets them all. Reordering and removing go through the same line, so they never cross
+ * a save.
  */
 export interface PhotoJob {
   key: string
@@ -22,14 +26,20 @@ export interface PhotoJob {
   error: string | null
   /** Uploaded already (a retry doesn't send the file again). */
   fileId: string | null
+  /** When it was uploaded: a file not attached to the salon is deleted by the backend after a day. */
+  upAt: number | null
 }
+
+/** A file uploaded but not yet saved on the salon is sent again after this long (the backend deletes it after a day). */
+const UPLOAD_GOOD_FOR_MS = 20 * 60 * 60 * 1000
 
 let jobs: PhotoJob[] = []
 const listeners = new Set<() => void>()
 let line: Promise<unknown> = Promise.resolve()
 let client: QueryClient | null = null
 let retryTimer: number | null = null
-let seq = 0
+/** The person signed in (a photo is kept for them only). */
+const me = () => useSession.getState().user?.id ?? null
 
 function changed(next: PhotoJob[]) {
   jobs = next
@@ -37,15 +47,24 @@ function changed(next: PhotoJob[]) {
 }
 function patch(key: string, p: Partial<PhotoJob>) {
   changed(jobs.map((j) => (j.key === key ? { ...j, ...p } : j)))
+  // What the phone keeps follows: the file's id once it is up
+  const j = jobs.find((x) => x.key === key)
+  if (j && me() && ('fileId' in p || 'upAt' in p)) void keepPhoto(stored(j, me()!))
+}
+
+function stored(j: PhotoJob, userId: string): StoredPhoto {
+  return { key: j.key, userId, kind: j.kind, replaces: j.replaces, blob: j.blob, fileId: j.fileId, upAt: j.upAt }
 }
 
 function offline(e: unknown): boolean {
   return isApiError(e, 'NETWORK') || (isApiError(e) && e.status === 0)
 }
 
-/** The shop as last read, for its version. */
-function shopNow(): Shop {
-  const shop = client?.getQueryData<Shop>(shopKeys.mine)
+/** The shop as last read, for its version (read first when the app has just been opened). */
+async function shopNow(qc: QueryClient): Promise<Shop> {
+  const cached = qc.getQueryData<Shop>(shopKeys.mine)
+  if (cached) return cached
+  const shop = await qc.fetchQuery<Shop | null>({ queryKey: shopKeys.mine, queryFn: () => fetchMyShop(), staleTime: 0 })
   if (!shop) throw new Error('No shop')
   return shop
 }
@@ -60,7 +79,7 @@ async function insideNow(qc: QueryClient): Promise<string[]> {
 async function save(qc: QueryClient, body: Parameters<typeof shopApi.setPhotos>[1] | ((inside: string[]) => Promise<Parameters<typeof shopApi.setPhotos>[1]>)) {
   const attempt = async () => {
     const b = typeof body === 'function' ? await body(await insideNow(qc)) : body
-    qc.setQueryData(shopKeys.mine, await shopApi.setPhotos(shopNow().version, b))
+    qc.setQueryData(shopKeys.mine, await shopApi.setPhotos((await shopNow(qc)).version, b))
   }
   try {
     await attempt()
@@ -76,10 +95,10 @@ async function send(job: PhotoJob) {
   const qc = client!
   patch(job.key, { state: 'sending', error: null })
   try {
-    let fileId = job.fileId
+    let fileId = job.fileId && job.upAt !== null && Date.now() - job.upAt < UPLOAD_GOOD_FOR_MS ? job.fileId : null
     if (!fileId) {
       fileId = (await fileApi.upload(job.blob, job.kind === 'OWNER' ? 'owner.jpg' : 'shop.jpg', job.kind === 'OWNER' ? 'OWNER_PHOTO' : 'SHOP_PHOTO')).id
-      patch(job.key, { fileId })
+      patch(job.key, { fileId, upAt: Date.now() })
     }
     const id = fileId
     if (job.kind === 'OWNER') await save(qc, { ownerPhotoFileId: id, fromCamera: [id] })
@@ -93,6 +112,7 @@ async function send(job: PhotoJob) {
     }
     URL.revokeObjectURL(job.url)
     changed(jobs.filter((j) => j.key !== job.key))
+    void dropPhoto(job.key)
   } catch (e) {
     if (offline(e)) {
       patch(job.key, { state: 'waiting' })
@@ -130,10 +150,31 @@ export const photoOutbox = {
   add(qc: QueryClient, kind: PhotoKind, blob: Blob, url: string, replaces: string | null = null) {
     client = qc
     const old = kind === 'INSIDE' ? jobs.filter((j) => replaces !== null && j.replaces === replaces && j.state !== 'sending') : jobs.filter((j) => j.kind === kind && j.state !== 'sending')
-    for (const j of old) URL.revokeObjectURL(j.url)
-    const key = `p${++seq}`
-    changed([...jobs.filter((j) => !old.includes(j)), { key, kind, replaces, blob, url, state: 'sending', error: null, fileId: null }])
+    for (const j of old) {
+      URL.revokeObjectURL(j.url)
+      void dropPhoto(j.key)
+    }
+    const key = `p${crypto.randomUUID()}`
+    const job: PhotoJob = { key, kind, replaces, blob, url, state: 'sending', error: null, fileId: null, upAt: null }
+    changed([...jobs.filter((j) => !old.includes(j)), job])
+    // On the phone's storage before the first try: if the app is closed now, the photo is still there
+    if (me()) void keepPhoto(stored(job, me()!))
     enqueue(key)
+  },
+  /**
+   * The app has just been opened (or this person signed in): the photos left on the phone are shown again, as "Saved on
+   * this phone", and sent. Another person's are deleted.
+   */
+  async resume(qc: QueryClient, userId: string): Promise<void> {
+    client = qc
+    const left = await loadPhotos(userId)
+    const fresh = left.filter((p) => !jobs.some((j) => j.key === p.key))
+    if (!fresh.length) return
+    changed([
+      ...jobs,
+      ...fresh.map((p): PhotoJob => ({ key: p.key, kind: p.kind, replaces: p.replaces, blob: p.blob, url: URL.createObjectURL(p.blob), state: 'waiting', error: null, fileId: p.fileId, upAt: p.upAt })),
+    ])
+    for (const p of fresh) enqueue(p.key)
   },
   retry(key: string) {
     enqueue(key)
@@ -144,6 +185,7 @@ export const photoOutbox = {
     if (j && j.state !== 'sending') {
       URL.revokeObjectURL(j.url)
       changed(jobs.filter((x) => x !== j))
+      void dropPhoto(j.key)
     }
   },
   /** Reorder or remove inside photos, in the same line as the uploads. Resolves when saved (rejects on failure). */
@@ -153,10 +195,18 @@ export const photoOutbox = {
     line = run
     return run
   },
+  /** For tests: the app is closed. What is in memory goes; what the phone keeps stays. */
+  closeForTests() {
+    for (const j of jobs) URL.revokeObjectURL(j.url)
+    if (retryTimer !== null) window.clearTimeout(retryTimer)
+    retryTimer = null
+    changed([])
+  },
   /** Forgets everything (sign-out). */
   clear() {
     for (const j of jobs) URL.revokeObjectURL(j.url)
     changed([])
+    void dropAllPhotos()
   },
 }
 

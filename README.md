@@ -866,7 +866,7 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
   brand level waits for our team with the brand's and branch's names); every photo and the video taken with the app's own
   camera (`src/components/LiveCamera.tsx`, `LiveVideo.tsx`; no gallery), after drawn good and bad examples, with the
   phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 2 to 6 inside photos (show first, take
-  again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`); Check and send
+  again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`; also in the phone's storage, `photoStore.ts`, until they are up); Check and send
   split by who sees it; "being checked" instead of a visit; sent back photo by photo, each with its reason and the camera.
 - **No trade licence for salons:** no step, row or "Licensed" wording; a licence stored from before can only be removed.
   A kirana's licences are unchanged.
@@ -897,6 +897,9 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
 - **Review fixes, 21 Dec (Ananya, Neha, Pooja):**
   - Every sheet scrolls: the shared panel has a maximum height and scrolls inside itself, so at large text on a small
     phone the title and first lines are never cut off above the screen (e2e:sheets-scroll, 360x640, 130%, Telugu).
+  - Sign-up photos waiting for the network are really kept on the phone (IndexedDB, `features/shop/photoStore.ts`, as the
+    chat keeps its files), shown again and sent when the app is opened again, and forgotten at sign-out, so "Saved on
+    this phone" is true (R34; e2e:signup-round reloads the page).
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)

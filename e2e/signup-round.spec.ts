@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import { MockApi } from './mockApi'
-import { expect, signedIn, takePhoto, test } from './helpers'
+import { expect, languageKept, signedIn, takePhoto, test } from './helpers'
 
 /** A salon that said its kind, staff number and level (this round's step 1). */
 const KIND = { category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' }
@@ -100,6 +100,70 @@ test('slow or no internet while photos go up (R20, 4.16): each waits on the phon
   expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO')).toHaveLength(1)
   expect(api.files.filter((f) => f.purpose === 'SHOP_PHOTO')).toHaveLength(1)
   expect(api.fromCamera).toHaveLength(2)
+})
+
+test('the app is closed while a photo waits (R34, Ananya H2): after opening it again the photo is still there as "Saved on this phone", and goes up once when the network is back', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND, ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null })
+  await page.goto('/register/photos?part=owner')
+  api.offlineUploads = true
+  await takePhoto(page, page.getByRole('button', { name: 'Open the camera' }))
+  await expect(page.getByText('Saved on this phone')).toBeVisible()
+  expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO')).toHaveLength(0)
+
+  // The app is closed and opened again (a new page: nothing in its memory; the phone's storage stays)
+  page.on('dialog', (d) => void d.accept())
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeVisible()
+  await expect(page.getByText('Saved on this phone')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save and continue' })).toBeEnabled()   // the step counts it as taken
+  expect(api.shop!.ownerPhotoFileId).toBeNull()
+
+  // The network is back: it goes up by itself, once, and leaves the phone
+  api.offlineUploads = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => api.shop!.ownerPhotoFileId).not.toBeNull()
+  await expect(page.getByText('Saved on this phone')).toHaveCount(0)
+  expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO')).toHaveLength(1)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeVisible()
+  expect(api.files.filter((f) => f.purpose === 'OWNER_PHOTO')).toHaveLength(1)   // nothing left to send
+  await expect(page.getByText('Saved on this phone')).toHaveCount(0)
+})
+
+test('a photo waiting on the phone is forgotten when the owner signs out: the next sign-in sees and sends none of it', async ({ page, context, api }) => {
+  await languageKept(context)
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  await page.goto('/setup/photos')
+  api.offlineUploads = true
+  const front = page.locator('section', { has: page.getByRole('heading', { name: 'The front of your salon' }) })
+  await takePhoto(page, front.getByRole('button', { name: 'Take it again' }))
+  await expect(front.getByText('Saved on this phone')).toBeVisible()
+  page.on('dialog', (d) => void d.accept())
+  // The phone's own storage holds it now
+  const kept = () => page.evaluate(() => new Promise<number>((resolve) => {
+    const r = indexedDB.open('clozest-partner-photos', 1)
+    r.onsuccess = () => {
+      const q = r.result.transaction('photos').objectStore('photos').count()
+      q.onsuccess = () => resolve(q.result)
+    }
+  }))
+  expect(await kept()).toBe(1)
+  await page.goto('/more')
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page).toHaveURL(/\/signin$/)
+  await expect.poll(kept).toBe(0)
+  // The same person signs in again with the network back: nothing is sent
+  api.offlineUploads = false
+  await page.getByLabel('Mobile number').fill(api.user.phone)
+  await page.getByRole('button', { name: 'Send code' }).click()
+  await page.getByLabel('Code').fill('123456')
+  await expect(page).not.toHaveURL(/\/signin$/)
+  await page.goto('/setup/photos')
+  await expect(page.getByRole('heading', { name: 'Your photo' })).toBeVisible()
+  await expect(page.getByText('Saved on this phone')).toHaveCount(0)
+  expect(api.calls.filter((c) => c.method === 'PUT' && c.path === '/api/v1/shops/me/photos')).toHaveLength(0)
 })
 
 test('Send refused because a photo is still sent back (another phone) reads the photos again and lists it', async ({ page, context, api }) => {

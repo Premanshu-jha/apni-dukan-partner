@@ -555,6 +555,8 @@ export class MockApi {
   otpTryLater: number | null = null
   /** Every request fails as with no network. */
   offline = false
+  /** Only the uploading of files (POST /files) fails as with no network: the rest of the app still loads. */
+  offlineUploads = false
   /** GET /shops/me answers 503 this many times. */
   shopDown = 0
   /**
@@ -1247,6 +1249,7 @@ export class MockApi {
   async attach(context: BrowserContext) {
     await context.route(`${API}/**`, async (route) => {
       if (this.offline) return route.abort('internetdisconnected')
+      if (this.offlineUploads && route.request().method() === 'POST' && /\/files(\?|$)/.test(new URL(route.request().url()).pathname + new URL(route.request().url()).search)) return route.abort('internetdisconnected')
       // A test can hold answers to some addresses (path with query, by substring) for a while
       for (const [part, ms] of this.slow) {
         if (route.request().url().includes(part)) await new Promise((r) => setTimeout(r, ms))
