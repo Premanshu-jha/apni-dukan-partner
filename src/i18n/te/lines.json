@@ -17,8 +17,8 @@
   "noPhone": "ఫోన్ నంబర్ (లేదా 6 లేదా ఎక్కువ అంకెలు) తీసేయండి: మెసేజ్‌లలో అవి వెళ్ళవు.",
   "onlyOwner": "వీటిని యజమాని మాత్రమే మార్చగలరు.",
   "exampleService": "హెయిర్‌కట్",
-  "comeBackTitle": "మీ తదుపరి {services}కి టైమ్ అయిందా?",
-  "comeBackBody": "{salon}లో మీ {services} అయి {ago} అయింది. కొన్ని ట్యాప్‌లలో తదుపరి బుకింగ్ చేయండి.{line}",
+  "comeBackTitle": "మీ తదుపరి {services} కి టైమ్ అయిందా?",
+  "comeBackBody": "{salon} లో మీ {services} అయి {ago} అయింది. కొన్ని ట్యాప్‌లలో తదుపరి బుకింగ్ చేయండి.{line}",
   "twoWeeks": "2 వారాలు",
   "birthdayTitle": "పుట్టినరోజు శుభాకాంక్షలు!",
   "birthdayBody": "Clozest ద్వారా {salon} నుంచి శుభాకాంక్షలు.{line}"

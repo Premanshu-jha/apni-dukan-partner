@@ -300,8 +300,9 @@ test('leaving while the video is being saved: nothing is set on the salon afterw
   await recordVideo(page)
   await expect(page.locator('p[role="status"][aria-live="polite"]')).toHaveText('Saving the video…')
   page.once('dialog', (d) => void d.accept())
+  // Back goes to the part before (the inside photos): the video card is gone, so nothing may be set afterwards
   await page.getByRole('button', { name: 'Back' }).click()
-  await expect(page).toHaveURL(/\/register$/)
+  await expect(page).toHaveURL(/\/register\/photos\?part=inside$/)
   await expect.poll(() => api.calls.some((c) => c.path.endsWith('/complete'))).toBe(true)
   await page.waitForTimeout(2500)   // past the held "complete"
   expect(api.calls.filter((c) => c.path === '/api/v1/shops/me/video')).toHaveLength(0)

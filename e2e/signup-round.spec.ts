@@ -138,7 +138,8 @@ test('a brand level waits for our team: brand and branch asked, customers see it
   await sheet.getByLabel('Brand name on the board').fill('Silver Comb')
   await sheet.getByLabel('Which branch is this?').fill('Yapral')
   await sheet.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(page).toHaveURL(/\/register\/photos\?part=owner$/)
+  // The owner's photo and the front are there already: the first part not done
+  await expect(page).toHaveURL(/\/register\/photos\?part=inside$/)
   expect(api.calls.filter((c) => c.method === 'PATCH').at(-1)!.body).toEqual({ version: 3, level: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
   expect(api.shop).toMatchObject({ level: null, levelRequested: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
   // Coming back: the waiting brand level is the one picked, and it says it waits
