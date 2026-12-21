@@ -1,12 +1,11 @@
-import { useContext, useEffect } from 'react'
+import { useContext } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useRequestsForBadge } from '../../api/help'
+import { useChatState } from '../../api/chat'
 import { ShopContext } from '../../api/shop'
 import { SheetContext } from '../../components/sheetState'
 import { useT } from '../../i18n'
 import { missingSteps, useSession } from '../../store/session'
 import { helpHref, isHelpPage, shopKindHere, topicFor } from './links'
-import { unreadReplies, useHelpSeen } from './seen'
 
 /** A question mark in a circle: help, without reading. */
 export function HelpIcon() {
@@ -25,8 +24,8 @@ export function HelpIcon() {
  * help page opens too: Call us and WhatsApp us at its top, and why writing needs a verified email. Not on the help
  * pages themselves.
  *
- * A dot on it says support replied to one of this person's requests and they haven't opened it since. It comes from
- * the same cached list as My requests (one request when the app opens, again only on coming back to the app), so
+ * A dot on it says support answered in the chat and they haven't read it yet. It comes from the chat's short state (one
+ * request when the app opens, again only on coming back to the app or when a reply's notification arrives), so
  * thousands of salons moving between screens never ask for it again.
  */
 export function HelpButton({
@@ -123,14 +122,8 @@ export function useWriteToUsHref(): string {
 
 function RepliedDot({ userId }: { userId: string }) {
   const t = useT()
-  const list = useRequestsForBadge(true)
-  const seen = useHelpSeen((s) => s.seen)
-  const seenFor = useHelpSeen((s) => s.userId)
-  const load = useHelpSeen((s) => s.load)
-  useEffect(() => load(userId), [load, userId])
-  // Until this person's marks are read (the first draw), no dot: never one for a reply they already opened
-  if (seenFor !== userId) return null
-  if (unreadReplies(list.data, seen).length === 0) return null
+  const unread = useChatState(userId).data?.unread ?? 0
+  if (unread === 0) return null
   return (
     <>
       <span aria-hidden="true" data-testid="help-replied-dot" className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-bg bg-accent" />

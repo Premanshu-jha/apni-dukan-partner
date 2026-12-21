@@ -52,7 +52,7 @@ import { SubscriptionPage } from '../features/subscription/SubscriptionPage'
 import { ChangePlanPage } from '../features/subscription/ChangePlanPage'
 import { NeedHelp } from '../features/help/NeedHelp'
 import { SharePage } from '../features/share/SharePage'
-import { MyRequests, RequestDetail } from '../features/help/MyRequests'
+import { ChatScreen } from '../features/chat/ChatScreen'
 import { helpHref } from '../features/help/links'
 import { EmptyState, Page } from '../components/ui'
 import { useT } from '../i18n'
@@ -131,7 +131,7 @@ export function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/delivery" element={<Delivery />} />
-        {/* Need help: for everyone, signed in or not (Call us and WhatsApp us; writing needs a verified email) */}
+        {/* Help: for everyone, signed in or not (Call us and WhatsApp us; the chat needs sign-in, see NeedHelp) */}
         <Route path="/help" element={<NeedHelp />} />
       </Route>
 
@@ -142,8 +142,11 @@ export function App() {
           <Route path="/handover" element={<HandoverPage />} />
           <Route path="/invites" element={<InvitesPage />} />
           <Route path="/profile/delete" element={<DeleteAccount />} />
-          <Route path="/help/requests" element={<MyRequests />} />
-          <Route path="/help/requests/:id" element={<RequestDetail />} />
+          {/* The chat with Clozest support: one conversation with every request since the start, so the old list and
+              its pages (still the address in support's notifications) open it */}
+          <Route path="/help/chat" element={<ChatScreen />} />
+          <Route path="/help/requests" element={<Navigate to="/help/chat" replace />} />
+          <Route path="/help/requests/:id" element={<Navigate to="/help/chat" replace />} />
           <Route element={<RegisterLayout needShop={false} />}>
             {/* "What do you run?" (kirana switch on only; off, every shop registered is a salon) */}
             {kiranaKindRoute()}

@@ -15,7 +15,8 @@ import { UpdatePrompt } from './components/UpdatePrompt'
 import { forgetThisPerson } from './features/profile/signOut'
 import { refreshSalonWork } from './api/salon'
 import { shopKeys } from './api/shop'
-import { helpKeys } from './api/help'
+import { chatKeys } from './api/chat'
+import { followConnection, openOutbox } from './features/chat/outbox'
 import { restoreLanguage } from './i18n'
 import { startKiranaTexts } from './i18n/kirana'
 import { LanguageToast } from './i18n/LanguageToast'
@@ -83,7 +84,12 @@ whenSessionEnds(() => {
 // Each new sign-in claims this browser's notification address for the person now signed in.
 useSession.subscribe((now, before) => {
   if (now.status === 'signedIn' && before.status !== 'signedIn') void claimSubscription()
+  // Messages to support written without internet, or still going up when the app was closed, go on their way
+  if (now.status === 'signedIn' && now.user && now.user.id !== before.user?.id) openOutbox(queryClient, now.user.id)
 })
+
+// The chat's waiting messages go again when the phone is back online or the app comes back
+followConnection()
 
 followOtherTabs(() => forgetThisPerson(queryClient))
 
@@ -127,10 +133,10 @@ async function start() {
  */
 function refreshForMessage(type: string) {
   void queryClient.invalidateQueries({ queryKey: ['inbox'] })
-  // Support replied (PARTNERHELP_*): My requests, so Help's dot shows on a counter phone left open all day; that
-  // one list only (the day and the shop aren't what it is about)
+  // Support replied (PARTNERHELP_*): the chat, so Help's dot shows on a counter phone left open all day, and an open
+  // chat shows the answer at once; only the chat (the day and the shop aren't what it is about)
   if (type.startsWith('PARTNERHELP_')) {
-    void queryClient.invalidateQueries({ queryKey: helpKeys.mine, exact: true })
+    void queryClient.invalidateQueries({ queryKey: chatKeys.all })
     return
   }
   if (!type.startsWith('SHOP_')) refreshSalonWork(queryClient)

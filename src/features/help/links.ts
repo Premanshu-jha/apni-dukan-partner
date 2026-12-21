@@ -1,6 +1,7 @@
 import { t } from '../../i18n'
 import { kiranaOn } from '../../lib/config'
 import { loadRegisterKind } from '../../lib/registerDraft'
+import { screenKey } from './screenKey'
 
 /**
  * Where Help goes, and what it already knows about why it was opened.
@@ -31,6 +32,20 @@ export function helpHref(open: HelpOpen = {}): string {
   if (open.write) q.set('write', '1')
   const s = q.toString()
   return s ? `/help?${s}` : '/help'
+}
+
+/**
+ * The chat with Clozest support (/help/chat): `text` starts the words (never over what they typed), `topic` one of the
+ * chat's own choices, `from` the screen it was opened from (a path here: the backend is told it as a key, `about`).
+ */
+export function chatLink({ topic, text, from }: { topic?: string | null; text?: string | null; from?: string | null } = {}): string {
+  const params = new URLSearchParams()
+  if (topic) params.set('topic', topic)
+  if (text) params.set('text', text)
+  const key = screenKey(from)
+  if (key) params.set('from', key)
+  const query = params.toString()
+  return query ? `/help/chat?${query}` : '/help/chat'
 }
 
 /**

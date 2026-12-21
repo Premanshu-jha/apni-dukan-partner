@@ -4,33 +4,30 @@ import { join } from 'node:path'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import type { MyRequest, Shop, ShopRole } from '../../api/types'
+import type { Shop, ShopRole } from '../../api/types'
 import { ErrorBanner, ErrorState, Page } from '../../components/ui'
 import { ShopContext } from '../../api/shop'
 import { useSession } from '../../store/session'
 import { EARLY_HOWTOS, HOWTOS, KIRANA_HOWTOS, howToFor, matches } from './howto'
 import { isApp } from '../../lib/platform'
 import { helpHref, isHelpPage, safeFrom, topicFor } from './links'
-import { typedByThem } from './NeedHelp'
-import { unreadReplies, useHelpSeen } from './seen'
 
 const state = vi.hoisted(() => ({ mine: vi.fn(), kirana: false }))
 vi.mock('../../lib/config', async (orig) => ({
   ...(await orig<typeof import('../../lib/config')>()),
   kiranaOn: () => state.kirana,
 }))
-// GET /helpdesk/tickets (My requests); nothing else is asked for here
+// GET /helpdesk/chat/state (the dot on Help); nothing else is asked for here
 vi.mock('../../lib/platform', () => ({ isApp: vi.fn(() => false) }))
 vi.mock('../../api/client', async (orig) => ({
   ...(await orig<typeof import('../../api/client')>()),
-  api: (method: string, path: string) => (method === 'GET' && path === '/api/v1/helpdesk/tickets' ? state.mine() : Promise.reject(new Error(path))),
+  api: (method: string, path: string) => (method === 'GET' && path === '/api/v1/helpdesk/chat/state' ? state.mine() : Promise.reject(new Error(path))),
 }))
 
 const USER = { id: 'u1', phone: '9876543210', name: 'Ravi', email: 'ravi@example.com', emailVerified: true, admin: false }
 
-function request(over: Partial<MyRequest>): MyRequest {
-  return { id: 't1', number: 'CLZ-1001', subject: 'Payout', status: 'OPEN', createdAt: '2026-11-01T10:00:00Z', lastMessageAt: '2026-11-02T10:00:00Z', ...over }
-}
+/** The chat's short state, as GET /helpdesk/chat/state answers it */
+const chatState = (unread: number) => ({ unread, readSeq: 0, lastReply: unread ? { seq: 4, supportName: 'Meena', preview: 'Done', at: '2026-11-02T10:00:00Z', hasFiles: false } : null, request: null })
 
 function Where() {
   const l = useLocation()
@@ -53,8 +50,7 @@ function renderAt(path: string, ui: React.ReactNode) {
 beforeEach(() => {
   localStorage.clear()
   state.mine.mockReset()
-  state.mine.mockResolvedValue([])
-  useHelpSeen.setState({ userId: null, seen: {} })
+  state.mine.mockResolvedValue(chatState(0))
   useSession.setState({ status: 'signedOut', user: null })
 })
 
@@ -200,52 +196,6 @@ describe('the how-to answers', () => {
   })
 })
 
-describe('drafts and replies', () => {
-  it('a draft is the person\'s own only when they typed or changed something', () => {
-    expect(typedByThem(null)).toBe(false)
-    expect(typedByThem({ subject: ' ', message: '' })).toBe(false)
-    expect(typedByThem({ subject: 'Walk-in', message: '', auto: { subject: 'Walk-in', message: '' } })).toBe(false)
-    expect(typedByThem({ subject: 'Walk-in', message: 'It shows the wrong price', auto: { subject: 'Walk-in', message: '' } })).toBe(true)
-    expect(typedByThem({ subject: 'Payout', message: '' })).toBe(true)   // a draft from before this change
-  })
-
-  it('a reply that also resolves the request lights it too (lastReplyAt, whatever the status)', () => {
-    const resolved = request({ status: 'RESOLVED', lastReplyAt: '2026-11-02T10:00:00Z' })
-    expect(unreadReplies([resolved], {})).toEqual([resolved])
-    // Opened later than the reply: read
-    expect(unreadReplies([resolved], { t1: '2026-11-02T10:00:00Z' })).toEqual([])
-    // Their own message after support's (OPEN again): nothing new from support
-    expect(unreadReplies([request({ status: 'OPEN', lastReplyAt: '2026-11-01T12:00:00Z' })], { t1: '2026-11-01T12:00:00Z' })).toEqual([])
-    expect(unreadReplies([request({ status: 'OPEN', lastReplyAt: null })], {})).toEqual([])
-  })
-
-  it('times are compared, not matched: a newer reply opened from a message clears the dot even with an older list', () => {
-    // The request was opened from a push: its newest message (14:00) is marked
-    useHelpSeen.getState().mark('u1', 't1', '2026-11-03T14:00:00Z')
-    // The list in the cache is older (support's reply at 13:00 is what it knows)
-    const cached = request({ status: 'WAITING', lastMessageAt: '2026-11-03T13:00:00Z', lastReplyAt: '2026-11-03T13:00:00Z' })
-    expect(unreadReplies([cached], useHelpSeen.getState().seen)).toEqual([])
-    // An older list read later never takes the mark back
-    useHelpSeen.getState().mark('u1', 't1', '2026-11-03T13:00:00Z')
-    expect(useHelpSeen.getState().seen.t1).toBe('2026-11-03T14:00:00Z')
-    // A reply after that is new again
-    expect(unreadReplies([{ ...cached, lastReplyAt: '2026-11-03T15:00:00Z' }], useHelpSeen.getState().seen)).toHaveLength(1)
-  })
-
-  it('a reply counts as new until that request is opened, and again with support\'s next one', () => {
-    const waiting = request({ status: 'WAITING' })
-    expect(unreadReplies([waiting, request({ id: 't2' })], {})).toEqual([waiting])
-    useHelpSeen.getState().mark('u1', 't1', waiting.lastMessageAt)
-    expect(unreadReplies([waiting], useHelpSeen.getState().seen)).toEqual([])
-    expect(JSON.parse(localStorage.getItem('pd.helpSeen.u1')!)).toEqual({ t1: waiting.lastMessageAt })
-    const again = { ...waiting, lastMessageAt: '2026-11-03T10:00:00Z' }
-    expect(unreadReplies([again], useHelpSeen.getState().seen)).toEqual([again])
-    // Another person on the same phone has their own marks
-    useHelpSeen.getState().load('u2')
-    expect(useHelpSeen.getState().seen).toEqual({})
-  })
-})
-
 describe('the Help button in every screen', () => {
   it('signed out: the help page too (Call us and WhatsApp us are there for everyone), and no call for requests', async () => {
     renderAt('/signin/code', <Page title="Enter the code" back="/signin"><p>code</p></Page>)
@@ -275,19 +225,24 @@ describe('the Help button in every screen', () => {
     expect(screen.getByRole('link', { name: /^Help/ })).toHaveAttribute('href', '/help?from=%2Fkirana%2Fcounter&topic=Counter')
   })
 
-  it('signed in: the help page with this screen and its subject; a dot while a reply is unread, gone once opened', async () => {
+  it('signed in: the help page with this screen and its subject; a dot while a chat answer is unread', async () => {
     useSession.setState({ status: 'signedIn', user: USER })
-    state.mine.mockResolvedValue([request({ status: 'WAITING' })])
+    state.mine.mockResolvedValue(chatState(2))
     renderAt('/salon/walk-in', <Page title="New walk-in" back="/salon/day"><p>walk-in</p></Page>)
     const link = await screen.findByRole('link', { name: /^Help ?\(Support replied\)$/ })
     expect(link).toHaveAttribute('href', '/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
     expect(screen.getByTestId('help-replied-dot')).toBeInTheDocument()
-    useHelpSeen.getState().mark('u1', 't1', '2026-11-02T10:00:00Z')
-    await waitFor(() => expect(screen.queryByTestId('help-replied-dot')).not.toBeInTheDocument())
     expect(state.mine).toHaveBeenCalledTimes(1)
   })
 
-  it('moving between screens asks for the requests only once', async () => {
+  it('no dot once everything in the chat is read', async () => {
+    useSession.setState({ status: 'signedIn', user: USER })
+    renderAt('/salon/day', <Page title="Today"><p /></Page>)
+    await waitFor(() => expect(state.mine).toHaveBeenCalledTimes(1))
+    expect(screen.queryByTestId('help-replied-dot')).not.toBeInTheDocument()
+  })
+
+  it('moving between screens asks for the chat\'s state only once', async () => {
     useSession.setState({ status: 'signedIn', user: USER })
     const qc = new QueryClient()
     const { rerender } = render(
@@ -307,7 +262,7 @@ describe('the Help button in every screen', () => {
 
   it('not on the help pages themselves', () => {
     useSession.setState({ status: 'signedIn', user: USER })
-    renderAt('/help/requests', <Page title="My requests" back="/"><p /></Page>)
+    renderAt('/help/chat', <Page title="Clozest support" back="/"><p /></Page>)
     expect(screen.queryByRole('link', { name: /^Help/ })).not.toBeInTheDocument()
   })
 

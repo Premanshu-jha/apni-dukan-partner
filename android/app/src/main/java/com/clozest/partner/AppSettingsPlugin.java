@@ -63,6 +63,23 @@ public class AppSettingsPlugin extends Plugin {
     }
 
     /**
+     * This app's own page in Android's settings, where its permissions are: a microphone refused twice is never asked for
+     * again by Android, only allowed there (a voice message to Clozest support).
+     */
+    @PluginMethod
+    public void openAppDetails(PluginCall call) {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", getContext().getPackageName(), null));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("Couldn't open the settings", "UNAVAILABLE");
+        }
+    }
+
+    /**
      * Saves a PNG ({@code data}: base64) as {@code name} in Pictures/Clozest. Android 10 and later only (no storage
      * permission needed there); older phones get "UNSUPPORTED" and the app offers its share sheet instead.
      */
