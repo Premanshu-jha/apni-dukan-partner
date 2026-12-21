@@ -76,7 +76,8 @@ export const whatsAppKeys = {
 
 export const whatsAppApi = {
   /** The phone goes in the body, never in a URL (api.md §0) */
-  number: (phone: string) => api<NumberState>('POST', `${S}/walk-ins/number`, { body: { phone } }),
+  number: (phone: string) => // waWords: the words of the tick this app shows; without today's, the server offers no tick (older apps' words promise reminders that no longer go)
+  api<NumberState>('POST', `${S}/walk-ins/number`, { body: { phone, waWords: WA_WORDS } }),
   customer: (id: string) => api<CustomerWhatsApp>('GET', `${S}/customers/${encodeURIComponent(id)}/whatsapp`),
   setBirthday: (id: string, b: Birthday) =>
     api<CustomerWhatsApp>('PUT', `${S}/customers/${encodeURIComponent(id)}/birthday`, { body: { month: b.month, day: b.day } }),

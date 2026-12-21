@@ -165,6 +165,22 @@ for (const lang of ['te', 'hi'] as const) {
   })
 }
 
+test('backend fix 10a: the number lookup carries the words of the tick, and a lookup without them is offered no tick', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await walkInFor(page, '9848012345')
+  await expect(tick(page)).toBeVisible()
+  const lookups = api.growPro.walkIns.sent.filter((c) => c.path === '/salon/walk-ins/number')
+  expect(lookups.length).toBeGreaterThan(0)
+  expect(lookups.at(-1)!.body).toMatchObject({ phone: '9848012345', waWords: '2026-12-21' })
+  // An older app sends no words: the server answers available false (nothing to tick)
+  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
+  const answer = await page.evaluate(async (a) => {
+    const r = await fetch('http://api.test/api/v1/salon/walk-ins/number', { method: 'POST', headers: { Authorization: a, 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '9848012346' }) })
+    return r.json()
+  }, auth)
+  expect(answer.available).toBe(false)
+})
+
 test('the fake backend counts distinct numbers as NumberReads does (backend 85b6629): one window of an hour from the first number, all of it ending at once', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('PRO')

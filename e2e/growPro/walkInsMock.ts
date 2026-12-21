@@ -149,7 +149,7 @@ export class WalkInsMock implements GrowProPart {
 
     if (p === '/salon/walk-ins/number' && method === 'POST') {
       this.sent.push({ path: p, body })
-      const refused = takesOnly(['phone'])
+      const refused = takesOnly(['phone', 'waWords'])
       if (refused) return refused
       if (!me.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.').then(() => true)
       if (this.numberDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.').then(() => true)
@@ -161,7 +161,8 @@ export class WalkInsMock implements GrowProPart {
         since: r.since,
         birthday: r.birthday,
         // The thank-you is on every plan (Premanshu, 21 Dec): available once WhatsApp is set up; no monthly count
-        available: this.live,
+        // Only with today's words (backend fix 10a): an older app sends none and is offered no tick
+        available: this.live && body?.waWords === '2026-12-21',
         capUsedUp: null,
       })
       return true
