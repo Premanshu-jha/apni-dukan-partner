@@ -189,3 +189,42 @@ export function dashboardView(state: DashboardState, week: string | null, month:
 function invalid(field: string, what: string) {
   return { status: 400, body: { code: 'VALIDATION_FAILED', message: 'Some fields are not valid', details: { [field]: what } } }
 }
+
+/**
+ * GET /salon/dashboard/income-year (SalonDashboardService.incomeYear): a calendar year, January to December (this
+ * year up to this month), from the year of approval, at most 5 back (else 400). The same full months against the
+ * year before, only months over and that the salon was here for from their first day in both years; null with none.
+ * `rupeesOf` gives a month's income (a fixed made-up pattern unless a test sets one).
+ */
+export function incomeYearView(state: DashboardState, year: number | null, rupeesOf: (month: string) => number = defaultRupees): { status: number; body: Json } {
+  const cal = calendar()
+  const approvedOn = state.approvedOn ?? `${Number(cal.today.slice(0, 4)) - 1}-05-01`
+  const thisYear = Number(cal.thisMonth.slice(0, 4))
+  const earliestYear = Math.max(Number(approvedOn.slice(0, 4)), thisYear - 5)
+  const y = year ?? thisYear
+  if (y > thisYear || y < earliestYear) return invalid('year', `a year from ${earliestYear} to ${thisYear}`)
+  const last = y === thisYear ? Number(cal.thisMonth.slice(5)) : 12
+  const monthOf = (yy: number, m: number) => `${yy}-${String(m).padStart(2, '0')}`
+  const lastDay = (yy: number, m: number) => new Date(Date.UTC(yy, m, 0)).toISOString().slice(0, 10)
+  const before = (yy: number, m: number) => lastDay(yy, m) < approvedOn
+  const months = Array.from({ length: last }, (_, i) => {
+    const month = monthOf(y, i + 1)
+    const beforeApproval = before(y, i + 1)
+    return { month, paise: beforeApproval || state.empty ? 0 : rupeesOf(month) * 100, soFar: month === cal.thisMonth, beforeApproval }
+  })
+  const common = months
+    .map((_, i) => i + 1)
+    .filter((m) => monthOf(y, m) !== cal.thisMonth && `${monthOf(y - 1, m)}-01` >= approvedOn && y - 1 >= earliestYear - 1)
+  let compared: Json | null = null
+  if (common.length && !state.empty) {
+    const paise = common.reduce((s, m) => s + rupeesOf(monthOf(y, m)) * 100, 0)
+    const yearBeforePaise = common.reduce((s, m) => s + rupeesOf(monthOf(y - 1, m)) * 100, 0)
+    compared = { fromMonth: common[0], toMonth: common.at(-1)!, paise, yearBeforePaise, differencePaise: paise - yearBeforePaise }
+  }
+  return {
+    status: 200,
+    body: { year: y, thisYear, earliestYear, totalPaise: months.reduce((s, m) => s + m.paise, 0), months, readAt: new Date().toISOString(), comparedWithYearBefore: compared },
+  }
+}
+
+const defaultRupees = (month: string) => 30_000 + ((Number(month.slice(5)) * 7919 + Number(month.slice(0, 4))) % 25) * 1_000

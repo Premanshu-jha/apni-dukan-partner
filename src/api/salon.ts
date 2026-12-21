@@ -7,6 +7,7 @@ import { loadDay } from './dayBoard'
 import { applyUpcoming, pageOf, type UpcomingChanges, type UpcomingPage } from './upcomingList'
 import { cursorQuery, type AfterCursor } from './pages'
 import type {
+  IncomeYearView,
   Appointment,
   CatalogService,
   CustomerFilter,
@@ -187,6 +188,8 @@ export function useCustomerVisits(id: string) {
 
 export const dashboardApi = {
   status: () => api<DashboardStatus>('GET', `${S}/dashboard/status`),
+  /** A calendar year's income (Pro, owner only; 409 PLAN_FEATURE without Pro). null: this year. */
+  incomeYear: (year: number | null) => api<IncomeYearView>('GET', `${S}/dashboard/income-year${year ? `?year=${year}` : ''}`),
   /** week: a Monday (null: this week); month: YYYY-MM (null: this month). */
   view: (week: string | null, month: string | null) => {
     const params = [week ? `week=${week}` : '', month ? `month=${month}` : ''].filter(Boolean).join('&')
@@ -222,6 +225,20 @@ export function useDashboard(week: string | null, month: string | null) {
     queryFn: () => dashboardApi.view(week, month),
     staleTime: DASHBOARD_FRESH_MS,
     refetchInterval: 5 * 60_000,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/**
+ * The yearly income (Months / Year on the income card): its own call, read when Year is chosen. Kept 5 minutes on the
+ * backend; another year keeps the one on screen until it is in.
+ */
+export function useIncomeYear(year: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: [...salonKeys.dashboard, 'year', year ?? 'this'],
+    queryFn: () => dashboardApi.incomeYear(year),
+    enabled,
+    staleTime: DASHBOARD_FRESH_MS,
     placeholderData: keepPreviousData,
   })
 }

@@ -1,19 +1,20 @@
 import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { useDashboard } from '../../api/salon'
+import { useDashboard, useIncomeYear } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
-import type { BusyWindow, DashboardDay, DashboardView, SalonPlan } from '../../api/types'
+import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
+import { storage } from '../../lib/storage'
 import {
-  amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthName, monthShort, niceTop, partOfDay, shiftMonth,
-  shortRupees, weekdayFull, weekdayShort, weekName, windowText,
+  amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthLong, monthName, monthShort, niceTop, partOfDay, shiftMonth,
+  shortRupees, weekdayFull, weekdayShort, weekName, windowText, yearFacts,
 } from './dashText'
 
 /**
@@ -141,7 +142,8 @@ export function Dashboard() {
       {data.due && <DueCard due={data.due} />}
       {data.back && <BackCard back={data.back} />}
       {data.income && (
-        <IncomeCard
+        <IncomeSection
+          pro={plan === 'PRO'}
           income={data.income}
           onMonth={data.month
             ? (m) => {
@@ -681,7 +683,182 @@ function BackCard({ back }: { back: NonNullable<DashboardView['back']> }) {
 /**
  * onMonth: a tap on a month's bar sets Best services and Each barber to that month (null: no month view on this plan).
  */
-function IncomeCard({ income, onMonth }: { income: NonNullable<DashboardView['income']>; onMonth: ((m: string) => void) | null }) {
+/** Months or Year on the income card, remembered on this phone. */
+const INCOME_VIEW = 'adp.dashIncomeView'
+
+/**
+ * Recorded income, with Months (today's card) or Year (design 6.05 to 6.07, Pro only). Year is its own call, made only
+ * when chosen; a plan that has no Year (PLAN_FEATURE: the trial ended meanwhile) goes back to Months.
+ */
+function IncomeSection({ pro, income, onMonth }: { pro: boolean; income: NonNullable<DashboardView['income']>; onMonth: ((m: string) => void) | null }) {
+  const t = useT()
+  const [view, setView] = useState<'months' | 'year'>(() => (storage.getJson<string>(INCOME_VIEW) === 'year' ? 'year' : 'months'))
+  const [year, setYear] = useState<number | null>(null)
+  const yearly = useIncomeYear(year, pro && view === 'year')
+  const choose = (v: 'months' | 'year') => {
+    setView(v)
+    storage.setJson(INCOME_VIEW, v)
+  }
+  const showYear = pro && view === 'year' && !isApiError(yearly.error, 'PLAN_FEATURE')
+  const switcher = pro ? (
+    <div role="group" aria-label={t('dash.incomeTitle')} className="grid grid-cols-2 gap-1 rounded-2xl bg-bg p-1">
+      {(['months', 'year'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={(v === 'year') === showYear}
+          onClick={() => choose(v)}
+          className={`min-h-12 rounded-xl px-2 text-sm ${(v === 'year') === showYear ? 'bg-brand-deep font-semibold text-brand-deep-ink ring-1 ring-brand' : 'text-muted'}`}
+        >
+          {t(v === 'year' ? 'year.year' : 'year.month')}
+        </button>
+      ))}
+    </div>
+  ) : null
+  if (!showYear) return <IncomeCard income={income} onMonth={onMonth} switcher={switcher} />
+  if (!yearly.data) {
+    return (
+      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence="" top={switcher}>
+        {yearly.isError ? <ErrorState message={messageOf(yearly.error)} onRetry={() => void yearly.refetch()} /> : <Loading />}
+      </GraphCard>
+    )
+  }
+  return (
+    <YearCard
+      y={yearly.data}
+      switcher={switcher}
+      failed={yearly.isError && !yearly.isFetching ? yearly.error : null}
+      onYear={(n) => setYear(n === yearly.data!.thisYear ? null : n)}
+      onMonth={onMonth}
+    />
+  )
+}
+
+/** The year: its total, the same months against last year, twelve bars, Best month and A usual month. */
+function YearCard({ y, switcher, failed, onYear, onMonth }: {
+  y: IncomeYearView
+  switcher: ReactNode
+  failed: unknown
+  onYear: (year: number) => void
+  onMonth: ((m: string) => void) | null
+}) {
+  const t = useT()
+  const k = rootScale()
+  const facts = yearFacts(y)
+  const bar = (
+    <PeriodBar
+      name={String(y.year)}
+      prevLabel={t('year.prev')}
+      nextLabel={t('year.next')}
+      prevOff={y.year <= y.earliestYear}
+      nextOff={y.year >= y.thisYear}
+      onPrev={() => onYear(y.year - 1)}
+      onNext={() => onYear(y.year + 1)}
+    />
+  )
+  const top = (
+    <>
+      {switcher}
+      {bar}
+    </>
+  )
+  if (facts.few) {
+    return (
+      <GraphCard id="g-income" title={t('dash.incomeTitle')} sentence={t('year.few')} top={top}>
+        <p className="text-sm text-muted">{t('dash.incomeWhat')}</p>
+      </GraphCard>
+    )
+  }
+  const sentence = t(y.year === y.thisYear ? 'year.so' : 'year.whole', { amount: amount(y.totalPaise), year: String(y.year) })
+  const c = y.comparedWithYearBefore
+  // The backend's own difference, as it comes (never added up here); none when it is nothing
+  const compared = c && c.differencePaise !== 0
+    ? t(c.differencePaise > 0 ? 'year.moreSame' : 'year.lessSame', { from: monthLong(c.fromMonth), to: monthLong(c.toMonth), diff: amount(Math.abs(c.differencePaise)) })
+    : null
+  const W = 300
+  const left = 30 * k
+  const base = 128
+  const shown = y.months.filter((m) => !m.beforeApproval)
+  const topRupees = niceTop(Math.max(0, ...shown.map((m) => m.paise / 100)))
+  const colW = (W - left - 6) / 12
+  const bw = Math.min(16, colW - 4)
+  const h = (paise: number) => (paise / 100 / topRupees) * (base - 26)
+  const svg = (
+    <svg viewBox={`0 0 ${W} ${base + 22 * k}`} width="100%" style={{ display: 'block' }}>
+      {[topRupees / 3, (2 * topRupees) / 3].map((v) => (
+        <g key={v}>
+          <line x1={left} x2={W} y1={base - h(v * 100) + 0.5} y2={base - h(v * 100) + 0.5} stroke={C.axis} strokeOpacity="0.6" />
+          <text x={left - 6} y={base - h(v * 100) + 4} textAnchor="end" fontSize={11 * k} fill={C.muted}>{shortRupees(v)}</text>
+        </g>
+      ))}
+      <line x1={left} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={C.axis} />
+      <text x={left - 6} y={base + 4} textAnchor="end" fontSize={11 * k} fill={C.muted}>0</text>
+      {y.months.map((m, i) => {
+        const cx = left + colW * i + colW / 2
+        const x = cx - bw / 2
+        const hh = h(m.paise)
+        const hi = facts.best?.month === m.month
+        return (
+          <g key={m.month} data-month={m.month}>
+            {!m.beforeApproval && hh > 0 && (m.soFar
+              ? <rect x={x + 0.75} y={base - hh} width={bw - 1.5} height={hh} rx="3" fill={C.bar} fillOpacity="0.12" stroke={C.bar} strokeWidth="1.5" />
+              : <rect x={x} y={base - hh} width={bw} height={hh} rx="3" fill={hi ? C.bar : C.barMuted} />)}
+            <text x={cx} y={base + 15 * k} textAnchor="middle" fontSize={10 * k} fill={hi ? C.ink : C.muted}>{monthShort(m.month).slice(0, 1)}</text>
+            {onMonth && !m.beforeApproval && (
+              <rect x={left + colW * i} y="0" width={colW} height={base + 22 * k} fill="transparent" style={{ cursor: 'pointer' }} onClick={() => onMonth(m.month)} />
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+  return (
+    <GraphCard
+      id="g-income"
+      title={t('dash.incomeTitle')}
+      sentence={sentence}
+      top={top}
+      table={
+        <Numbers id="g-income" head={[t('dash.colMonthPlain'), t('dash.colIncome')]}
+          rows={y.months.map((m) => ({
+            key: m.month,
+            cells: [`${monthShort(m.month)}${m.soFar ? ` (${t('dash.incomeSoFar')})` : ''}`, m.beforeApproval ? '—' : `₹${amount(m.paise)}`],
+          }))} />
+      }
+    >
+      {failed !== null && (isApiError(failed, 'NETWORK')
+        ? <Banner tone="warn">{t('dash.offlineKept', { time: timeIst(y.readAt) })}</Banner>
+        : <ErrorBanner message={messageOf(failed)} />)}
+      {compared && <p className={`break-words ${c!.differencePaise > 0 ? 'text-good' : 'text-ink'}`}>{compared}</p>}
+      <div aria-hidden="true" className="w-full">{svg}</div>
+      {(facts.best || facts.usual !== null) && (
+        <div className="grid grid-cols-2 gap-2">
+          {facts.best && (
+            <div className="min-w-0 rounded-xl bg-raised p-3">
+              <p className="text-sm text-muted">{t('year.best')}</p>
+              <p className="font-semibold break-words">{`${monthLong(Number(facts.best.month.slice(5)))} · ₹${amount(facts.best.paise)}`}</p>
+            </div>
+          )}
+          {facts.usual !== null && (
+            <div className="min-w-0 rounded-xl bg-raised p-3">
+              <p className="text-sm text-muted">{t('year.avg')}</p>
+              <p className="font-semibold break-words">₹{amount(facts.usual)}</p>
+            </div>
+          )}
+        </div>
+      )}
+      {facts.joined && (
+        <p className="flex items-start gap-2 text-sm">
+          <span className="mt-0.5 text-link"><LineIcon name="clock" size={18} /></span>
+          <span className="min-w-0">{t('year.since', { month: monthLong(Number(facts.joined.slice(5))) })}</span>
+        </p>
+      )}
+      <p className="text-sm text-muted">{t('dash.incomeWhat')}</p>
+    </GraphCard>
+  )
+}
+
+function IncomeCard({ income, onMonth, switcher }: { income: NonNullable<DashboardView['income']>; onMonth: ((m: string) => void) | null; switcher?: ReactNode }) {
   const t = useT()
   const k = rootScale()
   const months = income.months
@@ -742,6 +919,7 @@ function IncomeCard({ income, onMonth }: { income: NonNullable<DashboardView['in
       id="g-income"
       title={t('dash.incomeTitle')}
       sentence={sentence}
+      top={switcher ?? undefined}
       table={
         <Numbers id="g-income" head={[t('dash.colMonthPlain'), t('dash.colIncome')]}
           rows={months.map((m) => ({
@@ -849,7 +1027,7 @@ function MonthPart({ month, asked, onMonth }: { month: NonNullable<DashboardView
 type PreviewShape = 'ring' | 'list' | 'back' | 'months' | 'ranked'
 
 /** The graphs each higher plan adds, in the order they stand on that plan's Dashboard. */
-const LOCKED: { plan: 'GROW' | 'PRO'; name: string; graphs: { title: string; shape: PreviewShape }[] }[] = [
+const LOCKED: { plan: 'GROW' | 'PRO'; name: string; graphs: { title: string; shape: PreviewShape; views?: string[] }[] }[] = [
   {
     plan: 'GROW',
     name: 'plans.grow',
@@ -863,7 +1041,8 @@ const LOCKED: { plan: 'GROW' | 'PRO'; name: string; graphs: { title: string; sha
     plan: 'PRO',
     name: 'plans.pro',
     graphs: [
-      { title: 'dash.incomeTitle', shape: 'months' },
+      // Pro's income has Months and Year: both named on the locked card (design 6, row 9)
+      { title: 'dash.incomeTitle', shape: 'months', views: ['year.month', 'year.year'] },
       { title: 'dash.servicesTitle', shape: 'ranked' },
       { title: 'dash.barbersTitle', shape: 'ranked' },
     ],
@@ -962,11 +1141,12 @@ function PreviewArt({ shape }: { shape: PreviewShape }) {
 }
 
 /** A graph of a higher plan: its title, its shape blurred and dimmed, and a plain link with a lock and its plan. */
-function PreviewCard({ id, title, plan, shape }: { id: string; title: string; plan: string; shape: PreviewShape }) {
+function PreviewCard({ id, title, plan, shape, views }: { id: string; title: string; plan: string; shape: PreviewShape; views?: string }) {
   const t = useT()
   return (
     <section aria-labelledby={id} data-preview={shape} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
       <h2 id={id} className="font-display text-lg font-semibold break-words">{title}</h2>
+      {views && <p className="-mt-2 text-sm text-muted">{views}</p>}
       <div className="relative">
         <div aria-hidden="true" className="pointer-events-none select-none opacity-40 blur-[3px]">
           <PreviewArt shape={shape} />
@@ -995,7 +1175,7 @@ function MoreGraphs({ plan }: { plan: SalonPlan }) {
     <>
       {groups.flatMap((g) =>
         g.graphs.map((graph) => (
-          <PreviewCard key={graph.title} id={`p-${graph.title.slice(5)}`} title={t(graph.title)} plan={t(g.name)} shape={graph.shape} />
+          <PreviewCard key={graph.title} id={`p-${graph.title.slice(5)}`} title={t(graph.title)} plan={t(g.name)} shape={graph.shape} views={graph.views?.map((v) => t(v)).join(' · ')} />
         )),
       )}
       <section aria-labelledby="more-graphs" className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">

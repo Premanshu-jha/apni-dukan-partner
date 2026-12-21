@@ -406,6 +406,28 @@ export interface BusyWindow {
   visits: number
 }
 
+/** One month of recorded income: soFar, this month (not over yet); beforeApproval, the whole month was before approval. */
+export interface IncomeMonth {
+  month: string
+  paise: number
+  soFar: boolean
+  beforeApproval: boolean
+}
+
+/** GET /salon/dashboard/income-year (Pro, owner only): a calendar year, January to December. */
+export interface IncomeYearView {
+  year: number
+  thisYear: number
+  /** The furthest year back: 5 years, or the year of approval if nearer (the arrows stop there) */
+  earliestYear: number
+  totalPaise: number
+  /** January to December; of this year, up to this month */
+  months: IncomeMonth[]
+  readAt: string
+  /** The same full months a year before (fromMonth and toMonth 1 to 12); null when they have none in common */
+  comparedWithYearBefore: { fromMonth: number; toMonth: number; paise: number; yearBeforePaise: number; differencePaise: number } | null
+}
+
 export interface DashboardView {
   plan: SalonPlan
   readAt: string

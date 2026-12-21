@@ -2,7 +2,7 @@ import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
-import { dashboardView, type DashboardState } from './dashboardMock'
+import { dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -2409,6 +2409,15 @@ export class MockApi {
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
       return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
+    }
+    // The yearly income: its own call, the owner only (403 NOT_ALLOWED), Pro only (the trial too: 409 PLAN_FEATURE)
+    if (p === '/salon/dashboard/income-year' && method === 'GET') {
+      if (!owner) return notAllowed()
+      if (this.dashboardState().plan !== 'PRO') return fail(409, 'PLAN_FEATURE', 'The yearly income is part of Clozest Pro.')
+      const asked = url.searchParams.get('year')
+      if (asked !== null && !/^\d{4}$/.test(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { year: 'a year' })
+      const view = incomeYearView(this.dashboardState(), asked === null ? null : Number(asked))
+      return ok(view.status, view.body)
     }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
