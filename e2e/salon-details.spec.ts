@@ -24,7 +24,7 @@ test('the owner edits the salon details later; the verified address is locked, a
   // The address and pin: read-only, with whom to ask; no GPS or address search
   await expect(page.getByLabel('Shop number, building, street')).toHaveAttribute('readonly', '')
   await expect(page.getByLabel('Pincode')).toHaveAttribute('readonly', '')
-  await expect(page.getByText('only they can change them', { exact: false })).toBeVisible()
+  await expect(page.getByText('only we can change them', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Use my location' })).toHaveCount(0)
   await expect(page.getByLabel("Map: your salon's pin, where customers find you")).toBeVisible()
   // Saved: nothing unsaved, Back leaves without asking

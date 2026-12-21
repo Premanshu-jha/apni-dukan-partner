@@ -88,7 +88,9 @@ test('a kirana shop (there shouldn’t be one) sees only "Kirana shops aren’t 
 
   // Help and signing out still work
   await page.getByRole('link', { name: 'Write to support' }).click()
-  await expect(page).toHaveURL(/\/help\?about=Kirana/)
+  // Help opens the chat now (/help/chat) with the subject in its box, the way every link to Help does
+  await expect(page).toHaveURL(/\/help\/chat/)
+  await expect(page.getByRole('textbox', { name: 'Type a message' })).toHaveValue(/Kirana partner/)
 
   expect(api.calls.some((c) => c.path.startsWith('/api/v1/salon'))).toBe(false)
   expect(noKiranaCall(api)).toEqual([])
