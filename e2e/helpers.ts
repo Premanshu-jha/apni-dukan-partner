@@ -244,9 +244,12 @@ export async function takePhoto(page: Page, open: Locator) {
 export async function recordVideo(page: Page, seconds = 30, { opened = false } = {}) {
   // The test clock (page.clock) stands for the seconds of filming: the length is exact, however slow this machine is.
   // A test that installed its own clock first keeps it.
-  await page.clock.install().catch(() => undefined)
+  const installed = await page.clock.install().then(() => true, () => false)
   if (!opened) await page.getByRole('button', { name: 'Start recording' }).click()
   const recorder = page.getByRole('dialog', { name: 'A short video for our team' })
+  // The clock stands still while filming, so it never runs at real speed (a slow runner could round 30 seconds up to 31):
+  // it moves only by fastForward below. The page needs its timers again once Stop is tapped.
+  if (installed) await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000))
   await recorder.getByRole('button', { name: 'Start recording' }).click()
   await expect(recorder.getByRole('button', { name: 'Stop' })).toBeVisible()
   await page.clock.fastForward(seconds * 1000)
@@ -254,6 +257,7 @@ export async function recordVideo(page: Page, seconds = 30, { opened = false } =
     await expect(recorder.getByRole('button', { name: 'Stop' })).not.toHaveAttribute('aria-disabled', 'true')
     await recorder.getByRole('button', { name: 'Stop' }).click()
   }
+  if (installed) await page.clock.resume()
   await recorder.getByRole('button', { name: 'Keep this video' }).click()
   await expect(recorder).toBeHidden()
 }
