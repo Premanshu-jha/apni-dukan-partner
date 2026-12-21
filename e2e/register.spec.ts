@@ -317,7 +317,7 @@ test('a salon waiting for approval says so at the top of every tab and salon scr
   for (const path of ['/salon/day', '/salon/bookings', '/setup', '/more', '/salon/walk-in', '/setup/services', '/setup/hours']) {
     await page.goto(path)
     await expect(bar, path).toBeVisible()
-    await expect(bar).toContainText("Customers can't book Shine Unisex Salon until our field team approves it.")
+    await expect(bar).toContainText("Customers can't book Shine Unisex Salon until our team has checked your photos and video and approved it.")
   }
   api.shop = MockApi.shopOf({ status: 'APPROVED' })
   for (const path of ['/salon/day', '/salon/walk-in']) {

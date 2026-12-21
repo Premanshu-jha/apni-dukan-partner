@@ -27,8 +27,8 @@ export function Terms() {
           <li>You sign in with your own mobile number, and keep your phone and codes safe.</li>
           <li>You must be 18 or over to register a salon.</li>
           <li>
-            A salon goes live only after the Clozest field team visits and approves it. The details, photos, video and
-            documents you give must be true and your salon's own.
+            A salon goes live only after a person at Clozest checks its photos and video and approves it. The details,
+            photos, video and any documents you give must be true and your salon's own.
           </li>
           <li>
             The owner decides who helps run the salon in the app (helpers and barbers) and is responsible for what they

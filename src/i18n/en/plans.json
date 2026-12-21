@@ -24,7 +24,7 @@
   "trialPick": "Pick the plan to pay for after your trial. Until {day} you keep everything in {plan}.",
   "planLabel": "Plan",
   "fromPrice": "From ₹{price} a month",
-  "summaryNone": "Free for 30 days once our field team approves your salon, then from ₹{price} a month",
+  "summaryNone": "Free for 30 days once our team approves your salon, then from ₹{price} a month",
   "summaryWithPlan": "{plan} · {summary}",
   "changePlan": "Change plan",
   "whatsIn": "What's in {plan}",

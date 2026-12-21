@@ -117,7 +117,7 @@ beforeEach(() => {
 describe('the subscription line', () => {
   it('says where the salon stands in every state', () => {
     expect(summary(sub({ state: 'NONE' }))).toMatch(
-      /^Free for 30 days once our field team approves your salon, then from ₹499 a month$/,
+      /^Free for 30 days once our team approves your salon, then from ₹499 a month$/,
     )
     expect(summary(sub({ state: 'TRIAL' }))).toMatch(/^Clozest Pro · Free trial until /)
     expect(summary(sub({ state: 'AUTOPAY' }))).toMatch(/^Clozest Pro · AutoPay on: ₹1999 a month, next on /)

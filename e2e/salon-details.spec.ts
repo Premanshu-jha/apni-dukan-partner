@@ -36,7 +36,7 @@ test('the owner edits the salon details later; the verified address is locked, a
   // A fix asked for shows with the reason, on Today too
   api.askToFix('The board in the shop photo is not readable.')
   await page.goto('/salon/day')
-  await expect(page.getByText('Our field team asked you to fix something')).toBeVisible()
+  await expect(page.getByText('Our team asked you to fix something')).toBeVisible()
   await expect(page.getByText('The board in the shop photo is not readable.', { exact: false })).toBeVisible()
 })
 
@@ -76,7 +76,7 @@ test('photos and video can be changed later: the old photo stays until the new o
   await expect(front.getByText('Being checked')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue' })).toHaveCount(0)
   expect(api.shop!.status).toBe('APPROVED')   // stays live
-  await expect(page.getByText('Our field team is checking your changes', { exact: false })).toBeVisible()
+  await expect(page.getByText('Our team is checking your changes', { exact: false })).toBeVisible()
 })
 
 test('no trade licence any more: a stored one can only be removed, and then its row is gone', async ({ page, context, api }) => {

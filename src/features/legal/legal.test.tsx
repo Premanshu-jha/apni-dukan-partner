@@ -53,7 +53,7 @@ describe('public pages', () => {
     expect(screen.getByText('These are the full prices: no GST is added.')).toBeInTheDocument()
     // The single price is gone, and ₹1,999 always has its comma
     expect(document.body.textContent).not.toMatch(/₹500|1999/)
-    expect(screen.getByText(/The trial starts when the field team approves your salon/)).toBeInTheDocument()
+    expect(screen.getByText(/The trial starts when our team approves your salon/)).toBeInTheDocument()
     expect(screen.getByText(/UPI AutoPay .*card or netbanking, through Razorpay/)).toBeInTheDocument()
     expect(screen.getByText(/Cancel any time: you keep the month already paid, and nothing more is taken/)).toBeInTheDocument()
     expect(screen.getByText(/Customers book on Clozest for free and pay nothing to Clozest/)).toBeInTheDocument()

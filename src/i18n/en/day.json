@@ -63,7 +63,7 @@
   "setupTitle": "Get your salon ready",
   "setupProgress": "{done} of {total} done",
   "setupIntro": "Customers can book once the needed steps are done.",
-  "setupIntroWaiting": "Do these while you wait for our visit: once {name} is approved, customers can book straight away.",
+  "setupIntroWaiting": "Do these while our team checks your salon: once {name} is approved, customers can book straight away.",
   "setupIntroHelper": "What's left before customers can book. The owner does most of it.",
   "setupNext": "Next step",
   "setupNeeded": "Needed before customers can book",
