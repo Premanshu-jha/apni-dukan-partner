@@ -626,8 +626,7 @@ notification icon (`res/drawable/ic_stat_clozest.xml`, the logo's "C" and globe 
 `app/build.gradle`. The launcher icons and start screens come from `public/icon.svg` and `scripts/brand/` with `npm run android-icons`.
 
 **Before the first upload to the Play Store:** a Play Console account, the app `com.clozest.partner`, its store
-listing, the privacy policy address (`https://partner.clozest.in/privacy`), the data safety form (phone number, name,
-email, location, photos and the salon's video, the subscription's status; nothing sold or shared for ads), account
+listing, the privacy policy address (`https://partner.clozest.in/privacy`), the data safety form (personal info: name, email address, phone number, and the walk-in customers' names and numbers that salon staff type in, which we declare as the safer reading; location: precise, the salon's pin; photos and videos: the owner's photo, the salon's photos and video, barbers' photos, and what is sent in the support chat; audio: voice messages to support; files and docs and messages: the support chat; financial info: purchase history, the subscription's payments and status, no card or bank details; app activity: other user-generated content, offers and the salon's own message line; device IDs: the notification token; nothing sold or shared for ads; encrypted in transit), account
 deletion (in the app: More › Delete account; on the web: the same page), content rating and target audience (adults).
 With a personal developer account Google first wants a closed test with 12 testers for 14 days.
 
@@ -911,6 +910,13 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
     `stopAt20`, `chat.voiceDeleted`, `undo`) are in six languages, written for Lakshmi to read.
   - The Customer page shows the number's WhatsApp row (yes, an older yes, STOP) on every plan, as the thank-you goes on
     every plan (Neha N8, R48); an online customer's own birthday still only on Grow and Pro.
+  - Final wording round (21 Dec): Pooja's FINAL texts and Lakshmi's five languages for the privacy page, the Terms
+    (the WhatsApp tick; the salon's own line), the contact and help texts and the barber photo hint (R49, R50); no
+    policy version or date change. Removed: `privacy.shareAi`, `about.contactHelpAfter`, `profile.myRequests`,
+    `help.urgentCall`, `setup.photoHint` and the old email-reply strings of `help.json`. A barber's photo can now be
+    removed (R50). `register.leaveDuringPhoto` says the photo is kept on the phone and goes up later; those six texts
+    and `barber.photoRemove` are mine, for Lakshmi to read (R51). A message waiting in the chat's outbox goes at app
+    start when signed in, without opening the chat (R52).
 
 
 ### Unreleased — the policies for the three plans (17 December 2026)

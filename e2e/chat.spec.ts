@@ -236,6 +236,25 @@ test('signing out forgets what was waiting to be sent', async ({ page, context, 
   expect(api.chat.received).toHaveLength(0)
 })
 
+test('a message waiting when the app was closed goes at the next start, without opening the chat', async ({ page, context, api }) => {
+  await open(page, context, api)
+  await context.setOffline(true)
+  await box(page).fill('Sent while I had no internet')
+  await sendButton(page).click()
+  await expect(page.getByText('Waiting for internet')).toBeVisible()
+  // The phone is back online but the server is busy: the message stays waiting, and the app is closed
+  api.chat.failNext = { status: 503, code: 'SERVICE_BUSY', message: 'Busy' }
+  await context.setOffline(false)
+  await expect.poll(() => api.chat.failNext).toBeNull()
+  expect(api.chat.received).toHaveLength(1)
+  expect(api.chat.sent.size).toBe(0)
+  // The app starts again on another screen: the chat is never opened, and the message goes
+  await page.goto('/more')
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect.poll(() => api.chat.sent.size).toBe(1)
+  expect(api.chat.received[1]).toMatchObject({ message: 'Sent while I had no internet' })
+})
+
 // ---------- voice, photos, videos, files ----------
 
 /** A microphone that records a real (silent) tone, so the page's own recorder runs. */

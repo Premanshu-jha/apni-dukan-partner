@@ -210,7 +210,7 @@ test('offline page: a number to call', async ({ page }) => {
   await page.goto('/offline.html')
   await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
   await expect(page.getByText('Urgent? Call us or WhatsApp us: +91 63016 47629')).toBeVisible()
-  await expect(page.getByText('Calls 10 AM–7 PM · WhatsApp anytime')).toBeVisible()
+  await expect(page.getByText('Calls 10 AM–7 PM · WhatsApp: we read it every day')).toBeVisible()
   await expect(page.getByText(/your shop's day/)).toBeVisible()
 })
 

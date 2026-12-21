@@ -79,6 +79,16 @@ export function Terms() {
             Grow and Pro, in the Clozest app.
           </li>
           <li>
+            Tick the WhatsApp box only when the customer has said yes to the question shown in the app, never for
+            anyone under 18, and type only the customer's own number, as they give it. Clozest may hold or stop your
+            salon's WhatsApp thank-yous if the ticks look wrong.
+          </li>
+          <li>
+            The line you add to Clozest's come-back reminders and birthday wishes is your salon's own words and your
+            responsibility: it must be true and lawful, with no links, phone numbers or anything offensive. Clozest may
+            remove it.
+          </li>
+          <li>
             You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller
             one starts from the next payment date.
           </li>

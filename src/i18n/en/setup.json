@@ -157,7 +157,6 @@
   "workingHere": "Working here",
   "workingHereHint": "Switched off, he can't be booked. His bookings must be moved first.",
   "photoLabel": "Photo (optional)",
-  "photoHint": "Customers may see it when choosing a barber.",
   "ownProfile": "Your own profile",
   "ownProfileHint": "This is you, signed in as the owner. If you stop cutting hair, switch this profile off, or remove it.",
   "hisSignIn": "His own sign-in",

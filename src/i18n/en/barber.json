@@ -10,7 +10,8 @@
   "bestCount": "{count} of 3",
   "bestNoServices": "First tick the services {name} does, above.",
   "addPhoto": "Add a photo",
-  "photoOk": "Ask {name} before you add a photo.",
+  "photoOk": "Customers see this photo when they choose a barber. Add it only if {name} is 18 or older and says yes. If he changes his mind, remove it.",
   "photoWhy": "Customers choose a barber by photo. Add one for {name}.",
+  "photoRemove": "Remove photo",
   "pickOne": "Pick a barber"
 }

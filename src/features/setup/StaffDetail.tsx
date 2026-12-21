@@ -211,6 +211,21 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
 function StaffPhoto({ s }: { s: Staff }) {
   const t = useT()
   const after = useAfterChange()
+  const [removing, setRemoving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // The hint promises "if he changes his mind, remove it", so the button is here (the photo can be added again)
+  async function removePhoto() {
+    setRemoving(true)
+    setError(null)
+    try {
+      await setupApi.setPhoto(s.id, null)
+      await after()
+    } catch (e) {
+      setError(explain(e))
+    } finally {
+      setRemoving(false)
+    }
+  }
   return (
     <Card className="flex flex-col gap-3">
       {!s.photoFileId && (
@@ -232,6 +247,12 @@ function StaffPhoto({ s }: { s: Staff }) {
           await after()
         }}
       />
+      {s.photoFileId && (
+        <Button variant="secondary" busy={removing} onClick={removePhoto}>
+          {t('barber.photoRemove')}
+        </Button>
+      )}
+      {error && <ErrorBanner message={error} />}
     </Card>
   )
 }

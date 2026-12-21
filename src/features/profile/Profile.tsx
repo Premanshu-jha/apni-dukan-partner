@@ -104,9 +104,6 @@ export function Profile() {
         <Link to={helpHref({ from: '/more', write: true, about: aboutBefore })} className="inline-flex min-h-11 items-center text-sm text-link underline">
           {t('profile.writeToSupport')}
         </Link>
-        <Link to="/help/requests" state={{ from: true, helpFrom: '/more' }} className="inline-flex min-h-11 items-center text-sm text-link underline">
-          {t('profile.myRequests')}
-        </Link>
         {/* The how-to answers: a salon's, and a kirana's */}
         <Link to={helpHref({ from: '/more' })} className="inline-flex min-h-11 items-center text-sm text-link underline">
           {t('profile.howToAnswers')}

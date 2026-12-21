@@ -85,8 +85,10 @@ whenSessionEnds(() => {
 // Each new sign-in claims this browser's notification address for the person now signed in.
 useSession.subscribe((now, before) => {
   if (now.status === 'signedIn' && before.status !== 'signedIn') void claimSubscription()
-  // Messages to support written without internet, or still going up when the app was closed, go on their way
-  if (now.status === 'signedIn' && now.user && now.user.id !== before.user?.id) openOutbox(queryClient, now.user.id)
+  // Messages to support written without internet, or still going up when the app was closed, go on their way, also
+  // when the chat is never opened. At start the saved person is known before the first refresh makes it "signed in",
+  // so the change of status counts too (as for the photos below).
+  if (now.status === 'signedIn' && now.user && (before.status !== 'signedIn' || now.user.id !== before.user?.id)) openOutbox(queryClient, now.user.id)
   // The salon's sign-up photos taken on a weak signal and left on the phone when the app was closed: shown and sent
   // again. At start the saved person is known before the first refresh makes it "signed in", so the change of status
   // counts too.

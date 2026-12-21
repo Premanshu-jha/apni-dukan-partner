@@ -79,7 +79,7 @@ export class ChatMock {
   reads = { chat: 0, state: 0, mark: 0 }
   /** The sends the server got (clientMessageId, body), also those answered REPEATED. */
   received: Array<{ clientMessageId: string; message: string | null; fileIds: string[]; topic: string | null; bookingId: string | null; about: string | null }> = []
-  private sent = new Map<string, ChatLine>()
+  sent = new Map<string, ChatLine>()
   private n = 0
   private ev = 0
 

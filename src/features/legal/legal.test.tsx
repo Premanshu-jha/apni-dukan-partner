@@ -145,7 +145,7 @@ describe('public pages', () => {
 
   it('Privacy: customers never see the owner\'s phone, email or documents', () => {
     at('/privacy', <Privacy />)
-    expect(screen.getByText(/never the\s+owner's phone, email or documents/)).toBeInTheDocument()
+    expect(screen.getByText(/Customers never see the owner's phone, email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
     expect(screen.getByText('Last updated: 17 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
@@ -163,7 +163,7 @@ describe('public pages', () => {
     // The company runs Clozest; the grievance officer is a named person (IT Rules), with his role
     expect(screen.getByText(new RegExp(`^${BUSINESS.operator} \\(Clozest\\)`))).toBeInTheDocument()
     expect(document.body.textContent).toContain('write to Premanshu Jha, Director, at')
-    expect(document.body.textContent).toContain('We acknowledge a complaint within 24 hours and resolve it within 15 days.')
+    expect(document.body.textContent).toContain('We acknowledge a complaint within 24 hours, give you its number, and resolve it within 7 days.')
     // The company's CIN and registered office, besides the contact address
     expect(screen.getByText('Contact address')).toBeInTheDocument()
     expect(screen.getByText('U62099TS2026PTC226997')).toBeInTheDocument()
@@ -275,9 +275,12 @@ describe('public pages', () => {
     // OpenStreetMap draws the map pictures: the map area looked at goes to it
     expect(text).toContain('OpenStreetMap, for map pictures: the map area you look at')
     for (const name of ['MSG91', 'Resend', 'Railway', 'Neon', 'Redis Cloud', 'Cloudflare R2', 'Google', 'Firebase',
-      'Google Play', 'Razorpay', 'Anthropic']) {
+      'Google Play', 'Razorpay']) {
       expect(text).toContain(name)
     }
+    // The licence is no longer read by an AI, and the chat's files and the emails say how long they are kept
+    expect(text).not.toContain('Anthropic')
+    expect(text).toContain("Emails to our support are kept in our support mailbox (Gmail)")
     // Walk-ins' numbers: shown until 12 months after the last visit; online numbers while the account and a visit exist
     expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
@@ -354,7 +357,10 @@ describe('public pages', () => {
       expect(item.previousElementSibling).toHaveTextContent(privacy.shareOsm)
       expect(screen.getByText(privacy.collectWork)).toBeInTheDocument()
       const keep = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').startsWith(privacy.keepClose.split('{tab}')[0]))
-      expect(keep.textContent).toMatch(/ticket|టికెట్|टिकट|டிக்கெட்|ಟಿಕೆಟ್|टिकिट/)
+      expect(keep).toBeInTheDocument()
+      // Where the chat's files and the emails are kept, and for how long (Pooja's wording, Lakshmi's languages)
+      expect(screen.getByText(privacy.keepChat)).toBeInTheDocument()
+      expect(screen.getByText(privacy.keepDirect)).toBeInTheDocument()
     },
   )
 })

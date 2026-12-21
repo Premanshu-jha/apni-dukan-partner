@@ -47,7 +47,7 @@ test('no services yet: "Best at" says to tick them first; no photo: why to add o
   await page.goto('/setup/staff/st2')
   await expect(page.getByText('First tick the services వెంకట సుబ్రహ్మణ్యేశ్వరరావు does, above.')).toBeVisible()
   await expect(page.getByText('Customers choose a barber by photo. Add one for వెంకట సుబ్రహ్మణ్యేశ్వరరావు.')).toBeVisible()
-  await expect(page.getByText('Ask వెంకట సుబ్రహ్మణ్యేశ్వరరావు before you add a photo.')).toBeVisible()
+  await expect(page.getByText('Customers see this photo when they choose a barber. Add it only if వెంకట సుబ్రహ్మణ్యేశ్వరరావు is 18 or older and says yes. If he changes his mind, remove it.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
