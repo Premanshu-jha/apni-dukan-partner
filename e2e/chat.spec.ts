@@ -66,21 +66,21 @@ test('support answers: "Clozest support · name", a New reply line, and the unre
   api.chat.supportWrites('It is on Sunday at 10.', { name: 'Neha', at: at(30) })
   await signedIn(context, api)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Help.*1/ })).toBeVisible()
-  await page.getByRole('link', { name: /Help/ }).click()
+  await expect(page.getByTestId('help-replied-dot').first()).toHaveText('1')
+  await page.getByRole('link', { name: /^Help/ }).first().click()
   await page.getByRole('link', { name: /Chat with us|Open chat/ }).click()
   await expect(page.getByText('Clozest support · Neha')).toBeVisible()
   await expect(page.getByText('New reply')).toBeVisible()
   await expect.poll(() => api.chat.readSeq).toBe(2)
   await page.goBack()
-  await expect(page.getByRole('link', { name: /Help.*1/ })).toHaveCount(0)
+  await expect(page.getByTestId('help-replied-dot')).toHaveCount(0)
 })
 
 test('99+ when a hundred or more answers wait', async ({ page, context, api }) => {
   for (let i = 0; i < 120; i++) api.chat.supportWrites(`Note ${i}`)
   await signedIn(context, api)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Help.*99\+/ })).toBeVisible()
+  await expect(page.getByTestId('help-replied-dot').first()).toHaveText('99+')
 })
 
 test('no internet: it waits and goes by itself, once; nothing typed is lost', async ({ page, context, api }) => {

@@ -708,7 +708,7 @@ function IncomeSection({ pro, income, onMonth }: { pro: boolean; income: NonNull
           type="button"
           aria-pressed={(v === 'year') === showYear}
           onClick={() => choose(v)}
-          className={`min-h-12 rounded-xl px-2 text-sm ${(v === 'year') === showYear ? 'bg-brand-deep font-semibold text-brand-deep-ink ring-1 ring-brand' : 'text-muted'}`}
+          className={`min-h-12 rounded-xl px-2 text-sm ${(v === 'year') === showYear ? 'border border-brand bg-brand-deep font-semibold text-brand-deep-ink' : 'text-muted'}`}
         >
           {t(v === 'year' ? 'year.year' : 'year.month')}
         </button>

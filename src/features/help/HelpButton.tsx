@@ -124,9 +124,13 @@ function RepliedDot({ userId }: { userId: string }) {
   const t = useT()
   const unread = useChatState(userId).data?.unread ?? 0
   if (unread === 0) return null
+  // How many answers wait, counted to 100 by the backend: "99+" past that (spec 1, the Help button)
+  const shown = unread > 99 ? '99+' : String(unread)
   return (
     <>
-      <span aria-hidden="true" data-testid="help-replied-dot" className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-bg bg-accent" />
+      <span aria-hidden="true" data-testid="help-replied-dot" className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[11px] leading-none font-bold text-bg">
+        {shown}
+      </span>
       <span className="sr-only">{`(${t('help.supportReplied')})`}</span>
     </>
   )

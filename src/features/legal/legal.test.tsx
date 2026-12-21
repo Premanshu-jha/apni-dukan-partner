@@ -112,14 +112,14 @@ describe('public pages', () => {
     // The policy's own words (docs/policy/drafts.md 2.2), every bullet exactly
     const texts = Array.from(document.querySelectorAll('article li')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
     for (const line of [
-      "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Pro, with up to 150 WhatsApp messages a month.",
+      "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Pro.",
       "If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is ₹499 a month. A salon paying in the Play Store app keeps Clozest Grow's features for the 3 days after its trial ends, then has Start's.",
       "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
-      "Clozest Grow and the free trial include up to 150 WhatsApp messages a month to your customers, and a paid month of Clozest Pro up to 300. Once they are used, no more go until the 1st of the next month, and none go by SMS instead. Messages in the Clozest app to customers who use it are not counted. Clozest Start has no WhatsApp messages.",
+      "Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once from Clozest's number, naming your salon, with your link to book in the Clozest app. It doesn't go to customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest Grow and Pro, in the Clozest app.",
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
       "Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they find your salon.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
-      "When your plan includes WhatsApp reminders or birthday wishes, you let Clozest send them, naming your salon, to your customers who said yes.",
+      "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it.",
     ]) {
       expect(texts).toContain(line)
     }
@@ -282,9 +282,9 @@ describe('public pages', () => {
     expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
     expect(text).not.toMatch(/only until the booking is over/)
-    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers and birthdays are removed from Clozest at once/)
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
     expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each barber's visits and recorded income.")
-    expect(text).toContain("and when we send your customers' reminders and birthday wishes for your salon:")
+    expect(text).toContain("and when we send a thank-you for your salon to walk-ins who said yes:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
     expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')
     expect(text).toMatch(/only for people aged 18 or over/)
@@ -336,14 +336,14 @@ describe('public pages', () => {
   )
 
   it.each(['en', 'hi', 'mr', 'te', 'ta', 'kn'] as Lang[])(
-    'in %s, the policy names WhatsApp: who gets the chats (Meta, 360dialog), messages collected, kept without details after deleting',
+    'in %s, the policy names WhatsApp: who gets the chats (Meta, MSG91), messages collected, kept without details after deleting',
     async (lang) => {
       const privacy = words(lang, 'privacy')
       expect(privacy.shareWhatsApp).toBeTruthy()
-      for (const name of ['Meta (WhatsApp)', '360dialog', 'WhatsApp Business']) expect(privacy.shareWhatsApp).toContain(name)
+      for (const name of ['Meta (WhatsApp)', 'MSG91', 'WhatsApp Business']) expect(privacy.shareWhatsApp).toContain(name)
       expect(privacy.collectWork).toContain('WhatsApp')
       // Latin brand names never take a case ending glued to them
-      for (const s of [privacy.shareWhatsApp, privacy.collectWork]) expect(s).not.toMatch(/(Meta|WhatsApp|360dialog|Business)[^\s.,:;)]/)
+      for (const s of [privacy.shareWhatsApp, privacy.collectWork]) expect(s).not.toMatch(/(Meta|WhatsApp|MSG91|Business)[^\s.,:;)]/)
       await act(async () => {
         await setLanguage(lang)
       })

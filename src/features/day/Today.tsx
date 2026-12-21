@@ -258,7 +258,6 @@ export function Today() {
       {kept && (
         <Banner tone="good">
           <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
-          {kept.wa && <p className="mt-1">{t('day.walkInKeptWa')}</p>}
         </Banner>
       )}
       {/* Grow: a barber's leave request just sent (L04) */}

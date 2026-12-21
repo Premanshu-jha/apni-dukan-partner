@@ -7,8 +7,11 @@ import { retryBusy, retryDelay } from './errors'
  * and the month's WhatsApp count. The app shows what the plan has; the backend checks again (409 PLAN_FEATURE).
  */
 
-/** The version of the walk-in tick's words on screen (`day.walkInWaOk`), sent with `whatsappOk: true` (api.md 1.1). */
-export const WA_WORDS = '2026-12-17'
+/**
+ * The version of the walk-in tick's words on screen (`day.walkInWaOk`: one thank-you, 21 Dec), sent with
+ * `whatsappOk: true` (api.md 1.1). The backend's CustomerStore.WORDS_CURRENT moves to it in the same release.
+ */
+export const WA_WORDS = '2026-12-21'
 
 /**
  * A number's WhatsApp state at this salon: YES (under the current words), YES_OLD_WORDS (the first words: reminders

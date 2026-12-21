@@ -22,7 +22,6 @@
   "rulesTitle": "Booking rules",
   "rulesSummary": "{notice} min notice · up to {days} days ahead",
   "ownerOnlyChange": "Only the owner can change these.",
-
   "infoTitle": "Salon info",
   "infoIntro": "What customers see for {name}. Only the owner can change it.",
   "percentOff": "{percent}% off",
@@ -33,28 +32,31 @@
   "servicesHeading": "Services",
   "minutesShort": "{minutes} min",
   "noServices": "No services yet",
-
   "noticeLabel": "Notice needed (minutes)",
   "noticeError": "From 0 to 1440 minutes (a day)",
   "noticeHint": "Customers can't book a time closer than this. 0 lets them book for right now.",
   "aheadLabel": "Book up to (days ahead)",
   "aheadError": "From 1 to 30 days",
   "saved": "Saved.",
-
   "addMe": "Add me as a barber",
   "noHoursYet": "No hours yet",
-  "daysAWeek": { "one": "{count} day a week · {days}", "other": "{count} days a week · {days}" },
+  "daysAWeek": {
+    "one": "{count} day a week · {days}",
+    "other": "{count} days a week · {days}"
+  },
   "noBarbers": "No barbers yet",
   "noBarbersBody": "Add everyone who cuts hair, yourself too if you do.",
   "off": "Off",
   "hasSignIn": "Has sign-in",
   "invited": "Invited: +91 {phone}",
-  "serviceCount": { "one": "{count} service", "other": "{count} services" },
+  "serviceCount": {
+    "one": "{count} service",
+    "other": "{count} services"
+  },
   "addBarber": "+ Add a barber",
   "newBarber": "New barber",
   "barberName": "Name",
   "noSignIn": "No sign-in",
-
   "hoursChanged": "Someone changed the hours meanwhile. The page now shows the latest; check and save again.",
   "sameTimes": "Same times every open day",
   "hoursHint": "Switch off your weekly off day. Barbers' hours must fit inside these.",
@@ -76,14 +78,19 @@
   "dayFillBothTimes": "{day}: fill in both times.",
   "dayCloseAfterOpen": "{day}: closing must be after opening.",
   "dayUse15Steps": "{day}: use 15-minute steps (10:00, 10:15, …).",
-
   "svcNameLength": "A name of 2 to 60 letters",
   "svcNameLetters": "A name with at least 2 letters or digits",
   "svcMinutesError": "From 5 to 480 minutes, in steps of 5",
   "svcPriceError": "A price in rupees, up to ₹1,00,000",
   "svcReturnError": "From 0 (never) to 180 days",
-  "backInWeeks": { "one": "back in {count} week", "other": "back in {count} weeks" },
-  "backInDays": { "one": "back in {count} day", "other": "back in {count} days" },
+  "backInWeeks": {
+    "one": "back in {count} week",
+    "other": "back in {count} weeks"
+  },
+  "backInDays": {
+    "one": "back in {count} day",
+    "other": "back in {count} days"
+  },
   "picturesNote": "The service pictures are new: each service comes with the one that shows it. Tap a service to see or change it.",
   "gotIt": "Got it",
   "noServicesBody": "Add what you offer, like Haircut ₹200 for 30 minutes.",
@@ -104,7 +111,6 @@
   "changePicture": "Change the picture for {name}",
   "picturesFor": "Pictures for {name}",
   "noPictureMatch": "No picture matches this name, so it gets the general one (a salon chair).",
-
   "iconHaircut": "Haircut",
   "iconTrim": "Trim",
   "iconBeard": "Beard",
@@ -133,11 +139,13 @@
   "iconKids": "Kids",
   "iconPackage": "Package / combo",
   "iconOther": "General (salon chair)",
-
   "barberTitle": "Barber",
   "barberGone": "This barber isn't here any more",
   "barberChanged": "Someone changed this barber meanwhile. The page now shows the latest; try again.",
-  "bookingsInTheWay": { "one": "{count} booking is in the way", "other": "{count} bookings are in the way" },
+  "bookingsInTheWay": {
+    "one": "{count} booking is in the way",
+    "other": "{count} bookings are in the way"
+  },
   "bookingsInTheWayHint": "Give these to another barber or cancel them on the day board, then save again.",
   "removeNameTitle": "Remove {name}",
   "removeHint": "For a barber who won't come back. To pause one who comes and goes (a contract barber), switch off \"Working here\" instead: his services and hours are kept for when he returns.",
@@ -185,6 +193,5 @@
   "tellHim": "Now tell him: install the Clozest Partner app (get it from {site}) and sign in with +91 {phone}.",
   "rowTeam": "Team (helpers)",
   "rowTeamSub": "Invite helpers who run the day with you",
-  "returnHintWa": "Walk-ins who said yes to WhatsApp get it on WhatsApp.",
   "returnHintOwnGap": "A customer with 3 or more visits is reminded after their own usual gap (7–180 days). 0 here means no reminder for anyone."
 }

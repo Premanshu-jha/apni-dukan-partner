@@ -46,14 +46,13 @@
   "seePlans": "प्लॅन पाहा",
   "waLabel": "WhatsApp",
   "waYes": "{day} ला हो म्हणाले",
-  "waYesOld": "{day} ला फक्त रिमाइंडरसाठी हो म्हणाले",
+  "waYesOld": "{day} ला हो म्हणाले, धन्यवाद मेसेज सुरू होण्याच्या आधी",
   "waNo": "नाही: काहीही पाठवलं जात नाही",
   "waStopped": "{day} ला STOP असं उत्तर पाठवलं: काहीही पाठवलं जात नाही",
   "birthdayLabel": "वाढदिवस",
   "birthdayNone": "जोडलेला नाही",
   "birthdayAdd": "वाढदिवस जोडा",
   "birthdayRemove": "वाढदिवस काढा",
-  "birthdayNeedsYes": "काउंटरवर ग्राहक WhatsApp साठी हो म्हणाले की वाढदिवस जोडता येतो.",
   "birthdayOnline": "ग्राहकाने स्वतः जोडला. त्यांना Clozest ॲपमध्ये वाढदिवसाच्या शुभेच्छा मिळतात.",
   "birthdayWished": "{day} ला शुभेच्छा पाठवल्या",
   "birthdaySheetTitle": "{name} चा वाढदिवस",
@@ -61,7 +60,10 @@
   "loyaltyCount": "{every} पैकी {count} भेटी",
   "loyaltyCountSince": "{every} पैकी {count} भेटी, {day} पासून मोजलेल्या",
   "loyaltyDue": "पुढच्या भेटीला {percent}% सूट",
-  "loyaltyRewards": {"one": "1 बक्षीस दिलं", "other": "{count} बक्षिसं दिली"},
+  "loyaltyRewards": {
+    "one": "1 बक्षीस दिलं",
+    "other": "{count} बक्षिसं दिली"
+  },
   "loyaltyNoNumber": "वॉक-इन फक्त नंबर दिला तरच लॉयल्टीमध्ये मोजले जातात.",
   "birthdaySaved": "वाढदिवस सेव्ह झाला.",
   "birthdayRemoved": "वाढदिवस काढला."

@@ -96,16 +96,12 @@
   "upgradeTooClose": "Your next ₹{price} is taken on {day}, so an upgrade can't start now. You can upgrade after that payment, from {after}.",
   "droppedRefunding": "₹{amount} paid for {plan} came after the change had ended, so all of it is being refunded. You stay on {current}.",
   "droppedRefunded": "₹{amount} paid for {plan} came after the change had ended, so all of it was refunded. You stay on {current}.",
-  "fWhatsAppCaps": "WhatsApp: up to {grow} messages a month on Grow and in the free trial, {pro} on Pro. The count starts again on the 1st of each month.",
-  "waUsed": "WhatsApp this month: {used} of {cap} used",
-  "waUsedUp": "This month's {cap} WhatsApp messages are used up. App notifications still go. WhatsApp starts again on {day}.",
   "waNotLive": "WhatsApp messages aren't on yet.",
   "fProfileHow": "Your salon page with photos, services and prices, and a poster to share",
   "fCustomersHow": "Everyone who came, with their visits",
   "fAppointmentsHow": "Customers book you in the Clozest app; each day is on Today",
   "fVisitsHow": "Each customer's past visits; visits per day and busy hours on the Dashboard",
-  "fRemindersHow": "Come-back reminders timed to each customer's own gap between visits, once they have come 3 times",
-  "fRemindersHowWa": "Come-back reminders timed to each customer's own gap once they have come 3 times, and WhatsApp reminders and birthday wishes to walk-ins who say yes",
+  "fRemindersHow": "Come-back reminders timed to each customer's own gap once they have come 3 times, and birthday wishes, in the Clozest app.",
   "fStaffHow": "Barbers' week and leave requests",
   "fAnalyticsHow": "See regulars, new customers, who hasn't come lately and who's due",
   "fInsightsHow": "Recorded income by month, service and barber; how your offers did; every Monday, a summary of last week",
@@ -117,5 +113,6 @@
   "errNeedsPayment": "Pay for this month another way first; then you can change your plan.",
   "fAllStartAbove": "All of Start (see above), plus:",
   "fAllGrowAbove": "All of Grow (see above), plus:",
-  "errPlanNeeded": "Update the app to pick your plan."
+  "errPlanNeeded": "Update the app to pick your plan.",
+  "fEveryPlanWa": "In every plan: offers, walk-ins, ratings and closed days, and a WhatsApp thank-you to new walk-ins who say yes, with your link to book you in the Clozest app."
 }

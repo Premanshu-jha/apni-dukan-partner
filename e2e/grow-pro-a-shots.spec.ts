@@ -57,8 +57,6 @@ for (const lang of ['en', 'te', 'hi'] as const) {
       await page.getByRole('button').filter({ hasText: 'Ravi' }).first().click()
       await page.locator('#guest-phone').fill('9848012346')
       await page.locator('input[aria-describedby="guest-whatsapp-hint guest-whatsapp-from"]').check()
-      await page.locator('#guest-birthday-month').selectOption('2')
-      await page.locator('#guest-birthday-day').selectOption('29')
       await shot('W03')
       // W12: a regular who said yes
       await page.locator('#guest-phone').fill('9848012345')

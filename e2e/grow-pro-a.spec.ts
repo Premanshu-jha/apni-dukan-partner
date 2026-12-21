@@ -9,7 +9,7 @@ import { atSalon, expect, signedIn, test } from './helpers'
 // 7479d12 W01-W07, W12-W14, C01-C07, S01-S03, V01)
 
 const PHONE = "Customer's mobile number (optional)"
-const tick = (page: Page) => page.getByRole('checkbox', { name: /Customer is 18 or older and OK with WhatsApp messages/ })
+const tick = (page: Page) => page.getByRole('checkbox', { name: /Customer is 18 or older and OK with one WhatsApp thank-you/ })
 const sentWalkIn = (api: MockApi) => api.walkInRequests.at(-1)!
 const DAY = 86_400_000
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
@@ -37,86 +37,6 @@ function customers(api: MockApi) {
   api.growPro.walkIns.customers.set('c4', { kind: 'WALK_IN', phone: '9848012345' })
   api.growPro.walkIns.customers.set('c7', { kind: 'ONLINE', phone: null, birthday: { month: 8, day: 2 } })
 }
-
-test('W01–W03: the new tick with the number; the birthday only after the tick, month first, 29 Feb; what is sent', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await walkInFor(page, '98480 12345')
-  await expect(tick(page)).not.toBeChecked()
-  await expect(page.getByText('Show or read this to the customer. Tick only if they say yes. Never tick for anyone under 18.')).toBeVisible()
-  await expect(page.getByText("Messages come from Clozest's WhatsApp number +91 63016 47629.")).toBeVisible()
-  // The phone goes in the body, never in the URL
-  expect(api.growPro.walkIns.sent.find((c) => c.path === '/salon/walk-ins/number')?.body).toEqual({ phone: '9848012345' })
-  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
-
-  await tick(page).check()
-  await expect(page.getByLabel('Day', { exact: true })).toBeDisabled()
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Feb' })
-  // Only February's days, 29 allowed
-  await expect(page.getByLabel('Day', { exact: true }).locator('option')).toHaveCount(30)
-  await page.getByLabel('Day', { exact: true }).selectOption('29')
-  await expect(page.getByText('29 February: wished on 28 February in other years.')).toBeVisible()
-  // A changed number unticks it and clears the birthday
-  await page.getByLabel(PHONE).fill('98480 12346')
-  await expect(tick(page)).not.toBeChecked()
-  await page.getByLabel(PHONE).fill('98480 12345')
-  await tick(page).check()
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('')
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Feb' })
-  await page.getByLabel('Day', { exact: true }).selectOption('29')
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012345', whatsappOk: true, waWords: '2026-12-17', birthdayMonth: 2, birthdayDay: 29 })
-  expect(api.growPro.walkIns.number('9848012345')).toMatchObject({ whatsApp: 'YES', birthday: { month: 2, day: 29 } })
-})
-
-test('W01 not ticked: whatsappOk left out; a month without a day sends no birthday; unticking clears the pick', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await walkInFor(page, '9848012345')
-  await tick(page).check()
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Mar' })
-  await page.getByLabel('Day', { exact: true }).selectOption('31')
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Apr' })
-  // April has no 31st: the day is cleared
-  await expect(page.getByLabel('Day', { exact: true })).toHaveValue('')
-  await tick(page).uncheck()
-  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  const sent = sentWalkIn(api)
-  expect(sent).toMatchObject({ phone: '9848012345' })
-  expect('whatsappOk' in sent || 'waWords' in sent || 'birthdayMonth' in sent || 'birthdayDay' in sent).toBe(false)
-
-  await walkInFor(page, '9848012345')
-  await tick(page).check()
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Jul' })
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: '2026-12-17' })
-  expect('birthdayMonth' in sentWalkIn(api)).toBe(false)
-})
-
-test('W12 and W14: a number that said yes here shows a line, no tick, and whatsappOk is left out; W14 adds the birthday', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: { month: 12, day: 15 } })
-  await walkInFor(page, '9848012345')
-  await expect(page.getByText('Said yes to WhatsApp on 12 Dec 2026. To stop, the customer replies STOP on WhatsApp.')).toBeVisible()
-  await expect(page.getByText('Birthday: 15 Dec')).toBeVisible()
-  await expect(tick(page)).toHaveCount(0)
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect('whatsappOk' in sentWalkIn(api)).toBe(false)
-  expect(api.growPro.walkIns.number('9848012345').whatsApp).toBe('YES')
-
-  api.growPro.walkIns.setNumber('9848012346', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: null })
-  await walkInFor(page, '9848012346')
-  await expect(tick(page)).toHaveCount(0)
-  await page.getByLabel('Month', { exact: true }).selectOption({ label: 'Jul' })
-  await page.getByLabel('Day', { exact: true }).selectOption('14')
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012346', birthdayMonth: 7, birthdayDay: 14 })
-  expect('whatsappOk' in sentWalkIn(api)).toBe(false)
-})
 
 test('W13 left unticked: whatsappOk left out, the old-words yes stays', async ({ page, context, api }) => {
   await atSalon(page, context, api)
@@ -154,29 +74,6 @@ test('W13: a yes under the old words shows its line and the normal tick; W05: ST
   expect('whatsappOk' in sentWalkIn(api)).toBe(false)
 })
 
-test('W04: this month’s WhatsApp used up is said under the tick; the yes is still kept', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  api.growPro.walkIns.used = 150
-  await walkInFor(page, '9848012345')
-  await expect(page.getByText(/This month's WhatsApp messages are used up\. They start again on 1 \w+ 20\d\d\./)).toBeVisible()
-  await tick(page).check()
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true })
-})
-
-test('W06: on Start there is no tick and nothing is asked about the number; whatsappOk is left out', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  api.onPlan('START')
-  await walkInFor(page, '9848012345')
-  await expect(tick(page)).toHaveCount(0)
-  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012345' })
-  expect('whatsappOk' in sentWalkIn(api)).toBe(false)
-  expect(api.growPro.walkIns.sent.filter((c) => c.path === '/salon/walk-ins/number')).toHaveLength(0)
-})
-
 test('the number’s state can’t be read: no tick, the walk-in goes without the fields; Try again brings the tick', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.growPro.walkIns.numberDown = true
@@ -194,61 +91,7 @@ test('the number’s state can’t be read: no tick, the walk-in goes without th
   expect('whatsappOk' in sentWalkIn(api)).toBe(false)
 })
 
-test('W07: a time kept with a yes says Today that WhatsApp reminds them; without a yes it doesn’t', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await walkInFor(page, '9848012345', 'Imran')
-  await tick(page).check()
-  await page.getByRole('button', { name: 'Keep 4:30 PM with Imran' }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  await expect(page.getByText('They get a WhatsApp reminder 1 hour before.')).toBeVisible()
-})
-
-test('W07: a time kept without a yes has no WhatsApp line', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await walkInFor(page, '9848012399', 'Imran')
-  await expect(tick(page)).toBeVisible()
-  await page.getByRole('button', { name: 'Keep 4:30 PM with Imran' }).click()
-  await expect(page).toHaveURL(/\/salon\/day$/)
-  await expect(page.getByRole('status').filter({ hasText: /4:30 PM/ }).first()).toBeVisible()
-  await expect(page.getByText('They get a WhatsApp reminder 1 hour before.')).toHaveCount(0)
-})
-
-test('C01: a walk-in with a yes and a birthday: the rows, Wished on, Remove birthday at once', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  customers(api)
-  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: { month: 12, day: 15 }, wishedOn: '2026-12-15T04:30:00Z' })
-  await page.goto('/salon/customers/c4')
-  await expect(page.getByText('Said yes on 12 Dec 2026')).toBeVisible()
-  await expect(page.getByText('15 Dec', { exact: false }).first()).toBeVisible()
-  await expect(page.getByText('Wished on 15 Dec 2026')).toBeVisible()
-  await page.getByRole('button', { name: 'Remove birthday' }).click()
-  await expect(page.getByText('Not added')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add birthday' })).toBeVisible()
-  expect(api.growPro.walkIns.number('9848012345').birthday).toBeNull()
-})
-
-test('C02, C03: Add birthday in a sheet, month first, Save off until both; offline keeps the pick', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  customers(api)
-  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
-  await page.goto('/salon/customers/c4')
-  await page.getByRole('button', { name: 'Add birthday' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Birthday of Raju' })
-  await expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled()
-  await sheet.getByLabel('Month', { exact: true }).selectOption({ label: 'Dec' })
-  await sheet.getByLabel('Day', { exact: true }).selectOption('15')
-  api.offline = true
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(sheet.getByText("You're offline or the server can't be reached. Try again.")).toBeVisible()
-  await expect(sheet.getByLabel('Month', { exact: true })).toHaveValue('12')
-  api.offline = false
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(sheet).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Remove birthday' })).toBeVisible()
-  expect(api.growPro.walkIns.sent.filter((c) => c.path === '/salon/customers/c4/birthday').at(-1)?.body).toEqual({ month: 12, day: 15 })
-})
-
-test('C05, C06, C07: STOP, an old-words yes, an online customer’s own birthday; nothing on Start', async ({ page, context, api }) => {
+test('C05, C06, C07: STOP, an older yes, an online customer’s own birthday; nothing on Start', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   customers(api)
   api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
@@ -259,8 +102,8 @@ test('C05, C06, C07: STOP, an old-words yes, an online customer’s own birthday
 
   api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })
   await page.reload()
-  await expect(page.getByText('Said yes to reminders only, on 20 Nov 2026')).toBeVisible()
-  await expect(page.getByText('A birthday can be added when the customer says yes to WhatsApp at the counter.')).toBeVisible()
+  await expect(page.getByText('Said yes on 20 Nov 2026, before thank-you messages started')).toBeVisible()
+  // No birthday is kept for a walk-in any more: nothing to add
   await expect(page.getByRole('button', { name: 'Add birthday' })).toHaveCount(0)
 
   await page.goto('/salon/customers/c7')
@@ -284,40 +127,10 @@ test('the Customer page’s rows can’t be read: the page stays, with Try again
   api.growPro.walkIns.customers.set('c4', { kind: 'WALK_IN', phone: '9848012345' })
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('No: nothing is sent')).toBeVisible()
-  await expect(page.getByText('A birthday can be added when the customer says yes to WhatsApp at the counter.')).toBeVisible()
-})
-
-test('S01–S03: the cap in each plan’s details, this month’s count, and used up', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  api.onPlan('GROW')
-  api.growPro.walkIns.used = 42
-  await page.goto('/subscription')
-  await expect(page.getByText('WhatsApp: up to 150 messages a month on Grow and in the free trial, 300 on Pro. The count starts again on the 1st of each month.').first()).toBeVisible()
-  await expect(page.getByText('WhatsApp this month: 42 of 150 used')).toBeVisible()
-  api.growPro.walkIns.used = 150
-  await page.reload()
-  await expect(page.getByText(/This month's 150 WhatsApp messages are used up\. App notifications still go\./)).toBeVisible()
-  api.onPlan('PRO')
-  api.growPro.walkIns.used = 10
-  await page.reload()
-  await expect(page.getByText('WhatsApp this month: 10 of 300 used')).toBeVisible()
-})
-
-test('V01: Services’ come-back field says WhatsApp and the own gap on Grow, not on Start', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await page.goto('/setup/services')
-  await page.getByRole('button', { name: /Haircut/ }).first().click()
-  await expect(page.getByText('Walk-ins who said yes to WhatsApp get it on WhatsApp.')).toBeVisible()
-  await expect(page.getByText(/A customer with 3 or more visits is reminded after their own usual gap/)).toBeVisible()
-  api.onPlan('START')
-  await page.reload()
-  await page.getByRole('button', { name: /Haircut/ }).first().click()
-  await expect(page.getByLabel(/come back|Remind/i).first()).toBeVisible()
-  await expect(page.getByText('Walk-ins who said yes to WhatsApp get it on WhatsApp.')).toHaveCount(0)
 })
 
 for (const lang of ['te', 'hi'] as const) {
-  test(`at 360 px with 130% text in ${lang}: the walk-in tick, pickers and the Customer page run past no edge`, async ({ page, context, api }) => {
+  test(`at 360 px with 130% text in ${lang}: the walk-in tick and the Customer page run past no edge`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 780 })
     await signedIn(context, api)
     await context.addInitScript((l) => {
@@ -326,8 +139,7 @@ for (const lang of ['te', 'hi'] as const) {
     }, lang)
     api.approvedSalon('OWNER')
     customers(api)
-    api.growPro.walkIns.used = 150
-    api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: { month: 12, day: 15 }, wishedOn: '2026-12-15T04:30:00Z' })
+    api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
     const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)))
     await page.goto('/salon/walk-in')
     await page.locator('input[type=checkbox]').first().check()
@@ -335,7 +147,6 @@ for (const lang of ['te', 'hi'] as const) {
     await page.locator('#guest-phone').fill('9848012346')
     await expect(page.locator('#guest-whatsapp-hint')).toBeVisible()
     await page.locator('input[aria-describedby="guest-whatsapp-hint guest-whatsapp-from"]').check()
-    await expect(page.locator('#guest-birthday-month')).toBeVisible()
     expect(await past()).toEqual([])
     await page.goto('/salon/customers/c4')
     await expect(page.locator('dl')).toBeVisible()
@@ -436,24 +247,6 @@ for (const lang of ['te', 'ta'] as const) {
   })
 }
 
-test('Ananya P8: after Save or Remove birthday, focus goes to the Birthday row and it is read out', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  customers(api)
-  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
-  await page.goto('/salon/customers/c4')
-  await page.getByRole('button', { name: 'Add birthday' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Birthday of Raju' })
-  await sheet.getByLabel('Month', { exact: true }).selectOption({ label: 'Dec' })
-  await sheet.getByLabel('Day', { exact: true }).selectOption('15')
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(sheet).toHaveCount(0)
-  await expect(page.getByRole('status').filter({ hasText: 'Birthday saved.' })).toBeAttached()
-  await expect(page.getByText('15 Dec', { exact: true })).toBeFocused()
-  await page.getByRole('button', { name: 'Remove birthday' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Birthday removed.' })).toBeAttached()
-  await expect(page.locator('dd span[tabindex="-1"]').first()).toBeFocused()
-})
-
 test('WhatsApp not set up yet (backend #132, live false): nothing promises a WhatsApp message on any screen', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   customers(api)
@@ -511,18 +304,6 @@ for (const lang of ['te', 'ta'] as const) {
   })
 }
 
-test('the plan cards: each of his words with what it gives; Smart reminders names WhatsApp only once it goes out', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await page.goto('/subscription')
-  await expect(page.getByText("Barbers' week and leave requests").first()).toBeVisible()
-  await expect(page.getByText('In every plan: offers, walk-ins, ratings and closed days.').first()).toBeVisible()
-  await expect(page.getByText("Come-back reminders timed to each customer's own gap once they have come 3 times, and WhatsApp reminders and birthday wishes to walk-ins who say yes").first()).toBeVisible()
-  api.growPro.walkIns.live = false
-  await page.reload()
-  await expect(page.getByText("Come-back reminders timed to each customer's own gap between visits, once they have come 3 times").first()).toBeVisible()
-  await expect(page.getByText(/WhatsApp reminders and birthday wishes/)).toHaveCount(0)
-})
-
 for (const lang of ['en', 'te', 'ta', 'hi'] as const) {
   test(`at 360 px with 130% text in ${lang}: the plan cards with their plain lines run past no edge`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 780 })
@@ -547,54 +328,43 @@ for (const lang of ['en', 'te', 'ta', 'hi'] as const) {
   })
 }
 
-for (const c of [
-  {
-    name: 'the trial over, Pro’s first AutoPay charge on its way (Neha’s 2a)',
-    sub: (now: number) => ({ trialEndsAt: new Date(now - 2 * 3_600_000).toISOString(), paidUntil: null, status: 'AUTHENTICATED', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'PRO' }),
-  },
-  {
-    name: 'paid past the trial’s end, the trial still running (Neha’s 1a)',
-    sub: (now: number) => ({ trialEndsAt: new Date(now + 5 * 86_400_000).toISOString(), paidUntil: new Date(now + 35 * 86_400_000).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'GROW' as const, paidPlan: 'GROW' }),
-  },
-]) {
-  test(`PlanRules.trialInEffect (backend 85b6629), ${c.name}: Pro, and 150 WhatsApp messages in the month and the plans view`, async ({ page, context, api }) => {
-    await atSalon(page, context, api)
-    api.subscription = { ...api.subscription!, ...c.sub(Date.now()) }
-    const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
-    const view = page.waitForResponse((r) => /\/api\/v1\/shops\/me\/subscription(\?|$)/.test(r.url()) && r.request().method() === 'GET')
-    await page.goto('/subscription')
-    expect(((await (await month).json()) as { cap: number }).cap).toBe(150)
-    const plans = ((await (await view).json()) as { plans: { plan: string; whatsAppCap: number } }).plans
-    expect(plans).toMatchObject({ plan: 'PRO', whatsAppCap: 150 })
-    await expect(page.getByText(/of 300 used/)).toHaveCount(0)
-  })
-}
+// ---------- one WhatsApp thank-you to walk-ins, on every plan (Premanshu, 21 Dec) ----------
 
-test('PlanRules.trialInEffect: once a Pro month is recorded after the trial, Pro’s own 300; a Start AutoPay on its way after the trial: Start’s 0 in the month and in the plans view (PlanRules.whatsAppCap, backend 823f1d6; Sneha M1)', async ({ page, context, api }) => {
+test('the tick: one thank-you, the question to ask, the number; ticked sends the new words\' version; no birthday asked', async ({ page, context, api }) => {
   await atSalon(page, context, api)
-  const now = Date.now()
-  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 86_400_000).toISOString(), paidUntil: new Date(now + 28 * 86_400_000).toISOString(), status: 'ACTIVE', subscriptionId: 'sub_T', madeAt: now - 10 * 86_400_000, plan: 'PRO', paidPlan: 'PRO' }
-  const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
-  await page.goto('/subscription')
-  expect(((await (await month).json()) as { cap: number }).cap).toBe(300)
-  expect(api.plansView()).toMatchObject({ plan: 'PRO', whatsAppCap: 300 })
-  api.subscription = { ...api.subscription!, trialEndsAt: new Date(now - 2 * 3_600_000).toISOString(), paidUntil: null, status: 'AUTHENTICATED', plan: 'START', paidPlan: null }
-  // The trial's 150 is Pro's only: on Start it is Start's 0, in the view as in the month (the mock said 150 before)
-  expect(api.plansView()).toMatchObject({ plan: 'START', whatsAppCap: 0 })
-  const view = await page.evaluate(async (a) => (await (await fetch('http://api.test/api/v1/shops/me/subscription', { headers: { Authorization: a } })).json()).plans.whatsAppCap, api.calls.filter((c) => c.auth).at(-1)!.auth!)
-  expect(view).toBe(0)
-  // On Start the app doesn't ask for the month: asked directly, as the backend would answer it
-  const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
-  const cap = await page.evaluate(async (a) => (await (await fetch('http://api.test/api/v1/salon/whatsapp/month', { headers: { Authorization: a } })).json()).cap, auth)
-  expect(cap).toBe(0)
+  await walkInFor(page, '98480 12345')
+  await expect(tick(page)).not.toBeChecked()
+  await expect(page.getByText(/^Ask: "Can Clozest send you one WhatsApp thank-you, with a link to book us next time\?"/)).toBeVisible()
+  await expect(page.getByText("It comes from Clozest's WhatsApp number +91 63016 47629.")).toBeVisible()
+  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
+  await tick(page).check()
+  await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
+  // A changed number unticks it
+  await page.getByLabel(PHONE).fill('98480 12346')
+  await expect(tick(page)).not.toBeChecked()
+  await tick(page).check()
+  await page.getByRole('button', { name: /Start now with Ravi/ }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012346', whatsappOk: true, waWords: '2026-12-21' })
+  expect('birthdayMonth' in sentWalkIn(api)).toBe(false)
+  expect(api.growPro.walkIns.number('9848012346')).toMatchObject({ whatsApp: 'YES' })
 })
 
-test('in the free trial (Pro, backend #142): this month’s WhatsApp count is out of 150, never 300; the cap line names the trial', async ({ page, context, api }) => {
+test('on Start too: the tick shows (the thank-you is on every plan); not set up yet, nothing is asked', async ({ page, context, api }) => {
   await atSalon(page, context, api)
-  api.growPro.walkIns.used = 20
-  const month = page.waitForResponse((r) => r.url().endsWith('/api/v1/salon/whatsapp/month'))
-  await page.goto('/subscription')
-  expect(((await (await month).json()) as { cap: number }).cap).toBe(150)
-  await expect(page.getByText('WhatsApp: up to 150 messages a month on Grow and in the free trial, 300 on Pro. The count starts again on the 1st of each month.').first()).toBeVisible()
-  await expect(page.getByText(/of 300 used/)).toHaveCount(0)
+  api.onPlan('START')
+  await walkInFor(page, '98480 12345')
+  await expect(tick(page)).toBeVisible()
+  api.growPro.walkIns.live = false
+  await walkInFor(page, '98480 12347')
+  await expect(tick(page)).toHaveCount(0)
 })
+
+test('the plan cards: no WhatsApp counts; every plan names the thank-you once WhatsApp is on; reminders and birthdays are in the app', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/subscription')
+  await expect(page.getByText("Come-back reminders timed to each customer's own gap once they have come 3 times, and birthday wishes, in the Clozest app.").first()).toBeVisible()
+  await expect(page.getByText(/messages a month|of \d+ used|used up/)).toHaveCount(0)
+  await expect(page.getByText(/WhatsApp reminders and birthday wishes/)).toHaveCount(0)
+})
+

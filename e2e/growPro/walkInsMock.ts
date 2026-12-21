@@ -27,7 +27,8 @@ export interface WaCustomer {
 }
 
 /** The words' version the new tick sends (api.md 1.1) */
-export const WA_WORDS = '2026-12-17'
+/** The tick's words now (one thank-you, 21 Dec); '2026-12-17' and 'V1' are the older yeses (the app asks again). */
+export const WA_WORDS = '2026-12-21'
 const CAP: Record<PlanName, number> = { START: 0, GROW: 150, PRO: 300 }
 const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
@@ -79,12 +80,6 @@ export class WalkInsMock implements GrowProPart {
     return includes(plan, 'PRO') && trial ? CAP.GROW : CAP[plan]
   }
 
-  /** SalonWhatsApp.capUsedUp: null when the cap is 0 (Start). */
-  private capUsedUp(plan: PlanName, trial = false): boolean | null {
-    const cap = this.capNow(plan, trial)
-    return cap === 0 ? null : this.used >= cap
-  }
-
   private rows(c: WaCustomer, plan: PlanName): Json {
     const grow = includes(plan, 'GROW')
     if (c.kind === 'ONLINE') {
@@ -98,7 +93,8 @@ export class WalkInsMock implements GrowProPart {
       birthday: r.birthday,
       online: false,
       wishedOn: r.wishedOn,
-      canAddBirthday: grow && this.live && r.whatsApp === 'YES' && !r.birthday,
+      // No birthday is kept for a walk-in any more (21 Dec): nothing to add
+      canAddBirthday: false,
     }
   }
 
@@ -109,7 +105,7 @@ export class WalkInsMock implements GrowProPart {
   checkWalkIn(body: Json, phone: string | null): { field: string; message: string } | null {
     if (body.whatsappOk !== undefined && typeof body.whatsappOk !== 'boolean') return { field: 'whatsappOk', message: 'must be true or false' }
     // A known version (V1, 2026-12-17) without whatsappOk true is taken and ignored, as the backend does; another: 400
-    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
+    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== '2026-12-17' && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
     const hasM = body.birthdayMonth !== undefined
     const hasD = body.birthdayDay !== undefined
     if (hasM !== hasD) return { field: hasM ? 'birthdayDay' : 'birthdayMonth', message: 'send the month and the day together' }
@@ -139,6 +135,8 @@ export class WalkInsMock implements GrowProPart {
    * the WhatsApp reminder goes 1 hour before.
    */
   reminderAt(startAt: string, phone: string | null, plan: PlanName, now: number): string | null {
+    // The 1-hour WhatsApp reminder is gone (api.md 3): always null, as the backend's answers
+    if (startAt) return null
     if (!phone || !includes(plan, 'GROW') || !this.live) return null
     const s = this.number(phone).whatsApp
     if (s !== 'YES' && s !== 'YES_OLD_WORDS') return null
@@ -166,8 +164,9 @@ export class WalkInsMock implements GrowProPart {
         whatsApp: r.whatsApp,
         since: r.since,
         birthday: r.birthday,
-        available: includes(me.plan, 'GROW') && this.live,
-        capUsedUp: this.capUsedUp(me.plan, me.trial),
+        // The thank-you is on every plan (Premanshu, 21 Dec): available once WhatsApp is set up; no monthly count
+        available: this.live,
+        capUsedUp: null,
       })
       return true
     }
