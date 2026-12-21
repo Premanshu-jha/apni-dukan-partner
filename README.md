@@ -882,6 +882,8 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
   submit", the address, trial, plan and sent-back lines, `Terms.tsx`). Kirana texts and the privacy lines about the
   trade licence are unchanged; four unused `register.*` keys are deleted. The policy version and date are not changed
   here: they move with the release.
+  The backend's changed messages (`ADDRESS_LOCKED`, `SUBSCRIPTION_NOT_STARTED`, also from Google Play) are in `server.json`
+  by their new English (backend `acffa8d`, api.md "Texts changed").
 - **Lakshmi's corrections to the new translations** (39 strings): "level" is the sign-up word (लेवल, లెవెల్, ಲೆವೆಲ್,
   लेव्हल, லெவல்), the come-back reminder is named as its field label, the Telugu birthday is plural, the Tamil
   `camWeb` and `seeMessages`, "upload" in `photoFailed`, and the Hindi and Marathi come-back lines agree with "एक महीना".

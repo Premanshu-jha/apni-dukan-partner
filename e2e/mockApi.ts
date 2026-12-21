@@ -1100,7 +1100,7 @@ export class MockApi {
     if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
     if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
     const s = this.subscription
-    if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+    if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our team approves it. Nothing to pay until then.")
     // Google Play retrying the renewal: no plan change on any of the three calls (Arjun's PLAN_CHANGE_NEEDS_PAYMENT)
     if (s.playRetrying && ['/shops/me/subscription/plan', '/shops/me/subscription/plan/difference', '/shops/me/subscription/plan/confirm'].includes(p)) {
       return fail(409, 'PLAN_CHANGE_NEEDS_PAYMENT', 'Pay for this month another way first')
@@ -1939,7 +1939,7 @@ export class MockApi {
       }
       // ShopService.update: a verified address can't be moved by the owner (409 ADDRESS_LOCKED)
       const moved = ['addressLine', 'area', 'city', 'pincode', 'latitude', 'longitude'].some((k) => change[k] !== undefined && change[k] !== this.shop![k])
-      if (moved && this.shop.addressLocked) return fail(409, 'ADDRESS_LOCKED', 'Your address was verified by our field team, so only they can change it. Ask them with Request address change.')
+      if (moved && this.shop.addressLocked) return fail(409, 'ADDRESS_LOCKED', 'Your address was checked by our team, so only we can change it. Ask us with Request address change.')
       const nothing = Object.keys(change).every((k) => change[k] === this.shop![k])
       if (nothing) return ok(200, this.shop)
       // Only the details our team checked need the edit code: the kind, staff number and level don't
@@ -3302,7 +3302,7 @@ export class MockApi {
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
       if (!this.paymentsReady) return fail(503, 'SUBSCRIPTIONS_OFF', "Payments aren't set up yet. Please try again later.")
       const s = this.subscription
-      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our team approves it. Nothing to pay until then.")
       if (this.subscriptionView().state === 'AUTOPAY') return fail(409, 'ALREADY_SUBSCRIBED', 'AutoPay is already on for your salon. Nothing more to do.')
       const asked = (body as Json | undefined)?.plan as string | undefined
       if (asked !== undefined && !['START', 'GROW', 'PRO'].includes(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { plan: 'is not START, GROW or PRO' })
@@ -3342,7 +3342,7 @@ export class MockApi {
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can pay.')
       const b = body as Json
       const s = this.subscription
-      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our team approves it. Nothing to pay until then.")
       if (!this.paymentsReady) return fail(503, 'SUBSCRIPTIONS_OFF', "Payments aren't set up yet. Please try again later.")
       // The fake checkout signs "sig:<payment>|<subscription>" (the backend checks Razorpay's HMAC)
       if (b.razorpaySubscriptionId !== s.subscriptionId || b.razorpaySignature !== `sig:${b.razorpayPaymentId}|${b.razorpaySubscriptionId}`) {
@@ -3358,7 +3358,7 @@ export class MockApi {
       if (!this.shop) return fail(404, 'NO_SHOP', "You haven't registered a shop yet.")
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
       const s = this.subscription
-      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our field team approves it. Nothing to pay until then.")
+      if (!s) return fail(409, 'SUBSCRIPTION_NOT_STARTED', "Your salon's free trial starts when our team approves it. Nothing to pay until then.")
       if (this.stopInGooglePlay) return fail(409, 'STOP_IN_GOOGLE_PLAY', 'Your AutoPay is through Google Play: stop it in the Play Store.')
       // SubscriptionService.stopRazorpay: any live subscription (a failed charge Razorpay retries too) is cancelled
       // (Razorpay confirms later: autoPayStopPending); AutoPay no longer runs
