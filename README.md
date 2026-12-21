@@ -894,6 +894,10 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
   the browser's storage: the page still held the message in memory, sent it when the network came back (the `online`
   event) and wrote it into storage again, so the new page found it. It now signs out for real (another tab's Sign out,
   heard by this one) and checks that nothing reached the backend after signing in again.
+- **Review fixes, 21 Dec (Ananya, Neha, Pooja):**
+  - Every sheet scrolls: the shared panel has a maximum height and scrolls inside itself, so at large text on a small
+    phone the title and first lines are never cut off above the screen (e2e:sheets-scroll, 360x640, 130%, Telugu).
+
 
 ### Unreleased — the policies for the three plans (17 December 2026)
 
