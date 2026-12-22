@@ -3,11 +3,7 @@
 // test tools). Each has a reason and a date to look again; past that date it fails the build again.
 import { execFileSync } from 'node:child_process'
 
-const ALLOWED = {
-  // picomatch <=4.0.7 (no fixed version as of 2026-11-18): a slow glob pattern (ReDoS). Used only by vite and
-  // vitest on our own file paths at build/test time; the app shipped to phones doesn't contain it.
-  'GHSA-fc5q-39xc-vjpf': { until: '2026-12-31' },
-}
+const ALLOWED = {}
 
 let report
 try {

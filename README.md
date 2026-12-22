@@ -19,7 +19,7 @@ the field team (approvals, strike support) will use the admin app.
 
 ## Run it on your laptop
 
-You need Node 22 and the backend running (on your laptop at `http://localhost:8080`, or on Railway).
+You need Node 22.12 or later and the backend running (on your laptop at `http://localhost:8080`, or on Railway).
 
 ```bash
 npm install
@@ -136,6 +136,13 @@ and the deployed address once it is online.
 CI runs type-check, lint, unit tests, build, the end-to-end tests, the security-headers check (Caddy), `npm audit`
 (high and critical) and a gitleaks secret scan on every pull request. Dependabot proposes npm and GitHub Actions
 updates weekly.
+
+**The `plist` override.** `package.json` overrides `plist` to `^5.0.1` because of GHSA-rwwr-mcmf-whxp (no fixed 3.x).
+It is a build tool only, never in the app, and we use it only for Android. It breaks `native-run`'s pairing with an iOS
+device: `plist` 5 returns a `Uint8Array` where `usbmuxd.js:92` expects a `Buffer`.
+Whoever adds iOS must drop the override or add an audit exception: without the override the advisory comes back, so it
+needs a dated entry in `scripts/audit.mjs`.
+Remove the override once `@capacitor/cli` uses `plist` 5 itself.
 
 ### Tests
 
@@ -563,7 +570,8 @@ the website.
 | A link to partner.clozest.in | opens the website | opens in the app once `assetlinks.json` is live (see below) |
 | Status bar | — | the app is kept below it (the app's build has no `viewport-fit=cover`), dark bars, light icons |
 
-**Building it.** `npm run android` builds the website for the app (`APP_BUILD=true`: no `viewport-fit=cover`, no web
+**Building it.** On a laptop, use Node 22.12 or later (`node -v`): the Android build tools load `plist` 5, which older
+Node can't. `npm run android` builds the website for the app (`APP_BUILD=true`: no `viewport-fit=cover`, no web
 manifest, and the Content-Security-Policy as a meta tag, since nothing sends headers inside the app) and copies it into
 `android/` (`cap sync`). Then `cd android && ./gradlew assembleDebug` makes an installable test APK
 (`android/app/build/outputs/apk/debug/app-debug.apk`); Android Studio and JDK 21 are needed on a laptop. CI's
@@ -2376,9 +2384,7 @@ Needs the backend with V34–V36 (salon registration, opening hours, ratings).
   was saved and retries the call once; never a loop.
 - Dependabot (npm and GitHub Actions, weekly) and `npm audit` in CI through `scripts/audit.mjs`: any high or critical
   advisory fails the build, except one listed there on purpose, with its reason and a last day after which it fails
-  again. Listed now: `picomatch` (GHSA-fc5q-39xc-vjpf, no fixed version as of 2026-11-18), until 2026-12-31. Only vite
-  and vitest use it, on our own config patterns while building and testing; it never reaches the phone. When a fixed
-  version comes out, upgrade and delete the entry.
+  again. Nothing is listed now. When a fixed version of a listed package comes out, upgrade and delete its entry.
 - Barbers' hours and services: a change refused with 409 `BOOKINGS_IN_THE_WAY` lists the bookings in the way, each a
   link that opens it on its day's board. "Add a second shift" starts an hour after the first (10:00–14:00, then 15:00–20:00; a shift to
   8 PM is split with an hour's break), never overlapping it. The barbers list shows "Invited: +91 …" while a
