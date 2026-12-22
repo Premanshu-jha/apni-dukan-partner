@@ -158,6 +158,8 @@ for (const lang of ['te', 'hi'] as const) {
     await expect(page.locator('#guest-whatsapp-hint')).toBeVisible()
     await page.locator('input[aria-describedby="guest-whatsapp-hint guest-whatsapp-from"]').check()
     expect(await past()).toEqual([])
+    // the privacy link inside the number's hint is big enough to tap
+    expect((await page.locator('main a[href*="#walk-in"]').boundingBox())!.height).toBeGreaterThanOrEqual(48)
     await page.goto('/salon/customers/c4')
     await expect(page.locator('dl')).toBeVisible()
     await expect(page.getByRole('button').filter({ hasText: /\S/ }).last()).toBeVisible()
