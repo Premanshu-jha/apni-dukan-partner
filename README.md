@@ -50,8 +50,8 @@ anything but `true` is off.
 - **On**: the kirana partner app as it was on the `kirana-partner` branch: "What do you run?", kirana registration,
   the counter, bills, products, khata, Team, UPI ID and Licences.
 
-To turn it on, set `VITE_KIRANA_ENABLED=true` where the app is built (`.env.local` for `npm run dev`, the host's
-variables on Railway; for the Play Store app, the GitHub variable `VITE_KIRANA_ENABLED`, read by the android job) and
+To turn it on, set `VITE_KIRANA_ENABLED=true` where the app is built (`.env.local` for `npm run dev`; for the Android
+app, the GitHub variable `VITE_KIRANA_ENABLED`, read by the android job) and
 build again: the value is baked in, so changing it needs a new build (for the app, the android job's next run after a
 merge, whose screens reach phones as a screen update). **Kirana on in the app needs the backend's `KIRANA_ENABLED`
 on too**: with the backend's off, its kirana paths answer 404 `KIRANA_OFF`, and a kirana screen would only show
@@ -92,9 +92,8 @@ The android job (`.github/workflows/ci.yml`) decides kirana for each build with 
   `true` and start a **new** run of `main`: merge anything, or push an empty commit
   (`git commit --allow-empty -m "Turn kirana on"` then `git push` on `main`). Its screens, with kirana on, reach
   phones as a screen update. Don't use "Re-run" on an old run: it keeps that run's build number, which was already
-  sent, so nothing new is sent. Set the Railway website's `VITE_KIRANA_ENABLED=true` the same day. Phones with a
+  sent, so nothing new is sent. Phones with a
   kirana test APK keep it until it is uninstalled.
-- The website on Railway doesn't follow branches: it is built from `main` with Railway's own `VITE_KIRANA_ENABLED`.
 
 In the code the switch is asked in a few places only: `kiranaOn()` and `shopTypeOn()` in `src/lib/config.ts`; the
 kirana routes in `src/app/kiranaRoutes.tsx` (each kirana screen there is a `React.lazy` download of its own); the
@@ -503,15 +502,21 @@ skipping `kirana*.json` (matching nothing in the customer app): the customer app
 
 ## Deploying
 
-Railway (a service that builds from `main`). `railway.json` picks Railpack, which sees a Vite site
-(no `start` script), runs `npm run build` and serves `dist/` with Caddy, using this repo's `Caddyfile` instead of its
-default: every address that isn't a file gets `index.html` (single-page app), `/health` answers 200, and every answer
-carries the security headers. Keep the service's Start Command empty in Railway's settings: a start command turns
-Caddy (and the headers) off. Set `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY` and optionally `VITE_MAP_TILES` as the
-service's variables (they are read at build time), `PHOTO_ORIGIN` (in production the account's exact
-`https://<account>.r2.cloudflarestorage.com`, so the policy names only your R2 address; default
-`https://*.r2.cloudflarestorage.com`, where signed photo links point). Then add the site's address to the backend's
-`CORS_ALLOWED_ORIGINS`.
+**This app is not deployed on Railway.** Its Railway service was deleted on 22 December 2026. What replaced it:
+
+- **The website** (`partner.clozest.in`) is a separate static website on
+  Cloudflare Pages. It never calls the API.
+- **The app** is the Android app (the APK; see [The Play Store app](#the-play-store-app-android)). After every merge to
+  `main`, CI's `android` job builds the screens, signs them and sends them to the backend as a
+  [screen update](#app-updates-screen-updates-and-the-update-prompt), which phones pick up. A change to the app's native
+  part needs a newer APK.
+
+Build settings (`VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`, `PHOTO_ORIGIN`,
+`VITE_KIRANA_ENABLED` and the others) are GitHub Actions variables and secrets, read at build time. The backend's `CORS_ALLOWED_ORIGINS` lists the app's address,
+`https://partner-app.clozest.in`.
+
+CI still builds and tests the web build, but nothing serves it publicly. The `Caddyfile` stays because CI's `headers`
+job starts Caddy with it. `railway.json` is left over from the deleted service; nothing in CI reads it.
 
 ### Security headers
 
@@ -526,8 +531,9 @@ service's variables (they are read at build time), `PHOTO_ORIGIN` (in production
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | `geolocation=(self)` (the salon's pin), `camera=(self)` (a salon's sign-up photos and video, in the app's own camera), `microphone=(self)` (voice messages to support, the video's sound), `payment` for Razorpay; the rest off |
 
-CI's `headers` job builds as for production, starts Caddy with the `Caddyfile` (the build at `/app/dist`, as on
-Railway) and checks every header on the app, a deep link, `sw.js`, the manifest and the offline page
+These are the web build's headers. The Android app gets the Content-Security-Policy as a meta tag instead.
+CI's `headers` job builds as for production, starts Caddy with the `Caddyfile` (the build at `/app/dist`) and
+checks every header on the app, a deep link, `sw.js`, the manifest and the offline page
 (`scripts/check-headers.mjs`). The dev server sends none (hot reload needs inline scripts).
 
 ### Installing and offline
@@ -579,7 +585,7 @@ manifest, and the Content-Security-Policy as a meta tag, since nothing sends hea
 `app-release.aab` for the Play Store) under the run's Artifacts.
 
 **CI's settings** (GitHub › Settings › Secrets and variables › Actions):
-- Variables, the website's own values (as on Railway): `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`,
+- Variables, the build's values: `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`,
   `VITE_SUPPORT_EMAIL`, `PHOTO_ORIGIN`. Without `VITE_API_URL` the app points at a placeholder and can't sign in.
 - Secret `GOOGLE_SERVICES_JSON`: the Firebase project's `google-services.json` for the Android app
   `com.clozest.partner`. With it the build turns notifications on (`VITE_APP_PUSH=true`); without it the app says
