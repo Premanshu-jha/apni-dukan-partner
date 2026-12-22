@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { useCustomerVisits } from '../../api/salon'
 import { isApiError, messageOf } from '../../api/errors'
+import { useShop } from '../../api/shop'
 import type { Customer, CustomerVisit } from '../../api/types'
 import { Card, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
@@ -10,7 +11,7 @@ import { dateOfIst, dateTimeIst, fullDate } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
 import { serviceName } from '../../lib/serviceName'
 import { cameFrom } from '../shop/Register'
-import { usePlanFeatures } from '../subscription/features'
+import { featureRoles, usePlanFeatures } from '../subscription/features'
 import { useCustomerWhatsApp } from '../../api/whatsapp'
 import { useCustomerWhatsAppParts } from './CustomerWhatsApp'
 import { CustomerLoyaltyRow } from '../loyalty/counter'
@@ -79,11 +80,14 @@ export function CustomerDetail() {
 
 function Summary({ id, customer: c }: { id: string; customer: Customer }) {
   const t = useT()
-  // Grow and Pro: the WhatsApp and Birthday rows (C01–C07); nothing of them on Start or before the plan is known
+  // The number's WhatsApp row (yes, an older yes, STOP) is on every plan: the thank-you goes on every plan, so the salon
+  // can see who said yes or STOP (21 Dec, Neha N8). An online customer's own birthday (Grow and Pro) only with the plan
+  // known and Grow or more.
+  const shop = useShop()
   const plan = usePlanFeatures()
-  const wa = plan.sees('WHATSAPP')
+  const wa = featureRoles('WHATSAPP').includes(shop.myRole)
   const rows = useCustomerWhatsApp(id, wa)
-  const parts = useCustomerWhatsAppParts(id, c.name ?? t('ratings.customer'), rows)
+  const parts = useCustomerWhatsAppParts(id, c.name ?? t('ratings.customer'), rows, plan.sees('WHATSAPP'))
   const shown = wa ? parts : { rows: [], actions: [], sheetNode: null }
   return (
     <Card className="flex flex-col gap-2">

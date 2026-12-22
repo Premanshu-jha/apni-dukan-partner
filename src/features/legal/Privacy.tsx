@@ -57,7 +57,6 @@ export function Privacy() {
           <li>{t('privacy.shareOsm')}</li>
           <li>{t('privacy.shareWhatsApp')}</li>
           <li>{t('privacy.sharePayments')}</li>
-          <li>{t('privacy.shareAi')}</li>
         </ul>
         <p>{t('privacy.shareAbroad')}</p>
         <p>{t('privacy.shareLaw')}</p>
@@ -71,6 +70,8 @@ export function Privacy() {
         <p>{t('privacy.keepOpen')}</p>
         <p>{t('privacy.keepClose', where)}</p>
         <p>{t('privacy.keepLocked')}</p>
+        <p>{t('privacy.keepChat')}</p>
+        <p>{t('privacy.keepDirect')}</p>
         <p>{t('privacy.keepLog')}</p>
       </Section>
 

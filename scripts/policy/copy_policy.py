@@ -383,7 +383,7 @@ def main():
         ('Partner app', 'auth.json', 'agreePoint2'): md.text('**`auth.json` `agreePoint2`** (partner)', 1),
         ('Partner app', 'day.json', 'walkInWaOk'): md.table_after('walkInWaOk'),
         ('Partner app', 'day.json', 'walkInWaHint'): md.table_after('walkInWaHint'),
-        ('Partner app', 'day.json', 'walkInBirthday'): md.table_after('walkInBirthday'),
+        # walkInBirthday is gone: walk-ins' birthdays aren't asked or kept (21 Dec 2026, backend V270)
         ('Customer app', 'privacy.json', 'why2'): md.text('**`why2`** — Before', 1),
         ('Customer app', 'privacy.json', 'collectBirthday'): md.text('**New key `collectBirthday`**', 0),
         ('Customer app', 'privacy.json', 'keepDelete'): md.text('**`keepDelete`** — Before', 1),
@@ -440,7 +440,7 @@ def main():
         bad = []
         for lang in LANGS:
             live = json.loads(git_show(partner, day_ref, f'src/i18n/{lang}/day.json'))
-            for k in ('walkInWaOk', 'walkInWaHint', 'walkInBirthday'):
+            for k in ('walkInWaOk', 'walkInWaHint'):
                 a = get(t, 'Partner app', 'day.json', k)[lang][1]
                 if live.get(k) != a:
                     bad.append(f'{lang} {k}\n  {day_ref}: {live.get(k)}\n  draft: {a}')

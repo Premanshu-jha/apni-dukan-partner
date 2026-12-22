@@ -18,11 +18,12 @@ import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard 
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
 import { WaitingForVisit } from '../shop/Home'
+import { CompleteSalonRow } from '../shop/SalonComplete'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
 import { PauseControl } from './Pause'
-import { isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
+import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
 import { ServiceIcon } from '../../components/ServiceIcon'
 import { iconOf } from '../../lib/serviceIcons'
@@ -116,8 +117,7 @@ export function Today() {
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
   const location = useLocation()
-  // wa: its WhatsApp reminder is waiting (the walk-in answer's whatsAppReminderAt, W07)
-  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string; wa?: boolean } } | null)?.walkInKept)
+  const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
     if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
@@ -258,7 +258,6 @@ export function Today() {
       {kept && (
         <Banner tone="good">
           <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
-          {kept.wa && <p className="mt-1">{t('day.walkInKeptWa')}</p>}
         </Banner>
       )}
       {/* Grow: a barber's leave request just sent (L04) */}
@@ -370,6 +369,8 @@ export function Today() {
       {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
           the day's first bookings stay on a small phone's first screen */}
       {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
+      {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
+      {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
       {!suspended && <LoyaltyOnCard />}
 
@@ -526,7 +527,13 @@ export const AppointmentCard = memo(function AppointmentCard({
             <PriceLine total={total} className="text-sm" />
           </>
         )}
-        {barber && <span className="text-xs text-muted">{barber}</span>}
+        {/* The customer asked for this barber (and it is still with him): said in the light orange, also in one barber's
+            own column. Given to someone else since: his name as usual */}
+        {askedHere(a) ? (
+          <span className="text-xs font-semibold break-words text-accent">{t('barber.asked', { name: a.requestedStaffName! })}</span>
+        ) : (
+          barber && <span className="text-xs text-muted">{barber}</span>
+        )}
       </span>
     </button>
   )

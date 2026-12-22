@@ -11,7 +11,7 @@ import { above } from './plans'
  * PLAN_FEATURE): this decides only what is shown.
  */
 export type Feature =
-  /** The walk-in WhatsApp tick, the number's state and birthdays at the counter (W01–W14), Customer page rows (C01–C07) */
+  /** The walk-in WhatsApp tick, the number's state and birthdays at the counter (W01–W14), Customer page birthday row (C01–C07). The number's yes or STOP on the Customer page and the tick itself show on every plan. */
   | 'WHATSAPP'
   /** Come-back reminders after the customer's own gap (V01's lines on Services) */
   | 'OWN_GAP'
@@ -33,6 +33,8 @@ export type Feature =
   | 'WEEK_SUMMARY'
   /** Priority support: "We reply to Pro salons first" and Call me back (P01–P04) */
   | 'PRO_HELP'
+  /** The salon's own line in its in-app come-back reminders and birthday wishes (owner; Grow and Pro) */
+  | 'OWN_LINE'
 
 const RULES: Record<Feature, { plan: PlanName; roles: ShopRole[] }> = {
   WHATSAPP: { plan: 'GROW', roles: ['OWNER', 'HELPER', 'BARBER'] },
@@ -47,6 +49,7 @@ const RULES: Record<Feature, { plan: PlanName; roles: ShopRole[] }> = {
   OFFER_RESULT: { plan: 'PRO', roles: ['OWNER', 'HELPER'] },
   WEEK_SUMMARY: { plan: 'PRO', roles: ['OWNER'] },
   PRO_HELP: { plan: 'PRO', roles: ['OWNER'] },
+  OWN_LINE: { plan: 'GROW', roles: ['OWNER'] },
 }
 
 /** The roles that may use a feature (on a plan that has it). */

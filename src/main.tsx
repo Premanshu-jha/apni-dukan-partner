@@ -13,9 +13,11 @@ import { NativeBridge } from './app/NativeBridge'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { forgetThisPerson } from './features/profile/signOut'
+import { photoOutbox } from './features/shop/photoOutbox'
 import { refreshSalonWork } from './api/salon'
 import { shopKeys } from './api/shop'
-import { helpKeys } from './api/help'
+import { chatKeys } from './api/chat'
+import { followConnection, openOutbox } from './features/chat/outbox'
 import { restoreLanguage } from './i18n'
 import { startKiranaTexts } from './i18n/kirana'
 import { LanguageToast } from './i18n/LanguageToast'
@@ -83,7 +85,19 @@ whenSessionEnds(() => {
 // Each new sign-in claims this browser's notification address for the person now signed in.
 useSession.subscribe((now, before) => {
   if (now.status === 'signedIn' && before.status !== 'signedIn') void claimSubscription()
+  // Messages to support written without internet, or still going up when the app was closed, go on their way, also
+  // when the chat is never opened. At start the saved person is known before the first refresh makes it "signed in",
+  // so the change of status counts too (as for the photos below).
+  if (now.status === 'signedIn' && now.user && (before.status !== 'signedIn' || now.user.id !== before.user?.id)) openOutbox(queryClient, now.user.id)
+  // The salon's sign-up photos taken on a weak signal and left on the phone when the app was closed: shown and sent
+  // again. At start the saved person is known before the first refresh makes it "signed in", so the change of status
+  // counts too.
+  if (now.status === 'signedIn' && now.user && (before.status !== 'signedIn' || now.user.id !== before.user?.id)) void photoOutbox.resume(queryClient, now.user.id)
 })
+
+// The chat's waiting messages go again when the phone is back online or the app comes back
+followConnection()
+photoOutbox.followConnection(queryClient)
 
 followOtherTabs(() => forgetThisPerson(queryClient))
 
@@ -127,10 +141,10 @@ async function start() {
  */
 function refreshForMessage(type: string) {
   void queryClient.invalidateQueries({ queryKey: ['inbox'] })
-  // Support replied (PARTNERHELP_*): My requests, so Help's dot shows on a counter phone left open all day; that
-  // one list only (the day and the shop aren't what it is about)
+  // Support replied (PARTNERHELP_*): the chat, so Help's dot shows on a counter phone left open all day, and an open
+  // chat shows the answer at once; only the chat (the day and the shop aren't what it is about)
   if (type.startsWith('PARTNERHELP_')) {
-    void queryClient.invalidateQueries({ queryKey: helpKeys.mine, exact: true })
+    void queryClient.invalidateQueries({ queryKey: chatKeys.all })
     return
   }
   if (!type.startsWith('SHOP_')) refreshSalonWork(queryClient)

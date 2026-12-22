@@ -8,9 +8,10 @@ const R2 = 'https://*.r2.cloudflarestorage.com'
 // Razorpay's checkout, for the salon subscription
 const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com'
 const RAZORPAY_API = 'https://api.razorpay.com'
-// What this app may use (Permissions-Policy): payments only for Razorpay's checkout frame
-const ALLOWED = ['geolocation=(self)', `payment=(self "${RAZORPAY_API}")`]
-const DENIED = ['camera=()', 'microphone=()']
+// What this app may use (Permissions-Policy): payments only for Razorpay's checkout frame, the microphone for a voice
+// message to support, the camera for a salon's sign-up photos and video (this page only)
+const ALLOWED = ['geolocation=(self)', 'camera=(self)', 'microphone=(self)', `payment=(self "${RAZORPAY_API}")`]
+const DENIED = ['usb=()']
 
 const failures = []
 const check = (ok, what) => {

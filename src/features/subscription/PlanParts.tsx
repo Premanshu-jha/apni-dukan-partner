@@ -1,13 +1,11 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { PlanName, PlansView } from '../../api/types'
-import { messageOf } from '../../api/errors'
 import { Banner, Card } from '../../components/ui'
 import { LineIcon } from '../../components/LineIcon'
 import { useLanguage, useT } from '../../i18n'
 import { above, PLAN_ORDER, PLAN_TEXT, planName, priceOf, shownPlans } from './plans'
-import { nextMonthStart, useWhatsAppLive, useWhatsAppMonth } from '../../api/whatsapp'
-import { fullDate } from '../../lib/ist'
+import { useWhatsAppLive, useWhatsAppMonth } from '../../api/whatsapp'
 
 type Pill = { tone: 'brand' | 'muted'; label: string }
 
@@ -15,41 +13,23 @@ const pillTones = { brand: 'bg-brand/15 text-link', muted: 'bg-raised text-muted
 
 type Caps = PlansView['whatsAppCaps']
 
-/** A plan's WhatsApp messages a month from the backend's plans view; 0 when it has none or the view doesn't say. */
-function capOf(caps: Caps, plan: PlanName): number {
-  return caps?.[plan] ?? 0
-}
-
 /**
  * The plain line under each of the plan's words: what it gives, as the code has it (backend SalonFeatures, the
- * Dashboard's sections per plan, the loyalty rule). Smart reminders names WhatsApp only once it goes out (`live`).
+ * Dashboard's sections per plan, the loyalty rule). Reminders and birthday wishes come in the app only (21 Dec), so
+ * no plan's line names WhatsApp: the one thank-you is in every plan's line (`fEveryPlanWa`).
  */
-export function featureHow(feature: string, live: boolean): string {
-  if (feature === 'plans.fReminders') return live ? 'plans.fRemindersHowWa' : 'plans.fRemindersHow'
+export function featureHow(feature: string): string {
   return `${feature}How`
 }
 
 /**
- * The WhatsApp caps in one line (S01, S03): Pooja's line, the numbers from the backend; only once WhatsApp goes out
- * (backend #132: while it isn't set up, nothing is promised), and only when the trial's cap is Grow's (its line names
- * the trial with Grow).
- */
-function CapsLine({ caps, trialCap: trialCapIn, on }: { caps: Caps; trialCap?: number | null; on: boolean }) {
-  const t = useT()
-  const live = useWhatsAppLive(on) === true
-  // The free trial's cap (backend #142's trialWhatsAppCap); its line names it with Grow's when they are the same (150)
-  const trialCap = trialCapIn ?? capOf(caps, 'GROW')
-  if (!(on && live && capOf(caps, 'GROW') > 0 && capOf(caps, 'PRO') > 0 && trialCap === capOf(caps, 'GROW'))) return null
-  return <p className="text-sm text-muted">{t('plans.fWhatsAppCaps', { grow: capOf(caps, 'GROW'), pro: capOf(caps, 'PRO') })}</p>
-}
-
-/**
  * @param inList the plan stands in the list of plans (`listed`: those shown): its "All of Start, plus:" points up to
- *               that plan's card when it is there; the caps line then shows once, under the list, not in each card
+ *               that plan's card when it is there
  */
-function Features({ plan, caps, trialCap, listed }: { plan: PlanName; caps: Caps; trialCap?: number | null; listed?: PlanName[] }) {
+function Features({ plan, listed }: { plan: PlanName; caps?: Caps; trialCap?: number | null; listed?: PlanName[] }) {
   const t = useT()
-  const live = useWhatsAppLive(capOf(caps, plan) > 0) === true
+  // The WhatsApp thank-you is on every plan, named once WhatsApp goes out (until then the line promises nothing)
+  const live = useWhatsAppLive(true) === true
   const p = PLAN_TEXT[plan]
   const leadPlan: PlanName | null = plan === 'GROW' ? 'START' : plan === 'PRO' ? 'GROW' : null
   // In the list with that plan's card above: "(see above)" (Ananya's review); elsewhere (What's in…) the plain lead
@@ -62,14 +42,13 @@ function Features({ plan, caps, trialCap, listed }: { plan: PlanName; caps: Caps
           <li key={f}>
             {/* His words as the heading, and under each what it really gives (from the code) */}
             {t(f)}
-            <span className="block text-xs text-muted">{t(featureHow(f, live))}</span>
+            <span className="block text-xs text-muted">{t(featureHow(f))}</span>
           </li>
         ))}
       </ul>
       {/* The everyday tools are in every plan (none of them depends on the plan) */}
-      {plan === 'START' && <p className="text-xs text-muted">{t('plans.fEveryPlan')}</p>}
+      {plan === 'START' && <p className="text-xs text-muted">{t(live ? 'plans.fEveryPlanWa' : 'plans.fEveryPlan')}</p>}
       {/* A single plan's card (What's in…): its caps line here; in the list of plans, once under it */}
-      {!listed && <CapsLine caps={caps} trialCap={trialCap} on={capOf(caps, plan) > 0} />}
     </>
   )
 }
@@ -127,7 +106,6 @@ export function PlanChoice({
         <PlanRadio key={k} plan={k} p={p} group={group} checked={k === picked} onPick={() => onPick(k)} pills={pills(k)} />
       ))}
       {/* The WhatsApp caps, once under the plans (Ananya's review: not under both Grow and Pro) */}
-      <CapsLine caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} on={shownPlans(p).some((k) => capOf(p.whatsAppCaps, k) > 0)} />
       {/* Pooja's L1: the prices are what is paid */}
       <p className="text-sm text-muted">{t('plans.noGst')}</p>
     </fieldset>
@@ -181,7 +159,6 @@ export function ReadOnlyPlans({ p }: { p: PlansView }) {
           </div>
         </Card>
       ))}
-      <CapsLine caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} on={shownPlans(p).some((k) => capOf(p.whatsAppCaps, k) > 0)} />
     </section>
   )
 }
@@ -193,35 +170,17 @@ export function WhatsIn({ plan, caps }: { plan: PlanName; caps: Caps }) {
     <Card className="flex flex-col gap-1">
       <p className="font-medium">{t('plans.whatsIn', { plan: planName(plan) })}</p>
       <Features plan={plan} caps={caps} />
-      {capOf(caps, plan) > 0 && <WhatsAppThisMonth />}
+      <WhatsAppNotLive />
     </Card>
   )
 }
 
-/** This month's WhatsApp count (S01), or used up (S02): said here, never as a pop-up. */
-function WhatsAppThisMonth() {
+/** WhatsApp not set up yet: said plainly (no monthly count any more: one thank-you per new walk-in, 21 Dec). */
+function WhatsAppNotLive() {
   const t = useT()
   const month = useWhatsAppMonth(true)
-  if (month.isPending) return null
-  // Not set up yet: said plainly, never a count of messages that don't go
-  if (month.data?.live === false) return <p className="text-sm text-muted">{t('plans.waNotLive')}</p>
-  if (month.isError) {
-    return (
-      <p className="text-sm text-warn">
-        {messageOf(month.error)}{' '}
-        <button type="button" className="inline-flex min-h-12 items-center font-medium text-link underline" onClick={() => void month.refetch()}>
-          {t('common.retry')}
-        </button>
-      </p>
-    )
-  }
-  const m = month.data
-  if (m.cap <= 0) return null
-  return m.used >= m.cap ? (
-    <Banner tone="warn">{t('plans.waUsedUp', { cap: m.cap, day: fullDate(nextMonthStart(m.month)) })}</Banner>
-  ) : (
-    <p className="text-sm font-medium">{t('plans.waUsed', { used: m.used, cap: m.cap })}</p>
-  )
+  if (month.data?.live !== false) return null
+  return <p className="text-sm text-muted">{t('plans.waNotLive')}</p>
 }
 
 /**

@@ -29,6 +29,9 @@ import { StaffDetail } from '../features/setup/StaffDetail'
 import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
+import { SalonKindPage } from '../features/shop/SalonKind'
+import { OwnLinePage } from '../features/setup/OwnLine'
+import { CompleteSalonPage } from '../features/shop/SalonComplete'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
 import { SalonInfo } from '../features/setup/SalonInfo'
@@ -52,7 +55,7 @@ import { SubscriptionPage } from '../features/subscription/SubscriptionPage'
 import { ChangePlanPage } from '../features/subscription/ChangePlanPage'
 import { NeedHelp } from '../features/help/NeedHelp'
 import { SharePage } from '../features/share/SharePage'
-import { MyRequests, RequestDetail } from '../features/help/MyRequests'
+import { ChatScreen } from '../features/chat/ChatScreen'
 import { helpHref } from '../features/help/links'
 import { EmptyState, Page } from '../components/ui'
 import { useT } from '../i18n'
@@ -131,7 +134,7 @@ export function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/delivery" element={<Delivery />} />
-        {/* Need help: for everyone, signed in or not (Call us and WhatsApp us; writing needs a verified email) */}
+        {/* Help: for everyone, signed in or not (Call us and WhatsApp us; the chat needs sign-in, see NeedHelp) */}
         <Route path="/help" element={<NeedHelp />} />
       </Route>
 
@@ -142,8 +145,11 @@ export function App() {
           <Route path="/handover" element={<HandoverPage />} />
           <Route path="/invites" element={<InvitesPage />} />
           <Route path="/profile/delete" element={<DeleteAccount />} />
-          <Route path="/help/requests" element={<MyRequests />} />
-          <Route path="/help/requests/:id" element={<RequestDetail />} />
+          {/* The chat with Clozest support: one conversation with every request since the start, so the old list and
+              its pages (still the address in support's notifications) open it */}
+          <Route path="/help/chat" element={<ChatScreen />} />
+          <Route path="/help/requests" element={<Navigate to="/help/chat" replace />} />
+          <Route path="/help/requests/:id" element={<Navigate to="/help/chat" replace />} />
           <Route element={<RegisterLayout needShop={false} />}>
             {/* "What do you run?" (kirana switch on only; off, every shop registered is a salon) */}
             {kiranaKindRoute()}
@@ -154,6 +160,7 @@ export function App() {
           <Route element={<RegisterLayout needShop />}>
             <Route path="/register/photos" element={<RegisterPhotos />} />
             <Route element={<KindOnly kind="SALON" />}>
+              <Route path="/register/salon" element={<SalonKindPage />} />
               <Route path="/register/services" element={<RegisterServices />} />
               <Route path="/register/hours" element={<RegisterHours />} />
             </Route>
@@ -203,6 +210,11 @@ export function App() {
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}
                 <Route path="/setup/details" element={<EditGate><RegisterDetails edit /></EditGate>} />
                 <Route path="/setup/photos" element={<EditGate><RegisterPhotos edit /></EditGate>} />
+                {/* The kind, staff number and level: no code needed (api.md 5), a salon's only */}
+                <Route element={<KindOnly kind="SALON" />}>
+                  <Route path="/setup/kind" element={<SalonKindPage edit />} />
+                  <Route path="/setup/complete" element={<CompleteSalonPage />} />
+                </Route>
               </Route>
             </Route>
             <Route element={<Bare approvalBar />}>
@@ -238,6 +250,9 @@ export function App() {
                 <Route element={<PlanOnly feature="LOYALTY" />}>
                   <Route path="/salon/loyalty" element={<Loyalty />} />
                 </Route>
+                {/* Grow: the owner's own line in the in-app come-back reminders and birthday wishes */}
+                {/* On Start it opens only to take off a line set in the trial (the page sends everyone else home) */}
+                <Route path="/salon/own-line" element={<OwnLinePage />} />
               </Route>
               <Route element={<RoleOnly roles={['OWNER']} />}>
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}

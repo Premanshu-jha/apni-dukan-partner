@@ -468,7 +468,8 @@ export function Sheet({
       Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, textarea, [tabindex="0"]') ?? [])
     // The first action, not the Help in the header
     const first = focusable().find((el) => !el.closest('[data-sheet-help]')) ?? focusable()[0]
-    first?.focus()
+    // Without scrolling: the sheet scrolls now, and the title must stay in view when it opens
+    first?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current()
       if (e.key !== 'Tab') return
@@ -503,7 +504,7 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-3xl border-t border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       >
         <SheetContext.Provider value={sheetState.current}>
         <div className="mb-3 flex items-start justify-between gap-2">

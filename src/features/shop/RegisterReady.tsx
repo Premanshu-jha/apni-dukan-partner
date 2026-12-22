@@ -1,3 +1,4 @@
+import { VIDEO_KEEP_FROM } from '../../components/LiveVideo'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ShopContext } from '../../api/shop'
@@ -98,15 +99,25 @@ export function RegisterReady() {
       <ShopPinPicture />
       {!later ? (
         <>
-          <p className="text-muted">{t('register.readyIntro')}</p>
+          <p className="text-muted">{t(kirana ? 'register.readyIntro' : 'sign.readyIntro')}</p>
           <ul className="flex flex-col gap-4" aria-label={t('register.readyTitle')}>
             <Point pic={<PinIcon />} title={k('register.readyBeThere', 'register.readyBeThereKirana')} body={k('register.readyBeThereBody', 'register.readyBeThereBodyKirana')} />
-            <Point
-              pic={<CameraIcon />}
-              title={t('register.readyPhotos')}
-              body={t('register.readyPhotosBody', { min: VIDEO_MIN_SECONDS, max: VIDEO_MAX_SECONDS })}
-            />
-            <Point pic={<PaperIcon />} title={k('register.readyPapers', 'register.readyPapersKirana')} body={k('register.readyPapersBody', 'register.readyPapersBodyKirana')} />
+            {kirana ? (
+              <>
+                <Point
+                  pic={<CameraIcon />}
+                  title={t('register.readyPhotos')}
+                  body={t('register.readyPhotosBody', { min: VIDEO_MIN_SECONDS, max: VIDEO_MAX_SECONDS })}
+                />
+                <Point pic={<PaperIcon />} title={t('register.readyPapersKirana')} body={t('register.readyPapersBodyKirana')} />
+              </>
+            ) : (
+              <>
+                {/* A salon (4.01): the photos and the video taken live, and nobody visits; no papers */}
+                <Point pic={<CameraIcon />} title={t('sign.readyPhotos')} body={t('sign.readyPhotosBody', { min: VIDEO_KEEP_FROM, max: VIDEO_MAX_SECONDS })} />
+                <Point pic={<PaperIcon />} title={t('sign.readyNoVisit')} body={t('sign.readyNoVisitBody')} />
+              </>
+            )}
           </ul>
           <Button onClick={start} className="py-2 text-center">
             {k('register.readyStart', 'register.readyStartKirana')}

@@ -1,3 +1,5 @@
+import { dateTimeIst } from '../../lib/ist'
+import { kindDone } from './SalonKind'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
@@ -56,6 +58,8 @@ function ResumeRegistration() {
   const hours = useSalonHours()
   // Sent back by the field team: the review shows their reason, with a link to each step
   if (shopAsk(shop)) return <Navigate to="/register/review" replace />
+  // A salon's kind, staff number and level come right after its details (step 1)
+  if (shop.type === 'SALON' && !kindDone(shop)) return <Navigate to={shop.category && shop.staffCount ? '/register/salon?part=level' : '/register/salon'} replace />
   if (!photosDone) return <Navigate to="/register/photos" replace />
   if (services.isError || hours.isError) return <Navigate to="/register/review" replace />
   if (!services.data || !hours.data) return <Loading />
@@ -110,6 +114,7 @@ function NotLiveYet() {
 export function WaitingForVisit() {
   const t = useT()
   const shop = useShop()
+  if (shop.type === 'SALON') return <SalonBeingChecked />
   return (
     <Card className="flex flex-col gap-2 border-brand/40">
       <p className="text-lg font-semibold">{t('shop.visitNextTitle')}</p>
@@ -123,6 +128,46 @@ export function WaitingForVisit() {
       <p className="text-xs text-muted">{t('shop.quoteShopCode')}</p>
       {/* Not called yet: a person to ask, the shop code already in the WhatsApp message */}
       <ContactUs screen={t('shop.visitNextTitle')} shopCode={shop.shopCode} heading={t('shop.notCalledYet')} />
+    </Card>
+  )
+}
+
+/**
+ * A salon sent to our team (4.18): where it stands, and one useful thing to do meanwhile. Nobody visits, and no time is
+ * promised: a notification says when it's done. The shop code to quote and a person to ask stay under it.
+ */
+function SalonBeingChecked() {
+  const t = useT()
+  const shop = useShop()
+  // When it was sent: the shop's last change (nothing else changes it while our team checks it)
+  const steps = [t('sign.sentDone', { when: dateTimeIst(shop.updatedAt) }), t('sign.nowChecking'), t('sign.thenLive')]
+  return (
+    <Card className="flex flex-col gap-4 border-brand/40">
+      <div>
+        <p className="font-display text-2xl leading-snug font-semibold">{t('sign.waitTitle')}</p>
+        <p className="mt-1 text-muted">{t('sign.waitBody')}</p>
+      </div>
+      <ol className="flex flex-col">
+        {steps.map((text, i) => (
+          <li key={i} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-start gap-4 pb-6 last:pb-0">
+            {i < 2 && <span aria-hidden className={`absolute top-9 left-[17px] h-[calc(100%-36px)] w-0.5 ${i < 1 ? 'bg-brand' : 'bg-line'}`} />}
+            <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i < 1 ? 'bg-brand text-brand-ink' : i === 1 ? 'bg-bg text-link ring-[3px] ring-brand' : 'bg-raised text-muted'}`}>
+              {i < 1 ? '✓' : i + 1}
+            </span>
+            <span className={`pt-1.5 ${i === 1 ? 'font-semibold' : i > 1 ? 'text-muted' : ''}`}>{text}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-semibold">{t('sign.meanwhile')}</p>
+        <Link to="/setup/staff" state={{ from: '/' }} className="text-link underline">
+          {t('sign.meanBarbers')}
+        </Link>
+      </div>
+      <p className="text-sm">
+        {t('shop.yourShopCode')} <span className="font-bold tracking-wide">{shop.shopCode}</span> <CopyCode code={String(shop.shopCode)} />
+      </p>
+      <ContactUs screen={t('sign.waitTitle')} shopCode={shop.shopCode} heading={t('shop.needHelpWriteSupport')} />
     </Card>
   )
 }

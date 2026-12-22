@@ -46,14 +46,13 @@
   "seePlans": "See plans",
   "waLabel": "WhatsApp",
   "waYes": "Said yes on {day}",
-  "waYesOld": "Said yes to reminders only, on {day}",
+  "waYesOld": "Said yes on {day}, before thank-you messages started",
   "waNo": "No: nothing is sent",
   "waStopped": "Replied STOP on {day}: nothing is sent",
   "birthdayLabel": "Birthday",
   "birthdayNone": "Not added",
   "birthdayAdd": "Add birthday",
   "birthdayRemove": "Remove birthday",
-  "birthdayNeedsYes": "A birthday can be added when the customer says yes to WhatsApp at the counter.",
   "birthdayOnline": "Added by the customer. They get a birthday wish in the Clozest app.",
   "birthdayWished": "Wished on {day}",
   "birthdaySheetTitle": "Birthday of {name}",
@@ -61,7 +60,10 @@
   "loyaltyCount": "{count} of {every} visits",
   "loyaltyCountSince": "{count} of {every} visits, counted since {day}",
   "loyaltyDue": "Next visit is {percent}% off",
-  "loyaltyRewards": {"one": "1 reward given", "other": "{count} rewards given"},
+  "loyaltyRewards": {
+    "one": "1 reward given",
+    "other": "{count} rewards given"
+  },
   "loyaltyNoNumber": "Walk-ins count for loyalty only with their number.",
   "birthdaySaved": "Birthday saved.",
   "birthdayRemoved": "Birthday removed."

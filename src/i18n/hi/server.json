@@ -205,10 +205,11 @@
   "You've written a lot in the last hour. We'll read those first.": "पिछले एक घंटे में आपने बहुत कुछ लिखा है। हम पहले वह पढ़ेंगे।",
   "Your account changed since the codes were sent. Send the codes again.": "कोड भेजे जाने के बाद आपका अकाउंट बदल गया है। कोड फिर से भेजें।",
   "Your address isn't verified yet: change it yourself in Salon details.": "आपका पता अभी वेरिफ़ाई नहीं हुआ है: इसे ख़ुद \"सैलून की जानकारी\" में बदलें।",
-  "Your address was verified by our field team, so only they can change it. Ask them with Request address change.": "आपका पता हमारी फ़ील्ड टीम ने वेरिफ़ाई किया है, इसलिए इसे वही बदल सकती है। \"पता बदलने की रिक्वेस्ट\" से उन्हें कहें।",
+  "Your address was checked by our team, so only we can change it. Ask us with Request address change.": "आपका पता हमारी टीम ने जाँचा है, इसलिए इसे सिर्फ़ हम बदल सकते हैं। \"पता बदलने की रिक्वेस्ट\" से हमें कहें।",
   "Your barber profile isn't active in this salon.": "इस सैलून में आपकी बार्बर प्रोफ़ाइल चालू नहीं है।",
   "Your salon isn't open at any time left in these dates.": "इन तारीख़ों में बचे हुए किसी भी समय पर आपका सैलून खुला नहीं है।",
-  "Your salon's free trial starts when our field team approves it. Nothing to pay until then.": "आपके सैलून का फ़्री ट्रायल तब शुरू होगा जब हमारी फ़ील्ड टीम उसे मंज़ूर करेगी। तब तक कुछ नहीं देना।",
+  "Your salon's free trial starts when our team approves it. Nothing to pay until then.": "आपके सैलून का फ़्री ट्रायल तब शुरू होगा जब हमारी टीम उसे मंज़ूर करेगी। तब तक कुछ नहीं देना।",
+  "Your salon's free trial starts once our team approves it.": "आपके सैलून का फ़्री ट्रायल तब शुरू होगा जब हमारी टीम उसे मंज़ूर करेगी।",
   "Your salon's subscription changed just now. Check the page again.": "आपके सैलून का सब्सक्रिप्शन अभी-अभी बदला है। पेज दोबारा देखें।",
   "Your shop is closed": "आपकी दुकान बंद हो चुकी है",
   "Your shop is suspended": "आपकी दुकान रोक दी गई है",
@@ -264,5 +265,13 @@
   "must be 2 to 200 characters": "2 से 200 अक्षर का होना चाहिए",
   "is too large": "बहुत बड़ा है",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "एक दुकान में ज़्यादा से ज़्यादा 10 हेल्पर हो सकते हैं, बाकी इनवाइट मिलाकर। पहले किसी को हटाएँ या उसका इनवाइट रद्द करें।",
-  "Too many customer pages at once. Wait a few seconds and try again.": "एक साथ बहुत सारे ग्राहक पेज खोले गए। कुछ सेकंड रुककर फिर कोशिश करें।"
+  "Too many customer pages at once. Wait a few seconds and try again.": "एक साथ बहुत सारे ग्राहक पेज खोले गए। कुछ सेकंड रुककर फिर कोशिश करें।",
+  "Take the photos we sent back again first.": "पहले वे फ़ोटो फिर से लें जो हमने वापस भेजे हैं।",
+  "Add 2 photos of the inside of your salon first.": "पहले अपने सैलून के अंदर की 2 फ़ोटो जोड़ें।",
+  "Pick your salon's level first.": "पहले अपने सैलून का लेवल चुनें।",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest पर अब ट्रेड लाइसेंस की ज़रूरत नहीं है। यहाँ कुछ जोड़ना नहीं है।",
+  "must be one line": "एक ही लाइन होनी चाहिए",
+  "can't have a link or a web or email address": "इसमें लिंक या वेब या ईमेल पता नहीं हो सकता",
+  "can't have a phone number or 6 or more digits": "इसमें फ़ोन नंबर या 6 या ज़्यादा अंक नहीं हो सकते",
+  "needed with a brand level": "ब्रांड लेवल के साथ ज़रूरी है"
 }

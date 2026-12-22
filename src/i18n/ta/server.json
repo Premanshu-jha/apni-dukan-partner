@@ -205,10 +205,11 @@
   "You've written a lot in the last hour. We'll read those first.": "கடந்த ஒரு மணி நேரத்தில் நீங்கள் நிறைய எழுதியுள்ளீர்கள். முதலில் அவற்றைப் படிக்கிறோம்.",
   "Your account changed since the codes were sent. Send the codes again.": "கோடுகள் அனுப்பிய பிறகு உங்கள் அக்கவுண்ட் மாறிவிட்டது. கோடுகளை மீண்டும் அனுப்புங்கள்.",
   "Your address isn't verified yet: change it yourself in Salon details.": "உங்கள் முகவரி இன்னும் சரிபார்க்கப்படவில்லை: சலூன் விவரங்களில் நீங்களே மாற்றுங்கள்.",
-  "Your address was verified by our field team, so only they can change it. Ask them with Request address change.": "உங்கள் முகவரியை எங்கள் ஃபீல்டு டீம் சரிபார்த்துவிட்டது; அதனால் அவர்களால் மட்டுமே மாற்ற முடியும். \"முகவரி மாற்றக் கோரிக்கை\" மூலம் அவர்களிடம் கேளுங்கள்.",
+  "Your address was checked by our team, so only we can change it. Ask us with Request address change.": "உங்கள் முகவரியை எங்கள் டீம் சரிபார்த்துவிட்டது; அதனால் நாங்கள் மட்டுமே மாற்ற முடியும். \"முகவரி மாற்றக் கோரிக்கை\" மூலம் எங்களிடம் கேளுங்கள்.",
   "Your barber profile isn't active in this salon.": "இந்த சலூனில் உங்கள் பார்பர் ப்ரொஃபைல் ஆன் ஆக இல்லை.",
   "Your salon isn't open at any time left in these dates.": "இந்தத் தேதிகளில் மீதமுள்ள எந்த நேரத்திலும் உங்கள் சலூன் திறந்திருக்கவில்லை.",
-  "Your salon's free trial starts when our field team approves it. Nothing to pay until then.": "எங்கள் ஃபீல்டு டீம் அப்ரூவ் செய்ததும் உங்கள் சலூனின் இலவச ட்ரையல் தொடங்கும். அதுவரை எதுவும் கட்ட வேண்டாம்.",
+  "Your salon's free trial starts when our team approves it. Nothing to pay until then.": "எங்கள் டீம் அப்ரூவ் செய்ததும் உங்கள் சலூனின் இலவச ட்ரையல் தொடங்கும். அதுவரை எதுவும் கட்ட வேண்டாம்.",
+  "Your salon's free trial starts once our team approves it.": "எங்கள் டீம் அப்ரூவ் செய்ததும் உங்கள் சலூனின் இலவச ட்ரையல் தொடங்கும்.",
   "Your salon's subscription changed just now. Check the page again.": "உங்கள் சலூனின் சப்ஸ்கிரிப்ஷன் இப்போதுதான் மாறியது. பக்கத்தை மீண்டும் பாருங்கள்.",
   "Your shop is closed": "உங்கள் கடை மூடப்பட்டுள்ளது",
   "Your shop is suspended": "உங்கள் கடை தற்காலிகமாக நிறுத்தப்பட்டுள்ளது",
@@ -264,5 +265,13 @@
   "must be 2 to 200 characters": "2 முதல் 200 எழுத்துகள் இருக்க வேண்டும்",
   "is too large": "மிகப் பெரியது",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ஒரு கடையில் அதிகபட்சம் 10 உதவியாளர்கள் இருக்கலாம், இன்னும் காத்திருக்கும் அழைப்புகளையும் சேர்த்து. முதலில் ஒருவரை நீக்குங்கள் அல்லது அழைப்பை ரத்துசெய்யுங்கள்.",
-  "Too many customer pages at once. Wait a few seconds and try again.": "ஒரே நேரத்தில் அதிக கஸ்டமர் பக்கங்கள் திறக்கப்பட்டுள்ளன. சில வினாடிகள் காத்திருந்து மீண்டும் முயலுங்கள்."
+  "Too many customer pages at once. Wait a few seconds and try again.": "ஒரே நேரத்தில் அதிக கஸ்டமர் பக்கங்கள் திறக்கப்பட்டுள்ளன. சில வினாடிகள் காத்திருந்து மீண்டும் முயலுங்கள்.",
+  "Take the photos we sent back again first.": "முதலில் நாங்கள் திருப்பி அனுப்பிய போட்டோக்களை மீண்டும் எடுங்கள்.",
+  "Add 2 photos of the inside of your salon first.": "முதலில் உங்கள் சலூனின் உள்ளே 2 போட்டோக்களைச் சேர்க்கவும்.",
+  "Pick your salon's level first.": "முதலில் உங்கள் சலூனின் லெவலைத் தேர்ந்தெடுக்கவும்.",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest இல் இனி டிரேட் லைசென்ஸ் தேவையில்லை. இங்கே எதுவும் சேர்க்க வேண்டியதில்லை.",
+  "must be one line": "ஒரே வரியாக இருக்க வேண்டும்",
+  "can't have a link or a web or email address": "இதில் லிங்க் அல்லது வெப் அல்லது ஈமெயில் முகவரி இருக்கக்கூடாது",
+  "can't have a phone number or 6 or more digits": "இதில் போன் நம்பர் அல்லது 6 அல்லது அதிக இலக்கங்கள் இருக்கக்கூடாது",
+  "needed with a brand level": "பிராண்ட் லெவலுடன் தேவை"
 }

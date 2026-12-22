@@ -277,14 +277,13 @@ describe('the Subscription page', () => {
     }
     expect(screen.getAllByText('In every plan: offers, walk-ins, ratings and closed days.').length).toBeGreaterThan(0)
     // WhatsApp not known to go out here: Smart reminders promises no WhatsApp
-    expect(screen.getAllByText("Come-back reminders timed to each customer's own gap between visits, once they have come 3 times")[0].closest('li')).toHaveTextContent('Smart reminders')
+    expect(screen.getAllByText("Come-back reminders timed to each customer's own gap once they have come 3 times, and birthday wishes, in the Clozest app.")[0].closest('li')).toHaveTextContent('Smart reminders')
     expect(screen.queryByText(/WhatsApp reminders and birthday wishes/)).toBeNull()
   })
 
-  it('Smart reminders names WhatsApp only once it goes out', () => {
-    expect(featureHow('plans.fReminders', false)).toBe('plans.fRemindersHow')
-    expect(featureHow('plans.fReminders', true)).toBe('plans.fRemindersHowWa')
-    expect(featureHow('plans.fLoyalty', true)).toBe('plans.fLoyaltyHow')
+  it('Smart reminders never names WhatsApp: reminders and birthday wishes come in the app (21 Dec)', () => {
+    expect(featureHow('plans.fReminders')).toBe('plans.fRemindersHow')
+    expect(featureHow('plans.fLoyalty')).toBe('plans.fLoyaltyHow')
   })
 
   it('a renewal failed: pay first; no Change plan anywhere and no change line', () => {

@@ -316,11 +316,11 @@ test('a kirana\'s screens have Help too, about that screen; More\'s help card is
   expect(new URLSearchParams((await write.getAttribute('href'))!.split('?')[1]).get('about')).toBe('Counter')
 })
 
-test('More → Licences: "Write to support" opens the message form and comes back after sending', async ({ page, context, api }) => {
+test('More → Licences: "Write to support" opens the chat with support', async ({ page, context, api }) => {
   await atCounter(page, context, api)
   await page.goto('/kirana/licences')
   const link = page.getByRole('link', { name: 'Questions? Write to support' })
   await expect(link).toHaveAttribute('href', /^\/help\?(?=.*write=1)(?=.*from=%2Fkirana%2Flicences)/)
   await link.click()
-  await expect(page.getByLabel('Your message')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Clozest support' })).toBeVisible()
 })

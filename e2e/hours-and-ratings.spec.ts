@@ -66,20 +66,19 @@ test('helpers see the hours but can’t change them', async ({ page, context, ap
   await expect(page.getByRole('button', { name: 'Save hours' })).toBeHidden()
 })
 
-test('the review shows what is missing and Submit stays off until the hours are set', async ({ page, context, api }) => {
+test('the review shows what is missing and Send stays off until the hours are set', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', registrationDocType: null, registrationDocFileId: null })
   api.hours = []
   api.staff = []   // no barbers yet, as at registration
   await page.goto('/register/review')
   await expect(page.getByText('Opening hours: missing')).toBeVisible()
-  await expect(page.getByText('Trade licence: not added (optional)')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Submit for the visit' })).toBeDisabled()
-  await page.getByRole('link', { name: 'Set' }).click()
+  await expect(page.getByText(/trade licence/i)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Send to Clozest' })).toBeDisabled()
+  await page.getByRole('link', { name: 'Change: Opening hours' }).click()
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await expect(page).toHaveURL(/\/register\/review$/)
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()   // without the document
-  await page.getByRole('button', { name: 'Yes, submit' }).click()
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
 })
 
@@ -89,8 +88,7 @@ test('a submit refused for something missing reloads what the review shows', asy
   await page.goto('/register/review')
   await expect(page.getByText('Services: 3 added')).toBeVisible()
   api.services = []   // switched off on another phone
-  await page.getByRole('button', { name: 'Submit for the visit' }).click()
-  await page.getByRole('button', { name: 'Yes, submit' }).click()
+  await page.getByRole('button', { name: 'Send to Clozest' }).click()
   await expect(page.getByText("Add the salon's services and its opening hours first.")).toBeVisible()
   await expect(page.getByText('Services: missing')).toBeVisible()
 })

@@ -1,7 +1,7 @@
 import { formatInTimeZone } from 'date-fns-tz'
 import { language, t } from '../../i18n'
 import { addDays, clock12, local } from '../../lib/ist'
-import type { BusyWindow } from '../../api/types'
+import type { BusyWindow, IncomeYearView } from '../../api/types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -22,6 +22,17 @@ export function dayShort(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   const at = new Date(Date.UTC(y, m - 1, d, 6))
   return local(at, 'UTC', { weekday: 'short', day: 'numeric', month: 'short' }) ?? formatInTimeZone(at, 'UTC', 'EEE d MMM')
+}
+
+/**
+ * The first letter of the month's short name, for the year's bars: a whole letter, with its vowel sign or nukta (a plain
+ * `slice(0, 1)` cuts a Hindi or Telugu letter off its sign: फ़रवरी became फ). The table below the bars has the full names.
+ */
+export function monthMark(month: string): string {
+  const name = monthShort(month)
+  const Segmenter = (Intl as { Segmenter?: new (l?: string, o?: { granularity: 'grapheme' }) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter
+  if (Segmenter) for (const part of new Segmenter(undefined, { granularity: 'grapheme' }).segment(name)) return part.segment
+  return Array.from(name)[0] ?? ''
 }
 
 /** "Dec" for "2026-12". */
@@ -103,4 +114,35 @@ export function backShare(months: { back: number; total: number }[]): number {
   const back = months.reduce((a, m) => a + m.back, 0)
   const total = months.reduce((a, m) => a + m.total, 0)
   return total === 0 ? 0 : Math.round((back / total) * 10)
+}
+
+/** "March" for 3, in the app's language. */
+export function monthLong(month: number): string {
+  const at = new Date(Date.UTC(2026, month - 1, 15))
+  return local(at, 'UTC', { month: 'long' }) ?? formatInTimeZone(at, 'UTC', 'MMMM')
+}
+
+/**
+ * What the year's card says beside its bars. The month they joined is only part of a month, so it is left out of
+ * "Best month" and "A usual month", with the months before approval and the one still running (`soFar`). The backend
+ * marks the months before approval; the month after them, in the earliest year shown, is the month they joined (in
+ * January there is none before it: then it is the joining month only when the earliest year is the year of approval,
+ * that is nearer than 5 years back).
+ * - `joined`: the month they joined, when it falls in this year (the line "You joined Clozest in …")
+ * - `few`: fewer than 2 complete months to go on in the first year: "The year shows once 2 months are complete"
+ * - `best`, `usual`: from the complete months; usual is their average to the nearest ₹100; null with none
+ */
+export function yearFacts(y: IncomeYearView): {
+  joined: string | null
+  few: boolean
+  best: { month: string; paise: number } | null
+  usual: number | null
+} {
+  const first = y.year === y.earliestYear ? y.months.find((m) => !m.beforeApproval) : undefined
+  const joinedHere = first !== undefined && (first.month.slice(5) !== '01' || y.earliestYear > y.thisYear - 5)
+  const joined = joinedHere ? first.month : null
+  const whole = y.months.filter((m) => !m.beforeApproval && !m.soFar && m.month !== joined)
+  const best = whole.reduce<{ month: string; paise: number } | null>((b, m) => (b === null || m.paise > b.paise ? { month: m.month, paise: m.paise } : b), null)
+  const usual = whole.length ? Math.round(whole.reduce((s, m) => s + m.paise, 0) / whole.length / 10_000) * 10_000 : null
+  return { joined, few: y.year === y.earliestYear && whole.length < 2, best, usual }
 }

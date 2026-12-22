@@ -205,10 +205,11 @@
   "You've written a lot in the last hour. We'll read those first.": "ಕಳೆದ ಒಂದು ಗಂಟೆಯಲ್ಲಿ ನೀವು ತುಂಬಾ ಬರೆದಿದ್ದೀರಿ. ನಾವು ಮೊದಲು ಅವುಗಳನ್ನು ಓದುತ್ತೇವೆ.",
   "Your account changed since the codes were sent. Send the codes again.": "ಕೋಡ್‌ಗಳನ್ನು ಕಳುಹಿಸಿದ ನಂತರ ನಿಮ್ಮ ಅಕೌಂಟ್ ಬದಲಾಗಿದೆ. ಕೋಡ್‌ಗಳನ್ನು ಮತ್ತೆ ಕಳುಹಿಸಿ.",
   "Your address isn't verified yet: change it yourself in Salon details.": "ನಿಮ್ಮ ವಿಳಾಸ ಇನ್ನೂ ಪರಿಶೀಲನೆ ಆಗಿಲ್ಲ: ಸಲೂನ್ ವಿವರ ನಲ್ಲಿ ನೀವೇ ಬದಲಾಯಿಸಿ.",
-  "Your address was verified by our field team, so only they can change it. Ask them with Request address change.": "ನಿಮ್ಮ ವಿಳಾಸವನ್ನು ನಮ್ಮ ಫೀಲ್ಡ್ ಟೀಮ್ ಪರಿಶೀಲಿಸಿದೆ, ಹಾಗಾಗಿ ಅವರು ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು. \"ವಿಳಾಸ ಬದಲಾವಣೆಗೆ ರಿಕ್ವೆಸ್ಟ್ ಮಾಡಿ\" ಮೂಲಕ ಅವರಿಗೆ ಹೇಳಿ.",
+  "Your address was checked by our team, so only we can change it. Ask us with Request address change.": "ನಿಮ್ಮ ವಿಳಾಸವನ್ನು ನಮ್ಮ ಟೀಮ್ ಪರಿಶೀಲಿಸಿದೆ, ಹಾಗಾಗಿ ನಾವು ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು. \"ವಿಳಾಸ ಬದಲಾವಣೆಗೆ ರಿಕ್ವೆಸ್ಟ್ ಮಾಡಿ\" ಮೂಲಕ ನಮಗೆ ಹೇಳಿ.",
   "Your barber profile isn't active in this salon.": "ಈ ಸಲೂನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಬಾರ್ಬರ್ ಪ್ರೊಫೈಲ್ ಆನ್ ಇಲ್ಲ.",
   "Your salon isn't open at any time left in these dates.": "ಈ ದಿನಾಂಕಗಳಲ್ಲಿ ಉಳಿದಿರುವ ಯಾವ ಸಮಯದಲ್ಲೂ ನಿಮ್ಮ ಸಲೂನ್ ತೆರೆದಿಲ್ಲ.",
-  "Your salon's free trial starts when our field team approves it. Nothing to pay until then.": "ನಮ್ಮ ಫೀಲ್ಡ್ ಟೀಮ್ ಒಪ್ಪಿಗೆ ಕೊಟ್ಟಾಗ ನಿಮ್ಮ ಸಲೂನ್‌ನ ಉಚಿತ ಟ್ರಯಲ್ ಶುರುವಾಗುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ ಏನೂ ಕಟ್ಟಬೇಕಿಲ್ಲ.",
+  "Your salon's free trial starts when our team approves it. Nothing to pay until then.": "ನಮ್ಮ ಟೀಮ್ ಒಪ್ಪಿಗೆ ಕೊಟ್ಟಾಗ ನಿಮ್ಮ ಸಲೂನ್‌ನ ಉಚಿತ ಟ್ರಯಲ್ ಶುರುವಾಗುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ ಏನೂ ಕಟ್ಟಬೇಕಿಲ್ಲ.",
+  "Your salon's free trial starts once our team approves it.": "ನಮ್ಮ ಟೀಮ್ ಒಪ್ಪಿಗೆ ಕೊಟ್ಟಾಗ ನಿಮ್ಮ ಸಲೂನ್‌ನ ಉಚಿತ ಟ್ರಯಲ್ ಶುರುವಾಗುತ್ತದೆ.",
   "Your salon's subscription changed just now. Check the page again.": "ನಿಮ್ಮ ಸಲೂನ್ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಈಗಷ್ಟೇ ಬದಲಾಗಿದೆ. ಪೇಜ್ ಮತ್ತೆ ನೋಡಿ.",
   "Your shop is closed": "ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಮುಚ್ಚಲಾಗಿದೆ",
   "Your shop is suspended": "ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಸಸ್ಪೆಂಡ್ ಮಾಡಲಾಗಿದೆ",
@@ -264,5 +265,13 @@
   "must be 2 to 200 characters": "2 ರಿಂದ 200 ಅಕ್ಷರ ಇರಬೇಕು",
   "is too large": "ತುಂಬಾ ದೊಡ್ಡದು",
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ಒಂದು ಅಂಗಡಿಯಲ್ಲಿ ಹೆಚ್ಚೆಂದರೆ 10 ಸಹಾಯಕರು ಇರಬಹುದು, ಇನ್ನೂ ಕಾಯುತ್ತಿರುವ ಆಹ್ವಾನಗಳೂ ಸೇರಿ. ಮೊದಲು ಒಬ್ಬರನ್ನು ತೆಗೆಯಿರಿ ಅಥವಾ ಆಹ್ವಾನ ರದ್ದು ಮಾಡಿ.",
-  "Too many customer pages at once. Wait a few seconds and try again.": "ಒಂದೇ ಸಲಕ್ಕೆ ತುಂಬಾ ಗ್ರಾಹಕರ ಪೇಜ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ. ಕೆಲವು ಸೆಕೆಂಡ್ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  "Too many customer pages at once. Wait a few seconds and try again.": "ಒಂದೇ ಸಲಕ್ಕೆ ತುಂಬಾ ಗ್ರಾಹಕರ ಪೇಜ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ. ಕೆಲವು ಸೆಕೆಂಡ್ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Take the photos we sent back again first.": "ಮೊದಲು ನಾವು ವಾಪಸ್ ಕಳಿಸಿದ ಫೋಟೋಗಳನ್ನು ಮತ್ತೆ ತೆಗೆಯಿರಿ.",
+  "Add 2 photos of the inside of your salon first.": "ಮೊದಲು ನಿಮ್ಮ ಸಲೂನ್ ಒಳಗಿನ 2 ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.",
+  "Pick your salon's level first.": "ಮೊದಲು ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest ನಲ್ಲಿ ಇನ್ನು ಟ್ರೇಡ್ ಲೈಸೆನ್ಸ್ ಬೇಕಿಲ್ಲ. ಇಲ್ಲಿ ಏನೂ ಸೇರಿಸಬೇಕಿಲ್ಲ.",
+  "must be one line": "ಒಂದೇ ಸಾಲು ಇರಬೇಕು",
+  "can't have a link or a web or email address": "ಇದರಲ್ಲಿ ಲಿಂಕ್ ಅಥವಾ ವೆಬ್ ಅಥವಾ ಇಮೇಲ್ ವಿಳಾಸ ಇರಬಾರದು",
+  "can't have a phone number or 6 or more digits": "ಇದರಲ್ಲಿ ಫೋನ್ ನಂಬರ್ ಅಥವಾ 6 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳು ಇರಬಾರದು",
+  "needed with a brand level": "ಬ್ರ್ಯಾಂಡ್ ಲೆವೆಲ್‌ನೊಂದಿಗೆ ಬೇಕು"
 }

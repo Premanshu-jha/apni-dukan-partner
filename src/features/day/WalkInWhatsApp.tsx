@@ -1,18 +1,19 @@
 import { isApiError, messageOf } from '../../api/errors'
-import { nextMonthStart, WA_WORDS, type NumberState } from '../../api/whatsapp'
-import { Banner, Spinner } from '../../components/ui'
+import { WA_WORDS, type NumberState } from '../../api/whatsapp'
+import { useState } from 'react'
+import { useShop } from '../../api/shop'
+import { Button, Sheet, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { BUSINESS } from '../../lib/business'
-import { dateOfIst, fullDate, todayIst } from '../../lib/ist'
-import { BirthdayPickers, birthdayText, picked, type BirthdayPick } from '../customers/Birthday'
+import { dateOfIst, fullDate } from '../../lib/ist'
 
 /** What the counter shows for the typed number (design W01, W05, W06, W12, W13, W14). */
 export type WaView =
-  /** Nothing: no number, Start, the plan or the number's state not read yet */
+  /** Nothing: no number, WhatsApp not set up, or the number's state not read yet */
   | 'NONE'
   /** The tick, unticked unless they say yes (W01; W13 with the old-words line above it) */
   | 'TICK'
-  /** Said yes here under the current words: a line, no tick; the birthday, or the pickers if none (W12, W14) */
+  /** Said yes here to the thank-you: a line, no tick (W12) */
   | 'ALREADY'
   /** Replied STOP: one line, no tick (W05) */
   | 'STOPPED'
@@ -34,45 +35,26 @@ export function waView(state: NumberState | undefined): WaView {
 
 /**
  * The walk-in body's WhatsApp fields (api.md 1.1). `whatsappOk: true` only when the tick is shown and ticked (with the
- * words' version); never false (it would end an old-words yes, W13). Left out everywhere else (W05, W12, W14, Start, nothing read yet): the number
- * keeps what it had at this salon. The birthday only with a yes: ticked now, or the number's yes without a birthday
- * (W14); both or neither.
+ * words' version); never false (it would end an older yes). Left out everywhere else: the number keeps what it had at
+ * this salon. No birthday is asked at the counter any more: birthday wishes come only in the app (21 Dec).
  */
-export function walkInWaFields(
-  state: NumberState | undefined,
-  ticked: boolean,
-  pick: BirthdayPick,
-): { whatsappOk?: boolean; waWords?: string; birthdayMonth?: number; birthdayDay?: number } {
-  const b = picked(pick)
-  const birthday = b ? { birthdayMonth: b.month, birthdayDay: b.day } : {}
-  switch (waView(state)) {
-    case 'TICK':
-      // Not ticked: left out, so an old-words yes (W13) stays as it was (backend 488f4df, Kavya's review)
-      return ticked ? { whatsappOk: true, waWords: WA_WORDS, ...birthday } : {}
-    case 'ALREADY':
-      return state?.birthday ? {} : birthday
-    default:
-      return {}
-  }
+export function walkInWaFields(state: NumberState | undefined, ticked: boolean): { whatsappOk?: boolean; waWords?: string } {
+  return waView(state) === 'TICK' && ticked ? { whatsappOk: true, waWords: WA_WORDS } : {}
 }
 
 /**
- * The WhatsApp part of the walk-in form, under the number (Grow and Pro; `sees('WHATSAPP')`). Shown only with a typed
- * mobile number. The caller keeps the tick and the pick, and clears both when the number changes.
+ * The WhatsApp part of the walk-in form, under the number: the one thank-you, on every plan. Shown only with a typed
+ * mobile number. The caller keeps the tick, and clears it when the number changes.
  */
 export function WalkInWhatsApp({
   number,
   ticked,
   onTick,
-  pick,
-  onPick,
   disabled,
 }: {
   number: { data: NumberState | undefined; isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown }
   ticked: boolean
   onTick: (ticked: boolean) => void
-  pick: BirthdayPick
-  onPick: (p: BirthdayPick) => void
   disabled: boolean
 }) {
   const t = useT()
@@ -91,23 +73,8 @@ export function WalkInWhatsApp({
   const s = number.data
   const view = waView(s)
   if (!s || view === 'NONE') return null
-  const usedUp = s.capUsedUp ? (
-    <Banner tone="info">{t('day.walkInWaUsedUp', { day: fullDate(nextMonthStart(todayIst())) })}</Banner>
-  ) : null
   if (view === 'STOPPED') return <p className="text-sm text-muted">{t('day.walkInWaStopped', { phone: BUSINESS.phone })}</p>
-  if (view === 'ALREADY') {
-    return (
-      <>
-        <p className="text-sm text-muted">{t('day.walkInWaAlready', { day: s.since ? fullDate(dateOfIst(s.since)) : '' })}</p>
-        {s.birthday ? (
-          <p className="text-sm text-muted">{t('day.walkInBirthdayKnown', { day: birthdayText(s.birthday) })}</p>
-        ) : (
-          <BirthdayPickers id="guest-birthday" value={pick} onChange={onPick} disabled={disabled} />
-        )}
-        {usedUp}
-      </>
-    )
-  }
+  if (view === 'ALREADY') return <p className="text-sm text-muted">{t('day.walkInWaAlready', { day: s.since ? fullDate(dateOfIst(s.since)) : '' })}</p>
   return (
     <>
       {s.whatsApp === 'YES_OLD_WORDS' && (
@@ -128,9 +95,57 @@ export function WalkInWhatsApp({
           <span id="guest-whatsapp-from" className="text-sm text-muted">{t('day.walkInWaFrom', { phone: BUSINESS.phone })}</span>
         </span>
       </label>
-      {usedUp}
-      {/* Only after the tick: no birthday is kept without the yes */}
-      {ticked && <BirthdayPickers id="guest-birthday" value={pick} onChange={onPick} disabled={disabled} />}
+      <SeeTheMessage />
+    </>
+  )
+}
+
+/**
+ * The thank-you exactly as Meta approved it (clozest_thank_you), with this salon's name and code filled in. Meta approved
+ * it in English only, so it is never translated: it goes in English whatever the app's language.
+ */
+export function thankYouText(salon: string, code: number): { body: string[]; footer: string } {
+  return {
+    body: [
+      `Thank you for visiting ${salon} today!`,
+      `Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=${code}`,
+      'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
+    ],
+    footer: 'From Clozest, for your salon. Reply STOP to stop.',
+  }
+}
+
+/**
+ * "See the message they get" (3.05): to read, or to show the customer who asks. One message only, the thank-you; it
+ * goes by itself, the owner sends nothing. No reminders or birthday wishes on WhatsApp any more.
+ */
+function SeeTheMessage() {
+  const t = useT()
+  const shop = useShop()
+  const [open, setOpen] = useState(false)
+  const message = thankYouText(shop.name, shop.shopCode)
+  return (
+    <>
+      <Button variant="ghost" className="self-start px-0 text-link underline" onClick={() => setOpen(true)}>
+        {t('remind.seeMessages')}
+      </Button>
+      <Sheet open={open} title={t('remind.msgTitle')} onClose={() => setOpen(false)}>
+        <div className="flex flex-col gap-3">
+          <p className="text-muted">{t('remind.msgAutoOne')}</p>
+          <p className="text-sm font-semibold">{t('remind.msgThanks')}</p>
+          {/* Like a WhatsApp message, in its own language (English): read out as English too */}
+          <div lang="en" className="flex flex-col gap-2 rounded-2xl rounded-tl-sm bg-raised px-4 py-3 text-sm break-words">
+            {message.body.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <p className="text-xs text-muted">{message.footer}</p>
+          </div>
+          <p className="text-sm text-muted">{t('remind.msgEnglishOne')}</p>
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            {t('common.close')}
+          </Button>
+        </div>
+      </Sheet>
     </>
   )
 }
