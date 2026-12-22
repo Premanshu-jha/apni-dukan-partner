@@ -21,7 +21,7 @@ function seed(api: MockApi) {
   api.customers = [{ id: 'c4', kind: 'WALK_IN', name: 'Venkata Satya Narayana', phone: '9848012345', visits: 7, firstVisitAt: '2026-06-02T06:00:00Z', lastVisitAt: '2026-12-12T06:00:00Z', usual: ['Haircut'], regular: true, newCustomer: false, away: false }]
   api.customerVisits.c4 = [{ id: 'v1', at: '2026-12-12T12:00:00Z', services: ['Haircut'], barber: 'Ravi' }]
   api.growPro.walkIns.customers.set('c4', { kind: 'WALK_IN', phone: '9848012345' })
-  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z', birthday: { month: 12, day: 15 }, wishedOn: '2026-12-15T04:30:00Z' })
+  api.growPro.walkIns.setNumber('9848012345', { whatsApp: 'YES', since: '2026-12-12T06:00:00Z' })
   api.growPro.walkIns.setNumber('9848012347', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
   api.growPro.walkIns.used = 42
 }

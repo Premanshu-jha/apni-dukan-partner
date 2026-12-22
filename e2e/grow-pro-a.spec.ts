@@ -492,6 +492,9 @@ test('the fake backend answers as the backend does since 21 Dec (Vikram L1, L2, 
   const put = await call('PUT', '/salon/customers/c4/birthday', { month: 5, day: 17 })
   expect(put.status).toBe(409)
   expect(put.body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
+  // ... nor does a day that doesn't exist, or a customer that doesn't, change the answer
+  expect((await call('PUT', '/salon/customers/c4/birthday', { month: 2, day: 31 })).body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
+  expect((await call('PUT', '/salon/customers/nobody/birthday', {})).body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
   // L3: a yes without today's words is refused with 400 on waWords; with them it is taken; a birthday is ignored
   const base = { serviceIds: ['v1'], staffId: 'st1', name: 'Asha', expectedPricePaise: 20000, startAt: new Date(Date.now() + 3 * 3600_000).toISOString(), phone: '9848012399' }
   const old = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true })

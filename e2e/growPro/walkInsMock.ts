@@ -29,17 +29,12 @@ export interface WaCustomer {
 /** The words' version the new tick sends (api.md 1.1) */
 /** The tick's words now (one thank-you, 21 Dec); '2026-12-17' and 'V1' are the older yeses (the app asks again). */
 export const WA_WORDS = '2026-12-21'
-const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 /** The number as the backend keeps it (walkInPhone): 10 digits, or null. */
 export function walkInPhone(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const d = raw.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')
   return /^[6-9]\d{9}$/.test(d) ? d : null
-}
-
-function validBirthday(month: unknown, day: unknown): boolean {
-  return Number.isInteger(month) && Number.isInteger(day) && (month as number) >= 1 && (month as number) <= 12 && (day as number) >= 1 && (day as number) <= DAYS[(month as number) - 1]
 }
 
 export class WalkInsMock implements GrowProPart {
@@ -183,20 +178,15 @@ export class WalkInsMock implements GrowProPart {
         if (method === 'PUT') {
           const refused = takesOnly(['month', 'day'])
           if (refused) return refused
-          if (!validBirthday(body?.month, body?.day)) {
-            return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { day: 'is not a day of that month' }).then(() => true)
-          }
+          // Since 21 Dec 2026 the backend always refuses, whatever the body's values or the id (SalonWhatsApp.addBirthday)
+          return fail(409, 'BIRTHDAY_NOT_KEPT', 'Walk-ins’ birthdays aren’t kept any more. Customers who use the Clozest app add their own, and get the salon’s wish there.').then(() => true)
         }
+        // DELETE: at once, on any plan
         const c = this.customers.get(id)
         if (!c) return fail(404, 'CUSTOMER_NOT_FOUND', 'No visits to show for this customer.').then(() => true)
-        if (method === 'DELETE') {
-          // At once, on any plan
-          if (c.kind === 'WALK_IN' && c.phone) this.setNumber(c.phone, { birthday: null })
-          await ok(200, this.rows(c, me.plan))
-          return true
-        }
-        // Since 21 Dec 2026 the backend always refuses (SalonWhatsApp.addBirthday): walk-ins' birthdays aren't kept
-        return fail(409, 'BIRTHDAY_NOT_KEPT', 'Walk-ins’ birthdays aren’t kept any more. Customers who use the Clozest app add their own, and get the salon’s wish there.').then(() => true)
+        if (c.kind === 'WALK_IN' && c.phone) this.setNumber(c.phone, { birthday: null })
+        await ok(200, this.rows(c, me.plan))
+        return true
       }
     }
     return false
