@@ -463,10 +463,11 @@ function PrivacyHint() {
   const found = /clozest\.in\/privacy(\?lang=[a-z]{2})?#walk-in/.exec(text)
   if (!found) return <>{text}</>
   const shown = found[0]
+  // py-5 on the inline link: a tap area of at least 48 px, with no line moved (padding on inline text takes no room)
   return (
     <>
       {text.slice(0, found.index)}
-      <a href={`${BUSINESS.customerSite}${shown.slice('clozest.in'.length)}`} target="_blank" rel="noopener noreferrer" className="text-link underline">
+      <a href={`${BUSINESS.customerSite}${shown.slice('clozest.in'.length)}`} target="_blank" rel="noopener noreferrer" className="py-5 text-link underline">
         {shown}
       </a>
       {text.slice(found.index + shown.length)}

@@ -158,6 +158,8 @@ for (const lang of ['te', 'hi'] as const) {
     await expect(page.locator('#guest-whatsapp-hint')).toBeVisible()
     await page.locator('input[aria-describedby="guest-whatsapp-hint guest-whatsapp-from"]').check()
     expect(await past()).toEqual([])
+    // the privacy link inside the number's hint is big enough to tap
+    expect((await page.locator('main a[href*="#walk-in"]').boundingBox())!.height).toBeGreaterThanOrEqual(48)
     await page.goto('/salon/customers/c4')
     await expect(page.locator('dl')).toBeVisible()
     await expect(page.getByRole('button').filter({ hasText: /\S/ }).last()).toBeVisible()
@@ -492,6 +494,9 @@ test('the fake backend answers as the backend does since 21 Dec (Vikram L1, L2, 
   const put = await call('PUT', '/salon/customers/c4/birthday', { month: 5, day: 17 })
   expect(put.status).toBe(409)
   expect(put.body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
+  // ... nor does a day that doesn't exist, or a customer that doesn't, change the answer
+  expect((await call('PUT', '/salon/customers/c4/birthday', { month: 2, day: 31 })).body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
+  expect((await call('PUT', '/salon/customers/nobody/birthday', {})).body).toMatchObject({ code: 'BIRTHDAY_NOT_KEPT' })
   // L3: a yes without today's words is refused with 400 on waWords; with them it is taken; a birthday is ignored
   const base = { serviceIds: ['v1'], staffId: 'st1', name: 'Asha', expectedPricePaise: 20000, startAt: new Date(Date.now() + 3 * 3600_000).toISOString(), phone: '9848012399' }
   const old = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true })
