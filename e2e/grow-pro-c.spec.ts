@@ -421,8 +421,8 @@ test('W10: an offer lower than the reward: the offer price, and the reward stays
   api.growPro.pro.numbers['9848033333'] = { count: 0, reward: 20 }
   await walkInTo(page)
   await phoneBox(page).fill('9848033333')
-  await expect(page.getByText('The offer price is lower today, so the loyalty reward stays for the next visit.')).toBeVisible()
-  await expect(total(page)).toContainText('now ₹140')
+  await expect(page.getByText("Today's price is already lower than with the reward, so the reward stays for the next visit.")).toBeVisible()
+  await expect(total(page)).toContainText('1 service · ₹140')
   await expect(total(page)).not.toContainText('with the loyalty reward')
 })
 

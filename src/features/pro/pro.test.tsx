@@ -279,7 +279,7 @@ describe('the counter’s loyalty line', () => {
     expect(screen.getByText('Loyalty reward: 50% off this visit.')).toBeInTheDocument()
     unmount()
     wrap(<CounterLoyaltyLine counter number={null} reward={20} kept typed />)
-    expect(screen.getByText('The offer price is lower today, so the loyalty reward stays for the next visit.')).toBeInTheDocument()
+    expect(screen.getByText("Today's price is already lower than with the reward, so the reward stays for the next visit.")).toBeInTheDocument()
   })
   it('W11: no number typed on Pro: a number makes the visit count; Start or Grow: nothing', () => {
     const { unmount } = wrap(<CounterLoyaltyLine counter number={null} reward={null} kept={false} typed={false} />)

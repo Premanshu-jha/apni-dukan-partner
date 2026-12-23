@@ -148,8 +148,8 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   const batch = api.calls.find((c) => c.path === '/api/v1/salon/services/batch')!
   expect(batch.body).toEqual({
     services: [
-      { name: 'Haircut', durationMinutes: 30, pricePaise: 15000, priceIsFrom: false, returnAfterDays: 21, icon: 'HAIRCUT' },
-      { name: 'Head massage', durationMinutes: 30, pricePaise: 10000, priceIsFrom: false, returnAfterDays: 14, icon: 'HEAD_MASSAGE' },
+      { name: 'Haircut', durationMinutes: 30, pricePaise: 15000, priceIsFrom: false, returnAfterDays: 21, icon: 'HAIRCUT', priceChecked: false },
+      { name: 'Head massage', durationMinutes: 30, pricePaise: 10000, priceIsFrom: false, returnAfterDays: 14, icon: 'HEAD_MASSAGE', priceChecked: false },
     ],
   })
 
@@ -361,4 +361,20 @@ test('the approval bar costs no request: moving between tabs reads the shop no m
   const approved = await reads('APPROVED')
   const pending = await reads('PENDING_VISIT')
   expect(pending).toBeLessThanOrEqual(approved)
+})
+
+test('a price under half one the salon had is asked about when services are saved in a batch', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
+  api.services = [{ id: 'v1', name: 'Haircut', durationMinutes: 30, pricePaise: 20000, priceIsFrom: false, returnAfterDays: 14, active: false, sortOrder: 0, version: 0 }]
+  await page.goto('/register/services')
+  await page.getByRole('checkbox', { name: 'Haircut' }).check()
+  await page.getByLabel('Haircut price (₹)').fill('20')
+  await page.getByRole('button', { name: /^Save 1 service/ }).click()
+  const ask = page.getByRole('group', { name: 'Is this price right?' })
+  await expect(ask).toContainText('You typed ₹20.')
+  expect(api.services.filter((s) => s.name === 'Haircut')).toHaveLength(1)   // nothing saved
+  await ask.getByRole('button', { name: 'Yes, ₹20 is right' }).click()
+  await expect(page).toHaveURL(/\/register\/hours$/)
+  expect(api.services.filter((s) => s.name === 'Haircut' && s.active)).toHaveLength(1)
 })
