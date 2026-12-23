@@ -484,16 +484,54 @@ export interface IncomeYearView {
   comparedWithYearBefore: { fromMonth: number; toMonth: number; paise: number; yearBeforePaise: number; differencePaise: number } | null
 }
 
+export interface NextQuiet {
+  date: string
+  from: string
+  until: string
+  /** The closed day skipped to get to `date`; null: none */
+  closedOn: string | null
+  /** An offer already runs then */
+  offerId: string | null
+}
+
+/** GET /salon/dashboard/new-customers: the latest first, 30 a page. */
+export interface NewCustomersPage {
+  month: string
+  thisMonth: string
+  more: boolean
+  customers: { id: string; name: string | null; at: string; services: string[] }[]
+}
+
+/** GET /salon/dashboard/free-days: the days whose free times can be shared. */
+export interface FreeDay {
+  kind: 'TODAY' | 'TOMORROW' | 'EMPTIEST'
+  date: string
+  from: string | null
+  until: string | null
+  free: boolean
+  /** The path after clozest.in */
+  link: string
+}
+export interface FreeDays {
+  takingBookings: boolean
+  days: FreeDay[]
+}
+
 export interface DashboardView {
   plan: SalonPlan
   /** How many saved the salon, never who; fewerThan5 (0 included) has no number. Older backends send nothing. */
   saved?: { count: number | null; fewerThan5: boolean }
+  /** Booked in the app for the first time, and came. lastMonth null: the salon's first month. Older backends: nothing. */
+  newOnClozest?: { thisMonth: number; lastMonth: number | null; since: string | null }
+  customersOnClozest?: { onClozest: { count: number | null; fewerThan5: boolean }; customers: number }
   readAt: string
   approvedOn: string | null
   hasAny: boolean
   default14: boolean
   visits: { week: string; thisWeek: string; earliestWeek: string; days: DashboardDay[] }
   busy: {
+    /** The next time with few customers (the emptiest time's next date). Null: none to offer; older backends: absent. */
+    next?: NextQuiet | null
     ready: boolean
     visits: number
     fromHour: number | null

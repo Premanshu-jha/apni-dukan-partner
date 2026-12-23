@@ -8,12 +8,12 @@ import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan
 import { LineIcon } from '../../components/LineIcon'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
+import { addDays, isDate, timeIst, todayIst, weekdayName } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
 import { storage } from '../../lib/storage'
 import {
-  amount, backShare, dayMonth, dayShort, hourClock, hourShort, monthLong, monthMark, monthName, monthShort, niceTop, partOfDay, shiftMonth,
+  amount, backShare, dayMonthLong, longDate, shortClock, dayMonth, dayShort, hourClock, hourShort, monthLong, monthMark, monthName, monthShort, niceTop, partOfDay, shiftMonth,
   shortRupees, weekdayFull, weekdayShort, weekName, windowText, yearFacts,
 } from './dashText'
 
@@ -85,7 +85,10 @@ export function Dashboard() {
   )
   // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
   const next = <LeaveRequestsCard />
-  const saved = data?.saved && <SavedLine saved={data.saved} />
+  // New on Clozest holds the saved line too; a backend from before it keeps the line on its own
+  const saved = data?.newOnClozest
+    ? <NewCard data={data} />
+    : data?.saved && <SavedLine saved={data.saved} />
   if (dash.isPending) {
     return (
       <Page>
@@ -166,19 +169,87 @@ export function Dashboard() {
   )
 }
 
-/** How many people saved the salon (never who). Under 5 there is no number. */
-function SavedLine({ saved }: { saved: NonNullable<DashboardView['saved']> }) {
+/**
+ * New on Clozest this month (every plan): who booked here in the app for the first time and came, how many of the
+ * salon's customers use Clozest, and the saved line.
+ */
+function NewCard({ data }: { data: DashboardView }) {
+  const t = useT()
+  const fresh = data.newOnClozest!
+  const users = data.customersOnClozest
+  const count = users && !users.onClozest.fewerThan5 ? users.onClozest.count : null
+  const all = users?.customers ?? 0
+  const here = '/salon/dashboard'
+  const link = 'flex min-h-12 items-center gap-3'
+  return (
+    <section aria-labelledby="g-new" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <h2 id="g-new" className="font-display text-lg font-semibold break-words">{t('dash.newTitle')}</h2>
+      {fresh.thisMonth > 0 ? (
+        <Link to="/salon/new-customers" className={link}>
+          <span className="font-display text-4xl font-bold">{fresh.thisMonth}</span>{' '}
+          <span className="min-w-0 flex-1 text-base font-semibold break-words">{t('dash.newCame', { count: fresh.thisMonth })}</span>
+          <span aria-hidden="true" className="text-muted">›</span>
+        </Link>
+      ) : (
+        <>
+          <p className="text-base font-semibold break-words">{t('dash.newNone')}</p>
+          {/* With nothing at all yet, the empty state below has its own Share your salon */}
+          {data.hasAny && <ShareButton />}
+        </>
+      )}
+      {fresh.lastMonth !== null ? (
+        <Link to="/salon/new-customers?month=last" className="inline-flex min-h-11 items-center self-start text-sm text-muted">
+          {t('dash.newLast', { count: fresh.lastMonth })}
+        </Link>
+      ) : fresh.since && <p className="text-sm text-muted">{t('dash.newFirstMonth', { date: dayMonthLong(fresh.since) })}</p>}
+      {all > 0 && (
+        <div className="flex flex-col items-start gap-2 border-t border-line pt-3">
+          <p className="text-sm font-semibold break-words">
+            {count === null ? t('dash.useFew') : t('dash.useSome', { count, customers: all })}
+          </p>
+          {(count === null || count < all) && (
+            <Link to="/salon/share" state={{ from: here }} className="inline-flex min-h-12 items-center rounded-xl border border-brand px-3 text-sm font-semibold text-link">
+              {t('dash.sendOthers')}
+            </Link>
+          )}
+          {count !== null && (
+            <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.round((count / all) * 100))}%` }} />
+            </div>
+          )}
+        </div>
+      )}
+      {data.saved && (
+        <Link to="/salon/share" state={{ from: here }} className={`${link} border-t border-line pt-3`}>
+          <SavedWords saved={data.saved} />
+          <span aria-hidden="true" className="text-muted">›</span>
+        </Link>
+      )}
+    </section>
+  )
+}
+
+function SavedWords({ saved }: { saved: NonNullable<DashboardView['saved']> }) {
   const t = useT()
   const counted = !saved.fewerThan5 && saved.count !== null
   return (
-    <Card className="flex items-center gap-3">
+    <>
       <span className="shrink-0 text-link">
         <LineIcon name="heart" />
       </span>
-      <div className="min-w-0">
-        <p className="text-base font-semibold break-words">{counted ? t('dash.savedCount', { count: saved.count! }) : t('dash.savedFew')}</p>
-        {counted && <p className="text-sm text-muted break-words">{t('dash.savedStays')}</p>}
-      </div>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-semibold break-words">{counted ? t('dash.savedCount', { count: saved.count! }) : t('dash.savedFew')}</span>
+        {counted && <span className="text-sm text-muted break-words">{t('dash.savedStays')}</span>}
+      </span>
+    </>
+  )
+}
+
+/** How many people saved the salon (never who). Under 5 there is no number. */
+function SavedLine({ saved }: { saved: NonNullable<DashboardView['saved']> }) {
+  return (
+    <Card className="flex items-center gap-3">
+      <SavedWords saved={saved} />
     </Card>
   )
 }
@@ -506,6 +577,7 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
       sentence={sentence}
       table={<Numbers id="g-busy" caption={t('dash.busyTotalNote')} head={[t('dash.colHour'), t('dash.colVisits')]} rows={rows} />}
     >
+      {busy.next && <QuietActions next={busy.next} />}
       <div aria-hidden="true" className="w-full">{svg}</div>
       {/* The tapped cell's line (every cell's number is in the table for screen readers) */}
       <p aria-live="polite" className="min-h-6 text-sm font-medium empty:hidden">
@@ -532,14 +604,50 @@ function BusyCard({ busy }: { busy: DashboardView['busy'] }) {
         )}
       </ul>
       <p className="text-sm text-muted">{t('dash.busyWhat')}</p>
-      {/* The one orange button: New offer as it is (no prefill); none when the hours are about equally busy */}
-      {emptiest && (
+      {/* A backend from before the next quiet time: New offer as it is (no prefill); none when equally busy */}
+      {emptiest && busy.next === undefined && (
         <div className="flex flex-col gap-1">
           <Button className="w-full" onClick={() => navigate('/salon/offers/new')}>{t('dash.runOffer')}</Button>
           <p className="text-center text-sm text-muted">{t('dash.runOfferSub')}</p>
         </div>
       )}
     </GraphCard>
+  )
+}
+
+/**
+ * Under the emptiest time: when it comes next, share that morning's free times (no discount), or make an offer with
+ * the day and hours filled in at 10%.
+ */
+function QuietActions({ next }: { next: NonNullable<DashboardView['busy']['next']> }) {
+  const t = useT()
+  const navigate = useNavigate()
+  const times = { date: longDate(next.date), from: shortClock(next.from), to: shortClock(next.until) }
+  const weekday = ((new Date(`${next.date}T06:00:00Z`).getUTCDay() + 6) % 7) + 1
+  const offered = next.offerId !== null
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-base font-semibold break-words">
+        {offered
+          ? t('dash.haveOffer', times)
+          : next.closedOn
+            ? t('dash.closedNext', { date: longDate(next.closedOn), weekday: weekdayName(weekday), next: dayMonthLong(next.date) })
+            : t('dash.nextQuiet', times)}
+      </p>
+      <Button className="w-full" onClick={() => navigate('/salon/free-times')}>{t('dash.shareFree')}</Button>
+      <p className="text-center text-sm text-muted">{offered ? t('dash.shareOfferSub') : t('dash.shareFreeSub')}</p>
+      {offered ? (
+        <Button variant="secondary" className="w-full" onClick={() => navigate('/salon/offers')}>{t('dash.seeOffer')}</Button>
+      ) : (
+        <>
+          <Button variant="secondary" className="w-full"
+            onClick={() => navigate('/salon/offers/new', { state: { from: '/salon/dashboard', prefill: { date: next.date, from: next.from, until: next.until } } })}>
+            {t('dash.makeOffer')}
+          </Button>
+          <p className="text-center text-sm text-muted">{t('dash.makeOfferSub')}</p>
+        </>
+      )}
+    </div>
   )
 }
 

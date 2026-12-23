@@ -867,6 +867,11 @@ and keeps whatever was typed.
 - **Make-up, Bridal make-up, Mehendi, Saree draping** on the ready list, in six languages, in the backend's order.
   "Price can go up at the salon" starts ticked where the list says so and can be changed on every ticked row. Saree
   draping has no picture yet. Scenario rows SL1–SL2.
+- **Dashboard, New on Clozest this month:** who booked for the first time and came (with the list, this month and
+  last, 30 at a time), how many customers use Clozest, and the saved line, now in that card.
+- **Busy hours:** the next quiet time with **Share free times** (the salon's link for that day) and **Make an offer**
+  (day and hours filled in, 10%). Needs the part B backend; an older one keeps "Run an offer". Scenario rows NC1–NC4,
+  QT1–QT4.
 
 ### Unreleased — how many saved the salon (23 December 2026)
 

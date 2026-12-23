@@ -57,7 +57,7 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   await expect(busy).toContainText('Emptiest: Tue 1:00 PM–3:00 PM')
   await expect(busy).toContainText('Busiest: Sat 6:00 PM–8:00 PM')
   await expect(busy).toContainText('Visits starting in each hour, on the last 4 days of each weekday the salon was open.')
-  await expect(busy.getByText('Pick a time and a discount. You check it before anything is sent.')).toBeVisible()
+  await expect(busy.getByText('The day and hours are filled in. You check it before anything is sent.')).toBeVisible()
   await expectOrangePlacement(page)
 
   // Start: each graph Grow and Pro add is a preview where it would stand: its title, its shape blurred, a lock and the
@@ -86,8 +86,8 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   await expect(page).toHaveURL(/\/subscription$/)
   await page.goBack()
 
-  // Run an offer: New offer as it is (nothing filled in for them)
-  await page.getByRole('button', { name: 'Run an offer' }).click()
+  // Make an offer: New offer with the quiet time filled in (part-b.spec)
+  await page.getByRole('button', { name: 'Make an offer' }).click()
   await expect(page).toHaveURL(/\/salon\/offers\/new$/)
 })
 

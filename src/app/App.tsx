@@ -41,6 +41,8 @@ import { SalonHoursPage } from '../features/setup/SalonHours'
 import { Ratings } from '../features/ratings/Ratings'
 import { Customers } from '../features/customers/Customers'
 import { Dashboard } from '../features/dashboard/Dashboard'
+import { FreeTimes } from '../features/dashboard/FreeTimes'
+import { NewCustomers } from '../features/dashboard/NewCustomers'
 import { CustomerDetail } from '../features/customers/CustomerDetail'
 import { NewOffer } from '../features/offers/NewOffer'
 import { Offers } from '../features/offers/Offers'
@@ -260,6 +262,8 @@ export function App() {
                 <Route path="/team" element={<Team />} />
                 <Route path="/salon/closures" element={<Closures />} />
                 <Route path="/salon/offers/new" element={<NewOffer />} />
+                <Route path="/salon/new-customers" element={<NewCustomers />} />
+                <Route path="/salon/free-times" element={<FreeTimes />} />
               </Route>
               </Route>
             </Route>

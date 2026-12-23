@@ -12,6 +12,7 @@ import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './of
 import { serviceName } from '../../lib/serviceName'
 import { unsavedWarning } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
+import { longDate, shortClock } from '../dashboard/dashText'
 
 /** The offer in the list is this very one (a lost answer, then a second tap). */
 function sameOffer(o: OfferView, b: NewOfferBody): boolean {
@@ -43,25 +44,35 @@ export function NewOffer() {
   const hours = useSalonHours()
   const settings = useSettings()
   const today = todayIst()
+  const location = useLocation()
+  // From the Dashboard's quiet time: that day and those hours, at 10%, on every service
+  const [prefill] = useState(() => (location.state as { prefill?: { date: string; from: string; until: string } } | null)?.prefill ?? null)
+  const opened = {
+    percent: prefill ? '10' : '20',
+    startsOn: prefill?.date ?? today,
+    endsOn: prefill?.date ?? addDays(today, 2),
+    from: prefill?.from ?? '',
+    until: prefill?.until === '24:00' ? '00:00' : (prefill?.until ?? ''),
+  }
   // The field as typed (empty while being changed); the number from it
-  const [percentText, setPercentText] = useState('20')
+  const [percentText, setPercentText] = useState(opened.percent)
   const percentOff = percentText.trim() === '' ? Number.NaN : Number(percentText)
   const [allServices, setAll] = useState(true)
   const [serviceIds, setServiceIds] = useState<string[]>([])
-  const [startsOn, setStartsOn] = useState(today)
-  const [endsOn, setEndsOn] = useState(addDays(today, 2))
-  const [someHours, setSomeHours] = useState(false)
-  const [from, setFrom] = useState('')
-  const [until, setUntil] = useState('')
+  const [startsOn, setStartsOn] = useState(opened.startsOn)
+  const [endsOn, setEndsOn] = useState(opened.endsOn)
+  const [someHours, setSomeHours] = useState(prefill !== null)
+  const [from, setFrom] = useState(opened.from)
+  const [until, setUntil] = useState(opened.until)
   const [preview, setPreview] = useState<OfferPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const location = useLocation()
   // Back where it was opened from (Today's setup card), else the offers
   const back = cameFrom(location, '/salon/offers')
   // Anything changed from how the form opened, not published yet: Back and Help ask first
   const unsaved =
-    percentText !== '20' || !allServices || serviceIds.length > 0 || startsOn !== today || endsOn !== addDays(today, 2) || someHours || from !== '' || until !== ''
+    percentText !== opened.percent || !allServices || serviceIds.length > 0 || startsOn !== opened.startsOn || endsOn !== opened.endsOn ||
+    someHours !== (prefill !== null) || from !== opened.from || until !== opened.until
 
   const active = (services.data ?? []).filter((s) => s.active)
   const lastEnd = addDays(today, MAX_DAYS_AHEAD)
@@ -126,6 +137,11 @@ export function NewOffer() {
   const toggle = (id: string) => change(setServiceIds)(serviceIds.includes(id) ? serviceIds.filter((x) => x !== id) : [...serviceIds, id])
   return (
     <Page back={back} title={t('offers.newOffer')} leaveWarning={unsavedWarning(unsaved)}>
+      {prefill && (
+        <Banner tone="info" live={false}>
+          {t('offers.filledIn', { date: longDate(prefill.date), from: shortClock(prefill.from), to: shortClock(prefill.until) })}
+        </Banner>
+      )}
       <Card className="flex flex-col gap-3">
         <p className="font-medium" id="percent-label">{t('offers.discount')}</p>
         <div className="flex flex-wrap gap-2" role="group" aria-labelledby="percent-label">

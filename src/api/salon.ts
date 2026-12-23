@@ -15,6 +15,8 @@ import type {
   CustomerVisitsPage,
   DashboardStatus,
   DashboardView,
+  FreeDays,
+  NewCustomersPage,
   OpenDay,
   RatingsPage,
   SalonHours,
@@ -190,6 +192,12 @@ export const dashboardApi = {
   status: () => api<DashboardStatus>('GET', `${S}/dashboard/status`),
   /** A calendar year's income (Pro, owner only; 409 PLAN_FEATURE without Pro). null: this year. */
   incomeYear: (year: number | null) => api<IncomeYearView>('GET', `${S}/dashboard/income-year${year ? `?year=${year}` : ''}`),
+  /** month: YYYY-MM (null: this month, or the one before); after: the last one of the page before. */
+  newCustomers: (month: string | null, after: AfterCursor | null) => {
+    const params = `${month ? `&month=${month}` : ''}${cursorQuery(after)}`
+    return api<NewCustomersPage>('GET', `${S}/dashboard/new-customers${params ? `?${params.slice(1)}` : ''}`)
+  },
+  freeDays: () => api<FreeDays>('GET', `${S}/dashboard/free-days`),
   /** week: a Monday (null: this week); month: YYYY-MM (null: this month). */
   view: (week: string | null, month: string | null) => {
     const params = [week ? `week=${week}` : '', month ? `month=${month}` : ''].filter(Boolean).join('&')
@@ -227,6 +235,24 @@ export function useDashboard(week: string | null, month: string | null) {
     refetchInterval: 5 * 60_000,
     placeholderData: keepPreviousData,
   })
+}
+
+/** New on Clozest: the month's list, 30 a page. */
+export function useNewCustomers(month: string | null) {
+  return useInfiniteQuery({
+    queryKey: ['salon', 'new-customers', month ?? 'this'] as const,
+    queryFn: ({ pageParam }) => dashboardApi.newCustomers(month, pageParam),
+    initialPageParam: null as AfterCursor | null,
+    getNextPageParam: (last) => {
+      const end = last.customers[last.customers.length - 1]
+      return last.more && end ? { afterStart: end.at, afterId: end.id } : undefined
+    },
+  })
+}
+
+/** Free days to share: always read fresh (bookings come and go). */
+export function useFreeDays() {
+  return useQuery({ queryKey: ['salon', 'free-days'] as const, queryFn: dashboardApi.freeDays, staleTime: 0 })
 }
 
 /**

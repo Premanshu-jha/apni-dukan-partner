@@ -59,6 +59,10 @@ function windows(): { emptiest: Window | null; busiest: Window | null } {
 }
 
 export interface DashboardState {
+  /** New on Clozest (part B). null: a backend from before it (no newOnClozest, customersOnClozest or busy.next). */
+  fresh?: { thisMonth: number; lastMonth: number | null; since?: string | null; onClozest: number; customers: number } | null
+  /** Over what busy.next answers (a closed day skipped, an offer then); null: none to offer */
+  next?: Record<string, unknown> | null
   plan: Plan
   /** No visit and no booking at all: the empty state. */
   empty: boolean
@@ -72,6 +76,14 @@ export interface DashboardState {
   dueNone?: boolean
   /** How many saved the salon (default 0); null: a backend from before saving, which sends nothing. */
   saved?: number | null
+}
+
+/** BusyHours' next date of the emptiest time: at least a day ahead. */
+export function nextQuiet(w: { weekday: number; from: number; to: number }) {
+  const cal = calendar()
+  const ahead = ((w.weekday - 1 - cal.weekday + 7) % 7) || 7
+  const hh = (h: number) => `${String(h).padStart(2, '0')}:00`
+  return { date: addDays(cal.today, ahead), from: hh(w.from), until: hh(w.to), closedOn: null as string | null, offerId: null as string | null }
 }
 
 export function dashboardView(state: DashboardState, week: string | null, month: string | null): { status: number; body: Json } {
@@ -127,6 +139,7 @@ export function dashboardView(state: DashboardState, week: string | null, month:
   const barbers = monthBack === 0
     ? [['Ravi', 58, 12900, null], ['Imran', 44, 9650, null], ['Suresh', 31, 5900, `${cal.thisMonth}-10`]] as const
     : [['Ravi', 101, 21900, null], ['Imran', 80, 17100, null], ['Suresh', 57, 10600, null]] as const
+  const fresh = state.fresh ?? { thisMonth: 4, lastMonth: 3, onClozest: 12, customers: 80 }
   return {
     status: 200,
     body: {
@@ -136,12 +149,24 @@ export function dashboardView(state: DashboardState, week: string | null, month:
       ...(state.saved === null
         ? {}
         : { saved: (state.saved ?? 0) < 5 ? { count: null, fewerThan5: true } : { count: state.saved!, fewerThan5: false } }),
+      ...(state.fresh === null
+        ? {}
+        : {
+            newOnClozest: { thisMonth: fresh.thisMonth, lastMonth: fresh.lastMonth, since: fresh.since ?? null },
+            customersOnClozest: {
+              onClozest: fresh.onClozest < 5 ? { count: null, fewerThan5: true } : { count: fresh.onClozest, fewerThan5: false },
+              customers: fresh.customers,
+            },
+          }),
       hasAny: !state.empty,
       default14: grow && state.default14,
       visits: { week: shownWeek, thisWeek: cal.thisWeek, earliestWeek, days },
       busy: state.busyWaiting !== null || state.empty
         ? { ready: false, visits: state.busyWaiting ?? 0, fromHour: BUSY_FROM, toHour: BUSY_FROM + 11, days: [], emptiest: null, busiest: null, even: false }
-        : { ready: true, visits: busyVisits, fromHour: BUSY_FROM, toHour: BUSY_FROM + 11, days: BUSY, emptiest, busiest, even: false },
+        : {
+            ready: true, visits: busyVisits, fromHour: BUSY_FROM, toHour: BUSY_FROM + 11, days: BUSY, emptiest, busiest, even: false,
+            ...(state.fresh === null ? {} : { next: state.next === null ? null : { ...nextQuiet(emptiest!), ...state.next } }),
+          },
       customers: grow ? { ready: true, total: 186, fresh: 21, away: 63, regular: 54, other: 48 } : null,
       due: grow && state.dueNone
         ? { count: 0, auto: 0, items: [] }

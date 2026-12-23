@@ -2,7 +2,7 @@ import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
-import { dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
+import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -143,6 +143,15 @@ export const SERVICES = [
 ]
 
 /** GET /salon/service-catalog (ServiceCatalog), the first few. */
+/** GET /salon/dashboard/free-days: the sample, every day free. */
+export function freeDaysSample(shopId: string) {
+  const { today } = calendar()
+  const day = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+  const one = (kind: string, n: number, from: string | null = null, until: string | null = null) =>
+    ({ kind, date: day(n), from, until, free: true, link: `/salons/${shopId}?day=${day(n)}` })
+  return { takingBookings: true, days: [one('TODAY', 0), one('TOMORROW', 1), one('EMPTIEST', 7, '10:00', '12:00')] }
+}
+
 export const CATALOG = [
   { name: 'Haircut', durationMinutes: 30, returnAfterDays: 21 },
   { name: 'Beard trim', durationMinutes: 15, returnAfterDays: 7 },
@@ -369,6 +378,10 @@ export class MockApi {
   }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
+  /** New on Clozest's list (NewCustomers), latest first. */
+  newCustomers: Json[] = []
+  /** GET /salon/dashboard/free-days; null: today, tomorrow and the next quiet time, all free. */
+  freeDays: Json | null = null
   /** The salon's own lines in its in-app come-back reminders and birthday wishes (salon_message_lines). */
   messageLines: { comeBack: string | null; birthday: string | null } = { comeBack: null, birthday: null }
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
@@ -2597,6 +2610,23 @@ export class MockApi {
       if (asked !== null && !/^\d{4}$/.test(asked)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { year: 'a year' })
       const view = incomeYearView(this.dashboardState(), asked === null ? null : Number(asked))
       return ok(view.status, view.body)
+    }
+    // Part B: who is new this month or last (30 a page, latest first), and the days whose free times can be shared
+    if (p === '/salon/dashboard/new-customers' && method === 'GET') {
+      if (!owner) return notAllowed()
+      const thisMonth = calendar().thisMonth
+      const month = url.searchParams.get('month') ?? thisMonth
+      const before = new Date(`${thisMonth}-15T00:00:00Z`)
+      before.setUTCMonth(before.getUTCMonth() - 1)
+      if (month !== thisMonth && month !== before.toISOString().slice(0, 7)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { month: 'this month or the one before' })
+      const all = this.newCustomers.filter((c) => (c.at as string).startsWith(month))
+      const after = url.searchParams.get('afterStart')
+      const from = after ? all.findIndex((c) => c.id === url.searchParams.get('afterId')) + 1 : 0
+      return ok(200, { month, thisMonth, more: all.length > from + 30, customers: all.slice(from, from + 30) })
+    }
+    if (p === '/salon/dashboard/free-days' && method === 'GET') {
+      if (!owner) return notAllowed()
+      return ok(200, this.freeDays ?? freeDaysSample('shop-1'))
     }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
