@@ -331,7 +331,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
           {saved?.link && <LinkAdvice cards={cards} card={card} />}
         </>
       )}
-      {next && <NextPanel card={card} next={next} live={live && state === 'ON' ? live : null} newPhoto={newPhoto} main={main} onAnswered={() => setAnswered((n) => n + 1)} />}
+      {next && <NextPanel refused={next.state === 'REFUSED' && !(next.card.design === 0 && !next.card.photoUrl) ? savedInput(shop, cards, lang, kind, next.card) : null} card={card} next={next} live={live && state === 'ON' ? live : null} newPhoto={newPhoto} main={main} onAnswered={() => setAnswered((n) => n + 1)} />}
       {started && (
         <>
           <p className="text-sm font-medium">{t('cards.started')}</p>

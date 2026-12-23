@@ -10,10 +10,19 @@ import { useOnline } from '../../lib/useOnline'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { SLUG } from './model'
 import { Art } from './parts'
-import { reasonKey, takenKey } from './reasons'
+import { reasonKey, sameKey } from './reasons'
 
 /** What waits beside the card he has: being checked, or refused with the way out. */
-export function NextPanel({ card, next, live, newPhoto, main, onAnswered }: { card: OwnerCard; next: NextCard; live: CardInput | null; newPhoto: boolean; main: boolean; onAnswered: () => void }) {
+export function NextPanel({ card, next, live, refused, newPhoto, main, onAnswered }: {
+  card: OwnerCard
+  next: NextCard
+  live: CardInput | null
+  /** The card that was refused, drawn small beside the reason; null when its picture is gone */
+  refused: CardInput | null
+  newPhoto: boolean
+  main: boolean
+  onAnswered: () => void
+}) {
   const t = useT()
   const qc = useQueryClient()
   const online = useOnline()
@@ -27,6 +36,12 @@ export function NextPanel({ card, next, live, newPhoto, main, onAnswered }: { ca
   // Not this picture or these words by themselves: a card with the same was taken off
   const whole = next.refused?.part === 'CARD'
   const part = next.refused?.part === 'WORDS' ? 'WORDS' : 'PICTURE'
+
+  const picture = refused && (
+    <span className="w-11 shrink-0 self-start overflow-hidden rounded-md" data-testid="refused-card">
+      <Art card={refused} />
+    </span>
+  )
 
   async function call(what: 'ask' | 'drop') {
     setBusy(what)
@@ -64,9 +79,12 @@ export function NextPanel({ card, next, live, newPhoto, main, onAnswered }: { ca
         </div>
       ) : whole ? (
         <>
-          <div role="status" className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
-            <p className="font-semibold">{t('cards.cardRefused')}</p>
-            <p>{t(takenKey(next.refused?.reason))}</p>
+          <div role="status" className="flex gap-3 rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
+            {picture}
+            <div className="min-w-0">
+              <p className="font-semibold">{t('cards.cardRefused')}</p>
+              <p>{t(sameKey(next.refused?.reason))}</p>
+            </div>
           </div>
           <Button variant={main ? 'primary' : 'secondary'} onClick={() => navigate(`/salon/cards/${SLUG[kind]}/choose`, { state: { from: '/salon/cards' } })}>
             {t('cards.chooseAnother')}
@@ -77,11 +95,14 @@ export function NextPanel({ card, next, live, newPhoto, main, onAnswered }: { ca
         </>
       ) : (
         <>
-          <p role="status" className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
+          <div role="status" className="flex gap-3 rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
+          {picture}
+          <p className="min-w-0">
             {t(words ? 'cards.refusedWords' : live ? 'cards.refusedNewPhoto' : 'cards.refusedPhoto')}{' '}
             <span className="font-semibold">{t(reasonKey(part, next.refused?.reason))}</span>
             {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : 'cards.thenWords')}</span>}
           </p>
+          </div>
           {next.refused?.reason === 'PRICE' && (
             <Button variant="secondary" onClick={() => navigate('/salon/offers/new', { state: { from: '/salon/cards' } })}>
               {t('dash.makeOffer')}

@@ -77,7 +77,7 @@ export function OwnLinePage() {
   const priced = (k: Kind) => isApiError(error, 'LINE_PRICE') && error.details.field === k
   const problem = (k: Kind) => {
     const p = lineProblem(now[k])
-    return p === 'link' ? t('lines.noLink') : p === 'phone' ? t('lines.noPhone') : priced(k) ? t('cards.priceInWords') : fieldError(error, k)
+    return p === 'link' ? t('lines.noLink') : p === 'phone' ? t('lines.noPhone') : priced(k) ? t('lines.priceInLine') : fieldError(error, k)
   }
   const blocked = (['comeBack', 'birthday'] as const).some((k) => lineProblem(now[k]))
 

@@ -164,7 +164,7 @@ test('stopping a card with his number on it says so, with the switch there', asy
   const stop = page.getByRole('dialog')
   await expect(stop).toContainText('Cards already sent keep your number.')
   await stop.getByRole('switch', { name: 'Show my number' }).click()
-  await expect(stop.getByRole('switch', { name: 'Show my number' })).not.toBeChecked()
+  await expect(stop).toContainText('Your number is off, on old cards too.')
   expect(api.cards.saved.at(-1)).toMatchObject({ showPhone: false, on: true })
 })
 
@@ -196,11 +196,79 @@ test('a card with the same was taken off while this one was checked: said, with 
   api.cards.decide('NEXT_VISIT', { part: 'CARD', reason: 'LINK' })
   await page.reload()
   await expect(next(page)).toContainText("We couldn't use your card")
-  await expect(next(page)).toContainText("Our team took this card off: the link isn't right to show.")
+  await expect(next(page)).toContainText('Our team took off a card with the same link.')
+  await expect(next(page).getByTestId('refused-card')).toBeVisible()
   await expect(next(page).getByRole('button', { name: 'Choose another one' })).toBeVisible()
   await expect(next(page).getByRole('button', { name: 'Write to us' })).toBeVisible()
   await expect(next(page).getByRole('button', { name: /mistake/ })).toHaveCount(0)
   await next(page).getByRole('button', { name: "Don't use this card" }).click()
   await expect(next(page).getByText("We couldn't use your card")).toHaveCount(0)
+})
+
+/* The second look and the test review of 24 Dec. */
+
+test('taken off for its link: the link is left out and said, so another card goes on', async ({ page, api }) => {
+  api.cards.has('NEXT_VISIT', { link })
+  api.cards.kept.NEXT_VISIT.takenOff = { at: new Date().toISOString(), reason: 'LINK' } as never
+  await open(page, api)
+  await expect(page.getByText("The link you had can't be used.")).toBeVisible()
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect.poll(() => api.cards.saved.at(-1)?.link).toBeNull()
+})
+
+test('taken off as against our rules: nothing of it is filled in', async ({ page, api }) => {
+  api.cards.has('NEXT_VISIT', { design: 3, line: null, words: 'Old words', link })
+  api.cards.kept.NEXT_VISIT.takenOff = { at: new Date().toISOString(), reason: 'RULES' } as never
+  await open(page, api)
+  await expect(page.getByLabel('Your words')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Under your card' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /, 1 of/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('stopped at the end: write to us stands once', async ({ page, api }) => {
+  await open(page, api)
+  await page.getByRole('button', { name: 'Write my own' }).click()
+  await words(page).fill('Best in town')
+  api.cards.own = 'STOPPED'
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(page.getByText("Some of your pictures or words couldn't be used.").first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Write to us' })).toHaveCount(1)
+})
+
+test('at the limit, Write my own is titled so', async ({ page, api }) => {
+  api.cards.own = 'DAY_LIMIT'
+  await open(page, api)
+  await page.getByRole('button', { name: 'Write my own' }).click()
+  await expect(page.getByRole('dialog', { name: 'Write my own' })).toBeVisible()
+})
+
+test('refused words sent again unchanged: the reason stands above the button', async ({ page, api }) => {
+  await open(page, api)
+  await page.getByRole('button', { name: 'Write my own' }).click()
+  await words(page).fill('Best in town')
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(next(page)).toContainText('Checking your words')
+  api.cards.decide('NEXT_VISIT', { part: 'WORDS', reason: 'UNSURE' })
+  await page.reload()
+  await next(page).getByRole('button', { name: 'Write other words' }).click()
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(page.getByRole('alert')).toContainText("We couldn't use your words:")
+  await expect(page.getByRole('button', { name: 'Write other words' })).toBeVisible()
+})
+
+test('while a photo is checked the page reads again by itself, and says when it will not go out', async ({ page, api }) => {
+  await page.clock.install()
+  await open(page, api)
+  await page.getByRole('button', { name: 'My own', exact: true }).click()
+  await pick(page)
+  await page.clock.runFor(3000)
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(next(page)).toContainText('Checking your photo')
+  api.cards.kept.NEXT_VISIT.next!.on = false
+  await page.clock.runFor(16_000)
+  await expect(next(page)).toContainText("It won't go out until you turn it on.")
+  api.cards.decide('NEXT_VISIT')
+  await page.clock.runFor(16_000)
+  await expect(next(page)).not.toContainText('Checking your photo')
 })
 

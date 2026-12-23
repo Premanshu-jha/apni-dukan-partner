@@ -152,7 +152,8 @@ function StopSheet({ kind, cards, saved, open, onClose }: { kind: CardKind; card
     <Sheet open={open} title={t(birthday ? 'cards.stopTitleBirthday' : 'cards.stopTitle')} onClose={onClose} busy={busy}>
       <div className="flex flex-col gap-3">
         <p>{t(birthday ? 'cards.stopBodyBirthday' : 'cards.stopBody')}</p>
-        {hadNumber && (
+        {hadNumber && !saved.showPhone && <p role="status" className="rounded-2xl border border-line bg-raised p-3 text-sm">{t('cards.numberIsOff')}</p>}
+        {hadNumber && saved.showPhone && (
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-raised p-3">
             <p className="min-w-0 flex-1 text-sm">{t('cards.stopKeepsNumber')}</p>
             <Switch label={t('cards.showNumber')} checked={saved.showPhone} disabled={!online || busy} onChange={(on) => !on && void hideNumber()} />

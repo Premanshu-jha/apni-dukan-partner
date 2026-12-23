@@ -1774,3 +1774,8 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | OW20 | Card | Stop a card that shows his number | — | Says cards already sent keep it, with the switch | — | e2e:cards-review "stopping a card" | OK |
 | OW21 | My own card | Stopped card | — | Change beside Turn it on again; no line about when it is sent | — | e2e:cards-review "a stopped card" | OK |
 | OW22 | Preview | Back from the full card; an Instagram page | — | Returns to the salon page; the tile says Page | — | e2e:cards-review "the preview" | OK |
+| OW23 | A card taken off for its link, or as against our rules | The link left out and said; or nothing filled in | e2e:cards-review "taken off for its link…", "taken off as against our rules…" | OK-tested |
+| OW24 | Refused words sent again unchanged; stopped at the end; at the limit | The reason above the button; "Write to us" once; "Write my own" as the title | e2e:cards-review "refused words sent again…", "stopped at the end…", "at the limit…" | OK-tested |
+| OW25 | Being checked with the page open; he had stopped the card | Read again by itself; "It won't go out until you turn it on" | e2e:cards-review "while a photo is checked…" | OK-tested |
+| OW26 | Unsent photo: the AI tick after a restart; sign-out | The tick goes with it; nothing is left for the next person | e2e:cards-own "no network while sending…", unit own.test | OK-tested |
+

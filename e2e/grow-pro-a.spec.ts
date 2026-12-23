@@ -414,7 +414,7 @@ test("the salon's own line (Grow, the owner): the whole message live, a link or 
   // A price is the backend's to spot: said under that line, with the way to Offers, and the words kept
   await box.fill('Head massage 50% off')
   await page.getByRole('button', { name: 'Save the lines' }).click()
-  await expect(comeBack.getByText('Prices and discounts go in Offers.', { exact: false })).toBeVisible()
+  await expect(comeBack.getByText("Prices don't go in the message.", { exact: false })).toBeVisible()
   await expect(comeBack.getByRole('button', { name: 'Make an offer' })).toBeVisible()
   await expect(box).toHaveValue('Head massage 50% off')
   await box.fill('Ask for our monsoon offer!')

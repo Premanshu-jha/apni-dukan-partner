@@ -12,3 +12,8 @@ const TAKEN: Record<string, string> = { PICTURE: 'cards.takenPicture', WORDS: 'c
 
 /** Why our team took a card off; a reason this app doesn't know is said as RULES. */
 export const takenKey = (reason: unknown): string => (typeof reason === 'string' && TAKEN[reason]) || TAKEN.RULES
+
+const SAME: Record<string, string> = { PICTURE: 'cards.samePicture', WORDS: 'cards.sameWords', LINK: 'cards.sameLink', RULES: 'cards.againstRules' }
+
+/** Why a card that was being checked can't be used: one with the same was taken off meanwhile. */
+export const sameKey = (reason: unknown): string => (typeof reason === 'string' && SAME[reason]) || SAME.RULES

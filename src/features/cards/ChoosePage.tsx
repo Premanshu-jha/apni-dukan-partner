@@ -105,20 +105,24 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   // of them: "My own" stays picked and he chooses another
   const next = own === 'OFF' ? null : (slot?.next ?? null)
   const saved = next?.card ?? slot?.card ?? null
-  // `CARD`: what was taken off says which part can't be used again
-  const refusedPart = next?.state === 'REFUSED' ? (next.refused?.part === 'CARD' ? next.refused.reason : (next.refused?.part ?? 'PICTURE')) : null
-  const badPicture = refusedPart === 'PICTURE' && saved?.design === DESIGN.own
+  // What our team took off (this card, or one with the same while this one was checked) says what can't be used again
+  const taken = next?.refused?.part === 'CARD' ? next.refused.reason : !next && slot?.state === 'TAKEN_OFF' ? (slot.takenOff?.reason ?? 'RULES') : null
+  const refusedPart = taken ?? (next?.state === 'REFUSED' ? (next.refused?.part ?? 'PICTURE') : null)
+  const badPicture = (refusedPart === 'PICTURE' || refusedPart === 'RULES') && saved?.design === DESIGN.own
+  // Against our rules as a whole: he starts with nothing chosen
+  const fresh = taken === 'RULES'
+  const badLink = taken === 'LINK' ? (saved?.link?.url ?? null) : null
   // A new picture or new words can't be sent now (today's or the month's limit, or stopped)
   const blockedNew = own !== 'YES' && own !== 'OFF'
   // With checking off no new words can be sent: the line he wrote before isn't filled in
   const oldWords = own === 'OFF' ? null : old
   const [start] = useState<Draft>(() => ({
-    design: saved?.design ?? null,
-    line: saved ? knownLine(saved.line, occasion) : null,
-    mine: Boolean(saved ? saved.words : oldWords),
-    words: saved?.words ?? oldWords ?? '',
+    design: fresh ? null : (saved?.design ?? null),
+    line: saved && !fresh ? knownLine(saved.line, occasion) : null,
+    mine: !fresh && Boolean(saved ? saved.words : oldWords),
+    words: fresh ? '' : (saved?.words ?? oldWords ?? ''),
     showPhone: saved?.showPhone ?? false,
-    link: saved?.link ?? null,
+    link: fresh || badLink ? null : (saved?.link ?? null),
     photo: null,
     ai: saved?.design === DESIGN.own && !badPicture && saved.madeWithAi,
   }))
@@ -138,7 +142,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const [unsent, setUnsent] = useState(left?.sending ?? false)
   const [picking, setPicking] = useState(badPicture && own === 'YES' && !left)
   /** Why his own photo or words can't be used now, said before he takes or types one */
-  const [why, setWhy] = useState(false)
+  const [why, setWhy] = useState<'photo' | 'words' | null>(null)
   /** Where the eye and the screen reader go next */
   const [focusOn, setFocusOn] = useState<{ id: string } | null>(() => (refusedPart === 'WORDS' && !left ? { id: 'card-own-words' } : null))
   useEffect(() => {
@@ -317,7 +321,6 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
         {failure && (
           <div className="mb-2">
             <ErrorBanner message={failure} />
-            {isApiError(error, 'CARD_OWN_STOPPED') && <ErrorSupportLink message={failure} />}
           </div>
         )}
         {refusedBefore && (
@@ -412,7 +415,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             type="button"
             aria-pressed={isOwn}
             onClick={() => {
-              if (!ownPhoto && blockedNew) return setWhy(true)
+              if (!ownPhoto && blockedNew) return setWhy('photo')
               if (!isOwn) change({ design: DESIGN.own, line: savedOwn ? knownLine(savedOwn.line, occasion) : null })
               if (!ownPhoto) setPicking(true)
             }}
@@ -426,7 +429,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       {isOwn && (
         <>
           {(stopped && !draft.photo) || own === 'OFF' ? null : (
-            <Button variant="secondary" onClick={() => (blockedNew ? setWhy(true) : setPicking(true))}>
+            <Button variant="secondary" onClick={() => (blockedNew ? setWhy('photo') : setPicking(true))}>
               <CameraIcon />
               {t(ownPhoto ? 'cards.pickAnother' : 'cards.pickPhoto')}
             </Button>
@@ -484,7 +487,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             <button type="button" aria-pressed={draft.mine} className={`inline-flex items-center gap-1.5 font-semibold ${chip(draft.mine)} ${draft.mine ? '' : 'border-transparent! bg-transparent! text-link!'}`} onClick={() => {
               const mine = !(isOwn && draft.mine)
               // New words can't be sent now: say so before he types them
-              if (mine && !draft.mine && blockedNew && !draft.words) return setWhy(true)
+              if (mine && !draft.mine && blockedNew && !draft.words) return setWhy('words')
               change({ mine })
               if (mine) setFocusOn({ id: 'card-own-words' })
             }}>
@@ -520,6 +523,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             </div>
             <Switch label={t('cards.showNumber')} checked={draft.showPhone} onChange={(showPhone) => change({ showPhone })} />
           </div>
+          {badLink && !draft.link && <p role="status" className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">{t('cards.linkCantUse')}</p>}
           {draft.link ? (
             <section aria-labelledby="card-under" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
               <h2 id="card-under" tabIndex={-1} className="px-1 font-semibold">
@@ -571,11 +575,11 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           }}
         />
       )}
-      <Sheet open={why} title={t('cards.ownTitle')} onClose={() => setWhy(false)}>
+      <Sheet open={why !== null} title={t(why === 'words' ? 'cards.writeOwn' : 'cards.ownTitle')} onClose={() => setWhy(null)}>
         <div className="flex flex-col gap-3">
           <p role="alert">{stopped}</p>
           {own === 'STOPPED' && stopped && <ErrorSupportLink message={stopped} />}
-          <Button onClick={() => setWhy(false)}>{t('cards.close')}</Button>
+          <Button onClick={() => setWhy(null)}>{t('cards.close')}</Button>
         </div>
       </Sheet>
       <Sheet open={leaving} title={t('cards.leaveTitle')} onClose={() => setLeaving(false)}>

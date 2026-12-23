@@ -898,6 +898,13 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — salon cards: the second screen look and the test review
+
+- A refused card shows a small picture of what was refused; a card with the same as one taken off is said so.
+- A card taken off for its link is chosen again without that link, and says so; against our rules, nothing is filled in.
+- Price refusals say where prices are seen. The privacy policy gives two more times card pictures are kept.
+- The Stop sheet says when the number is off; "Write my own" keeps its name at the limit.
+
 ### Unreleased — a card refused because the same was taken off
 
 - When our team takes a card off while the same picture, words or link is still being checked, the card page says "We

@@ -93,6 +93,7 @@ test('no network while sending: the photo stays, also after the app is closed, a
   await choose(page, api)
   await page.getByRole('button', { name: 'My own', exact: true }).click()
   await pick(page)
+  await page.getByRole('checkbox', { name: /made with AI/ }).check()
   api.offlineUploads = true
   await page.getByRole('button', { name: 'Use this' }).click()
   await expect(page.getByText("Didn't finish sending. Your photo is still here.")).toBeVisible()
@@ -103,6 +104,8 @@ test('no network while sending: the photo stays, also after the app is closed, a
   await expect(page.locator('[data-card="own"] img').first()).toBeVisible()
   await page.getByRole('button', { name: 'Send again' }).click()
   await expect(next(page)).toContainText('Checking your photo')
+  // The AI mark he ticked before the app was closed went with it
+  expect(api.cards.saved.at(-1)).toMatchObject({ design: 0, madeWithAi: true })
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('clozest-card-own:')))).toEqual([])
 })
 
@@ -146,7 +149,7 @@ test('a price in his words: said with the way to Offers, the words kept', async 
   await page.getByRole('button', { name: 'Write my own' }).click()
   await page.getByLabel('Your words').fill('Haircut only ₹99')
   await page.getByRole('button', { name: 'Use this' }).click()
-  await expect(page.getByRole('alert')).toContainText('Prices and discounts go in Offers.')
+  await expect(page.getByRole('alert')).toContainText("Prices don't go on the card.")
   await expect(page.getByRole('button', { name: 'Make an offer' })).toBeVisible()
   await expect(page.getByLabel('Your words')).toHaveValue('Haircut only ₹99')
   expect(await page.evaluate(fits)).toBe(true)
@@ -163,7 +166,7 @@ test('refused for a price: the reason and Make an offer; a salon not yet live is
   api.cards.afterApproval = false
   api.cards.decide('NEXT_VISIT', { part: 'PICTURE', reason: 'PRICE' })
   await page.reload()
-  await expect(next(page)).toContainText('prices and discounts go in Offers.')
+  await expect(next(page)).toContainText("Customers see your prices on your salon's page.")
   await next(page).getByRole('button', { name: 'Make an offer' }).click()
   await expect(page).toHaveURL(/\/salon\/offers\/new$/)
 })

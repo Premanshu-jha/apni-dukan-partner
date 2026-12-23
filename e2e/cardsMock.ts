@@ -102,12 +102,21 @@ export class MockCards {
   own: 'YES' | 'OFF' | 'STOPPED' | 'DAY_LIMIT' | 'MONTH_LIMIT' | undefined = 'YES'
   /** Words and pictures that were found fine once go at once */
   private fine = new Set<string>()
+  /** Pictures and words that were refused: sent again, the same answer */
+  private no = new Map<string, { part: string; reason: string }>()
   /** The check answers: fine, or refused with a reason */
   decide(kind: MockCardKind, refused: { part: 'PICTURE' | 'WORDS' | 'CARD'; reason: string } | null = null) {
     const kept = this.kept[kind]
     if (!kept.next) return
-    if (refused) kept.next.refused = refused
-    else this.kept[kind] = { card: kept.next.card, on: kept.next.on, takenOff: null }
+    const { card } = kept.next
+    const sent = [card.design === 0 ? `p:${card.photoFileId}` : null, card.words ? `w:${card.words}` : null].filter((x): x is string => x !== null)
+    if (refused) {
+      kept.next.refused = refused
+      sent.filter((x) => refused.part !== 'CARD' && x.startsWith(refused.part === 'WORDS' ? 'w:' : 'p:') && !this.fine.has(x)).forEach((x) => this.no.set(x, refused))
+    } else {
+      sent.forEach((x) => this.fine.add(x))
+      this.kept[kind] = { card, on: kept.next.on, takenOff: null }
+    }
   }
   /** The salon was never approved: what waits is looked at when it is live */
   afterApproval = false
@@ -228,6 +237,10 @@ export class MockCards {
     }
     if (method !== 'PUT') return fail(404, 'NOT_FOUND')
     if (at[2]) {
+      if (!kept.card && kept.next) {
+        kept.next.on = body.on === true
+        return ok()
+      }
       if (!kept.card) return fail(404, 'NO_CARD')
       if (body.on === true && !sends) return fail(409, 'PLAN_FEATURE')
       if (body.on === true && kept.takenOff) return fail(409, 'CARD_TAKEN_OFF')
@@ -264,11 +277,12 @@ export class MockCards {
     }
     // What still has to be checked: a picture or words not found fine before
     const unchecked = [design === 0 ? `p:${card.photoFileId}` : null, card.words ? `w:${card.words}` : null].filter((x): x is string => x !== null && !this.fine.has(x))
+    const refusedBefore = unchecked.map((x) => this.no.get(x)).find(Boolean)
+    if (this.own && refusedBefore) return fail(409, 'CARD_REFUSED', refusedBefore)
     if (this.own && unchecked.length) {
       if (this.own === 'OFF') return fail(409, 'CARD_CHECK_OFF')
       if (this.own === 'STOPPED') return fail(409, 'CARD_OWN_STOPPED')
       if (this.own !== 'YES') return fail(429, 'CARD_CHECKS_LIMIT', { per: this.own === 'DAY_LIMIT' ? 'DAY' : 'MONTH' })
-      unchecked.forEach((x) => this.fine.add(x))
       this.saved.push(body)
       this.kept[kind] = { ...kept, next: { card, refused: null, asked: false, on: body.on !== false } }
       return ok()
