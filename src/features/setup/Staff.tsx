@@ -15,7 +15,7 @@ import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
 
-/** The owner who cuts hair too: one tap adds him (once he is one, nothing shows). */
+/** The owner who serves customers too: one tap adds them (once they are added, nothing shows). */
 function AddMe() {
   const t = useT()
   const qc = useQueryClient()
@@ -55,7 +55,7 @@ export function weekText(hours: Shift[]): string {
   return t('setup.daysAWeek', { count: days.length, days: days.map(weekdayName).join(', ') })
 }
 
-/** The salon's barbers. Tap one to set his services, hours, photo and sign-in. */
+/** The salon's staff. Tap a name to set services, hours, photo and sign-in. */
 export function StaffList() {
   const t = useT()
   const shop = useShop()
@@ -63,6 +63,13 @@ export function StaffList() {
   const staff = useStaff()
   const [adding, setAdding] = useState(false)
   const location = useLocation()
+  const phone = useSession((s) => s.user?.phone ?? null)
+  // Who the list is for; the owner not in it yet is told to add themselves (the button is below the list)
+  const intro = !edit
+    ? 'setup.staffIntroHelper'
+    : shop.myRole === 'OWNER' && staff.data && !ownProfile(staff.data, phone)
+      ? 'setup.staffIntroOwner'
+      : 'setup.staffIntro'
   return (
     // Back where it was opened from (Today's setup card, More), else the Salon tab
     <Page back={cameFrom(location, '/setup')} title={t('setup.barbersTitle')}>
@@ -76,6 +83,7 @@ export function StaffList() {
         <ErrorState message={messageOf(staff.error)} onRetry={() => staff.refetch()} />
       ) : (
         <>
+          <p className="text-sm text-muted">{t(intro)}</p>
           {staff.data.length === 0 ? (
             <EmptyState title={t('setup.noBarbers')} body={edit ? t('setup.noBarbersBody') : undefined} />
           ) : (
@@ -143,7 +151,7 @@ function AddStaff({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Shown on a barber's page: "+91 98480 12345" or nothing. */
+/** Shown on a staff member's page: "+91 98480 12345" or nothing. */
 export function loginText(phone: string | null): string {
   return phone ? `+91 ${formatPhone(phone)}` : t('setup.noSignIn')
 }

@@ -8,18 +8,18 @@ import { isApp } from '../../lib/platform'
 const SITE = BUSINESS.website.replace(/^https:\/\//, '')
 
 /**
- * After inviting a helper or a barber: the backend tells only a number that already has an account, so a new helper
- * or barber hears of it from the owner. Which app to install (Clozest Partner, not the customers' Clozest) and the
+ * After inviting a helper or a staff member (`name`): the backend tells only a number that already has an account, so
+ * a new one hears of it from the owner. Which app to install (Clozest Partner, not the customers' Clozest) and the
  * number to sign in with, and "Send on WhatsApp" to that number with all of it typed in (in the owner's language: he
  * sends it from his phone).
  */
-export function TellThem({ phone, him = false }: { phone: string; him?: boolean }) {
+export function TellThem({ phone, name }: { phone: string; name?: string }) {
   const t = useT()
   const shop = useShop()
   const text = t('team.whatsappInvite', { name: shop.name, site: SITE })
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-line bg-raised p-3">
-      <p className="text-sm">{t(him ? 'setup.tellHim' : 'team.tellThem', { phone: formatPhone(phone), site: SITE })}</p>
+      <p className="text-sm">{name ? t('setup.tellHim', { name, phone: formatPhone(phone), site: SITE }) : t('team.tellThem', { phone: formatPhone(phone), site: SITE })}</p>
       <a
         href={whatsappTo(phone, text)}
         {...newTab()}
