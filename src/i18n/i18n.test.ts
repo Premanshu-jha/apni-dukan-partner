@@ -36,6 +36,7 @@ const SAME_AS_ENGLISH = new Set([
   'ui.mapAttribution', // © OpenStreetMap contributors: the licence's own words
   'chat.from', // "{name}, Clozest": a name and the brand
   'help.sizeKb', 'help.sizeMb', // a file's size: "{size} KB", "{size} MB"
+  'setup.regGstName', 'setup.regUdyamName', // GST, Udyam (MSME): the registrations' names
 ])
 
 /**
