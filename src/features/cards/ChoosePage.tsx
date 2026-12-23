@@ -171,6 +171,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const isOwn = name === 'own'
   const savedOwn = saved?.design === DESIGN.own && !badPicture ? saved : null
   const ownPhoto = draft.photo ?? savedOwn?.photoUrl ?? null
+  // The picture he has may be marked from the other card, or by us, since this page's choices were kept: it stays marked
+  const ai = draft.ai || (!draft.photo && Boolean(savedOwn?.madeWithAi))
   // "My own" is offered while pictures can be checked (and always to a salon that has one on)
   const offersOwn = own !== 'OFF' || Boolean(savedOwn)
   const quiet = name === 'quiet'
@@ -182,7 +184,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const shownPhoto = keptPhoto ?? front
   const show = (n: number) =>
     n === DESIGN.own
-      ? cardInput(shop, cards.services, lang, kind, { design: n, photo: ownPhoto, madeWithAi: draft.ai })
+      ? cardInput(shop, cards.services, lang, kind, { design: n, photo: ownPhoto, madeWithAi: ai })
       : cardInput(shop, cards.services, lang, kind, {
       design: n,
       line: draft.line ?? firstLine(cards, kind, n),
@@ -221,7 +223,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
         line: quiet || words ? null : line,
         words: quiet || !words ? null : words,
         photoFileId,
-        madeWithAi: isOwn ? draft.ai : Boolean(photoCard && saved?.madeWithAi && saved.photoFileId === shownPhoto?.fileId),
+        madeWithAi: isOwn ? ai : Boolean(photoCard && saved?.madeWithAi && saved.photoFileId === shownPhoto?.fileId),
         showPhone: !birthday && draft.showPhone,
         link: birthday ? null : (draft.link?.url ?? null),
         on: true,
@@ -434,7 +436,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
               <input
                 type="checkbox"
                 className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
-                checked={draft.ai}
+                checked={ai}
                 // Already marked on the picture he has: it can't be taken off
                 disabled={!draft.photo && Boolean(savedOwn?.madeWithAi)}
                 onChange={(e) => change({ ai: e.target.checked })}
