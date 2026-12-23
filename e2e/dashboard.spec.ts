@@ -449,3 +449,30 @@ test('in the free trial (Pro, Ananya’s review): the Dashboard has every graph,
   await expect(page.locator('[data-preview]')).toHaveCount(0)
   await expect(page.getByText(/^Available on Clozest (Grow|Pro)$/)).toHaveCount(0)
 })
+
+test('how many saved the salon: never who, no number under 5, also before the first visit', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.dashboard.saved = 9
+  await openDashboard(page)
+  await expect(page.getByText('9 people saved your salon')).toBeVisible()
+  await expect(page.getByText('Your salon stays at the top of their Home.')).toBeVisible()
+
+  api.dashboard.saved = 4
+  await page.reload()
+  await expect(page.getByText('Fewer than 5 people saved your salon')).toBeVisible()
+  await expect(page.getByText('Your salon stays at the top of their Home.')).toHaveCount(0)
+
+  api.dashboard.empty = true
+  api.dashboard.saved = 5
+  await page.reload()
+  await expect(page.getByText('Your graphs start with your first visit')).toBeVisible()
+  await expect(page.getByText('5 people saved your salon')).toBeVisible()
+})
+
+test('a backend from before saving: the Dashboard says nothing about it', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.dashboard.saved = null
+  await openDashboard(page)
+  await expect(visits(page)).toBeVisible()
+  await expect(page.getByText(/saved your salon/)).toHaveCount(0)
+})

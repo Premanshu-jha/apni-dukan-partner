@@ -70,6 +70,8 @@ export interface DashboardState {
   approvedOn: string | null
   /** Nobody due in the next 7 days (Due's count 0, no items). */
   dueNone?: boolean
+  /** How many saved the salon (default 0); null: a backend from before saving, which sends nothing. */
+  saved?: number | null
 }
 
 export function dashboardView(state: DashboardState, week: string | null, month: string | null): { status: number; body: Json } {
@@ -131,6 +133,9 @@ export function dashboardView(state: DashboardState, week: string | null, month:
       plan: state.plan,
       readAt: new Date().toISOString(),
       approvedOn,
+      ...(state.saved === null
+        ? {}
+        : { saved: (state.saved ?? 0) < 5 ? { count: null, fewerThan5: true } : { count: state.saved!, fewerThan5: false } }),
       hasAny: !state.empty,
       default14: grow && state.default14,
       visits: { week: shownWeek, thisWeek: cal.thisWeek, earliestWeek, days },

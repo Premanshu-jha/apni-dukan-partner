@@ -200,7 +200,7 @@ test('first-time hints: one line at the top of each screen, once per account, Go
   await other.close()
 
   for (const [path, text] of [
-    ['/setup/staff', 'The people customers book. Tap “+ Add staff”'],
+    ['/setup/staff', 'Tap “+ Add staff”'],
     ['/setup/hours', 'The days and times your salon is open.'],
     ['/salon/offers', 'Discounts to fill quiet days. Tap “New offer”'],
     ['/salon/walk-in', 'Tick what they want, then pick who does it'],
