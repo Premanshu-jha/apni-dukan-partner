@@ -400,6 +400,8 @@ test('the plan cards: no WhatsApp counts; every plan names the thank-you once Wh
 test("the salon's own line (Grow, the owner): the whole message live, a link or a phone said at once, saved and removed", async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.onPlan('GROW')
+  // A backend without "My own card": the line has its own row
+  api.cards.missing = true
   await page.goto('/setup')
   await page.getByRole('link', { name: /Your own line in messages/ }).click()
   await expect(page).toHaveURL(/\/salon\/own-line$/)

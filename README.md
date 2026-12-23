@@ -505,8 +505,24 @@ skipping `kirana*.json` (matching nothing in the customer app): the customer app
 Ready-made designs (`src/cards/`) that carry a salon's own photo, name, area and one line of words, drawn in the
 reader's language. A card is a few facts (`CardInput`): a design number, a line code or typed words, the photo, and a
 "made with AI" mark. The app draws the picture itself, on the screen (`SalonCard`) or as a 1080 px PNG with no
-internet (`cardPicture`). Nine designs plus the owner's own picture. No screen shows them yet; they can be looked at on
-`/cards-test` in development and test builds only.
+internet (`cardPicture`). Nine designs plus the owner's own picture. All of them can be looked at on `/cards-test` in development and test
+builds.
+
+**"My own card"** (`/salon/cards`, `src/features/cards/`; the salon's owner only) is where he chooses one card for
+reminders about the next visit and one for birthday wishes. It is a row on the Salon tab, under "Share your salon".
+
+- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused), and for
+  the next-visit card "Show my number" and one social media link. The server reads the link's text and never opens it.
+- After "Use this": the next-visit card can go to his WhatsApp Status as a 9:16 picture, with the salon's link in the
+  text, through the phone's share sheet. Where files can't be shared, the picture is saved instead.
+- Each card says what it is doing: on, stopped, not live yet, salon off the app, reminders off, on Clozest Start, or
+  taken off by our team. Counts are of people in the last 30 days, shown as the backend rounded them ("10+"); below 5
+  there is no number.
+- "See it as a customer" shows the customer's screens. Nothing on them works and nothing is counted.
+- The row takes the place of "Your own line in messages". The old row stays while a saved line can still go out.
+- A backend without cards (`GET /salon/cards` 404) keeps the app as it was: no row, and the old line's row.
+- The owner's own picture as a card isn't offered yet.
+
 
 - A photo smaller than 200 px, with nothing to see in it, or missing: the drawn design takes its place. An ordinary
   photo is toned to the card's colours; a good one is left as it is. The owner's own picture is always shown whole.
@@ -881,6 +897,12 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — salon cards (needs backend `feat/part-c-cards-2026-12`; the backend goes live first)
+
+- New: "My own card" on the Salon tab: choose a card for reminders and birthday wishes, put it on WhatsApp Status,
+  see it as a customer, stop it, and see what it did.
+- "Share your salon" and its message now say "Book your time before you come".
 
 ### Unreleased — part B screens (23 December 2026)
 

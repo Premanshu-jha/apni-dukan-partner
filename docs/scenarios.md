@@ -1218,7 +1218,7 @@ The Salon tab's second row opens Customers (`src/features/customers/Customers.ts
 
 | # | Journey | Scenario | API behaviour (status + code, from the code) | App behaviour (screen, from the code) | Backend test | App test | Verdict |
 |---|---|---|---|---|---|---|---|
-| C1 | Find it | The owner looks for who came | — | Salon tab: Customers second, under Share your salon, with "Who visits your salon, and when they last came"; the hint says "…and who comes to you" | — | e2e:customers "the owner finds Customers second…", guide.spec "first-time hints…" | OK-tested |
+| C1 | Find it | The owner looks for who came | — | Salon tab: Customers under Share your salon (and under My own card, where the backend has cards), with "Who visits your salon, and when they last came"; the hint says "…and who comes to you" | — | e2e:customers "the owner finds Customers…", guide.spec "first-time hints…" | OK-tested |
 | C2 | Find it | A helper / a barber | 200 / 403 `NOT_ALLOWED` | The same row and screen / no Salon tab; `/salon/customers` is behind `RoleOnly OWNER, HELPER` and asks nothing | CIT `onlyTheSalonsOwnerAndHelpers…` | e2e:customers "a helper sees…" (the helper hint names customers), "a barber is turned away…" | OK-tested |
 | C3 | List | Customers with pills, last visit, visits, usual services, a walk-in's number | 200, latest visit first | Rows with Regular / New / Walk-in, "Last visit 14 Dec · 7 visits", "Usually: Haircut, Beard trim" (at most 2), "Last time: …" after one visit, a walk-in's number | CIT `customersAreGrouped…` | e2e:customers "the owner finds…" | OK-tested |
 | C4 | List | An online customer's number | `phone: null`: with the setting off the backend doesn't even read it (backend 18.8, 18.38) | Never shown | CIT `customersAreGrouped…`, SCT `anOnlineCustomersNumber…` | e2e:customers "the owner finds…" (the mock nulls it as the backend does) | OK-tested |
@@ -1723,3 +1723,26 @@ The card drawings only (no server, no screen yet).
 | CD6 | Picture file | Made with no internet | — | 1080 px wide PNG, card or Status shape | n/a (app only) | e2e:cards "… made with no internet" | OK-tested |
 | CD7 | Picture file | The photo's site gives no permission to read it | — | `PHOTO_NOT_READABLE`; no different card is made instead | n/a (app only) | — | OK-untested |
 | CD8 | Card | A design number this app doesn't know | — | The mirror design | n/a (app only) | unit rules.test | OK-tested |
+
+## Salon cards, the owner's screens — 2026-12-23
+
+Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, unit features/cards.
+
+| # | Where | What happens | API | What is seen | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| CS1 | Salon tab | Owner, backend with cards | `GET /salon/cards` | "My own card" under "Share your salon"; the old own-line row only while a saved line can still go out | part C | e2e "the Salon tab has My own card…" | OK-tested |
+| CS2 | Salon tab | Backend without cards | 404 | As before; `/salon/cards` goes home | — | e2e "an older backend…" | OK-tested |
+| CS3 | Salon tab | Helper or barber | 403 OWNER_ONLY | No row; the pages are owner only (route guard) | part C | — | OK-untested |
+| CS4 | Choose | Design, ready line, number, "Use this" | `PUT /salon/cards/{kind}` | "On"; next visit offers WhatsApp Status | part C | e2e "the Salon tab has My own card…" | OK-tested |
+| CS5 | Choose | Link: wrong site, Instagram name, YouTube | `POST /salon/cards/link`; 400 CARD_LINK | Said under the box; preview with advice; "Use this link" | part C | e2e "a link is read…" | OK-tested |
+| CS6 | Choose | Phone number or link in own words | 400 CARD_WORDS_PHONE, CARD_WORDS_LINK | Said above the button with one tap to fix | part C | e2e "own words…", unit cards | OK-tested |
+| CS7 | Choose | Back with changes | — | "Leave without saving?" | — | e2e "own words…" | OK-tested |
+| CS8 | Choose | No card yet, a line saved before | `GET /salon/message-lines` | The line is filled in as own words | — | e2e "the line written before…" | OK-tested |
+| CS9 | Choose | No approved photo; a photo too poor | `photos` empty | Drawn cards only (poor photo: drawn first), with the way to add a photo | part C | e2e "the line written before…", unit cards | OK-tested (poor photo: unit only) |
+| CS10 | Choose | No internet | — | "Use this" waits, and says why | — | e2e "offline while choosing" | OK-tested |
+| CS11 | Choose | Photo refused meanwhile, plan changed, card taken off | 400 PHOTO_NOT_APPROVED, 409 PLAN_FEATURE, 409 CARD_TAKEN_OFF | Said; the cards are read again | part C | — | OK-untested |
+| CS12 | Done | Put it on WhatsApp Status | — | Picture and the link to the share sheet; then "Open WhatsApp again" and "Done" | n/a (app only) | e2e "WhatsApp Status…" (browser share; the Android sheet not tried on a phone) | OK-tested |
+| CS13 | Card page | On: counts, stop, on again, take the link off | `PUT …/on`, `PUT` with link null | Counts as "10+", "Fewer than 5" below 5 | part C | e2e "a card's own page…" | OK-tested |
+| CS14 | Look | "See it as a customer" | no call to `/me/cards` | The salon page with the card, then full screen; nothing can be tapped | n/a | e2e "see it as a customer…" | OK-tested |
+| CS15 | My own card | Not live, off the app, reminders off, taken off, Start, failed to load | `state`, `canChoose` | Each said in words with its one button | part C | e2e "the states…" | OK-tested |
+| CS16 | My own card | Bookings paused, free trial | today's reads | Banners above the cards | — | — | OK-untested |

@@ -43,15 +43,16 @@ function sample(api: MockApi) {
   api.customerVisits.c4 = [{ id: 'v9', at: daysAgo(8), services: ['Haircut'], barber: 'Ravi' }]
 }
 
-test('the owner finds Customers second in the Salon tab, filters and searches, opens one and comes back to the same list', async ({ page, context, api }) => {
+test('the owner finds Customers in the Salon tab, filters and searches, opens one and comes back to the same list', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   sample(api)
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(page.getByTestId('first-time-hint')).toContainText('Your salon on Clozest: what customers see, and who comes to you.')
   const rows = page.getByRole('main').getByRole('listitem')
   await expect(rows.nth(0)).toContainText('Share your salon')
-  await expect(rows.nth(1)).toContainText('CustomersWho visits your salon, and when they last came')
-  await rows.nth(1).getByRole('link').click()
+  await expect(rows.nth(1)).toContainText('My own card')
+  await expect(rows.nth(2)).toContainText('CustomersWho visits your salon, and when they last came')
+  await rows.nth(2).getByRole('link').click()
 
   await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
