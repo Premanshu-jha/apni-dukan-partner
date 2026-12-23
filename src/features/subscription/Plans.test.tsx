@@ -272,6 +272,7 @@ describe('the Subscription page', () => {
       ['Advanced insights', 'Recorded income by month, service and staff member; how your offers did; every Monday, a summary of last week'],
       ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
       ['Priority support', 'We answer Pro salons first, and the owner can ask us to call back'],
+      ['Featured nearby', "An ad for your salon in the Clozest app, in turn with other salons, for people within 2 km who haven't booked you on Clozest. It says \"Ad\"."],
     ]) {
       expect(screen.getAllByText(how)[0].closest('li')).toHaveTextContent(word)
     }
