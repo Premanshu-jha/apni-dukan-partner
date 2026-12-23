@@ -3,7 +3,7 @@ import { atSalon, expect, test } from './helpers'
 // The shared pieces of the Grow and Pro round (Kavya): which plan and role sees which Salon tab row and screen
 // (src/features/subscription/features.ts), the routes, and the fake backend's parts (e2e/growPro)
 
-const week = /Barbers' week/
+const week = /Staff week/
 
 test('the trial is Pro (18 Dec): Barbers’ week under Barbers and Loyalty next to Offers; its screen opens', async ({ page, context, api }) => {
   await atSalon(page, context, api)

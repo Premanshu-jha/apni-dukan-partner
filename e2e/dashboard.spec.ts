@@ -64,7 +64,7 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   // plan; no figure in it at all (nothing to mistake for the salon's own), no button, no pop-up
   const previews = page.locator('[data-preview]')
   await expect(previews.getByRole('heading', { level: 2 })).toHaveText([
-    'Your customers', 'Due in the next 7 days', 'Who comes back', 'Recorded income', 'Best services', 'Each barber',
+    'Your customers', 'Due in the next 7 days', 'Who comes back', 'Recorded income', 'Best services', 'Each staff member',
   ])
   for (const [i, plan] of ['Grow', 'Grow', 'Grow', 'Pro', 'Pro', 'Pro'].entries()) {
     const card = previews.nth(i)
@@ -174,7 +174,7 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(back.getByRole('listitem').nth(0)).toContainText(`${monthShort(shiftMonth(thisMonth, -5))}14 of 22`)
 
   // Pro's graphs as previews; none of Grow's
-  await expect(page.locator('[data-preview]').getByRole('heading', { level: 2 })).toHaveText(['Recorded income', 'Best services', 'Each barber'])
+  await expect(page.locator('[data-preview]').getByRole('heading', { level: 2 })).toHaveText(['Recorded income', 'Best services', 'Each staff member'])
   await expect(page.locator('[data-preview]').filter({ hasText: 'Clozest Grow' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'More graphs' }).getByRole('link', { name: 'See plans' })).toBeVisible()
 
@@ -291,7 +291,7 @@ test('Pro: recorded income against this day last month, one month bar for servic
   const services = page.getByRole('region', { name: 'Best services' })
   await expect(services).toContainText('Haircut brings in the most: ₹14,200 this month')
   await expect(services).toContainText('Other services · 14 times')
-  const barbers = page.getByRole('region', { name: 'Each barber' })
+  const barbers = page.getByRole('region', { name: 'Each staff member' })
   await expect(barbers).toContainText('Ravi did the most this month: 58 visits')
   // Added on the 10th of this month
   await expect(barbers).toContainText(`Suresh · 31 visits · from 10 ${monthShort(calendar().thisMonth)}`)
@@ -443,7 +443,7 @@ test('in the free trial (Pro, Ananya’s review): the Dashboard has every graph,
   expect(api.plansView().plan).toBe('PRO')
   await openDashboard(page)
   await expect(page.getByText(/^Updated .* · India time$/)).toBeVisible()
-  for (const name of ['Your customers', 'Recorded income', 'Best services', 'Each barber']) {
+  for (const name of ['Your customers', 'Recorded income', 'Best services', 'Each staff member']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   await expect(page.locator('[data-preview]')).toHaveCount(0)

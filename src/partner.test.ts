@@ -231,7 +231,7 @@ describe('refusals in the appointment sheet', () => {
       'Someone changed it meanwhile: it is now "No-show".',
     )
     expect(sheetError(new ApiError(400, { code: 'VALIDATION_FAILED', message: 'Some fields are not valid', details: { staffId: 'is not free' } }))).toBe(
-      'The barber: is not free.',
+      'The staff member: is not free.',
     )
   })
 })

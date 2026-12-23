@@ -110,12 +110,12 @@ test('a contract barber is removed for good; one with bookings coming up must ha
   const busy = api.staff[0]
   const free = api.staff[1]
   await page.goto(`/setup/staff/${busy.id as string}`)
-  await page.getByRole('button', { name: 'Remove barber' }).click()
+  await page.getByRole('button', { name: 'Remove from staff' }).click()
   await page.getByRole('button', { name: `Remove ${busy.name as string}` }).click()
   await expect(page.getByText('still has upcoming bookings')).toBeVisible()
 
   await page.goto(`/setup/staff/${free.id as string}`)
-  await page.getByRole('button', { name: 'Remove barber' }).click()
+  await page.getByRole('button', { name: 'Remove from staff' }).click()
   await page.getByRole('button', { name: `Remove ${free.name as string}` }).click()
   await expect(page).toHaveURL(/\/setup\/staff$/)
   await expect(page.getByText(free.name as string, { exact: true })).toHaveCount(0)
@@ -146,9 +146,9 @@ test('salon hours that would strand a booking when cut list it, and nothing is s
   await page.getByLabel('Closes').first().fill('21:00')
   await page.getByRole('button', { name: 'Same times every open day' }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()
-  await expect(page.getByText('Some barbers work outside these hours')).toBeVisible()
+  await expect(page.getByText('Some staff work outside these hours')).toBeVisible()
   await page.getByRole('button', { name: 'Cut their hours to fit and save' }).click()
-  await expect(page.getByText("Some of his upcoming bookings wouldn't fit any more.", { exact: false })).toBeVisible()
+  await expect(page.getByText("Some upcoming bookings wouldn't fit any more.", { exact: false })).toBeVisible()
   expect(api.hours.every((h) => h.close === '24:00')).toBe(true)
 })
 
@@ -192,8 +192,8 @@ test('details changed on another phone: the save is refused and the form shows t
 test('an owner who cuts hair adds himself as a barber from the Barbers list', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/setup/staff')
-  await page.getByRole('button', { name: 'Add me as a barber' }).click()
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toBeHidden()
+  await page.getByRole('button', { name: 'Add me too' }).click()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toBeHidden()
   const me = api.staff.at(-1)!
   expect(me.loginPhone).toBe(api.user.phone)
   expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/salon/staff/me')).toBe(true)
@@ -202,24 +202,24 @@ test('an owner who cuts hair adds himself as a barber from the Barbers list', as
 test('added from another phone meanwhile: "Add me" shows no error, and his own profile keeps his sign-in', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/setup/staff')
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toBeVisible()
   // Another phone adds him first: this tap gets 409 ALREADY_A_BARBER, which counts as done
   api.staff.push({ id: 'st-me', name: 'Ravi', active: true, serviceIds: [], hours: [], loginPhone: api.user.phone, invitedPhone: null, photoFileId: null, version: 0 })
-  await page.getByRole('button', { name: 'Add me as a barber' }).click()
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toBeHidden()
-  await expect(page.getByText('already one of the barbers')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Add me too' }).click()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toBeHidden()
+  await expect(page.getByText('Customers can already book you')).toHaveCount(0)
   expect(api.staff.filter((s) => s.loginPhone === api.user.phone)).toHaveLength(1)
 
-  // His own profile: no "Remove his sign-in" (he couldn't invite his own number back); switched off it stays his
+  // His own profile: no "Remove sign-in" (he couldn't invite his own number back); switched off it stays his
   await page.goto('/setup/staff/st-me')
   await expect(page.getByText('This is you, signed in as the owner.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Remove his sign-in' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Remove sign-in' })).toHaveCount(0)
   await page.getByRole('switch', { name: 'Working here' }).click()
   await expect(page.getByRole('switch', { name: 'Working here' })).not.toBeChecked()
   expect(api.staff.find((s) => s.id === 'st-me')!.loginPhone).toBe(api.user.phone)
   await page.goto('/setup/staff')
-  await expect(page.getByRole('heading', { name: 'Barbers' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Staff' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toHaveCount(0)
 })
 
 test('a barber added after a festival holiday is off that day too, and the day cannot be closed twice', async ({ page, context, api }) => {
@@ -234,18 +234,18 @@ test('a barber added after a festival holiday is off that day too, and the day c
   await page.getByRole('button', { name: /^Close / }).click()
   await expect(page.getByText('The salon is already closed that day.')).toBeVisible()
   await page.goto('/setup/staff')
-  await page.getByRole('button', { name: 'Add me as a barber' }).click()
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toBeHidden()
+  await page.getByRole('button', { name: 'Add me too' }).click()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toBeHidden()
   expect(api.closures[0].barbers).toBe(before + 1)
   const me = api.staff.at(-1)!
   expect(api.appointments.some((a) => a.staffId === me.id && a.blockType === 'CLOSED' && a.status === 'BLOCKED')).toBe(true)
 })
 
-test('a helper sees no "Add me as a barber"', async ({ page, context, api }) => {
+test('a helper sees no "Add me too"', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'HELPER')
   await page.goto('/setup/staff')
-  await expect(page.getByRole('heading', { name: 'Barbers' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add me as a barber' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Staff' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add me too' })).toHaveCount(0)
 })
 
 test('a photo upload that fails is sent again with Try again, without taking it again', async ({ page, context, api }) => {

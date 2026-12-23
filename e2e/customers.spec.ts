@@ -286,7 +286,7 @@ test('a helper sees Customers too; a barber has no way in', async ({ page, conte
   sample(api)
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
   // The helper's hint names Customers too
-  await expect(page.getByTestId('first-time-hint')).toContainText('barbers and customers')
+  await expect(page.getByTestId('first-time-hint')).toContainText('staff and customers')
   await page.getByRole('link', { name: /^Customers/ }).click()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
   await expect(page.getByText('Available on')).toHaveCount(0)

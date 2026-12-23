@@ -45,8 +45,8 @@ test('a brand-new owner: the card leads step by step to the exact barber still m
   await expect(page.getByText('30 min · ₹150')).toBeVisible()
 
   await page.goto('/salon/day')
-  await expect(next(page)).toContainText('Add your barbers')
-  await next(page).getByRole('button', { name: 'Add me as a barber' }).click()
+  await expect(next(page)).toContainText('Add your staff')
+  await next(page).getByRole('button', { name: 'Add me too' }).click()
   // He is a barber now, without services or hours: the card opens his own page
   const open = next(page).getByRole('link', { name: /^Open / })
   await expect(open).toBeVisible()
@@ -68,7 +68,7 @@ test('needed steps done: the tips first, then the good-to-do steps; skips and ti
 
   await expect(card(page)).toBeVisible()
   // The sample salon's barber Imran signs in already: the team step is done
-  await expect(page.getByText('Give your barbers and helper their own sign-in')).toBeVisible()
+  await expect(page.getByText('Give your staff and helper their own sign-in')).toBeVisible()
   const step = await next(page).textContent()
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page)).not.toHaveText(step!)
@@ -148,7 +148,7 @@ test('a helper: the tips, then what is left with "Only the owner can do this"', 
   await expect(tips(page)).toContainText('“Customer can\'t show the code: start anyway”')
   await tipButton(page, 'Skip tips')
   await expect(card(page)).toBeVisible()
-  await expect(next(page)).toContainText('Give Ravi his services and weekly hours')
+  await expect(next(page)).toContainText('Give Ravi services and weekly hours')
   await expect(next(page)).toContainText('Only the owner can do this.')
   await expect(next(page).getByRole('link')).toHaveCount(0)
 })
@@ -200,10 +200,10 @@ test('first-time hints: one line at the top of each screen, once per account, Go
   await other.close()
 
   for (const [path, text] of [
-    ['/setup/staff', 'Your barbers. Tap “+ Add a barber”'],
+    ['/setup/staff', 'The people customers book. Tap “+ Add staff”'],
     ['/setup/hours', 'The days and times your salon is open.'],
     ['/salon/offers', 'Discounts to fill quiet days. Tap “New offer”'],
-    ['/salon/walk-in', 'Tick what they want, then pick a barber'],
+    ['/salon/walk-in', 'Tick what they want, then pick who does it'],
   ] as const) {
     await page.goto(path)
     await expect(hint).toContainText(text)
@@ -273,14 +273,14 @@ test('a helper\'s walk-in tip says "if the owner lets you" (helpers start withou
   await expect(tips(page)).toContainText('If the owner lets you: tap “+ Walk-in”')
 })
 
-test('a brand-new owner has one next step: no second "Add barbers" on the empty board, no "Too busy?" yet', async ({ page, context, api }) => {
+test('a brand-new owner has one next step: no second "Add staff" on the empty board, no "Too busy?" yet', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
   api.staff = []
   await page.goto('/salon/day')
   await expect(card(page)).toBeVisible()
-  await expect(page.getByText('No barbers yet')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Add barbers' })).toHaveCount(0)
+  await expect(page.getByText('No staff added yet')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add staff' })).toHaveCount(1) // the card's own; the empty board has none
   await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toHaveCount(0)
 })
 
@@ -293,7 +293,7 @@ test('bookable with one barber set up: a second barber without hours is good to 
   await expect(tips(page)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toBeVisible()
   await tipButton(page, 'Skip tips')
-  await expect(next(page)).toContainText('Give Imran his services and weekly hours')
+  await expect(next(page)).toContainText('Give Imran services and weekly hours')
   await expect(next(page).getByRole('link', { name: 'Open Imran' })).toHaveAttribute('href', '/setup/staff/st2')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page)).not.toContainText('Imran')

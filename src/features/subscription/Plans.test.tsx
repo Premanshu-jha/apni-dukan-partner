@@ -267,9 +267,9 @@ describe('the Subscription page', () => {
       ['Customer database', 'Everyone who came, with their visits'],
       ['Online appointments', 'Customers book you in the Clozest app; each day is on Today'],
       ['Basic visit history', "Each customer's past visits; visits per day and busy hours on the Dashboard"],
-      ['Staff scheduling', "Barbers' week and leave requests"],
+      ['Staff scheduling', "Staff week and leave requests"],
       ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
-      ['Advanced insights', 'Recorded income by month, service and barber; how your offers did; every Monday, a summary of last week'],
+      ['Advanced insights', 'Recorded income by month, service and staff member; how your offers did; every Monday, a summary of last week'],
       ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
       ['Priority support', 'We answer Pro salons first, and the owner can ask us to call back'],
     ]) {
@@ -326,7 +326,7 @@ describe('the Subscription page', () => {
     state.role = 'HELPER'
     state.sub = sub()
     show()
-    expect(screen.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeInTheDocument()
+    expect(screen.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Staff and helpers pay nothing.')).toBeInTheDocument()
     expect(screen.queryByRole('radio')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull()
     expect(screen.queryByText('More with a bigger plan')).toBeNull()

@@ -150,6 +150,9 @@ describe('the subscription line', () => {
   })
 
   it('Google Play retrying (backend #149), on the page and on Today: a failed payment, paid until its day, pay another way; no Change plan, never the UPI app’s stop', () => {
+    // Before the paid-until day below (23 Dec 2026), whatever day the test runs
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-20T06:00:00Z'))
     state.sub = sub({
       state: 'PAID', paidUntil: '2026-12-23T04:30:00Z', accessUntil: '2026-12-23T04:30:00Z', trialEndsAt: '2026-11-23T04:30:00Z', hiddenFrom: '2026-12-26T18:30:00Z',
       autoPayFailed: true, googlePlay: false, razorpayStatus: null, inAppProductId: 'clozest_grow',
@@ -167,6 +170,7 @@ describe('the subscription line', () => {
     unmount()
     show(<SubscriptionBanner />)
     expect(screen.getByText(/^Google Play couldn't take your last payment\. Check your payment method in the Play Store, or pay another way\./)).toBeInTheDocument()
+    vi.useRealTimers()
   })
 
   it('Google Play retrying, in the Play Store app: the line ends at the Play Store and no other way to pay is offered (P60, until the Play test track); Today the same', () => {
@@ -441,7 +445,7 @@ describe('the subscription page', () => {
     state.role = 'HELPER'
     state.sub = sub({ canPay: false })
     const { unmount } = show(<SubscriptionPage />)
-    expect(screen.getByText('Only the owner (Ramesh) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeInTheDocument()
+    expect(screen.getByText('Only the owner (Ramesh) pays and chooses the plan. Staff and helpers pay nothing.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
     unmount()
     state.role = 'OWNER'

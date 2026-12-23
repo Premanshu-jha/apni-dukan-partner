@@ -10,7 +10,7 @@ test('close the shop: the warning, a reason, then no shop: the start screen says
   await page.getByRole('link', { name: 'Close Shine Unisex Salon' }).click()
   await expect(page.getByText("Closing is for good. It can't be undone.")).toBeVisible()
   await expect(page.getByText('Every upcoming online booking is cancelled, and each customer is told the salon has closed.')).toBeVisible()
-  await expect(page.getByText('Your helpers and barbers lose access at once.')).toBeVisible()
+  await expect(page.getByText('Your staff and helpers lose access at once.')).toBeVisible()
   await expect(page.getByText(/register a new shop: new photos and video for our team to check, and a new shop code/)).toBeVisible()
   const closeButton = page.getByRole('button', { name: 'Close Shine Unisex Salon for good' })
   await expect(closeButton).toBeDisabled()

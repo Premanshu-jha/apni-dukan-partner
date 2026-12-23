@@ -141,7 +141,7 @@ test('inviting a helper: which app to install and Send on WhatsApp; helpers are 
   const chat = new URL((await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'))!)
   expect(chat.pathname).toBe('/919876500011')
   expect(chat.searchParams.get('text')).toMatch(/^Shine Unisex Salon invited you on Clozest Partner\./)
-  await page.getByRole('link', { name: 'Adding a barber? Invite him on his page' }).click()
+  await page.getByRole('link', { name: 'Someone customers can book? Invite them on their page' }).click()
   await expect(page).toHaveURL(/\/setup\/staff$/)
 })
 
