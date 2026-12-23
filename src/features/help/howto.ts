@@ -87,6 +87,10 @@ export const HOWTOS: readonly HowTo[] = [
   // Where it is (More, and the Salon tab for the owner and helpers) and its buttons, in the screens' own words
   { id: 'share', group: 'customers', roles: ALL, to: '/salon/share',
     words: { salon: TAB_SALON, share: 'share.moreLink', whatsapp: 'share.whatsapp', poster: 'share.download' } },
+  { id: 'ownCard', group: 'customers', roles: OWNER, to: '/salon/cards',
+    words: { salon: TAB_SALON, card: 'cards.title', choose: 'cards.choose', change: 'cards.change', own: 'cards.ownTile', use: 'cards.use' } },
+  { id: 'photoRefused', group: 'customers', roles: OWNER, to: '/salon/cards',
+    words: { salon: TAB_SALON, card: 'cards.title', another: 'cards.pickAnother', mistake: 'cards.mistake' } },
   { id: 'customersSee', group: 'customers', roles: ALL, to: '/salon/info', words: { info: 'setup.infoTitle', salon: TAB_SALON } },
 
   { id: 'subscription', find: 'barber barbers', group: 'account', roles: ALL, to: '/subscription',
