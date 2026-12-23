@@ -1,8 +1,11 @@
-/* The fake backend's salon cards (part C contract: GET/PUT/DELETE salon/cards, the on switch and the link preview). */
+/*
+ * The fake backend's salon cards (part C contract: GET/PUT/DELETE salon/cards, the on switch and the link preview;
+ * part D: the third card, the ad to new people).
+ */
 import { deflateSync } from 'node:zlib'
 
 type Json = Record<string, unknown>
-export type MockCardKind = 'NEXT_VISIT' | 'BIRTHDAY'
+export type MockCardKind = 'NEXT_VISIT' | 'BIRTHDAY' | 'NEW_PEOPLE'
 export interface MockCard {
   design: number
   line: string | null
@@ -11,6 +14,7 @@ export interface MockCard {
   madeWithAi: boolean
   showPhone: boolean
   link: Json | null
+  services?: string[]
 }
 interface Kept {
   card: MockCard | null
@@ -66,6 +70,15 @@ const PHOTO = photo()
 
 const NEXT = [1, 2, 3, 4, 5]
 const BIRTHDAY = [6, 7, 8, 9]
+const NEW_PEOPLE = [20, 21]
+const DESIGNS_OF: Record<MockCardKind, number[]> = { NEXT_VISIT: NEXT, BIRTHDAY, NEW_PEOPLE }
+/** All his services at today's prices, in his order */
+const PRICES = [
+  ['s-cut', 'Haircut', 'scissors', 20000, false],
+  ['s-beard', 'Beard trim', 'beard', 10000, false],
+  ['s-colour', 'Hair colour', 'colour', 80000, true],
+  ['s-shave', 'Shave', 'razor', 8000, false],
+].map(([id, name, icon, pricePaise, priceIsFrom]) => ({ id, name, icon, durationMinutes: 30, pricePaise, priceIsFrom }))
 
 /** What a pasted link is, as the backend reads it (the text only). */
 export function readLink(typed: string): { link: Json } | { reason: string } {
@@ -122,19 +135,27 @@ export class MockCards {
   afterApproval = false
   /** The GET fails (503) this many times */
   down = 0
-  kept: Record<MockCardKind, Kept> = { NEXT_VISIT: { card: null, on: false, takenOff: null }, BIRTHDAY: { card: null, on: false, takenOff: null } }
+  kept: Record<MockCardKind, Kept> = { NEXT_VISIT: { card: null, on: false, takenOff: null }, BIRTHDAY: { card: null, on: false, takenOff: null }, NEW_PEOPLE: { card: null, on: false, takenOff: null } }
   counts: Record<MockCardKind, Json> = {
     NEXT_VISIT: { shownTo: n(120), opened: n(10), openedLink: n(5), tappedCall: n(null), booked: n(5) },
     BIRTHDAY: { shownTo: n(30), opened: n(20), openedLink: null, tappedCall: null, booked: null },
+    NEW_PEOPLE: { shownTo: n(120), opened: n(10), openedLink: n(5), tappedCall: n(null), booked: n(5) },
   }
+  /** Part D, the ad to new people: paused or nobody bookable; enough saw it and few booked */
+  adState: 'PAUSED' | 'NOT_BOOKABLE' | null = null
+  fewPeople = true
+  tryAnother = false
+  /** The plan has Featured nearby (Pro, and the trial) */
+  private pro = true
   /** The bodies saved by PUT, newest last */
   saved: Json[] = []
 
   /** A card chosen before the test. */
   has(kind: MockCardKind, card: Partial<MockCard> = {}, on = true) {
     const birthday = kind === 'BIRTHDAY'
+    const ad = kind === 'NEW_PEOPLE'
     this.kept[kind] = {
-      card: { design: birthday ? 8 : 1, line: birthday ? 'YEAR' : 'CHAIR', words: null, photoFileId: birthday ? null : 'f-shop', madeWithAi: false, showPhone: false, link: null, ...card },
+      card: { design: birthday ? 8 : ad ? 20 : 1, line: birthday ? 'YEAR' : ad ? 'NEW_HERE' : 'CHAIR', words: null, photoFileId: birthday ? null : 'f-shop', madeWithAi: false, showPhone: false, link: null, ...card },
       on,
       takenOff: null,
     }
@@ -145,7 +166,9 @@ export class MockCards {
       sends,
       canChoose: sends,
       ...(this.own && { own: this.own }),
-      cards: (['NEXT_VISIT', 'BIRTHDAY'] as const).map((kind) => {
+      prices: PRICES,
+      cards: (['NEXT_VISIT', 'BIRTHDAY', 'NEW_PEOPLE'] as const).map((kind) => {
+        const ad = kind === 'NEW_PEOPLE'
         const { card, on, takenOff, next } = this.kept[kind]
         const state = !card
           ? next
@@ -155,7 +178,7 @@ export class MockCards {
             : 'NONE'
           : takenOff
             ? 'TAKEN_OFF'
-            : !sends
+            : !sends || (ad && !this.pro)
               ? 'PLAN'
               : !on
                 ? 'OFF'
@@ -165,7 +188,7 @@ export class MockCards {
                     ? 'NOT_LIVE'
                     : kind === 'NEXT_VISIT' && this.remindersOff
                       ? 'REMINDERS_OFF'
-                      : 'ON'
+                      : ((ad && this.adState) || 'ON')
         return {
           kind,
           state,
@@ -186,6 +209,7 @@ export class MockCards {
               }
             : null,
           last30Days: card ? this.counts[kind] : null,
+          ...(ad && { canChoose: this.pro, fewPeople: this.fewPeople, tryAnother: this.tryAnother }),
         }
       }),
       photos: this.photos,
@@ -199,7 +223,8 @@ export class MockCards {
     return { ...card, photoUrl: card.design === 0 ? PHOTO : (this.photos.find((p) => p.fileId === card.photoFileId)?.url ?? null), photoGone: false }
   }
 
-  handle(method: string, path: string, body: Json, sends: boolean, status: string, sent: string[] = []): { status: number; json: unknown } {
+  handle(method: string, path: string, body: Json, sends: boolean, status: string, sent: string[] = [], pro = sends): { status: number; json: unknown } {
+    this.pro = pro
     const fail = (code: number, error: string, details: Json = {}) => ({ status: code, json: { code: error, message: error, details } })
     const ok = () => ({ status: 200, json: this.view(sends, status) })
     if (path === '/salon/cards' && method === 'GET') {
@@ -213,7 +238,7 @@ export class MockCards {
       const read = readLink(String(body.link ?? ''))
       return 'link' in read ? { status: 200, json: read.link } : fail(400, 'CARD_LINK', { reason: read.reason })
     }
-    const waiting = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY)\/next(\/ask)?$/.exec(path)
+    const waiting = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY|NEW_PEOPLE)\/next(\/ask)?$/.exec(path)
     if (waiting) {
       const kept = this.kept[waiting[1] as MockCardKind]
       if (method === 'DELETE' && !waiting[2]) {
@@ -227,7 +252,7 @@ export class MockCards {
       }
       return fail(404, 'NOT_FOUND')
     }
-    const at = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY)(\/on)?$/.exec(path)
+    const at = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY|NEW_PEOPLE)(\/on|\/phone)?$/.exec(path)
     if (!at) return fail(404, 'NOT_FOUND')
     const kind = at[1] as MockCardKind
     const kept = this.kept[kind]
@@ -236,23 +261,31 @@ export class MockCards {
       return ok()
     }
     if (method !== 'PUT') return fail(404, 'NOT_FOUND')
+    if (at[2] === '/phone') {
+      if (!kept.card) return fail(404, 'NO_CARD')
+      kept.card = { ...kept.card, showPhone: body.showPhone === true }
+      return ok()
+    }
     if (at[2]) {
       if (!kept.card && kept.next) {
         kept.next.on = body.on === true
         return ok()
       }
       if (!kept.card) return fail(404, 'NO_CARD')
-      if (body.on === true && !sends) return fail(409, 'PLAN_FEATURE')
+      if (body.on === true && (!sends || (kind === 'NEW_PEOPLE' && !pro))) return fail(409, 'PLAN_FEATURE')
       if (body.on === true && kept.takenOff) return fail(409, 'CARD_TAKEN_OFF')
       kept.on = body.on === true
       return ok()
     }
-    if (!sends) return fail(409, 'PLAN_FEATURE')
+    if (!sends || (kind === 'NEW_PEOPLE' && !pro)) return fail(409, 'PLAN_FEATURE')
     const design = Number(body.design)
-    if (design !== 0 && !(kind === 'BIRTHDAY' ? BIRTHDAY : NEXT).includes(design)) return fail(400, 'VALIDATION_FAILED', { design: 'not for this card' })
+    if (design !== 0 && !DESIGNS_OF[kind].includes(design)) return fail(400, 'VALIDATION_FAILED', { design: 'not for this card' })
     const words = typeof body.words === 'string' ? body.words.trim() : ''
     if (words && body.line) return fail(400, 'VALIDATION_FAILED', { words: 'line or words, not both' })
-    if (design !== 4 && design !== 0 && !words && !body.line) return fail(400, 'VALIDATION_FAILED', { line: 'pick a line' })
+    const chosen = design === 21 ? ((body.services as string[] | undefined) ?? []) : []
+    if (design === 21 && (chosen.length < 1 || chosen.length > 3 || new Set(chosen).size !== chosen.length || chosen.some((id) => !PRICES.some((p) => p.id === id))))
+      return fail(400, 'VALIDATION_FAILED', { services: 'one to three of his services' })
+    if (design !== 4 && design !== 0 && design !== 21 && !words && !body.line) return fail(400, 'VALIDATION_FAILED', { line: 'pick a line' })
     if (words.length > 100) return fail(400, 'VALIDATION_FAILED', { words: 'size must be between 1 and 100' })
     if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(words)) return fail(400, 'CARD_WORDS_PHONE')
     if (/https?:|www\.|\.(com|in|net|org)\b|\S@\S/i.test(words)) return fail(400, 'CARD_WORDS_LINK')
@@ -268,12 +301,13 @@ export class MockCards {
     }
     const card: MockCard = {
       design,
-      line: design === 4 || words || !body.line ? null : String(body.line),
-      words: design === 4 ? null : words || null,
+      line: design === 4 || design === 21 || words || !body.line ? null : String(body.line),
+      words: design === 4 || design === 21 ? null : words || null,
       photoFileId: (body.photoFileId as string | null) ?? null,
       madeWithAi: body.madeWithAi === true,
       showPhone: body.showPhone === true,
       link,
+      ...(design === 21 && { services: chosen }),
     }
     // What still has to be checked: a picture or words not found fine before
     const unchecked = [design === 0 ? `p:${card.photoFileId}` : null, card.words ? `w:${card.words}` : null].filter((x): x is string => x !== null && !this.fine.has(x))

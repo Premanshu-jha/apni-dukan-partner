@@ -1779,3 +1779,16 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | OW25 | Being checked with the page open; he had stopped the card | Read again by itself; "It won't go out until you turn it on" | e2e:cards-review "while a photo is checked…" | OK-tested |
 | OW26 | Unsent photo: the AI tick after a restart; sign-out | The tick goes with it; nothing is left for the next person | e2e:cards-own "no network while sending…", unit own.test | OK-tested |
 
+## To new people nearby: the ad (part D) — 2026-12-24
+| ID | Screen | Case | | Expected | | Test | Status |
+|---|---|---|---|---|---|---|---|
+| NP01 | My own card | Never chosen, on Pro or in the trial | — | What it is, "Few people may see it at first", Choose this card | — | e2e:cards-new-people "choosing" | OK |
+| NP02 | Choose | "Our prices" | — | One to three of his services; usual prices only, no words | — | e2e:cards-new-people "choosing", unit cards.test | OK |
+| NP03 | On, preview | Just turned on | — | Takes turns; he won't see it himself; Home with "Featured nearby", then the ad opened | — | e2e:cards-new-people "choosing" | OK |
+| NP04 | Its page | Counts, Stop | — | Five rounded counts; "Try another design" only when the server says so | — | e2e:cards-new-people "its own page" | OK |
+| NP05 | My own card | Bookings paused; nobody can be booked | — | "Not showing", why, and the way out | — | e2e:cards-new-people "PAUSED", "NOT_BOOKABLE" | OK |
+| NP06 | My own card | Start or Grow | — | Locked: "Comes with Clozest Pro", See what's in it; the plan stays the same | — | e2e:cards-new-people "on Grow" | OK |
+| NP07 | Change plan | Upgrading to Pro | — | "About Featured nearby: ... few people may see it at first" before paying | — | by hand | Not tested by a machine |
+| NP08 | Stop sheet | A card that shows his number | — | Only the number is changed, by its own call | — | e2e:cards-review "stopping a card" | OK |
+| NP09 | Help | "Does Clozest show other salons to my customers?" | — | Says yes, where ads can be, and to send regulars his link | — | by hand | Not tested by a machine |
+

@@ -165,7 +165,9 @@ test('stopping a card with his number on it says so, with the switch there', asy
   await expect(stop).toContainText('Cards already sent keep your number.')
   await stop.getByRole('switch', { name: 'Show my number' }).click()
   await expect(stop).toContainText('Your number is off, on old cards too.')
-  expect(api.cards.saved.at(-1)).toMatchObject({ showPhone: false, on: true })
+  // Only the number is changed, by its own call: nothing is saved again
+  expect(api.cards.kept.NEXT_VISIT.card).toMatchObject({ showPhone: false })
+  expect(api.cards.saved).toEqual([])
 })
 
 test('a stopped card can be changed first, and does not say when it is sent', async ({ page, api }) => {
