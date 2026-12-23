@@ -29,13 +29,22 @@ function usePhotoState(url: string | undefined): 'good' | 'unclear' | 'none' | '
   useEffect(() => {
     if (!url) return
     let live = true
+    let answered = false
+    const answer = (good: boolean) => {
+      if (!live || answered) return
+      answered = true
+      setFound({ url, good })
+    }
+    // A slow network doesn't hold the drawn cards back: after two seconds they open as for a good photo
+    const wait = window.setTimeout(() => answer(true), 2000)
     void import('../../cards/photo').then(async (m) => {
       const photo = await m.loadPhoto(url)
       // One that can't be read at all is left to the card itself (it draws the stand-in): no claim about it here
-      if (live) setFound({ url, good: photo === null || m.usable(photo) })
+      answer(photo === null || m.usable(photo))
     })
     return () => {
       live = false
+      window.clearTimeout(wait)
     }
   }, [url])
   if (!url) return 'none'
@@ -47,7 +56,9 @@ export function ChoosePage() {
   const t = useT()
   const kind = kindOf(useParams().kind)
   const cards = useSalonCards()
-  const saved = kind && cards.data ? cardOfKind(cards.data, kind)?.card : null
+  const slot = kind && cards.data ? cardOfKind(cards.data, kind) : undefined
+  // What waits (checked, or refused) is what he chose last: the page starts from it
+  const saved = slot?.next?.card ?? slot?.card ?? null
   // With no card yet, the line he wrote for the messages is filled in, so nothing he wrote is lost
   const lines = useMessageLines(Boolean(kind && cards.data && !saved))
   const photo = usePhotoState(cards.data ? frontPhoto(cards.data)?.url : undefined)
@@ -88,9 +99,16 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const birthday = kind === 'BIRTHDAY'
   const occasion = occasionOf(kind)
   const salonKind = salonKindOf(cards)
-  const saved = cardOfKind(cards, kind)?.card ?? null
-
+  const slot = cardOfKind(cards, kind)
   const own = cards.own ?? 'OFF'
+  // What he chose last stays, also when it was refused: his words, his number, his link. A refused picture is not one
+  // of them: "My own" stays picked and he chooses another
+  const next = own === 'OFF' ? null : (slot?.next ?? null)
+  const saved = next?.card ?? slot?.card ?? null
+  const refusedPart = next?.state === 'REFUSED' ? (next.refused?.part ?? 'PICTURE') : null
+  const badPicture = refusedPart === 'PICTURE' && saved?.design === DESIGN.own
+  // A new picture or new words can't be sent now (today's or the month's limit, or stopped)
+  const blockedNew = own !== 'YES' && own !== 'OFF'
   // With checking off no new words can be sent: the line he wrote before isn't filled in
   const oldWords = own === 'OFF' ? null : old
   const [start] = useState<Draft>(() => ({
@@ -101,15 +119,36 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
     showPhone: saved?.showPhone ?? false,
     link: saved?.link ?? null,
     photo: null,
-    ai: saved?.design === DESIGN.own && saved.madeWithAi,
+    ai: saved?.design === DESIGN.own && !badPicture && saved.madeWithAi,
   }))
   // A photo picked earlier and not sent (the app closed, the network dropped) is still here
-  const [left] = useState<OwnDraft | null>(() => (own === 'OFF' ? null : readDraft(shop.id, kind)))
+  const [left] = useState<OwnDraft | null>(() => {
+    const kept = readDraft(shop.id, kind)
+    if (!kept || own !== 'OFF') return kept
+    // Checking is off: no new photo or words can go; the rest of what he chose stays
+    if (kept.photo || kept.design === DESIGN.own) return null
+    return { ...kept, mine: start.mine, words: start.words }
+  })
   const [draft, setDraft] = useState<Draft>(() =>
-    left ? { design: DESIGN.own, line: left.line, mine: left.mine, words: left.words, showPhone: left.showPhone, link: left.link, photo: left.photo, ai: left.ai } : start,
+    left
+      ? { design: left.photo ? DESIGN.own : (left.design ?? start.design), line: left.line, mine: left.mine, words: left.words, showPhone: left.showPhone, link: left.link, photo: left.photo, ai: left.ai }
+      : start,
   )
   const [unsent, setUnsent] = useState(left?.sending ?? false)
-  const [picking, setPicking] = useState(false)
+  const [picking, setPicking] = useState(badPicture && own === 'YES' && !left)
+  /** Why his own photo or words can't be used now, said before he takes or types one */
+  const [why, setWhy] = useState(false)
+  /** Where the eye and the screen reader go next */
+  const [focusOn, setFocusOn] = useState<{ id: string } | null>(() => (refusedPart === 'WORDS' && !left ? { id: 'card-own-words' } : null))
+  useEffect(() => {
+    if (!focusOn) return
+    const wait = window.setTimeout(() => {
+      const el = document.getElementById(focusOn.id)
+      el?.focus({ preventScroll: true })
+      el?.scrollIntoView?.({ block: 'center' })
+    })
+    return () => window.clearTimeout(wait)
+  }, [focusOn])
   const [sending, setSending] = useState(false)
   const stop = useRef<AbortController | null>(null)
   useEffect(() => () => stop.current?.abort(), [])
@@ -129,7 +168,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const design = draft.design ?? DESIGN[designs[0]]
   const name = designName(design)
   const isOwn = name === 'own'
-  const savedOwn = saved?.design === DESIGN.own ? saved : null
+  const savedOwn = saved?.design === DESIGN.own && !badPicture ? saved : null
   const ownPhoto = draft.photo ?? savedOwn?.photoUrl ?? null
   // "My own" is offered while pictures can be checked (and always to a salon that has one on)
   const offersOwn = own !== 'OFF' || Boolean(savedOwn)
@@ -154,10 +193,11 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const dirty = JSON.stringify(draft) !== JSON.stringify(start)
   useLeaveGuard(dirty, t('cards.leaveTitle'))
 
-  // His new photo and what stands beside it are kept on the phone till they are sent
+  // What he chose is kept on the phone till it is sent
   useEffect(() => {
-    if (draft.design === DESIGN.own && draft.photo) keepDraft(shop.id, kind, { photo: draft.photo, ai: draft.ai, line: draft.line, mine: draft.mine, words: draft.words, showPhone: draft.showPhone, link: draft.link, sending: unsent || sending })
-  }, [draft, unsent, sending, shop.id, kind])
+    if (dirty) keepDraft(shop.id, kind, { ...draft, sending: Boolean(draft.photo) && (unsent || sending) })
+    else dropDraft(shop.id, kind)
+  }, [draft, dirty, unsent, sending, shop.id, kind])
 
   const typed = !quiet && draft.mine ? lineProblem(draft.words) : null
   const refused = isApiError(error, 'CARD_WORDS_PHONE') ? 'phone' : isApiError(error, 'CARD_WORDS_LINK') ? 'link' : isApiError(error, 'CARD_WORDS_PRICE') ? 'price' : null
@@ -199,6 +239,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       if (e instanceof DOMException && e.name === 'AbortError') return
       if (isOwn && draft.photo && (isApiError(e, 'NETWORK') || isApiError(e, 'SERVICE_BUSY') || isApiError(e, 'CARD_PICTURE_GONE'))) return setUnsent(true)
       setError(e)
+      if (isApiError(e, 'CARD_WORDS_PHONE') || isApiError(e, 'CARD_WORDS_LINK') || isApiError(e, 'CARD_WORDS_PRICE')) setFocusOn({ id: 'card-own-words' })
+      if (isApiError(e, 'CARD_REFUSED')) setFocusOn({ id: e.details.part === 'WORDS' ? 'card-own-words' : 'card-refused' })
       if (isApiError(e, 'CARD_CHECK_OFF') || isApiError(e, 'CARD_OWN_STOPPED') || isApiError(e, 'CARD_CHECKS_LIMIT')) void qc.invalidateQueries({ queryKey: cardsKey })
       // The photos, the plan or the card changed: read them again
       if (isApiError(e, 'PHOTO_NOT_APPROVED') || isApiError(e, 'PLAN_FEATURE') || isApiError(e, 'CARD_TAKEN_OFF')) void qc.invalidateQueries({ queryKey: cardsKey })
@@ -215,10 +257,14 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           ? t('cards.ownMonthLimit')
           : null
   const refusedBefore = isApiError(error, 'CARD_REFUSED') ? { part: error.details.part === 'WORDS' ? ('WORDS' as const) : ('PICTURE' as const), reason: error.details.reason } : null
+  // The server said no at the end: the reason stands right above the button
+  const blockedNow = isApiError(error, 'CARD_OWN_STOPPED') || isApiError(error, 'CARD_CHECKS_LIMIT')
   const failure =
-    error === null || refused || refusedBefore || isApiError(error, 'CARD_OWN_STOPPED') || isApiError(error, 'CARD_CHECKS_LIMIT') || isApiError(error, 'CARD_CHECK_OFF')
+    error === null || refused || refusedBefore || isApiError(error, 'CARD_CHECK_OFF')
       ? null
-      : isApiError(error, 'CARD_LINK')
+      : blockedNow
+        ? stopped
+        : isApiError(error, 'CARD_LINK')
         ? t(linkProblemKey(error.details.reason))
         : isApiError(error, 'CARD_TAKEN_OFF')
           ? t('cards.cardTaken')
@@ -268,11 +314,12 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
         {failure && (
           <div className="mb-2">
             <ErrorBanner message={failure} />
+            {isApiError(error, 'CARD_OWN_STOPPED') && <ErrorSupportLink message={failure} />}
           </div>
         )}
         {refusedBefore && (
           <div className="mb-2">
-            <p role="alert" className="mb-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm">
+            <p id="card-refused" tabIndex={-1} role="alert" className="mb-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm">
               {t(refusedBefore.part === 'WORDS' ? 'cards.refusedWords' : 'cards.refusedPhoto')} <span className="font-semibold">{t(reasonKey(refusedBefore.part, refusedBefore.reason))}</span>
             </p>
             <Button
@@ -280,8 +327,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
               className="w-full"
               onClick={() => {
                 if (refusedBefore.part === 'PICTURE') return setPicking(true)
-                change({ words: '' })
-                document.getElementById('card-own-words')?.focus()
+                change({})
+                setFocusOn({ id: 'card-own-words' })
               }}
             >
               {t(refusedBefore.part === 'WORDS' ? 'cards.writeOther' : 'cards.pickAnother')}
@@ -293,7 +340,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             )}
           </div>
         )}
-        {unsent && (
+        {unsent && isOwn && (
           <p role="status" className="mb-2 flex items-center justify-center gap-2 text-sm font-medium text-warn">
             <WifiOffIcon />
             {t('cards.didNotSend')}
@@ -312,7 +359,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           <>
             {isOwn && draft.photo && !unsent && <p className="mb-2 text-center text-sm text-muted">{t('cards.checkFirst')}</p>}
             <Button className="w-full" busy={busy} disabled={!online || (isOwn && !ownPhoto)} onClick={() => void save()}>
-              {t(unsent ? 'cards.sendAgain' : 'cards.use')}
+              {t(unsent && isOwn ? 'cards.sendAgain' : 'cards.use')}
             </Button>
           </>
         )}
@@ -362,7 +409,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             type="button"
             aria-pressed={isOwn}
             onClick={() => {
-              change({ design: DESIGN.own, line: savedOwn ? knownLine(savedOwn.line, occasion) : null })
+              if (!ownPhoto && blockedNew) return setWhy(true)
+              if (!isOwn) change({ design: DESIGN.own, line: savedOwn ? knownLine(savedOwn.line, occasion) : null })
               if (!ownPhoto) setPicking(true)
             }}
             className={`flex aspect-[4/5] min-h-12 w-full flex-col items-center justify-center gap-1 self-start rounded-lg bg-surface text-xs font-semibold text-link ${isOwn ? 'ring-3 ring-brand' : 'ring-1 ring-line'}`}
@@ -375,7 +423,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       {isOwn && (
         <>
           {(stopped && !draft.photo) || own === 'OFF' ? null : (
-            <Button variant="secondary" onClick={() => setPicking(true)}>
+            <Button variant="secondary" onClick={() => (blockedNew ? setWhy(true) : setPicking(true))}>
               <CameraIcon />
               {t(ownPhoto ? 'cards.pickAnother' : 'cards.pickPhoto')}
             </Button>
@@ -398,7 +446,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           )}
         </>
       )}
-      {stopped && (
+      {stopped && !blockedNow && (
         <div role="status" className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
           <p>{stopped}</p>
           {(own === 'STOPPED' || isApiError(error, 'CARD_OWN_STOPPED')) && <ErrorSupportLink message={stopped} />}
@@ -430,7 +478,13 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
               )
             })}
             {(own !== 'OFF' || Boolean(saved?.words)) && (
-            <button type="button" aria-pressed={draft.mine} className={`inline-flex items-center gap-1.5 font-semibold ${chip(draft.mine)} ${draft.mine ? '' : 'border-transparent! bg-transparent! text-link!'}`} onClick={() => change({ mine: !(isOwn && draft.mine) })}>
+            <button type="button" aria-pressed={draft.mine} className={`inline-flex items-center gap-1.5 font-semibold ${chip(draft.mine)} ${draft.mine ? '' : 'border-transparent! bg-transparent! text-link!'}`} onClick={() => {
+              const mine = !(isOwn && draft.mine)
+              // New words can't be sent now: say so before he types them
+              if (mine && !draft.mine && blockedNew && !draft.words) return setWhy(true)
+              change({ mine })
+              if (mine) setFocusOn({ id: 'card-own-words' })
+            }}>
               <PenIcon />
               {t('cards.writeOwn')}
             </button>
@@ -465,7 +519,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           </div>
           {draft.link ? (
             <section aria-labelledby="card-under" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
-              <h2 id="card-under" className="px-1 font-semibold">
+              <h2 id="card-under" tabIndex={-1} className="px-1 font-semibold">
                 {t('cards.underCard')}
               </h2>
               <VideoCard link={draft.link} />
@@ -510,9 +564,17 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           onUse={(link) => {
             change({ link })
             setLinking(false)
+            setFocusOn({ id: 'card-under' })
           }}
         />
       )}
+      <Sheet open={why} title={t('cards.ownTitle')} onClose={() => setWhy(false)}>
+        <div className="flex flex-col gap-3">
+          <p role="alert">{stopped}</p>
+          {own === 'STOPPED' && stopped && <ErrorSupportLink message={stopped} />}
+          <Button onClick={() => setWhy(false)}>{t('cards.close')}</Button>
+        </div>
+      </Sheet>
       <Sheet open={leaving} title={t('cards.leaveTitle')} onClose={() => setLeaving(false)}>
         <div className="flex flex-col gap-3">
           <p>{t('cards.leaveBody')}</p>

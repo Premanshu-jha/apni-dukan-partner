@@ -4,13 +4,13 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { cardsApi, cardsKey, useSalonCards, type CardKind, type OwnerCard, type Rounded, type SalonCards, type SavedCard } from '../../api/cards'
 import { messageOf } from '../../api/errors'
 import { useShop } from '../../api/shop'
-import { Button, ErrorBanner, Page, Pill, Sheet } from '../../components/ui'
+import { Button, ErrorBanner, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { useOnline } from '../../lib/useOnline'
 import { CardsFailed, CardsLoading } from './CardsPage'
 import { EyeIcon } from './icons'
-import { atLeast, cardOfKind, kindOf, savedInput, shortDay, SLUG } from './model'
-import { Big, Reach, Stage } from './parts'
+import { atLeast, cardOfKind, kindOf, savedInput, shortDay, SLUG, toSave } from './model'
+import { Big, OwnSaid, Reach, Stage } from './parts'
 import { StatusButton } from './status'
 
 /** The two pages of a card that is on: its own page, and the one right after "Use this". */
@@ -62,6 +62,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
     <Page back="/salon/cards" title={title}>
       <Stage>
         <Big card={input} width={196} room="29rem" />
+        <OwnSaid input={input} words={saved.words} className="text-center" />
         {card.onSince && (
           <div>
             <Pill tone="good">
@@ -109,12 +110,12 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
         </Button>
       </div>
       <Reach />
-      <StopSheet kind={kind} open={stopping} onClose={() => setStopping(false)} />
+      <StopSheet kind={kind} cards={cards} saved={saved} open={stopping} onClose={() => setStopping(false)} />
     </Page>
   )
 }
 
-function StopSheet({ kind, open, onClose }: { kind: CardKind; open: boolean; onClose: () => void }) {
+function StopSheet({ kind, cards, saved, open, onClose }: { kind: CardKind; cards: SalonCards; saved: SavedCard; open: boolean; onClose: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -122,6 +123,19 @@ function StopSheet({ kind, open, onClose }: { kind: CardKind; open: boolean; onC
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const birthday = kind === 'BIRTHDAY'
+  // Stopping leaves his number on cards already sent: said, with the switch that takes it off right here
+  const [hadNumber] = useState(saved.showPhone)
+  async function hideNumber() {
+    setBusy(true)
+    setError(null)
+    try {
+      qc.setQueryData(cardsKey, await cardsApi.put(kind, toSave(cards, saved, { showPhone: false })))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
   async function stop() {
     setBusy(true)
     setError(null)
@@ -138,6 +152,12 @@ function StopSheet({ kind, open, onClose }: { kind: CardKind; open: boolean; onC
     <Sheet open={open} title={t(birthday ? 'cards.stopTitleBirthday' : 'cards.stopTitle')} onClose={onClose} busy={busy}>
       <div className="flex flex-col gap-3">
         <p>{t(birthday ? 'cards.stopBodyBirthday' : 'cards.stopBody')}</p>
+        {hadNumber && (
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-raised p-3">
+            <p className="min-w-0 flex-1 text-sm">{t('cards.stopKeepsNumber')}</p>
+            <Switch label={t('cards.showNumber')} checked={saved.showPhone} disabled={!online || busy} onChange={(on) => !on && void hideNumber()} />
+          </div>
+        )}
         {error !== null && <ErrorBanner message={messageOf(error)} />}
         <Button variant="danger" busy={busy} disabled={!online} onClick={() => void stop()}>
           {t('cards.stopConfirm')}
@@ -172,6 +192,7 @@ export function DonePage() {
     <Page back="/salon/cards" title={t('cards.title')}>
       <Stage>
         <Big card={input} width={258} room="27rem" />
+        <OwnSaid input={input} words={card.card.words} className="text-center" />
       </Stage>
       <div role="status" className="flex flex-col gap-1 text-center">
         <h2 className="flex items-center justify-center gap-2.5 font-display text-2xl font-bold text-good">
@@ -215,7 +236,7 @@ export function DonePage() {
           <span className="text-link">{t('cards.stop')}</span>
         </Button>
       </div>
-      <StopSheet kind={kind} open={stopping} onClose={() => setStopping(false)} />
+      <StopSheet kind={kind} cards={cards.data} saved={card.card} open={stopping} onClose={() => setStopping(false)} />
     </Page>
   )
 }

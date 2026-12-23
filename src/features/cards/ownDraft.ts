@@ -1,13 +1,16 @@
 /*
- * His own photo, picked and not yet sent, kept on this phone with what he chose beside it: an app that is closed or a
- * network that drops halfway loses nothing. Cleared once the card is saved, when he leaves it on purpose, and at sign out.
+ * What he has chosen and not yet sent (his own photo too), kept on this phone: an app that is closed, a network that
+ * drops halfway or a look at Offers loses nothing. Cleared once the card is saved, when he leaves it on purpose, and at
+ * sign out.
  */
 import type { CardKind, CardLink } from '../../api/cards'
 import type { LineId } from '../../cards'
 
 export interface OwnDraft {
-  /** The photo as a data: address (already shrunk to a JPEG or PNG) */
-  photo: string
+  /** The design picked; a draft from before this was kept has none (it was his own photo) */
+  design?: number | null
+  /** His own photo as a data: address (already shrunk to a JPEG or PNG); null when none was picked */
+  photo: string | null
   ai: boolean
   line: LineId | null
   mine: boolean
@@ -24,7 +27,8 @@ const keyOf = (shopId: string, kind: CardKind) => `${OWN_DRAFT_PREFIX}${shopId}:
 export function readDraft(shopId: string, kind: CardKind): OwnDraft | null {
   try {
     const found = JSON.parse(localStorage.getItem(keyOf(shopId, kind)) ?? 'null') as OwnDraft | null
-    return found && typeof found.photo === 'string' && found.photo.startsWith('data:image/') ? found : null
+    const photo = found?.photo
+    return found && typeof found.words === 'string' && (photo === null || (typeof photo === 'string' && photo.startsWith('data:image/'))) ? found : null
   } catch {
     return null
   }

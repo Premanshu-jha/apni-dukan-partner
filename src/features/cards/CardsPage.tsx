@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { cardsApi, cardsKey, useSalonCards, type OwnerCard, type SalonCards } from '../../api/cards'
 import { messageOf } from '../../api/errors'
@@ -16,7 +16,7 @@ import { inTrial } from '../subscription/plans'
 import { dayIst } from '../subscription/text'
 import { EyeIcon, WifiOffIcon } from './icons'
 import { atLeast, cardInput, firstDesign, firstLine, savedInput, SLUG, toSave } from './model'
-import { adviceKey, Art, Reach } from './parts'
+import { adviceKey, Art, OwnSaid, Reach } from './parts'
 import { NextPanel } from './NextPanel'
 import { readDraft } from './ownDraft'
 import { StatusButton } from './status'
@@ -193,7 +193,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
   const newPhoto = next !== null && next.card.design === 0 && next.card.photoFileId !== saved?.photoFileId
   const pill = next
     ? next.state === 'CHECKING'
-      ? { tone: 'brand' as const, key: newPhoto ? 'cards.checkingPhoto' : 'cards.checkingWords' }
+      ? { tone: 'brand' as const, key: next.withOurTeam ? 'cards.withTeamPill' : newPhoto ? 'cards.checkingPhoto' : 'cards.checkingWords' }
       : saved && state === 'ON'
         ? { tone: 'good' as const, key: 'cards.earlierOn' }
         : saved
@@ -201,7 +201,18 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
           : { tone: 'muted' as const, key: 'cards.wordsOnly' }
     : PILLS[state]
   // Not sent yet: the photo he picked is still on this phone
-  const unsent = !next && cards.own !== 'OFF' && readDraft(shop.id, kind)?.sending
+  // What he chose and has not sent is still on this phone
+  const draft = next?.state === 'CHECKING' ? null : readDraft(shop.id, kind)
+  const unsent = !next && cards.own !== 'OFF' && Boolean(draft?.sending)
+  const started = Boolean(draft) && !unsent && cards.canChoose
+  // Something was answered or put away here: the eye and the screen reader go to this card's name
+  const heading = useRef<HTMLSpanElement>(null)
+  const [answered, setAnswered] = useState(0)
+  useEffect(() => {
+    if (answered) heading.current?.focus()
+  }, [answered])
+  // Said only while it is going out, or will once there is a card
+  const goes = cards.canChoose && cards.sends && (state === 'ON' || state === 'NONE' || state === 'NOT_LIVE')
   const counts = card.last30Days
   const from = { state: { from: '/salon/cards' } }
 
@@ -210,6 +221,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
     setError(null)
     try {
       qc.setQueryData(cardsKey, await cardsApi.setOn(kind, true))
+      setAnswered((n) => n + 1)
     } catch (e) {
       setError(e)
       void qc.invalidateQueries({ queryKey: cardsKey })
@@ -225,19 +237,22 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         <span className={`block ${next?.state === 'CHECKING' || DIM.has(state) ? 'opacity-45' : ''}`}>
           <Art card={input} />
         </span>
-        {next?.state === 'CHECKING' && (
-          <span aria-hidden className="absolute top-1/2 left-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-4 border-ink/20 border-t-brand" />
+        {next?.state === 'CHECKING' && !next.withOurTeam && (
+          <span aria-hidden className="absolute top-1/2 left-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 animate-spin motion-reduce:animate-none rounded-full border-4 border-ink/20 border-t-brand" />
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-        <span className="font-display text-lg leading-snug font-semibold">{name}</span>
+        <span ref={heading} tabIndex={-1} className="font-display text-lg leading-snug font-semibold">
+          {name}
+        </span>
         {pill && (
           <Pill tone={pill.tone} wrap>
             {pill.tone === 'good' && <span aria-hidden>✓&nbsp;</span>}
             {t(pill.key)}
           </Pill>
         )}
-        <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>
+        {goes && <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>}
+        <OwnSaid input={input} words={shown?.words} className="text-sm" />
         {state === 'NONE' && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
         {state === 'NOT_LIVE' && <span className="text-sm text-muted">{t('cards.startsWhenLive')}</span>}
         {state === 'REMINDERS_OFF' && <span className="text-sm">{t('cards.remindersOff')}</span>}
@@ -290,9 +305,12 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
       )}
       {!next && cards.canChoose && (state === 'NOT_LIVE' || state === 'OFF_THE_APP') && secondaryChange}
       {!next && cards.canChoose && state === 'OFF' && (
-        <Button variant="secondary" busy={busy} disabled={!online} onClick={() => void turnOn()}>
-          {t('cards.turnOnAgain')}
-        </Button>
+        <>
+          <Button variant="secondary" busy={busy} disabled={!online} onClick={() => void turnOn()}>
+            {t('cards.turnOnAgain')}
+          </Button>
+          {secondaryChange}
+        </>
       )}
       {!next && state === 'ON' && (
         <>
@@ -313,7 +331,15 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
           {saved?.link && <LinkAdvice cards={cards} card={card} />}
         </>
       )}
-      {next && <NextPanel card={card} next={next} live={live && state === 'ON' ? live : null} newPhoto={newPhoto} main={main} />}
+      {next && <NextPanel card={card} next={next} live={live && state === 'ON' ? live : null} newPhoto={newPhoto} main={main} onAnswered={() => setAnswered((n) => n + 1)} />}
+      {started && (
+        <>
+          <p className="text-sm font-medium">{t('cards.started')}</p>
+          <Button variant="secondary" onClick={choose}>
+            {t('cards.finishIt')}
+          </Button>
+        </>
+      )}
       {unsent && (
         <>
           <p role="status" className="text-sm font-medium text-warn">

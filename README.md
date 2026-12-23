@@ -908,6 +908,8 @@ and keeps whatever was typed.
 - A photo picked and not sent is kept on the phone (app closed, network dropped) until it is sent, left, or sign out.
 - A price or a discount in his words, in a picture or in his line under reminders belongs in Offers: it is said so, with
   "Make an offer". A salon not yet approved is told its photo is checked when it is live.
+- What he chose is kept: after a refusal, a look at Offers or the app closed halfway, the page opens with his words,
+  number and link.
 - When checking is off, own photos and new words are not offered; ready cards work. On an older backend nothing of
   this shows.
 

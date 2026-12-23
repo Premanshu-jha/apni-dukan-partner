@@ -4,11 +4,18 @@ import { Banner, Button, Sheet, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
 import { isApp } from '../../lib/platform'
+import bad from './examples/bad.webp'
+import good from './examples/good.webp'
 import { CameraIcon } from './icons'
 import { asDataUrl } from './ownDraft'
 
 /** What the backend takes; anything else the phone can't redraw as a JPEG is refused here. */
 const USABLE = ['image/jpeg', 'image/png']
+
+const EXAMPLES = [
+  { key: 'cards.ownGood', src: good, mark: 'bg-good', sign: '✓' },
+  { key: 'cards.ownBad', src: bad, mark: 'bg-bad', sign: '✕' },
+]
 
 /** "My own photo": what makes a good one, the rules about faces, then the camera or a photo he has. */
 export function OwnPhotoSheet({ open, onClose, onPhoto }: { open: boolean; onClose: () => void; onPhoto: (dataUrl: string) => void }) {
@@ -54,15 +61,16 @@ export function OwnPhotoSheet({ open, onClose, onPhoto }: { open: boolean; onClo
       <Sheet open={open && !camera && !trouble} title={t('cards.ownTitle')} onClose={onClose}>
         <div className="flex flex-col gap-3">
           <p>{t('cards.ownTip')}</p>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            <p className="rounded-xl border border-good/50 bg-good/10 p-3">
-              <span aria-hidden className="mr-1 font-bold text-good">✓</span>
-              {t('cards.ownGood')}
-            </p>
-            <p className="rounded-xl border border-bad/50 bg-bad/10 p-3">
-              <span aria-hidden className="mr-1 font-bold text-bad">✕</span>
-              {t('cards.ownBad')}
-            </p>
+          <div className="grid grid-cols-2 gap-3">
+            {EXAMPLES.map((x) => (
+              <figure key={x.key} className="relative">
+                <img src={x.src} alt="" className="h-28 w-full rounded-xl object-cover" />
+                <span aria-hidden className={`absolute top-2 left-2 flex h-7 w-7 items-center justify-center rounded-full font-bold text-bg ${x.mark}`}>
+                  {x.sign}
+                </span>
+                <figcaption className="mt-1 text-sm text-muted">{t(x.key)}</figcaption>
+              </figure>
+            ))}
           </div>
           <p>{t('cards.ownRules')}</p>
           {error && <Banner tone="bad">{error}</Banner>}

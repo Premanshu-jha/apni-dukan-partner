@@ -22,7 +22,7 @@ describe('his own photo', () => {
   })
 
   it('goes back to the file that is sent', () => {
-    const blob = asBlob(draft.photo)
+    const blob = asBlob(draft.photo!)
     expect([blob.type, blob.size]).toEqual(['image/jpeg', 3])
   })
 })

@@ -12,7 +12,7 @@ import { Art } from './parts'
 import { reasonKey } from './reasons'
 
 /** What waits beside the card he has: being checked, or refused with the way out. */
-export function NextPanel({ card, next, live, newPhoto, main }: { card: OwnerCard; next: NextCard; live: CardInput | null; newPhoto: boolean; main: boolean }) {
+export function NextPanel({ card, next, live, newPhoto, main, onAnswered }: { card: OwnerCard; next: NextCard; live: CardInput | null; newPhoto: boolean; main: boolean; onAnswered: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const online = useOnline()
@@ -28,6 +28,7 @@ export function NextPanel({ card, next, live, newPhoto, main }: { card: OwnerCar
     setError(null)
     try {
       qc.setQueryData(cardsKey, await (what === 'ask' ? cardsApi.askNext(kind) : cardsApi.dropNext(kind)))
+      onAnswered()
     } catch (e) {
       // Decided meanwhile (or another phone put it away): read how it stands now
       if (!isApiError(e, 'NOTHING_REFUSED')) setError(e)

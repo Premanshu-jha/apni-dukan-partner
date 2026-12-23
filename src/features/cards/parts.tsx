@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useDashboard } from '../../api/salon'
 import type { CardLink } from '../../api/cards'
-import type { CardInput } from '../../cards'
+import { DESIGN, lineText, type CardInput } from '../../cards'
 import { useT } from '../../i18n'
 import { PeopleIcon, PlayIcon } from './icons'
 import { SITE_NAME, shortUrl } from './model'
@@ -17,6 +17,13 @@ export function Art({ card, quiet = true, className = '' }: { card: CardInput; q
       <SalonCard card={card} quiet={quiet} className={className} />
     </Suspense>
   )
+}
+
+/** The words under his own picture (a drawn card carries its words itself). */
+export function OwnSaid({ input, words, className }: { input: CardInput; words?: string | null; className: string }) {
+  if (input.design !== DESIGN.own) return null
+  const said = words || (input.line ? lineText(input.line, input.lang, input.services ?? []) : null)
+  return said ? <span className={`block max-w-full break-words ${className}`}>{said}</span> : null
 }
 
 /** The dark stage the big card stands on. */

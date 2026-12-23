@@ -1766,3 +1766,11 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | OW12 | My own card | Refused because of a price | — | The reason, "Make an offer", and pick another | — | e2e:cards-own "refused for a price" | OK |
 | OW13 | My own card | Waiting, and the salon was never approved | — | "We check it when your salon is live." | — | e2e:cards-own "refused for a price" | OK |
 | OW14 | Your own line | A price or a discount in the line | — | Said under that line, "Make an offer"; the words stay | — | e2e:grow-pro-a "the salon's own line" | OK |
+| OW15 | Choose | Write other words or pick another photo after a refusal | — | Starts from what he sent: design, words, number, link; words box or photo sheet ready | — | e2e:cards-review "refused words", "a refused photo" | OK |
+| OW16 | Choose | Today's or month's limit, or stopped | — | Said when he taps My own or Write my own; a last-moment no stands above the button | — | e2e:cards-review "today's limit" | OK |
+| OW17 | Choose | Make an offer and back, or the app closed halfway | — | The whole draft is kept; My own card says a new card was started | — | e2e:cards-review "Make an offer and back" | OK |
+| OW18 | Choose | Salon photo slow to arrive | — | Cards open after 2 seconds | — | e2e:cards-review "a salon photo" | OK |
+| OW19 | My own card | With our team; after an answer | — | No wheel; focus on the card's name | — | e2e:cards-review "with our team" | OK |
+| OW20 | Card | Stop a card that shows his number | — | Says cards already sent keep it, with the switch | — | e2e:cards-review "stopping a card" | OK |
+| OW21 | My own card | Stopped card | — | Change beside Turn it on again; no line about when it is sent | — | e2e:cards-review "a stopped card" | OK |
+| OW22 | Preview | Back from the full card; an Instagram page | — | Returns to the salon page; the tile says Page | — | e2e:cards-review "the preview" | OK |

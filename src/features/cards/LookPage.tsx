@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useSalonCards, type CardKind, type SalonCards, type SavedCard } from '../../api/cards'
 import { useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
@@ -24,7 +24,10 @@ export function LookPage() {
   const kind = kindOf(useParams().kind)
   const cards = useSalonCards()
   const saved = kind && cards.data ? cardOfKind(cards.data, kind)?.card : null
-  const [full, setFull] = useState(false)
+  // The full card is its own step, so the phone's Back returns to the salon page
+  const location = useLocation()
+  const full = Boolean((location.state as { full?: boolean } | null)?.full)
+  const openFull = () => navigate(location.pathname, { state: { ...(location.state as object | null), full: true } })
   if (!kind || cards.data === null || (cards.data && !saved)) return <Navigate to="/salon/cards" replace />
   if (!cards.data || !saved) {
     return (
@@ -33,7 +36,7 @@ export function LookPage() {
       </Page>
     )
   }
-  return <Look kind={kind} cards={cards.data} saved={saved} full={full || kind === 'BIRTHDAY'} onFull={() => setFull(true)} onClose={() => navigate(-1)} />
+  return <Look kind={kind} cards={cards.data} saved={saved} full={full || kind === 'BIRTHDAY'} onFull={openFull} onClose={() => navigate(-1)} />
 }
 
 function Look({ kind, cards, saved, full, onFull, onClose }: { kind: CardKind; cards: SalonCards; saved: SavedCard; full: boolean; onFull: () => void; onClose: () => void }) {
@@ -41,12 +44,19 @@ function Look({ kind, cards, saved, full, onFull, onClose }: { kind: CardKind; c
   const lang = useLanguage()
   const shop = useShop()
   const input = savedInput(shop, cards, lang, kind, saved)
+  const bar = useRef<HTMLParagraphElement>(null)
+  useEffect(() => bar.current?.focus(), [full])
+  // The preview does nothing and is inert, so what the card says is said here for a screen reader
+  const line = knownLine(saved.line, input.occasion ?? 'visit')
+  const link = saved.link
+  const says = [shop.name, saved.words || (line ? lineText(line, lang, input.services ?? []) : null), saved.showPhone ? t('cards.call') : null, link ? t('cards.opens', { site: SITE_NAME[link.site] ?? link.site }) : null]
   return (
     <div className="flex min-h-dvh flex-col">
+      <p className="sr-only">{says.filter(Boolean).join('. ')}</p>
       <div className="sticky top-0 z-30 border-b-2 border-brand bg-raised pl-4 text-ink">
         <div className="flex min-h-14 items-center gap-2">
           <EyeIcon />
-          <p className="min-w-0 flex-1 py-1.5 leading-tight">
+          <p ref={bar} tabIndex={-1} className="min-w-0 flex-1 py-1.5 leading-tight">
             <span className="block font-semibold">{t('cards.lookTitle')}</span>
             <span className="block text-sm">{t('cards.lookSub')}</span>
           </p>
@@ -93,7 +103,7 @@ function SalonPage({ cards, input }: { cards: SalonCards; input: CardInput }) {
         {link && (
           <span className="flex h-18 w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-lg bg-raised text-xs font-semibold text-link">
             <PlayIcon size={22} />
-            {t('cards.video')}
+            {t(link.page === 'VIDEO' ? 'cards.video' : link.page === 'POST' ? 'cards.tilePost' : 'cards.tilePage')}
           </span>
         )}
       </div>

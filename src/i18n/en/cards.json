@@ -233,5 +233,11 @@
   "priceInWords": "Prices and discounts go in Offers. There customers also see your lowest price of the last 30 days.",
   "checkWhenLive": "We check it when your salon is live.",
   "whyPhotoPRICE": "prices and discounts go in Offers.",
-  "whyWordsPRICE": "prices and discounts go in Offers."
+  "whyWordsPRICE": "prices and discounts go in Offers.",
+  "started": "You started a new card.",
+  "finishIt": "Finish it",
+  "withTeamPill": "With our team",
+  "tilePage": "Page",
+  "tilePost": "Post",
+  "stopKeepsNumber": "Cards already sent keep your number. To take it off, turn off “Show my number”."
 }
