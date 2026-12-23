@@ -93,7 +93,7 @@ test('waiting for the field team’s visit: not live yet, nothing to send or pri
   api.subscription = null
   await page.goto('/salon/share')
   await expect(page.getByText("Your salon isn't live yet")).toBeVisible()
-  await expect(page.getByText(/only see "No such salon"/)).toBeVisible()
+  await expect(page.getByText(/only see "This salon isn't on Clozest now"/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Share on WhatsApp' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Print' })).toHaveCount(0)
 })

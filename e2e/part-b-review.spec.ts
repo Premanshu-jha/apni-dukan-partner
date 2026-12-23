@@ -147,7 +147,7 @@ test('one date with two names is one chip, and a full day offers the free quiet 
   await expect(chips).toHaveCount(2)
   await chips.first().click()
   await page.getByRole('button', { name: /^Share free times on \w+day morning/ }).click()
-  await expect(page.getByText(/We have free times on \w+day morning.*See them and book yours:/)).toBeVisible()
+  await expect(page.getByText(/We have free times on \w+day, .*See them here:/)).toBeVisible()
   await expect(page.getByText('The link always shows what is free at that moment. Booked times go away by themselves.')).toBeVisible()
 })
 

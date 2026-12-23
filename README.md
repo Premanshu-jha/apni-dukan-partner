@@ -924,8 +924,9 @@ and keeps whatever was typed.
 - A salon's link is now `clozest.in/s/<code>` (the backend's `linkCode`) wherever the app shares it: "Share your
   salon", the counter poster's QR, the WhatsApp Status card and "Share free times". With an older backend it stays
   `clozest.in/salons/<id>`. Links and posters already out keep working.
-- **Share free times** says "See them and book yours" again, and that the link shows what is free: the salon's web page
-  shows that day's free times.
+- "Share your salon" quotes what the web page really says while a salon is not live.
+- **Share free times** says "See them here" (no promise to book on the page) and names the day alone. The line under it says the link shows what is free: the
+  salon's web page shows that day's free times.
 
 ### Unreleased — salon cards (needs backend `feat/part-c-cards-2026-12`; the backend goes live first)
 

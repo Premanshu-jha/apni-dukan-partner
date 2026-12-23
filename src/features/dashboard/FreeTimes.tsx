@@ -45,8 +45,13 @@ export function FreeTimes() {
   }
   const chip = (d: FreeDay) =>
     d.kind === 'TODAY' ? t('dash.freeToday') : d.kind === 'TOMORROW' ? t('dash.freeTomorrow') : quiet(d, dayMonth)
+  // The link shows the whole day's free times, so the message names the day alone, not the quiet hours
+  const wholeDay = (d: FreeDay) => {
+    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d.date}T06:00:00Z`))
+    return t('dash.freeWholeDay', { day: t(`dash.dayFull${weekday}`), date: dayMonthLong(d.date) })
+  }
   const words = (d: FreeDay) =>
-    d.kind === 'TODAY' ? t('dash.freeMsgToday') : d.kind === 'TOMORROW' ? t('dash.freeMsgTomorrow') : t('dash.freeMsg', { day: quiet(d, dayMonthLong) })
+    d.kind === 'TODAY' ? t('dash.freeMsgToday') : d.kind === 'TOMORROW' ? t('dash.freeMsgTomorrow') : t('dash.freeMsg', { day: wholeDay(d) })
   const full = (d: FreeDay) =>
     d.kind === 'TODAY' ? t('dash.freeFullToday') : d.kind === 'TOMORROW' ? t('dash.freeFullTomorrow') : t('dash.freeFull', { day: quiet(d, dayMonthLong) })
 

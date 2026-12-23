@@ -273,7 +273,7 @@ describe('Share your salon', () => {
     state.status = status
     show()
     expect(screen.getByText("Your salon isn't live yet")).toBeInTheDocument()
-    expect(screen.getByText(/only see "No such salon"/)).toBeInTheDocument()
+    expect(screen.getByText(/only see "This salon isn't on Clozest now"/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Share on WhatsApp' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull()
     expect(state.draw).not.toHaveBeenCalled()
