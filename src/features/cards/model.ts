@@ -82,9 +82,11 @@ export function cardInput(
   ad?: { salonKind: CardSalonKind; prices: CardPrice[] },
 ): CardInput {
   const occasion = occasionOf(kind)
-  const name = designName(card.design)
+  // "Our prices" with no price left: "My salon" is drawn instead, never an empty price list
+  const design = card.design === DESIGN.prices && !ad?.prices.length ? DESIGN.salon : card.design
+  const name = designName(design)
   return {
-    design: card.design,
+    design,
     lang,
     salon: shop.name,
     area: [shop.area, shop.city].filter(Boolean).join(', '),

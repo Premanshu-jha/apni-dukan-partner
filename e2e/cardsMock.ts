@@ -147,6 +147,8 @@ export class MockCards {
   tryAnother = false
   /** The plan has Featured nearby (Pro, and the trial) */
   private pro = true
+  /** Nobody at the salon does a service yet: the server lists no prices */
+  nobodyDoes = false
   /** The bodies saved by PUT, newest last */
   saved: Json[] = []
 
@@ -166,7 +168,7 @@ export class MockCards {
       sends,
       canChoose: sends,
       ...(this.own && { own: this.own }),
-      prices: PRICES,
+      prices: this.nobodyDoes ? [] : PRICES,
       cards: (['NEXT_VISIT', 'BIRTHDAY', 'NEW_PEOPLE'] as const).map((kind) => {
         const ad = kind === 'NEW_PEOPLE'
         const { card, on, takenOff, next } = this.kept[kind]

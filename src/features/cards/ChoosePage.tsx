@@ -176,8 +176,10 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const offered = designsFor(salonKind, occasion, photo, cards.prices?.length ?? 0)
   // A salon that changed its kind keeps the card it has
   const kept = saved ? (designName(saved.design) as DrawnName) : null
-  const designs = kept && kept in NAME_KEY && !offered.includes(kept) ? [kept, ...offered] : offered
-  const design = draft.design ?? DESIGN[designs[0]]
+  // Nobody at the salon does a service (the server lists only those somebody does): no "Our prices"
+  const noPrices = ad && cards.prices?.length === 0
+  const designs = kept && kept in NAME_KEY && !offered.includes(kept) && !(kept === 'prices' && noPrices) ? [kept, ...offered] : offered
+  const design = draft.design != null && !(draft.design === DESIGN.prices && noPrices) ? draft.design : DESIGN[designs[0]]
   const name = designName(design)
   const isOwn = name === 'own'
   const savedOwn = saved?.design === DESIGN.own && !badPicture ? saved : null
@@ -470,6 +472,12 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           <p>{stopped}</p>
           {(own === 'STOPPED' || isApiError(error, 'CARD_OWN_STOPPED')) && <ErrorSupportLink message={stopped} />}
         </div>
+      )}
+      {noPrices && (
+        <Link to="/setup/staff" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
+          <span className="min-w-0 flex-1">{t('cards.addWhoFirst')}</span>
+          <span aria-hidden className="text-muted">›</span>
+        </Link>
       )}
       {photo !== 'good' && !isOwn && (
         <Link to="/setup/photos" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">

@@ -284,5 +284,6 @@
   "adWhy": "Shown because it's near {place} and you haven't booked it on Clozest.",
   "tryAnother": "Try another design",
   "tryAnotherWhy": "More than 100 people have seen this one.",
-  "tappedCall": "Tapped Call"
+  "tappedCall": "Tapped Call",
+  "addWhoFirst": "Add who does your services first."
 }

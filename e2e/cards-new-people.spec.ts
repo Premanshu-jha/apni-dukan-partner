@@ -70,3 +70,11 @@ test('on Grow the third card is locked and leads to the plans; a saved ad is kep
   await ad(page).getByRole('button', { name: "See what's in Clozest Pro" }).click()
   await expect(page).toHaveURL(/\/subscription\/plan/)
 })
+
+test('nobody does a service yet: no "Our prices", said why, with the way to add them', async ({ page, api }) => {
+  owner(api)
+  api.cards.nobodyDoes = true
+  await open(page, api, '/salon/cards/new-people/choose')
+  await expect(page.getByText('Add who does your services first.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Our prices/ })).toHaveCount(0)
+})

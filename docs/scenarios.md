@@ -1792,3 +1792,5 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | NP08 | Stop sheet | A card that shows his number | — | Only the number is changed, by its own call | — | e2e:cards-review "stopping a card" | OK |
 | NP09 | Help | "Does Clozest show other salons to my customers?" | — | Says yes, where ads can be, and to send regulars his link | — | by hand | Not tested by a machine |
 
+
+NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who does your services first." with the way there (e2e cards-new-people "nobody does a service yet").
