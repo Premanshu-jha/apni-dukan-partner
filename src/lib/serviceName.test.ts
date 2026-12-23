@@ -19,6 +19,14 @@ describe('serviceName', () => {
     expect(serviceName("Women's haircut")).toBe('वीमेंस हेयरकट')
   })
 
+  it("spells part B's four in the reader's script", async () => {
+    await setLanguage('te')
+    expect(serviceName('Make-up')).toBe('మేకప్')
+    expect(serviceName('Bridal make-up')).toBe('బ్రైడల్ మేకప్')
+    expect(serviceName('Mehendi')).toBe('మెహందీ')
+    expect(serviceName('saree  draping')).toBe('శారీ డ్రేపింగ్')
+  })
+
   it('shows a name the salon typed itself as typed', async () => {
     await setLanguage('te')
     expect(serviceName('Fade cut')).toBe('Fade cut')

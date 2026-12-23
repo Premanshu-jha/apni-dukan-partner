@@ -1676,4 +1676,5 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | SD2 | Dashboard | Fewer than 5 (none included) | `saved {count: null, fewerThan5: true}` | "Fewer than 5 people saved your salon", no number; also before the first visit | — (backend part B) | e2e:dashboard "how many saved…" | OK-tested |
 | SD3 | Dashboard | A backend from before saving | no `saved` | Nothing about it | — | e2e:dashboard "a backend from before saving…" | OK-tested |
 | SD4 | Staff | First visit to Staff | — | The tip says what to tap and no longer repeats who the list is for; a helper has no tip (the line under the title says it) | — | e2e:guide | OK-tested |
-
+| SL1 | Registration | Part B's four services on the ready list | `GET /salon/service-catalog` with `priceIsFrom`, ordered by the salon's kind | Names in the reader's language, "Price can go up" ticked for the first three, the backend's order kept; saree draping has no picture | — | unit: catalogRows, serviceName | OK-tested |
+| SL2 | Registration | A backend from before part B | no `priceIsFrom` | Nothing ticked by itself | — | unit: catalogRows | OK-tested |

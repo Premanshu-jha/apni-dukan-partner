@@ -149,6 +149,11 @@ export const CATALOG = [
   { name: 'Clean shave', durationMinutes: 20, returnAfterDays: 7 },
   { name: 'Hair wash', durationMinutes: 15, returnAfterDays: 0 },
   { name: 'Facial', durationMinutes: 45, returnAfterDays: 30 },
+  // Part B's four (priceIsFrom); the backend orders the list by the salon's kind
+  { name: 'Make-up', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Bridal make-up', durationMinutes: 180, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Mehendi', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Saree draping', durationMinutes: 30, returnAfterDays: 0, priceIsFrom: false },
 ]
 
 /** SalonSetupService.hoursVersion: the week itself, in minutes. */

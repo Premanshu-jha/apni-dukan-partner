@@ -862,6 +862,12 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — part B screens (23 December 2026)
+
+- **Make-up, Bridal make-up, Mehendi, Saree draping** on the ready list, in six languages, in the backend's order.
+  "Price can go up at the salon" starts ticked where the list says so and can be changed on every ticked row. Saree
+  draping has no picture yet. Scenario rows SL1–SL2.
+
 ### Unreleased — how many saved the salon (23 December 2026)
 
 - The Dashboard says how many people saved the salon, never who; under 5 there is no number. Needs the backend that

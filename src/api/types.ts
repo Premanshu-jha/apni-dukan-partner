@@ -333,6 +333,8 @@ export interface CatalogService {
   name: string
   durationMinutes: number
   returnAfterDays: number
+  /** Make-up and the like: "Price can go up at the salon" starts ticked. Older backends send nothing. */
+  priceIsFrom?: boolean
 }
 
 /** One open day of the salon: weekday 1 = Monday … 7 = Sunday, "HH:mm" ("24:00" = midnight). */
