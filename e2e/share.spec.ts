@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { atSalon, expect, signedIn, test } from './helpers'
 
 const LINK = 'https://clozest.in/salons/shop1'
-const MESSAGE = `Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`
+const MESSAGE = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
 const hi = JSON.parse(readFileSync(new URL('../src/i18n/hi/share.json', import.meta.url), 'utf8')) as Record<string, string>
 
 /** Reads the QR out of a PNG as a phone camera would (the whole poster, shrunk to half: a far-off, small photo). */

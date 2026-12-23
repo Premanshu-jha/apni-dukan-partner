@@ -1,6 +1,6 @@
 {
   "title": "Share your salon",
-  "intro": "Bring your regular customers to Clozest: send them your salon's link, or put the poster up at your counter. They book a time and come without waiting.",
+  "intro": "Bring your regular customers to Clozest: send them your salon's link, or put the poster up at your counter. They book their time before they come.",
   "linkTitle": "Your salon's link",
   "linkLabel": "Your salon's link",
   "customersSee": "Opening it, customers see your salon, services and prices, and book a time. The first time, they sign in with their mobile number.",
@@ -9,7 +9,7 @@
   "copy": "Copy link",
   "copied": "Copied",
   "copyFailed": "Couldn't copy. The link is selected above: press and hold it to copy.",
-  "message": "Book your time at {salon} on Clozest, no waiting at the salon: {link}",
+  "message": "{salon} on Clozest. Book your time before you come: {link}",
   "shareTitle": "{salon} on Clozest",
   "posterTitle": "Poster for your counter",
   "posterHint": "Print it and put it up where customers wait or pay. Black and white, fits A4 or A5 paper.",
