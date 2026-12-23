@@ -185,3 +185,22 @@ test('the preview: a page is called a page, and the phone’s Back returns to th
   await page.goBack()
   await expect(page.getByText('From the salon')).toBeVisible()
 })
+
+test('a card with the same was taken off while this one was checked: said, with the way out', async ({ page, api }) => {
+  await open(page, api)
+  await page.getByRole('button', { name: 'My own', exact: true }).click()
+  await pick(page)
+  await expect(page.locator('[data-card="own"] img').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(next(page)).toContainText('Checking your photo')
+  api.cards.decide('NEXT_VISIT', { part: 'CARD', reason: 'LINK' })
+  await page.reload()
+  await expect(next(page)).toContainText("We couldn't use your card")
+  await expect(next(page)).toContainText("Our team took this card off: the link isn't right to show.")
+  await expect(next(page).getByRole('button', { name: 'Choose another one' })).toBeVisible()
+  await expect(next(page).getByRole('button', { name: 'Write to us' })).toBeVisible()
+  await expect(next(page).getByRole('button', { name: /mistake/ })).toHaveCount(0)
+  await next(page).getByRole('button', { name: "Don't use this card" }).click()
+  await expect(next(page).getByText("We couldn't use your card")).toHaveCount(0)
+})
+

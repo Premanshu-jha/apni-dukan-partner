@@ -7,3 +7,8 @@ export function reasonKey(part: CardPart, reason: unknown): string {
   const code = typeof reason === 'string' && REASONS.includes(reason) ? reason : 'OTHER'
   return `cards.${part === 'WORDS' ? 'whyWords' : 'whyPhoto'}${code}`
 }
+
+const TAKEN: Record<string, string> = { PICTURE: 'cards.takenPicture', WORDS: 'cards.takenWords', LINK: 'cards.takenLink', RULES: 'cards.takenRules' }
+
+/** Why our team took a card off; a reason this app doesn't know is said as RULES. */
+export const takenKey = (reason: unknown): string => (typeof reason === 'string' && TAKEN[reason]) || TAKEN.RULES

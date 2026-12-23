@@ -45,7 +45,8 @@ export interface NextCard {
   afterApproval?: boolean
   /** false: he stopped the card meanwhile */
   goesOn: boolean
-  refused: { part: CardPart; reason: string } | null
+  /** `CARD`: our team took a card with the same off while this one was checked; `reason` is then as `takenOff.reason` */
+  refused: { part: CardPart | 'CARD'; reason: string } | null
   canAsk: boolean
   since: string
   card: SavedCard

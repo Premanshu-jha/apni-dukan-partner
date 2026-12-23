@@ -898,6 +898,11 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — a card refused because the same was taken off
+
+- When our team takes a card off while the same picture, words or link is still being checked, the card page says "We
+  couldn't use your card" and why, with "Choose another one" and "Write to us".
+
 ### Unreleased — privacy, Terms and agreement words for salon cards and the salon's web page
 
 - The privacy policy, the agreement and the Terms say what the cards keep, who checks them, what the public salon page

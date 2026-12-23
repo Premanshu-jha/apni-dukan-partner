@@ -19,6 +19,7 @@ import { atLeast, cardInput, firstDesign, firstLine, savedInput, SLUG, toSave } 
 import { adviceKey, Art, OwnSaid, Reach } from './parts'
 import { NextPanel } from './NextPanel'
 import { readDraft } from './ownDraft'
+import { takenKey } from './reasons'
 import { StatusButton } from './status'
 
 /** A card that stops here until its owner does something: that button is the screen's main one. */
@@ -167,7 +168,6 @@ const PILLS: Partial<Record<OwnerCard['state'], { tone: 'good' | 'brand' | 'warn
   CHECKING: { tone: 'muted', key: 'cards.savedNotGoing' },
   REFUSED: { tone: 'muted', key: 'cards.savedNotGoing' },
 }
-const TAKEN = { PICTURE: 'cards.takenPicture', WORDS: 'cards.takenWords', LINK: 'cards.takenLink', RULES: 'cards.takenRules' } as const
 const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED'])
 
 function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main: boolean }) {
@@ -257,7 +257,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         {state === 'NOT_LIVE' && <span className="text-sm text-muted">{t('cards.startsWhenLive')}</span>}
         {state === 'REMINDERS_OFF' && <span className="text-sm">{t('cards.remindersOff')}</span>}
         {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : 'cards.stoppedNext')}</span>}
-        {state === 'TAKEN_OFF' && <span className="text-sm">{t(TAKEN[card.takenOff?.reason ?? 'RULES'] ?? TAKEN.RULES)}</span>}
+        {state === 'TAKEN_OFF' && <span className="text-sm">{t(takenKey(card.takenOff?.reason))}</span>}
         {state === 'ON' && !next && counts && <Counted counts={counts} birthday={birthday} />}
         {next?.state === 'CHECKING' && <span className="text-sm text-muted">{t(next.afterApproval ? 'cards.checkWhenLive' : next.withOurTeam ? 'cards.withOurTeam' : 'cards.checkingNote')}</span>}
         {opens && <span className="text-sm font-semibold text-link">{t('cards.seeMore')}</span>}

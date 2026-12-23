@@ -239,5 +239,7 @@
   "withTeamPill": "With our team",
   "tilePage": "Page",
   "tilePost": "Post",
-  "stopKeepsNumber": "Cards already sent keep your number. To take it off, turn off “Show my number”."
+  "stopKeepsNumber": "Cards already sent keep your number. To take it off, turn off “Show my number”.",
+  "cardRefused": "We couldn't use your card",
+  "dontUseCard": "Don't use this card"
 }

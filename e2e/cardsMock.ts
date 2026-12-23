@@ -103,7 +103,7 @@ export class MockCards {
   /** Words and pictures that were found fine once go at once */
   private fine = new Set<string>()
   /** The check answers: fine, or refused with a reason */
-  decide(kind: MockCardKind, refused: { part: 'PICTURE' | 'WORDS'; reason: string } | null = null) {
+  decide(kind: MockCardKind, refused: { part: 'PICTURE' | 'WORDS' | 'CARD'; reason: string } | null = null) {
     const kept = this.kept[kind]
     if (!kept.next) return
     if (refused) kept.next.refused = refused

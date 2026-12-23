@@ -105,7 +105,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   // of them: "My own" stays picked and he chooses another
   const next = own === 'OFF' ? null : (slot?.next ?? null)
   const saved = next?.card ?? slot?.card ?? null
-  const refusedPart = next?.state === 'REFUSED' ? (next.refused?.part ?? 'PICTURE') : null
+  // `CARD`: what was taken off says which part can't be used again
+  const refusedPart = next?.state === 'REFUSED' ? (next.refused?.part === 'CARD' ? next.refused.reason : (next.refused?.part ?? 'PICTURE')) : null
   const badPicture = refusedPart === 'PICTURE' && saved?.design === DESIGN.own
   // A new picture or new words can't be sent now (today's or the month's limit, or stopped)
   const blockedNew = own !== 'YES' && own !== 'OFF'
