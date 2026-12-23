@@ -72,7 +72,8 @@ function SalonPage({ cards, input }: { cards: SalonCards; input: CardInput }) {
   const t = useT()
   const shop = useShop()
   const services = useServices()
-  const link = cardOfKind(cards, 'NEXT_VISIT')?.card?.link
+  const card = cardOfKind(cards, 'NEXT_VISIT')?.card
+  const link = card?.link
   return (
     <main className="flex flex-col gap-4 py-4">
       <h1 className="px-4 font-display text-lg font-semibold break-words">{shop.name}</h1>
@@ -97,6 +98,7 @@ function SalonPage({ cards, input }: { cards: SalonCards; input: CardInput }) {
         )}
       </div>
       <p className="px-4 text-sm text-muted">{[shop.addressLine, shop.area, shop.city].filter(Boolean).join(', ')}</p>
+      {card?.showPhone && <p className="px-4 text-center font-semibold text-link">{t('cards.call')}</p>}
       <section className="flex flex-col gap-2 px-4">
         <h2 className="font-semibold">{t('cards.services')}</h2>
         {services.data
