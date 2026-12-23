@@ -17,6 +17,8 @@ async function preview(page: Page) {
   await page.getByLabel('Last day').fill(day)
   await page.getByLabel('First day').fill(day)
   await page.getByRole('button', { name: 'See preview' }).click()
+  // The preview is on screen before a test moves the clock or the backend: the page notes when it read it
+  await expect(page.getByRole('button', { name: /^Publish/ })).toBeVisible()
 }
 
 test.describe('publishing asks again when what he read may be old', () => {
