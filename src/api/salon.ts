@@ -1,5 +1,5 @@
 import type { ServiceIconName } from '../lib/serviceIcons'
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey, useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { api } from './client'
 import { isApiError } from './errors'
@@ -29,7 +29,7 @@ import type {
   Settings,
   Shift,
   Staff,
-  WalkInOption, WalkInPrice,
+  WalkInOption, WalkInPrice, Registration
 } from './types'
 
 const S = '/api/v1/salon'
@@ -183,6 +183,32 @@ export function useCustomerVisits(id: string) {
     queryFn: ({ pageParam }) => customersApi.visits(id, pageParam),
     getNextPageParam: (last: CustomerVisitsPage) => last.next ?? undefined,
     staleTime: 60_000,
+  })
+}
+
+// ---------- the business registration (the owner, a live salon) ----------
+
+const registrationKey = ['salon', 'registration'] as const
+
+/** An older backend (404) or a salon not live yet (409): no data, so the row is left out. */
+export function useRegistration(enabled: boolean) {
+  return useQuery({
+    queryKey: registrationKey,
+    queryFn: () => api<Registration>('GET', `${S}/registration`),
+    enabled,
+    retry: false,
+  })
+}
+
+export function useSaveRegistration() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (answer: { kind: string; number?: string }) => api<Registration>('PUT', `${S}/registration`, { body: answer }),
+    onSuccess: (saved) => {
+      client.setQueryData(registrationKey, saved)
+      // The Dashboard's card that asks goes at once
+      void client.invalidateQueries({ queryKey: ['salon', 'dashboard'] })
+    },
   })
 }
 

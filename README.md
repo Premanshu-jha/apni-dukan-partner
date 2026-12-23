@@ -872,6 +872,7 @@ and keeps whatever was typed.
 - **Busy hours:** the next quiet time with **Share free times** (the salon's link for that day) and **Make an offer**
   (day and hours filled in, 10%). Needs the part B backend; an older one keeps "Run an offer". Scenario rows NC1–NC4,
   QT1–QT4.
+Business registration: a live salon's owner is asked on the Dashboard and can change it under Salon → Registration (GST, Udyam, company, trade licence, shop registration, none, not sure). It says before the number is typed that customers will see it. Hidden with a backend from before it.
 
 ### Unreleased — how many saved the salon (23 December 2026)
 

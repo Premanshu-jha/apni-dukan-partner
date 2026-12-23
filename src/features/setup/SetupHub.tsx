@@ -1,4 +1,4 @@
-import { useClosures, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
+import { useClosures, useRegistration, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
@@ -11,6 +11,7 @@ import { useLoyaltyRow } from '../loyalty/rows'
 import { planHas, usePlanFeatures } from '../subscription/features'
 import { useMessageLines } from '../../api/whatsapp'
 import { SalonLockedCard } from '../pro/SalonLocked'
+import { registrationLine } from '../../lib/registrationLine'
 
 /** The salon's setup: what it offers, who works, and the booking rules. Owner edits; helpers look. */
 export function SetupHub() {
@@ -32,6 +33,7 @@ export function SetupHub() {
   // Start: a line set in the trial can still be taken off, so its row shows while one is there (the owner only)
   const keptLine = useMessageLines(owner && !features.pending && !features.sees('OWN_LINE') && !planHas(features.plan, 'OWN_LINE'))
   const hasKeptLine = Boolean(keptLine.data?.comeBack || keptLine.data?.birthday)
+  const registration = useRegistration(owner && shop.type === 'SALON')
   // What the owner gave at registration: his to change any time (helpers don't see these)
   const salonRows = owner
     ? [
@@ -46,6 +48,10 @@ export function SetupHub() {
         // No trade licence is asked for any more: the row stays only while one from before is stored, to remove it
         ...(shop.registrationDocFileId
           ? [{ to: '/setup/document', title: t('setup.rowLicence'), sub: t('shop.licenceRemove') }]
+          : []),
+        // The business registration (a live salon, and a backend that has it)
+        ...(registration.data
+          ? [{ to: '/setup/registration', title: t('setup.regRow'), sub: t('setup.regSee', { line: registrationLine(registration.data.shown) }) }]
           : []),
       ]
     : []

@@ -1686,3 +1686,4 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | QT2 | Share free times | Day full; bookings paused | `free: false`; `takingBookings: false` | Nothing to share, said; another free day offered | — | e2e:part-b "a full day…" | OK-tested |
 | QT3 | Busy hours | The quiet day is closed; an offer is there already | `closedOn`; `offerId` | Said; "See the offer" instead of "Make an offer" | — | e2e:part-b "a full day…" | OK-tested |
 | QT4 | New offer | From the quiet time | — | Day, hours and 10% filled in, a line says so; nothing is sent without the preview | — | e2e:part-b "the quiet time…" | OK-tested |
+| RG1 | Dashboard / Salon tab | Not answered: card asks, nothing chosen; GST, Udyam, company need a number; "Not sure" asked again in 30 days | `GET, PUT salon/registration` | Salon row says what customers see; older backend: no row, no card | n/a (backend part B) | e2e part-b-registration | OK-tested |

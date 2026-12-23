@@ -29,6 +29,7 @@ import { StaffDetail } from '../features/setup/StaffDetail'
 import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
+import { RegistrationPage } from '../features/shop/RegistrationPage'
 import { SalonKindPage } from '../features/shop/SalonKind'
 import { OwnLinePage } from '../features/setup/OwnLine'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
@@ -216,6 +217,8 @@ export function App() {
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
                   <Route path="/setup/complete" element={<CompleteSalonPage />} />
+                  {/* The business registration: no code needed */}
+                  <Route path="/setup/registration" element={<RegistrationPage />} />
                 </Route>
               </Route>
             </Route>

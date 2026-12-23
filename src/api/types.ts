@@ -517,6 +517,18 @@ export interface FreeDays {
   days: FreeDay[]
 }
 
+/** The owner's answer about the business registration, and what customers see now. */
+export interface Registration {
+  waiting: boolean
+  kind: string | null
+  number: string | null
+  answeredAt: string | null
+  askAgainAt: string | null
+  shown: { paper: string; number?: string | null }
+  /** In the screen's order. */
+  choices: { kind: string; numberShown: boolean; holdsPan: boolean }[]
+}
+
 export interface DashboardView {
   plan: SalonPlan
   /** How many saved the salon, never who; fewerThan5 (0 included) has no number. Older backends send nothing. */
@@ -524,6 +536,8 @@ export interface DashboardView {
   /** Booked in the app for the first time, and came. lastMonth null: the salon's first month. Older backends: nothing. */
   newOnClozest?: { thisMonth: number; lastMonth: number | null; since: string | null }
   customersOnClozest?: { onClozest: { count: number | null; fewerThan5: boolean }; customers: number }
+  /** Show the card that asks about the business registration. Older backends: absent. */
+  registrationWaiting?: boolean
   readAt: string
   approvedOn: string | null
   hasAny: boolean

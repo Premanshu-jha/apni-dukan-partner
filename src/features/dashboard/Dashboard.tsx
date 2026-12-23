@@ -84,7 +84,21 @@ export function Dashboard() {
     </div>
   )
   // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
-  const next = <LeaveRequestsCard />
+  const next = (
+    <>
+      <LeaveRequestsCard />
+      {/* Until he has answered about the business registration */}
+      {data?.registrationWaiting && (
+        <section aria-labelledby="g-reg" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+          <h2 id="g-reg" className="font-display text-lg font-semibold break-words">{t('setup.regQuestion')}</h2>
+          <p className="text-sm text-muted">{t('setup.regWhy')}</p>
+          <Link to="/setup/registration" state={{ from: '/salon/dashboard' }} className="inline-flex min-h-12 items-center self-start font-semibold text-link">
+            {t('setup.regAnswer')}
+          </Link>
+        </section>
+      )}
+    </>
+  )
   // New on Clozest holds the saved line too; a backend from before it keeps the line on its own
   const saved = data?.newOnClozest
     ? <NewCard data={data} />

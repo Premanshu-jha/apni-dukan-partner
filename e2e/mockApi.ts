@@ -376,6 +376,20 @@ export class MockApi {
     const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
     return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
   }
+  /** The owner's answer about the business registration; kind null: not answered yet. */
+  registrationAnswer: { kind: string | null; number: string | null } = { kind: 'NONE', number: null }
+  /** An older backend: /salon/registration is 404. */
+  registrationMissing = false
+  private registrationView() {
+    const { kind, number } = this.registrationAnswer
+    const withNumber = ['GST', 'UDYAM', 'COMPANY']
+    return {
+      waiting: kind === null, kind, number, answeredAt: kind ? '2026-12-23T06:30:00Z' : null, askAgainAt: null,
+      shown: { paper: kind === null || kind === 'NOT_SURE' ? 'NOT_TOLD' : kind === 'NONE' ? 'NONE_GIVEN' : kind, ...(number ? { number } : {}) },
+      choices: ['GST', 'UDYAM', 'COMPANY', 'TRADE_LICENCE', 'SHOP_REGISTRATION', 'NONE', 'NOT_SURE']
+        .map((k) => ({ kind: k, numberShown: withNumber.includes(k), holdsPan: k === 'GST' })),
+    }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
   /** New on Clozest's list (NewCustomers), latest first. */
@@ -2628,6 +2642,18 @@ export class MockApi {
       if (!owner) return notAllowed()
       return ok(200, this.freeDays ?? freeDaysSample('shop-1'))
     }
+    if (p === '/salon/registration' && !this.registrationMissing) {
+      if (!owner) return notAllowed()
+      if (method === 'PUT') {
+        const sent = req.postDataJSON() as { kind: string; number?: string }
+        const needs = ['GST', 'UDYAM', 'COMPANY'].includes(sent.kind)
+        const number = needs ? (sent.number ?? '').replace(/[\s]/g, '').toUpperCase() : null
+        if (needs && !number) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is needed' })
+        if (needs && number!.length < 8) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is not a valid number; check for a typo' })
+        this.registrationAnswer = { kind: sent.kind, number }
+      }
+      return ok(200, this.registrationView())
+    }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
@@ -2635,6 +2661,7 @@ export class MockApi {
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json
+      if (view.status === 200 && !this.registrationMissing) body.registrationWaiting = this.registrationAnswer.kind === null
       if (view.status === 200 && this.dueCustomerIds.length > 0 && body.due) {
         const dueOn = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
         const people = this.customers.filter((c) => this.dueCustomerIds.includes(c.id as string))
