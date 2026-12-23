@@ -139,3 +139,31 @@ test('the camera refused in a browser says what to do', async ({ page, api }) =>
   await page.getByRole('button', { name: 'Take a photo' }).click()
   await expect(page.getByRole('dialog')).toContainText(/camera/i)
 })
+
+test('a price in his words: said with the way to Offers, the words kept', async ({ page, api }) => {
+  api.approvedSalon('OWNER', {})
+  await choose(page, api)
+  await page.getByRole('button', { name: 'Write my own' }).click()
+  await page.getByLabel('Your words').fill('Haircut only ₹99')
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(page.getByRole('alert')).toContainText('Prices and discounts go in Offers.')
+  await expect(page.getByRole('button', { name: 'Make an offer' })).toBeVisible()
+  await expect(page.getByLabel('Your words')).toHaveValue('Haircut only ₹99')
+  expect(await page.evaluate(fits)).toBe(true)
+})
+
+test('refused for a price: the reason and Make an offer; a salon not yet live is told when we look', async ({ page, api }) => {
+  api.approvedSalon('OWNER', {})
+  await choose(page, api)
+  await page.getByRole('button', { name: 'My own', exact: true }).click()
+  await pick(page)
+  api.cards.afterApproval = true
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(next(page)).toContainText('We check it when your salon is live.')
+  api.cards.afterApproval = false
+  api.cards.decide('NEXT_VISIT', { part: 'PICTURE', reason: 'PRICE' })
+  await page.reload()
+  await expect(next(page)).toContainText('prices and discounts go in Offers.')
+  await next(page).getByRole('button', { name: 'Make an offer' }).click()
+  await expect(page).toHaveURL(/\/salon\/offers\/new$/)
+})

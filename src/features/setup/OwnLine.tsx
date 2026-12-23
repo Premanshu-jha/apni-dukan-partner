@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation } from 'react-router'
-import { fieldError, messageOf } from '../../api/errors'
+import { Navigate, useLocation, useNavigate } from 'react-router'
+import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { LINE_MAX, lineProblem, linesApi, messageLinesKey, useMessageLines, type MessageLines } from '../../api/whatsapp'
@@ -31,6 +31,7 @@ export function OwnLinePage() {
   const t = useT()
   const qc = useQueryClient()
   const location = useLocation()
+  const navigate = useNavigate()
   const shop = useShop()
   const services = useServices()
   const plan = usePlanFeatures()
@@ -72,9 +73,11 @@ export function OwnLinePage() {
   }
   const now = typed ?? { comeBack: '', birthday: '' }
   const service = services.data?.find((s) => s.active)?.name ?? t('lines.exampleService')
+  // A price or a discount is the backend's to spot; said under the line it was in, with the way to Offers
+  const priced = (k: Kind) => isApiError(error, 'LINE_PRICE') && error.details.field === k
   const problem = (k: Kind) => {
     const p = lineProblem(now[k])
-    return p === 'link' ? t('lines.noLink') : p === 'phone' ? t('lines.noPhone') : fieldError(error, k)
+    return p === 'link' ? t('lines.noLink') : p === 'phone' ? t('lines.noPhone') : priced(k) ? t('cards.priceInWords') : fieldError(error, k)
   }
   const blocked = (['comeBack', 'birthday'] as const).some((k) => lineProblem(now[k]))
 
@@ -115,7 +118,7 @@ export function OwnLinePage() {
     }
   }
 
-  const general = error && !fieldError(error, 'comeBack') && !fieldError(error, 'birthday') ? messageOf(error) : null
+  const general = error && !isApiError(error, 'LINE_PRICE') && !fieldError(error, 'comeBack') && !fieldError(error, 'birthday') ? messageOf(error) : null
   return (
     <Page back={cameFrom(location, '/setup')} title={t('lines.title')} leaveWarning={dirty ? t('register.unsaved') : null}>
       {removeOnly ? (
@@ -146,9 +149,15 @@ export function OwnLinePage() {
                 const v = e.target.value.replace(/[\r\n\u2028\u2029\u0085]+/g, ' ')
                 setTyped({ ...now, [k]: v })
                 setSaved(false)
+                if (priced(k)) setError(null)
               }}
               error={problem(k)}
             />
+            {owner && priced(k) && (
+              <Button variant="secondary" className="self-start" onClick={() => navigate('/salon/offers/new', { state: { from: '/salon/own-line' } })}>
+                {t('dash.makeOffer')}
+              </Button>
+            )}
             {owner && now[k] && (
               <Button
                 variant="ghost"

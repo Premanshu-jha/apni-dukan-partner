@@ -63,6 +63,11 @@ export function NextPanel({ card, next, live, newPhoto, main }: { card: OwnerCar
             <span className="font-semibold">{t(reasonKey(next.refused?.part ?? 'PICTURE', next.refused?.reason))}</span>
             {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : 'cards.thenWords')}</span>}
           </p>
+          {next.refused?.reason === 'PRICE' && (
+            <Button variant="secondary" onClick={() => navigate('/salon/offers/new', { state: { from: '/salon/cards' } })}>
+              {t('dash.makeOffer')}
+            </Button>
+          )}
           <Button variant={main ? 'primary' : 'secondary'} onClick={() => navigate(`/salon/cards/${SLUG[kind]}/choose`, { state: { from: '/salon/cards' } })}>
             {t(words ? 'cards.writeOther' : 'cards.pickAnother')}
           </Button>

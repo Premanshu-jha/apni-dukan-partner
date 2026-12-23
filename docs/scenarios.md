@@ -1762,3 +1762,7 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | OW8 | Choose | Stopped; day or month limit | `own`, 409 `CARD_OWN_STOPPED`, 429 `CARD_CHECKS_LIMIT` | Said; ready cards work | part C | e2e:cards-own "stopped, and the day limit…" | OK-tested |
 | OW9 | Choose | Camera refused | — | In the app: how to turn it on, or "Pick one you have"; in a browser: what to do | — | e2e:cards-own "the camera refused…" (browser; the app's sheet untested on a device) | OK-untested |
 | OW10 | Choose | A photo the phone can't turn into a JPEG | — | "This photo's format can't be used…" | — | — | OK-untested |
+| OW11 | Choose | A price or a discount in his own words | — | Prices go in Offers, "Make an offer"; the words stay | — | e2e:cards-own "a price in his words" | OK |
+| OW12 | My own card | Refused because of a price | — | The reason, "Make an offer", and pick another | — | e2e:cards-own "refused for a price" | OK |
+| OW13 | My own card | Waiting, and the salon was never approved | — | "We check it when your salon is live." | — | e2e:cards-own "refused for a price" | OK |
+| OW14 | Your own line | A price or a discount in the line | — | Said under that line, "Make an offer"; the words stay | — | e2e:grow-pro-a "the salon's own line" | OK |

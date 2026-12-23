@@ -244,7 +244,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : 'cards.stoppedNext')}</span>}
         {state === 'TAKEN_OFF' && <span className="text-sm">{t(TAKEN[card.takenOff?.reason ?? 'RULES'] ?? TAKEN.RULES)}</span>}
         {state === 'ON' && !next && counts && <Counted counts={counts} birthday={birthday} />}
-        {next?.state === 'CHECKING' && <span className="text-sm text-muted">{t(next.withOurTeam ? 'cards.withOurTeam' : 'cards.checkingNote')}</span>}
+        {next?.state === 'CHECKING' && <span className="text-sm text-muted">{t(next.afterApproval ? 'cards.checkWhenLive' : next.withOurTeam ? 'cards.withOurTeam' : 'cards.checkingNote')}</span>}
         {opens && <span className="text-sm font-semibold text-link">{t('cards.seeMore')}</span>}
       </span>
       {opens && (

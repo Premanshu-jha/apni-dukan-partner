@@ -229,5 +229,9 @@
   "whyPhotoUNSURE": "we couldn't be sure it's right to show.",
   "whyWordsUNSURE": "we couldn't be sure it's right to show.",
   "whyPhotoOTHER": "it isn't right to show on a card.",
-  "whyWordsOTHER": "it isn't right to show on a card."
+  "whyWordsOTHER": "it isn't right to show on a card.",
+  "priceInWords": "Prices and discounts go in Offers. There customers also see your lowest price of the last 30 days.",
+  "checkWhenLive": "We check it when your salon is live.",
+  "whyPhotoPRICE": "prices and discounts go in Offers.",
+  "whyWordsPRICE": "prices and discounts go in Offers."
 }

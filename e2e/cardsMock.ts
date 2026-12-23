@@ -109,6 +109,8 @@ export class MockCards {
     if (refused) kept.next.refused = refused
     else this.kept[kind] = { card: kept.next.card, on: kept.next.on, takenOff: null }
   }
+  /** The salon was never approved: what waits is looked at when it is live */
+  afterApproval = false
   /** The GET fails (503) this many times */
   down = 0
   kept: Record<MockCardKind, Kept> = { NEXT_VISIT: { card: null, on: false, takenOff: null }, BIRTHDAY: { card: null, on: false, takenOff: null } }
@@ -166,6 +168,7 @@ export class MockCards {
             ? {
                 state: next.refused ? 'REFUSED' : 'CHECKING',
                 withOurTeam: next.asked,
+                afterApproval: this.afterApproval,
                 goesOn: next.on,
                 refused: next.refused,
                 canAsk: Boolean(next.refused) && !next.asked,
@@ -240,6 +243,7 @@ export class MockCards {
     if (words.length > 100) return fail(400, 'VALIDATION_FAILED', { words: 'size must be between 1 and 100' })
     if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(words)) return fail(400, 'CARD_WORDS_PHONE')
     if (/https?:|www\.|\.(com|in|net|org)\b|\S@\S/i.test(words)) return fail(400, 'CARD_WORDS_LINK')
+    if (/₹\s*\d|\d\s*%|\b(free|off|only\s+\d)/i.test(words)) return fail(400, 'CARD_WORDS_PRICE')
     if (kind === 'BIRTHDAY' && (body.showPhone || body.link)) return fail(400, 'VALIDATION_FAILED', { showPhone: 'not on a birthday card' })
     if (design === 0 && !sent.includes(String(body.photoFileId))) return fail(400, 'CARD_PICTURE_GONE')
     if (design !== 0 && body.photoFileId && !this.photos.some((p) => p.fileId === body.photoFileId)) return fail(400, 'PHOTO_NOT_APPROVED')

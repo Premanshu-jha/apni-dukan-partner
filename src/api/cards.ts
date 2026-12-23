@@ -41,6 +41,8 @@ export type CardPart = 'PICTURE' | 'WORDS'
 export interface NextCard {
   state: 'CHECKING' | 'REFUSED'
   withOurTeam: boolean
+  /** The salon was never approved: nobody looks till it is live */
+  afterApproval?: boolean
   /** false: he stopped the card meanwhile */
   goesOn: boolean
   refused: { part: CardPart; reason: string } | null

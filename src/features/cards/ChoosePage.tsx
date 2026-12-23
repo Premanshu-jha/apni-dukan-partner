@@ -160,7 +160,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   }, [draft, unsent, sending, shop.id, kind])
 
   const typed = !quiet && draft.mine ? lineProblem(draft.words) : null
-  const refused = isApiError(error, 'CARD_WORDS_PHONE') ? 'phone' : isApiError(error, 'CARD_WORDS_LINK') ? 'link' : null
+  const refused = isApiError(error, 'CARD_WORDS_PHONE') ? 'phone' : isApiError(error, 'CARD_WORDS_LINK') ? 'link' : isApiError(error, 'CARD_WORDS_PRICE') ? 'price' : null
   const problem = typed ?? refused
 
   async function save() {
@@ -239,6 +239,15 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           </Button>
         )}
       </>
+    ) : problem === 'price' ? (
+      <>
+        <p role="alert" className="mb-2 text-sm text-bad">
+          {t('cards.priceInWords')}
+        </p>
+        <Button className="w-full" onClick={() => navigate('/salon/offers/new', { state: { from: location.pathname } })}>
+          {t('dash.makeOffer')}
+        </Button>
+      </>
     ) : problem === 'link' ? (
       <>
         <p role="alert" className="mb-2 text-sm text-bad">
@@ -277,6 +286,11 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             >
               {t(refusedBefore.part === 'WORDS' ? 'cards.writeOther' : 'cards.pickAnother')}
             </Button>
+            {refusedBefore.reason === 'PRICE' && (
+              <Button variant="ghost" className="w-full" onClick={() => navigate('/salon/offers/new', { state: { from: location.pathname } })}>
+                <span className="text-link">{t('dash.makeOffer')}</span>
+              </Button>
+            )}
           </div>
         )}
         {unsent && (

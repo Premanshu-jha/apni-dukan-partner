@@ -411,11 +411,18 @@ test("the salon's own line (Grow, the owner): the whole message live, a link or 
   await box.fill('Call 98480 12345 for offers')
   await expect(comeBack.getByText("Take out the phone number (or the 6 or more digits): messages can't carry one.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save the lines' })).toBeDisabled()
+  // A price is the backend's to spot: said under that line, with the way to Offers, and the words kept
+  await box.fill('Head massage 50% off')
+  await page.getByRole('button', { name: 'Save the lines' }).click()
+  await expect(comeBack.getByText('Prices and discounts go in Offers.', { exact: false })).toBeVisible()
+  await expect(comeBack.getByRole('button', { name: 'Make an offer' })).toBeVisible()
+  await expect(box).toHaveValue('Head massage 50% off')
   await box.fill('Ask for our monsoon offer!')
   await expect(comeBack.getByText('Book your next visit in a few taps. Ask for our monsoon offer!', { exact: false })).toBeVisible()
   await expect(box).toHaveAttribute('maxlength', '100')
   await page.getByRole('button', { name: 'Save the lines' }).click()
   await expect(page.getByText('Saved. It goes with every message from now on', { exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Make an offer' })).toHaveCount(0)
   expect(api.calls.filter((c) => c.path === '/api/v1/salon/message-lines' && c.method === 'PUT').at(-1)!.body).toEqual({ comeBack: 'Ask for our monsoon offer!' })
   expect(api.messageLines).toEqual({ comeBack: 'Ask for our monsoon offer!', birthday: null })
   // Removed: "" takes it off

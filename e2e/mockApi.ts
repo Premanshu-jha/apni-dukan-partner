@@ -2679,6 +2679,7 @@ export class MockApi {
           const v = body[k]
           if (v === undefined || v === null) continue
           const typed = String(v)
+          if (/₹\s*\d|\d\s*%|\bfree\b/i.test(typed)) return fail(400, 'LINE_PRICE', 'A price or a discount.', { field: k })
           if (!typed.trim()) {
             next[k] = null
             continue
