@@ -8,7 +8,7 @@ import { messageOf } from '../../api/errors'
 import { Banner, Button, Card, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { can } from '../../lib/roles'
 import { useLanguage, useT } from '../../i18n'
-import { offerWhat, offerWhen } from './offerText'
+import { offerPrices, offerTitle, offerWhat, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { OfferResultLine } from '../pro/OfferResult'
@@ -45,13 +45,13 @@ export function Offers() {
   return (
     // Back where it was opened from (the Salon tab, More), else More
     <Page back={cameFrom(location, '/more')} title={t('offers.title')}>
-      <FirstTimeHint screen="offers" text={owner ? t('guide.hintOffers', { new: t('guide.quoted', { text: t('offers.newOffer') }) }) : t('guide.hintOffersHelper')} />
+      <FirstTimeHint screen="offers" text={owner ? t('guide.hintMakeOffer', { new: t('guide.quoted', { text: t('offers.newOffer') }) }) : t('guide.hintOffersHelper')} />
       <p className="text-sm text-muted">
         {t('offers.intro')}
       </p>
       {published !== undefined && (
         <Banner tone="good">
-          {t('offers.published', { count: published })}
+          {published === 0 ? t('offers.publishedNoMessage') : t('offers.published', { count: published })}
         </Banner>
       )}
       {owner && (
@@ -117,13 +117,13 @@ function OfferItem({ o, names, owner }: { o: OwnerOffer; names: Map<string, stri
     <li>
       <Card className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <p className={`text-lg font-semibold ${o.state === 'ENDED' || o.endedAt || ended ? '' : 'text-accent'}`}>{t('offers.percentOff', { percent: o.offer.percentOff })}</p>
+          <p className={`text-lg font-semibold ${o.state === 'ENDED' || o.endedAt || ended ? '' : 'text-accent'}`}>{offerTitle(o.offer)}</p>
           <Pill tone={state.tone} wrap>{o.endedAt ? t('offers.endedEarly') : t(state.text)}</Pill>
         </div>
-        <p className="text-sm">{offerWhat(o.offer, names)}</p>
+        <p className="text-sm">{offerPrices(o.offer) ?? offerWhat(o.offer, names)}</p>
         <p className="text-sm text-muted">{offerWhen(o.offer)}</p>
         <p className="text-sm text-muted">
-          {t('offers.sentTo', { count: o.notified })} · {t('offers.bookings', { count: o.bookings })}
+          {o.notified === 0 ? t('offers.noMessage') : t('offers.sentTo', { count: o.notified })} · {t('offers.bookings', { count: o.bookings })}
         </p>
         {/* Pro: "Did my offer work?" on an ended offer (O01, O02) */}
         {o.state === 'ENDED' && <OfferResultLine offerId={o.offer.id} />}

@@ -13,6 +13,7 @@ import { useShop } from '../../api/shop'
 import { SentBack, Steps } from './Register'
 import { shopAsk } from './TeamReasons'
 import { serviceName } from '../../lib/serviceName'
+import { PriceRight, underHalfOf, type UnderHalf } from '../setup/PriceRight'
 
 /** One line of the list: a service from the catalog (ticked or not) or one the owner typed in. */
 export interface Row {
@@ -104,6 +105,9 @@ export function RegisterServices() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
+  // Prices under half he has said are right (row key → price as typed), and the one being asked about
+  const [confirmed, setConfirmed] = useState<Record<string, string>>({})
+  const [ask, setAsk] = useState<(UnderHalf & { key: string; rupees: string }) | null>(null)
 
   if (services.isPending || catalog.isPending) return <Loading />
   // Only when nothing was read: a failed background refresh keeps the page (and what was typed)
@@ -126,7 +130,7 @@ export function RegisterServices() {
   const setField = (key: string, k: keyof ServiceForm, v: string | boolean | null) =>
     change(key, (r) => ({ ...r, ticked: true, form: { ...r.form, [k]: v } }))
 
-  async function save() {
+  async function save(yes: Record<string, string> = confirmed) {
     setTouched(true)
     setError(null)
     if (ticked.length === 0) {
@@ -137,12 +141,20 @@ export function RegisterServices() {
     if (problem) return
     setBusy(true)
     try {
-      await setupApi.addServices(ticked.map((r) => serviceIn(r.form)))
+      await setupApi.addServices(ticked.map((r) => ({ ...serviceIn(r.form), priceChecked: yes[r.key] === r.form.rupees })))
+      setAsk(null)
       setRows(null)
       setTouched(false)
       await qc.invalidateQueries({ queryKey: salonKeys.services })
       navigate('/register/hours')
     } catch (e) {
+      const under = underHalfOf(e, '')
+      const row = under ? ticked[under.index] : undefined
+      if (under && row) {
+        setAsk({ ...under, name: under.name || row.form.name, key: row.key, rupees: row.form.rupees })
+        return
+      }
+      setAsk(null)
       setError(batchMessage(e, ticked.map((r) => r.form.name.trim())))
       if (isApiError(e, 'SERVICE_NAME_TAKEN')) {
         // Saved already (a retry after a lost reply) or on another phone: start the list again from what is saved,
@@ -255,9 +267,25 @@ export function RegisterServices() {
       </Button>
       {touched && problem && <Banner tone="warn">{problem}</Banner>}
       {error && <Banner tone="bad">{error}</Banner>}
-      <Button busy={busy} onClick={save}>
+      {ask && ticked.some((r) => r.key === ask.key && r.form.rupees === ask.rupees) ? (
+        <PriceRight
+          ask={ask}
+          busy={busy}
+          onYes={() => {
+            const yes = { ...confirmed, [ask.key]: ask.rupees }
+            setConfirmed(yes)
+            void save(yes)
+          }}
+          onChange={() => {
+            setAsk(null)
+            document.getElementById(`${ask.key}-price`)?.focus()
+          }}
+        />
+      ) : (
+      <Button busy={busy} onClick={() => save()}>
         {ticked.length ? t('register.saveServices', { count: ticked.length }) : t('common.continue')}
       </Button>
+      )}
       {editing && <ServiceSheet service={services.data.find((x) => x.id === editing.id) ?? editing} onClose={() => setEditing(null)} />}
     </Page>
   )
