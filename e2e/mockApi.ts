@@ -874,6 +874,8 @@ export class MockApi {
     return {
       id: 'shop1',
       shopCode: 10234,
+      // A salon's short link code; a kirana has none
+      linkCode: (over.type ?? 'SALON') === 'SALON' ? 'k7m2p9x' : null,
       name: 'Shine Unisex Salon',
       ownerName: 'Ravi Kumar',
       addressLine: 'Shop 12, Kondapur Main Road',

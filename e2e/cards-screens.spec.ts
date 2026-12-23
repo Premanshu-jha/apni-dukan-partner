@@ -212,5 +212,5 @@ test('WhatsApp Status: the picture goes to the share sheet with the salon link i
   expect(sent).toHaveLength(1)
   expect(sent[0].type).toBe('image/png')
   expect(sent[0].size).toBeGreaterThan(10_000)
-  expect(sent[0].text).toMatch(/on Clozest\. Book your time before you come: https:\/\/.*\/salons\//)
+  expect(sent[0].text).toMatch(/on Clozest\. Book your time before you come: https:\/\/clozest\.in\/s\/k7m2p9x$/)
 })

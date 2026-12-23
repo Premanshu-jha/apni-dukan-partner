@@ -3,7 +3,7 @@ import { BarcodeFormat, BinaryBitmap, DecodeHintType, HybridBinarizer, MultiForm
 import sharp from 'sharp'
 import { atSalon, expect, signedIn, test } from './helpers'
 
-const LINK = 'https://clozest.in/salons/shop1'
+const LINK = 'https://clozest.in/s/k7m2p9x'
 const MESSAGE = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
 const hi = JSON.parse(readFileSync(new URL('../src/i18n/hi/share.json', import.meta.url), 'utf8')) as Record<string, string>
 
@@ -131,10 +131,10 @@ test('paused: said, and one tap back to Today to start bookings again', async ({
 test('in Hindi: the page, the WhatsApp message and the poster are all in Hindi', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.user.language = 'hi'
-  // A real salon's id (a UUID): a longer link, a bigger code, still read
+  // A backend from before short links, and a real salon's id (a UUID): the long link, a bigger code, still read
   const id = '7c9e6679-7425-40de-944b-e07fc1f2b0a4'
   const LINK = `https://clozest.in/salons/${id}`
-  api.approvedSalon('OWNER', { id })
+  api.approvedSalon('OWNER', { id, linkCode: undefined })
   await page.goto('/salon/share')
   await expect(page.getByRole('heading', { name: hi.title })).toBeVisible()
   const message = hi.message.replace('{salon}', 'Shine Unisex Salon').replace('{link}', LINK)

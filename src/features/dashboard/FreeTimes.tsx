@@ -9,6 +9,7 @@ import { shareTextInApp } from '../../lib/appShare'
 import { BUSINESS } from '../../lib/business'
 import { isApp } from '../../lib/platform'
 import { useOnline } from '../../lib/useOnline'
+import { salonLink } from '../share/link'
 import { dayMonth, dayMonthLong, partOfDay } from './dashText'
 
 const PARTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as const
@@ -49,7 +50,8 @@ export function FreeTimes() {
   const full = (d: FreeDay) =>
     d.kind === 'TODAY' ? t('dash.freeFullToday') : d.kind === 'TOMORROW' ? t('dash.freeFullTomorrow') : t('dash.freeFull', { day: quiet(d, dayMonthLong) })
 
-  const link = day ? `${BUSINESS.customerSite}${day.link}` : ''
+  // The short link when the salon has a code; an older backend's own path otherwise
+  const link = !day ? '' : shop.linkCode ? salonLink(shop, day.date) : `${BUSINESS.customerSite}${day.link}`
   const message = day ? `${words(day)} ${link}\n${shop.name}, ${shop.area}` : ''
   // The next day that still has something free, for the button under a full one
   const other = day && !day.free ? all.find((d) => d.free) : undefined

@@ -97,7 +97,11 @@ beforeEach(() => {
 
 describe('the salon link', () => {
   it('is the customer app’s salon page, and WhatsApp gets the whole message', () => {
-    expect(salonLink('shop1')).toBe(LINK)
+    expect(salonLink({ id: 'shop1' })).toBe(LINK)
+    expect(salonLink({ id: 'shop1', linkCode: null })).toBe(LINK)
+    expect(salonLink({ id: 'shop1', linkCode: 'k7m2p9x' })).toBe('https://clozest.in/s/k7m2p9x')
+    expect(salonLink({ id: 'shop1', linkCode: 'k7m2p9x' }, '2026-12-29')).toBe('https://clozest.in/s/k7m2p9x?day=2026-12-29')
+    expect(salonLink({ id: 'shop1' }, '2026-12-29')).toBe(`${LINK}?day=2026-12-29`)
     expect(whatsappHref('Book at A & B: https://x.in/s?1')).toBe('https://wa.me/?text=Book%20at%20A%20%26%20B%3A%20https%3A%2F%2Fx.in%2Fs%3F1')
   })
 
@@ -157,7 +161,7 @@ describe('the poster\'s layout: everything ends above the link line', () => {
     ['as drawn', (text, size) => letters(text) * size * (/[\u0900-\u0DFF]/.test(text) ? 0.72 : 0.56)],
     ['wide', (text, size) => letters(text) * size * 0.9],
   ]
-  const link = salonLink('5f0c6f0e-3b7a-4d2e-9c55-2a8f4f1d9e01')
+  const link = salonLink({ id: '5f0c6f0e-3b7a-4d2e-9c55-2a8f4f1d9e01' })
   const modules = QRCode.create(link, { errorCorrectionLevel: 'Q' }).modules.size
 
   function check(layout: PosterLayout, label: string) {

@@ -898,6 +898,14 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — short salon links (the backend and the website go live first)
+
+- A salon's link is now `clozest.in/s/<code>` (the backend's `linkCode`) wherever the app shares it: "Share your
+  salon", the counter poster's QR, the WhatsApp Status card and "Share free times". With an older backend it stays
+  `clozest.in/salons/<id>`. Links and posters already out keep working.
+- **Share free times** says "See them and book yours" again, and that the link shows what is free: the salon's web page
+  shows that day's free times.
+
 ### Unreleased — salon cards (needs backend `feat/part-c-cards-2026-12`; the backend goes live first)
 
 - New: "My own card" on the Salon tab: choose a card for reminders and birthday wishes, put it on WhatsApp Status,

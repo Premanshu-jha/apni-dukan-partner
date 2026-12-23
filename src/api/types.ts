@@ -88,6 +88,8 @@ export type ShopRole = 'OWNER' | 'HELPER' | 'BARBER'
 export interface Shop {
   id: string
   shopCode: number
+  /** A salon's short link: clozest.in/s/{linkCode}. Null for a kirana; missing from an older backend. */
+  linkCode?: string | null
   name: string
   ownerName: string
   addressLine: string
