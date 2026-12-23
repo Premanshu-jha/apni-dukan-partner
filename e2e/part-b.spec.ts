@@ -48,10 +48,10 @@ test('the quiet time: share its free times (the link for that day), or an offer 
   await expect(busy(page)).toContainText('Next quiet time: Tuesday')
   await expect(busy(page)).toContainText('1 PM to 3 PM')
   await busy(page).getByRole('button', { name: 'Share free times' }).click()
-  await expect(page.getByText(/We have free times on \w+day morning, \d/)).toBeVisible()
+  await expect(page.getByText(/We have free times on \w+day, \d/)).toBeVisible()
   await page.getByRole('button', { name: 'Copy the words and link' }).click()
   await expect(page.getByText('Copied. Paste it where you like.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/salons\/shop-1\?day=\d{4}-\d{2}-\d{2}/)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/https:\/\/clozest\.in\/s\/k7m2p9x\?day=\d{4}-\d{2}-\d{2}\n/)
   await expectOrangePlacement(page)
   await page.getByRole('button', { name: 'Today' }).click()
   await expect(page.getByText('We have free times today.', { exact: false })).toBeVisible()
@@ -64,6 +64,13 @@ test('the quiet time: share its free times (the link for that day), or an offer 
   await expect(page.getByLabel('Last day')).toHaveValue(quiet.date.split('-').reverse().join('/'))
   await expect(page.getByLabel('From', { exact: true })).toHaveValue('13:00')
   await expect(page.getByLabel('Until', { exact: true })).toHaveValue('15:00')
+})
+
+test('a backend from before short links: the free times message carries the long link', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  delete (api.shop as Record<string, unknown>).linkCode
+  await page.goto('/salon/free-times')
+  await expect(page.getByText(/https:\/\/clozest\.in\/salons\/shop-1\?day=\d{4}-\d{2}-\d{2}/)).toBeVisible()
 })
 
 test('a full day, a closed day skipped, an offer there already, and paused bookings', async ({ page, context, api }) => {

@@ -35,7 +35,7 @@
   "from": "தொடக்கம்",
   "until": "முடிவு",
   "insideHours": "உங்கள் திறந்திருக்கும் நேரத்துக்குள்: {hours}",
-  "daysRange": "{first} முதல் {last}",
+  "daysRange": "{first} முதல் {last} வரை",
   "hoursRange": "{days}, {open} முதல் {close} வரை",
   "insideHoursNotSet": "உங்கள் திறந்திருக்கும் நேரத்துக்குள்: இன்னும் அமைக்கவில்லை",
   "setOpeningHours": "திறந்திருக்கும் நேரத்தை அமையுங்கள்",

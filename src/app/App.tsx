@@ -1,3 +1,8 @@
+import { lazy, Suspense } from 'react'
+import { CardPage, DonePage } from '../features/cards/CardPage'
+import { CardsPage } from '../features/cards/CardsPage'
+import { ChoosePage } from '../features/cards/ChoosePage'
+import { LookPage } from '../features/cards/LookPage'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
@@ -99,9 +104,13 @@ function NotFound() {
   )
 }
 
+/* The salon cards' test page, only in development and test builds (cards/TestPage.tsx) */
+const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy(() => import('../cards/TestPage')) : null
+
 export function App() {
   return (
     <Routes>
+      {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
       <Route element={<Bare />}>
         <Route element={<SignedOutOnly />}>
           {/* The first screen on a phone where no language was chosen yet: the language, then sign-in in it */}
@@ -267,6 +276,12 @@ export function App() {
                 <Route path="/salon/offers/new" element={<NewOffer />} />
                 <Route path="/salon/new-customers" element={<NewCustomers />} />
                 <Route path="/salon/free-times" element={<FreeTimes />} />
+                {/* "My own card": the salon's cards with its reminders and birthday wishes */}
+                <Route path="/salon/cards" element={<CardsPage />} />
+                <Route path="/salon/cards/:kind" element={<CardPage />} />
+                <Route path="/salon/cards/:kind/choose" element={<ChoosePage />} />
+                <Route path="/salon/cards/:kind/done" element={<DonePage />} />
+                <Route path="/salon/cards/:kind/look" element={<LookPage />} />
               </Route>
               </Route>
             </Route>

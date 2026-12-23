@@ -9,6 +9,7 @@ import { shareTextInApp } from '../../lib/appShare'
 import { BUSINESS } from '../../lib/business'
 import { isApp } from '../../lib/platform'
 import { useOnline } from '../../lib/useOnline'
+import { salonLink } from '../share/link'
 import { dayMonth, dayMonthLong, partOfDay } from './dashText'
 
 const PARTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as const
@@ -44,12 +45,18 @@ export function FreeTimes() {
   }
   const chip = (d: FreeDay) =>
     d.kind === 'TODAY' ? t('dash.freeToday') : d.kind === 'TOMORROW' ? t('dash.freeTomorrow') : quiet(d, dayMonth)
+  // The link shows the whole day's free times, so the message names the day alone, not the quiet hours
+  const wholeDay = (d: FreeDay) => {
+    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d.date}T06:00:00Z`))
+    return t('dash.freeWholeDay', { day: t(`dash.dayFull${weekday}`), date: dayMonthLong(d.date) })
+  }
   const words = (d: FreeDay) =>
-    d.kind === 'TODAY' ? t('dash.freeMsgToday') : d.kind === 'TOMORROW' ? t('dash.freeMsgTomorrow') : t('dash.freeMsg', { day: quiet(d, dayMonthLong) })
+    d.kind === 'TODAY' ? t('dash.freeMsgToday') : d.kind === 'TOMORROW' ? t('dash.freeMsgTomorrow') : t('dash.freeMsg', { day: wholeDay(d) })
   const full = (d: FreeDay) =>
     d.kind === 'TODAY' ? t('dash.freeFullToday') : d.kind === 'TOMORROW' ? t('dash.freeFullTomorrow') : t('dash.freeFull', { day: quiet(d, dayMonthLong) })
 
-  const link = day ? `${BUSINESS.customerSite}${day.link}` : ''
+  // The short link when the salon has a code; an older backend's own path otherwise
+  const link = !day ? '' : shop.linkCode ? salonLink(shop, day.date) : `${BUSINESS.customerSite}${day.link}`
   const message = day ? `${words(day)} ${link}\n${shop.name}, ${shop.area}` : ''
   // The next day that still has something free, for the button under a full one
   const other = day && !day.free ? all.find((d) => d.free) : undefined

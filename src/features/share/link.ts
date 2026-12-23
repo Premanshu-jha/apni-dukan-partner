@@ -2,12 +2,14 @@ import type { ServiceItem, ShopStatus, Staff } from '../../api/types'
 import { BUSINESS } from '../../lib/business'
 
 /**
- * The salon's own page in the customer app (clozest.in/salons/<shop id>): what the owner sends to his customers and
- * what the counter poster's QR opens. The customer app's route is /salons/:id (its App.tsx); someone signed out who
- * opens it is sent to sign-in and brought back to this salon afterwards (its SignedIn guard keeps the address).
+ * The salon's own link: what the owner sends to his customers and what the counter poster's QR opens. The short one
+ * (clozest.in/s/<linkCode>) when the backend gives a code, else clozest.in/salons/<shop id> (an older backend). Both
+ * open the salon's web page, whose button opens the customer app on the salon; the long one also opens in the app
+ * straight away. `day` ("2026-12-29") shows that day's free times.
  */
-export function salonLink(shopId: string): string {
-  return `${BUSINESS.customerSite}/salons/${encodeURIComponent(shopId)}`
+export function salonLink(shop: { id: string; linkCode?: string | null }, day?: string): string {
+  const path = shop.linkCode ? `/s/${encodeURIComponent(shop.linkCode)}` : `/salons/${encodeURIComponent(shop.id)}`
+  return `${BUSINESS.customerSite}${path}${day ? `?day=${encodeURIComponent(day)}` : ''}`
 }
 
 /**

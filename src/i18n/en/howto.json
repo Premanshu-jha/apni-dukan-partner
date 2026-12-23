@@ -105,5 +105,9 @@
   "kHelperQ": "How do I add a helper?",
   "kHelperA": "Open {more} › “{team}” › “{invite}”: type their mobile number and send. They sign in to the Clozest Partner app with that number and accept.",
   "kLicencesQ": "Where do I add my FSSAI or trade licence?",
-  "kLicencesA": "Open {more} › “{licences}”. Take a clear photo of the whole licence, or upload its PDF. We check it and say here if anything needs fixing."
+  "kLicencesA": "Open {more} › “{licences}”. Take a clear photo of the whole licence, or upload its PDF. We check it and say here if anything needs fixing.",
+  "ownCardQ": "How do I send my own card?",
+  "ownCardA": "{salon} tab › “{card}”. Tap “{choose}”, or “{change}” on a card you have. Pick a ready card or “{own}” for your photo, then tap “{use}”. A new photo is checked first.",
+  "photoRefusedQ": "Why was my photo refused?",
+  "photoRefusedA": "{salon} tab › “{card}” shows the reason under the card, for example too dark, or a phone number in it. Tap “{another}”. If you think we are wrong, tap “{mistake}” and a person looks."
 }

@@ -1,3 +1,4 @@
+import { MockCards } from './cardsMock'
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
@@ -400,6 +401,8 @@ export class MockApi {
   freeDays: Json | null = null
   /** The salon's own lines in its in-app come-back reminders and birthday wishes (salon_message_lines). */
   messageLines: { comeBack: string | null; birthday: string | null } = { comeBack: null, birthday: null }
+  /** "My own card" (part C): the cards saved. cardsMissing: a backend from before them (no such call). */
+  cards = new MockCards()
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -871,6 +874,8 @@ export class MockApi {
     return {
       id: 'shop1',
       shopCode: 10234,
+      // A salon's short link code; a kirana has none
+      linkCode: (over.type ?? 'SALON') === 'SALON' ? 'k7m2p9x' : null,
       name: 'Shine Unisex Salon',
       ownerName: 'Ravi Kumar',
       addressLine: 'Shop 12, Kondapur Main Road',
@@ -2645,6 +2650,14 @@ export class MockApi {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
       return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
     }
+    // SalonCards (part C): the owner only
+    if (p === '/salon/cards' || p.startsWith('/salon/cards/')) {
+      if (this.cards.missing) return fail(404, 'NOT_FOUND', 'Not found')
+      if (!owner) return fail(403, 'OWNER_ONLY', 'Only the salon owner can change this.')
+      const plan = this.subscription ? this.plansView().plan : 'START'
+      const answer = this.cards.handle(method, p, body, plan !== 'START', String(this.shop!.status), this.files.filter((f) => f.purpose === 'CARD_PHOTO').map((f) => String(f.id)))
+      return answer.status === 200 ? ok(200, answer.json) : ok(answer.status, answer.json)
+    }
     // SalonWhatsApp.messageLines / setMessageLines: owner and helpers read; the owner sets, on Grow or Pro
     if (p === '/salon/message-lines') {
       const plan = this.subscription ? this.plansView().plan : 'START'
@@ -2666,6 +2679,7 @@ export class MockApi {
           const v = body[k]
           if (v === undefined || v === null) continue
           const typed = String(v)
+          if (/₹\s*\d|\d\s*%|\bfree\b/i.test(typed)) return fail(400, 'LINE_PRICE', 'A price or a discount.', { field: k })
           if (!typed.trim()) {
             next[k] = null
             continue

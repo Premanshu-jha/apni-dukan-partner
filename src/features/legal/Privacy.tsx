@@ -31,6 +31,7 @@ export function Privacy() {
         <ul>
           <li>{t('privacy.collectAccount')}</li>
           <li>{t('privacy.collectSalon')}</li>
+          <li>{t('privacy.collectCards')}</li>
           <li>{t('privacy.ownerSees')}</li>
           <li>{t('privacy.collectWork')}</li>
           <li>{t('privacy.collectPayments')}</li>
@@ -44,8 +45,10 @@ export function Privacy() {
           <li>{t('privacy.why1')}</li>
           <li>{t('privacy.why2')}</li>
           <li>{t('privacy.why3')}</li>
+          <li>{t('privacy.why4')}</li>
         </ul>
         <p>{t('privacy.whyCustomers')}</p>
+        <p>{t('privacy.publicPage')}</p>
       </Section>
 
       <Section title={t('privacy.shareTitle')}>
@@ -55,6 +58,7 @@ export function Privacy() {
           <li>{t('privacy.shareHosting')}</li>
           <li>{t('privacy.shareGoogle')}</li>
           <li>{t('privacy.shareOsm')}</li>
+          <li>{t('privacy.shareAi')}</li>
           <li>{t('privacy.shareWhatsApp')}</li>
           <li>{t('privacy.sharePayments')}</li>
         </ul>
@@ -64,12 +68,14 @@ export function Privacy() {
 
       <Section title={t('privacy.customersTitle')}>
         <p>{t('privacy.customers')}</p>
+        <p>{t('privacy.cardTotals')}</p>
       </Section>
 
       <Section title={t('privacy.keepTitle')}>
         <p>{t('privacy.keepOpen')}</p>
         <p>{t('privacy.keepClose', where)}</p>
         <p>{t('privacy.keepLocked')}</p>
+        <p>{t('privacy.keepCards')}</p>
         <p>{t('privacy.keepChat')}</p>
         <p>{t('privacy.keepDirect')}</p>
         <p>{t('privacy.keepLog')}</p>

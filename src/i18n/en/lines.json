@@ -24,5 +24,6 @@
   "birthdayBody": "Wishes from {salon}, on Clozest.{line}",
   "needPlan": "Adding or changing this line needs Clozest Grow or Pro. You can take it off.",
   "needPlanRow": "Needs Grow or Pro. You can take it off",
-  "taken": "The line is taken off."
+  "taken": "The line is taken off.",
+  "priceInLine": "Prices don't go in the message. Customers see them on your salon's page. For a discount, make an offer."
 }

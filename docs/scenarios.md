@@ -622,6 +622,7 @@ Test letters in rows 532–577: **E** = e2e/help-everywhere.spec.ts, **O** = e2e
 | 576 | More tab | Kirana More (switch on) | – | Help card right under the shop card (as a salon's), writing about the screen before More, with the answers link | — | e2e kirana-fixes "a kirana's screens have Help too… More's help card…" | OK-tested |
 | 577 | More tab | "Write to support" on More | – | the form at once (as before) | — | O "More → Write to support" | OK-tested |
 | 578 | Finding it and sharing the link | Owner, first time, looks for "how do I get customers" | GET /shops/me APPROVED | Setup's first row "Share your salon · Send your link on WhatsApp, or print a poster"; also on More | — | e2e share.spec "the owner finds…" | OK-tested |
+| 578a | Finding it and sharing the link | The salon has a short link code; a backend from before it | `GET /shops/me` `linkCode` | Message, copy, poster QR, WhatsApp Status and Share free times carry `clozest.in/s/<code>` (with `?day=` for free times); without a code `clozest.in/salons/<id>`. The website must serve `/s/` before this app goes out | — | unit share.test; e2e share.spec, part-b "the quiet time…", "a backend from before short links…" | OK-tested |
 | 579 | Finding it and sharing the link | Helper | APPROVED, myRole HELPER | Same first row in Setup, same page | — | e2e "a helper finds it first in Setup" | OK-tested |
 | 580 | Finding it and sharing the link | Barber (no Setup tab) | APPROVED, myRole BARBER | "Share your salon" on More; full page (link + poster); Back goes to More | — | e2e "a barber finds it under More…" | OK-tested |
 | 581 | Finding it and sharing the link | Share on WhatsApp | none (built on the phone) | wa.me link with "Book your time at {salon} on Clozest, no waiting at the salon: {link}" in the app's language, opens in a new tab/WhatsApp | — | unit + e2e (href checked) | OK-tested |
@@ -1218,7 +1219,7 @@ The Salon tab's second row opens Customers (`src/features/customers/Customers.ts
 
 | # | Journey | Scenario | API behaviour (status + code, from the code) | App behaviour (screen, from the code) | Backend test | App test | Verdict |
 |---|---|---|---|---|---|---|---|
-| C1 | Find it | The owner looks for who came | — | Salon tab: Customers second, under Share your salon, with "Who visits your salon, and when they last came"; the hint says "…and who comes to you" | — | e2e:customers "the owner finds Customers second…", guide.spec "first-time hints…" | OK-tested |
+| C1 | Find it | The owner looks for who came | — | Salon tab: Customers under Share your salon (and under My own card, where the backend has cards), with "Who visits your salon, and when they last came"; the hint says "…and who comes to you" | — | e2e:customers "the owner finds Customers…", guide.spec "first-time hints…" | OK-tested |
 | C2 | Find it | A helper / a barber | 200 / 403 `NOT_ALLOWED` | The same row and screen / no Salon tab; `/salon/customers` is behind `RoleOnly OWNER, HELPER` and asks nothing | CIT `onlyTheSalonsOwnerAndHelpers…` | e2e:customers "a helper sees…" (the helper hint names customers), "a barber is turned away…" | OK-tested |
 | C3 | List | Customers with pills, last visit, visits, usual services, a walk-in's number | 200, latest visit first | Rows with Regular / New / Walk-in, "Last visit 14 Dec · 7 visits", "Usually: Haircut, Beard trim" (at most 2), "Last time: …" after one visit, a walk-in's number | CIT `customersAreGrouped…` | e2e:customers "the owner finds…" | OK-tested |
 | C4 | List | An online customer's number | `phone: null`: with the setting off the backend doesn't even read it (backend 18.8, 18.38) | Never shown | CIT `customersAreGrouped…`, SCT `anOnlineCustomersNumber…` | e2e:customers "the owner finds…" (the mock nulls it as the backend does) | OK-tested |
@@ -1697,7 +1698,7 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | NC2 | Dashboard | Nobody new; first month; fewer than 5 use the app | `thisMonth: 0`, `lastMonth: null`, `fewerThan5` | Said in words, no number under 5 | — | e2e:part-b "nobody new…" | OK-tested |
 | NC3 | New on Clozest | More than 30; last month empty | `GET /salon/dashboard/new-customers` `more`, `afterStart`, `afterId` | Show more; "Nobody new last month."; a row opens the customer | — | e2e:part-b "New on Clozest…" | OK-tested |
 | NC4 | Dashboard | A backend from before part B | fields absent | No new card; saved line and "Run an offer" as before | — | e2e:part-b "a backend from before part B…" | OK-tested |
-| QT1 | Busy hours | Share free times | `GET /salon/dashboard/free-days` | Today, tomorrow, the quiet time (one chip when two are one date); "We have free times on {day}. Book yours in the Clozest app" with the link; "People need the Clozest app to book."; copy and share. Without internet it shows only if it was open before | — | e2e:part-b "the quiet time…" | OK-tested |
+| QT1 | Busy hours | Share free times | `GET /salon/dashboard/free-days` | Today, tomorrow, the quiet time (one chip when two are one date); "We have free times on {day}. See them here" (the day only, as the page shows it) with the short link for that day (clozest.in/s/<linkCode>?day=; an older backend: the backend's /salons/<id>?day=), whose web page shows that day's free times; "The link always shows what is free at that moment. Booked times go away by themselves."; copy and share. Without internet it shows only if it was open before | — | e2e:part-b "the quiet time…" | OK-tested |
 | QT2 | Share free times | Day full; bookings paused | `free: false`; `takingBookings: false` | Nothing to share, said; another free day offered, the quiet time too | — | e2e:part-b "a full day…", part-b-review "one date with two names…" | OK-tested |
 | QT3 | Busy hours | The quiet day is closed; an offer is there already | `closedOn`; `offerId` | Said; "See the offer" instead of "Make an offer" | — | e2e:part-b "a full day…" | OK-tested |
 | QT4 | New offer | From the quiet time | — | Day, hours and 10% filled in ("00:00" for midnight), a line says so; nothing is sent without the preview | — | e2e:part-b "the quiet time…", part-b-review "till midnight…" | OK-tested |
@@ -1708,3 +1709,73 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | OM4 | Offers | A price changed while the offer runs | `offer.prices` (fixed at publishing) against the services | A note: the offer price stays, and what customers still see | — | e2e:part-b-offers "a price changed…" | OK-tested |
 | OM5 | New offer | No open time left with today as the last day (409 NO_OPEN_TIME: over for today, or closed) | — | "There's no open time left today" with "Make it tomorrow" | — | e2e:part-b-offers, part-b-review "“Make it tomorrow” only…" | OK-tested |
 | OM6 | Offers | A backend from before part B | no `message` | Worded as before | — | e2e:part-b-offers "an older backend…" | OK-tested |
+
+## Salon cards — 2026-12-23
+
+The card drawings only (no server, no screen yet).
+
+| # | Where | What happens | API | What is seen | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| CD1 | Card | A good, ordinary or dark photo, any shape | — | Fills its place, cut at the sides or bottom; ordinary and dark ones toned; words below the face area | n/a (app only) | unit photo.test; e2e:cards "a portrait/dark photo…" | OK-tested |
+| CD2 | Card | Photo missing, tiny, blank or not loading | — | The drawn design, no "Made with AI"; the owner's own picture stays as it is | n/a (app only) | unit SalonCard.test; e2e:cards "a tiny/blank/none photo…" | OK-tested |
+| CD3 | Card | Very long name or one very long word; Telugu, Tamil, Hindi, Kannada | — | Wraps, then smaller letters; nothing cut, nothing on the face area | n/a (app only) | unit layout.test; e2e:cards "… salon names stay on every card" | OK-tested |
+| CD4 | Card | Phone text set to 130% | — | Words keep their places; the AI band grows | n/a (app only) | e2e:cards "words keep their places…"; Android web view enlargement untested on a device | OK-untested |
+| CD5 | Card | Photo marked as made with AI | — | A band under the photo, and inside the picture file, in the reader's language | n/a (app only) | unit SalonCard.test; e2e:cards | OK-tested |
+| CD6 | Picture file | Made with no internet | — | 1080 px wide PNG, card or Status shape | n/a (app only) | e2e:cards "… made with no internet" | OK-tested |
+| CD7 | Picture file | The photo's site gives no permission to read it | — | `PHOTO_NOT_READABLE`; no different card is made instead | n/a (app only) | — | OK-untested |
+| CD8 | Card | A design number this app doesn't know | — | The mirror design | n/a (app only) | unit rules.test | OK-tested |
+
+## Salon cards, the owner's screens — 2026-12-23
+
+Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, unit features/cards.
+
+| # | Where | What happens | API | What is seen | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| CS1 | Salon tab | Owner, backend with cards | `GET /salon/cards` | "My own card" under "Share your salon"; the old own-line row only while a saved line can still go out | part C | e2e "the Salon tab has My own card…" | OK-tested |
+| CS2 | Salon tab | Backend without cards | 404 | As before; `/salon/cards` goes home | — | e2e "an older backend…" | OK-tested |
+| CS3 | Salon tab | Helper or barber | 403 OWNER_ONLY | No row; the pages are owner only (route guard) | part C | — | OK-untested |
+| CS4 | Choose | Design, ready line, number, "Use this" | `PUT /salon/cards/{kind}` | "On"; next visit offers WhatsApp Status | part C | e2e "the Salon tab has My own card…" | OK-tested |
+| CS5 | Choose | Link: wrong site, Instagram name, YouTube | `POST /salon/cards/link`; 400 CARD_LINK | Said under the box; preview with advice; "Use this link" | part C | e2e "a link is read…" | OK-tested |
+| CS6 | Choose | Phone number or link in own words | 400 CARD_WORDS_PHONE, CARD_WORDS_LINK | Said above the button with one tap to fix | part C | e2e "own words…", unit cards | OK-tested |
+| CS7 | Choose | Back with changes | — | "Leave without saving?" | — | e2e "own words…" | OK-tested |
+| CS8 | Choose | No card yet, a line saved before | `GET /salon/message-lines` | The line is filled in as own words | — | e2e "the line written before…" | OK-tested |
+| CS9 | Choose | No approved photo; a photo too poor | `photos` empty | Drawn cards only (poor photo: drawn first), with the way to add a photo | part C | e2e "the line written before…", unit cards | OK-tested (poor photo: unit only) |
+| CS10 | Choose | No internet | — | "Use this" waits, and says why | — | e2e "offline while choosing" | OK-tested |
+| CS11 | Choose | Photo refused meanwhile, plan changed, card taken off | 400 PHOTO_NOT_APPROVED, 409 PLAN_FEATURE, 409 CARD_TAKEN_OFF | Said; the cards are read again | part C | — | OK-untested |
+| CS12 | Done | Put it on WhatsApp Status | — | Picture and the link to the share sheet; then "Open WhatsApp again" and "Done" | n/a (app only) | e2e "WhatsApp Status…" (browser share; the Android sheet not tried on a phone) | OK-tested |
+| CS13 | Card page | On: counts, stop, on again, take the link off | `PUT …/on`, `PUT` with link null | Counts as "10+", "Fewer than 5" below 5 | part C | e2e "a card's own page…" | OK-tested |
+| CS14 | Look | "See it as a customer" | no call to `/me/cards` | The salon page with the card, then full screen; nothing can be tapped | n/a | e2e "see it as a customer…" | OK-tested |
+| CS15 | My own card | Not live, off the app, reminders off, taken off, Start, failed to load | `state`, `canChoose` | Each said in words with its one button | part C | e2e "the states…" | OK-tested |
+| CS16 | My own card | Bookings paused, free trial | today's reads | Banners above the cards | — | — | OK-untested |
+
+## Salon cards, his own photo and words — 2026-12-23
+
+| # | Journey | Scenario | What the API answers | What the screen shows | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| OW1 | Choose | "My own": rules, camera or gallery, AI tick, "Use this" | `POST /files?purpose=CARD_PHOTO`, `PUT` design 0 | The photo whole; "We check a new photo first"; then "Checking your photo" | part C | e2e:cards-own "his own photo…" | OK-tested |
+| OW2 | My own card | Being checked, with or without an earlier card | `next.state CHECKING`, `withOurTeam` | The earlier card stays, or words only; "Don't use this photo"; read again every 15 s | part C | e2e:cards-own "his own photo…", "refused…" | OK-tested |
+| OW3 | My own card | Photo refused; words refused | `next.state REFUSED`, `refused.part/reason` | Why, and "Pick another photo" / "Write other words"; "Is this a mistake?" while `canAsk` | part C | e2e:cards-own "refused…", "words refused…" | OK-tested |
+| OW4 | Choose | Refused before, sent again | 409 `CARD_REFUSED` | The same reason, with the way out | part C | — | OK-untested |
+| OW5 | Choose | Network drops while sending; app closed | no answer | "Didn't finish sending. Your photo is still here." and "Send again", also after coming back | — | e2e:cards-own "no network while sending…" | OK-tested |
+| OW6 | Choose | "Stop sending" on a slow network | — | The upload stops; the photo and choices stay | — | — | OK-untested |
+| OW7 | Choose | Checking off | `own OFF`, 409 `CARD_CHECK_OFF` | No "My own", no "Write my own"; ready cards work | part C | e2e:cards-own "checking is off…" | OK-tested |
+| OW8 | Choose | Stopped; day or month limit | `own`, 409 `CARD_OWN_STOPPED`, 429 `CARD_CHECKS_LIMIT` | Said; ready cards work | part C | e2e:cards-own "stopped, and the day limit…" | OK-tested |
+| OW9 | Choose | Camera refused | — | In the app: how to turn it on, or "Pick one you have"; in a browser: what to do | — | e2e:cards-own "the camera refused…" (browser; the app's sheet untested on a device) | OK-untested |
+| OW10 | Choose | A photo the phone can't turn into a JPEG | — | "This photo's format can't be used…" | — | — | OK-untested |
+| OW11 | Choose | A price or a discount in his own words | — | Prices go in Offers, "Make an offer"; the words stay | — | e2e:cards-own "a price in his words" | OK |
+| OW12 | My own card | Refused because of a price | — | The reason, "Make an offer", and pick another | — | e2e:cards-own "refused for a price" | OK |
+| OW13 | My own card | Waiting, and the salon was never approved | — | "We check it when your salon is live." | — | e2e:cards-own "refused for a price" | OK |
+| OW14 | Your own line | A price or a discount in the line | — | Said under that line, "Make an offer"; the words stay | — | e2e:grow-pro-a "the salon's own line" | OK |
+| OW15 | Choose | Write other words or pick another photo after a refusal | — | Starts from what he sent: design, words, number, link; words box or photo sheet ready | — | e2e:cards-review "refused words", "a refused photo" | OK |
+| OW16 | Choose | Today's or month's limit, or stopped | — | Said when he taps My own or Write my own; a last-moment no stands above the button | — | e2e:cards-review "today's limit" | OK |
+| OW17 | Choose | Make an offer and back, or the app closed halfway | — | The whole draft is kept; My own card says a new card was started | — | e2e:cards-review "Make an offer and back" | OK |
+| OW18 | Choose | Salon photo slow to arrive | — | Cards open after 2 seconds | — | e2e:cards-review "a salon photo" | OK |
+| OW19 | My own card | With our team; after an answer | — | No wheel; focus on the card's name | — | e2e:cards-review "with our team" | OK |
+| OW20 | Card | Stop a card that shows his number | — | Says cards already sent keep it, with the switch | — | e2e:cards-review "stopping a card" | OK |
+| OW21 | My own card | Stopped card | — | Change beside Turn it on again; no line about when it is sent | — | e2e:cards-review "a stopped card" | OK |
+| OW22 | Preview | Back from the full card; an Instagram page | — | Returns to the salon page; the tile says Page | — | e2e:cards-review "the preview" | OK |
+| OW23 | A card taken off for its link, or as against our rules | The link left out and said; or nothing filled in | e2e:cards-review "taken off for its link…", "taken off as against our rules…" | OK-tested |
+| OW24 | Refused words sent again unchanged; stopped at the end; at the limit | The reason above the button; "Write to us" once; "Write my own" as the title | e2e:cards-review "refused words sent again…", "stopped at the end…", "at the limit…" | OK-tested |
+| OW25 | Being checked with the page open; he had stopped the card | Read again by itself; "It won't go out until you turn it on" | e2e:cards-review "while a photo is checked…" | OK-tested |
+| OW26 | Unsent photo: the AI tick after a restart; sign-out | The tick goes with it; nothing is left for the next person | e2e:cards-own "no network while sending…", unit own.test | OK-tested |
+

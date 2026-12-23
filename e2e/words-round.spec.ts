@@ -25,12 +25,12 @@ test('More: one place to write, no "My requests" link, and the words say replies
   await expect(page.getByText('resolve it within 7 days')).toBeVisible()
 })
 
-test('Privacy and Terms: chat files and emails are kept as said, no AI line, and the two Terms obligations', async ({ page }) => {
+test('Privacy and Terms: chat files and emails are kept as said, the check of cards is named, and the Terms obligations', async ({ page }) => {
   await page.goto('/privacy')
   await expect(page.getByText(/removed from Clozest 6 months after your request is resolved/)).toBeVisible()
   await expect(page.getByText(/Emails to our support are kept in our support mailbox \(Gmail\)/)).toBeVisible()
-  await expect(page.getByText(/Anthropic/)).toHaveCount(0)
+  await expect(page.getByText(/Anthropic, a company in the USA, for an automatic check of the pictures and words/)).toBeVisible()
   await page.goto('/terms')
   await expect(page.getByText(/Tick the WhatsApp box only when the customer has said yes/)).toBeVisible()
-  await expect(page.getByText(/is your salon's own words and your\s+responsibility/)).toBeVisible()
+  await expect(page.getByText(/add your own words, pictures and one social media link.*They are your\s+responsibility/)).toBeVisible()
 })

@@ -66,7 +66,7 @@ export function SharePage() {
 function Live() {
   const t = useT()
   const shop = useShop()
-  const link = salonLink(shop.id)
+  const link = salonLink(shop)
   return (
     <>
       <p className="text-muted">{t('share.intro')}</p>
