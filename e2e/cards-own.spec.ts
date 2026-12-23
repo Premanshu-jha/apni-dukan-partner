@@ -39,7 +39,7 @@ test('his own photo: the rules, the AI tick, sent, checked, then on', async ({ p
   await expect(sheet(page)).toContainText('For a child, ask a parent.')
   await pick(page)
   await expect(page.locator('[data-card="own"] img').first()).toBeVisible()
-  await expect(page.getByText('We check a new photo first. Usually a few minutes.')).toBeVisible()
+  await expect(page.getByText('We check it before customers see it. An AI service in the USA helps us. Usually a few minutes.')).toBeVisible()
   await page.getByRole('checkbox', { name: /made with AI/ }).check()
   await expect(page.getByText('Made with AI').first()).toBeVisible()
   expect(await page.evaluate(fits)).toBe(true)

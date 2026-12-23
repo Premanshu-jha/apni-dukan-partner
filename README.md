@@ -898,6 +898,12 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — privacy, Terms and agreement words for salon cards and the salon's web page
+
+- The privacy policy, the agreement and the Terms say what the cards keep, who checks them, what the public salon page
+  shows and when card pictures are removed. Six languages (the Terms in English). The policy date is set at release.
+- Share your salon, the registration number, "Show my number" and the line under "Use this" say the same.
+
 ### Unreleased — My own card: his own photo, checked first (the backend goes live first)
 
 - "My own" beside the ready cards: what makes a good photo and the rules about faces, then the app's camera or a photo

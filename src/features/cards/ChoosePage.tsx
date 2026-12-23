@@ -357,10 +357,10 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           </div>
         ) : (
           <>
-            {isOwn && draft.photo && !unsent && <p className="mb-2 text-center text-sm text-muted">{t('cards.checkFirst')}</p>}
             <Button className="w-full" busy={busy} disabled={!online || (isOwn && !ownPhoto)} onClick={() => void save()}>
               {t(unsent && isOwn ? 'cards.sendAgain' : 'cards.use')}
             </Button>
+            {isOwn && draft.photo && !unsent && <p className="mt-2 text-center text-sm text-muted">{t('cards.checkFirst')}</p>}
           </>
         )}
       </>
