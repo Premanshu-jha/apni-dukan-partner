@@ -2538,6 +2538,10 @@ First version, for salons:
 - Team: helpers and walk-in access. More: profile, notifications, help, sign out, leave the salon.
 - Messages inbox for salon and shop news; push opens only this app's pages.
 - Unit and end-to-end tests in CI, and the scenario list in `docs/scenarios.md`.
+- Offer messages (part B): the check before publishing says when the message goes (now, or 9 AM) and to how many
+  ("fewer than 5" below 5, never "nobody"), and always that nobody gets more than one offer message a week from the
+  salon; the offers list says waiting, sent or none. An older backend (no `message`) is worded as before. A price
+  changed after publishing shows a note on the offer: the offer price stays as it was fixed.
 - After the independent reviews: start-code errors as the backend sends them (tries left, lock), field reasons
   spelled out, walk-in keys kept after a lost answer, a failed re-check keeps the screen, every tab forgets the
   previous person, cleared date fields can't crash a screen (plus an error boundary), shifts till midnight, the

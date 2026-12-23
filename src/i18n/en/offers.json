@@ -98,5 +98,63 @@
   "noLowerPrice": "These prices aren't lower than your last 30 days, so no message goes to customers. They still pay these prices.",
   "publish": "Publish",
   "publishedNoMessage": "Published. No message went to customers.",
-  "noMessage": "No message sent"
+  "noMessage": "No message sent",
+  "msgOneAWeek": "Nobody gets more than one offer message a week from your salon.",
+  "msgToday": "today at {time}",
+  "msgTomorrow": "tomorrow at {time}",
+  "msgOnDay": "on {date} at {time}",
+  "msgBookNow": "People can book the offer price now.",
+  "msgNow": {
+    "one": "The message goes now to {count} customer.",
+    "other": "The message goes now to {count} customers."
+  },
+  "msgNowFew": "The message goes now to fewer than 5 customers.",
+  "msgLater": {
+    "one": "The message goes {when} to {count} customer.",
+    "other": "The message goes {when} to {count} customers."
+  },
+  "msgLaterFew": "The message goes {when} to fewer than 5 customers.",
+  "msgSent": {
+    "one": "The message went to {count} customer.",
+    "other": "The message went to {count} customers."
+  },
+  "msgSentFew": "The message went to fewer than 5 customers.",
+  "msgAfterAnother": "Your other offer's message goes first. This one goes to customers who don't get that one.",
+  "msgOverBefore": "No message goes this time. The offer is over before the message could go.",
+  "msgNoCustomers": "No message goes yet: nobody has visited through the app.",
+  "msgLate": "It's after 8:35 PM now, so the message goes {when}.",
+  "msgLateTo": {
+    "one": "To {count} customer.",
+    "other": "To {count} customers."
+  },
+  "msgLateToFew": "To fewer than 5 customers.",
+  "msgTooLateToday": "There's no open time left today. Make the last day tomorrow or later.",
+  "msgMakeTomorrow": "Make it tomorrow",
+  "msgShareInstead": "Share free times instead",
+  "msgIntro": "A discount for the days and hours you choose. Your past customers get a message between 9 AM and 8:35 PM, at most one a week from you. Bookings made inside it keep the offer price.",
+  "msgPublished": "Published. People can book the offer price now.",
+  "msgCardAfter": "Message after your other offer's",
+  "msgCardSent": {
+    "one": "Message sent to {count} customer",
+    "other": "Message sent to {count} customers"
+  },
+  "msgCardSentFew": "Message sent to fewer than 5 customers",
+  "msgCardLater": {
+    "one": "Message {when} to {count} customer",
+    "other": "Message {when} to {count} customers"
+  },
+  "msgCardLaterFew": "Message {when} to fewer than 5 customers",
+  "msgCardNow": {
+    "one": "Message going now to {count} customer",
+    "other": "Message going now to {count} customers"
+  },
+  "msgCardNowFew": "Message going now to fewer than 5 customers",
+  "msgEndWaiting": "The message hasn't gone yet, so nobody will get it.",
+  "msgEndSent": {
+    "one": "{count} customer already got the message.",
+    "other": "{count} customers already got the message."
+  },
+  "msgGone": "The message has already gone.",
+  "msgPriceChanged": "You changed {name} to {price}. Your offer price stays {offer}.",
+  "msgPriceChangedSee": "You changed {name} to {price}. Your offer price stays {offer}, and customers still see \"{line}\"."
 }

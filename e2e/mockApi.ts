@@ -413,6 +413,22 @@ export class MockApi {
   /** The owner's answer to that card. */
   googleAnswer: string | null = null
   offerCustomers = 3
+  /** A message held for later goes at this time (null: now); `offersOld`: a backend that sends no `message` */
+  offerMessageAt: string | null = null
+  offersOld = false
+
+  /** The `message` of an offer preview or an offer, as the part B contract (with its Changes) words it. */
+  private offerMessage(lowerServices: number) {
+    const goes = lowerServices > 0 && this.offerCustomers > 0
+    const now = this.offerMessageAt === null
+    const at = goes ? (this.offerMessageAt ?? new Date().toISOString()) : null
+    const n = this.offerCustomers
+    const customers = !goes ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n, fewerThan5: false }
+    return {
+      preview: { goes, now: goes && now, at, customers, afterAnother: false, why: goes ? null : lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER' },
+      offer: { state: !goes ? 'NONE' : now ? 'SENT' : 'WAITING', at, customers, afterAnother: false },
+    }
+  }
   ratingSummary: Json = { count: 0, average: null, tags: [] }
   appointments: Json[] = []
   members: Json[] = []
@@ -2592,13 +2608,15 @@ export class MockApi {
       if ('err' in checked) return fail(...checked.err)
       const { percentShown, lowerServices } = checked
       const customers = lowerServices ? this.offerCustomers : 0
-      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers, percentShown, lowerServices })
+      const message = this.offersOld ? null : this.offerMessage(lowerServices)
+      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers, percentShown, lowerServices, ...(message && { message: message.preview }) })
       const offer = {
         offer: { id: `of${++this.n}`, percentOff: body.percentOff, allServices: checked.all, serviceIds: checked.all ? [] : [...body.serviceIds].sort(), startsOn: body.startsOn, endsOn: body.endsOn, from: body.from ?? null, until: body.until ?? null,
           percentShown, lower: lowerServices > 0, prices: (checked.priced as { offerPrice: Json; pricePaise: number; offerPricePaise: number }[]).filter((s) => s.offerPricePaise < s.pricePaise).map((s) => s.offerPrice) },
         createdAt: new Date().toISOString(),
         endedAt: null,
         notified: customers,
+        ...(message && { message: message.offer }),
         bookings: 0,
       }
       this.offers.unshift(offer)

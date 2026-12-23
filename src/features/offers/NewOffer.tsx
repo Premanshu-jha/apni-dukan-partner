@@ -6,12 +6,13 @@ import { useSalonHours, useServices, useSettings } from '../../api/salon'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { Banner, Button, Card, Chip, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, todayIst, weekdayName } from '../../lib/ist'
+import { addDays, hhmmIst, todayIst, weekdayName } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { unsavedWarning } from '../../lib/unsaved'
 import { PreviewPrices } from './PreviewPrices'
+import { messageWhen, previewMessageText } from './messageText'
 import { cameFrom } from '../shop/Register'
 import { longDate, shortClock } from '../dashboard/dashText'
 
@@ -67,6 +68,8 @@ export function NewOffer() {
   const [until, setUntil] = useState(opened.until)
   const [preview, setPreview] = useState<OfferPreview | null>(null)
   const [busy, setBusy] = useState(false)
+  // It passed 8:35 PM while he was reading: the message now waits till morning, said before he publishes
+  const [late, setLate] = useState(false)
   const [error, setError] = useState<unknown>(null)
   // Back where it was opened from (Today's setup card), else the offers
   const back = cameFrom(location, '/salon/offers')
@@ -92,6 +95,7 @@ export function NewOffer() {
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v)
     setPreview(null)
+    setLate(false)
     setError(null)
   }
 
@@ -102,11 +106,21 @@ export function NewOffer() {
     setError(null)
     try {
       if (publish) {
+        const m = preview?.message
+        if (m?.goes && m.now && !m.afterAnother && hhmmIst(new Date().toISOString()) >= '20:35') {
+          const again = await offersApi.preview(body)
+          if (again.message?.goes && !again.message.now) {
+            setPreview(again)
+            setLate(true)
+            return
+          }
+        }
         const done = await offersApi.publish(body)
         await refreshOffers(qc)
-        navigate('/salon/offers', { replace: true, state: { published: done.notified } })
+        navigate('/salon/offers', { replace: true, state: { published: done.notified, message: done.message } })
         return
       }
+      setLate(false)
       setPreview(await offersApi.preview(body))
     } catch (e) {
       // Published already (the first tap's answer was lost, then this one overlapped it): go to the list as published
@@ -117,7 +131,7 @@ export function NewOffer() {
           (o) => o.offer.id === e.details.offerId && sameOffer(o.offer, body) && Date.now() - Date.parse(o.createdAt) < 120_000,
         )
         if (same) {
-          navigate('/salon/offers', { replace: true, state: { published: same.notified } })
+          navigate('/salon/offers', { replace: true, state: { published: same.notified, message: same.message } })
           return
         }
       }
@@ -136,6 +150,11 @@ export function NewOffer() {
       </Page>
     )
   }
+
+  // An older backend sends no `message`: the preview then says what it always did
+  const message = preview?.message
+  const sendsNow = message ? message.goes && message.now && !message.afterAnother : preview?.lowerServices !== 0 && preview?.customers !== 0
+  const closedToday = isApiError(error, 'NO_OPEN_TIME') && endsOn === today
 
   const toggle = (id: string) => change(setServiceIds)(serviceIds.includes(id) ? serviceIds.filter((x) => x !== id) : [...serviceIds, id])
   return (
@@ -217,7 +236,14 @@ export function NewOffer() {
         )}
       </Card>
 
-      {error !== null && !FIELDS.some((f) => fieldError(error, f)) && (
+      {closedToday && (
+        <Card className="flex flex-col gap-3">
+          <p className="font-semibold" role="alert">{t('offers.msgTooLateToday')}</p>
+          <Button onClick={() => change(setEndsOn)(addDays(today, 1))}>{t('offers.msgMakeTomorrow')}</Button>
+        </Card>
+      )}
+
+      {error !== null && !closedToday && !FIELDS.some((f) => fieldError(error, f)) && (
         <Banner tone="bad">
           {messageOf(error)}
           {isApiError(error, 'NO_SALON_HOURS') && (
@@ -243,16 +269,43 @@ export function NewOffer() {
             )}
           </p>
           <PreviewPrices preview={preview} percentOff={percentOff} />
-          {preview.lowerServices !== 0 && (
-            <p className="text-sm" role="status">
-              {preview.customers === 0
-                ? t('offers.previewNoCustomers')
-                : t('offers.previewCustomers', { count: preview.customers })}
-            </p>
+          {!message ? (
+            preview.lowerServices !== 0 && (
+              <p className="text-sm" role="status">
+                {preview.customers === 0 ? t('offers.previewNoCustomers') : t('offers.previewCustomers', { count: preview.customers })}
+              </p>
+            )
+          ) : (
+            <div className="flex flex-col gap-1 text-sm" role="status">
+              {late && message.at ? (
+                <>
+                  <p className="font-semibold">{t('offers.msgLate', { when: messageWhen(t, message.at) })}</p>
+                  {message.customers && (
+                    <p>
+                      {message.customers.fewerThan5 || message.customers.count === null
+                        ? t('offers.msgLateToFew')
+                        : t('offers.msgLateTo', { count: message.customers.count })}{' '}
+                      {t('offers.msgBookNow')}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  {message.goes && !message.now && <p className="font-semibold">{t('offers.msgBookNow')}</p>}
+                  {previewMessageText(t, message) && <p>{previewMessageText(t, message)}</p>}
+                </>
+              )}
+              <p className="text-muted">{t('offers.msgOneAWeek')}</p>
+            </div>
           )}
           <Button busy={busy} onClick={() => run(true)}>
-            {preview.lowerServices === 0 || preview.customers === 0 ? t('offers.publish') : t('offers.publishAndSend')}
+            {sendsNow ? t('offers.publishAndSend') : t('offers.publish')}
           </Button>
+          {message && preview.lowerServices === 0 && (
+            <Button variant="secondary" onClick={() => navigate('/salon/free-times')}>
+              {t('offers.msgShareInstead')}
+            </Button>
+          )}
         </Card>
       ) : (
         <>

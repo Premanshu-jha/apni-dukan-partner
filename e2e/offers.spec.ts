@@ -3,6 +3,7 @@ import { atSalon, expect, test } from './helpers'
 
 test('the owner makes an offer for some services and hours, sees both prices and who is told, and publishes it', async ({ page, context, api }) => {
   await atSalon(page, context, api)
+  api.offerCustomers = 34
   api.hours = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, open: '10:00', close: weekday === 6 ? '18:00' : '21:00' }))
   await page.goto('/setup')
   await page.getByRole('link', { name: /^Offers/ }).click()
@@ -29,7 +30,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(prices).toContainText('₹200')
   await expect(prices).toContainText('₹150')
   await expect(prices).toContainText('₹75')   // beard ₹100 → ₹75
-  await expect(page.getByRole('status')).toHaveText('The message goes now to 3 past customers.')
+  await expect(page.getByRole('status')).toHaveText('The message goes now to 34 customers.Nobody gets more than one offer message a week from your salon.')
   // A change after the preview asks for a new one
   await page.getByRole('button', { name: '20%' }).click()
   await expect(page.getByRole('button', { name: 'Publish and send' })).toHaveCount(0)
@@ -38,7 +39,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByRole('button', { name: 'Publish and send' }).click()
 
   await expect(page).toHaveURL(/\/salon\/offers$/)
-  await expect(page.getByText('Published. 3 past customers were sent the offer.')).toBeVisible()
+  await expect(page.getByText('Published. People can book the offer price now. The message went to 34 customers.')).toBeVisible()
   const offers = page.getByRole('list', { name: 'Offers' })
   await expect(offers).toContainText('25% off')
   await expect(offers.getByText('25% off', { exact: true })).toHaveClass(/text-accent/)   // a coming-up deal is the logo's orange
@@ -48,7 +49,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(offers).toContainText('Haircut, Beard trim')
   await expect(offers).toContainText('12:00 PM–4:00 PM')
   await expect(offers).toContainText('Coming up')
-  await expect(offers).toContainText('Sent to 3 customers · 0 bookings')
+  await expect(offers).toContainText('Message sent to 34 customers · 0 bookings')
   const sent = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/offers')!
   expect(sent.body).toEqual({ percentOff: 25, serviceIds: ['v1', 'v2'], startsOn: first, endsOn: addDays(first, 2), from: '12:00', until: '16:00' })
 })
