@@ -484,6 +484,8 @@ export interface IncomeYearView {
 
 export interface DashboardView {
   plan: SalonPlan
+  /** How many saved the salon, never who; fewerThan5 (0 included) has no number. Older backends send nothing. */
+  saved?: { count: number | null; fewerThan5: boolean }
   readAt: string
   approvedOn: string | null
   hasAny: boolean

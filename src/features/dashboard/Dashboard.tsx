@@ -85,6 +85,7 @@ export function Dashboard() {
   )
   // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
   const next = <LeaveRequestsCard />
+  const saved = data?.saved && <SavedLine saved={data.saved} />
   if (dash.isPending) {
     return (
       <Page>
@@ -108,6 +109,7 @@ export function Dashboard() {
       <Page>
         {head}
         {next}
+        {saved}
         <EmptyState
           title={t('dash.emptyTitle')}
           body={t('dash.emptyBody')}
@@ -136,6 +138,7 @@ export function Dashboard() {
       {failed && (isApiError(dash.error, 'NETWORK')
         ? <Banner tone="warn">{t('dash.offlineKept', { time: timeIst(data.readAt) })}</Banner>
         : <ErrorBanner message={messageOf(dash.error)} />)}
+      {saved}
       <VisitsCard data={data} asked={askedWeek} onWeek={(w) => set('week', w === data.visits.thisWeek ? null : w)} />
       <BusyCard busy={data.busy} />
       {data.customers && <RingCard ring={data.customers} default14={data.default14} />}
@@ -160,6 +163,23 @@ export function Dashboard() {
       )}
       <MoreGraphs plan={plan} />
     </Page>
+  )
+}
+
+/** How many people saved the salon (never who). Under 5 there is no number. */
+function SavedLine({ saved }: { saved: NonNullable<DashboardView['saved']> }) {
+  const t = useT()
+  const counted = !saved.fewerThan5 && saved.count !== null
+  return (
+    <Card className="flex items-center gap-3">
+      <span className="shrink-0 text-link">
+        <LineIcon name="heart" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-base font-semibold break-words">{counted ? t('dash.savedCount', { count: saved.count! }) : t('dash.savedFew')}</p>
+        {counted && <p className="text-sm text-muted break-words">{t('dash.savedStays')}</p>}
+      </div>
+    </Card>
   )
 }
 
