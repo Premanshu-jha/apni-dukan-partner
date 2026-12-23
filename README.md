@@ -921,6 +921,8 @@ and keeps whatever was typed.
 - "My own card" has a third card: an ad in the customer app for people within 2 km who haven't booked you on Clozest. It comes with Clozest Pro (and the free trial). Choose your salon's photo, your prices (up to three services) or your own picture, see it as a customer, and see how many saw it and then booked.
 - The plan screens name "Featured nearby", and say before you pay that few people may see it at first.
 - Help answers "Does Clozest show other salons to my customers?".
+- The ad's page opens (and it can be stopped) also when it is paused, hidden or nobody can be booked, and says why. The free trial's note stands under the cards until its last 7 days.
+- A price written in the ad's words leads to the card "Our prices"; premium and spa salons pick the line beside "My salon"; before paying for Pro it says where to turn the ad on.
 
 ### Unreleased — My own card: his own photo, checked first (the backend goes live first)
 

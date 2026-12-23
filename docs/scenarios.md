@@ -1782,15 +1782,21 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 ## To new people nearby: the ad (part D) — 2026-12-24
 | ID | Screen | Case | | Expected | | Test | Status |
 |---|---|---|---|---|---|---|---|
-| NP01 | My own card | Never chosen, on Pro or in the trial | — | What it is, "Few people may see it at first", Choose this card | — | e2e:cards-new-people "choosing" | OK |
-| NP02 | Choose | "Our prices" | — | One to three of his services; usual prices only, no words | — | e2e:cards-new-people "choosing", unit cards.test | OK |
+| NP01 | My own card | Never chosen, on Pro or in the trial | — | "This is Featured nearby." and what it is; turns and "first or second" in grey under it; Choose this card. "Few people may see it at first" only when the server says so | — | e2e:cards-new-people "choosing"; "usual prices" | OK |
+| NP02 | Choose | "Our prices" | — | One to three of his services; usual prices only, never an offer price alone | — | e2e:cards-new-people "usual prices", unit cards.test | OK |
 | NP03 | On, preview | Just turned on | — | Takes turns; he won't see it himself; Home with "Featured nearby", then the ad opened | — | e2e:cards-new-people "choosing" | OK |
 | NP04 | Its page | Counts, Stop | — | Five rounded counts; "Try another design" only when the server says so | — | e2e:cards-new-people "its own page" | OK |
-| NP05 | My own card | Bookings paused; nobody can be booked | — | "Not showing", why, and the way out | — | e2e:cards-new-people "PAUSED", "NOT_BOOKABLE" | OK |
+| NP05 | My own card, its own page | Bookings paused; nobody can be booked; hidden while we check | — | "Not showing", why (and till when), the way out; its page opens and it can be stopped there | — | e2e:cards-new-people "PAUSED", "NOT_BOOKABLE", "HIDDEN: its own page" | OK |
 | NP06 | My own card | Start or Grow | — | Locked: "Comes with Clozest Pro", See what's in it; the plan stays the same | — | e2e:cards-new-people "on Grow" | OK |
-| NP07 | Change plan | Upgrading to Pro | — | "About Featured nearby: ... few people may see it at first" before paying | — | by hand | Not tested by a machine |
+| NP07 | Change plan | Upgrading to Pro | — | Before paying, open: few people may see it at first, he turns it on in Salon › My own card, turns and "first or second" | — | by hand | Not tested by a machine |
 | NP08 | Stop sheet | A card that shows his number | — | Only the number is changed, by its own call | — | e2e:cards-review "stopping a card" | OK |
 | NP09 | Help | "Does Clozest show other salons to my customers?" | — | Says yes, where ads can be, and to send regulars his link | — | by hand | Not tested by a machine |
+| NP10 | Choose | A price written in his own words | 400 CARD_WORDS_PRICE | "To show your prices, use the card Our prices.", "Use Our prices", "Make an offer" second | — | e2e:cards-new-people "a price in his own words" | OK |
+| NP11 | Choose | Premium or spa "My salon" | — | "Beside it:" with the ready lines; the one picked goes with the ad | — | e2e:cards-new-people "premium" | OK |
+| NP12 | My own card, Stop | The ad, with his number on | — | No number box: an ad is never sent | — | e2e:cards-new-people "its own page says why" | OK |
+| NP13 | My own card | First photo refused | — | "Not showing", "Nobody sees this card yet." | — | e2e:cards-new-people "a first photo refused" | OK |
+| NP14 | Preview | His own photo, made with AI | — | "AI" on the small picture, the full words opened | — | e2e:cards-new-people "the preview of his own photo" | OK |
+| NP15 | My own card | In the free trial | — | The trial note stands under the cards; on top in its last 7 days | — | e2e:cards-new-people "the trial note" | OK |
 
 
 NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who does your services first." with the way there (e2e cards-new-people "nobody does a service yet").
