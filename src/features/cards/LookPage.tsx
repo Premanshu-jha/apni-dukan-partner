@@ -4,7 +4,7 @@ import { useSalonCards, type CardKind, type SalonCards, type SavedCard } from '.
 import { useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { Page } from '../../components/ui'
-import { lineText, type CardInput } from '../../cards'
+import { DESIGN, lineText, type CardInput } from '../../cards'
 import { useLanguage, useT } from '../../i18n'
 import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
@@ -127,7 +127,10 @@ function Viewer({ kind, saved, input }: { kind: CardKind; saved: SavedCard; inpu
   const shop = useShop()
   const birthday = kind === 'BIRTHDAY'
   const line = knownLine(saved.line, input.occasion ?? 'visit')
-  const heading = birthday ? t('cards.happyBirthday') : saved.words || (line ? lineText(line, lang, input.services) : t('cards.comeBackTitle'))
+  // His own picture: the words stand under it, as in the customer app
+  const said = saved.words || (line ? lineText(line, lang, input.services) : null)
+  const own = input.design === DESIGN.own
+  const heading = birthday ? t('cards.happyBirthday') : (!own && said) || t('cards.comeBackTitle')
   const link = saved.link
   return (
     <main className={`flex flex-1 flex-col gap-3 px-4 py-3 ${birthday ? 'bg-[radial-gradient(ellipse_at_50%_40%,#4a2c12_0%,#0a1f44_72%)]' : 'bg-[radial-gradient(ellipse_at_50%_40%,#1c3f7d_0%,#0a1f44_72%)]'}`}>
@@ -140,10 +143,11 @@ function Viewer({ kind, saved, input }: { kind: CardKind; saved: SavedCard; inpu
           <span className="block text-sm text-muted">{t('cards.fromSalon', { salon: shop.name })}</span>
         </p>
       </div>
-      <div className="flex flex-1 items-center justify-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <div className="overflow-hidden rounded-2xl ring-1 ring-line" style={{ width: `max(150px, min(328px, calc((100dvh - ${birthday ? '21rem' : '28.5rem'}) * .8)))` }}>
           <Art card={input} quiet={false} />
         </div>
+        {own && said && <p className="max-w-full text-center font-display text-lg font-semibold break-words">{said}</p>}
       </div>
       {birthday ? (
         <>
