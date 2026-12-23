@@ -101,7 +101,7 @@
   "newReply": "ಹೊಸ ಉತ್ತರ",
   "howToTitle": "ಹೇಗೆ ಮಾಡುವುದು…?",
   "searchLabel": "ಉತ್ತರಗಳಲ್ಲಿ ಹುಡುಕಿ",
-  "searchPlaceholder": "ಉದಾ. ಬೆಲೆ, ರಜೆ, ಬಾರ್ಬರ್",
+  "searchPlaceholder": "ಉದಾ. ಬೆಲೆ, ರಜೆ, ಸ್ಟಾಫ್",
   "matchCount": {
     "one": "{count} ಉತ್ತರ",
     "other": "{count} ಉತ್ತರಗಳು"
@@ -133,7 +133,7 @@
   "topicSubscription": "ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಮತ್ತು ಪಾವತಿ",
   "topicServices": "ಸರ್ವಿಸ್‌ಗಳು ಮತ್ತು ಬೆಲೆಗಳು",
   "topicHours": "ತೆರೆಯುವ ಸಮಯ",
-  "topicBarbers": "ಬಾರ್ಬರ್‌ಗಳು",
+  "topicBarbers": "ಸ್ಟಾಫ್",
   "topicRules": "ಬುಕಿಂಗ್ ನಿಯಮಗಳು",
   "topicDetails": "ಸಲೂನ್ ವಿವರಗಳು",
   "topicPhotos": "ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊ",

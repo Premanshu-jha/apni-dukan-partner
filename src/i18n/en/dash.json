@@ -90,7 +90,7 @@
   },
   "servicesOther": "Other services",
   "servicesWhat": "Recorded income for the month shown.",
-  "barbersTitle": "Each barber",
+  "barbersTitle": "Each staff member",
   "barbersSentence": {
     "one": "{name} did the most this month: 1 visit",
     "other": "{name} did the most this month: {count} visits"

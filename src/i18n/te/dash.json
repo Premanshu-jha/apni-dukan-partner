@@ -90,7 +90,7 @@
   },
   "servicesOther": "ఇతర సర్వీస్‌లు",
   "servicesWhat": "చూపిస్తున్న నెలలో రికార్డ్ అయిన ఆదాయం.",
-  "barbersTitle": "ఒక్కో బార్బర్",
+  "barbersTitle": "ఒక్కో స్టాఫ్ మెంబర్",
   "barbersSentence": {
     "one": "ఈ నెల {name} ఎక్కువ చేశారు: 1 కస్టమర్",
     "other": "ఈ నెల {name} ఎక్కువ చేశారు: {count} మంది కస్టమర్లు"

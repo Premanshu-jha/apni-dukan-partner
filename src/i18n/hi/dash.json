@@ -90,7 +90,7 @@
   },
   "servicesOther": "बाक़ी सर्विस",
   "servicesWhat": "दिखाए गए महीने की दर्ज कमाई।",
-  "barbersTitle": "हर बार्बर",
+  "barbersTitle": "हर स्टाफ़ मेंबर",
   "barbersSentence": {
     "one": "इस महीने सबसे ज़्यादा काम {name} ने किया: {count} ग्राहक",
     "other": "इस महीने सबसे ज़्यादा काम {name} ने किया: {count} ग्राहक"

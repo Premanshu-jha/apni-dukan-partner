@@ -90,7 +90,7 @@
   },
   "servicesOther": "ಬೇರೆ ಸೇವೆಗಳು",
   "servicesWhat": "ತೋರಿಸಿರುವ ತಿಂಗಳಿನ ದಾಖಲಾದ ಆದಾಯ.",
-  "barbersTitle": "ಪ್ರತಿ ಬಾರ್ಬರ್",
+  "barbersTitle": "ಪ್ರತಿ ಸ್ಟಾಫ್ ಮೆಂಬರ್",
   "barbersSentence": {
     "one": "ಈ ತಿಂಗಳು {name} ಹೆಚ್ಚು ಕೆಲಸ ಮಾಡಿದ್ದಾರೆ: {count} ಗ್ರಾಹಕರು",
     "other": "ಈ ತಿಂಗಳು {name} ಹೆಚ್ಚು ಕೆಲಸ ಮಾಡಿದ್ದಾರೆ: {count} ಗ್ರಾಹಕರು"

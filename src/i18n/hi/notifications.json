@@ -17,7 +17,7 @@
   "typeSALON_NEW_BOOKING": "नई बुकिंग",
   "typeSALON_BOOKING_MOVED": "बुकिंग का समय बदला",
   "typeSALON_BOOKING_CANCELLED": "बुकिंग कैंसल हुई",
-  "typeSALON_BOOKING_REASSIGNED": "बुकिंग दूसरे बार्बर को दी गई",
+  "typeSALON_BOOKING_REASSIGNED": "बुकिंग किसी और को दी गई",
   "typeSALON_CANCELLED_BY_SALON": "सैलून ने बुकिंग कैंसल की",
   "typeSALON_WALK_IN_CANCELLED": "वॉक-इन कैंसल हुआ",
   "typeSHOP_APPROVED": "आपका सैलून अब चालू है",

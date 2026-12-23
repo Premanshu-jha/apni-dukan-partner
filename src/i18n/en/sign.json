@@ -11,7 +11,7 @@
   "brandTitle": "Tell us about the brand",
   "brandName": "Brand name on the board",
   "brandBranch": "Which branch is this?",
-  "brandEach": "Each branch signs up by itself, with its own mobile number, photos and barbers. We show them under one brand name.",
+  "brandEach": "Each branch signs up by itself, with its own mobile number, photos and staff. We show them under one brand name.",
   "frontTitle": "The front of your salon",
   "frontHint": "Stand across the road so the whole board fits.",
   "like": "Like this",
@@ -70,7 +70,7 @@
   "nowChecking": "Our team is checking",
   "thenLive": "Customers can book you",
   "meanwhile": "While you wait",
-  "meanBarbers": "Add your barbers and their photos",
+  "meanBarbers": "Add your staff and their photos",
   "fixTitle": {
     "one": "{count} thing to fix",
     "other": "{count} things to fix"
