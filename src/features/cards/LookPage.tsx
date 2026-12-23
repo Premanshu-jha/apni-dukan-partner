@@ -11,7 +11,7 @@ import { serviceName } from '../../lib/serviceName'
 import { CardsFailed, CardsLoading } from './CardsPage'
 import { CrossIcon, EyeIcon, PhoneIcon, PlayIcon, ShareIcon } from './icons'
 import { cardOfKind, kindOf, knownLine, savedInput, SITE_NAME } from './model'
-import { Art } from './parts'
+import { Art, SMALL_OWN } from './parts'
 
 /**
  * The ad: first Home with "Featured nearby", then the ad opened. It shows only what is his; no other salons, distance
@@ -30,8 +30,8 @@ function HomeWithAd({ saved, input }: { saved: SavedCard; input: CardInput }) {
         {t('cards.featured')}
       </h2>
       <div className="flex gap-3 rounded-2xl border border-edge bg-raised p-2.5">
-        <span className="flex w-28 shrink-0 flex-col self-start overflow-hidden rounded-xl">
-          <Art card={input} />
+        <span className={`flex w-28 shrink-0 flex-col self-start overflow-hidden rounded-xl ${SMALL_OWN}`}>
+          <Art card={input} small />
           <span className="block bg-bg py-1 text-center text-sm leading-tight font-bold">{t('cards.ad')}</span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">

@@ -101,7 +101,8 @@ export function Terms() {
             Link only to your own page. You are responsible for what it shows, now and later, songs and people&apos;s
             faces included. An automatic check looks at your own pictures and words before customers see them. Clozest
             may check, refuse or remove any words, picture or link at any time. If customers tell us that a card or an ad
-            isn&apos;t right to show, Clozest may hide it until a person has looked, and tells you.
+            isn&apos;t right to show, Clozest may hide it until a person has looked. You can see this on the card,
+            and we usually send you a message too.
           </li>
           <li>
             <strong>Your ad.</strong> Clozest Pro and the free trial include &quot;Featured nearby&quot;: an ad for your

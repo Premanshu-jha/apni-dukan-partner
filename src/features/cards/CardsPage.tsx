@@ -105,6 +105,7 @@ function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
       {cards.cards.map((c) => (
         <Slot key={c.kind} cards={cards} card={c} main={c.kind === main} />
       ))}
+      <TrialNote cards={cards} at="under" />
       {cards.cards.some((c) => c.state === 'ON') && <p className="text-sm text-muted">{t('cards.countsNote')}</p>}
     </>
   )
@@ -114,7 +115,6 @@ function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
 function SalonState({ cards }: { cards: SalonCards }) {
   const t = useT()
   const shop = useShop()
-  const sub = useSubscription()
   const pause = usePause()
   const now = useNow()
   const navigate = useNavigate()
@@ -149,13 +149,24 @@ function SalonState({ cards }: { cards: SalonCards }) {
           </Link>
         </Banner>
       )}
-      {sub.data && inTrial(sub.data, now) && (
-        <Banner tone="info" live={false}>
-          {t('cards.trialBanner', { date: dayIst(sub.data.trialEndsAt!) })}
-          {cards.cards.some((c) => c.kind === 'NEW_PEOPLE') && ` ${t('cards.trialAd')}`}
-        </Banner>
-      )}
+      <TrialNote cards={cards} at="top" />
     </>
+  )
+}
+
+/** When the free trial ends and what stops then: under the cards, and on top in its last 7 days. */
+function TrialNote({ cards, at }: { cards: SalonCards; at: 'top' | 'under' }) {
+  const t = useT()
+  const sub = useSubscription()
+  const now = useNow()
+  if (!cards.canChoose || !cards.sends || !sub.data || !inTrial(sub.data, now)) return null
+  const soon = Date.parse(sub.data.trialEndsAt!) - now <= 7 * 24 * 3600_000
+  if (soon !== (at === 'top')) return null
+  return (
+    <Banner tone="info" live={false}>
+      {t('cards.trialBanner', { date: dayIst(sub.data.trialEndsAt!) })}
+      {cards.cards.some((c) => c.kind === 'NEW_PEOPLE') && ` ${t('cards.trialAd')}`}
+    </Banner>
   )
 }
 
@@ -174,7 +185,7 @@ const PILLS: Partial<Record<OwnerCard['state'], { tone: 'good' | 'brand' | 'warn
   NOT_BOOKABLE: { tone: 'warn', key: 'cards.notShowing' },
 }
 /** What a card our team is checking means for what goes out. */
-const HIDDEN_KEY: Record<OwnerCard['kind'], string> = { NEXT_VISIT: 'cards.hiddenNext', BIRTHDAY: 'cards.hiddenBirthday', NEW_PEOPLE: 'cards.hiddenAd' }
+export const HIDDEN_KEY: Record<OwnerCard['kind'], string> = { NEXT_VISIT: 'cards.hiddenNext', BIRTHDAY: 'cards.hiddenBirthday', NEW_PEOPLE: 'cards.hiddenAd' }
 const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED', 'HIDDEN', 'PAUSED', 'NOT_BOOKABLE'])
 
 function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main: boolean }) {
@@ -211,7 +222,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         ? { tone: 'good' as const, key: 'cards.earlierOn' }
         : saved
           ? PILLS[state]
-          : { tone: 'muted' as const, key: 'cards.wordsOnly' }
+          : { tone: 'muted' as const, key: ad ? 'cards.hiddenPill' : 'cards.wordsOnly' }
     : PILLS[state]
   // Not sent yet: the photo he picked is still on this phone
   // What he chose and has not sent is still on this phone
@@ -243,7 +254,8 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
     }
   }
 
-  const opens = state === 'ON' || state === 'PAUSED'
+  // Its own page, where it can also be stopped
+  const opens = state === 'ON' || state === 'PAUSED' || ((state === 'HIDDEN' || state === 'NOT_BOOKABLE') && saved !== null)
   const top = (
     <>
       <span className="relative block w-[116px] shrink-0 self-start overflow-hidden rounded-xl shadow-[0_6px_18px_rgb(2_8_24/0.5)] ring-1 ring-line">
@@ -303,7 +315,12 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         <div className="flex gap-3.5">{top}</div>
       )}
       {/* Longer than the room beside the picture: the whole width */}
-      {ad && state === 'NONE' && <p className="text-sm text-muted">{t('cards.newPeopleWhat')}</p>}
+      {ad && (state === 'NONE' || locked) && (
+        <>
+          <p className="text-sm">{t('cards.newPeopleWhat')}</p>
+          <p className="-mt-1.5 text-sm text-muted">{t('cards.newPeopleTurns')}</p>
+        </>
+      )}
       {locked && (
         <>
           {state === 'NONE' && (

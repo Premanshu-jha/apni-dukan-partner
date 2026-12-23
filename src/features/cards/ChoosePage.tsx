@@ -219,7 +219,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
 
   const typed = !quiet && !isPrices && draft.mine ? lineProblem(draft.words) : null
   const refused = isApiError(error, 'CARD_WORDS_PHONE') ? 'phone' : isApiError(error, 'CARD_WORDS_LINK') ? 'link' : isApiError(error, 'CARD_WORDS_PRICE') ? 'price' : null
-  const problem = typed ?? refused
+  const problem = typed ?? (isPrices ? null : refused)
 
   async function save() {
     setBusy(true)
@@ -304,6 +304,19 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             {t('cards.showNumberInstead')}
           </Button>
         )}
+      </>
+    ) : problem === 'price' && ad && !noPrices ? (
+      // His prices have their own card here
+      <>
+        <p role="alert" className="mb-2 text-sm text-bad">
+          {t('cards.priceUseOurs')}
+        </p>
+        <Button className="w-full" onClick={() => change({ design: DESIGN.prices, line: null })}>
+          {t('cards.useOurPrices')}
+        </Button>
+        <Button variant="ghost" className="w-full" onClick={() => navigate('/salon/offers/new', { state: { from: location.pathname } })}>
+          <span className="text-link">{t('dash.makeOffer')}</span>
+        </Button>
       </>
     ) : problem === 'price' ? (
       <>
@@ -479,7 +492,14 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           <span aria-hidden className="text-muted">›</span>
         </Link>
       )}
-      {photo !== 'good' && !isOwn && (
+      {photo === 'none' && ad && !isOwn && (
+        <Link to="/setup/photos" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
+          <span className="text-link"><CameraIcon /></span>
+          <span className="min-w-0 flex-1 font-semibold text-link">{t('cards.noPhotoAd')}</span>
+          <span aria-hidden className="text-muted">›</span>
+        </Link>
+      )}
+      {photo !== 'good' && !isOwn && !(photo === 'none' && ad) && (
         <Link to="/setup/photos" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
           {photo === 'unclear' && front ? <img src={front.url} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <span className="text-link"><CameraIcon /></span>}
           <span className="min-w-0 flex-1">
@@ -497,7 +517,24 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           <span aria-hidden className="text-muted">›</span>
         </button>
       ) : quiet ? (
-        <p className="rounded-xl bg-raised px-4 py-3 text-sm">{t('cards.quietNote')}</p>
+        <>
+          <p className="rounded-xl bg-raised px-4 py-3 text-sm">{t('cards.quietNote')}</p>
+          {/* On the ad a line stands beside this card on Home: he sees it and picks it */}
+          {ad && name === 'salon' && (
+            <section aria-labelledby="card-beside" className="flex flex-col gap-2">
+              <h2 id="card-beside" className="font-semibold">
+                {t('cards.besideIt')}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {linesFor(salonKind, occasion, { services: services.length, bridal: cards.bridal }).map((id) => (
+                  <button key={id} type="button" aria-pressed={line === id} className={chip(line === id)} onClick={() => change({ line: id, mine: false })}>
+                    {lineText(id, lang, services)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       ) : (
         <section aria-labelledby="card-words" className="flex flex-col gap-2">
           <h2 id="card-words" className="font-semibold">
@@ -548,7 +585,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{t('cards.showNumber')}</p>
-              <p className="text-sm text-muted">{t('cards.showNumberHint')}</p>
+              <p className="text-sm text-muted">{t(ad ? 'cards.showNumberHintAd' : 'cards.showNumberHint')}</p>
             </div>
             <Switch label={t('cards.showNumber')} checked={draft.showPhone} onChange={(showPhone) => change({ showPhone })} />
           </div>

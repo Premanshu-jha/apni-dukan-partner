@@ -3,11 +3,13 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { cardsApi, cardsKey, useSalonCards, type CardKind, type OwnerCard, type Rounded, type SalonCards, type SavedCard } from '../../api/cards'
 import { messageOf } from '../../api/errors'
+import { usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { Button, ErrorBanner, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
+import { dateTimeIst } from '../../lib/ist'
 import { useOnline } from '../../lib/useOnline'
-import { CardsFailed, CardsLoading } from './CardsPage'
+import { CardsFailed, CardsLoading, HIDDEN_KEY } from './CardsPage'
 import { EyeIcon } from './icons'
 import { atLeast, cardOfKind, kindOf, savedInput, shortDay, SLUG, TITLE_KEY } from './model'
 import { Big, OwnSaid, Reach, Stage } from './parts'
@@ -35,8 +37,9 @@ export function CardPage() {
   if (!kind || cards.data === null) return <Navigate to="/salon/cards" replace />
   const title = t(TITLE_KEY[kind])
   if (!cards.data) return <Waiting title={title} cards={cards} />
-  // The ad paused with the bookings keeps its page, so that it can be stopped
-  if ((card?.state !== 'ON' && card?.state !== 'PAUSED') || !card.card) return <Navigate to="/salon/cards" replace />
+  // A card that is paused, hidden or has nobody to book keeps its page, so that it can be stopped
+  const has = card?.state === 'ON' || card?.state === 'PAUSED' || card?.state === 'HIDDEN' || card?.state === 'NOT_BOOKABLE'
+  if (!has || !card?.card) return <Navigate to="/salon/cards" replace />
   return <Own kind={kind} title={title} cards={cards.data} card={card} saved={card.card} />
 }
 
@@ -49,6 +52,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
   const ad = kind === 'NEW_PEOPLE'
   const path = `/salon/cards/${SLUG[kind]}`
   const input = savedInput(shop, cards, lang, kind, saved)
+  const pause = usePause()
   const [stopping, setStopping] = useState(false)
   const counts = card.last30Days
   const numbers: [Rounded | null, string][] = counts
@@ -66,7 +70,10 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
       <Stage>
         <Big card={input} width={196} room="29rem" />
         <OwnSaid input={input} words={saved.words} className="text-center" />
-        {card.state === 'PAUSED' && <Pill tone="warn">{t('cards.notShowing')}</Pill>}
+        {card.state !== 'ON' && <Pill tone="warn">{t(card.state === 'HIDDEN' ? 'cards.hiddenPill' : 'cards.notShowing')}</Pill>}
+        {card.state === 'PAUSED' && pause.data?.pausedUntil && <p className="text-center text-sm">{t('cards.pausedUntil', { time: dateTimeIst(pause.data.pausedUntil) })}</p>}
+        {card.state === 'NOT_BOOKABLE' && <p className="text-center text-sm">{t('cards.notBookable')}</p>}
+        {card.state === 'HIDDEN' && <p className="text-center text-sm">{t(HIDDEN_KEY[kind])}</p>}
         {card.state === 'ON' && card.onSince && (
           <div>
             <Pill tone="good">
@@ -95,7 +102,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
           </dl>
         </section>
       )}
-      {kind === 'NEXT_VISIT' && shop.status === 'APPROVED' && (
+      {kind === 'NEXT_VISIT' && card.state === 'ON' && shop.status === 'APPROVED' && (
         <>
           <StatusButton card={input} label={t('cards.status')} />
           <p className="-mt-2 text-center text-sm text-muted">{t('cards.how')}</p>
@@ -136,7 +143,7 @@ function StopSheet({ kind, saved, open, onClose }: { kind: CardKind; saved: Save
   const [error, setError] = useState<unknown>(null)
   const birthday = kind === 'BIRTHDAY'
   // Stopping leaves his number on cards already sent: said, with the switch that takes it off right here
-  const [hadNumber] = useState(saved.showPhone)
+  const [hadNumber] = useState(saved.showPhone && kind !== 'NEW_PEOPLE')
   async function hideNumber() {
     setBusy(true)
     setError(null)

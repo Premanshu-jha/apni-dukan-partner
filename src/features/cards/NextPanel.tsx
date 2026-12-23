@@ -101,7 +101,7 @@ export function NextPanel({ card, next, live, refused, newPhoto, main, onAnswere
           <p className="min-w-0">
             {t(words ? 'cards.refusedWords' : live ? 'cards.refusedNewPhoto' : 'cards.refusedPhoto')}{' '}
             <span className="font-semibold">{t(reasonKey(part, next.refused?.reason))}</span>
-            {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : ad ? 'cards.untilThenAd' : 'cards.thenWords')}</span>}
+            {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : ad ? 'cards.nobodyYet' : 'cards.thenWords')}</span>}
           </p>
           </div>
           {next.refused?.reason === 'PRICE' && (

@@ -265,7 +265,9 @@ export class MockCards {
     if (method !== 'PUT') return fail(404, 'NOT_FOUND')
     if (at[2] === '/phone') {
       if (!kept.card) return fail(404, 'NO_CARD')
-      kept.card = { ...kept.card, showPhone: body.showPhone === true }
+      const showPhone = body.showPhone === true
+      kept.card = { ...kept.card, showPhone }
+      if (kept.next) kept.next.card = { ...kept.next.card, showPhone }
       return ok()
     }
     if (at[2]) {
