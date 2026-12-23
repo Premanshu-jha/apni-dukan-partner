@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
@@ -99,9 +100,13 @@ function NotFound() {
   )
 }
 
+/* The salon cards' test page, only in development and test builds (cards/TestPage.tsx) */
+const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy(() => import('../cards/TestPage')) : null
+
 export function App() {
   return (
     <Routes>
+      {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
       <Route element={<Bare />}>
         <Route element={<SignedOutOnly />}>
           {/* The first screen on a phone where no language was chosen yet: the language, then sign-in in it */}
