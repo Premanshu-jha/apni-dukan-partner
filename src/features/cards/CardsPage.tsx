@@ -1,0 +1,344 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { cardsApi, cardsKey, useSalonCards, type OwnerCard, type SalonCards } from '../../api/cards'
+import { messageOf } from '../../api/errors'
+import { usePause } from '../../api/salon'
+import { useShop } from '../../api/shop'
+import { useSubscription } from '../../api/subscription'
+import { Banner, Button, ErrorBanner, ErrorSupportLink, Page, Pill } from '../../components/ui'
+import { useLanguage, useT } from '../../i18n'
+import { dateTimeIst, timeIst } from '../../lib/ist'
+import { useNow } from '../../lib/useNow'
+import { useOnline } from '../../lib/useOnline'
+import { cameFrom } from '../shop/Register'
+import { inTrial } from '../subscription/plans'
+import { dayIst } from '../subscription/text'
+import { EyeIcon, WifiOffIcon } from './icons'
+import { atLeast, cardInput, firstDesign, firstLine, savedInput, SLUG, toSave } from './model'
+import { adviceKey, Art, Reach } from './parts'
+import { StatusButton } from './status'
+
+/** A card that stops here until its owner does something: that button is the screen's main one. */
+const wantsAction = (c: OwnerCard) => c.state === 'NONE' || c.state === 'REMINDERS_OFF' || c.state === 'TAKEN_OFF'
+
+export function CardsLoading() {
+  const t = useT()
+  const bar = (c: string) => <span className={`block animate-pulse rounded-lg bg-raised ${c}`} />
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {t('cards.loading')}
+      </p>
+      {bar('h-20 w-full rounded-2xl')}
+      {[0, 1].map((i) => (
+        <div key={i} aria-hidden className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4">
+          <div className="flex gap-3.5">
+            {bar('h-[145px] w-[116px] rounded-xl')}
+            <div className="flex flex-1 flex-col gap-3">
+              {bar('h-6 w-4/5')}
+              {bar('h-4 w-full')}
+              {bar('h-4 w-3/5')}
+            </div>
+          </div>
+          {bar('h-12 w-full rounded-xl')}
+        </div>
+      ))}
+    </>
+  )
+}
+
+export function CardsFailed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const t = useT()
+  return (
+    <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-4 pb-16 text-center">
+      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-raised text-link">
+        <WifiOffIcon size={38} />
+      </span>
+      <h2 className="font-display text-xl font-semibold">{t('cards.failedTitle')}</h2>
+      <p className="text-balance text-muted">{t('cards.failedBody')}</p>
+      <Button className="w-full" onClick={onRetry}>
+        {t('common.retry')}
+      </Button>
+      <ErrorSupportLink message={messageOf(error)} />
+    </div>
+  )
+}
+
+/** "My own card" (the owner): the two cards, what each is doing now, and what did it. */
+export function CardsPage() {
+  const t = useT()
+  const location = useLocation()
+  const back = cameFrom(location, '/setup')
+  const cards = useSalonCards()
+  return (
+    <Page back={back} title={t('cards.title')}>
+      {cards.data ? (
+        <Cards cards={cards.data} readAt={cards.dataUpdatedAt} />
+      ) : cards.data === null ? (
+        <Navigate to="/" replace />
+      ) : cards.isError ? (
+        <CardsFailed error={cards.error} onRetry={() => void cards.refetch()} />
+      ) : (
+        <CardsLoading />
+      )}
+    </Page>
+  )
+}
+
+function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
+  const t = useT()
+  const online = useOnline()
+  const first = cards.cards.every((c) => c.state === 'NONE')
+  const main = cards.canChoose ? cards.cards.find(wantsAction)?.kind : undefined
+  return (
+    <>
+      {!online && <Banner tone="warn">{t('cards.offline', { time: timeIst(new Date(readAt).toISOString()) })}</Banner>}
+      {first && <p className="text-muted">{t('cards.intro')}</p>}
+      <SalonState cards={cards} />
+      {cards.canChoose && <Reach />}
+      {cards.cards.map((c) => (
+        <Slot key={c.kind} cards={cards} card={c} main={c.kind === main} />
+      ))}
+      {cards.cards.some((c) => c.state === 'ON') && <p className="text-sm text-muted">{t('cards.countsNote')}</p>}
+    </>
+  )
+}
+
+/** Why cards may not be going out, or what customers will find, said once above both. */
+function SalonState({ cards }: { cards: SalonCards }) {
+  const t = useT()
+  const shop = useShop()
+  const sub = useSubscription()
+  const pause = usePause()
+  const now = useNow()
+  const navigate = useNavigate()
+  const until = pause.data?.pausedUntil
+  const paused = shop.status === 'APPROVED' && Boolean(until && Date.parse(until) > now)
+  if (!cards.canChoose || !cards.sends) {
+    return (
+      <div className="flex flex-col gap-3 rounded-2xl bg-raised p-4">
+        <p>
+          <span className="font-semibold">{t('cards.startBanner')}</span> <span className="text-muted">{t('cards.startBannerRest')}</span>
+        </p>
+        <Button onClick={() => navigate('/subscription/plan')}>{t('plans.changePlan')}</Button>
+      </div>
+    )
+  }
+  return (
+    <>
+      {shop.status === 'SUSPENDED' ? (
+        <Banner tone="warn" live={false}>
+          <span className="font-semibold">{t('cards.offBanner')}</span> {t('cards.offBannerRest')}
+        </Banner>
+      ) : shop.status !== 'APPROVED' ? (
+        <Banner tone="warn" live={false}>
+          <span className="font-semibold">{t('share.notLiveTitle')}.</span> {t('cards.notLiveBanner')}
+        </Banner>
+      ) : null}
+      {paused && (
+        <Banner tone="warn" live={false}>
+          {t('share.paused', { time: dateTimeIst(until!) })}{' '}
+          <Link to="/salon/day" className="inline-flex min-h-11 items-center font-medium underline">
+            {t('share.resumeLink')}
+          </Link>
+        </Banner>
+      )}
+      {sub.data && inTrial(sub.data, now) && (
+        <Banner tone="info" live={false}>
+          {t('cards.trialBanner', { date: dayIst(sub.data.trialEndsAt!) })}
+        </Banner>
+      )}
+    </>
+  )
+}
+
+const PILLS: Partial<Record<OwnerCard['state'], { tone: 'good' | 'brand' | 'warn' | 'muted'; key: string }>> = {
+  ON: { tone: 'good', key: 'cards.on' },
+  OFF: { tone: 'muted', key: 'cards.stopped' },
+  NOT_LIVE: { tone: 'brand', key: 'cards.ready' },
+  OFF_THE_APP: { tone: 'muted', key: 'cards.savedNotGoing' },
+  PLAN: { tone: 'muted', key: 'cards.savedNotGoing' },
+  REMINDERS_OFF: { tone: 'warn', key: 'cards.readyNotGoing' },
+  TAKEN_OFF: { tone: 'warn', key: 'cards.takenOff' },
+  CHECKING: { tone: 'muted', key: 'cards.savedNotGoing' },
+  REFUSED: { tone: 'muted', key: 'cards.savedNotGoing' },
+}
+const TAKEN = { PICTURE: 'cards.takenPicture', WORDS: 'cards.takenWords', LINK: 'cards.takenLink', RULES: 'cards.takenRules' } as const
+const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED'])
+
+function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main: boolean }) {
+  const t = useT()
+  const shop = useShop()
+  const lang = useLanguage()
+  const qc = useQueryClient()
+  const online = useOnline()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const { kind, state } = card
+  const birthday = kind === 'BIRTHDAY'
+  const path = `/salon/cards/${SLUG[kind]}`
+  const name = t(birthday ? 'cards.birthday' : 'cards.next')
+  const saved = card.card
+  const input = saved ? savedInput(shop, cards, lang, kind, saved) : cardInput(shop, cards.services, lang, kind, defaultCard(cards, kind))
+  const pill = PILLS[state]
+  const counts = card.last30Days
+  const from = { state: { from: '/salon/cards' } }
+
+  async function turnOn() {
+    setBusy(true)
+    setError(null)
+    try {
+      qc.setQueryData(cardsKey, await cardsApi.setOn(kind, true))
+    } catch (e) {
+      setError(e)
+      void qc.invalidateQueries({ queryKey: cardsKey })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const opens = state === 'ON'
+  const top = (
+    <>
+      <span className="relative block w-[116px] shrink-0 self-start overflow-hidden rounded-xl shadow-[0_6px_18px_rgb(2_8_24/0.5)] ring-1 ring-line">
+        <span className={`block ${DIM.has(state) ? 'opacity-45' : ''}`}>
+          <Art card={input} />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+        <span className="font-display text-lg leading-snug font-semibold">{name}</span>
+        {pill && (
+          <Pill tone={pill.tone} wrap>
+            {state === 'ON' && <span aria-hidden>✓&nbsp;</span>}
+            {t(pill.key)}
+          </Pill>
+        )}
+        <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>
+        {state === 'NONE' && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
+        {state === 'NOT_LIVE' && <span className="text-sm text-muted">{t('cards.startsWhenLive')}</span>}
+        {state === 'REMINDERS_OFF' && <span className="text-sm">{t('cards.remindersOff')}</span>}
+        {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : 'cards.stoppedNext')}</span>}
+        {state === 'TAKEN_OFF' && <span className="text-sm">{t(TAKEN[card.takenOff?.reason ?? 'RULES'] ?? TAKEN.RULES)}</span>}
+        {state === 'ON' && counts && <Counted counts={counts} birthday={birthday} />}
+        {opens && <span className="text-sm font-semibold text-link">{t('cards.seeMore')}</span>}
+      </span>
+      {opens && (
+        <span aria-hidden className="self-center text-xl text-muted">
+          ›
+        </span>
+      )}
+    </>
+  )
+
+  const choose = () => navigate(`${path}/choose`, from)
+  const secondaryChange = (
+    <Button variant="secondary" onClick={choose}>
+      {t('cards.change')}
+    </Button>
+  )
+  return (
+    <section aria-label={name} className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4">
+      {opens ? (
+        <Link to={path} {...from} className="flex w-full gap-3.5 text-left">
+          {top}
+        </Link>
+      ) : (
+        <div className="flex gap-3.5">{top}</div>
+      )}
+      {cards.canChoose && state === 'NONE' && (
+        <Button variant={main ? 'primary' : 'secondary'} onClick={choose}>
+          {t('cards.choose')}
+        </Button>
+      )}
+      {cards.canChoose && state === 'TAKEN_OFF' && (
+        <Button variant={main ? 'primary' : 'secondary'} onClick={choose}>
+          {t('cards.chooseAnother')}
+        </Button>
+      )}
+      {cards.canChoose && state === 'REMINDERS_OFF' && (
+        <>
+          <Button variant={main ? 'primary' : 'secondary'} onClick={() => navigate('/setup/services', from)}>
+            {t('cards.turnOnReminders')}
+          </Button>
+          {secondaryChange}
+        </>
+      )}
+      {cards.canChoose && (state === 'NOT_LIVE' || state === 'OFF_THE_APP') && secondaryChange}
+      {cards.canChoose && state === 'OFF' && (
+        <Button variant="secondary" busy={busy} disabled={!online} onClick={() => void turnOn()}>
+          {t('cards.turnOnAgain')}
+        </Button>
+      )}
+      {state === 'ON' && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" className="px-4!" onClick={choose}>
+              {t('cards.change')}
+            </Button>
+            {birthday || shop.status !== 'APPROVED' ? (
+              <Button variant="secondary" className="flex-1 px-3!" onClick={() => navigate(`${path}/look`, from)}>
+                <EyeIcon />
+                {t('cards.seeShort')}
+              </Button>
+            ) : (
+              <StatusButton card={input} label={t('cards.statusShort')} variant="secondary" className="flex-1 px-3!" />
+            )}
+          </div>
+          {!birthday && shop.status === 'APPROVED' && <p className="-mt-1 text-sm text-muted">{t('cards.how')}</p>}
+          {saved?.link && <LinkAdvice cards={cards} card={card} />}
+        </>
+      )}
+      {error !== null && <ErrorBanner message={messageOf(error)} />}
+    </section>
+  )
+}
+
+const defaultCard = (cards: SalonCards, kind: OwnerCard['kind']) => {
+  const design = firstDesign(cards, kind)
+  return { design, line: firstLine(cards, kind, design), photo: (cards.photos.find((p) => p.front) ?? cards.photos[0])?.url }
+}
+
+function Counted({ counts, birthday }: { counts: NonNullable<OwnerCard['last30Days']>; birthday: boolean }) {
+  const t = useT()
+  const shown = atLeast(counts.shownTo)
+  const opened = atLeast(counts.opened)
+  const booked = atLeast(counts.booked)
+  return (
+    <>
+      <span className="text-sm">{shown === null ? t('cards.shownFew') : t(opened === null ? 'cards.openedFew' : 'cards.shownOpened', { shown, opened: opened ?? '' })}</span>
+      {!birthday && shown !== null && <span className="text-sm text-muted">{booked === null ? t('cards.bookedFew') : t('cards.booked', { count: booked })}</span>}
+    </>
+  )
+}
+
+/** The link can go private after he pasted it, and we never open it: the advice stays, with the way to take it off. */
+function LinkAdvice({ cards, card }: { cards: SalonCards; card: OwnerCard }) {
+  const t = useT()
+  const qc = useQueryClient()
+  const online = useOnline()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const saved = card.card!
+  async function takeOff() {
+    setBusy(true)
+    setError(null)
+    try {
+      qc.setQueryData(cardsKey, await cardsApi.put(card.kind, toSave(cards, saved, { link: null })))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-raised p-3 text-sm">
+      <p>{t(adviceKey(saved.link!))}</p>
+      <Button variant="ghost" className="self-start px-0! text-sm!" busy={busy} disabled={!online} onClick={() => void takeOff()}>
+        <span className="text-link">{t('cards.takeLinkOff')}</span>
+      </Button>
+      {error !== null && <ErrorBanner message={messageOf(error)} />}
+    </div>
+  )
+}

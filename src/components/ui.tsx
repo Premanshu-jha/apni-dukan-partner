@@ -313,6 +313,7 @@ export function Page({
   title,
   back,
   backReplace,
+  onBack,
   children,
   footer,
   leaveWarning,
@@ -324,6 +325,8 @@ export function Page({
   back?: boolean | string
   /** With a string `back`: go there in place of this screen (no history entry), so Back can't loop */
   backReplace?: boolean
+  /** The screen asks in its own words before leaving: the arrow calls this and goes nowhere by itself */
+  onBack?: () => void
   children: ReactNode
   footer?: ReactNode
   /** When set, the back button asks first (e.g. an upload under way). Help asks the same. */
@@ -373,6 +376,7 @@ export function Page({
               type="button"
               aria-label={t('common.back')}
               onClick={() => {
+                if (onBack) return onBack()
                 if (leaveWarning && !window.confirm(leaveWarning)) return
                 if (typeof back === 'string') navigate(back, { replace: backReplace })
                 else navigate(-1)

@@ -1,4 +1,8 @@
 import { lazy, Suspense } from 'react'
+import { CardPage, DonePage } from '../features/cards/CardPage'
+import { CardsPage } from '../features/cards/CardsPage'
+import { ChoosePage } from '../features/cards/ChoosePage'
+import { LookPage } from '../features/cards/LookPage'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
@@ -272,6 +276,12 @@ export function App() {
                 <Route path="/salon/offers/new" element={<NewOffer />} />
                 <Route path="/salon/new-customers" element={<NewCustomers />} />
                 <Route path="/salon/free-times" element={<FreeTimes />} />
+                {/* "My own card": the salon's cards with its reminders and birthday wishes */}
+                <Route path="/salon/cards" element={<CardsPage />} />
+                <Route path="/salon/cards/:kind" element={<CardPage />} />
+                <Route path="/salon/cards/:kind/choose" element={<ChoosePage />} />
+                <Route path="/salon/cards/:kind/done" element={<DonePage />} />
+                <Route path="/salon/cards/:kind/look" element={<LookPage />} />
               </Route>
               </Route>
             </Route>
