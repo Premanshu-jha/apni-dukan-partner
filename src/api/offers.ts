@@ -1,5 +1,6 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { api } from './client'
+import type { OfferPrice } from './types'
 
 /** A salon offer as the backend sends it (SalonOfferResponses.OfferView). Dates are India yyyy-MM-dd. */
 export type OfferView = {
@@ -13,6 +14,12 @@ export type OfferView = {
   /** Each day from ("HH:mm"); null: all day */
   from: string | null
   until: string | null
+  /** The "% off" customers may be told; null when they see each price instead. Missing from an older backend. */
+  percentShown?: number | null
+  /** Some service is really cheaper than before */
+  lower?: boolean
+  /** The services it makes cheaper now, in the salon's order; [] once ended */
+  prices?: OfferPrice[]
 }
 
 export type OfferState = 'RUNNING' | 'UPCOMING' | 'ENDED'
@@ -40,10 +47,26 @@ export type NewOffer = {
   until?: string
 }
 
-export type PricedService = { serviceId: string; name: string; pricePaise: number; offerPricePaise: number; priceIsFrom: boolean }
+export type PricedService = {
+  serviceId: string
+  name: string
+  pricePaise: number
+  offerPricePaise: number
+  priceIsFrom: boolean
+  offerPrice?: OfferPrice
+  /** The last day the lowest price was in force */
+  lowestOn?: string | null
+  /** false: nobody does it, so customers don't see it */
+  bookable?: boolean
+}
 
 /** What publishing would do (SalonOfferResponses.OfferPreview). */
-export type OfferPreview = { services: PricedService[]; customers: number }
+export type OfferPreview = {
+  services: PricedService[]
+  customers: number
+  percentShown?: number | null
+  lowerServices?: number
+}
 
 const O = '/api/v1/salon/offers'
 

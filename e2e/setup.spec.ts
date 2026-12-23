@@ -23,6 +23,7 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
     priceIsFrom: false,
     returnAfterDays: 14,
     icon: 'HEAD_MASSAGE',
+    priceChecked: false,
   })
 
   await page.getByRole('button', { name: /Haircut/ }).click()

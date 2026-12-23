@@ -76,13 +76,17 @@ export function servicesText(a: Appointment): string {
   return a.services.map((s) => serviceName(s.name)).join(', ')
 }
 
-export function totalPaise(a: Appointment): { paise: number; from: boolean; listPaise: number | null } {
-  const offer = a.services.some((s) => s.listPricePaise != null)
+export function totalPaise(a: Appointment): { paise: number; from: boolean; listPaise: number | null; offer: boolean; booked: boolean } {
+  const reward = a.services.some((s) => s.pricedAs === 'LOYALTY' && s.listPricePaise != null)
   return {
     paise: a.services.reduce((sum, s) => sum + s.pricePaise, 0),
     from: a.services.some((s) => s.priceIsFrom),
-    // What it costs without the salon's offer, when one applied: so nobody charges the full price by mistake
-    listPaise: offer ? a.services.reduce((sum, s) => sum + (s.listPricePaise ?? s.pricePaise), 0) : null,
+    // Crossed out only for a loyalty reward: an offer's price is shown alone
+    listPaise: reward ? a.services.reduce((sum, s) => sum + (s.pricedAs === 'LOYALTY' ? (s.listPricePaise ?? s.pricePaise) : s.pricePaise), 0) : null,
+    // Booked at an offer that was really lower
+    offer: a.services.some((s) => s.offerPrice?.lower === true),
+    // Booked at an offer's price that isn't lower: said, so the usual price he knows isn't charged
+    booked: a.services.some((s) => s.pricedAs === 'OFFER') && !a.services.some((s) => s.offerPrice?.lower === true),
   }
 }
 
