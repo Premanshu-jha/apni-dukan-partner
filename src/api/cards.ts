@@ -34,7 +34,22 @@ export interface CardCounts {
   tappedCall: Rounded | null
   booked: Rounded | null
 }
+/** Whether a new picture or new words can be sent now (absent: an older backend, which takes no own picture). */
+export type OwnAllowed = 'YES' | 'OFF' | 'STOPPED' | 'DAY_LIMIT' | 'MONTH_LIMIT'
+export type CardPart = 'PICTURE' | 'WORDS'
+/** A new picture or new words waiting beside the card he has: being checked, or refused. */
+export interface NextCard {
+  state: 'CHECKING' | 'REFUSED'
+  withOurTeam: boolean
+  /** false: he stopped the card meanwhile */
+  goesOn: boolean
+  refused: { part: CardPart; reason: string } | null
+  canAsk: boolean
+  since: string
+  card: SavedCard
+}
 export interface OwnerCard {
+  next?: NextCard | null
   kind: CardKind
   state: CardState
   onSince: string | null
@@ -43,6 +58,7 @@ export interface OwnerCard {
   last30Days: CardCounts | null
 }
 export interface SalonCards {
+  own?: OwnAllowed
   sends: boolean
   canChoose: boolean
   cards: OwnerCard[]
@@ -77,9 +93,22 @@ export const cardsApi = {
   put: (kind: CardKind, card: CardToSave) => api<SalonCards>('PUT', `/api/v1/salon/cards/${kind}`, { body: card }),
   setOn: (kind: CardKind, on: boolean) => api<SalonCards>('PUT', `/api/v1/salon/cards/${kind}/on`, { body: { on } }),
   /** What a pasted link is; saves nothing. 400 CARD_LINK with details.reason. */
+  /** "Don't use this photo", or a refusal put away. */
+  dropNext: (kind: CardKind) => api<SalonCards>('DELETE', `/api/v1/salon/cards/${kind}/next`),
+  /** "Is this a mistake? Tell us": our team looks. */
+  askNext: (kind: CardKind) => api<SalonCards>('POST', `/api/v1/salon/cards/${kind}/next/ask`),
   link: (link: string) => api<CardLink>('POST', '/api/v1/salon/cards/link', { body: { link } }),
 }
 
 export function useSalonCards(enabled = true) {
-  return useQuery({ queryKey: cardsKey, queryFn: cardsApi.get, enabled, retry: retryBusy, retryDelay, staleTime: 30_000 })
+  return useQuery({
+    queryKey: cardsKey,
+    queryFn: cardsApi.get,
+    enabled,
+    retry: retryBusy,
+    retryDelay,
+    staleTime: 30_000,
+    // While something is being checked and the screen is open: read again every 15 seconds, no faster
+    refetchInterval: (q) => (q.state.data?.cards.some((c) => c.next?.state === 'CHECKING') ? 15_000 : false),
+  })
 }

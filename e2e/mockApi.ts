@@ -2655,7 +2655,7 @@ export class MockApi {
       if (this.cards.missing) return fail(404, 'NOT_FOUND', 'Not found')
       if (!owner) return fail(403, 'OWNER_ONLY', 'Only the salon owner can change this.')
       const plan = this.subscription ? this.plansView().plan : 'START'
-      const answer = this.cards.handle(method, p, body, plan !== 'START', String(this.shop!.status))
+      const answer = this.cards.handle(method, p, body, plan !== 'START', String(this.shop!.status), this.files.filter((f) => f.purpose === 'CARD_PHOTO').map((f) => String(f.id)))
       return answer.status === 200 ? ok(200, answer.json) : ok(answer.status, answer.json)
     }
     // SalonWhatsApp.messageLines / setMessageLines: owner and helpers read; the owner sets, on Grow or Pro

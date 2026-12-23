@@ -16,6 +16,8 @@ interface Kept {
   card: MockCard | null
   on: boolean
   takenOff: { at: string; reason: string } | null
+  /** A new picture or new words waiting for their check (contract part 9) */
+  next?: { card: MockCard; refused: { part: string; reason: string } | null; asked: boolean; on: boolean } | null
 }
 
 /** A made-up salon photo: a room of flat shapes, wide enough to carry a card. */
@@ -96,6 +98,17 @@ export class MockCards {
   bridal = false
   photos: { fileId: string; url: string; front: boolean }[] = [{ fileId: 'f-shop', url: PHOTO, front: true }]
   remindersOff = false
+  /** Whether a new picture or new words can be sent; undefined: a backend from before own pictures */
+  own: 'YES' | 'OFF' | 'STOPPED' | 'DAY_LIMIT' | 'MONTH_LIMIT' | undefined = 'YES'
+  /** Words and pictures that were found fine once go at once */
+  private fine = new Set<string>()
+  /** The check answers: fine, or refused with a reason */
+  decide(kind: MockCardKind, refused: { part: 'PICTURE' | 'WORDS'; reason: string } | null = null) {
+    const kept = this.kept[kind]
+    if (!kept.next) return
+    if (refused) kept.next.refused = refused
+    else this.kept[kind] = { card: kept.next.card, on: kept.next.on, takenOff: null }
+  }
   /** The GET fails (503) this many times */
   down = 0
   kept: Record<MockCardKind, Kept> = { NEXT_VISIT: { card: null, on: false, takenOff: null }, BIRTHDAY: { card: null, on: false, takenOff: null } }
@@ -120,10 +133,15 @@ export class MockCards {
     return {
       sends,
       canChoose: sends,
+      ...(this.own && { own: this.own }),
       cards: (['NEXT_VISIT', 'BIRTHDAY'] as const).map((kind) => {
-        const { card, on, takenOff } = this.kept[kind]
+        const { card, on, takenOff, next } = this.kept[kind]
         const state = !card
-          ? 'NONE'
+          ? next
+            ? next.refused
+              ? 'REFUSED'
+              : 'CHECKING'
+            : 'NONE'
           : takenOff
             ? 'TAKEN_OFF'
             : !sends
@@ -143,7 +161,18 @@ export class MockCards {
           onSince: state === 'ON' ? '2026-11-18T06:30:00Z' : null,
           check: card ? 'OK' : null,
           takenOff,
-          card: card && { ...card, photoUrl: this.photos.find((p) => p.fileId === card.photoFileId)?.url ?? null, photoGone: false },
+          card: card && this.shown(card),
+          next: next
+            ? {
+                state: next.refused ? 'REFUSED' : 'CHECKING',
+                withOurTeam: next.asked,
+                goesOn: next.on,
+                refused: next.refused,
+                canAsk: Boolean(next.refused) && !next.asked,
+                since: '2026-12-23T06:30:00Z',
+                card: this.shown(next.card),
+              }
+            : null,
           last30Days: card ? this.counts[kind] : null,
         }
       }),
@@ -154,7 +183,11 @@ export class MockCards {
     }
   }
 
-  handle(method: string, path: string, body: Json, sends: boolean, status: string): { status: number; json: unknown } {
+  private shown(card: MockCard): Json {
+    return { ...card, photoUrl: card.design === 0 ? PHOTO : (this.photos.find((p) => p.fileId === card.photoFileId)?.url ?? null), photoGone: false }
+  }
+
+  handle(method: string, path: string, body: Json, sends: boolean, status: string, sent: string[] = []): { status: number; json: unknown } {
     const fail = (code: number, error: string, details: Json = {}) => ({ status: code, json: { code: error, message: error, details } })
     const ok = () => ({ status: 200, json: this.view(sends, status) })
     if (path === '/salon/cards' && method === 'GET') {
@@ -167,6 +200,20 @@ export class MockCards {
     if (path === '/salon/cards/link' && method === 'POST') {
       const read = readLink(String(body.link ?? ''))
       return 'link' in read ? { status: 200, json: read.link } : fail(400, 'CARD_LINK', { reason: read.reason })
+    }
+    const waiting = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY)\/next(\/ask)?$/.exec(path)
+    if (waiting) {
+      const kept = this.kept[waiting[1] as MockCardKind]
+      if (method === 'DELETE' && !waiting[2]) {
+        kept.next = null
+        return ok()
+      }
+      if (method === 'POST' && waiting[2]) {
+        if (!kept.next?.refused || kept.next.asked) return fail(409, 'NOTHING_REFUSED')
+        kept.next = { ...kept.next, refused: null, asked: true }
+        return ok()
+      }
+      return fail(404, 'NOT_FOUND')
     }
     const at = /^\/salon\/cards\/(NEXT_VISIT|BIRTHDAY)(\/on)?$/.exec(path)
     if (!at) return fail(404, 'NOT_FOUND')
@@ -186,35 +233,44 @@ export class MockCards {
     }
     if (!sends) return fail(409, 'PLAN_FEATURE')
     const design = Number(body.design)
-    if (!(kind === 'BIRTHDAY' ? BIRTHDAY : NEXT).includes(design)) return fail(400, 'VALIDATION_FAILED', { design: 'not for this card' })
+    if (design !== 0 && !(kind === 'BIRTHDAY' ? BIRTHDAY : NEXT).includes(design)) return fail(400, 'VALIDATION_FAILED', { design: 'not for this card' })
     const words = typeof body.words === 'string' ? body.words.trim() : ''
     if (words && body.line) return fail(400, 'VALIDATION_FAILED', { words: 'line or words, not both' })
-    if (design !== 4 && !words && !body.line) return fail(400, 'VALIDATION_FAILED', { line: 'pick a line' })
+    if (design !== 4 && design !== 0 && !words && !body.line) return fail(400, 'VALIDATION_FAILED', { line: 'pick a line' })
     if (words.length > 100) return fail(400, 'VALIDATION_FAILED', { words: 'size must be between 1 and 100' })
     if (/\p{Nd}(?:[ ().+-]{0,2}\p{Nd}){5,}/u.test(words)) return fail(400, 'CARD_WORDS_PHONE')
     if (/https?:|www\.|\.(com|in|net|org)\b|\S@\S/i.test(words)) return fail(400, 'CARD_WORDS_LINK')
     if (kind === 'BIRTHDAY' && (body.showPhone || body.link)) return fail(400, 'VALIDATION_FAILED', { showPhone: 'not on a birthday card' })
-    if (body.photoFileId && !this.photos.some((p) => p.fileId === body.photoFileId)) return fail(400, 'PHOTO_NOT_APPROVED')
+    if (design === 0 && !sent.includes(String(body.photoFileId))) return fail(400, 'CARD_PICTURE_GONE')
+    if (design !== 0 && body.photoFileId && !this.photos.some((p) => p.fileId === body.photoFileId)) return fail(400, 'PHOTO_NOT_APPROVED')
     let link: Json | null = null
     if (typeof body.link === 'string' && body.link.trim()) {
       const read = readLink(body.link)
       if (!('link' in read)) return fail(400, 'CARD_LINK', { reason: read.reason })
       link = read.link
     }
-    this.saved.push(body)
-    this.kept[kind] = {
-      card: {
-        design,
-        line: design === 4 || words ? null : String(body.line),
-        words: design === 4 ? null : words || null,
-        photoFileId: (body.photoFileId as string | null) ?? null,
-        madeWithAi: body.madeWithAi === true,
-        showPhone: body.showPhone === true,
-        link,
-      },
-      on: body.on !== false,
-      takenOff: null,
+    const card: MockCard = {
+      design,
+      line: design === 4 || words || !body.line ? null : String(body.line),
+      words: design === 4 ? null : words || null,
+      photoFileId: (body.photoFileId as string | null) ?? null,
+      madeWithAi: body.madeWithAi === true,
+      showPhone: body.showPhone === true,
+      link,
     }
+    // What still has to be checked: a picture or words not found fine before
+    const unchecked = [design === 0 ? `p:${card.photoFileId}` : null, card.words ? `w:${card.words}` : null].filter((x): x is string => x !== null && !this.fine.has(x))
+    if (this.own && unchecked.length) {
+      if (this.own === 'OFF') return fail(409, 'CARD_CHECK_OFF')
+      if (this.own === 'STOPPED') return fail(409, 'CARD_OWN_STOPPED')
+      if (this.own !== 'YES') return fail(429, 'CARD_CHECKS_LIMIT', { per: this.own === 'DAY_LIMIT' ? 'DAY' : 'MONTH' })
+      unchecked.forEach((x) => this.fine.add(x))
+      this.saved.push(body)
+      this.kept[kind] = { ...kept, next: { card, refused: null, asked: false, on: body.on !== false } }
+      return ok()
+    }
+    this.saved.push(body)
+    this.kept[kind] = { card, on: body.on !== false, takenOff: null }
     return ok()
   }
 }

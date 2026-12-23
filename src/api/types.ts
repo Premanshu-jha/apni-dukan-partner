@@ -262,7 +262,7 @@ export interface Described {
 }
 
 /** REG_DOC: the salon's registration document (a photo or a PDF); the owner only. */
-export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC'
+export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC' | 'CARD_PHOTO'
 
 /** POST /files/video-uploads: where the phone sends the salon video itself (a one-time R2 link). */
 export interface VideoUploadLink {
