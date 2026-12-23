@@ -335,7 +335,7 @@
   "walkInLoyaltyCount": "Loyalty: this is visit {count} of {every}. Visit {every} is {percent}% off.",
   "walkInLoyaltyCountSince": "Loyalty: this is visit {count} of {every}, counted since {day}. Visit {every} is {percent}% off.",
   "walkInRewardToday": "Loyalty reward: {percent}% off this visit.",
-  "walkInRewardKept": "The offer price is lower today, so the loyalty reward stays for the next visit.",
+  "walkInRewardKept": "Today's price is already lower than with the reward, so the reward stays for the next visit.",
   "rewardPrice": "loyalty reward",
   "askLeave": "Ask for leave",
   "askLeaveTitle": "Ask for leave",

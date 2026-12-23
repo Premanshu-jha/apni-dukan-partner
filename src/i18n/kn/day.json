@@ -335,7 +335,7 @@
   "walkInLoyaltyCount": "ಲಾಯಲ್ಟಿ: ಇದು {every} ರಲ್ಲಿ {count}ನೇ ಭೇಟಿ. {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
   "walkInLoyaltyCountSince": "ಲಾಯಲ್ಟಿ: ಇದು {every} ರಲ್ಲಿ {count}ನೇ ಭೇಟಿ, {day} ರಿಂದ ಎಣಿಕೆ. {every}ನೇ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
   "walkInRewardToday": "ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್: ಈ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ.",
-  "walkInRewardKept": "ಇಂದು ಆಫರ್ ಬೆಲೆ ಕಡಿಮೆ ಇದೆ, ಹಾಗಾಗಿ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಮುಂದಿನ ಭೇಟಿಗೆ ಉಳಿಯುತ್ತದೆ.",
+  "walkInRewardKept": "ಇಂದಿನ ಬೆಲೆ ರಿವಾರ್ಡ್ ಇದ್ದಾಗಿನ ಬೆಲೆಗಿಂತ ಈಗಾಗಲೇ ಕಡಿಮೆ ಇದೆ, ಹಾಗಾಗಿ ರಿವಾರ್ಡ್ ಮುಂದಿನ ಭೇಟಿಗೆ ಉಳಿಯುತ್ತದೆ.",
   "rewardPrice": "ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್",
   "askLeave": "ರಜೆ ಕೇಳಿ",
   "askLeaveTitle": "ರಜೆ ಕೇಳಿ",
