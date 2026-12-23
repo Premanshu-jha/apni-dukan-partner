@@ -7,7 +7,7 @@ import { serviceName } from '../../lib/serviceName'
 
 export const SLUG: Record<CardKind, string> = { NEXT_VISIT: 'next-visit', BIRTHDAY: 'birthday' }
 export const kindOf = (slug: string | undefined): CardKind | null => (slug === 'next-visit' ? 'NEXT_VISIT' : slug === 'birthday' ? 'BIRTHDAY' : null)
-export const occasionOf = (kind: CardKind): Occasion => (kind === 'BIRTHDAY' ? 'birthday' : 'visit')
+export const occasionOf = (kind: CardKind): Exclude<Occasion, 'new'> => (kind === 'BIRTHDAY' ? 'birthday' : 'visit')
 export const salonKindOf = (cards: SalonCards): CardSalonKind => (cards.salonKind.toLowerCase() as CardSalonKind) in DESIGNS ? (cards.salonKind.toLowerCase() as CardSalonKind) : 'unisex'
 export const cardOfKind = (cards: SalonCards, kind: CardKind): OwnerCard | undefined => cards.cards.find((c) => c.kind === kind)
 export const frontPhoto = (cards: SalonCards) => cards.photos.find((p) => p.front) ?? cards.photos[0] ?? null
@@ -22,6 +22,8 @@ export const NAME_KEY: Record<DrawnName, string> = {
   marigold: 'cards.nameMarigold',
   gold: 'cards.nameGold',
   poles: 'cards.namePoles',
+  salon: 'cards.nameSalon',
+  prices: 'cards.namePrices',
 }
 
 /** The drawn card that stands in for each photo card, for a salon with no photo (the same pairs as src/cards draws). */
@@ -31,7 +33,7 @@ const WITHOUT_PHOTO: Partial<Record<DrawnName, DrawnName>> = { poster: 'chair', 
  * The designs offered. No approved photo: the drawn cards only. A photo too poor to carry a card: the drawn cards
  * first, the photo cards after them.
  */
-export function designsFor(kind: CardSalonKind, occasion: Occasion, photo: 'good' | 'unclear' | 'none'): DrawnName[] {
+export function designsFor(kind: CardSalonKind, occasion: Exclude<Occasion, 'new'>, photo: 'good' | 'unclear' | 'none'): DrawnName[] {
   const all = DESIGNS[kind][occasion]
   if (photo === 'good') return [...all]
   const drawn = [...new Set(all.map((n) => WITHOUT_PHOTO[n] ?? n))]
