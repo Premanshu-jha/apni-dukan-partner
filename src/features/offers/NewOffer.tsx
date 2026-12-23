@@ -6,13 +6,14 @@ import { useSalonHours, useServices, useSettings } from '../../api/salon'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { Banner, Button, Card, Chip, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, hhmmIst, todayIst, weekdayName } from '../../lib/ist'
+import { addDays, hhmmIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { unsavedWarning } from '../../lib/unsaved'
 import { PreviewPrices } from './PreviewPrices'
 import { messageWhen, previewMessageText } from './messageText'
+import { groupedHours } from './groupedHours'
 import { cameFrom } from '../shop/Register'
 import { longDate, shortClock } from '../dashboard/dashText'
 
@@ -232,11 +233,11 @@ export function NewOffer() {
           <>
             <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(8.5rem,100%),1fr))]">
               <Field id="offer-from" label={t('offers.from')} type="time" step={900} value={from} onChange={(e) => change(setFrom)(e.target.value)} error={fieldError(error, 'from')} />
-              <Field id="offer-until" label={t('offers.until')} type="time" step={900} value={until} onChange={(e) => change(setUntil)(e.target.value)} error={fieldError(error, 'until')} hint={t('offers.untilHint')} />
+              <Field id="offer-until" label={t('offers.until')} type="time" step={900} value={until} onChange={(e) => change(setUntil)(e.target.value)} error={fieldError(error, 'until')} />
             </div>
             <p className="text-sm text-muted">
               {hours.data.days.length
-                ? t('offers.insideHours', { hours: hours.data.days.map((d) => `${weekdayName(d.weekday)} ${d.open}–${d.close}`).join(', ') })
+                ? t('offers.insideHours', { hours: groupedHours(t, hours.data.days) })
                 : t('offers.insideHoursNotSet')}
             </p>
           </>

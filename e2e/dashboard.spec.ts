@@ -455,7 +455,7 @@ test('how many saved the salon: never who, no number under 5, also before the fi
   await atSalon(page, context, api)
   api.dashboard.saved = 9
   await openDashboard(page)
-  await expect(page.getByText('9 people saved your salon')).toBeVisible()
+  await expect(page.getByText('5 or more people saved your salon')).toBeVisible()
   await expect(page.getByText('Your salon stays at the top of their Home.')).toBeVisible()
 
   api.dashboard.saved = 4
@@ -467,7 +467,7 @@ test('how many saved the salon: never who, no number under 5, also before the fi
   api.dashboard.saved = 5
   await page.reload()
   await expect(page.getByText('Your graphs start with your first visit')).toBeVisible()
-  await expect(page.getByText('5 people saved your salon')).toBeVisible()
+  await expect(page.getByText('5 or more people saved your salon')).toBeVisible()
 })
 
 test('a backend from before saving: the Dashboard says nothing about it', async ({ page, context, api }) => {

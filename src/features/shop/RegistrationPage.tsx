@@ -95,8 +95,10 @@ function Choices({ now, back }: { now: Registration; back: string }) {
     >
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 font-display text-lg font-semibold">{t('setup.regQuestion')}</legend>
+        <p className="font-semibold">{t('setup.regPickOne')}</p>
         <p className="text-sm text-muted">{t('setup.regWhy')}</p>
-        {now.choices.filter((c) => NAMES[c.kind]).map((c) => {
+        {/* The trade licence, what most salons have, comes first; the rest as the backend orders them */}
+        {now.choices.filter((c) => NAMES[c.kind]).sort((a, b) => Number(b.kind === 'TRADE_LICENCE') - Number(a.kind === 'TRADE_LICENCE')).map((c) => {
           const on = c.kind === kind
           return (
             <div key={c.kind} className={`flex flex-col gap-2 rounded-2xl border p-4 ${on ? 'border-link bg-raised' : 'border-line bg-surface'}`}>

@@ -427,13 +427,14 @@ export class MockApi {
   private offerMessage(lowerServices: number) {
     const after = this.offerAfterAnother
     const goes = !this.offerWhy && lowerServices > 0 && this.offerCustomers > 0
-    const now = this.offerMessageAt === null && !after
+    const now = this.offerMessageAt === null
     const at = goes ? (this.offerMessageAt ?? new Date().toISOString()) : null
     const n = this.offerCustomers
-    const customers = !goes || after ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n, fewerThan5: false }
+    // A private choice: the backend sends it rounded down (5, 10, 20, 30…)
+    const customers = !goes || after ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n < 10 ? 5 : Math.floor(n / 10) * 10, fewerThan5: false }
     return {
       preview: { goes, now: goes && now, at, customers, afterAnother: after, why: goes ? null : (this.offerWhy ?? (lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER')) },
-      offer: { state: !goes ? 'NONE' : now ? 'SENT' : 'WAITING', at, customers, afterAnother: after },
+      offer: { state: !goes ? 'NONE' : now && !after ? 'SENT' : 'WAITING', at, customers, afterAnother: after },
     }
   }
   ratingSummary: Json = { count: 0, average: null, tags: [] }

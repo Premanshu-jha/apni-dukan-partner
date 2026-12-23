@@ -29,7 +29,7 @@ test.describe('publishing asks again when what he read may be old', () => {
   test('after 8:35 PM the message waits till morning, said before he publishes', async ({ page, api }) => {
     await page.clock.setFixedTime(at('20:30'))
     await preview(page)
-    await expect(page.getByText('The message goes now to 34 customers.')).toBeVisible()
+    await expect(page.getByText('The message goes now to 30 or more customers.')).toBeVisible()
     api.offerMessageAt = nineTomorrow()
     await page.clock.setFixedTime(at('20:36'))
     await page.getByRole('button', { name: 'Publish and send' }).click()
@@ -57,7 +57,7 @@ test.describe('publishing asks again when what he read may be old', () => {
     api.offerMessageAt = nineTomorrow()
     await page.clock.setFixedTime(at('11:11'))
     await page.getByRole('button', { name: 'Publish and send' }).click()
-    await expect(page.getByText('The message goes tomorrow at 9 AM to 34 customers.')).toBeVisible()
+    await expect(page.getByText('The message goes tomorrow at 9 AM to 30 or more customers.')).toBeVisible()
     expect(published(api)).toBe(0)
   })
 
@@ -147,6 +147,21 @@ test('one date with two names is one chip, and a full day offers the free quiet 
   await page.getByRole('button', { name: /^Share free times on \w+day morning/ }).click()
   await expect(page.getByText(/We have free times on \w+day morning.*Book yours in the Clozest app:/)).toBeVisible()
   await expect(page.getByText('People need the Clozest app to book.')).toBeVisible()
+})
+
+test('quiet hours tomorrow full, the rest of tomorrow free: "Tomorrow" is still offered', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  const date = addDays(todayIst(), 1)
+  const link = '/salons/shop-1?day=x'
+  api.freeDays = { takingBookings: true, days: [
+    { kind: 'TODAY', date: calendar().today, from: null, until: null, free: false, link },
+    { kind: 'TOMORROW', date, from: null, until: null, free: true, link },
+    { kind: 'EMPTIEST', date, from: '10:00', until: '12:00', free: false, link },
+  ] }
+  await page.goto('/salon/free-times')
+  await expect(page.getByRole('group').getByRole('button')).toHaveCount(3)
+  await page.getByRole('button', { name: /^Share .*tomorrow/i }).click()
+  await expect(page.getByText(/We have free times tomorrow\./)).toBeVisible()
 })
 
 test.describe('the registration question', () => {

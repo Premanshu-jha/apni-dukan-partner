@@ -136,7 +136,7 @@
     "other": "{name} did the most that month: {count} visits"
   },
   "barberFrom": "from {day}",
-  "savedCount": "{count} people saved your salon",
+  "savedCount": "{count} or more people saved your salon",
   "savedFew": "Fewer than 5 people saved your salon",
   "savedStays": "Your salon stays at the top of their Home.",
   "newTitle": "New on Clozest this month",

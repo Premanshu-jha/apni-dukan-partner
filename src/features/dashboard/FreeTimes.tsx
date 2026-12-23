@@ -26,10 +26,11 @@ export function FreeTimes() {
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   const data = days.data
-  // The quiet time and "Tomorrow" can be one date with one link: then the quiet time's chip alone
+  // The quiet time and "Tomorrow" can be one date with one link: then the quiet time's chip alone, unless those quiet
+  // hours are full (the rest of that day may not be)
   const sent = data?.days ?? []
   const emptiest = sent.find((d) => d.kind === 'EMPTIEST')
-  const all = sent.filter((d) => d === emptiest || d.date !== emptiest?.date)
+  const all = sent.filter((d) => d === emptiest || !emptiest?.free || d.date !== emptiest.date)
   const day = all.find((d) => d.kind === kind) ?? all.find((d) => d.kind === 'EMPTIEST') ?? all[0]
   const canShare = isApp() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function')
 

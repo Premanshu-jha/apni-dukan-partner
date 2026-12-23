@@ -209,6 +209,7 @@
   "regRow": "Registration",
   "regSee": "Customers see: \"{line}\"",
   "regQuestion": "Do you have any of these?",
+  "regPickOne": "Pick one",
   "regWhy": "The law asks us to show customers if a salon is registered. This doesn't change your place in the list.",
   "regGstName": "GST",
   "regUdyamName": "Udyam (MSME)",

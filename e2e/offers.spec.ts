@@ -20,7 +20,8 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByLabel('First day').fill(first)
   await page.getByLabel('Last day').fill(addDays(first, 2))
   await page.getByRole('switch', { name: 'Only some hours' }).click()
-  await expect(page.getByText('Inside your opening hours:')).toContainText('Sat 10:00–18:00')
+  await expect(page.getByText('Inside your opening hours:')).toHaveText('Inside your opening hours: Mon to Fri, 10 AM to 9 PM; Sat, 10 AM to 6 PM; Sun, 10 AM to 9 PM')
+  await expect(page.getByText('00:00 means midnight')).toHaveCount(0)
   await page.getByLabel('From', { exact: true }).fill('12:00')
   await page.getByLabel('Until', { exact: true }).fill('16:00')
   await page.getByRole('button', { name: 'See preview' }).click()
@@ -30,7 +31,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(prices).toContainText('₹200')
   await expect(prices).toContainText('₹150')
   await expect(prices).toContainText('₹75')   // beard ₹100 → ₹75
-  await expect(page.getByRole('status')).toHaveText('The message goes now to 34 customers.Nobody gets more than one offer message a week from your salon.')
+  await expect(page.getByRole('status')).toHaveText('The message goes now to 30 or more customers.Nobody gets more than one offer message a week from your salon.')
   // A change after the preview asks for a new one
   await page.getByRole('button', { name: '20%' }).click()
   await expect(page.getByRole('button', { name: 'Publish and send' })).toHaveCount(0)
@@ -39,7 +40,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByRole('button', { name: 'Publish and send' }).click()
 
   await expect(page).toHaveURL(/\/salon\/offers$/)
-  await expect(page.getByText('Published. People can book the offer price now. The message went to 34 customers.')).toBeVisible()
+  await expect(page.getByText('Published. People can book the offer price now. The message went to 30 or more customers.')).toBeVisible()
   const offers = page.getByRole('list', { name: 'Offers' })
   await expect(offers).toContainText('25% off')
   await expect(offers.getByText('25% off', { exact: true })).toHaveClass(/text-accent/)   // a coming-up deal is the logo's orange
@@ -49,7 +50,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(offers).toContainText('Haircut, Beard trim')
   await expect(offers).toContainText('12:00 PM–4:00 PM')
   await expect(offers).toContainText('Coming up')
-  await expect(offers).toContainText('Message sent to 34 customers · 0 bookings')
+  await expect(offers).toContainText('Message sent to 30 or more customers · 0 bookings')
   const sent = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/offers')!
   expect(sent.body).toEqual({ percentOff: 25, serviceIds: ['v1', 'v2'], startsOn: first, endsOn: addDays(first, 2), from: '12:00', until: '16:00' })
 })

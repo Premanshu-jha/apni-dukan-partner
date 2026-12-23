@@ -148,7 +148,7 @@ export function dashboardView(state: DashboardState, week: string | null, month:
       approvedOn,
       ...(state.saved === null
         ? {}
-        : { saved: (state.saved ?? 0) < 5 ? { count: null, fewerThan5: true } : { count: state.saved!, fewerThan5: false } }),
+        : { saved: (state.saved ?? 0) < 5 ? { count: null, fewerThan5: true } : { count: state.saved! < 10 ? 5 : Math.floor(state.saved! / 10) * 10, fewerThan5: false } }),
       ...(state.fresh === null
         ? {}
         : {

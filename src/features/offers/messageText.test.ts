@@ -5,7 +5,7 @@ import { cardMessageText, endText, messageWhen, previewMessageText, publishedTex
 const now = new Date('2026-12-22T16:30:00Z')   // 10:00 PM in India
 const nineTomorrow = '2026-12-23T03:30:00Z'
 const few = { count: null, fewerThan5: true }
-const many = { count: 34, fewerThan5: false }
+const many = { count: 30, fewerThan5: false }
 
 describe('the offer message wording', () => {
   it('reads the day and time from what the backend gives', () => {
@@ -21,8 +21,8 @@ describe('the offer message wording', () => {
       publishedText(t, { state: 'WAITING', at: nineTomorrow, customers: few }, now),
       endText(t, { state: 'SENT', at: nineTomorrow, customers: few }),
     ]
-    expect(texts[0]).toBe('The message goes now to fewer than 5 customers.')
-    expect(texts[1]).toBe('Message sent to fewer than 5 customers')
+    expect(texts[0]).toBe('The message goes now to fewer than 5 customers, maybe none.')
+    expect(texts[1]).toBe('Message sent to fewer than 5 customers, maybe none')
     for (const text of texts) expect(text).not.toMatch(/\b0\b|nobody|already had/i)
     expect(texts[3]).toMatch(/^The message has already gone\./)
   })
@@ -41,11 +41,11 @@ describe('the offer message wording', () => {
   })
 
   it('tells a waiting message from a sent one', () => {
-    expect(cardMessageText(t, { state: 'WAITING', at: nineTomorrow, customers: many }, now)).toBe('Message tomorrow at 9 AM to 34 customers')
-    expect(cardMessageText(t, { state: 'WAITING', at: '2026-12-22T16:00:00Z', customers: many }, now)).toBe('Message going now to 34 customers')
+    expect(cardMessageText(t, { state: 'WAITING', at: nineTomorrow, customers: many }, now)).toBe('Message tomorrow at 9 AM to 30 or more customers')
+    expect(cardMessageText(t, { state: 'WAITING', at: '2026-12-22T16:00:00Z', customers: many }, now)).toBe('Message going now to 30 or more customers')
     expect(cardMessageText(t, { state: 'NONE', at: null, customers: null }, now)).toBe('No message sent')
     expect(endText(t, { state: 'WAITING', at: nineTomorrow, customers: many })).toMatch(/^The message hasn't gone yet, so nobody will get it\. New bookings/)
-    expect(endText(t, { state: 'SENT', at: nineTomorrow, customers: many })).toMatch(/^34 customers already got the message\./)
+    expect(endText(t, { state: 'SENT', at: nineTomorrow, customers: many })).toMatch(/^30 or more customers already got the message\./)
     expect(endText(t, undefined)).toMatch(/^New bookings will be at the normal price/)
   })
 })

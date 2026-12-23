@@ -866,7 +866,7 @@ and keeps whatever was typed.
 
 - **Make-up, Bridal make-up, Mehendi, Saree draping** on the ready list, in six languages, in the backend's order.
   "Price can go up at the salon" starts ticked where the list says so and can be changed on every ticked row. Saree
-  draping has no picture yet. Scenario rows SL1–SL2.
+  draping has the general picture (the salon chair). Scenario rows SL1–SL2.
 - **Dashboard, New on Clozest this month:** who booked for the first time and came (with the list, this month and
   last, 30 at a time), how many customers use Clozest, and the saved line, now in that card.
 - **Busy hours:** the next quiet time with **Share free times** (the salon's link for that day) and **Make an offer**
@@ -2541,7 +2541,7 @@ First version, for salons:
 - Messages inbox for salon and shop news; push opens only this app's pages.
 - Unit and end-to-end tests in CI, and the scenario list in `docs/scenarios.md`.
 - Offer messages (part B): the check before publishing says when the message goes (now, or 9 AM) and to how many
-  ("fewer than 5" below 5, never "nobody"), and always that nobody gets more than one offer message a week from the
+  ("fewer than 5 customers, maybe none" below 5, else "30 or more": a rounded total), and always that nobody gets more than one offer message a week from the
   salon; the offers list says waiting, sent or none. An older backend (no `message`) is worded as before. A price
   changed after publishing shows a note on the offer: the offer price stays as it was fixed.
 - After the independent reviews: start-code errors as the backend sends them (tries left, lock), field reasons
