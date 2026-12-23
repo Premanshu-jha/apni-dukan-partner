@@ -73,10 +73,8 @@ export function StaffList() {
   return (
     // Back where it was opened from (Today's setup card, More), else the Salon tab
     <Page back={cameFrom(location, '/setup')} title={t('setup.barbersTitle')}>
-      <FirstTimeHint
-        screen="barbers"
-        text={edit ? t('guide.hintBarbers', { add: t('guide.quoted', { text: t('setup.addBarber') }) }) : t('guide.hintBarbersHelper')}
-      />
+      {/* The tip says what to tap; who the list is for is the line below, so a helper needs no tip */}
+      {edit && <FirstTimeHint screen="barbers" text={t('guide.hintBarbers', { add: t('guide.quoted', { text: t('setup.addBarber') }) })} />}
       {staff.isPending ? (
         <Loading />
       ) : staff.isError ? (
