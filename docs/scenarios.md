@@ -1708,3 +1708,18 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | OM4 | Offers | A price changed while the offer runs | `offer.prices` (fixed at publishing) against the services | A note: the offer price stays, and what customers still see | — | e2e:part-b-offers "a price changed…" | OK-tested |
 | OM5 | New offer | No open time left with today as the last day (409 NO_OPEN_TIME: over for today, or closed) | — | "There's no open time left today" with "Make it tomorrow" | — | e2e:part-b-offers, part-b-review "“Make it tomorrow” only…" | OK-tested |
 | OM6 | Offers | A backend from before part B | no `message` | Worded as before | — | e2e:part-b-offers "an older backend…" | OK-tested |
+
+## Salon cards — 2026-12-23
+
+The card drawings only (no server, no screen yet).
+
+| # | Where | What happens | API | What is seen | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| CD1 | Card | A good, ordinary or dark photo, any shape | — | Fills its place, cut at the sides or bottom; ordinary and dark ones toned; words below the face area | n/a (app only) | unit photo.test; e2e:cards "a portrait/dark photo…" | OK-tested |
+| CD2 | Card | Photo missing, tiny, blank or not loading | — | The drawn design, no "Made with AI"; the owner's own picture stays as it is | n/a (app only) | unit SalonCard.test; e2e:cards "a tiny/blank/none photo…" | OK-tested |
+| CD3 | Card | Very long name or one very long word; Telugu, Tamil, Hindi, Kannada | — | Wraps, then smaller letters; nothing cut, nothing on the face area | n/a (app only) | unit layout.test; e2e:cards "… salon names stay on every card" | OK-tested |
+| CD4 | Card | Phone text set to 130% | — | Words keep their places; the AI band grows | n/a (app only) | e2e:cards "words keep their places…"; Android web view enlargement untested on a device | OK-untested |
+| CD5 | Card | Photo marked as made with AI | — | A band under the photo, and inside the picture file, in the reader's language | n/a (app only) | unit SalonCard.test; e2e:cards | OK-tested |
+| CD6 | Picture file | Made with no internet | — | 1080 px wide PNG, card or Status shape | n/a (app only) | e2e:cards "… made with no internet" | OK-tested |
+| CD7 | Picture file | The photo's site gives no permission to read it | — | `PHOTO_NOT_READABLE`; no different card is made instead | n/a (app only) | — | OK-untested |
+| CD8 | Card | A design number this app doesn't know | — | The mirror design | n/a (app only) | unit rules.test | OK-tested |
