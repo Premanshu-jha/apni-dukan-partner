@@ -1,4 +1,8 @@
 {
+  "priceRightTitle": "Is this price right?",
+  "priceRightBody": "{name} was {old}. You typed {price}. A wrong price saved even for a minute counts as your lowest price for 30 days.",
+  "priceRightYes": "Yes, {price} is right",
+  "priceRightNo": "Change the price",
   "hubTitle": "Salon",
   "couldntLoadOpen": "Couldn't load. Open to try again.",
   "rowDetails": "Salon details",
@@ -27,7 +31,6 @@
   "ownerOnlyChange": "Only the owner can change these.",
   "infoTitle": "Salon info",
   "infoIntro": "What customers see for {name}. Only the owner can change it.",
-  "percentOff": "{percent}% off",
   "offerRunning": "Running",
   "offerComing": "Coming",
   "noOffers": "No offers on now or coming.",

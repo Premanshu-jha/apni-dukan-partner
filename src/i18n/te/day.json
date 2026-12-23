@@ -161,8 +161,8 @@
   "srWas": "ముందు ధర",
   "srNow": "ఇప్పుడు",
   "walkInAbout": "సుమారు {duration}",
-  "walkInAboutOfferTill": "సుమారు {duration} · {time} వరకు సెలూన్ ఆఫర్ ధర",
-  "walkInAboutOfferToday": "సుమారు {duration} · ఈరోజు సెలూన్ ఆఫర్ ధర",
+  "walkInAboutOfferTill": "సుమారు {duration} · {time} వరకు ఈ ధర",
+  "walkInAboutOfferToday": "సుమారు {duration} · ఈరోజు ధర",
   "walkInTickHint": "వాళ్లకు కావలసినవి టిక్ చేయండి: మొత్తం ఇక్కడ కనిపిస్తుంది.",
   "walkInOfferUnchecked": "సెలూన్ ఆఫర్ చెక్ చేయలేకపోయాము, అందుకే ఇవి మామూలు ధరలు.",
   "walkInCheckAgain": "మళ్లీ చెక్ చేయండి",
@@ -175,8 +175,8 @@
   "services": "సర్వీస్‌లు",
   "walkInWhat": "వాళ్లకు ఏం కావాలి?",
   "walkInMaxServices": "ఒక వాక్-ఇన్‌లో గరిష్ఠంగా {max} సర్వీస్‌లే: వేరేది ఎంచుకోవాలంటే ఒక టిక్ తీసేయండి.",
-  "offerTill": "{time} వరకు ఆఫర్",
-  "offerToday": "ఈరోజు ఆఫర్",
+  "offerTill": "{time} వరకు ఈ ధర",
+  "offerToday": "ఈరోజు ధర",
   "barber": "ఎవరు చేస్తారు",
   "walkInWho": "ఎవరు చేస్తారు?",
   "walkInNoBarberTogether": "ఇవన్నీ కలిపి చేసే వారు ఒక్కరూ లేరు. వీటిని వేర్వేరు వాక్-ఇన్‌లుగా యాడ్ చేయండి.",
@@ -351,5 +351,6 @@
   "numberBusy": "ఇప్పుడు మా దగ్గర రద్దీగా ఉంది: ఈ నంబర్ చూడలేకపోయాం. కాసేపట్లో మళ్లీ ప్రయత్నించండి.",
   "pricesMayBeOld": "ధరలు ఒక నిమిషం పాతవి కావచ్చు.",
   "walkInPhoneHint": "టైప్ చేసే ముందు కస్టమర్‌ని అడగండి. వాళ్ల చివరి విజిట్ తర్వాత 12 నెలల వరకు Clozest దీన్ని మీ సెలూన్ కోసం ఉంచుతుంది (clozest.in/privacy?lang=te#walk-in).",
-  "refusedPlan": "ఆ స్క్రీన్ {plan} లో వస్తుంది."
+  "refusedPlan": "ఆ స్క్రీన్ {plan} లో వస్తుంది.",
+  "bookedPrice": "బుకింగ్ ధర"
 }

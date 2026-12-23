@@ -161,8 +161,8 @@
   "srWas": "ಮೊದಲು",
   "srNow": "ಈಗ",
   "walkInAbout": "ಸುಮಾರು {duration}",
-  "walkInAboutOfferTill": "ಸುಮಾರು {duration} · {time} ವರೆಗೆ ಸಲೂನ್‌ನ ಆಫರ್ ಬೆಲೆ",
-  "walkInAboutOfferToday": "ಸುಮಾರು {duration} · ಇಂದು ಸಲೂನ್‌ನ ಆಫರ್ ಬೆಲೆ",
+  "walkInAboutOfferTill": "ಸುಮಾರು {duration} · {time} ವರೆಗೆ ಈ ಬೆಲೆ",
+  "walkInAboutOfferToday": "ಸುಮಾರು {duration} · ಇಂದಿನ ಬೆಲೆ",
   "walkInTickHint": "ಅವರಿಗೆ ಬೇಕಾದದ್ದನ್ನು ಟಿಕ್ ಮಾಡಿ: ಒಟ್ಟು ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.",
   "walkInOfferUnchecked": "ಸಲೂನ್‌ನ ಆಫರ್ ಚೆಕ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಇವು ಮಾಮೂಲಿ ಬೆಲೆಗಳು.",
   "walkInCheckAgain": "ಮತ್ತೆ ಚೆಕ್ ಮಾಡಿ",
@@ -175,8 +175,8 @@
   "services": "ಸೇವೆಗಳು",
   "walkInWhat": "ಅವರಿಗೆ ಏನು ಬೇಕು?",
   "walkInMaxServices": "ಒಂದು ವಾಕ್-ಇನ್‌ನಲ್ಲಿ ಹೆಚ್ಚೆಂದರೆ {max} ಸೇವೆಗಳು: ಬೇರೆಯದನ್ನು ಆರಿಸಲು ಒಂದರ ಟಿಕ್ ತೆಗೆಯಿರಿ.",
-  "offerTill": "{time} ವರೆಗೆ ಆಫರ್",
-  "offerToday": "ಇಂದು ಆಫರ್",
+  "offerTill": "{time} ವರೆಗೆ ಈ ಬೆಲೆ",
+  "offerToday": "ಇಂದಿನ ಬೆಲೆ",
   "barber": "ಯಾರು ಮಾಡುತ್ತಾರೆ",
   "walkInWho": "ಯಾರು ಮಾಡುತ್ತಾರೆ?",
   "walkInNoBarberTogether": "ಇವೆಲ್ಲವನ್ನೂ ಒಬ್ಬರೇ ಮಾಡುವವರು ಯಾರೂ ಇಲ್ಲ. ಇವುಗಳನ್ನು ಬೇರೆ ಬೇರೆ ವಾಕ್-ಇನ್ ಆಗಿ ಸೇರಿಸಿ.",
@@ -351,5 +351,6 @@
   "numberBusy": "ಈಗ ನಮ್ಮಲ್ಲಿ ತುಂಬಾ ರಶ್ ಇದೆ: ಈ ನಂಬರ್ ನೋಡಲು ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "pricesMayBeOld": "ಬೆಲೆಗಳು ಒಂದು ನಿಮಿಷ ಹಳೆಯದಾಗಿರಬಹುದು.",
   "walkInPhoneHint": "ಟೈಪ್ ಮಾಡುವ ಮೊದಲು ಗ್ರಾಹಕರನ್ನು ಕೇಳಿ. ಅವರ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ 12 ತಿಂಗಳವರೆಗೆ Clozest ಇದನ್ನು ನಿಮ್ಮ ಸಲೂನ್‌ಗಾಗಿ ಇಡುತ್ತದೆ (clozest.in/privacy?lang=kn#walk-in).",
-  "refusedPlan": "ಆ ಸ್ಕ್ರೀನ್ {plan} ನಲ್ಲಿ ಸಿಗುತ್ತದೆ."
+  "refusedPlan": "ಆ ಸ್ಕ್ರೀನ್ {plan} ನಲ್ಲಿ ಸಿಗುತ್ತದೆ.",
+  "bookedPrice": "ಬುಕಿಂಗ್ ಬೆಲೆ"
 }

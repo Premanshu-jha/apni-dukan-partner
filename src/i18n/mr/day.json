@@ -161,8 +161,8 @@
   "srWas": "आधी",
   "srNow": "आता",
   "walkInAbout": "साधारण {duration}",
-  "walkInAboutOfferTill": "साधारण {duration} · {time} पर्यंत सलूनची ऑफर किंमत",
-  "walkInAboutOfferToday": "साधारण {duration} · आज सलूनची ऑफर किंमत",
+  "walkInAboutOfferTill": "साधारण {duration} · {time} पर्यंत ही किंमत",
+  "walkInAboutOfferToday": "साधारण {duration} · आजची किंमत",
   "walkInTickHint": "त्यांना जे हवे त्यावर टिक करा: एकूण रक्कम इथे दिसेल.",
   "walkInOfferUnchecked": "सलूनची ऑफर तपासता आली नाही, म्हणून या नेहमीच्या किमती आहेत.",
   "walkInCheckAgain": "पुन्हा तपासा",
@@ -175,8 +175,8 @@
   "services": "सर्व्हिसेस",
   "walkInWhat": "त्यांना काय हवे आहे?",
   "walkInMaxServices": "एका वॉक-इनमध्ये जास्तीत जास्त {max} सर्व्हिसेस: दुसरी निवडण्यासाठी एकाची टिक काढा.",
-  "offerTill": "{time} पर्यंत ऑफर",
-  "offerToday": "आज ऑफर",
+  "offerTill": "{time} पर्यंत ही किंमत",
+  "offerToday": "आजची किंमत",
   "barber": "कोण करणार",
   "walkInWho": "कोण करणार?",
   "walkInNoBarberTogether": "या सगळ्या सर्व्हिसेस एकत्र करणारे कोणीही नाही. त्या वेगवेगळ्या वॉक-इन म्हणून जोडा.",
@@ -351,5 +351,6 @@
   "numberBusy": "आत्ता आमच्याकडे गर्दी आहे: हा नंबर पाहता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",
   "pricesMayBeOld": "किमती एक मिनिट जुन्या असू शकतात.",
   "walkInPhoneHint": "टाइप करण्याआधी ग्राहकाला विचारा. त्यांच्या शेवटच्या भेटीनंतर 12 महिन्यांपर्यंत Clozest तो तुमच्या सलूनसाठी ठेवते (clozest.in/privacy?lang=mr#walk-in).",
-  "refusedPlan": "ती स्क्रीन {plan} मध्ये मिळते."
+  "refusedPlan": "ती स्क्रीन {plan} मध्ये मिळते.",
+  "bookedPrice": "बुकिंगची किंमत"
 }

@@ -895,6 +895,17 @@ So a parlour or a spa feels at home too. Words only: field names and the API are
 - The backend's own messages keep their words; the app's translations of them are keyed by those words. Scenario rows
   ST1–ST6.
 
+### Unreleased — the lowest price before an offer (needs backend `feat/part-a-2026-12`; the backend goes live first)
+
+- **Offer prices are compared only with the lowest price of the 30 days before the offer** (a rule from 1 January 2027).
+  The new offer's check shows each price, crossing one out only when it is really lower, with that lowest price under it;
+  "% off" appears only when the backend says customers are told it. When nothing is lower: why, and "Publish" (no
+  message). Offer prices are rounded down to the rupee.
+- **Offers list and Salon tab:** headed "20% off" or "Your prices" with each service's price.
+- **Day board and walk-ins:** an offer's price is shown alone; a price is crossed out only for a loyalty reward. The
+  day board says "offer price" only when it is really lower, else "booked price"; walk-ins say "today's price".
+- **"Is this price right?"** before a service price under half the earlier one is saved (edit, add, and several at once).
+
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
 Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R38 in `docs/scenarios.md`.
@@ -1570,7 +1581,7 @@ Needs the backend's round for "Mark all read" (`upTo`), Running out pages and ol
 backend "Mark all read" marks everything and those two lists show their first page. Words in all six languages
 (native-speaker check pending for the new lines).
 
-- **Offer prices on bookings:** a booking made at the salon's offer shows the full price struck through, the offer
+- **Offer prices on bookings** (changed since, see Unreleased): a booking made at the salon's offer shows the full price struck through, the offer
   price and "offer price", on the card and in the sheet (`day/PriceLine.tsx`), so nobody charges the full price.
 - **The price always shows:** the services take at most two lines and the price has its own line.
 - **Coming up and History name the barber** (from the barbers list).

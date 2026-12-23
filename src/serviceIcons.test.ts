@@ -133,6 +133,10 @@ describe('the walk-in total', () => {
 
   it('uses the service’s own price until the prices are read, and says "from" when one can cost more', () => {
     expect(priceNow(cut, undefined)).toEqual({ pricePaise: 15000, listPricePaise: null, offerUntil: null })
+    // An offer's price is never set beside the list price (the customer may be looking); a reward's is
+    const at = (pricedAs: 'OFFER' | 'LOYALTY') => [{ serviceId: 'cut', pricePaise: 12000, priceIsFrom: false, listPricePaise: 15000, offerUntil: null, pricedAs }]
+    expect(walkInTotal([cut], at('OFFER'))).toMatchObject({ pricePaise: 12000, listPricePaise: null, offer: true })
+    expect(walkInTotal([cut], at('LOYALTY'))).toMatchObject({ pricePaise: 12000, listPricePaise: 15000 })
     expect(walkInTotal([cut, svc('colour', 80000, 60, true)], undefined)).toMatchObject({ pricePaise: 95000, listPricePaise: null, priceIsFrom: true })
   })
 })

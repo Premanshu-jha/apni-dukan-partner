@@ -173,6 +173,7 @@ describe('the subscription line', () => {
     vi.useRealTimers()
   })
 
+
   it('Google Play retrying, in the Play Store app: the line ends at the Play Store and no other way to pay is offered (P60, until the Play test track); Today the same', () => {
     state.app = true
     const retry = (over: Partial<SubscriptionView>) => sub({

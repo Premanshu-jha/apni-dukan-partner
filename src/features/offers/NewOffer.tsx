@@ -11,6 +11,7 @@ import { rupees } from '../../lib/money'
 import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { unsavedWarning } from '../../lib/unsaved'
+import { PreviewPrices } from './PreviewPrices'
 import { cameFrom } from '../shop/Register'
 import { longDate, shortClock } from '../dashboard/dashText'
 
@@ -93,6 +94,8 @@ export function NewOffer() {
     setPreview(null)
     setError(null)
   }
+
+  const when = offerWhen({ startsOn, endsOn, from: someHours ? from : null, until: someHours ? endTime(until) : null })
 
   async function run(publish: boolean) {
     setBusy(true)
@@ -177,7 +180,7 @@ export function NewOffer() {
                   <input type="checkbox" className="h-5 w-5" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} />
                   <span className="flex-1">{serviceName(s.name)}</span>
                   <span className="text-sm text-muted">
-                    <s>{rupees(s.pricePaise, s.priceIsFrom)}</s> <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
+                    {rupees(s.pricePaise, s.priceIsFrom)} → <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
                   </span>
                 </label>
               </li>
@@ -231,25 +234,24 @@ export function NewOffer() {
       {preview ? (
         <Card className="flex flex-col gap-3">
           <p className="font-semibold">
-            <span className="text-accent">{t('offers.percentOff', { percent: percentOff })}</span> · {offerWhen({ startsOn, endsOn, from: someHours ? from : null, until: someHours ? endTime(until) : null })}
+            {preview.percentShown === null ? (
+              t('offers.yourPrices', { when })
+            ) : (
+              <>
+                <span className="text-accent">{t('offers.percentOff', { percent: preview.percentShown ?? percentOff })}</span> · {when}
+              </>
+            )}
           </p>
-          <ul className="flex flex-col gap-1" aria-label={t('offers.pricesInOffer')}>
-            {preview.services.map((s) => (
-              <li key={s.serviceId} className="flex justify-between gap-2 text-sm">
-                <span>{serviceName(s.name)}</span>
-                <span>
-                  <s className="text-muted">{rupees(s.pricePaise, s.priceIsFrom)}</s> <strong className="text-accent">{rupees(s.offerPricePaise, s.priceIsFrom)}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm" role="status">
-            {preview.customers === 0
-              ? t('offers.previewNoCustomers')
-              : t('offers.previewCustomers', { count: preview.customers })}
-          </p>
+          <PreviewPrices preview={preview} percentOff={percentOff} />
+          {preview.lowerServices !== 0 && (
+            <p className="text-sm" role="status">
+              {preview.customers === 0
+                ? t('offers.previewNoCustomers')
+                : t('offers.previewCustomers', { count: preview.customers })}
+            </p>
+          )}
           <Button busy={busy} onClick={() => run(true)}>
-            {t('offers.publishAndSend')}
+            {preview.lowerServices === 0 || preview.customers === 0 ? t('offers.publish') : t('offers.publishAndSend')}
           </Button>
         </Card>
       ) : (

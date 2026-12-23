@@ -161,8 +161,8 @@
   "srWas": "पहले",
   "srNow": "अब",
   "walkInAbout": "क़रीब {duration}",
-  "walkInAboutOfferTill": "क़रीब {duration} · सैलून का ऑफ़र वाला दाम {time} तक",
-  "walkInAboutOfferToday": "क़रीब {duration} · आज सैलून का ऑफ़र वाला दाम",
+  "walkInAboutOfferTill": "क़रीब {duration} · यह दाम {time} तक",
+  "walkInAboutOfferToday": "क़रीब {duration} · आज का दाम",
   "walkInTickHint": "ग्राहक को जो चाहिए उस पर टिक करें: कुल दाम यहाँ दिखेगा।",
   "walkInOfferUnchecked": "सैलून का ऑफ़र नहीं देखा जा सका, इसलिए ये आम दाम हैं।",
   "walkInCheckAgain": "फिर देखें",
@@ -175,8 +175,8 @@
   "services": "सर्विस",
   "walkInWhat": "ग्राहक को क्या चाहिए?",
   "walkInMaxServices": "एक वॉक-इन में ज़्यादा से ज़्यादा {max} सर्विस: दूसरी चुनने के लिए एक से टिक हटाएँ।",
-  "offerTill": "ऑफ़र {time} तक",
-  "offerToday": "आज ऑफ़र",
+  "offerTill": "यह दाम {time} तक",
+  "offerToday": "आज का दाम",
   "barber": "कौन करेगा",
   "walkInWho": "कौन करेगा?",
   "walkInNoBarberTogether": "कोई एक व्यक्ति ये सब एक साथ नहीं करता। इन्हें अलग-अलग वॉक-इन करके जोड़ें।",
@@ -351,5 +351,6 @@
   "numberBusy": "अभी हमारे यहाँ भीड़ है: यह नंबर देख नहीं पाए। थोड़ी देर में फिर कोशिश करें।",
   "pricesMayBeOld": "दाम एक मिनट पुराने हो सकते हैं।",
   "walkInPhoneHint": "नंबर डालने से पहले ग्राहक से पूछ लें। Clozest इसे आपके सैलून के लिए उनकी आख़िरी विज़िट के 12 महीने बाद तक रखता है (clozest.in/privacy?lang=hi#walk-in)।",
-  "refusedPlan": "वह स्क्रीन {plan} में मिलती है।"
+  "refusedPlan": "वह स्क्रीन {plan} में मिलती है।",
+  "bookedPrice": "बुकिंग वाला दाम"
 }
