@@ -380,11 +380,13 @@ export class MockApi {
   registrationAnswer: { kind: string | null; number: string | null } = { kind: 'NONE', number: null }
   /** An older backend: /salon/registration is 404. */
   registrationMissing = false
+  /** "Not sure", asked again after 30 days: waiting, with the old answer still kept */
+  registrationAskAgain = false
   private registrationView() {
     const { kind, number } = this.registrationAnswer
     const withNumber = ['GST', 'UDYAM', 'COMPANY']
     return {
-      waiting: kind === null, kind, number, answeredAt: kind ? '2026-12-23T06:30:00Z' : null, askAgainAt: null,
+      waiting: kind === null || this.registrationAskAgain, kind, number, answeredAt: kind ? '2026-12-23T06:30:00Z' : null, askAgainAt: null,
       shown: { paper: kind === null || kind === 'NOT_SURE' ? 'NOT_TOLD' : kind === 'NONE' ? 'NONE_GIVEN' : kind, ...(number ? { number } : {}) },
       choices: ['GST', 'UDYAM', 'COMPANY', 'TRADE_LICENCE', 'SHOP_REGISTRATION', 'NONE', 'NOT_SURE']
         .map((k) => ({ kind: k, numberShown: withNumber.includes(k), holdsPan: k === 'GST' })),
@@ -416,17 +418,22 @@ export class MockApi {
   /** A message held for later goes at this time (null: now); `offersOld`: a backend that sends no `message` */
   offerMessageAt: string | null = null
   offersOld = false
+  /** Nothing goes, for this reason (OVER_BEFORE: the offer ends before the message could) */
+  offerWhy: string | null = null
+  /** Another offer of his has its message first */
+  offerAfterAnother = false
 
   /** The `message` of an offer preview or an offer, as the part B contract (with its Changes) words it. */
   private offerMessage(lowerServices: number) {
-    const goes = lowerServices > 0 && this.offerCustomers > 0
-    const now = this.offerMessageAt === null
+    const after = this.offerAfterAnother
+    const goes = !this.offerWhy && lowerServices > 0 && this.offerCustomers > 0
+    const now = this.offerMessageAt === null && !after
     const at = goes ? (this.offerMessageAt ?? new Date().toISOString()) : null
     const n = this.offerCustomers
-    const customers = !goes ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n, fewerThan5: false }
+    const customers = !goes || after ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n, fewerThan5: false }
     return {
-      preview: { goes, now: goes && now, at, customers, afterAnother: false, why: goes ? null : lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER' },
-      offer: { state: !goes ? 'NONE' : now ? 'SENT' : 'WAITING', at, customers, afterAnother: false },
+      preview: { goes, now: goes && now, at, customers, afterAnother: after, why: goes ? null : (this.offerWhy ?? (lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER')) },
+      offer: { state: !goes ? 'NONE' : now ? 'SENT' : 'WAITING', at, customers, afterAnother: after },
     }
   }
   ratingSummary: Json = { count: 0, average: null, tags: [] }
@@ -2702,6 +2709,7 @@ export class MockApi {
     }
     if (p === '/salon/registration' && !this.registrationMissing) {
       if (!owner) return notAllowed()
+      if (this.shop?.status !== 'APPROVED') return fail(409, 'SALON_NOT_LIVE', 'You can answer this once your salon is live.')
       if (method === 'PUT') {
         const sent = req.postDataJSON() as { kind: string; number?: string }
         const needs = ['GST', 'UDYAM', 'COMPANY'].includes(sent.kind)

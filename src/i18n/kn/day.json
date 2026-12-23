@@ -71,7 +71,7 @@
   "setupBarberHours": "ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಅವರ ಸೇವೆಗಳು ಮತ್ತು ವಾರದ ಕೆಲಸದ ಸಮಯ ಕೊಡಿ",
   "setupBarberHoursNamed": "{name} ಅವರಿಗೆ ಸೇವೆಗಳು ಮತ್ತು ವಾರದ ಕೆಲಸದ ಸಮಯ ಕೊಡಿ",
   "setupBarbersLeft": {
-    "one": "ಇನ್ನೂ {count} ಜನರಿಗೆ ಬಾಕಿ ಇದೆ",
+    "one": "ಇನ್ನೂ {count} ವ್ಯಕ್ತಿಗೆ ಬಾಕಿ ಇದೆ",
     "other": "ಇನ್ನೂ {count} ಜನರಿಗೆ ಬಾಕಿ ಇದೆ"
   },
   "setupOpeningHours": "ಸಲೂನ್ ತೆರೆಯುವ ಸಮಯ ಹಾಕಿ",

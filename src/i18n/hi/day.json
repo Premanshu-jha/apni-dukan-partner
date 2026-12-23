@@ -71,7 +71,7 @@
   "setupBarberHours": "हर एक को उनकी सर्विस और हफ़्ते का समय दें",
   "setupBarberHoursNamed": "{name} को सर्विस और हफ़्ते का समय दें",
   "setupBarbersLeft": {
-    "one": "{count} लोग का अभी बाक़ी है",
+    "one": "{count} व्यक्ति का अभी बाक़ी है",
     "other": "{count} लोगों का अभी बाक़ी है"
   },
   "setupOpeningHours": "सैलून खुलने का समय डालें",

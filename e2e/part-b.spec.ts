@@ -70,7 +70,7 @@ test('a full day, a closed day skipped, an offer there already, and paused booki
   await atSalon(page, context, api)
   api.dashboard.next = { closedOn: quiet.date }
   api.freeDays = { takingBookings: true, days: [
-    { kind: 'TOMORROW', date: quiet.date, from: null, until: null, free: true, link: '/salons/shop-1?day=x' },
+    { kind: 'TOMORROW', date: '2030-01-01', from: null, until: null, free: true, link: '/salons/shop-1?day=x' },
     { kind: 'EMPTIEST', date: quiet.date, from: '10:00', until: '12:00', free: false, link: '/salons/shop-1?day=x' },
   ] }
   await openDashboard(page)

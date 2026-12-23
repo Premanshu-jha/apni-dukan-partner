@@ -291,5 +291,6 @@
   "must be one line": "ಒಂದೇ ಸಾಲು ಇರಬೇಕು",
   "can't have a link or a web or email address": "ಇದರಲ್ಲಿ ಲಿಂಕ್ ಅಥವಾ ವೆಬ್ ಅಥವಾ ಇಮೇಲ್ ವಿಳಾಸ ಇರಬಾರದು",
   "can't have a phone number or 6 or more digits": "ಇದರಲ್ಲಿ ಫೋನ್ ನಂಬರ್ ಅಥವಾ 6 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳು ಇರಬಾರದು",
-  "needed with a brand level": "ಬ್ರ್ಯಾಂಡ್ ಲೆವೆಲ್‌ನೊಂದಿಗೆ ಬೇಕು"
+  "needed with a brand level": "ಬ್ರ್ಯಾಂಡ್ ಲೆವೆಲ್‌ನೊಂದಿಗೆ ಬೇಕು",
+  "You can answer this once your salon is live.": "ನಿಮ್ಮ ಸಲೂನ್ ಲೈವ್ ಆದ ಮೇಲೆ ಇದಕ್ಕೆ ಉತ್ತರಿಸಬಹುದು."
 }

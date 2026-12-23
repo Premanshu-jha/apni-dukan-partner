@@ -58,8 +58,8 @@
   "Only a super admin can do this.": "ఇది సూపర్ అడ్మిన్ మాత్రమే చేయగలరు.",
   "Only a test salon (its owner signed in with an OTP test number) can have its trial ended.": "టెస్ట్ సెలూన్‌కి మాత్రమే (దాని ఓనర్ OTP టెస్ట్ నంబర్‌తో లాగిన్ అయి ఉండాలి) ట్రయల్ ముగించవచ్చు.",
   "Only the owner or a helper can start without the customer's code.": "కస్టమర్ కోడ్ లేకుండా మొదలుపెట్టడం ఓనర్ లేదా హెల్పర్ మాత్రమే చేయగలరు.",
-  "Only the owner, or someone he gave walk-in access to, can add walk-ins.": "వాక్-ఇన్‌లు యాడ్ చేయడం ఓనర్ గానీ, ఓనర్ వాక్-ఇన్ అనుమతి ఇచ్చిన వాళ్లు గానీ మాత్రమే చేయగలరు.",
-  "Only the owner, or someone the owner gave walk-in access to, can add walk-ins.": "వాక్-ఇన్‌లు యాడ్ చేయడం ఓనర్ గానీ, ఓనర్ వాక్-ఇన్ అనుమతి ఇచ్చిన వాళ్లు గానీ మాత్రమే చేయగలరు.",
+  "Only the owner, or someone he gave walk-in access to, can add walk-ins.": "వాక్-ఇన్‌లను ఓనర్ గానీ, ఓనర్ వాక్-ఇన్ అనుమతి ఇచ్చిన వాళ్లు గానీ మాత్రమే యాడ్ చేయగలరు.",
+  "Only the owner, or someone the owner gave walk-in access to, can add walk-ins.": "వాక్-ఇన్‌లను ఓనర్ గానీ, ఓనర్ వాక్-ఇన్ అనుమతి ఇచ్చిన వాళ్లు గానీ మాత్రమే యాడ్ చేయగలరు.",
   "Only the salon owner can add leave.": "సెలవు యాడ్ చేయడం సెలూన్ ఓనర్ మాత్రమే చేయగలరు.",
   "Only the salon owner can change this.": "దీన్ని సెలూన్ ఓనర్ మాత్రమే మార్చగలరు.",
   "Only the salon owner can do this.": "ఇది సెలూన్ ఓనర్ మాత్రమే చేయగలరు.",
@@ -291,5 +291,6 @@
   "must be one line": "ఒకే లైన్ ఉండాలి",
   "can't have a link or a web or email address": "ఇందులో లింక్ లేదా వెబ్ లేదా ఈమెయిల్ చిరునామా ఉండకూడదు",
   "can't have a phone number or 6 or more digits": "ఇందులో ఫోన్ నంబర్ లేదా 6 లేదా ఎక్కువ అంకెలు ఉండకూడదు",
-  "needed with a brand level": "బ్రాండ్ లెవెల్‌తో అవసరం"
+  "needed with a brand level": "బ్రాండ్ లెవెల్‌తో అవసరం",
+  "You can answer this once your salon is live.": "మీ సెలూన్ లైవ్ అయ్యాక దీనికి జవాబు ఇవ్వవచ్చు."
 }

@@ -71,7 +71,7 @@
   "setupBarberHours": "ప్రతి ఒక్కరికీ వారి సర్వీస్‌లు, వారం టైమింగ్స్ ఇవ్వండి",
   "setupBarberHoursNamed": "{name}‌కు సర్వీస్‌లు, వారం టైమింగ్స్ ఇవ్వండి",
   "setupBarbersLeft": {
-    "one": "ఇంకా {count} మందికి ఇవ్వాలి",
+    "one": "ఇంకా {count} వ్యక్తికి ఇవ్వాలి",
     "other": "ఇంకా {count} మందికి ఇవ్వాలి"
   },
   "setupOpeningHours": "సెలూన్ తెరిచే టైమింగ్స్ పెట్టండి",

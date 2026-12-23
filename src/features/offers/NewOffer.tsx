@@ -70,6 +70,8 @@ export function NewOffer() {
   const [busy, setBusy] = useState(false)
   // It passed 8:35 PM while he was reading: the message now waits till morning, said before he publishes
   const [late, setLate] = useState(false)
+  // When the preview on screen was read: one older than 10 minutes is read again before publishing
+  const [readAt, setReadAt] = useState(0)
   const [error, setError] = useState<unknown>(null)
   // Back where it was opened from (Today's setup card), else the offers
   const back = cameFrom(location, '/salon/offers')
@@ -107,11 +109,15 @@ export function NewOffer() {
     try {
       if (publish) {
         const m = preview?.message
-        if (m?.goes && m.now && !m.afterAnother && hhmmIst(new Date().toISOString()) >= '20:35') {
+        const nightNow = hhmmIst(new Date().toISOString()) >= '20:35'
+        if (m && (Date.now() - readAt > 10 * 60_000 || (m.goes && m.now && nightNow))) {
           const again = await offersApi.preview(body)
-          if (again.message?.goes && !again.message.now) {
+          const n = again.message
+          // Anything other than what he read: show it, and let him tap again. A time "now" moves by itself
+          if (n && (n.goes !== m.goes || n.now !== m.now || (!m.now && n.at !== m.at) || n.afterAnother !== m.afterAnother)) {
             setPreview(again)
-            setLate(true)
+            setReadAt(Date.now())
+            setLate(n.goes && !n.now && !n.afterAnother && nightNow)
             return
           }
         }
@@ -122,6 +128,7 @@ export function NewOffer() {
       }
       setLate(false)
       setPreview(await offersApi.preview(body))
+      setReadAt(Date.now())
     } catch (e) {
       // Published already (the first tap's answer was lost, then this one overlapped it): go to the list as published
       if (publish && isApiError(e, 'OFFER_OVERLAPS')) {
@@ -210,7 +217,7 @@ export function NewOffer() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(10.5rem,100%),1fr))]">
           <Field id="offer-starts" label={t('offers.firstDay')} type="date" min={today} max={lastStart} value={startsOn} onChange={(e) => change(setStartsOn)(e.target.value)} error={fieldError(error, 'startsOn')} />
           <Field id="offer-ends" label={t('offers.lastDay')} type="date" min={startsOn || today} max={lastEnd} value={endsOn} onChange={(e) => change(setEndsOn)(e.target.value)} error={fieldError(error, 'endsOn')} />
         </div>
@@ -223,7 +230,7 @@ export function NewOffer() {
         </div>
         {someHours && (
           <>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(8.5rem,100%),1fr))]">
               <Field id="offer-from" label={t('offers.from')} type="time" step={900} value={from} onChange={(e) => change(setFrom)(e.target.value)} error={fieldError(error, 'from')} />
               <Field id="offer-until" label={t('offers.until')} type="time" step={900} value={until} onChange={(e) => change(setUntil)(e.target.value)} error={fieldError(error, 'until')} hint={t('offers.untilHint')} />
             </div>
@@ -302,7 +309,14 @@ export function NewOffer() {
             {sendsNow ? t('offers.publishAndSend') : t('offers.publish')}
           </Button>
           {message && preview.lowerServices === 0 && (
-            <Button variant="secondary" onClick={() => navigate('/salon/free-times')}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                // The form is lost on leaving: asked first, as Back does
+                const warning = unsavedWarning(unsaved)
+                if (!warning || window.confirm(warning)) navigate('/salon/free-times')
+              }}
+            >
               {t('offers.msgShareInstead')}
             </Button>
           )}
@@ -310,7 +324,7 @@ export function NewOffer() {
       ) : (
         <>
           {problem && <p className="text-sm text-muted">{problem}</p>}
-          <Button busy={busy} disabled={problem !== null} onClick={() => run(false)}>
+          <Button variant={closedToday ? 'secondary' : undefined} busy={busy} disabled={problem !== null} onClick={() => run(false)}>
             {t('offers.seePreview')}
           </Button>
         </>

@@ -1,4 +1,4 @@
-import { expect, languageKept, signedIn, test } from './helpers'
+import { atSalon, expect, languageKept, signedIn, test } from './helpers'
 
 // DPDP: nobody uses the partner app before agreeing (18 or over) to the privacy policy in force; a changed policy is
 // asked again, of owners, helpers and barbers alike.
@@ -86,4 +86,18 @@ test('the agree screen on a 360px phone in Kannada: readable, nothing sideways, 
   await agree.click()
   await expect(page).toHaveURL(/\/welcome\/email$/)
   expect(api.agreed.get(api.user.id)).toBe('2026-12-23')
+})
+
+test('the policy changes while the app is open: agreeing once is enough', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/salon/day')
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  api.agreed.set(api.user.id, api.policyVersion)
+  api.policyVersion = '2027-01-05'
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click()
+  await expect(page).toHaveURL(/\/welcome\/agree$/)
+  await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
+  await page.getByRole('button', { name: 'Agree and continue' }).click()
+  await expect(page).not.toHaveURL(/\/welcome\/agree$/)
+  expect(api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => (c.body as { version: string }).version)).toEqual(['2027-01-05'])
 })

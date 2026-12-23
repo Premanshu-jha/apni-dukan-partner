@@ -26,7 +26,10 @@ export function FreeTimes() {
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   const data = days.data
-  const all = data?.days ?? []
+  // The quiet time and "Tomorrow" can be one date with one link: then the quiet time's chip alone
+  const sent = data?.days ?? []
+  const emptiest = sent.find((d) => d.kind === 'EMPTIEST')
+  const all = sent.filter((d) => d === emptiest || d.date !== emptiest?.date)
   const day = all.find((d) => d.kind === kind) ?? all.find((d) => d.kind === 'EMPTIEST') ?? all[0]
   const canShare = isApp() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function')
 
@@ -48,7 +51,7 @@ export function FreeTimes() {
   const link = day ? `${BUSINESS.customerSite}${day.link}` : ''
   const message = day ? `${words(day)} ${link}\n${shop.name}, ${shop.area}` : ''
   // The next day that still has something free, for the button under a full one
-  const other = day && !day.free ? all.find((d) => d.free && d.kind !== 'EMPTIEST') : undefined
+  const other = day && !day.free ? all.find((d) => d.free) : undefined
 
   async function copy() {
     setCopyFailed(false)
@@ -76,7 +79,9 @@ export function FreeTimes() {
   const footer = !day ? undefined : !day.free ? (
     other && (
       <Button className="w-full" onClick={() => pick(other.kind)}>
-        {t(other.kind === 'TODAY' ? 'dash.freeShareToday' : 'dash.freeShareTomorrow')}
+        {other.kind === 'EMPTIEST'
+          ? t('dash.freeShareOn', { day: quiet(other, dayMonth) })
+          : t(other.kind === 'TODAY' ? 'dash.freeShareToday' : 'dash.freeShareTomorrow')}
       </Button>
     )
   ) : canShare ? (

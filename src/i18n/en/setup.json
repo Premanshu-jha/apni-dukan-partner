@@ -227,5 +227,6 @@
   "regAgain": "That's fine. We ask you again in 30 days.",
   "regSave": "Save",
   "regAnswer": "Answer",
-  "regTheNumber": "and the number"
+  "regTheNumber": "your number",
+  "regSaved": "Saved. Customers see: \"{line}\""
 }

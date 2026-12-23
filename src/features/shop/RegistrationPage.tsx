@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { useRegistration, useSaveRegistration } from '../../api/salon'
 import type { Registration } from '../../api/types'
 import { Banner, Button, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { registrationLine } from '../../lib/registrationLine'
+import { unsavedWarning } from '../../lib/unsaved'
 import { cameFrom } from './Register'
 
 const NAMES: Record<string, string> = {
@@ -26,11 +27,11 @@ export function RegistrationPage() {
   const t = useT()
   const registration = useRegistration(true)
   const location = useLocation()
+  const back = cameFrom(location, '/setup')
+  if (registration.data) return <Choices now={registration.data} back={back} />
   return (
-    <Page back={cameFrom(location, '/setup')} title={t('setup.regRow')}>
-      {registration.data ? (
-        <Choices now={registration.data} back={cameFrom(location, '/setup')} />
-      ) : registration.isError ? (
+    <Page back={back} title={t('setup.regRow')}>
+      {registration.isError ? (
         <ErrorState message={explain(registration.error)} onRetry={() => void registration.refetch()} />
       ) : (
         <Loading />
@@ -41,13 +42,18 @@ export function RegistrationPage() {
 
 function Choices({ now, back }: { now: Registration; back: string }) {
   const t = useT()
-  const navigate = useNavigate()
   const save = useSaveRegistration()
   // Nothing is chosen beforehand: only an answer already given shows as chosen
   const [kind, setKind] = useState<string | null>(now.waiting ? null : now.kind)
   const [number, setNumber] = useState(now.number ?? '')
   const chosen = now.choices.find((c) => c.kind === kind)
   const problem = isApiError(save.error, 'VALIDATION_FAILED') ? (save.error.details as { number?: string } | undefined)?.number : undefined
+
+  // What is saved (nothing, while he is being asked): leaving with something else typed or chosen asks first
+  const dirty = kind !== (now.waiting ? null : now.kind) || Boolean(chosen?.numberShown && number.trim() !== (now.number ?? ''))
+  useEffect(() => {
+    if (problem) document.getElementById('registration-number')?.focus()
+  }, [problem])
 
   function pick(next: string) {
     // A number typed for one paper isn't another's
@@ -57,13 +63,33 @@ function Choices({ now, back }: { now: Registration; back: string }) {
   }
 
   return (
+    <Page
+      back={back}
+      title={t('setup.regRow')}
+      leaveWarning={unsavedWarning(dirty)}
+      footer={
+        <div className="flex flex-col gap-2">
+          {save.isError && !problem && <Banner tone="bad">{explain(save.error)}</Banner>}
+          {save.isSuccess && !dirty && (
+            <Banner tone="good">
+              {t('setup.regSaved', { line: registrationLine(save.data.shown) })}
+            </Banner>
+          )}
+          <Button type="submit" form="registration-form" className="w-full" disabled={!chosen} busy={save.isPending}>
+            {t('setup.regSave')}
+          </Button>
+        </div>
+      }
+    >
     <form
+      id="registration-form"
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         if (!chosen || save.isPending) return
         save.mutate(chosen.numberShown ? { kind: chosen.kind, number: number.trim() } : { kind: chosen.kind }, {
-          onSuccess: () => navigate(back),
+          // As the backend keeps it (capitals, no spaces), so nothing counts as unsaved
+          onSuccess: (saved) => setNumber(saved.number ?? ''),
         })
       }}
     >
@@ -108,10 +134,7 @@ function Choices({ now, back }: { now: Registration; back: string }) {
           )
         })}
       </fieldset>
-      {save.isError && !problem && <Banner tone="bad">{explain(save.error)}</Banner>}
-      <Button type="submit" className="w-full" disabled={!chosen} busy={save.isPending}>
-        {t('setup.regSave')}
-      </Button>
     </form>
+    </Page>
   )
 }

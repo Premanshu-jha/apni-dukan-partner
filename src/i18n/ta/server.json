@@ -291,5 +291,6 @@
   "must be one line": "ஒரே வரியாக இருக்க வேண்டும்",
   "can't have a link or a web or email address": "இதில் லிங்க் அல்லது வெப் அல்லது ஈமெயில் முகவரி இருக்கக்கூடாது",
   "can't have a phone number or 6 or more digits": "இதில் போன் நம்பர் அல்லது 6 அல்லது அதிக இலக்கங்கள் இருக்கக்கூடாது",
-  "needed with a brand level": "பிராண்ட் லெவலுடன் தேவை"
+  "needed with a brand level": "பிராண்ட் லெவலுடன் தேவை",
+  "You can answer this once your salon is live.": "உங்கள் சலூன் லைவ் ஆனதும் இதற்குப் பதில் சொல்லலாம்."
 }
