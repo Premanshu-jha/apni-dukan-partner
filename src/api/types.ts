@@ -573,8 +573,28 @@ export interface ServiceLine {
   durationMinutes: number
   pricePaise: number
   priceIsFrom: boolean
-  /** The price before the salon's offer; null (or missing from an older backend) when booked without one. */
+  /** The price before the salon's offer or a loyalty reward; null (or missing from an older backend) without one. */
   listPricePaise?: number | null
+  /** How the price was set; missing from an older backend. */
+  pricedAs?: 'LIST' | 'OFFER' | 'LOYALTY'
+  /** The offer beside its lowest price of the 30 days before; null without an offer. */
+  offerPrice?: OfferPrice | null
+}
+
+/** A service's offer price beside its lowest price of the 30 days before the offer. */
+export interface OfferPrice {
+  serviceId: string
+  name: string
+  /** null in a preview */
+  offerId: string | null
+  offerPricePaise: number
+  priceIsFrom: boolean
+  /** null when there was no earlier price */
+  lowestPricePaise: number | null
+  lowestPriceIsFrom: boolean
+  lowestPeriod: 'LAST_30_DAYS' | 'BEFORE_OFFER' | null
+  /** Really cheaper than before: only then is anything crossed out or called an offer */
+  lower: boolean
 }
 
 /** An appointment on the salon's screens. Never carries the customer's start code. */

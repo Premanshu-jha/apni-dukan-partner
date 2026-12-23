@@ -34,7 +34,7 @@
   "hintBarbers": "Your barbers. Tap {add}, then open him to give his services, weekly hours and sign-in.",
   "hintBarbersHelper": "The salon's barbers and their hours. Only the owner can change them.",
   "hintWalkIn": "Tick what they want, then pick a barber: {free} starts at once; a busy barber's free time can be kept for the customer.",
-  "hintOffers": "Discounts to fill quiet days. Tap {new}: your past customers get a message straight away.",
+  "hintOffers": "Discounts to fill quiet days. Tap {new}.",
   "hintOffersHelper": "The owner's offers and the bookings they brought.",
   "hintHours": "The days and times your salon is open. Customers can book only inside them.",
   "hintHoursHelper": "The days and times your salon is open. Only the owner can change them.",

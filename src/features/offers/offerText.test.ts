@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkOffer, offerPrice, offerWhat, offerWhen } from './offerText'
+import { checkOffer, offerPrice, offerPrices, offerTitle, offerWhat, offerWhen } from './offerText'
 
 describe('offer texts', () => {
   it('says when, like the message', () => {
@@ -13,12 +13,22 @@ describe('offer texts', () => {
     expect(offerWhat({ allServices: false, serviceIds: ['a', 'b', 'gone'] }, names)).toBe('Haircut, Beard trim')
   })
 
-  it('prices like the backend: to the rupee, half up, never below ₹1', () => {
+  it('prices like the backend: down to the rupee, never below ₹1', () => {
     expect(offerPrice(15000, 20)).toBe(12000)
-    expect(offerPrice(14900, 15)).toBe(12700)
-    expect(offerPrice(9900, 50)).toBe(5000)
+    expect(offerPrice(14900, 15)).toBe(12600)
+    expect(offerPrice(9900, 50)).toBe(4900)
     expect(offerPrice(100, 50)).toBe(100)
     expect(offerPrice(0, 50)).toBe(0)
+  })
+
+  it('says "% off" only when customers are told it, else each price', () => {
+    const haircut = { serviceId: 'a', name: 'Haircut', offerId: 'o', offerPricePaise: 16000, priceIsFrom: false, lowestPricePaise: 18000, lowestPriceIsFrom: false, lowestPeriod: 'LAST_30_DAYS' as const, lower: true }
+    expect(offerTitle({ percentOff: 20, percentShown: 20, lower: true })).toBe('20% off')
+    expect(offerTitle({ percentOff: 20, percentShown: null, lower: true })).toBe('Your prices')
+    expect(offerTitle({ percentOff: 20 })).toBe('20% off')   // an older backend
+    expect(offerPrices({ percentShown: null, prices: [haircut] })).toBe('Haircut ₹160')
+    expect(offerPrices({ percentShown: 20, prices: [haircut] })).toBeNull()
+    expect(offerPrices({ percentShown: null, prices: [] })).toBeNull()
   })
 
   it('checks the form', () => {
