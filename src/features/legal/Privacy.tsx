@@ -49,6 +49,7 @@ export function Privacy() {
         </ul>
         <p>{t('privacy.whyCustomers')}</p>
         <p>{t('privacy.publicPage')}</p>
+        <p>{t('privacy.adLine')}</p>
       </Section>
 
       <Section title={t('privacy.shareTitle')}>

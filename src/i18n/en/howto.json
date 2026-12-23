@@ -111,5 +111,5 @@
   "photoRefusedQ": "Why was my photo refused?",
   "photoRefusedA": "{salon} tab › “{card}” shows the reason under the card, for example too dark, or a phone number in it. Tap “{another}”. If you think we are wrong, tap “{mistake}” and a person looks.",
   "otherSalonsQ": "Does Clozest show other salons to my customers?",
-  "otherSalonsA": "Yes. Customers can always see salons near them, and some have an ad on Home. Never on your page, and never while they book you. Your saved and booked customers see you first. So send your regulars your own link, and ask them to tap Save."
+  "otherSalonsA": "Yes. Customers can always see salons near them, and some have an ad on Home. Never on your page, and never while they book you. Their booking and the salons they saved stand above the ad. So send your regulars your own link, and ask them to tap Save."
 }
