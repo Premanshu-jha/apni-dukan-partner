@@ -1747,3 +1747,18 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 | CS14 | Look | "See it as a customer" | no call to `/me/cards` | The salon page with the card, then full screen; nothing can be tapped | n/a | e2e "see it as a customer…" | OK-tested |
 | CS15 | My own card | Not live, off the app, reminders off, taken off, Start, failed to load | `state`, `canChoose` | Each said in words with its one button | part C | e2e "the states…" | OK-tested |
 | CS16 | My own card | Bookings paused, free trial | today's reads | Banners above the cards | — | — | OK-untested |
+
+## Salon cards, his own photo and words — 2026-12-23
+
+| # | Journey | Scenario | What the API answers | What the screen shows | Backend test | App test | Verdict |
+|---|---|---|---|---|---|---|---|
+| OW1 | Choose | "My own": rules, camera or gallery, AI tick, "Use this" | `POST /files?purpose=CARD_PHOTO`, `PUT` design 0 | The photo whole; "We check a new photo first"; then "Checking your photo" | part C | e2e:cards-own "his own photo…" | OK-tested |
+| OW2 | My own card | Being checked, with or without an earlier card | `next.state CHECKING`, `withOurTeam` | The earlier card stays, or words only; "Don't use this photo"; read again every 15 s | part C | e2e:cards-own "his own photo…", "refused…" | OK-tested |
+| OW3 | My own card | Photo refused; words refused | `next.state REFUSED`, `refused.part/reason` | Why, and "Pick another photo" / "Write other words"; "Is this a mistake?" while `canAsk` | part C | e2e:cards-own "refused…", "words refused…" | OK-tested |
+| OW4 | Choose | Refused before, sent again | 409 `CARD_REFUSED` | The same reason, with the way out | part C | — | OK-untested |
+| OW5 | Choose | Network drops while sending; app closed | no answer | "Didn't finish sending. Your photo is still here." and "Send again", also after coming back | — | e2e:cards-own "no network while sending…" | OK-tested |
+| OW6 | Choose | "Stop sending" on a slow network | — | The upload stops; the photo and choices stay | — | — | OK-untested |
+| OW7 | Choose | Checking off | `own OFF`, 409 `CARD_CHECK_OFF` | No "My own", no "Write my own"; ready cards work | part C | e2e:cards-own "checking is off…" | OK-tested |
+| OW8 | Choose | Stopped; day or month limit | `own`, 409 `CARD_OWN_STOPPED`, 429 `CARD_CHECKS_LIMIT` | Said; ready cards work | part C | e2e:cards-own "stopped, and the day limit…" | OK-tested |
+| OW9 | Choose | Camera refused | — | In the app: how to turn it on, or "Pick one you have"; in a browser: what to do | — | e2e:cards-own "the camera refused…" (browser; the app's sheet untested on a device) | OK-untested |
+| OW10 | Choose | A photo the phone can't turn into a JPEG | — | "This photo's format can't be used…" | — | — | OK-untested |

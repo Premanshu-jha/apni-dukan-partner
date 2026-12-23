@@ -898,6 +898,17 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — My own card: his own photo, checked first (the backend goes live first)
+
+- "My own" beside the ready cards: what makes a good photo and the rules about faces, then the app's camera or a photo
+  from the gallery, a tick for "made with AI", and words under it if he wants. The photo goes to the backend as
+  `purpose=CARD_PHOTO` (made a JPEG on the phone first).
+- A new photo or new words wait for their check: the card he has goes on meanwhile. "My own card" says what is being
+  checked, why something was refused with the way out, "Is this a mistake? Tell us", and reads again every 15 seconds.
+- A photo picked and not sent is kept on the phone (app closed, network dropped) until it is sent, left, or sign out.
+- When checking is off, own photos and new words are not offered; ready cards work. On an older backend nothing of
+  this shows.
+
 ### Unreleased — short salon links (the backend and the website go live first)
 
 - A salon's link is now `clozest.in/s/<code>` (the backend's `linkCode`) wherever the app shares it: "Share your
