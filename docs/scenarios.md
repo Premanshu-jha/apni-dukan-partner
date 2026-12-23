@@ -1656,3 +1656,14 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | R59 | Words | Telugu "The line is taken off." and "After this visit" (the thank-you preview's heading) in six languages | — | `te lines.taken` "లైన్ తీసివేశాము."; `remind.msgThanks` "After this visit" (it was "After the first visit"; the thank-you goes after each visit) | — | i18n tests | OK-tested |
 | R60 | Video | The salon video's length | — | Taken when Stop is tapped (before: when the phone finished writing the file, a moment later, so a slow phone could add a second); the e2e uses the test clock | — | e2e:salon-video "the length is taken…" (failed before) | OK-tested |
 | R61 | Fake backend | The mocks answer as the backend does since 21 Dec (Vikram L1-L3, L5) | `GET /salon/whatsapp/month` cap 0; `PUT .../birthday` 409 BIRTHDAY_NOT_KEPT; walk-in birthdays ignored; a new yes needs `waWords` 2026-12-21 (400 for none or V1); a visit in the chat has `bookingNo: string \| null` | Same answers in the e2e mocks; no screen changed | backend SalonWhatsApp, SalonDayService | e2e:grow-pro-a "answers as the backend" | OK-tested |
+
+## "Staff" instead of "barber" — 2026-12-23
+
+| # | Area | What happens | API | What the screen shows | Backend test | App test | Verdict |
+|---|------|--------------|-----|-----------------------|--------------|----------|---------|
+| ST1 | Words | An owner, helper or staff member uses the app in any of the six languages | Unchanged | "Staff", the person's name or "someone"; sign-up keeps "Salon / barber shop" | — | unit:i18n, partner; e2e:setup | OK-tested |
+| ST2 | Staff | The owner, not yet in the list, opens Staff; then adds themselves; a helper opens it | `GET /salon/staff` | "The people customers can book." with "Add yourself too." for that owner; "Only the owner can change this." for a helper | — | e2e:setup | OK-untested |
+| ST3 | Backend's words | A refusal whose English says "barber" | Unchanged | The app's words for that message, without "barber" | — | unit:partner "spells out tries left" | OK-tested |
+| ST4 | Staff page | A staff member with, without or waiting for a sign-in | Unchanged | Their name in the lines; the status on its own line | — | e2e:setup | OK-tested |
+| ST5 | Help | Someone searches "barber" | — | The same articles as before | — | unit:help "barber still finds" | OK-tested |
+| ST6 | Policy | Privacy policy and Terms | — | Still say "barber" until they change together | — | unit:legal | OK-tested |

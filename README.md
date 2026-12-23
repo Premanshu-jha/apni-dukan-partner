@@ -862,6 +862,19 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — "Staff" instead of "barber" (23 December 2026)
+
+So a parlour or a spa feels at home too. Words only: field names and the API are unchanged.
+
+- The app says **Staff** (a person: their name, or "someone") in all six languages; "Salon / barber shop" stays at
+  sign-up, which now asks "Do you serve customers here yourself?".
+- Staff and Team each open with one line saying who they are for. A staff member's page uses their name, and shows the
+  sign-in status on its own line.
+- Help search still finds the articles by "barber".
+- The privacy policy and Terms still say "barber": they change later, all at once.
+- The backend's own messages keep their words; the app's translations of them are keyed by those words. Scenario rows
+  ST1–ST6.
+
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
 Plan: `ROUND-2026-12-19.md`. Contract: backend `docs/round-2026-12/api.md`. Scenario rows R1–R38 in `docs/scenarios.md`.
