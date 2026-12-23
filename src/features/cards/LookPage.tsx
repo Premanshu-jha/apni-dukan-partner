@@ -14,6 +14,42 @@ import { cardOfKind, kindOf, knownLine, savedInput, SITE_NAME } from './model'
 import { Art } from './parts'
 
 /**
+ * The ad: first Home with "Featured nearby", then the ad opened. It shows only what is his; no other salons, distance
+ * or rating are made up for the look.
+ */
+function HomeWithAd({ saved, input }: { saved: SavedCard; input: CardInput }) {
+  const t = useT()
+  const lang = useLanguage()
+  const shop = useShop()
+  const line = knownLine(saved.line, 'new')
+  const said = saved.design === DESIGN.prices ? t('cards.namePrices') : saved.words || (line ? lineText(line, lang, input.services ?? []) : null)
+  return (
+    <main className="flex flex-col gap-3 px-4 py-4">
+      <h2 className="font-display text-lg font-semibold">
+        <AdPill />
+        {t('cards.featured')}
+      </h2>
+      <div className="flex gap-3 rounded-2xl border border-edge bg-raised p-2.5">
+        <span className="flex w-28 shrink-0 flex-col self-start overflow-hidden rounded-xl">
+          <Art card={input} />
+          <span className="block bg-bg py-1 text-center text-sm leading-tight font-bold">{t('cards.ad')}</span>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+          <span className="font-display text-lg leading-snug font-semibold break-words">{shop.name}</span>
+          {said && <span className="text-sm break-words">{said}</span>}
+          {shop.area && <span className="text-sm text-muted">{shop.area}</span>}
+        </span>
+      </div>
+    </main>
+  )
+}
+
+const AdPill = () => {
+  const t = useT()
+  return <span className="mr-2 inline-block rounded-md bg-ink px-1.5 text-lg leading-[1.35] font-bold text-bg">{t('cards.ad')}</span>
+}
+
+/**
  * "See it as a customer": what the card looks like in the customer app, only a look. Nothing here does anything, and
  * nothing is counted. The next-visit card: first the salon's page, then the card full screen; a birthday card: full
  * screen at once.
@@ -71,7 +107,7 @@ function Look({ kind, cards, saved, full, onFull, onClose }: { kind: CardKind; c
         )}
       </div>
       <div inert className="flex flex-1 flex-col">
-        {full ? <Viewer kind={kind} saved={saved} input={input} /> : <SalonPage cards={cards} input={input} />}
+        {full ? <Viewer kind={kind} saved={saved} input={input} /> : kind === 'NEW_PEOPLE' ? <HomeWithAd saved={saved} input={input} /> : <SalonPage cards={cards} input={input} />}
       </div>
     </div>
   )
@@ -136,11 +172,12 @@ function Viewer({ kind, saved, input }: { kind: CardKind; saved: SavedCard; inpu
   const lang = useLanguage()
   const shop = useShop()
   const birthday = kind === 'BIRTHDAY'
+  const ad = kind === 'NEW_PEOPLE'
   const line = knownLine(saved.line, input.occasion ?? 'visit')
   // His own picture: the words stand under it, as in the customer app
   const said = saved.words || (line ? lineText(line, lang, input.services) : null)
   const own = input.design === DESIGN.own
-  const heading = birthday ? t('cards.happyBirthday') : (!own && said) || t('cards.comeBackTitle')
+  const heading = ad ? t('cards.adFrom', { salon: shop.name }) : birthday ? t('cards.happyBirthday') : (!own && said) || t('cards.comeBackTitle')
   const link = saved.link
   return (
     <main className={`flex flex-1 flex-col gap-3 px-4 py-3 ${birthday ? 'bg-[radial-gradient(ellipse_at_50%_40%,#4a2c12_0%,#0a1f44_72%)]' : 'bg-[radial-gradient(ellipse_at_50%_40%,#1c3f7d_0%,#0a1f44_72%)]'}`}>
@@ -149,8 +186,11 @@ function Viewer({ kind, saved, input }: { kind: CardKind; saved: SavedCard; inpu
           <CrossIcon />
         </span>
         <p className="min-w-0 break-words">
-          <span className="block font-semibold">{heading}</span>
-          <span className="block text-sm text-muted">{t('cards.fromSalon', { salon: shop.name })}</span>
+          <span className="block font-semibold">
+            {ad && <AdPill />}
+            {heading}
+          </span>
+          <span className="block text-sm text-muted">{ad ? t('cards.adWhy', { place: shop.area || shop.city }) : t('cards.fromSalon', { salon: shop.name })}</span>
         </p>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
@@ -192,7 +232,7 @@ function Viewer({ kind, saved, input }: { kind: CardKind; saved: SavedCard; inpu
         </>
       )}
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-2 pb-2 text-sm text-link">
-        <span>{t('cards.stopMessages')}</span>
+        <span>{ad ? t('cards.share') : t('cards.stopMessages')}</span>
         <span>{t('cards.tellUs')}</span>
       </p>
     </main>
