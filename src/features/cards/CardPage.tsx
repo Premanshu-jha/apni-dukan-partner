@@ -9,7 +9,7 @@ import { useLanguage, useT } from '../../i18n'
 import { useOnline } from '../../lib/useOnline'
 import { CardsFailed, CardsLoading } from './CardsPage'
 import { EyeIcon } from './icons'
-import { atLeast, cardOfKind, kindOf, savedInput, shortDay, SLUG, toSave } from './model'
+import { atLeast, cardOfKind, kindOf, savedInput, shortDay, SLUG, TITLE_KEY } from './model'
 import { Big, OwnSaid, Reach, Stage } from './parts'
 import { StatusButton } from './status'
 
@@ -33,9 +33,10 @@ export function CardPage() {
   const t = useT()
   const { kind, cards, card } = useOnCard()
   if (!kind || cards.data === null) return <Navigate to="/salon/cards" replace />
-  const title = t(kind === 'BIRTHDAY' ? 'cards.birthday' : 'cards.next')
+  const title = t(TITLE_KEY[kind])
   if (!cards.data) return <Waiting title={title} cards={cards} />
-  if (card?.state !== 'ON' || !card.card) return <Navigate to="/salon/cards" replace />
+  // The ad paused with the bookings keeps its page, so that it can be stopped
+  if ((card?.state !== 'ON' && card?.state !== 'PAUSED') || !card.card) return <Navigate to="/salon/cards" replace />
   return <Own kind={kind} title={title} cards={cards.data} card={card} saved={card.card} />
 }
 
@@ -45,6 +46,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
   const shop = useShop()
   const navigate = useNavigate()
   const birthday = kind === 'BIRTHDAY'
+  const ad = kind === 'NEW_PEOPLE'
   const path = `/salon/cards/${SLUG[kind]}`
   const input = savedInput(shop, cards, lang, kind, saved)
   const [stopping, setStopping] = useState(false)
@@ -53,6 +55,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
     ? [
         [counts.shownTo, 'cards.shownTo'],
         [counts.opened, 'cards.opened'],
+        ...(ad && saved.showPhone ? ([[counts.tappedCall, 'cards.tappedCall']] as [Rounded | null, string][]) : []),
         ...(!birthday && saved.link ? ([[counts.openedLink, 'cards.openedLink']] as [Rounded | null, string][]) : []),
         ...(!birthday ? ([[counts.booked, 'cards.thenBooked']] as [Rounded | null, string][]) : []),
       ]
@@ -63,7 +66,8 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
       <Stage>
         <Big card={input} width={196} room="29rem" />
         <OwnSaid input={input} words={saved.words} className="text-center" />
-        {card.onSince && (
+        {card.state === 'PAUSED' && <Pill tone="warn">{t('cards.notShowing')}</Pill>}
+        {card.state === 'ON' && card.onSince && (
           <div>
             <Pill tone="good">
               <span aria-hidden>✓&nbsp;</span>
@@ -91,7 +95,7 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
           </dl>
         </section>
       )}
-      {!birthday && shop.status === 'APPROVED' && (
+      {kind === 'NEXT_VISIT' && shop.status === 'APPROVED' && (
         <>
           <StatusButton card={input} label={t('cards.status')} />
           <p className="-mt-2 text-center text-sm text-muted">{t('cards.how')}</p>
@@ -101,6 +105,14 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
         <EyeIcon />
         {t('cards.see')}
       </Button>
+      {card.tryAnother && (
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" onClick={() => navigate(`${path}/choose`, from)}>
+            {t('cards.tryAnother')}
+          </Button>
+          <p className="text-center text-sm text-balance text-muted">{t('cards.tryAnotherWhy')}</p>
+        </div>
+      )}
       <div className="grid grid-cols-2">
         <Button variant="ghost" onClick={() => navigate(`${path}/choose`, from)}>
           <span className="text-link">{t('cards.change')}</span>
@@ -109,13 +121,13 @@ function Own({ kind, title, cards, card, saved }: { kind: CardKind; title: strin
           <span className="text-link">{t('cards.stop')}</span>
         </Button>
       </div>
-      <Reach />
-      <StopSheet kind={kind} cards={cards} saved={saved} open={stopping} onClose={() => setStopping(false)} />
+      {!ad && <Reach />}
+      <StopSheet kind={kind} saved={saved} open={stopping} onClose={() => setStopping(false)} />
     </Page>
   )
 }
 
-function StopSheet({ kind, cards, saved, open, onClose }: { kind: CardKind; cards: SalonCards; saved: SavedCard; open: boolean; onClose: () => void }) {
+function StopSheet({ kind, saved, open, onClose }: { kind: CardKind; saved: SavedCard; open: boolean; onClose: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -129,7 +141,7 @@ function StopSheet({ kind, cards, saved, open, onClose }: { kind: CardKind; card
     setBusy(true)
     setError(null)
     try {
-      qc.setQueryData(cardsKey, await cardsApi.put(kind, toSave(cards, saved, { showPhone: false })))
+      qc.setQueryData(cardsKey, await cardsApi.setPhone(kind, false))
     } catch (e) {
       setError(e)
     } finally {
@@ -151,7 +163,7 @@ function StopSheet({ kind, cards, saved, open, onClose }: { kind: CardKind; card
   return (
     <Sheet open={open} title={t(birthday ? 'cards.stopTitleBirthday' : 'cards.stopTitle')} onClose={onClose} busy={busy}>
       <div className="flex flex-col gap-3">
-        <p>{t(birthday ? 'cards.stopBodyBirthday' : 'cards.stopBody')}</p>
+        <p>{t(birthday ? 'cards.stopBodyBirthday' : kind === 'NEW_PEOPLE' ? 'cards.stopBodyAd' : 'cards.stopBody')}</p>
         {hadNumber && !saved.showPhone && <p role="status" className="rounded-2xl border border-line bg-raised p-3 text-sm">{t('cards.numberIsOff')}</p>}
         {hadNumber && saved.showPhone && (
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-raised p-3">
@@ -187,7 +199,8 @@ export function DonePage() {
   const birthday = kind === 'BIRTHDAY'
   const path = `/salon/cards/${SLUG[kind]}`
   const input = savedInput(shop, cards.data, lang, kind, card.card)
-  const status = !birthday && shop.status === 'APPROVED'
+  const ad = kind === 'NEW_PEOPLE'
+  const status = kind === 'NEXT_VISIT' && shop.status === 'APPROVED'
   const done = () => navigate('/salon/cards', { replace: true })
   return (
     <Page back="/salon/cards" title={t('cards.title')}>
@@ -202,9 +215,24 @@ export function DonePage() {
           </span>
           {t('cards.on')}
         </h2>
-        <p className="text-balance text-muted">{t(birthday ? 'cards.onBirthday' : 'cards.onNext')}</p>
+        <p className="text-balance text-muted">{t(birthday ? 'cards.onBirthday' : ad ? 'cards.onAd' : 'cards.onNext')}</p>
       </div>
-      {status ? (
+      {ad ? (
+        <>
+          {/* He won't come across it himself: looking at it is the main thing to do now */}
+          <div className="flex flex-col gap-2 rounded-2xl bg-raised p-3 pl-4">
+            <p className="text-sm">{t('cards.ownAppNote')}</p>
+            <Button onClick={() => navigate(`${path}/look`)}>
+              <EyeIcon />
+              {t('cards.see')}
+            </Button>
+          </div>
+          {card.fewPeople && <p className="rounded-xl bg-raised px-3 py-2.5 text-sm">{t('cards.fewPeople')}</p>}
+          <Button variant="secondary" onClick={done}>
+            {t('cards.done')}
+          </Button>
+        </>
+      ) : status ? (
         <>
           <div className="flex flex-col gap-2">
             {/* One button throughout: the picture it shares is drawn once */}
@@ -237,7 +265,7 @@ export function DonePage() {
           <span className="text-link">{t('cards.stop')}</span>
         </Button>
       </div>
-      <StopSheet kind={kind} cards={cards.data} saved={card.card} open={stopping} onClose={() => setStopping(false)} />
+      <StopSheet kind={kind} saved={card.card} open={stopping} onClose={() => setStopping(false)} />
     </Page>
   )
 }

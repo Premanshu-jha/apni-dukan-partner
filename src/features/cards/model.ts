@@ -1,13 +1,18 @@
 import { formatInTimeZone } from 'date-fns-tz'
 import type { CardKind, CardToSave, LinkSite, OwnerCard, Rounded, SalonCards, SavedCard } from '../../api/cards'
 import type { Shop } from '../../api/types'
-import { DESIGN, defaultLine, designName, DESIGNS, LINE_IDS, WITH_PHOTO, type CardInput, type CardLang, type CardSalonKind, type DrawnName, type LineId, type Occasion } from '../../cards'
+import { DESIGN, defaultLine, designName, DESIGNS, LINE_IDS, WITH_PHOTO, type CardInput, type CardPrice, type CardLang, type CardSalonKind, type DrawnName, type LineId, type Occasion } from '../../cards'
 import { IST, local } from '../../lib/ist'
 import { serviceName } from '../../lib/serviceName'
+import { rupees } from '../../lib/money'
 
-export const SLUG: Record<CardKind, string> = { NEXT_VISIT: 'next-visit', BIRTHDAY: 'birthday' }
-export const kindOf = (slug: string | undefined): CardKind | null => (slug === 'next-visit' ? 'NEXT_VISIT' : slug === 'birthday' ? 'BIRTHDAY' : null)
-export const occasionOf = (kind: CardKind): Exclude<Occasion, 'new'> => (kind === 'BIRTHDAY' ? 'birthday' : 'visit')
+export const SLUG: Record<CardKind, string> = { NEXT_VISIT: 'next-visit', BIRTHDAY: 'birthday', NEW_PEOPLE: 'new-people' }
+export const kindOf = (slug: string | undefined): CardKind | null => (Object.keys(SLUG) as CardKind[]).find((k) => SLUG[k] === slug) ?? null
+export const occasionOf = (kind: CardKind): Occasion => (kind === 'BIRTHDAY' ? 'birthday' : kind === 'NEW_PEOPLE' ? 'new' : 'visit')
+/** The card's name on every screen. */
+export const TITLE_KEY: Record<CardKind, string> = { NEXT_VISIT: 'cards.next', BIRTHDAY: 'cards.birthday', NEW_PEOPLE: 'cards.newPeople' }
+/** Whether this card can be chosen on his plan (the ad says it for itself). */
+export const canChooseCard = (cards: SalonCards, kind: CardKind): boolean => (kind === 'NEW_PEOPLE' ? Boolean(cardOfKind(cards, kind)?.canChoose) : cards.canChoose)
 export const salonKindOf = (cards: SalonCards): CardSalonKind => (cards.salonKind.toLowerCase() as CardSalonKind) in DESIGNS ? (cards.salonKind.toLowerCase() as CardSalonKind) : 'unisex'
 export const cardOfKind = (cards: SalonCards, kind: CardKind): OwnerCard | undefined => cards.cards.find((c) => c.kind === kind)
 export const frontPhoto = (cards: SalonCards) => cards.photos.find((p) => p.front) ?? cards.photos[0] ?? null
@@ -31,19 +36,39 @@ const WITHOUT_PHOTO: Partial<Record<DrawnName, DrawnName>> = { poster: 'chair', 
 
 /**
  * The designs offered. No approved photo: the drawn cards only. A photo too poor to carry a card: the drawn cards
- * first, the photo cards after them.
+ * first, the photo cards after them. The ad to new people: "My salon" (his photo, or the salon's letter) and "Our
+ * prices" (when he has a service).
  */
-export function designsFor(kind: CardSalonKind, occasion: Exclude<Occasion, 'new'>, photo: 'good' | 'unclear' | 'none'): DrawnName[] {
+export function designsFor(kind: CardSalonKind, occasion: Occasion, photo: 'good' | 'unclear' | 'none', services = 1): DrawnName[] {
+  if (occasion === 'new') {
+    if (!services) return ['salon']
+    return photo === 'good' ? ['salon', 'prices'] : ['prices', 'salon']
+  }
   const all = DESIGNS[kind][occasion]
   if (photo === 'good') return [...all]
   const drawn = [...new Set(all.map((n) => WITHOUT_PHOTO[n] ?? n))]
   return photo === 'none' ? drawn : [...drawn, ...all.filter((n) => !drawn.includes(n))]
 }
 
+/** The services "Our prices" draws: those chosen and still his, else his first three. */
+export function chosenServices(cards: SalonCards, chosen: readonly string[] | undefined): string[] {
+  const all = (cards.prices ?? []).map((p) => p.id)
+  const kept = (chosen ?? []).filter((id) => all.includes(id)).slice(0, 3)
+  return kept.length ? kept : all.slice(0, 3)
+}
+
+/** Only the usual price is drawn: a reduced one would have to stand beside its 30-day lowest, and a picture goes stale. */
+export function pricesOf(cards: SalonCards, chosen: readonly string[] | undefined): CardPrice[] {
+  return chosenServices(cards, chosen).flatMap((id) => {
+    const p = cards.prices?.find((x) => x.id === id)
+    return p ? [{ name: serviceName(p.name), price: rupees(p.pricePaise, p.priceIsFrom), from: p.priceIsFrom, icon: p.icon }] : []
+  })
+}
+
 /** A line this app doesn't know yet (a newer backend's) is said as "See you soon." or the plain birthday wish. */
 export function knownLine(line: string | null | undefined, occasion: Occasion): LineId | null {
   if (!line) return null
-  return (LINE_IDS as readonly string[]).includes(line) ? (line as LineId) : occasion === 'birthday' ? 'WARM' : 'SOON'
+  return (LINE_IDS as readonly string[]).includes(line) ? (line as LineId) : occasion === 'birthday' ? 'WARM' : occasion === 'new' ? 'NEW_HERE' : 'SOON'
 }
 
 /** What the card is drawn from, in the reader's language. */
@@ -53,6 +78,8 @@ export function cardInput(
   lang: CardLang,
   kind: CardKind,
   card: { design: number; line?: string | null; words?: string | null; photo?: string | null; madeWithAi?: boolean },
+  /** The ad's: the look of the salon's kind, and the prices of "Our prices" */
+  ad?: { salonKind: CardSalonKind; prices: CardPrice[] },
 ): CardInput {
   const occasion = occasionOf(kind)
   const name = designName(card.design)
@@ -67,15 +94,19 @@ export function cardInput(
     services: services.map(serviceName),
     ai: card.madeWithAi,
     occasion,
+    ...ad,
   }
 }
 
+export const adOf = (cards: SalonCards, kind: CardKind, services?: readonly string[]) =>
+  kind === 'NEW_PEOPLE' ? { salonKind: salonKindOf(cards), prices: pricesOf(cards, services) } : undefined
+
 export const savedInput = (shop: Pick<Shop, 'name' | 'area' | 'city'>, cards: SalonCards, lang: CardLang, kind: CardKind, card: SavedCard) =>
-  cardInput(shop, cards.services, lang, kind, { ...card, photo: card.photoUrl })
+  cardInput(shop, cards.services, lang, kind, { ...card, photo: card.photoUrl }, adOf(cards, kind, card.services))
 
 /** The first card offered, before any is chosen. */
 export function firstDesign(cards: SalonCards, kind: CardKind): number {
-  return DESIGN[designsFor(salonKindOf(cards), occasionOf(kind), cards.photos.length ? 'good' : 'none')[0]]
+  return DESIGN[designsFor(salonKindOf(cards), occasionOf(kind), cards.photos.length ? 'good' : 'none', cards.prices?.length ?? 0)[0]]
 }
 
 /** "10+" for the backend's "at least 10"; null below 5, where there is no number. */
@@ -106,7 +137,8 @@ export function shortDay(instant: string): string {
 /** The line a design starts with, for this salon (null: the premium card, which carries none). */
 export function firstLine(cards: SalonCards, kind: CardKind, design: number): LineId | null {
   const name = designName(design)
-  if (name === 'own') return null
+  if (name === 'own' || name === 'prices') return null
+  if (kind === 'NEW_PEOPLE') return 'NEW_HERE'
   return defaultLine(name, salonKindOf(cards), { services: kind === 'NEXT_VISIT' ? cards.services.length : 0, bridal: cards.bridal })
 }
 
@@ -121,6 +153,7 @@ export function toSave(cards: SalonCards, saved: SavedCard, change: Partial<Card
     madeWithAi: saved.madeWithAi,
     showPhone: saved.showPhone,
     link: saved.link?.url ?? null,
+    ...(saved.design === DESIGN.prices ? { services: chosenServices(cards, saved.services) } : {}),
     on: true,
     ...change,
   }

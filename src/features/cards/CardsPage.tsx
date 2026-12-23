@@ -15,7 +15,7 @@ import { cameFrom } from '../shop/Register'
 import { inTrial } from '../subscription/plans'
 import { dayIst } from '../subscription/text'
 import { EyeIcon, WifiOffIcon } from './icons'
-import { atLeast, cardInput, firstDesign, firstLine, savedInput, SLUG, toSave } from './model'
+import { adOf, atLeast, canChooseCard, cardInput, firstDesign, firstLine, savedInput, SLUG, TITLE_KEY, toSave } from './model'
 import { adviceKey, Art, OwnSaid, Reach } from './parts'
 import { NextPanel } from './NextPanel'
 import { readDraft } from './ownDraft'
@@ -94,7 +94,8 @@ function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
   const online = useOnline()
   const first = cards.cards.every((c) => c.state === 'NONE')
   // One orange button on the screen: a refusal's way out first, else the first card that waits for him
-  const main = cards.canChoose ? (cards.cards.find((c) => c.next?.state === 'REFUSED') ?? cards.cards.find(wantsAction))?.kind : undefined
+  const can = cards.cards.filter((c) => canChooseCard(cards, c.kind))
+  const main = (can.find((c) => c.next?.state === 'REFUSED') ?? can.find(wantsAction))?.kind
   return (
     <>
       {!online && <Banner tone="warn">{t('cards.offline', { time: timeIst(new Date(readAt).toISOString()) })}</Banner>}
@@ -151,6 +152,7 @@ function SalonState({ cards }: { cards: SalonCards }) {
       {sub.data && inTrial(sub.data, now) && (
         <Banner tone="info" live={false}>
           {t('cards.trialBanner', { date: dayIst(sub.data.trialEndsAt!) })}
+          {cards.cards.some((c) => c.kind === 'NEW_PEOPLE') && ` ${t('cards.trialAd')}`}
         </Banner>
       )}
     </>
@@ -167,8 +169,13 @@ const PILLS: Partial<Record<OwnerCard['state'], { tone: 'good' | 'brand' | 'warn
   TAKEN_OFF: { tone: 'warn', key: 'cards.takenOff' },
   CHECKING: { tone: 'muted', key: 'cards.savedNotGoing' },
   REFUSED: { tone: 'muted', key: 'cards.savedNotGoing' },
+  HIDDEN: { tone: 'muted', key: 'cards.hiddenPill' },
+  PAUSED: { tone: 'warn', key: 'cards.notShowing' },
+  NOT_BOOKABLE: { tone: 'warn', key: 'cards.notShowing' },
 }
-const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED'])
+/** What a card our team is checking means for what goes out. */
+const HIDDEN_KEY: Record<OwnerCard['kind'], string> = { NEXT_VISIT: 'cards.hiddenNext', BIRTHDAY: 'cards.hiddenBirthday', NEW_PEOPLE: 'cards.hiddenAd' }
+const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED', 'HIDDEN', 'PAUSED', 'NOT_BOOKABLE'])
 
 function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main: boolean }) {
   const t = useT()
@@ -182,12 +189,18 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
   const { kind, state } = card
   const birthday = kind === 'BIRTHDAY'
   const path = `/salon/cards/${SLUG[kind]}`
-  const name = t(birthday ? 'cards.birthday' : 'cards.next')
+  // The ad to new people: seen in the customer app by people who haven't booked, never sent with a message
+  const ad = kind === 'NEW_PEOPLE'
+  const can = canChooseCard(cards, kind)
+  const locked = ad && !can && (state === 'NONE' || state === 'PLAN')
+  const honest = ad && card.fewPeople
+  const pause = usePause()
+  const name = t(TITLE_KEY[kind])
   const saved = card.card
   const next = card.next ?? null
   // While something new is checked it is shown (with the wheel); refused, the card he has stays
   const shown = next?.state === 'CHECKING' ? next.card : saved
-  const input = shown ? savedInput(shop, cards, lang, kind, shown) : cardInput(shop, cards.services, lang, kind, defaultCard(cards, kind))
+  const input = shown ? savedInput(shop, cards, lang, kind, shown) : cardInput(shop, cards.services, lang, kind, defaultCard(cards, kind), adOf(cards, kind))
   // What goes out today
   const live = saved ? savedInput(shop, cards, lang, kind, saved) : null
   const newPhoto = next !== null && next.card.design === 0 && next.card.photoFileId !== saved?.photoFileId
@@ -204,7 +217,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
   // What he chose and has not sent is still on this phone
   const draft = next?.state === 'CHECKING' ? null : readDraft(shop.id, kind)
   const unsent = !next && cards.own !== 'OFF' && Boolean(draft?.sending)
-  const started = Boolean(draft) && !unsent && cards.canChoose
+  const started = Boolean(draft) && !unsent && can
   // Something was answered or put away here: the eye and the screen reader go to this card's name
   const heading = useRef<HTMLSpanElement>(null)
   const [answered, setAnswered] = useState(0)
@@ -212,7 +225,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
     if (answered) heading.current?.focus()
   }, [answered])
   // Said only while it is going out, or will once there is a card
-  const goes = cards.canChoose && cards.sends && (state === 'ON' || state === 'NONE' || state === 'NOT_LIVE')
+  const goes = !ad && cards.canChoose && cards.sends && (state === 'ON' || state === 'NONE' || state === 'NOT_LIVE')
   const counts = card.last30Days
   const from = { state: { from: '/salon/cards' } }
 
@@ -230,7 +243,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
     }
   }
 
-  const opens = state === 'ON'
+  const opens = state === 'ON' || state === 'PAUSED'
   const top = (
     <>
       <span className="relative block w-[116px] shrink-0 self-start overflow-hidden rounded-xl shadow-[0_6px_18px_rgb(2_8_24/0.5)] ring-1 ring-line">
@@ -253,10 +266,15 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         )}
         {goes && <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>}
         <OwnSaid input={input} words={shown?.words} className="text-sm" />
-        {state === 'NONE' && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
+        {state === 'NONE' && !ad && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
+        {ad && state === 'NONE' && <span className="text-sm text-muted">{t('cards.newPeopleWhat')}</span>}
+        {ad && state === 'PLAN' && <span className="text-sm text-muted">{t('cards.proOnly')}</span>}
+        {state === 'HIDDEN' && !next && <span className="text-sm">{t(HIDDEN_KEY[kind])}</span>}
+        {state === 'PAUSED' && pause.data?.pausedUntil && <span className="text-sm">{t('cards.pausedUntil', { time: dateTimeIst(pause.data.pausedUntil) })}</span>}
+        {state === 'NOT_BOOKABLE' && <span className="text-sm">{t('cards.notBookable')}</span>}
         {state === 'NOT_LIVE' && <span className="text-sm text-muted">{t('cards.startsWhenLive')}</span>}
         {state === 'REMINDERS_OFF' && <span className="text-sm">{t('cards.remindersOff')}</span>}
-        {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : 'cards.stoppedNext')}</span>}
+        {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : ad ? 'cards.stoppedAd' : 'cards.stoppedNext')}</span>}
         {state === 'TAKEN_OFF' && <span className="text-sm">{t(takenKey(card.takenOff?.reason))}</span>}
         {state === 'ON' && !next && counts && <Counted counts={counts} birthday={birthday} />}
         {next?.state === 'CHECKING' && <span className="text-sm text-muted">{t(next.afterApproval ? 'cards.checkWhenLive' : next.withOurTeam ? 'cards.withOurTeam' : 'cards.checkingNote')}</span>}
@@ -285,12 +303,37 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
       ) : (
         <div className="flex gap-3.5">{top}</div>
       )}
-      {!next && cards.canChoose && state === 'NONE' && (
+      {locked && (
+        <>
+          {state === 'NONE' && (
+            <p className="text-sm">
+              <span className="font-semibold">{t('cards.comesWithPro')}</span> {honest && t('cards.fewPeople')}
+            </p>
+          )}
+          <Button variant="secondary" onClick={() => navigate('/subscription/plan', from)}>
+            {t('cards.seePro')}
+          </Button>
+          <p className="-mt-1 text-center text-sm text-muted">{t('cards.planSame')}</p>
+        </>
+      )}
+      {honest && !locked && (state === 'NONE' || state === 'ON') && <p className="rounded-xl bg-raised px-3 py-2.5 text-sm">{t('cards.fewPeople')}</p>}
+      {!next && can && state === 'NONE' && (
         <Button variant={main ? 'primary' : 'secondary'} onClick={choose}>
           {t('cards.choose')}
         </Button>
       )}
-      {!next && cards.canChoose && state === 'TAKEN_OFF' && (
+      {!next && can && state === 'HIDDEN' && secondaryChange}
+      {!next && state === 'PAUSED' && (
+        <Button variant="secondary" onClick={() => navigate('/salon/day', from)}>
+          {t('cards.startBookings')}
+        </Button>
+      )}
+      {!next && state === 'NOT_BOOKABLE' && (
+        <Button variant="secondary" onClick={() => navigate('/setup/staff', from)}>
+          {t('cards.setUpStaff')}
+        </Button>
+      )}
+      {!next && can && state === 'TAKEN_OFF' && (
         <Button variant={main ? 'primary' : 'secondary'} onClick={choose}>
           {t('cards.chooseAnother')}
         </Button>
@@ -303,8 +346,8 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
           {secondaryChange}
         </>
       )}
-      {!next && cards.canChoose && (state === 'NOT_LIVE' || state === 'OFF_THE_APP') && secondaryChange}
-      {!next && cards.canChoose && state === 'OFF' && (
+      {!next && can && (state === 'NOT_LIVE' || state === 'OFF_THE_APP') && secondaryChange}
+      {!next && can && state === 'OFF' && (
         <>
           <Button variant="secondary" busy={busy} disabled={!online} onClick={() => void turnOn()}>
             {t('cards.turnOnAgain')}
@@ -318,7 +361,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
             <Button variant="secondary" className="px-4!" onClick={choose}>
               {t('cards.change')}
             </Button>
-            {birthday || shop.status !== 'APPROVED' ? (
+            {birthday || ad || shop.status !== 'APPROVED' ? (
               <Button variant="secondary" className="flex-1 px-3!" onClick={() => navigate(`${path}/look`, from)}>
                 <EyeIcon />
                 {t('cards.seeShort')}
@@ -327,7 +370,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
               <StatusButton card={input} label={t('cards.statusShort')} variant="secondary" className="flex-1 px-3!" />
             )}
           </div>
-          {!birthday && shop.status === 'APPROVED' && <p className="-mt-1 text-sm text-muted">{t('cards.how')}</p>}
+          {!birthday && !ad && shop.status === 'APPROVED' && <p className="-mt-1 text-sm text-muted">{t('cards.how')}</p>}
           {saved?.link && <LinkAdvice cards={cards} card={card} />}
         </>
       )}
