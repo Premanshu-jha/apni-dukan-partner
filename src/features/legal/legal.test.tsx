@@ -119,7 +119,7 @@ describe('public pages', () => {
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
       "Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they find your salon.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
-      "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it.",
+      "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it. Messages about your offers go in the Clozest app between 9 AM and 9 PM, at most one a week to each customer. Customers can stop your salon's messages, and we don't tell you who.",
     ]) {
       expect(texts).toContain(line)
     }
@@ -285,8 +285,8 @@ describe('public pages', () => {
     expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
     expect(text).not.toMatch(/only until the booking is over/)
-    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
-    expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each barber's visits and recorded income.")
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the business registration answer and number, the photos and video, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
+    expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each staff member's visits and recorded income.")
     expect(text).toContain("and when we send a thank-you for your salon to walk-ins who said yes:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
     expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')

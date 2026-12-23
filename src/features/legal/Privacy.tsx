@@ -4,7 +4,7 @@ import { useT } from '../../i18n'
 import { LegalPage, Section } from './LegalPage'
 
 /**
- * The privacy policy for salon owners, helpers and barbers (Digital Personal Data Protection Act, 2023, and the DPDP
+ * The privacy policy for salon owners, helpers and staff (Digital Personal Data Protection Act, 2023, and the DPDP
  * Rules, 2025), in the reader's language (privacy.json): the Act asks for a notice people can read in their own
  * language. The English text is the one that applies, and the page says so at the bottom. Its date
  * (BUSINESS.policiesUpdated) is the version people agree to (AgreeStep): change it with the text, and the backend's

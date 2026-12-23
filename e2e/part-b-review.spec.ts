@@ -95,6 +95,8 @@ test('"Make it tomorrow" only when today is the last day', async ({ page, contex
   await page.getByLabel('Last day').fill(todayIst())
   await page.getByRole('button', { name: 'See preview' }).click()
   await expect(page.getByRole('button', { name: 'Make it tomorrow' })).toBeVisible()
+  // "See preview" gives up the orange by a colour change that takes a moment
+  await page.waitForTimeout(400)
   await expectOrangePlacement(page)
 })
 

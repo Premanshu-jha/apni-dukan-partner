@@ -94,7 +94,8 @@ test('the policy changes while the app is open: agreeing once is enough', async 
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   api.agreed.set(api.user.id, api.policyVersion)
   api.policyVersion = '2027-01-05'
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click()
+  // The day board reads again by itself, so the agree screen may be there before this tap lands
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click({ timeout: 3000 }).catch(() => {})
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
