@@ -82,15 +82,15 @@ export interface ServiceIn {
 
 export const setupApi = {
   services: () => api<ServiceItem[]>('GET', `${S}/services`),
-  addService: (s: ServiceIn) => api<ServiceItem>('POST', `${S}/services`, { body: s }),
+  addService: (s: ServiceIn & { priceChecked?: boolean }) => api<ServiceItem>('POST', `${S}/services`, { body: s }),
   /** Several at once, all or none (registration). */
-  addServices: (services: ServiceIn[]) => api<ServiceItem[]>('POST', `${S}/services/batch`, { body: { services } }),
+  addServices: (services: (ServiceIn & { priceChecked?: boolean })[]) => api<ServiceItem[]>('POST', `${S}/services/batch`, { body: { services } }),
   catalog: () => api<CatalogService[]>('GET', `${S}/service-catalog`),
   hours: () => api<SalonHours>('GET', `${S}/hours`),
   /** The whole week; trimStaffHours cuts barbers' hours outside it (else 409 STAFF_HOURS_OUTSIDE names them). */
   setHours: (version: string | null, days: OpenDay[], trimStaffHours = false) =>
     api<SalonHours>('PUT', `${S}/hours`, { body: { version, days, ...(trimStaffHours ? { trimStaffHours } : {}) } }),
-  updateService: (id: string, version: number, change: Partial<ServiceIn> & { active?: boolean }) =>
+  updateService: (id: string, version: number, change: Partial<ServiceIn> & { active?: boolean; priceChecked?: boolean }) =>
     api<ServiceItem>('PATCH', `${S}/services/${id}`, { body: { version, ...change } }),
 
   staff: () => api<Staff[]>('GET', `${S}/staff`),

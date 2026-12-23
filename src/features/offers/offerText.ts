@@ -1,6 +1,8 @@
 import type { OfferView } from '../../api/offers'
 import { t } from '../../i18n'
 import { clock12 } from '../../lib/ist'
+import { rupees } from '../../lib/money'
+import { serviceName } from '../../lib/serviceName'
 
 /** The keys of the months' short names (translated when asked for, so they follow the language). */
 const MONTHS = [
@@ -27,10 +29,23 @@ export function offerWhat(o: Pick<OfferView, 'allServices' | 'serviceIds'>, name
   return known.length ? known.join(', ') : t('offers.whatSomeServices')
 }
 
-/** The offer price of a list price, as the backend works it out (SalonOffer.priceOf): to the rupee, half up. */
+/** What an offer is headed: "20% off" only when customers are told that (the backend's percentShown). */
+export function offerTitle(o: Pick<OfferView, 'percentOff' | 'percentShown' | 'lower'>): string {
+  if (o.percentShown != null) return t('offers.percentOff', { percent: o.percentShown })
+  // An older backend sends neither
+  return o.lower === undefined ? t('offers.percentOff', { percent: o.percentOff }) : t('offers.yourPricesTitle')
+}
+
+/** "Haircut ₹160, Beard trim ₹80" when there is no shared "% off"; null otherwise (the services are named instead). */
+export function offerPrices(o: Pick<OfferView, 'percentShown' | 'prices'>): string | null {
+  if (o.percentShown != null || !o.prices?.length) return null
+  return o.prices.map((p) => `${serviceName(p.name)} ${rupees(p.offerPricePaise, p.priceIsFrom)}`).join(', ')
+}
+
+/** The offer price of a list price, as the backend works it out (SalonOffer.priceOf): down to the rupee. */
 export function offerPrice(listPaise: number, percentOff: number): number {
   if (listPaise <= 0) return listPaise
-  const rupees = Math.floor((listPaise * (100 - percentOff) + 5000) / 10000)
+  const rupees = Math.floor((listPaise * (100 - percentOff)) / 10000)
   return Math.max(1, rupees) * 100
 }
 
