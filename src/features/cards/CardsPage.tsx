@@ -267,7 +267,6 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         {goes && <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>}
         <OwnSaid input={input} words={shown?.words} className="text-sm" />
         {state === 'NONE' && !ad && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
-        {ad && state === 'NONE' && <span className="text-sm text-muted">{t('cards.newPeopleWhat')}</span>}
         {ad && state === 'PLAN' && <span className="text-sm text-muted">{t('cards.proOnly')}</span>}
         {state === 'HIDDEN' && !next && <span className="text-sm">{t(HIDDEN_KEY[kind])}</span>}
         {state === 'PAUSED' && pause.data?.pausedUntil && <span className="text-sm">{t('cards.pausedUntil', { time: dateTimeIst(pause.data.pausedUntil) })}</span>}
@@ -303,6 +302,8 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
       ) : (
         <div className="flex gap-3.5">{top}</div>
       )}
+      {/* Longer than the room beside the picture: the whole width */}
+      {ad && state === 'NONE' && <p className="text-sm text-muted">{t('cards.newPeopleWhat')}</p>}
       {locked && (
         <>
           {state === 'NONE' && (

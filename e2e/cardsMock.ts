@@ -74,10 +74,10 @@ const NEW_PEOPLE = [20, 21]
 const DESIGNS_OF: Record<MockCardKind, number[]> = { NEXT_VISIT: NEXT, BIRTHDAY, NEW_PEOPLE }
 /** All his services at today's prices, in his order */
 const PRICES = [
-  ['s-cut', 'Haircut', 'scissors', 20000, false],
-  ['s-beard', 'Beard trim', 'beard', 10000, false],
-  ['s-colour', 'Hair colour', 'colour', 80000, true],
-  ['s-shave', 'Shave', 'razor', 8000, false],
+  ['s-cut', 'Haircut', 'HAIRCUT', 20000, false],
+  ['s-beard', 'Beard trim', 'BEARD', 10000, false],
+  ['s-colour', 'Hair colour', 'HAIR_COLOUR', 80000, true],
+  ['s-shave', 'Shave', 'SHAVE', 8000, false],
 ].map(([id, name, icon, pricePaise, priceIsFrom]) => ({ id, name, icon, durationMinutes: 30, pricePaise, priceIsFrom }))
 
 /** What a pasted link is, as the backend reads it (the text only). */
