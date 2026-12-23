@@ -96,7 +96,7 @@ test('the line written before is filled in; with no salon photo only drawn cards
   await expect(page.getByLabel('Your words')).toHaveValue('Beard trim free with every haircut this month.')
   await expect(page.getByText('These are the words you wrote before.')).toBeVisible()
   await expect(page.getByText('With a photo of your salon there are more cards.')).toBeVisible()
-  await expect(page.getByRole('group', { name: 'Pick a card' }).getByRole('button')).toHaveCount(2)
+  await expect(page.getByRole('group', { name: 'Pick a card' }).getByRole('button')).toHaveCount(3)
 })
 
 test("a card's own page: the counts, stop, and on again", async ({ page, api }) => {

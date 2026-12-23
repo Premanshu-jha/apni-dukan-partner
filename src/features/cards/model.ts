@@ -114,8 +114,8 @@ export function toSave(cards: SalonCards, saved: SavedCard, change: Partial<Card
     design: saved.design,
     line: saved.line,
     words: saved.words,
-    // A photo that is gone is replaced by the front one, which is what goes out
-    photoFileId: saved.photoGone ? (frontPhoto(cards)?.fileId ?? null) : saved.photoFileId,
+    // A photo that is gone is replaced by the front one, which is what goes out (his own picture has no stand-in)
+    photoFileId: saved.photoGone && saved.design !== DESIGN.own ? (frontPhoto(cards)?.fileId ?? null) : saved.photoFileId,
     madeWithAi: saved.madeWithAi,
     showPhone: saved.showPhone,
     link: saved.link?.url ?? null,
