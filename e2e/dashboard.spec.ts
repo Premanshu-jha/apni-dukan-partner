@@ -164,7 +164,8 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(due.getByRole('listitem').nth(3)).toContainText('Customer')
   // Who is reminded is never shown (it would tell who turned the reminders off): only how many
   await expect(due.getByText("Gets Clozest's reminder")).toHaveCount(0)
-  await expect(due).toContainText("6 of them get Clozest's reminder by themselves.")
+  await expect(due).toContainText('Clozest reminds the customers who use the app.')
+  await expect(due).not.toContainText('of them get')
   await expect(due.getByRole('link', { name: '5 more' })).toHaveAttribute('href', '/salon/customers?filter=DUE')
 
   const back = page.getByRole('region', { name: 'Who comes back' })

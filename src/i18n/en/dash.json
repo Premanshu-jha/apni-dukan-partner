@@ -62,10 +62,7 @@
   },
   "dueNone": "Nobody is due for a visit in the next 7 days",
   "dueOn": "Due {day}",
-  "dueAutoCount": {
-    "one": "1 of them gets Clozest's reminder by itself.",
-    "other": "{count} of them get Clozest's reminder by themselves."
-  },
+  "dueReminds": "Clozest reminds the customers who use the app.",
   "dueMore": {
     "one": "1 more",
     "other": "{count} more"
@@ -153,11 +150,12 @@
   "newFirstMonth": "Your first month on Clozest, since {date}.",
   "useSome": "{count} of your {customers} customers use Clozest.",
   "useFew": "Few of your customers use Clozest yet.",
+  "useNone": "None of your {customers} customers use Clozest yet.",
   "sendOthers": "Send your link to the others",
   "newListTitle": "New on Clozest",
   "newListNote": "Each one booked your salon on Clozest for the first time, and came. Some may have visited you before without the app.",
   "nextQuiet": "Next quiet time: {date}, {from} to {to}",
-  "closedNext": "You're closed on {date}. So this is for the {weekday} after, {next}.",
+  "closedNext": "You're closed on {date}. So this is for {next}.",
   "haveOffer": "You already have an offer then: {date}, {from} to {to}.",
   "shareFree": "Share free times",
   "shareFreeSub": "No discount. You send your link, and it shows what is free.",

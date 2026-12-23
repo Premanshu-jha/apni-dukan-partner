@@ -62,10 +62,7 @@
   },
   "dueNone": "अगले 7 दिनों में किसी ग्राहक के आने का समय नहीं है",
   "dueOn": "{day} को आना है",
-  "dueAutoCount": {
-    "one": "इनमें से {count} ग्राहक को Clozest अपने-आप याद दिलाएगा।",
-    "other": "इनमें से {count} ग्राहकों को Clozest अपने-आप याद दिलाएगा।"
-  },
+  "dueReminds": "जो ग्राहक ऐप इस्तेमाल करते हैं, उन्हें Clozest याद दिलाता है।",
   "dueMore": {
     "one": "{count} और",
     "other": "{count} और"
@@ -153,11 +150,12 @@
   "newFirstMonth": "Clozest पर आपका पहला महीना, {date} से।",
   "useSome": "आपके {customers} ग्राहकों में से {count} Clozest इस्तेमाल करते हैं।",
   "useFew": "आपके बहुत कम ग्राहक अभी Clozest इस्तेमाल करते हैं।",
+  "useNone": "आपके {customers} ग्राहकों में से अभी कोई Clozest इस्तेमाल नहीं करता।",
   "sendOthers": "बाक़ी लोगों को भी लिंक भेजें",
   "newListTitle": "Clozest पर नए ग्राहक",
   "newListNote": "हर एक ने Clozest पर पहली बार बुक किया और आए। कुछ लोग ऐप के बिना पहले भी आए हो सकते हैं।",
   "nextQuiet": "अगला कम भीड़ वाला समय: {date}, {from} से {to} तक",
-  "closedNext": "{date} को आपका सैलून बंद है। इसलिए यह उसके बाद वाले {weekday}, {next} के लिए है।",
+  "closedNext": "{date} को आपका सैलून बंद है। इसलिए यह {next} के लिए है।",
   "haveOffer": "उस समय आपका ऑफ़र पहले से है: {date}, {from} से {to} तक।",
   "shareFree": "ख़ाली समय भेजें",
   "shareFreeSub": "कोई छूट नहीं। आप लिंक भेजते हैं, और उसमें ख़ाली समय दिखता है।",

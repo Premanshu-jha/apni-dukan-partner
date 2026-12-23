@@ -873,6 +873,7 @@ and keeps whatever was typed.
   (day and hours filled in, 10%). Needs the part B backend; an older one keeps "Run an offer". Scenario rows NC1–NC4,
   QT1–QT4.
 Business registration: a live salon's owner is asked on the Dashboard and can change it under Salon → Registration (GST, Udyam, company, trade licence, shop registration, none, not sure). It says before the number is typed that customers will see it. Hidden with a backend from before it.
+After the privacy review: no count of who gets Clozest's reminder, no "Wished on" on a customer's page, a closed day's next quiet time is named by its date, and "None of your customers use Clozest yet" at 0.
 
 ### Unreleased — how many saved the salon (23 December 2026)
 

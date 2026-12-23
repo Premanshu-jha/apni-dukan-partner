@@ -154,7 +154,7 @@ export function dashboardView(state: DashboardState, week: string | null, month:
         : {
             newOnClozest: { thisMonth: fresh.thisMonth, lastMonth: fresh.lastMonth, since: fresh.since ?? null },
             customersOnClozest: {
-              onClozest: fresh.onClozest < 5 ? { count: null, fewerThan5: true } : { count: fresh.onClozest, fewerThan5: false },
+              onClozest: fresh.onClozest === 0 ? { count: 0, fewerThan5: false } : fresh.onClozest < 5 ? { count: null, fewerThan5: true } : { count: fresh.onClozest, fewerThan5: false },
               customers: fresh.customers,
             },
           }),

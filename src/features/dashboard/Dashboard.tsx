@@ -8,7 +8,7 @@ import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan
 import { LineIcon } from '../../components/LineIcon'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, isDate, timeIst, todayIst, weekdayName } from '../../lib/ist'
+import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
 import { storage } from '../../lib/storage'
@@ -219,7 +219,7 @@ function NewCard({ data }: { data: DashboardView }) {
       {all > 0 && (
         <div className="flex flex-col items-start gap-2 border-t border-line pt-3">
           <p className="text-sm font-semibold break-words">
-            {count === null ? t('dash.useFew') : t('dash.useSome', { count, customers: all })}
+            {count === null ? t('dash.useFew') : count === 0 ? t('dash.useNone', { customers: all }) : t('dash.useSome', { count, customers: all })}
           </p>
           {(count === null || count < all) && (
             <Link to="/salon/share" state={{ from: here }} className="inline-flex min-h-12 items-center rounded-xl border border-brand px-3 text-sm font-semibold text-link">
@@ -637,7 +637,6 @@ function QuietActions({ next }: { next: NonNullable<DashboardView['busy']['next'
   const t = useT()
   const navigate = useNavigate()
   const times = { date: longDate(next.date), from: shortClock(next.from), to: shortClock(next.until) }
-  const weekday = ((new Date(`${next.date}T06:00:00Z`).getUTCDay() + 6) % 7) + 1
   const offered = next.offerId !== null
   return (
     <div className="flex flex-col gap-2">
@@ -645,7 +644,7 @@ function QuietActions({ next }: { next: NonNullable<DashboardView['busy']['next'
         {offered
           ? t('dash.haveOffer', times)
           : next.closedOn
-            ? t('dash.closedNext', { date: longDate(next.closedOn), weekday: weekdayName(weekday), next: dayMonthLong(next.date) })
+            ? t('dash.closedNext', { date: longDate(next.closedOn), next: longDate(next.date) })
             : t('dash.nextQuiet', times)}
       </p>
       <Button className="w-full" onClick={() => navigate('/salon/free-times')}>{t('dash.shareFree')}</Button>
@@ -785,7 +784,8 @@ function DueCard({ due }: { due: NonNullable<DashboardView['due']> }) {
           {t('dash.dueMore', { count: more })}
         </Link>
       )}
-      {due.auto > 0 && <p className="text-sm text-muted">{t('dash.dueAutoCount', { count: due.auto })}</p>}
+      {/* No number: it would tell who stopped the reminders */}
+      <p className="text-sm text-muted">{t('dash.dueReminds')}</p>
     </GraphCard>
   )
 }
