@@ -1667,3 +1667,13 @@ Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for thi
 | ST4 | Staff page | A staff member with, without or waiting for a sign-in | Unchanged | Their name in the lines; the status on its own line | — | e2e:setup | OK-tested |
 | ST5 | Help | Someone searches "barber" | — | The same articles as before | — | unit:help "barber still finds" | OK-tested |
 | ST6 | Policy | Privacy policy and Terms | — | Still say "barber" until they change together | — | unit:legal | OK-tested |
+
+## Who saved the salon, and the Staff tip — 2026-12-23
+
+| # | Area | What happens | API | What the screen shows | Backend test | App test | Verdict |
+|---|------|--------------|-----|-----------------------|--------------|----------|---------|
+| SD1 | Dashboard | 5 or more saved the salon | `GET /salon/dashboard` `saved {count, fewerThan5: false}` | "{count} people saved your salon" and "Your salon stays at the top of their Home."; never who | — (backend part B) | e2e:dashboard "how many saved…" | OK-tested |
+| SD2 | Dashboard | Fewer than 5 (none included) | `saved {count: null, fewerThan5: true}` | "Fewer than 5 people saved your salon", no number; also before the first visit | — (backend part B) | e2e:dashboard "how many saved…" | OK-tested |
+| SD3 | Dashboard | A backend from before saving | no `saved` | Nothing about it | — | e2e:dashboard "a backend from before saving…" | OK-tested |
+| SD4 | Staff | First visit to Staff | — | The tip says what to tap and no longer repeats who the list is for; a helper has no tip (the line under the title says it) | — | e2e:guide | OK-tested |
+

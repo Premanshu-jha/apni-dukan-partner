@@ -862,6 +862,13 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — how many saved the salon (23 December 2026)
+
+- The Dashboard says how many people saved the salon, never who; under 5 there is no number. Needs the backend that
+  sends `saved` on `GET /salon/dashboard`; with an older one nothing shows.
+- The first-visit tip on Staff no longer says what the line under the title already says.
+  Scenario rows SD1–SD4.
+
 ### Unreleased — "Staff" instead of "barber" (23 December 2026)
 
 So a parlour or a spa feels at home too. Words only: field names and the API are unchanged.
