@@ -41,6 +41,10 @@ test('added as a walk-in, her booking says "Came late": no reason, nothing left 
   await expect(sheet).not.toContainText(/No-show undone|Cancelled by/)
   await expect(sheet.getByRole('button', { name: 'Add as walk-in' })).toHaveCount(0)
   await expect(sheet.getByRole('button', { name: 'Undo no-show' })).toHaveCount(0)
+  // The history has it, but the salon cancelled nothing
+  await page.goto('/salon/bookings?tab=history')
+  await expect(page.getByRole('button', { name: /Riya Sharma/ })).toContainText('Came late')
+  await expect(page.getByText(/^Cancelled by the salon:/)).toHaveCount(0)
 })
 
 test('New walk-in opened and left again: still missed, the button still there', async ({ page, context, api }) => {
@@ -144,3 +148,63 @@ for (const lang of ['hi', 'te', 'ta', 'kn', 'mr'])
     expect(box!.height).toBeLessThanOrEqual(28)   // one line
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
+
+/** The words of the customer's name that stand on more than one line. */
+const brokenWords = (page: P, name: string) =>
+  page.locator('button span', { hasText: name }).evaluateAll((all, whole) => {
+    const names = all.filter((e) => e.childElementCount === 0 && e.textContent === whole)
+    return { cards: names.length, broken: names.flatMap((n) => {
+      const text = n.firstChild as Text
+      return [...text.data.matchAll(/\S+/g)].filter((m) => {
+        const r = document.createRange()
+        r.setStart(text, m.index)
+        r.setEnd(text, m.index + m[0].length)
+        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1
+      }).map((m) => m[0])
+    }) }
+  }, name)
+
+/** Every status a booking can have on a card. */
+function everyStatus(api: MockApi, name: string) {
+  api.approvedSalon()
+  const add = (min: number, over: Record<string, unknown>) => api.addBooking({ startsAt: minutesFromNow(min), serviceIds: ['v1', 'v2'], customerName: name, ...over })
+  add(120, {})
+  add(-5, { notStarted: true })
+  add(-20, { status: 'IN_SERVICE', startedAt: minutesFromNow(-20) })
+  for (const status of ['COMPLETED', 'NO_SHOW', 'CANCELLED_BY_SALON', 'CANCELLED_BY_CUSTOMER']) add(-60, { status })
+  Object.assign(add(-60, { status: 'CANCELLED_BY_SALON', cancelReason: 'No-show undone' }), { cancelReasonCode: 'CAME_LATE' })
+  return 8
+}
+
+for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr'])
+  test(`a long name beside every status at 360 px, on Today and in Bookings: no word broken (${lang})`, async ({ page, context, api }) => {
+    const name = 'Venkata Lakshmi Narasimha'
+    await page.setViewportSize({ width: 360, height: 740 })
+    await signedIn(context, api)
+    const cards = everyStatus(api, name)
+    await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+    await page.goto('/salon/day')
+    await page.locator('summary').first().click()
+    await expect.poll(() => brokenWords(page, name)).toEqual({ cards, broken: [] })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    await page.goto('/salon/bookings?tab=history')
+    await expect.poll(async () => (await brokenWords(page, name)).cards).toBeGreaterThanOrEqual(5)
+    expect((await brokenWords(page, name)).broken).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+
+test('one very long word as a name is broken and stays on its card; a short name keeps its status beside it', async ({ page, context, api }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await signedIn(context, api)
+  api.approvedSalon()
+  const long = 'Venkatanarasimharajuvaripetalakshminarayana'
+  api.addBooking({ startsAt: minutesFromNow(120), customerName: long })
+  api.addBooking({ startsAt: minutesFromNow(200), customerName: 'Riya' })
+  await page.goto('/salon/day')
+  const card = page.getByRole('button', { name: new RegExp(long) })
+  await expect(card).toBeVisible()
+  expect(await card.evaluate((c) => [...c.querySelectorAll('span')].every((x) => x.getBoundingClientRect().right <= c.getBoundingClientRect().right))).toBe(true)
+  const row = page.getByText('Riya', { exact: true })
+  const pill = row.locator('xpath=following-sibling::span')
+  expect(Math.abs((await pill.boundingBox())!.y - (await row.boundingBox())!.y)).toBeLessThan(8)
+})

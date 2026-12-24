@@ -908,6 +908,7 @@ and keeps whatever was typed.
 ### Unreleased — came late (the backend goes live first)
 
 - "Add as walk-in" on a missed booking sends which booking it is for (`lateBookingId`): once the walk-in is added, the booking no longer counts as missed and says "Came late" (`cancelReasonCode`), with no reason and nothing left to do on it. New walk-in says so in one line. A backend that doesn't know the field yet: the walk-in is added as before.
+- On a booking's card (Today, Bookings) the status goes under the customer's name when it doesn't fit beside it, so a name is never broken inside a word.
 
 ### Unreleased — from the first walk through the app against the real backend
 

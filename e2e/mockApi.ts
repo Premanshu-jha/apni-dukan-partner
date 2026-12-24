@@ -3140,7 +3140,8 @@ export class MockApi {
         (a) => a.kind !== 'BLOCK' && Date.parse(a.startsAt as string) >= start && Date.parse(a.startsAt as string) < end,
       )
       const counts: Record<string, number> = {}
-      inRange.forEach((a) => (counts[a.status as string] = (counts[a.status as string] ?? 0) + 1))
+      // (a booking that came late was cancelled by nobody: AppointmentStore.NOT_CAME_LATE)
+      inRange.filter((a) => a.cancelReasonCode !== 'CAME_LATE').forEach((a) => (counts[a.status as string] = (counts[a.status as string] ?? 0) + 1))
       const completedPaise = inRange
         .filter((a) => a.status === 'COMPLETED')
         .reduce((t, a) => t + (a.services as Json[]).reduce((u, sv) => u + (sv.pricePaise as number), 0), 0)
