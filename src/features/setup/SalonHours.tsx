@@ -66,6 +66,7 @@ export function SalonHoursEditor({
     setOutside(null)
   }
 
+  const [same, setSame] = useState(false)
   const problem = checkSalonWeek(week)
   // Not saved yet: a changed week (the suggested week of a salon with none set isn't the owner's own yet)
   useReportUnsaved(onDirty, 'week', JSON.stringify(week) !== JSON.stringify(startWeek()))
@@ -75,6 +76,7 @@ export function SalonHoursEditor({
   // would cut to this new one, maybe others never named; it goes until the next save says again
   const change = (next: SalonWeek) => {
     setWeek(next)
+    setSame(false)
     setOutside(null)
   }
   const setDay = (d: number, k: 'open' | 'close', v: string) => {
@@ -84,7 +86,10 @@ export function SalonHoursEditor({
   const copyFirst = () => {
     if (!firstOpen) return
     const h = week[firstOpen]!
-    change(Object.fromEntries(WEEKDAYS.map((d) => [d, week[d] ? { ...h } : null])))
+    const next: SalonWeek = Object.fromEntries(WEEKDAYS.map((d) => [d, week[d] ? { ...h } : null]))
+    // The same times already: said, else the button seems dead
+    if (WEEKDAYS.every((d) => week[d]?.open === next[d]?.open && week[d]?.close === next[d]?.close)) setSame(true)
+    else change(next)
   }
 
   async function save(trim: boolean) {
@@ -129,6 +134,7 @@ export function SalonHoursEditor({
           </button>
         )}
       </div>
+      {same && <p role="status" className="text-sm text-good">{t('setup.sameAlready')}</p>}
       <p className="text-sm text-muted">{t('setup.hoursHint')}</p>
       <ul className="flex flex-col gap-3">
         {WEEKDAYS.map((d) => {

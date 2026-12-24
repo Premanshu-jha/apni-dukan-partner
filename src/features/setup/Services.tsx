@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
-import { salonKeys, setupApi, useServices, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { salonKeys, setupApi, useServices, useStaff, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import type { ServiceItem } from '../../api/types'
+import type { ServiceItem, Staff } from '../../api/types'
 import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
@@ -17,6 +17,7 @@ import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
 import { usePlanFeatures } from '../subscription/features'
 import { PriceRight, underHalfOf, type UnderHalf } from './PriceRight'
+import { WhoDoes } from './WhoDoes'
 
 export interface ServiceForm {
   name: string
@@ -107,6 +108,11 @@ export function Services() {
   const [editing, setEditing] = useState<ServiceItem | 'new' | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Who does each service: one nobody does can't be booked, so customers never see it
+  const staff = useStaff()
+  const nobody = (s: ServiceItem) => s.active && staff.data !== undefined && !staff.data.some((x) => x.active && x.serviceIds.includes(s.id))
+  const [asking, setAsking] = useState<ServiceItem | null>(null)
+  const [note, setNote] = useState<string | null>(null)
   const [picturesNoted, setPicturesNoted] = useState(picturesNoteSeen)
   const location = useLocation()
 
@@ -117,6 +123,25 @@ export function Services() {
     } catch {
       // storage off (private mode): the note just shows again next time
     }
+  }
+
+  /** A new service: who does it. One person here: they do, and it is said. Otherwise it is asked at once. */
+  async function added(s: ServiceItem) {
+    try {
+      const all: Staff[] = staff.data ?? (await qc.fetchQuery<Staff[]>({ queryKey: salonKeys.staff, queryFn: () => setupApi.staff() }))
+      const people = all.filter((x) => x.active)
+      if (people.length === 1) {
+        const only = people[0]
+        await setupApi.setServices(only.id, only.version, [...only.serviceIds.filter((x) => x !== s.id), s.id])
+        refreshSalonWork(qc, SETUP_KEYS)
+        setNote(t('setup.onlyOneDoes', { name: only.name, service: serviceName(s.name) }))
+        return
+      }
+    } catch {
+      // Not read, or not saved (the person changed meanwhile): asked instead, with the staff as they are now
+      refreshSalonWork(qc, SETUP_KEYS)
+    }
+    setAsking(s)
   }
 
   async function toggle(s: ServiceItem, active: boolean) {
@@ -148,6 +173,7 @@ export function Services() {
       ) : (
         <>
           {error && <ErrorBanner message={error} />}
+          {note && <Banner tone="good">{note}</Banner>}
           {edit && services.data.length > 0 && !picturesNoted && (
             <Banner live={false}>
               <p>{t('setup.picturesNote')}</p>
@@ -161,7 +187,8 @@ export function Services() {
           ) : (
             <ul className="flex flex-col gap-2">
               {services.data.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+                <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
+                  <div className="flex items-center gap-3">
                   <ServiceIcon service={s} size={24} className="text-link" />
                   <button
                     type="button"
@@ -179,11 +206,20 @@ export function Services() {
                     </span>
                   </button>
                   {edit && <Switch label={t('setup.serviceOnOffer', { name: serviceName(s.name) })} checked={s.active} disabled={busyId === s.id} onChange={(on) => toggle(s, on)} />}
+                  </div>
+                  {nobody(s) &&
+                    (edit ? (
+                      <button type="button" className="min-h-11 pl-9 text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
+                        {t('setup.nobodyYet')}
+                      </button>
+                    ) : (
+                      <p className="pt-1 pl-9 text-sm text-warn">{t('setup.nobodyYet')}</p>
+                    ))}
                 </li>
               ))}
             </ul>
           )}
-          {edit && <Button onClick={() => setEditing('new')}>{t('setup.addService')}</Button>}
+          {edit && <Button onClick={() => { setNote(null); setEditing('new') }}>{t('setup.addService')}</Button>}
           <p className="text-xs text-muted">{t('setup.offServicesNote')}</p>
         </>
       )}
@@ -192,13 +228,24 @@ export function Services() {
           // The newest copy from the list, so a save after a reload sends the current version
           service={editing === 'new' ? null : (services.data?.find((x) => x.id === editing.id) ?? editing)}
           onClose={() => setEditing(null)}
+          onAdded={(s) => void added(s)}
+        />
+      )}
+      {asking && (
+        <WhoDoes
+          service={asking}
+          onClose={() => setAsking(null)}
+          onSaved={(names) => {
+            setAsking(null)
+            setNote(t('setup.theyDo', { names, service: serviceName(asking.name) }))
+          }}
         />
       )}
     </Page>
   )
 }
 
-export function ServiceSheet({ service, onClose }: { service: ServiceItem | null; onClose: () => void }) {
+export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceItem | null; onClose: () => void; onAdded?: (s: ServiceItem) => void }) {
   const t = useT()
   const qc = useQueryClient()
   const [start] = useState<Form>(() =>
@@ -233,10 +280,11 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
     setBusy(true)
     setError(null)
     try {
-      if (service) await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
-      else await setupApi.addService({ ...body, priceChecked })
+      const isNew = service === null
+      const saved = isNew ? await setupApi.addService({ ...body, priceChecked }) : await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
+      if (isNew) onAdded?.(saved)
     } catch (e) {
       const under = underHalfOf(e, body.name)
       if (under) {

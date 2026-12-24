@@ -12,6 +12,9 @@ import { Link, useLocation } from 'react-router'
 import { unsavedWarning } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
 import { TellThem } from './TellThem'
+import { useApplyWalkInWishes, WalkInAtInvite } from './WalkInAtInvite'
+import { setWalkInWish, walkInWishes } from '../../lib/walkInWishes'
+import { useShop } from '../../api/shop'
 
 /** The words for each role: keys in the language files. */
 const roleText = { OWNER: 'team.roleOwner', HELPER: 'team.roleHelper', BARBER: 'team.roleBarber' } as const
@@ -30,6 +33,15 @@ export function Team() {
   // The number just invited: the owner tells them which app and number (the backend can't reach a new number)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [phone, setPhone] = useState('')
+  const shop = useShop()
+  useApplyWalkInWishes()
+  // Walk-ins for the person being invited, and for those still to accept (kept on this phone until they join)
+  const [walkIns, setWalkIns] = useState(false)
+  const [wishes, setWishes] = useState(() => walkInWishes(shop.id))
+  const wish = (p: string, on: boolean) => {
+    setWalkInWish(shop.id, p, on)
+    setWishes(walkInWishes(shop.id))
+  }
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
@@ -101,7 +113,8 @@ export function Team() {
           <ul className="flex flex-col gap-2">
             {invites.data!.map((v) => (
               <li key={v.id}>
-                <Card className="flex items-center justify-between gap-3">
+                <Card className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold">+91 {formatPhone(v.phone)}</p>
                     <p className="text-sm text-muted">
@@ -109,9 +122,14 @@ export function Team() {
                     </p>
                   </div>
                   {/* A barber's invitation shows on his page ("Invited: …"): refresh the barbers so it goes there too */}
-                  <Button variant="secondary" busy={busy === v.id} onClick={() => act(v.id, () => shopApi.cancelInvite(v.id), v.staffId ? () => forgetBarberInvite(qc, v.staffId!) : undefined)}>
+                  <Button variant="secondary" busy={busy === v.id} onClick={() => act(v.id, () => shopApi.cancelInvite(v.id), () => {
+                    wish(v.phone, false)
+                    if (v.staffId) forgetBarberInvite(qc, v.staffId)
+                  })}>
                     {t('team.cancelInvite')}
                   </Button>
+                  </div>
+                  <WalkInAtInvite name={`+91 ${formatPhone(v.phone)}`} checked={wishes.includes(normalizePhone(v.phone) ?? '')} onChange={(on) => wish(v.phone, on)} />
                 </Card>
               </li>
             ))}
@@ -126,12 +144,15 @@ export function Team() {
           {t('team.inviteHelperHint')}
         </p>
         <Field id="helper-phone" label={t('team.helperMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <WalkInAtInvite checked={walkIns} onChange={setWalkIns} />
         <Button
           busy={busy === 'add'}
           disabled={!normalized}
           onClick={() =>
             act('add', async () => {
               await shopApi.addHelper(normalized!)
+              wish(normalized!, walkIns)
+              setWalkIns(false)
               setSentTo(normalized!)
               setPhone('')
               setSent('team.invitationSent')
