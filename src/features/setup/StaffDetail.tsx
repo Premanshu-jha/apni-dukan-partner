@@ -8,7 +8,7 @@ import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
-import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle } from '../../components/ServiceRow'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
@@ -457,11 +457,11 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
                   disabled={!edit}
                   aria-busy={busy === v.id || undefined}
                   onClick={() => void toggle(v.id)}
-                  className={`relative flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-1 py-3 text-center text-sm leading-tight ${
+                  className={`relative flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-1 py-2 text-center text-sm leading-tight ${
                     on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : `border-line bg-bg ${quiet ? 'text-muted' : ''}`
                   }`}
                 >
-                  <ServiceIcon service={v} size={28} className={on ? '' : quiet ? 'text-muted' : 'text-link'} />
+                  <ServiceCircle service={v} quiet={quiet} />
                   <span className="max-w-full [overflow-wrap:anywhere]">{serviceName(v.name)}</span>
                   {on && (
                     <span aria-hidden className="absolute top-1.5 right-1.5">

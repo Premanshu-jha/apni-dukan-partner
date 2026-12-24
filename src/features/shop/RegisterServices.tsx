@@ -8,7 +8,7 @@ import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../co
 import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { checkService, comeBackText, IconPicker, pickedIcon, serviceIn, ServiceSheet, type ServiceForm } from '../setup/Services'
-import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { useShop } from '../../api/shop'
 import { SentBack, Steps } from './Register'
 import { shopAsk } from './TeamReasons'
@@ -190,14 +190,13 @@ export function RegisterServices() {
           <p className="font-medium">{t('register.yourServices')}</p>
           <ul className="flex flex-col gap-1">
             {have.map((s) => (
-              <li key={s.id} className="flex items-center gap-2">
-                <ServiceIcon service={s} size={22} className="text-link" />
-                <button type="button" className="flex min-w-0 flex-1 flex-col text-left" onClick={() => setEditing(s)}>
-                  <span className="font-semibold">{serviceName(s.name)}</span>
-                  <span className="text-sm text-muted">
-                    {duration(s.durationMinutes)} · {rupees(s.pricePaise, s.priceIsFrom)}
+              <li key={s.id} className="flex items-center gap-3">
+                <ServiceCircle service={s} />
+                <button type="button" className="flex min-w-0 flex-1 text-left" onClick={() => setEditing(s)}>
+                  <ServiceText name={serviceName(s.name)}>
+                    {duration(s.durationMinutes)} · <ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
                     {comeBackText(s.returnAfterDays) && ` · ${comeBackText(s.returnAfterDays)}`}
-                  </span>
+                  </ServiceText>
                 </button>
                 <Button variant="ghost" aria-label={t('register.removeNamed', { name: serviceName(s.name) })} disabled={busy} onClick={() => remove(s)}>
                   {t('common.remove')}
@@ -228,8 +227,8 @@ export function RegisterServices() {
                   checked={r.ticked}
                   onChange={(e) => change(r.key, (x) => ({ ...x, ticked: e.target.checked }))}
                 />
-                <ServiceIcon service={{ name: r.form.name, icon: pickedIcon(r.form) }} size={22} className="text-link" />
-                <span className="font-semibold">{serviceName(r.form.name)}</span>
+                <ServiceCircle service={{ name: r.form.name, icon: pickedIcon(r.form) }} />
+                <ServiceText name={serviceName(r.form.name)} />
               </label>
             )}
             {/* A service from the list comes with its picture; one typed in shows the picture its name gets ("Change" when

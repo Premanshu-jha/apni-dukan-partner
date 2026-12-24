@@ -8,7 +8,7 @@ import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loadi
 import { language, useT } from '../../i18n'
 import { clock12 } from '../../lib/ist'
 import { duration, rupees } from '../../lib/money'
-import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
 import { readWalkInFrom } from './walkInFrom'
@@ -324,7 +324,7 @@ export function WalkIn() {
             {active.map((s) => {
               const p = priceNow(s, pricesNow)
               return (
-                <label key={s.id} className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2">
+                <label key={s.id} className="flex min-h-14 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
                   <input
                     type="checkbox"
                     checked={picked.includes(s.id)}
@@ -332,18 +332,15 @@ export function WalkIn() {
                     onChange={() => toggle(s.id)}
                     className="h-5 w-5 accent-brand"
                   />
-                  <ServiceIcon service={s} size={22} className="text-link" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="break-words">{serviceName(s.name)}</span>
-                    <span className="text-sm text-muted">{duration(s.durationMinutes)}</span>
-                  </span>
+                  <ServiceCircle service={s} />
+                  <ServiceText name={serviceName(s.name)}>{duration(s.durationMinutes)}</ServiceText>
                   {p.listPricePaise != null ? (
                     <span className="text-right">
                       <s className="block text-sm text-muted">
                         <span className="sr-only">{t('day.srWas')} </span>
                         {rupees(p.listPricePaise, s.priceIsFrom)}
                       </s>
-                      <span className="font-semibold text-accent">
+                      <span className="font-bold text-accent">
                         <span className="sr-only">{t('day.srNow')} </span>
                         {rupees(p.pricePaise, s.priceIsFrom)}
                       </span>
@@ -351,11 +348,11 @@ export function WalkIn() {
                     </span>
                   ) : p.offer ? (
                     <span className="text-right">
-                      <span className="font-semibold">{rupees(p.pricePaise, s.priceIsFrom)}</span>
+                      <ServicePrice>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
                       <span className="block text-xs text-muted">{p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
                     </span>
                   ) : (
-                    <span className="font-semibold">{rupees(p.pricePaise, s.priceIsFrom)}</span>
+                    <ServicePrice>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
                   )}
                 </label>
               )

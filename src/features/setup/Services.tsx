@@ -10,6 +10,7 @@ import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { ICON_LABELS, iconsFor, SERVICE_ICONS, type ServiceIconName } from '../../lib/serviceIcons'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -189,31 +190,34 @@ export function Services() {
               {services.data.map((s) => (
                 <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
                   <div className="flex items-center gap-3">
-                  <ServiceIcon service={s} size={24} className="text-link" />
+                  <ServiceCircle service={s} />
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 flex-col text-left disabled:cursor-default"
+                    className="flex min-w-0 flex-1 text-left disabled:cursor-default"
                     disabled={!edit}
                     onClick={() => setEditing(s)}
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="font-semibold break-words">{serviceName(s.name)}</span>
-                      {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
-                    </span>
-                    <span className="text-sm text-muted">
-                      {duration(s.durationMinutes)} · {rupees(s.pricePaise, s.priceIsFrom)}
+                    <ServiceText
+                      name={
+                        <span className="flex items-center gap-2">
+                          <span className="min-w-0 break-words">{serviceName(s.name)}</span>
+                          {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
+                        </span>
+                      }
+                    >
+                      {duration(s.durationMinutes)} · <ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
                       {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
-                    </span>
+                    </ServiceText>
                   </button>
                   {edit && <Switch label={t('setup.serviceOnOffer', { name: serviceName(s.name) })} checked={s.active} disabled={busyId === s.id} onChange={(on) => toggle(s, on)} />}
                   </div>
                   {nobody(s) &&
                     (edit ? (
-                      <button type="button" className="min-h-11 pl-9 text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
+                      <button type="button" className="min-h-11 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
                         {t('setup.nobodyYet')}
                       </button>
                     ) : (
-                      <p className="pt-1 pl-9 text-sm text-warn">{t('setup.nobodyYet')}</p>
+                      <p className="pt-1 pl-[52px] text-sm text-warn">{t('setup.nobodyYet')}</p>
                     ))}
                 </li>
               ))}
@@ -381,7 +385,7 @@ export function IconPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-sm">
-        <ServiceIcon icon={value} size={22} className="text-link" />
+        <ServiceCircle icon={value} />
         <p ref={line} tabIndex={-1} aria-live="polite">
           {t('setup.picture')} <span className="font-medium">{t(ICON_LABELS[value])}</span>
         </p>

@@ -898,6 +898,11 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — services look the same as on the salon's web page
+
+- On New walk-in, Services, registration, Salon info and "Best at", a service has its picture in navy on a round cream background; its name is bold, the line under it small, the price bold. A "Best at" tile that can't be picked now has a grey picture.
+- One look, `components/ServiceRow.tsx`, with the theme's `service` and `service-ink`; the small pictures on Today's cards and the choices in the picture picker stay as they were.
+
 ### Unreleased — from the first walk through the app against the real backend
 
 - A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": the booking is marked missed (it frees the person) and New walk-in opens with the same services and person. The button stays on today's missed bookings. The day's line no longer says "next at" a time gone by.
