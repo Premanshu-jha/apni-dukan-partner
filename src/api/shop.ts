@@ -269,12 +269,12 @@ export const googleListingApi = {
 }
 
 export const fileApi = {
-  upload: async (file: Blob, name: string, purpose: FilePurpose) => {
+  upload: async (file: Blob, name: string, purpose: FilePurpose, signal?: AbortSignal) => {
     await ensureShopInToken()
     const send = () => {
       const form = new FormData()
       form.append('file', file, name)
-      return api<StoredFile>('POST', `/api/v1/files?purpose=${purpose}`, { body: form })
+      return api<StoredFile>('POST', `/api/v1/files?purpose=${purpose}`, { body: form, signal })
     }
     try {
       return await send()

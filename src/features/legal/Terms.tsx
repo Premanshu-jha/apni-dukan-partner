@@ -31,6 +31,10 @@ export function Terms() {
             photos, video and any documents you give must be true and your salon's own.
           </li>
           <li>
+            Once it is approved, your salon has a page on clozest.in that anyone with the link can open. It shows your
+            salon&apos;s public details, as the privacy policy says.
+          </li>
+          <li>
             The owner decides who helps run the salon in the app (helpers and staff) and is responsible for what they
             do in it.
           </li>
@@ -85,9 +89,17 @@ export function Terms() {
             salon's WhatsApp thank-yous if the ticks look wrong.
           </li>
           <li>
-            The line you add to Clozest's come-back reminders and birthday wishes is your salon's own words and your
-            responsibility: it must be true and lawful, with no links, phone numbers or anything offensive. Clozest may
-            remove it.
+            Clozest Grow, Pro and the free trial let you add your own words, pictures and one social media link to
+            come-back reminders and birthday wishes. They are your responsibility: they must be true, lawful and not
+            offensive. Use only your own pictures: no film stars and nothing copied. Ask everyone whose face is seen,
+            and a parent if they are under 18. Tick the box if a picture, or part of it, was made with AI, and never
+            show it as your own work. Put no phone number, link, price or discount in the words or the picture: use
+            &quot;Show my number&quot;, the link row and Offers.
+          </li>
+          <li>
+            Link only to your own page. You are responsible for what it shows, now and later, songs and people&apos;s
+            faces included. An automatic check looks at your own pictures and words before customers see them. Clozest
+            may check, refuse or remove any words, picture or link at any time.
           </li>
           <li>
             You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller

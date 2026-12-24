@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { Tokens, User } from '../api/types'
 import { storage } from '../lib/storage'
 import { RESUME_KEY } from '../lib/resumeKey'
+import { OWN_DRAFT_PREFIX } from '../features/cards/ownDraft'
 
 const KEY = 'adp.session'
 /** Set once anyone signs in on this browser; kept after sign-out, so a returning person isn't shown the front page. */
@@ -36,6 +37,15 @@ interface SessionState {
   restore: () => void
 }
 
+/** A photo picked for a salon's card and not yet sent (features/cards/ownDraft) isn't left for the next person. */
+function dropOwnDrafts() {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(OWN_DRAFT_PREFIX)) localStorage.removeItem(key)
+  } catch {
+    /* blocked */
+  }
+}
+
 export const useSession = create<SessionState>((set, get) => ({
   status: 'starting',
   user: null,
@@ -66,6 +76,7 @@ export const useSession = create<SessionState>((set, get) => ({
     storage.remove(KEY)
     // The screen to come back to after an update may name what they searched for (a customer): not for the next person
     storage.remove(RESUME_KEY)
+    dropOwnDrafts()
     set((s) => ({
       status: 'signedOut',
       user: null,

@@ -500,6 +500,42 @@ the admin app makes a shared package worth it. `src/i18n/index.ts` is the same a
 areas some builds add (`addAreas`, `areasReady`: generic, used here for the kiranas' words) and its English glob
 skipping `kirana*.json` (matching nothing in the customer app): the customer app's copy can take it as it is.
 
+### Salon cards
+
+Ready-made designs (`src/cards/`) that carry a salon's own photo, name, area and one line of words, drawn in the
+reader's language. A card is a few facts (`CardInput`): a design number, a line code or typed words, the photo, and a
+"made with AI" mark. The app draws the picture itself, on the screen (`SalonCard`) or as a 1080 px PNG with no
+internet (`cardPicture`). Nine designs plus the owner's own picture. All of them can be looked at on `/cards-test` in development and test
+builds.
+
+**"My own card"** (`/salon/cards`, `src/features/cards/`; the salon's owner only) is where he chooses one card for
+reminders about the next visit and one for birthday wishes. It is a row on the Salon tab, under "Share your salon".
+
+- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused), and for
+  the next-visit card "Show my number" and one social media link. The server reads the link's text and never opens it.
+- After "Use this": the next-visit card can go to his WhatsApp Status as a 9:16 picture, with the salon's link in the
+  text, through the phone's share sheet. Where files can't be shared, the picture is saved instead.
+- Each card says what it is doing: on, stopped, not live yet, salon off the app, reminders off, on Clozest Start, or
+  taken off by our team. Counts are of people in the last 30 days, shown as the backend rounded them ("10+"); below 5
+  there is no number.
+- "See it as a customer" shows the customer's screens. Nothing on them works and nothing is counted.
+- The row takes the place of "Your own line in messages". The old row stays while a saved line can still go out.
+- A backend without cards (`GET /salon/cards` 404) keeps the app as it was: no row, and the old line's row.
+- The owner's own picture as a card isn't offered yet.
+
+
+- A photo smaller than 200 px, with nothing to see in it, or missing: the drawn design takes its place. An ordinary
+  photo is toned to the card's colours; a good one is left as it is. The owner's own picture is always shown whole.
+- Words never cover the top of a photo, where faces are. Long names wrap, then shrink; nothing is cut.
+- "Made with AI" is a band under the photo, on the screen and inside the picture file.
+- Sharing a photo from another site needs that site to allow reading it (CORS); if it doesn't, `cardPicture` says
+  `PHOTO_NOT_READABLE`.
+- The fonts (OFL, `src/cards/fonts/LICENSE.txt`) and drawing code load only when a card is shown.
+- **The folder is the same in the partner and customer apps.** Change it in both, then put the number that
+  `copies.test.ts` prints into `src/cards/CHECKSUM`.
+- Screenshots of every design in English and Telugu: `e2e/cards.spec.ts`
+  (`npx playwright test cards --update-snapshots` after a wanted change).
+
 ## Deploying
 
 **This app is not deployed on Railway.** Its Railway service was deleted on 22 December 2026. What replaced it:
@@ -861,6 +897,54 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — salon cards: the second screen look and the test review
+
+- A refused card shows a small picture of what was refused; a card with the same as one taken off is said so.
+- A card taken off for its link is chosen again without that link, and says so; against our rules, nothing is filled in.
+- Price refusals say where prices are seen. The privacy policy gives two more times card pictures are kept.
+- The Stop sheet says when the number is off; "Write my own" keeps its name at the limit.
+
+### Unreleased — a card refused because the same was taken off
+
+- When our team takes a card off while the same picture, words or link is still being checked, the card page says "We
+  couldn't use your card" and why, with "Choose another one" and "Write to us".
+
+### Unreleased — privacy, Terms and agreement words for salon cards and the salon's web page
+
+- The privacy policy, the agreement and the Terms say what the cards keep, who checks them, what the public salon page
+  shows and when card pictures are removed. Six languages (the Terms in English). The policy date is set at release.
+- Share your salon, the registration number, "Show my number" and the line under "Use this" say the same.
+
+### Unreleased — My own card: his own photo, checked first (the backend goes live first)
+
+- "My own" beside the ready cards: what makes a good photo and the rules about faces, then the app's camera or a photo
+  from the gallery, a tick for "made with AI", and words under it if he wants. The photo goes to the backend as
+  `purpose=CARD_PHOTO` (made a JPEG on the phone first).
+- A new photo or new words wait for their check: the card he has goes on meanwhile. "My own card" says what is being
+  checked, why something was refused with the way out, "Is this a mistake? Tell us", and reads again every 15 seconds.
+- A photo picked and not sent is kept on the phone (app closed, network dropped) until it is sent, left, or sign out.
+- A price or a discount in his words, in a picture or in his line under reminders belongs in Offers: it is said so, with
+  "Make an offer". A salon not yet approved is told its photo is checked when it is live.
+- What he chose is kept: after a refusal, a look at Offers or the app closed halfway, the page opens with his words,
+  number and link.
+- When checking is off, own photos and new words are not offered; ready cards work. On an older backend nothing of
+  this shows.
+
+### Unreleased — short salon links (the backend and the website go live first)
+
+- A salon's link is now `clozest.in/s/<code>` (the backend's `linkCode`) wherever the app shares it: "Share your
+  salon", the counter poster's QR, the WhatsApp Status card and "Share free times". With an older backend it stays
+  `clozest.in/salons/<id>`. Links and posters already out keep working.
+- "Share your salon" quotes what the web page really says while a salon is not live.
+- **Share free times** says "See them here" (no promise to book on the page) and names the day alone. The line under it says the link shows what is free: the
+  salon's web page shows that day's free times.
+
+### Unreleased — salon cards (needs backend `feat/part-c-cards-2026-12`; the backend goes live first)
+
+- New: "My own card" on the Salon tab: choose a card for reminders and birthday wishes, put it on WhatsApp Status,
+  see it as a customer, stop it, and see what it did.
+- "Share your salon" and its message now say "Book your time before you come".
 
 ### Unreleased — part B screens (23 December 2026)
 

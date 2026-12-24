@@ -97,7 +97,11 @@ beforeEach(() => {
 
 describe('the salon link', () => {
   it('is the customer app’s salon page, and WhatsApp gets the whole message', () => {
-    expect(salonLink('shop1')).toBe(LINK)
+    expect(salonLink({ id: 'shop1' })).toBe(LINK)
+    expect(salonLink({ id: 'shop1', linkCode: null })).toBe(LINK)
+    expect(salonLink({ id: 'shop1', linkCode: 'k7m2p9x' })).toBe('https://clozest.in/s/k7m2p9x')
+    expect(salonLink({ id: 'shop1', linkCode: 'k7m2p9x' }, '2026-12-29')).toBe('https://clozest.in/s/k7m2p9x?day=2026-12-29')
+    expect(salonLink({ id: 'shop1' }, '2026-12-29')).toBe(`${LINK}?day=2026-12-29`)
     expect(whatsappHref('Book at A & B: https://x.in/s?1')).toBe('https://wa.me/?text=Book%20at%20A%20%26%20B%3A%20https%3A%2F%2Fx.in%2Fs%3F1')
   })
 
@@ -157,7 +161,7 @@ describe('the poster\'s layout: everything ends above the link line', () => {
     ['as drawn', (text, size) => letters(text) * size * (/[\u0900-\u0DFF]/.test(text) ? 0.72 : 0.56)],
     ['wide', (text, size) => letters(text) * size * 0.9],
   ]
-  const link = salonLink('5f0c6f0e-3b7a-4d2e-9c55-2a8f4f1d9e01')
+  const link = salonLink({ id: '5f0c6f0e-3b7a-4d2e-9c55-2a8f4f1d9e01' })
   const modules = QRCode.create(link, { errorCorrectionLevel: 'Q' }).modules.size
 
   function check(layout: PosterLayout, label: string) {
@@ -210,7 +214,7 @@ describe('Share your salon', () => {
     expect(screen.getByRole('heading', { name: 'Share your salon' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: "Your salon's link" })).toHaveValue(LINK)
     const wa = screen.getByRole('link', { name: 'Share on WhatsApp' })
-    expect(wa).toHaveAttribute('href', whatsappHref(`Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`))
+    expect(wa).toHaveAttribute('href', whatsappHref(`Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`))
     expect(wa).toHaveAttribute('target', '_blank')
     // No share sheet in this browser: no button for it
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull()
@@ -251,7 +255,7 @@ describe('Share your salon', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
     await waitFor(() => expect(share).toHaveBeenCalledWith({
       title: 'Shine Unisex Salon on Clozest',
-      text: `Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`,
+      text: `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`,
     }))
     // Closing the sheet says nothing
     expect(screen.queryByRole('alert')).toBeNull()
@@ -269,7 +273,7 @@ describe('Share your salon', () => {
     state.status = status
     show()
     expect(screen.getByText("Your salon isn't live yet")).toBeInTheDocument()
-    expect(screen.getByText(/only see "No such salon"/)).toBeInTheDocument()
+    expect(screen.getByText(/only see "This salon isn't on Clozest now"/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Share on WhatsApp' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull()
     expect(state.draw).not.toHaveBeenCalled()
@@ -409,7 +413,7 @@ describe('Share poster', () => {
     const sent = share.mock.calls[0][0] as ShareData
     expect(sent.files?.[0].name).toBe('shine-unisex-salon-clozest-poster.png')
     expect(sent.files?.[0].type).toBe('image/png')
-    expect(sent.text).toBe(`Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`)
+    expect(sent.text).toBe(`Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`)
   })
 
   it('hidden where files can’t be shared, or there is no share sheet', async () => {
@@ -439,7 +443,7 @@ describe('sharing in the Play Store app', () => {
     Object.assign(navigator, { share: undefined, canShare: undefined })
     show()
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
-    const message = `Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`
+    const message = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
     await waitFor(() => expect(state.shareText).toHaveBeenCalledWith('Shine Unisex Salon on Clozest', message))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Share poster' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Share poster' }))
