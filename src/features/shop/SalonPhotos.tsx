@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { isApiError, messageOf } from '../../api/errors'
+import { explain, isApiError, messageOf } from '../../api/errors'
 import { shopApi, shopKeys, useMyPhotos, useShop } from '../../api/shop'
 import type { PhotoKind, Shop, ShopPhoto } from '../../api/types'
 import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../components/LiveCamera'
@@ -381,7 +381,7 @@ function Inside({
       await photoOutbox.arrange(qc, next)
       setManaging(null)
     } catch (e) {
-      setError(messageOf(e))
+      setError(explain(e))
     } finally {
       setArranging(false)
     }

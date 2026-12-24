@@ -12,14 +12,18 @@ import { addDays, compareTimes, timeIst, todayIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
 import { storage } from '../../lib/storage'
 import { isApp } from '../../lib/platform'
+import { shareWords } from '../share/words'
 import { PushProblem, pushErrorText, resultText, useSubscribed } from '../profile/Notifications'
 
-/** Bookings (and walk-ins kept for later) still to come: CONFIRMED and not over. */
-function stillToCome(columns: BarberColumn[], nowMs: number) {
+/** How long a booking is kept after its start (the backend's late allowance), when it doesn't say itself. */
+const KEPT_MS = 10 * 60_000
+
+/** Bookings (and walk-ins kept for later) still to come: CONFIRMED, and still kept for the customer. */
+export function stillToCome(columns: BarberColumn[], nowMs: number) {
   const out: { startsAt: string; barber: string }[] = []
   for (const c of columns) {
     for (const a of c.appointments) {
-      if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.parse(a.endsAt) > nowMs) {
+      if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && nowMs < (a.noShowFrom ? Date.parse(a.noShowFrom) : Date.parse(a.startsAt) + KEPT_MS)) {
         out.push({ startsAt: a.startsAt, barber: c.name })
       }
     }
@@ -72,7 +76,8 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
   })
   const left = stillToCome(columns, now)
   const tomorrowList = next.data?.barbers ? stillToCome(next.data.barbers, now) : null
-  const first = left[0]
+  // The next one is one whose time hasn't come yet (a late customer still counts as to come, but isn't "next at" a time gone by)
+  const first = left.find((x) => Date.parse(x.startsAt) > now)
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-raised px-4 py-3 text-sm" role="status">
       {/* Pretty wrapping: no word (a barber's name and its suffix, "Ravi తో") left alone on the last line */}
@@ -184,7 +189,7 @@ export function SlowDayShare({ columns }: { columns: BarberColumn[] }) {
   return (
     <Card className="flex flex-col gap-2">
       <p className="font-semibold">{t('day.slowDayTitle')}</p>
-      <p className="text-sm text-muted">{t('day.slowDayBody')}</p>
+      <p className="text-sm text-muted">{shareWords().slowDay()}</p>
       <div className="flex gap-2">
         <Link
           to="/salon/share"

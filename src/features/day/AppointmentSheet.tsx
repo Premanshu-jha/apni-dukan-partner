@@ -7,7 +7,7 @@ import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
-import { dateOfIst, dateTimeIst, timeIst } from '../../lib/ist'
+import { dateOfIst, dateTimeIst, timeIst, todayIst } from '../../lib/ist'
 import { PriceLine } from './PriceLine'
 import { formatPhone } from '../../lib/phone'
 import { can } from '../../lib/roles'
@@ -16,6 +16,7 @@ import { useNow } from '../../lib/useNow'
 import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
+import type { WalkInFrom } from './walkInFrom'
 import { askedHere, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
@@ -36,6 +37,7 @@ export function AppointmentSheet({
   readOnly,
   gone = false,
   myStaffId = null,
+  mayAddWalkIns = true,
   onClose,
 }: {
   a: Appointment
@@ -43,6 +45,8 @@ export function AppointmentSheet({
   readOnly: boolean
   /** The barber's own profile (from the day), so a barber who sees every column acts only on his own. */
   myStaffId?: string | null
+  /** This person may add walk-ins (from the day): else a late booking isn't offered as one. */
+  mayAddWalkIns?: boolean
   /** No longer on this day's board (moved by the customer, or given to a barber this person can't see). */
   gone?: boolean
   onClose: () => void
@@ -79,6 +83,35 @@ export function AppointmentSheet({
     }
   }
 
+  /**
+   * A late customer is here after all: the booking is marked missed first, so it no longer holds the person's time, then
+   * New walk-in opens with its services and person. Marked already (by the backend, someone else, or a try whose answer
+   * was lost): straight on. No answer: said here, and the next tap goes on from where it stopped.
+   */
+  async function addAsWalkIn() {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    setDone(null)
+    try {
+      if (a.status !== 'NO_SHOW') {
+        await dayApi.noShow(a.id).catch((e: unknown) => {
+          if (!(isApiError(e, 'WRONG_STATUS') && e.details.reason === 'CHANGED' && e.details.status === 'NO_SHOW')) throw e
+        })
+      }
+      // Who is free was asked while the booking still held the time
+      qc.removeQueries({ queryKey: ['salon', 'walk-in-options'] })
+      navigate('/salon/walk-in', {
+        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId } satisfies WalkInFrom },
+      })
+    } catch (e) {
+      setError(sheetError(e))
+    } finally {
+      setBusy(false)
+      refreshSalonWork(qc)
+    }
+  }
+
   // Each step of the sheet replaces the button that had focus: put focus on the new step's first control.
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -98,6 +131,11 @@ export function AppointmentSheet({
   const startFrom = startMs - 15 * 60_000
   const heldUntil = a.noShowFrom ? new Date(a.noShowFrom).getTime() : startMs + LATE_ALLOWANCE_MS
   const startOpen = now >= startFrom && now < heldUntil
+  // Past the 10 minutes it is kept: it can't be started any more (the backend refuses it). A customer who comes now is
+  // a walk-in: the same services and person, in one tap, on its own day for those who may add one
+  const holdOver = a.status === 'CONFIRMED' && a.kind !== 'BLOCK' && now >= heldUntil
+  // Also once it is marked missed (the backend does so by itself about a minute later), for the rest of the day
+  const asWalkIn = (holdOver || (a.status === 'NO_SHOW' && !block)) && mayAddWalkIns && dateOfIst(a.startsAt) === todayIst()
   const undoOpen = now <= startMs + 24 * 3600_000
   const beforeEnd = now < new Date(a.endsAt).getTime()
   // Only barbers who can take it: working here and doing every one of its services
@@ -180,7 +218,7 @@ export function AppointmentSheet({
           )}
           {a.cancelReason && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
           {a.status === 'IN_SERVICE' && a.startedWithCode === false && <p className="text-muted">{t('day.startedWithoutCode')}</p>}
-          {a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
+          {holdOver ? <Banner tone="warn">{t('day.holdOver')}</Banner> : a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
         </div>
 
         {gone && <Banner tone="warn">{t('day.sheetGone')}</Banner>}
@@ -192,6 +230,11 @@ export function AppointmentSheet({
             {confirmed && !block && mine && startOpen && (
               <Button onClick={() => (booking ? setMode('start') : run(() => dayApi.start(a.id, {}), t('day.doneStarted')))} busy={busy && !booking}>
                 {t('day.start')}
+              </Button>
+            )}
+            {asWalkIn && mine && (
+              <Button busy={busy} onClick={() => void addAsWalkIn()}>
+                {t('day.addAsWalkIn')}
               </Button>
             )}
             {confirmed && !block && mine && now < startFrom && (

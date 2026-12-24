@@ -550,6 +550,8 @@ export class MockApi {
     })
   }
 
+  /** A server from before `mayAddWalkIns` and the invitations' `walkIns`: fields missing, and refused when sent. */
+  beforeWalkInRight = false
   /** This person may add walk-ins (owner always). */
   walkIns = true
   /**
@@ -2282,14 +2284,21 @@ export class MockApi {
       const phone = normalizeMockPhone(body?.phone)
       if (!phone) return fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit Indian mobile number')
       if (phone === this.user.phone) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'is your own number' })
+      if (this.beforeWalkInRight && body?.walkIns !== undefined) return fail(400, 'UNKNOWN_FIELD', "'walkIns' is not a field of this request", { field: 'walkIns' })
+      if (body?.walkIns === true && this.shop?.type !== 'SALON') return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { walkIns: 'only a salon has walk-ins' })
       const same = this.shopInvites.find((v) => v.phone === phone)
-      if (same) return ok(202, { message: INVITE_ANSWER, invite: same })
+      if (same) {
+        if (same.role !== 'HELPER') return fail(409, 'INVITE_PENDING', 'This number already has an invitation to your shop waiting. Cancel it first.')
+        // The same phone asked again: that invitation, with the walk-in choice changed when one is sent
+        if (typeof body?.walkIns === 'boolean') same.walkIns = body.walkIns
+        return ok(202, { message: INVITE_ANSWER, invite: this.inviteView(same) })
+      }
       if (this.members.some((m) => m.phone === phone)) return fail(409, 'ALREADY_A_MEMBER', 'This number already works in your shop.')
       const helpers = this.members.filter((m) => m.role === 'HELPER').length + this.shopInvites.filter((v) => v.role === 'HELPER').length
       if (helpers >= 10) return fail(409, 'TOO_MANY_HELPERS', 'A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.')
-      const invite = { id: `i${++this.n}`, phone, role: 'HELPER', staffId: null, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 7 * 86400_000).toISOString() }
+      const invite = { id: `i${++this.n}`, phone, role: 'HELPER', staffId: null, walkIns: body?.walkIns === true, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 7 * 86400_000).toISOString() }
       this.shopInvites.push(invite)
-      return ok(202, { message: INVITE_ANSWER, invite })
+      return ok(202, { message: INVITE_ANSWER, invite: this.inviteView(invite) })
     }
     // ShopMembersService: everyone in the shop (owner first); removing a helper signs them out of it
     if (p === '/shops/me/members' && method === 'GET') {
@@ -2304,7 +2313,7 @@ export class MockApi {
     }
     if (p === '/shops/me/invites' && method === 'GET') {
       if (this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can do this.')
-      return ok(200, this.shopInvites)
+      return ok(200, this.shopInvites.map((v) => this.inviteView(v)))
     }
     const shopInvite = p.match(/^\/shops\/me\/invites\/([^/]+)$/)
     if (shopInvite && method === 'DELETE') {
@@ -2316,7 +2325,7 @@ export class MockApi {
       return ok(204)
     }
     if (p === '/me/invites' && method === 'GET') {
-      return ok(200, this.incomingInvites.filter((v) => v.status === 'PENDING' && Date.parse(v.view.expiresAt as string) > Date.now()).map((v) => v.view))
+      return ok(200, this.incomingInvites.filter((v) => v.status === 'PENDING' && Date.parse(v.view.expiresAt as string) > Date.now()).map((v) => this.inviteView(v.view)))
     }
     const inviteAnswer = p.match(/^\/me\/invites\/([^/]+)\/(accept|decline)$/)
     if (inviteAnswer && method === 'POST') {
@@ -2335,9 +2344,10 @@ export class MockApi {
       this.shop = { ...v.shop, myRole: role }
       this.role = role
       this.myStaffId = role === 'BARBER' ? v.staffId : null
-      this.walkIns = false
+      // Given at the moment they accept, as the invitation says
+      this.walkIns = v.view.walkIns === true
       this.members = [
-        { userId: 'u1', name: this.user.name, phone: this.user.phone, role, staffId: this.myStaffId, walkInAccess: false },
+        { userId: 'u1', name: this.user.name, phone: this.user.phone, role, staffId: this.myStaffId, walkInAccess: this.walkIns },
         { userId: 'u0', name: v.shop.ownerName, phone: '9000000001', role: 'OWNER', staffId: null, walkInAccess: true },
       ]
       if (role === 'BARBER') this.staff[1].loginPhone = this.user.phone
@@ -2913,8 +2923,14 @@ export class MockApi {
         if (this.shopInvites.some((v) => v.phone === phone && v.staffId !== s.id)) {
           return fail(409, 'INVITE_PENDING', 'This number already has an invitation to your shop waiting. Cancel it first.')
         }
+        if (this.beforeWalkInRight && body?.walkIns !== undefined) return fail(400, 'UNKNOWN_FIELD', "'walkIns' is not a field of this request", { field: 'walkIns' })
+        const waiting = this.shopInvites.find((v) => v.staffId === s.id && v.phone === phone)
+        if (waiting) {
+          if (typeof body?.walkIns === 'boolean') waiting.walkIns = body.walkIns
+          return ok(200, bump())
+        }
         this.shopInvites = this.shopInvites.filter((v) => v.staffId !== s.id)
-        this.shopInvites.push({ id: `i${++this.n}`, phone, role: 'BARBER', staffId: s.id, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 7 * 86400_000).toISOString() })
+        this.shopInvites.push({ id: `i${++this.n}`, phone, role: 'BARBER', staffId: s.id, walkIns: body?.walkIns === true, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 7 * 86400_000).toISOString() })
         s.invitedPhone = phone
         return ok(200, bump())
       }
@@ -3037,15 +3053,15 @@ export class MockApi {
             .filter((a) => before.board.get(a.id as string) !== JSON.stringify(a))
           const removed = [...before.board.keys()].filter((id) => !board.has(id))
           this.deltas.push({ since, changed: changed.map((a) => a.id as string), removed })
-          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, full: false, seq, setupVersion, changed, removed })
+          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, ...this.walkInRight(), full: false, seq, setupVersion, changed, removed })
         }
         this.wholeDayNext = false
         this.deltas.push({ since, full: true })
-        return ok(200, { date, barbers, myStaffId: this.myStaffId, full: true, seq, setupVersion, changed: null, removed: null })
+        return ok(200, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null })
       }
-      const view = { date, barbers, myStaffId: this.myStaffId, full: true, seq, setupVersion, changed: null, removed: null }
+      const view = { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null }
       // The tag is about the board, not the seq (the same board answers 304 while nothing changed)
-      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId }))
+      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight() }))
     }
     if (p === '/salon/upcoming' && url.searchParams.has('since')) {
       // SalonDayService.upcomingChanges: the whole list (all its pages) as this caller sees it, compared with what the
@@ -3249,7 +3265,11 @@ export class MockApi {
       return ok(
         200,
         able
-          .map((s, i) => ({ staffId: s.id, name: s.name, freeNow: i === 0, startAt: i === 0 ? null : istInstant(todayIst(), '16:30'), time: i === 0 ? null : '16:30', bookedMinutesToday: 0 })),
+          .map((s, i) => {
+            // A late booking holds its person until it is started or marked missed, as Availability.walkIn reads the day
+            const free = i === 0 && !this.appointments.some((a) => a.staffId === s.id && a.kind === 'BOOKING' && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) <= Date.now() && Date.parse(a.endsAt as string) > Date.now())
+            return { staffId: s.id, name: s.name, freeNow: free, startAt: free ? null : istInstant(todayIst(), '16:30'), time: free ? null : '16:30', bookedMinutesToday: 0 }
+          }),
       )
     }
     if (p === '/salon/summaries') {
@@ -3535,6 +3555,24 @@ export class MockApi {
     const now = JSON.stringify([this.staff, this.services, this.settings, this.members])
     if (this.setups[this.setups.length - 1] !== now) this.setups.push(now)
     return this.setups.length
+  }
+
+  /** SalonDayService.markNoShows: about a minute after the 10 minutes the server marks what wasn't started by itself. */
+  markNoShows() {
+    for (const a of this.appointments) if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.now() >= Date.parse(a.startsAt as string) + 10 * 60_000) a.status = 'NO_SHOW'
+  }
+
+  /** DayView.mayAddWalkIns: always true for the owner; missing from a server before it. */
+  private walkInRight(): { mayAddWalkIns?: boolean } {
+    return this.beforeWalkInRight ? {} : { mayAddWalkIns: this.role === 'OWNER' || this.walkIns }
+  }
+
+  /** An invitation as its reader gets it: a server from before the choice doesn't have `walkIns`. */
+  private inviteView(v: Json): Json {
+    if (!this.beforeWalkInRight) return { walkIns: false, ...v }
+    const old = { ...v }
+    delete old.walkIns
+    return old
   }
 
   private who(): string {

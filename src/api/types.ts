@@ -708,6 +708,8 @@ export interface DayView {
   barbers: BarberColumn[]
   /** The caller's own barber profile (a barber), so the app knows which column is his; null for owner and helpers. */
   myStaffId: string | null
+  /** Whether the caller may add walk-ins (always true for the owner). Missing from an older backend: not known. */
+  mayAddWalkIns?: boolean
   /** True: `barbers` is the whole day. False (a delta, `?since=`): `barbers` is null, see `changed` and `removed`. */
   full?: boolean
   /** Send back exactly as received as `since` for the same date: only what changed after this answer. */
@@ -816,6 +818,8 @@ export interface InviteView {
   role: 'HELPER' | 'BARBER'
   /** The barber profile it would sign in as (BARBER), else null. */
   staffId: string | null
+  /** They may add walk-ins once they accept. Missing from an older backend. */
+  walkIns?: boolean
   createdAt: string
   expiresAt: string
 }
@@ -836,6 +840,8 @@ export interface IncomingInvite {
   area: string
   city: string
   role: 'HELPER' | 'BARBER'
+  /** They may add walk-ins once they accept. Missing from an older backend. */
+  walkIns?: boolean
   createdAt: string
   expiresAt: string
 }

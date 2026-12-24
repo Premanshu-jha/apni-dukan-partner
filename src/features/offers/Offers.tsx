@@ -40,7 +40,9 @@ export function Offers() {
   const owner = can(useShop().myRole).editSetup
   const location = useLocation()
   const state = location.state as { published?: number; message?: OfferMessage } | null
-  const published = state?.published
+  // "Published…" is about the offer just made: gone once an offer is ended here
+  const [endedOne, setEndedOne] = useState(false)
+  const published = endedOne ? undefined : state?.published
   // An older backend's offers carry no message: its rules (the message straight away) are the ones then
   const oldRules = !!offers.data?.length && offers.data.every((o) => !o.message)
   // Catalog names are shown in the app's language: worded again when it changes
@@ -77,7 +79,7 @@ export function Offers() {
       ) : (
         <ul className="flex flex-col gap-2" aria-label={t('offers.title')}>
           {offers.data.map((o) => (
-            <OfferItem key={o.offer.id} o={o} names={names} owner={owner} services={services.data ?? []} />
+            <OfferItem key={o.offer.id} o={o} names={names} owner={owner} services={services.data ?? []} onEnded={() => setEndedOne(true)} />
           ))}
         </ul>
       )}
@@ -89,7 +91,7 @@ export function Offers() {
   )
 }
 
-function OfferItem({ o, names, owner, services }: { o: OwnerOffer; names: Map<string, string>; owner: boolean; services: Service[] }) {
+function OfferItem({ o, names, owner, services, onEnded }: { o: OwnerOffer; names: Map<string, string>; owner: boolean; services: Service[]; onEnded: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const [asking, setAsking] = useState(false)
@@ -113,6 +115,7 @@ function OfferItem({ o, names, owner, services }: { o: OwnerOffer; names: Map<st
       await offersApi.end(o.offer.id)
       setAsking(false)
       setEnded(true)
+      onEnded()
       setFocus('done')
     } catch (e) {
       setError(messageOf(e))

@@ -210,4 +210,12 @@ describe('the sign-up photos on their way up', () => {
     photoOutbox.drop(renderHook(() => usePhotoJobs()).result.current[0].key)
     expect(await loadPhotos('u1', 's1')).toEqual([])
   })
+
+  it('the same photo twice: the reason the server gives, in the app\'s words, not "Some fields are not valid"', async () => {
+    upload.mockResolvedValue(stored('f1'))
+    setPhotos.mockRejectedValueOnce(new ApiError(400, { code: 'VALIDATION_FAILED', message: 'Some fields are not valid', details: { insidePhotoFileIds: 'each photo once, and not the front photo again' } }))
+    photoOutbox.add(qc, 'INSIDE', blob(), 'blob:1')
+    await settle()
+    expect(renderHook(() => usePhotoJobs()).result.current.map((j) => j.error)).toEqual(['Inside photos: this photo is already added. Take a different one.'])
+  })
 })

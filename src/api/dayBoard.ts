@@ -40,6 +40,7 @@ export function applyDelta(board: DayView, delta: DayView): DayView | null {
     ...board,
     barbers,
     myStaffId: delta.myStaffId,
+    mayAddWalkIns: delta.mayAddWalkIns,
     seq: delta.seq,
     setupVersion: delta.setupVersion ?? board.setupVersion,
   }

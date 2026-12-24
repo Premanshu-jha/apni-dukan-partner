@@ -1,3 +1,4 @@
+import { withWalkIns } from './withWalkIns'
 import { useQueryClient, useQuery } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
 import { useSession } from '../store/session'
@@ -167,7 +168,9 @@ export const shopApi = {
   submit: (version: number) => api<Shop>('POST', `${S}/me/submit`, { body: { version } }),
   members: () => api<ShopMember[]>('GET', `${S}/me/members`),
   /** Invite a helper (owner): 202 with the same message for any number; they join when they accept. */
-  addHelper: (phone: string) => api<InviteResult>('POST', `${S}/me/helpers`, { body: { phone } }),
+  /** The same phone still waiting: changes that invitation's walk-in choice. A kirana has none: `walkIns` left out. */
+  addHelper: (phone: string, walkIns?: boolean) =>
+    withWalkIns(walkIns, (extra) => api<InviteResult>('POST', `${S}/me/helpers`, { body: { phone, ...extra } })),
   /** My shop's invitations still waiting, helpers and barbers (owner). */
   invites: () => api<InviteView[]>('GET', `${S}/me/invites`),
   /** Cancel one (owner). 204. */

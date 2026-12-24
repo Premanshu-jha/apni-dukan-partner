@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { salonShifts } from '../../lib/salonHours'
-import { fileApi, useShop } from '../../api/shop'
+import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
@@ -14,6 +14,7 @@ import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { TellThem } from '../team/TellThem'
+import { WalkInAtInvite } from '../team/WalkInAtInvite'
 import { can } from '../../lib/roles'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
@@ -260,6 +261,22 @@ function StaffPhoto({ s }: { s: Staff }) {
 function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirty }) {
   const t = useT()
   const [phone, setPhone] = useState('')
+  const qc = useQueryClient()
+  const [walkIns, setWalkIns] = useState(false)
+  // Whether the invitation waiting for him lets him add walk-ins (missing from an older backend: no switch then)
+  const waiting = useShopInvites().data?.find((v) => v.staffId === s.id)
+  // Who may add walk-ins sees everyone's bookings, others only their own (SalonAccess.seesAll)
+  const everyone = s.invitedPhone ? waiting?.walkIns === true : !s.loginPhone && walkIns
+  const checkNumber = everyone ? t('team.checkNumber') : t('setup.checkNumberOwn', { name: s.name })
+  /** An invitation made, changed or taken back: the list of those waiting is read again too. */
+  const invite = (call: () => Promise<unknown>, message?: string) =>
+    run(async () => {
+      try {
+        await call()
+      } finally {
+        await qc.invalidateQueries({ queryKey: shopKeys.invites })
+      }
+    }, message)
   const { busy, error, saved, run } = useSaver()
   // A number typed but not invited yet (it stays typed after inviting only when the invitation failed)
   useReportUnsaved(onDirty, 'phone', edit && phone.trim() !== '' && !s.loginPhone && !s.invitedPhone)
@@ -280,7 +297,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
     <Card className="flex flex-col gap-3">
       <div>
         <p className="font-medium">{t('setup.hisSignIn')}</p>
-        <p className="text-sm text-muted">{t('setup.signInHint', { name: s.name })}</p>
+        <p className="text-sm text-muted">{t(everyone ? 'setup.signInHintAll' : 'setup.signInHint', { name: s.name })}</p>
         <p className="text-sm font-semibold">{s.invitedPhone ? t('setup.invitedWaiting', { phone: formatPhone(s.invitedPhone) }) : loginText(s.loginPhone)}</p>
       </div>
       {edit &&
@@ -289,16 +306,34 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
             {t('setup.removeSignIn')}
           </Button>
         ) : s.invitedPhone ? (
-          <Button variant="secondary" busy={busy} onClick={() => run(() => setupApi.unlinkLogin(s.id), t('setup.invitationCancelled'))}>
-            {t('setup.cancelInvitation')}
-          </Button>
+          <>
+            <p className="text-sm text-muted">{checkNumber}</p>
+            {waiting?.walkIns !== undefined && (
+              <WalkInAtInvite name={s.name} checked={waiting.walkIns} disabled={busy} onChange={(on) => invite(() => setupApi.linkLogin(s.id, s.invitedPhone!, on))} />
+            )}
+            <Button
+              variant="secondary"
+              busy={busy}
+              onClick={() =>
+                invite(async () => {
+                  await setupApi.unlinkLogin(s.id)
+                  setWalkIns(false)
+                }, t('setup.invitationCancelled'))
+              }
+            >
+              {t('setup.cancelInvitation')}
+            </Button>
+          </>
         ) : (
           <>
-            <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={checkNumber} />
+            <WalkInAtInvite name={s.name} checked={walkIns} onChange={setWalkIns} />
             <Button
               busy={busy}
               disabled={!normalized}
-              onClick={() => run(() => setupApi.linkLogin(s.id, normalized!), t('setup.invitationSent', { name: s.name }))}
+              onClick={() =>
+                invite(() => setupApi.linkLogin(s.id, normalized!, walkIns), t('setup.invitationSent', { name: s.name }))
+              }
             >
               {t('setup.inviteHim')}
             </Button>
@@ -525,9 +560,16 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
   useReportUnsaved(onDirty, 'hours', edit && changed)
   const setShift = (d: number, i: number, k: 'start' | 'end', v: string) =>
     setWeek({ ...week, [d]: week[d].map((x, j) => (j === i ? { ...x, [k]: v } : x)) })
+  const [same, setSame] = useState<'monday' | 'salon' | null>(null)
+  // Nothing to copy: the times are the same already, which is said (else the button seems dead)
+  const change = (next: Week, by: 'monday' | 'salon') => {
+    const already = JSON.stringify(fromWeek(next)) === JSON.stringify(fromWeek(week))
+    setSame(already ? by : null)
+    if (!already) setWeek(next)
+  }
   const copyMonday = () => {
     const mon = week[1]
-    setWeek({ 1: mon, 2: [...mon], 3: [...mon], 4: [...mon], 5: [...mon], 6: [...mon], 7: week[7] })
+    change({ 1: mon, 2: [...mon], 3: [...mon], 4: [...mon], 5: [...mon], 6: [...mon], 7: week[7] }, 'monday')
   }
   return (
     <Card className="flex flex-col gap-3">
@@ -539,14 +581,16 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           </button>
         )}
       </div>
+      {same === 'monday' && <p role="status" className="text-sm text-good">{t('setup.sameAlready')}</p>}
       {salonDays.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="text-sm text-muted">{t('setup.fitInside')}</p>
           {edit && (
-            <button type="button" className="self-start text-sm text-link underline" onClick={() => setWeek(toWeek(salonShifts(salonDays)))}>
+            <button type="button" className="self-start text-sm text-link underline" onClick={() => change(toWeek(salonShifts(salonDays)), 'salon')}>
               {t('setup.useSalonHours')}
             </button>
           )}
+          {same === 'salon' && <p role="status" className="text-sm text-good">{t('setup.sameAlready')}</p>}
         </div>
       )}
       <ul className="flex flex-col gap-3">

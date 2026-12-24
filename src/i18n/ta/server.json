@@ -292,5 +292,6 @@
   "can't have a link or a web or email address": "இதில் லிங்க் அல்லது வெப் அல்லது ஈமெயில் முகவரி இருக்கக்கூடாது",
   "can't have a phone number or 6 or more digits": "இதில் போன் நம்பர் அல்லது 6 அல்லது அதிக இலக்கங்கள் இருக்கக்கூடாது",
   "needed with a brand level": "பிராண்ட் லெவலுடன் தேவை",
-  "You can answer this once your salon is live.": "உங்கள் சலூன் லைவ் ஆனதும் இதற்குப் பதில் சொல்லலாம்."
+  "You can answer this once your salon is live.": "உங்கள் சலூன் லைவ் ஆனதும் இதற்குப் பதில் சொல்லலாம்.",
+  "each photo once, and not the front photo again": "இந்த போட்டோ ஏற்கனவே சேர்க்கப்பட்டுள்ளது. வேறு போட்டோ எடுங்கள்"
 }

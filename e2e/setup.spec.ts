@@ -25,6 +25,8 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
     icon: 'HEAD_MASSAGE',
     priceChecked: false,
   })
+  // Asked at once who does it (real-walk.spec has the answers)
+  await page.getByRole('dialog', { name: 'Who does this?' }).getByRole('button', { name: 'Do it later' }).click()
 
   await page.getByRole('button', { name: /Haircut/ }).click()
   await page.getByLabel('Price (₹)').fill('250')
@@ -71,7 +73,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await page.getByRole('button', { name: 'Invite to sign in' }).click()
   await expect(page.getByText("Invitation sent. Ravi sees it in the Clozest Partner app after signing in with this number.")).toBeVisible()
   await expect(page.getByText('Invited: +91 90000 00009, not accepted yet', { exact: false })).toBeVisible()
-  expect(api.calls.find((c) => c.path.endsWith('/login'))!.body).toEqual({ phone: '9000000009' })
+  expect(api.calls.find((c) => c.path.endsWith('/login'))!.body).toEqual({ phone: '9000000009', walkIns: false })
 
   // Customers can book now: the needed steps are gone (the first-time tips come first, then only good-to-do steps)
   await page.goto('/salon/day')

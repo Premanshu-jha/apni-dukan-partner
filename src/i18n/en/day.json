@@ -352,5 +352,10 @@
   "pricesMayBeOld": "Prices may be a minute old.",
   "walkInPhoneHint": "Ask before you type it. Clozest keeps it for your salon until 12 months after their last visit (clozest.in/privacy#walk-in).",
   "refusedPlan": "That screen comes with {plan}.",
-  "bookedPrice": "booked price"
+  "bookedPrice": "booked price",
+  "holdOver": "The 10 minutes are over, so this booking can't be started.",
+  "addAsWalkIn": "Add as walk-in",
+  "whoseBreak": "Who is the break for?",
+  "whoseLeave": "Who is the leave for?",
+  "slowDayBodyLook": "Share your salon's link with your customers on WhatsApp. They see your prices and free times."
 }

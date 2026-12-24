@@ -292,5 +292,6 @@
   "can't have a link or a web or email address": "ఇందులో లింక్ లేదా వెబ్ లేదా ఈమెయిల్ చిరునామా ఉండకూడదు",
   "can't have a phone number or 6 or more digits": "ఇందులో ఫోన్ నంబర్ లేదా 6 లేదా ఎక్కువ అంకెలు ఉండకూడదు",
   "needed with a brand level": "బ్రాండ్ లెవెల్‌తో అవసరం",
-  "You can answer this once your salon is live.": "మీ సెలూన్ లైవ్ అయ్యాక దీనికి జవాబు ఇవ్వవచ్చు."
+  "You can answer this once your salon is live.": "మీ సెలూన్ లైవ్ అయ్యాక దీనికి జవాబు ఇవ్వవచ్చు.",
+  "each photo once, and not the front photo again": "ఈ ఫోటో ఇప్పటికే యాడ్ అయింది. వేరే ఫోటో తీయండి"
 }

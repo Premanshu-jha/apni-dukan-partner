@@ -162,6 +162,8 @@ export function Today() {
     markTipsSeen()
   }, [markTipsSeen])
 
+  // Not said by an older backend: offered as before, and New walk-in says whether they may
+  const mayAddWalkIns = day.data?.mayAddWalkIns ?? true
   const columns = useMemo(() => day.data?.barbers ?? [], [day.data])
   const barber =
     chosenBarber === 'all' || (chosenBarber !== null && columns.some((c) => c.staffId === chosenBarber))
@@ -335,7 +337,7 @@ export function Today() {
               ))}
             </div>
           )}
-          {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} />}
+          {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} />}
           {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
           {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {live.length === 0 ? (
@@ -381,6 +383,7 @@ export function Today() {
           readOnly={suspended || gone}
           gone={gone}
           myStaffId={day.data?.myStaffId ?? null}
+          mayAddWalkIns={mayAddWalkIns}
           onClose={() => setOpenId(null)}
         />
       )}
@@ -402,8 +405,8 @@ function Hours({ columns }: { columns: BarberColumn[] }) {
   )
 }
 
-/** Walk-in (today only) and a break for the barber shown, or for himself. */
-function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; date: string; myStaffId: string | null }) {
+/** Walk-in (today only, and only for those who may add one) and a break for the barber shown, or for himself. */
+function DayActions({ columns, date, myStaffId, walkIn }: { columns: BarberColumn[]; date: string; myStaffId: string | null; walkIn: boolean }) {
   const t = useT()
   const navigate = useNavigate()
   // A barber adds breaks for himself only (the backend tells the app which profile is his), today or tomorrow; the
@@ -417,7 +420,7 @@ function DayActions({ columns, date, myStaffId }: { columns: BarberColumn[]; dat
     // Walk-in takes the room (its name on one line, what it is for under it); Add break is narrower, and drops under it
     // when both don't fit
     <div className="flex flex-wrap gap-2">
-      {today && (
+      {today && walkIn && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
           className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"

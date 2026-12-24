@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { atSalon, expect, signedIn, test } from './helpers'
 
 const LINK = 'https://clozest.in/s/k7m2p9x'
-const MESSAGE = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
+const MESSAGE = `Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`
 const hi = JSON.parse(readFileSync(new URL('../src/i18n/hi/share.json', import.meta.url), 'utf8')) as Record<string, string>
 
 /** Reads the QR out of a PNG as a phone camera would (the whole poster, shrunk to half: a far-off, small photo). */
@@ -36,7 +36,7 @@ test('the owner finds "Share your salon" in Setup, sends the link on WhatsApp, c
   await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible({ timeout: 5000 })
 
   // The poster, drawn on the phone: shown, then downloaded as a print-sized PNG
-  await expect(page.getByRole('img', { name: 'Poster for Shine Unisex Salon: scan to book your time' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Poster for Shine Unisex Salon: scan to see prices and free times' })).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download poster' }).click()])
   expect(download.suggestedFilename()).toBe('shine-unisex-salon-clozest-poster.png')
   const png = readFileSync((await download.path())!)
@@ -137,9 +137,9 @@ test('in Hindi: the page, the WhatsApp message and the poster are all in Hindi',
   api.approvedSalon('OWNER', { id, linkCode: undefined })
   await page.goto('/salon/share')
   await expect(page.getByRole('heading', { name: hi.title })).toBeVisible()
-  const message = hi.message.replace('{salon}', 'Shine Unisex Salon').replace('{link}', LINK)
+  const message = hi.messageLook.replace('{salon}', 'Shine Unisex Salon').replace('{link}', LINK)
   await expect(page.getByRole('link', { name: hi.whatsapp })).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(message)}`)
-  await expect(page.getByRole('img', { name: hi.posterAlt.replace('{salon}', 'Shine Unisex Salon') })).toBeVisible()
+  await expect(page.getByRole('img', { name: hi.posterAltLook.replace('{salon}', 'Shine Unisex Salon') })).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: hi.download }).click()])
   expect(await readQr(readFileSync((await download.path())!))).toBe(LINK)
 })

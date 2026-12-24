@@ -46,5 +46,12 @@
   "shareFailed": "Couldn't share the poster. Free some space on the phone and try again.",
   "savePoster": "Save to phone",
   "posterSaved": "Saved in your phone's Pictures › Clozest. Print it from there.",
-  "saveFailed": "Couldn't save the poster. Free some space on the phone and try again."
+  "saveFailed": "Couldn't save the poster. Free some space on the phone and try again.",
+  "messageLook": "{salon} on Clozest. See our services, prices and free times: {link}",
+  "introLook": "Bring your regular customers to Clozest: send them your salon's link, or put the poster up at your counter.",
+  "customersSeeLook": "Anyone who opens it sees your photos, prices, rating and free times, also without the app.",
+  "posterScanLook": "Scan to see our prices and free times",
+  "posterStep2Look": "Tap a service",
+  "posterStep3Look": "See the free times",
+  "posterAltLook": "Poster for {salon}: scan to see prices and free times"
 }

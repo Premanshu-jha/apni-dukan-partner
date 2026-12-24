@@ -254,7 +254,7 @@ test('the owner adds a break from "Everyone", choosing the barber', async ({ pag
   await atSalon(page, context, api)
   await page.getByRole('button', { name: 'Add break' }).click()
   await expect(page).toHaveURL(/time-off\?date=/)
-  await page.getByRole('group', { name: 'Who does it' }).getByRole('button', { name: 'Imran' }).click()
+  await page.getByRole('group', { name: 'Who is the break for?' }).getByRole('button', { name: 'Imran' }).click()
   await page.getByLabel('Day').fill(addDays(todayIst(), 1))
   await page.getByRole('button', { name: 'Save break' }).click()
   await expect(page).toHaveURL(/\/salon\/day/)

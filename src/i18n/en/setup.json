@@ -229,5 +229,14 @@
   "regSave": "Save",
   "regAnswer": "Answer",
   "regTheNumber": "your number",
-  "regSaved": "Saved. Customers see: \"{line}\""
+  "regSaved": "Saved. Customers see: \"{line}\"",
+  "sameAlready": "The times are the same already.",
+  "whoDoes": "Who does this?",
+  "whoDoesWhy": "Customers see it once someone does it.",
+  "whoDoesLater": "Do it later",
+  "nobodyYet": "Nobody does this yet. Customers can't see it.",
+  "onlyOneDoes": "{service} is on. We ticked it for {name}, the only one on your staff.",
+  "theyDo": "Saved. {service}: {names}.",
+  "checkNumberOwn": "Check the number. This person will see the bookings with {name}.",
+  "signInHintAll": "{name} can open this app and see everyone's bookings. You invite the number; they accept in the Clozest Partner app."
 }
