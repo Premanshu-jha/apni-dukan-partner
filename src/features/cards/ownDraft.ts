@@ -17,6 +17,8 @@ export interface OwnDraft {
   words: string
   showPhone: boolean
   link: CardLink | null
+  /** "Our prices": the services picked (missing: not changed) */
+  services?: string[]
   /** "Use this" was tapped and it has not gone through */
   sending: boolean
 }

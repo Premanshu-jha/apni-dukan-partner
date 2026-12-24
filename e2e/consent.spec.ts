@@ -35,7 +35,7 @@ test('a barber is asked too; the policy changing meanwhile clears the tick and a
   await page.goto('/')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
-  api.policyVersion = '2026-12-12'
+  api.policyVersion = '2030-01-05'
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page.getByText('The policy changed just now. Please read it again, then agree.')).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /I am 18 or older/ })).not.toBeChecked()
@@ -43,7 +43,7 @@ test('a barber is asked too; the policy changing meanwhile clears the tick and a
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).not.toHaveURL(/\/welcome\//)
   const agreed = api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => c.body)
-  expect(agreed).toEqual([{ version: '2026-12-23', adult: true }, { version: '2026-12-12', adult: true }])
+  expect(agreed).toEqual([{ version: '2026-12-23', adult: true }, { version: '2030-01-05', adult: true }])
 })
 
 test('a new phone: nothing else opens before agreeing, not even the email step; "Not now" signs out', async ({ page, context, api }) => {
@@ -93,12 +93,12 @@ test('the policy changes while the app is open: agreeing once is enough', async 
   await page.goto('/salon/day')
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   api.agreed.set(api.user.id, api.policyVersion)
-  api.policyVersion = '2027-01-05'
+  api.policyVersion = '2030-01-05'
   // The day board reads again by itself, so the agree screen may be there before this tap lands
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click({ timeout: 3000 }).catch(() => {})
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).not.toHaveURL(/\/welcome\/agree$/)
-  expect(api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => (c.body as { version: string }).version)).toEqual(['2027-01-05'])
+  expect(api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => (c.body as { version: string }).version)).toEqual(['2030-01-05'])
 })
