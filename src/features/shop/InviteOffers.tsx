@@ -151,8 +151,9 @@ function Invite({ invite, onNote, quiet }: { invite: IncomingInvite; onNote: (te
     <Card className="flex flex-col gap-3 border-brand/50">
       <p className="text-lg font-semibold">{t('shop.inviteJoin', { shopName: invite.shopName })}</p>
       <p className="text-sm">
-        {t(invite.role === 'BARBER' ? 'shop.inviteBodyBarber' : 'shop.inviteBodyHelper', { shopName: invite.shopName, shopCode: String(invite.shopCode), area: invite.area, city: invite.city })}
-        {invite.walkIns && ` ${t('shop.inviteWalkIns')}`}
+        {/* Staff who may add walk-ins see everyone's bookings, not only their own */}
+        {t(invite.role !== 'BARBER' ? 'shop.inviteBodyHelper' : invite.walkIns ? 'shop.inviteBodyBarberAll' : 'shop.inviteBodyBarber', { shopName: invite.shopName, shopCode: String(invite.shopCode), area: invite.area, city: invite.city })}
+        {invite.walkIns && invite.role !== 'BARBER' && ` ${t('shop.inviteWalkIns')}`}
       </p>
       <p className="text-xs text-muted">{t('shop.inviteSentOpenUntil', { sent: dateTimeIst(invite.createdAt), until: dateTimeIst(invite.expiresAt) })}</p>
       {error && <Banner tone="bad">{error}</Banner>}

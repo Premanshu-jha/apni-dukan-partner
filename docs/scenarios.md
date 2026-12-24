@@ -1805,8 +1805,12 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 
 | Scenario | API | Screen | Proof |
 |---|---|---|---|
-| A customer comes 12 minutes late | start: 409 WRONG_STATUS HELD_OVER | "The 10 minutes are over, so this booking can't be started." and "Add as walk-in" first, then Call, No-show and the rest; New walk-in opens with the services and person | e2e:real-walk "a customer 12 minutes late…" |
-| The same on another day's board, or for someone who may not add walk-ins | — | The words, without the walk-in button | AppointmentSheet.tsx (by reading) |
+| A customer comes 12 minutes late | POST no-show, then walk-ins/options | "The 10 minutes are over, so this booking can't be started." and "Add as walk-in" first: the booking is marked missed, so its person is free, and New walk-in opens with the services and person, to start now | e2e:real-walk "a customer 12 minutes late…" |
+| The server has marked it missed (about a minute later), before or while the sheet is open | no-show: 409 WRONG_STATUS CHANGED NO_SHOW | The button stays on today's missed booking beside "Undo no-show", and goes on | e2e:real-walk "the server has marked it missed already…", "marked by the server…" |
+| No answer while marking it; a double tap | — | Said in the sheet; the next tap goes on from there; one walk-in screen | e2e:real-walk "no answer to the first step…" |
+| Marked, then no internet on New walk-in | walk-ins/options fails | What was filled in stays, with Try again; the missed booking on Today still has the button | WalkIn.tsx (by reading) |
+| Started, cancelled or given to someone else meanwhile | 409 WRONG_STATUS, 404 | Said; no walk-in is opened | AppointmentSheet.tsx (by reading) |
+| The same on another day's board, or for someone who may not add walk-ins | — | No walk-in button | e2e:real-walk "who may not add walk-ins…" |
 | New walk-in filled in, the person busy or gone | walk-ins/options | Busy: his next free time is offered; no time today or gone: nobody is chosen yet | WalkIn.tsx (by reading) |
 | Back from a filled-in walk-in, nothing changed | — | No "changes not saved" question | e2e:real-walk "within the 10 minutes…" |
 | A late booking on the day's line | — | Counts while it is kept, never "next at" a time gone by; after 10 minutes not to come | unit DayGlance "a late customer…" |
@@ -1815,7 +1819,7 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | Someone changed that person meanwhile | 409 STAFF_CHANGED | One person: asked instead. In the question: said, ticks stay, the next Save works | Services.tsx, WhoDoes.tsx (by reading) |
 | A helper or staff without walk-in access opens Today | GET /salon/day mayAddWalkIns false | No "+ Walk-in"; it comes and goes with the next poll (30 s) after the owner changes it | e2e:real-walk "HELPER…", "BARBER…", "comes and goes…" |
 | An invitation with "Can add walk-ins" on, changed while it waits | POST /shops/me/helpers, PUT staff/{id}/login `walkIns`; GET /shops/me/invites | Shown on the waiting invitation, on Team and on the staff member's page; the same invitation changes, not a second one; nothing is kept on the phone | e2e:real-walk "the walk-in switch is at the invitation…", "a staff member's invitation…" |
-| The person invited | GET /me/invites `walkIns` | "You can also add walk-ins." when it is on; "+ Walk-in" there from the start | e2e:real-walk "the invited helper reads…" |
+| The person invited | GET /me/invites `walkIns` | When it is on, a helper: "You can also add walk-ins."; staff: "You will see everyone's bookings for the day and can add walk-ins."; "+ Walk-in" there from the start | e2e:real-walk "the invited helper reads…", "invited staff…" |
 | A wrong number at an invitation | — | Beside it: "Check the number. This person will see everyone's bookings for the day." (a helper, or staff with walk-ins), or "… the bookings with Ravi." | e2e:real-walk "a staff member's invitation…" |
 | Walk-ins turned on in Team for staff who already joined | PUT members/{id}/walk-in-access | "They will see everyone's bookings for the day." while it is on; not for a helper, who always does | e2e:real-walk "walk-ins turned on for staff…" |
 | A server from before these fields | 400 UNKNOWN_FIELD walkIns; fields missing | The invitation goes without it, no switch on it, "+ Walk-in" as before | e2e:real-walk "a server from before all this…" |

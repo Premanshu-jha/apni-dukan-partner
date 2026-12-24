@@ -3265,7 +3265,11 @@ export class MockApi {
       return ok(
         200,
         able
-          .map((s, i) => ({ staffId: s.id, name: s.name, freeNow: i === 0, startAt: i === 0 ? null : istInstant(todayIst(), '16:30'), time: i === 0 ? null : '16:30', bookedMinutesToday: 0 })),
+          .map((s, i) => {
+            // A late booking holds its person until it is started or marked missed, as Availability.walkIn reads the day
+            const free = i === 0 && !this.appointments.some((a) => a.staffId === s.id && a.kind === 'BOOKING' && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) <= Date.now() && Date.parse(a.endsAt as string) > Date.now())
+            return { staffId: s.id, name: s.name, freeNow: free, startAt: free ? null : istInstant(todayIst(), '16:30'), time: free ? null : '16:30', bookedMinutesToday: 0 }
+          }),
       )
     }
     if (p === '/salon/summaries') {
@@ -3551,6 +3555,11 @@ export class MockApi {
     const now = JSON.stringify([this.staff, this.services, this.settings, this.members])
     if (this.setups[this.setups.length - 1] !== now) this.setups.push(now)
     return this.setups.length
+  }
+
+  /** SalonDayService.markNoShows: about a minute after the 10 minutes the server marks what wasn't started by itself. */
+  markNoShows() {
+    for (const a of this.appointments) if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.now() >= Date.parse(a.startsAt as string) + 10 * 60_000) a.status = 'NO_SHOW'
   }
 
   /** DayView.mayAddWalkIns: always true for the owner; missing from a server before it. */

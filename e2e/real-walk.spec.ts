@@ -17,11 +17,83 @@ test('a customer 12 minutes late: the booking says it can\'t be started, and bec
   await expect(sheet.getByRole('button', { name: 'Mark no-show' })).toBeEnabled()
   await sheet.getByRole('button', { name: 'Add as walk-in' }).click()
   await expect(page).toHaveURL(/\/salon\/walk-in$/)
+  // Marked missed first, so it no longer holds Ravi's time: he can start now, not "at 4:30 PM"
+  expect(api.appointments[0].status).toBe('NO_SHOW')
   await expect(page.getByLabel(/Haircut/)).toBeChecked()
   await expect(page.getByLabel(/Beard trim/)).toBeChecked()
   await page.getByRole('button', { name: 'Start now with Ravi' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   expect(api.walkInRequests[0]).toMatchObject({ serviceIds: ['v1', 'v2'], staffId: 'st1' })
+})
+
+test('the server has marked it missed already: "Add as walk-in" is still on today\'s missed booking', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon()
+  api.addBooking({ startsAt: minutesFromNow(-12) })
+  api.markNoShows()
+  await page.goto('/salon/day')
+  await page.getByText(/^Done, cancelled and no-shows/).click()
+  await page.getByRole('button', { name: /Riya Sharma/ }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('button', { name: 'Undo no-show' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Add as walk-in' }).click()
+  await expect(page.getByRole('button', { name: 'Start now with Ravi' })).toBeVisible()
+  expect(api.calls.some((c) => c.path.endsWith('/no-show'))).toBe(false)   // nothing left to mark
+})
+
+test('marked by the server while the sheet is open: a tap goes on all the same', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon()
+  api.addBooking({ startsAt: minutesFromNow(-12) })
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: /Riya Sharma/ }).click()
+  await expect(page.getByRole('button', { name: 'Add as walk-in' })).toBeVisible()
+  api.markNoShows()
+  await page.getByRole('button', { name: 'Add as walk-in' }).click()
+  await expect(page.getByRole('button', { name: 'Start now with Ravi' })).toBeVisible()
+})
+
+test('no answer to the first step: said, and the next tap goes on; a double tap marks once', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon()
+  api.addBooking({ startsAt: minutesFromNow(-12) })
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: /Riya Sharma/ }).click()
+  // Done on the server, its answer lost on the way
+  api.loseAnswersOf = /\/no-show$/
+  api.loseAnswers = 1
+  const add = page.getByRole('dialog').getByRole('button', { name: 'Add as walk-in' })
+  await add.click()
+  await expect(page.getByRole('dialog').getByText(/offline or the server can't be reached/)).toBeVisible()
+  await expect(page).toHaveURL(/\/salon\/day/)
+  expect(api.appointments[0].status).toBe('NO_SHOW')
+  await add.dblclick()
+  await expect(page.getByRole('button', { name: 'Start now with Ravi' })).toBeVisible()
+  await expect(page.getByLabel(/Haircut/)).toBeChecked()
+  expect(api.calls.filter((c) => c.path.endsWith('/no-show')).length).toBeLessThanOrEqual(2)
+  // Back to Today: one step, no question
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL(/\/salon\/day/)
+})
+
+test('who may not add walk-ins, and a missed booking of yesterday: no "Add as walk-in"', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon('HELPER')
+  api.addBooking({ startsAt: minutesFromNow(-12) })
+  api.addBooking({ startsAt: minutesFromNow(-24 * 60), status: 'NO_SHOW', customerName: 'Farah Khan' })
+  api.markNoShows()
+  await page.goto('/salon/day')
+  await page.getByText(/^Done, cancelled and no-shows/).click()
+  await page.getByRole('button', { name: /Riya Sharma/ }).click()
+  await expect(page.getByRole('button', { name: 'Undo no-show' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add as walk-in' })).toHaveCount(0)
+  api.walkIns = true
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: 'Previous day' }).click()
+  await page.getByText(/^Done, cancelled and no-shows/).click()
+  await page.getByRole('button', { name: /Farah Khan/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Farah Khan')
+  await expect(page.getByRole('button', { name: 'Add as walk-in' })).toHaveCount(0)
 })
 
 test('within the 10 minutes Start is there; Back from a filled-in walk-in asks nothing', async ({ page, context, api }) => {
@@ -186,6 +258,17 @@ test('the invited helper reads that they may add walk-ins, and can from the star
   await expect(page.getByText(/You can also add walk-ins\./)).toBeVisible()
   await page.getByRole('button', { name: 'Accept', exact: true }).click()
   await expect(page.getByRole('button', { name: /\+ Walk-in/ })).toBeVisible()
+})
+
+test('invited staff who may add walk-ins read that they see everyone\'s bookings; without, their own', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.offerInvite('BARBER')
+  await page.goto('/')
+  await expect(page.getByText(/You will see your own bookings/)).toBeVisible()
+  api.incomingInvites[0].view.walkIns = true
+  await page.reload()
+  await expect(page.getByText(/invited you to join its staff\. You will see everyone's bookings for the day and can add walk-ins\.$/)).toBeVisible()
+  await expect(page.getByText(/your own bookings/)).toHaveCount(0)
 })
 
 test('a server from before all this: invitations still go, no switch on them, "+ Walk-in" as it was', async ({ page, context, api }) => {

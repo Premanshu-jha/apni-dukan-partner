@@ -233,5 +233,6 @@
   "handoverRequestSent": "Request sent. If that number has a Clozest account, they'll see it when they open the app.",
   "leaveShopBelow": "You can leave {name} with the button below.",
   "notCalledYet": "Not called yet? Call us or WhatsApp us, with your shop code.",
-  "inviteWalkIns": "You can also add walk-ins."
+  "inviteWalkIns": "You can also add walk-ins.",
+  "inviteBodyBarberAll": "{shopName} (shop code {shopCode}, {area}, {city}) invited you to join its staff. You will see everyone's bookings for the day and can add walk-ins."
 }
