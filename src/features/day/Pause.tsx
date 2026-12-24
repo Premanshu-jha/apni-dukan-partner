@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { messageOf } from '../../api/errors'
+import { refreshOffers } from '../../api/offers'
 import { dayApi, salonKeys, usePause } from '../../api/salon'
 import { Banner, Button, Chip, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
@@ -40,6 +41,8 @@ export function PauseControl({ offer = true, part = 'both' }: { offer?: boolean;
     setError(null)
     try {
       qc.setQueryData(salonKeys.pause, await call())
+      // A waiting offer message moves with the pause
+      void refreshOffers(qc)
       setOpen(false)
     } catch (e) {
       setError(messageOf(e))

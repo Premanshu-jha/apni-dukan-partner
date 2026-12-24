@@ -3,6 +3,7 @@ import { atSalon, expect, test } from './helpers'
 
 test('the owner makes an offer for some services and hours, sees both prices and who is told, and publishes it', async ({ page, context, api }) => {
   await atSalon(page, context, api)
+  api.offerCustomers = 34
   api.hours = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, open: '10:00', close: weekday === 6 ? '18:00' : '21:00' }))
   await page.goto('/setup')
   await page.getByRole('link', { name: /^Offers/ }).click()
@@ -19,7 +20,8 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByLabel('First day').fill(first)
   await page.getByLabel('Last day').fill(addDays(first, 2))
   await page.getByRole('switch', { name: 'Only some hours' }).click()
-  await expect(page.getByText('Inside your opening hours:')).toContainText('Sat 10:00–18:00')
+  await expect(page.getByText('Inside your opening hours:')).toHaveText('Inside your opening hours: Mon to Fri, 10 AM to 9 PM; Sat, 10 AM to 6 PM; Sun, 10 AM to 9 PM')
+  await expect(page.getByText('00:00 means midnight')).toHaveCount(0)
   await page.getByLabel('From', { exact: true }).fill('12:00')
   await page.getByLabel('Until', { exact: true }).fill('16:00')
   await page.getByRole('button', { name: 'See preview' }).click()
@@ -29,7 +31,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(prices).toContainText('₹200')
   await expect(prices).toContainText('₹150')
   await expect(prices).toContainText('₹75')   // beard ₹100 → ₹75
-  await expect(page.getByRole('status')).toHaveText('The message goes now to 3 past customers.')
+  await expect(page.getByRole('status')).toHaveText('The message goes now to 30 or more customers.Nobody gets more than one offer message a week from your salon.')
   // A change after the preview asks for a new one
   await page.getByRole('button', { name: '20%' }).click()
   await expect(page.getByRole('button', { name: 'Publish and send' })).toHaveCount(0)
@@ -38,7 +40,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByRole('button', { name: 'Publish and send' }).click()
 
   await expect(page).toHaveURL(/\/salon\/offers$/)
-  await expect(page.getByText('Published. 3 past customers were sent the offer.')).toBeVisible()
+  await expect(page.getByText('Published. People can book the offer price now. The message went to 30 or more customers.')).toBeVisible()
   const offers = page.getByRole('list', { name: 'Offers' })
   await expect(offers).toContainText('25% off')
   await expect(offers.getByText('25% off', { exact: true })).toHaveClass(/text-accent/)   // a coming-up deal is the logo's orange
@@ -48,7 +50,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await expect(offers).toContainText('Haircut, Beard trim')
   await expect(offers).toContainText('12:00 PM–4:00 PM')
   await expect(offers).toContainText('Coming up')
-  await expect(offers).toContainText('Sent to 3 customers · 0 bookings')
+  await expect(offers).toContainText('Message sent to 30 or more customers · 0 bookings')
   const sent = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/offers')!
   expect(sent.body).toEqual({ percentOff: 25, serviceIds: ['v1', 'v2'], startsOn: first, endsOn: addDays(first, 2), from: '12:00', until: '16:00' })
 })
@@ -189,4 +191,82 @@ test('the booking window, the 90 days, midnight, and a salon without opening hou
   await expect(page.getByText('Set your opening hours first.')).toBeVisible()
   await page.getByRole('link', { name: 'Set opening hours' }).click()
   await expect(page).toHaveURL(/\/setup\/hours$/)
+})
+
+test('a price the salon already had this month is not crossed out, and no shared "% off" is shown', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.lowest = { v2: { paise: 7000, on: todayIst() } }   // the beard trim was ₹70
+  await page.goto('/salon/offers/new')
+  await page.getByRole('button', { name: 'See preview' }).click()
+  const prices = page.getByRole('list', { name: 'Prices in the offer' })
+  await expect(prices).toContainText('Was ₹200, now ₹160')
+  await expect(prices).toContainText('Lowest in the 30 days before this offer: ₹200')
+  await expect(prices.locator('li', { hasText: 'Beard trim' }).locator('s')).toHaveCount(0)
+  await expect(page.getByText("Beard trim: already priced in the last 30 days at ₹70. So customers won't see a crossed-out price for it.")).toBeVisible()
+  await expect(page.getByText('Customers will see each price, not "20% off".')).toBeVisible()
+  await expect(page.getByText(/^Your prices, /)).toBeVisible()
+  await page.getByRole('button', { name: 'Publish and send' }).click()
+  const offers = page.getByRole('list', { name: 'Offers' })
+  await expect(offers).toContainText('Your prices')
+  await expect(offers).toContainText('Haircut ₹160')
+  await expect(offers).not.toContainText('% off')
+})
+
+test('prices not really lower: told why, "Publish" without a message', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  // Every service had exactly the offer's price today (20% off)
+  api.lowest = Object.fromEntries(api.services.map((s) => [s.id as string, { paise: Math.floor(((s.pricePaise as number) * 80) / 10000) * 100, on: todayIst() }]))
+  await page.goto('/salon/offers/new')
+  await page.getByRole('button', { name: 'See preview' }).click()
+  await expect(page.getByText(/You already had these prices on \d+ \w{3}, so we can't call them an offer/)).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Prices in the offer' }).locator('s')).toHaveCount(0)
+  await expect(page.getByText(/past customers/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await expect(page.getByText('Published. No message went to customers.')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Offers' })).toContainText('No message sent')
+})
+
+test('a price under half the old one is asked about before it is saved, on a change and on a new service', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/setup/services')
+  await page.getByRole('button', { name: /Haircut/ }).first().click()
+  const price = page.getByLabel(/^Price \(/)
+  await price.fill('20')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const ask = page.getByRole('group', { name: 'Is this price right?' })
+  await expect(ask).toContainText('Haircut was ₹200. You typed ₹20.')
+  await expect(ask).toBeFocused()
+  expect(api.services.find((s) => s.id === 'v1')!.pricePaise).toBe(20000)   // nothing saved
+  await ask.getByRole('button', { name: 'Change the price' }).click()
+  await expect(price).toBeFocused()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await ask.getByRole('button', { name: 'Yes, ₹20 is right' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(() => api.services.find((s) => s.id === 'v1')!.pricePaise).toBe(2000)
+})
+
+test('a service nobody does is named in the preview, not called "not lower"', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.unbookable = new Set(api.services.map((s) => s.id as string))
+  await page.goto('/salon/offers/new')
+  await page.getByRole('button', { name: 'See preview' }).click()
+  await expect(page.getByText("Nobody at your salon does Haircut yet, so customers don't see it.")).toBeVisible()
+  await expect(page.getByText(/aren't lower than your last 30 days|already had these prices/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeVisible()
+})
+
+test('the price question goes with the name it was asked for, and keeps the focus after a "Yes" that failed', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/setup/services')
+  await page.getByRole('button', { name: /Haircut/ }).first().click()
+  await page.getByLabel(/^Price \(/).fill('20')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const ask = page.getByRole('group', { name: 'Is this price right?' })
+  await expect(ask).toBeFocused()
+  await page.route('**/api/v1/salon/services/v1', (r) => r.abort())
+  await ask.getByRole('button', { name: 'Yes, ₹20 is right' }).click()
+  await expect(ask.getByRole('button', { name: 'Yes, ₹20 is right' })).toBeEnabled()
+  await expect(ask).toBeFocused()
+  await page.getByLabel('Name', { exact: false }).first().fill('Kids haircut')
+  await expect(ask).toHaveCount(0)
 })

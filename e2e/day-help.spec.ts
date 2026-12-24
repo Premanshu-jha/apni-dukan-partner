@@ -108,7 +108,7 @@ test('the You tab keeps only what is rare; the morning and evening messages swit
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'You', exact: true })).toBeVisible()
   // The salon's pages are in the Salon tab, not here too
-  for (const name of ['Services and prices', 'Opening hours', 'Barbers', 'Offers', 'Ratings']) {
+  for (const name of ['Services and prices', 'Opening hours', 'Staff', 'Offers', 'Ratings']) {
     await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toHaveCount(0)
   }
   const morning = page.getByRole('switch', { name: "Morning (8 am): today's bookings" })

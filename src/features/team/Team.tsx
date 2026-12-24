@@ -56,6 +56,7 @@ export function Team() {
   return (
     // Back where it was opened from (Today's setup card), else More; a helper's number typed and not sent asks first
     <Page back={cameFrom(location, '/more')} title={t('team.title')} leaveWarning={unsavedWarning(phone.trim() !== '')}>
+      <p className="text-sm text-muted">{t('team.intro')}</p>
       {members.isPending ? (
         <Loading />
       ) : members.isError ? (

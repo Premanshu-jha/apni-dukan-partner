@@ -63,7 +63,6 @@ export function useCustomerWhatsAppParts(_id: string, _name: string, w: { data: 
       value: (
         <>
           <span>{birthdayText(d.birthday)}</span>
-          {d.wishedOn && <span className="block text-muted">{t('customers.birthdayWished', { day: fullDate(dateOfIst(d.wishedOn)) })}</span>}
         </>
       ),
     })

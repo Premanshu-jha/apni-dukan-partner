@@ -16,6 +16,7 @@ import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
 import { usePlanFeatures } from '../subscription/features'
+import { PriceRight, underHalfOf, type UnderHalf } from './PriceRight'
 
 export interface ServiceForm {
   name: string
@@ -222,19 +223,28 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const problems = touched ? checkService(form) : {}
+  // "Is this price right?", for the price as typed then (another price asks again)
+  const [ask, setAsk] = useState<(UnderHalf & { rupees: string; typedName: string }) | null>(null)
 
-  async function save() {
+  async function save(priceChecked = false) {
     setTouched(true)
     if (Object.keys(checkService(form)).length) return
     const body: ServiceIn = serviceIn(form)
     setBusy(true)
     setError(null)
     try {
-      if (service) await setupApi.updateService(service.id, service.version, body)
-      else await setupApi.addService(body)
+      if (service) await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
+      else await setupApi.addService({ ...body, priceChecked })
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
     } catch (e) {
+      const under = underHalfOf(e, body.name)
+      if (under) {
+        setAsk({ ...under, rupees: form.rupees, typedName: form.name })
+        return
+      }
+      // A "Yes" that failed keeps the question, so it can be tapped again and focus stays in the sheet
+      if (!priceChecked) setAsk(null)
       setError(e)
       if (isApiError(e, 'SERVICE_CHANGED')) await qc.invalidateQueries({ queryKey: salonKeys.services })
     } finally {
@@ -272,9 +282,13 @@ export function ServiceSheet({ service, onClose }: { service: ServiceItem | null
           </>
         )}
         {error != null && !['name', 'durationMinutes', 'pricePaise', 'returnAfterDays', 'icon'].some((k) => fieldError(error, k)) && <Banner tone="bad">{messageOf(error)}</Banner>}
-        <Button busy={busy} onClick={save}>
-          {t('common.save')}
-        </Button>
+        {ask && ask.rupees === form.rupees && ask.typedName === form.name ? (
+          <PriceRight ask={ask} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
+        ) : (
+          <Button busy={busy} onClick={() => save()}>
+            {t('common.save')}
+          </Button>
+        )}
         <Button variant="ghost" onClick={onClose}>
           {t('common.cancel')}
         </Button>

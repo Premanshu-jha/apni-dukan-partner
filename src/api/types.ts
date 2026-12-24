@@ -88,6 +88,8 @@ export type ShopRole = 'OWNER' | 'HELPER' | 'BARBER'
 export interface Shop {
   id: string
   shopCode: number
+  /** A salon's short link: clozest.in/s/{linkCode}. Null for a kirana; missing from an older backend. */
+  linkCode?: string | null
   name: string
   ownerName: string
   addressLine: string
@@ -260,7 +262,7 @@ export interface Described {
 }
 
 /** REG_DOC: the salon's registration document (a photo or a PDF); the owner only. */
-export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC'
+export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC' | 'CARD_PHOTO'
 
 /** POST /files/video-uploads: where the phone sends the salon video itself (a one-time R2 link). */
 export interface VideoUploadLink {
@@ -333,6 +335,8 @@ export interface CatalogService {
   name: string
   durationMinutes: number
   returnAfterDays: number
+  /** Make-up and the like: "Price can go up at the salon" starts ticked. Older backends send nothing. */
+  priceIsFrom?: boolean
 }
 
 /** One open day of the salon: weekday 1 = Monday … 7 = Sunday, "HH:mm" ("24:00" = midnight). */
@@ -482,14 +486,68 @@ export interface IncomeYearView {
   comparedWithYearBefore: { fromMonth: number; toMonth: number; paise: number; yearBeforePaise: number; differencePaise: number } | null
 }
 
+export interface NextQuiet {
+  date: string
+  from: string
+  until: string
+  /** The closed day skipped to get to `date`; null: none */
+  closedOn: string | null
+  /** An offer already runs then */
+  offerId: string | null
+}
+
+/** GET /salon/dashboard/new-customers: the latest first, 30 a page. */
+export interface NewCustomersPage {
+  month: string
+  thisMonth: string
+  more: boolean
+  customers: { id: string; name: string | null; at: string; services: string[] }[]
+}
+
+/** GET /salon/dashboard/free-days: the days whose free times can be shared. */
+export interface FreeDay {
+  kind: 'TODAY' | 'TOMORROW' | 'EMPTIEST'
+  date: string
+  from: string | null
+  until: string | null
+  free: boolean
+  /** The path after clozest.in */
+  link: string
+}
+export interface FreeDays {
+  takingBookings: boolean
+  days: FreeDay[]
+}
+
+/** The owner's answer about the business registration, and what customers see now. */
+export interface Registration {
+  waiting: boolean
+  kind: string | null
+  number: string | null
+  answeredAt: string | null
+  askAgainAt: string | null
+  shown: { paper: string; number?: string | null }
+  /** In the screen's order. */
+  choices: { kind: string; numberShown: boolean; holdsPan: boolean }[]
+}
+
 export interface DashboardView {
   plan: SalonPlan
+  /** How many saved the salon, never who; fewerThan5 (0 included) has no number. Older backends send nothing. */
+  saved?: { count: number | null; fewerThan5: boolean }
+  /** Booked in the app for the first time, and came. lastMonth null: the salon's first month. Older backends: nothing. */
+  newOnClozest?: { thisMonth: number; lastMonth: number | null; since: string | null }
+  customersOnClozest?: { onClozest: { count: number | null; fewerThan5: boolean }; customers: number }
+  /** Show the card that asks about the business registration. Older backends: absent. */
+  registrationWaiting?: boolean
   readAt: string
   approvedOn: string | null
   hasAny: boolean
   default14: boolean
   visits: { week: string; thisWeek: string; earliestWeek: string; days: DashboardDay[] }
   busy: {
+    /** The next time with few customers (the emptiest time's next date). Null: none to offer; older backends: absent. */
+    next?: NextQuiet | null
     ready: boolean
     visits: number
     fromHour: number | null
@@ -573,8 +631,28 @@ export interface ServiceLine {
   durationMinutes: number
   pricePaise: number
   priceIsFrom: boolean
-  /** The price before the salon's offer; null (or missing from an older backend) when booked without one. */
+  /** The price before the salon's offer or a loyalty reward; null (or missing from an older backend) without one. */
   listPricePaise?: number | null
+  /** How the price was set; missing from an older backend. */
+  pricedAs?: 'LIST' | 'OFFER' | 'LOYALTY'
+  /** The offer beside its lowest price of the 30 days before; null without an offer. */
+  offerPrice?: OfferPrice | null
+}
+
+/** A service's offer price beside its lowest price of the 30 days before the offer. */
+export interface OfferPrice {
+  serviceId: string
+  name: string
+  /** null in a preview */
+  offerId: string | null
+  offerPricePaise: number
+  priceIsFrom: boolean
+  /** null when there was no earlier price */
+  lowestPricePaise: number | null
+  lowestPriceIsFrom: boolean
+  lowestPeriod: 'LAST_30_DAYS' | 'BEFORE_OFFER' | null
+  /** Really cheaper than before: only then is anything crossed out or called an offer */
+  lower: boolean
 }
 
 /** An appointment on the salon's screens. Never carries the customer's start code. */

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { addDays, minutesFromNow, todayIst } from './mockApi'
 import { atSalon, expect, signedIn, test, languageKept } from './helpers'
 
@@ -162,11 +163,11 @@ test('You: help right under the salon card; the setup screens are in the Salon t
   await atSalon(page, context, api)
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByText('Need help?')).toBeInViewport()
-  for (const name of ['Services and prices', 'Opening hours', 'Barbers']) {
+  for (const name of ['Services and prices', 'Opening hours', 'Staff']) {
     await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toHaveCount(0)
   }
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Barbers \d/, /\/setup\/staff$/]] as const) {
+  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Staff \d/, /\/setup\/staff$/]] as const) {
     await page.getByRole('link', { name }).click()
     await expect(page).toHaveURL(url)
     await page.goBack()
@@ -181,7 +182,7 @@ test('More for a barber: no setup links (he can\'t open them)', async ({ page, c
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByText('Need help?')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Services and prices', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Barbers', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Staff', exact: true })).toHaveCount(0)
 })
 
 test('offline: the error says so and still offers support', async ({ page, context, api }) => {
@@ -207,20 +208,22 @@ function nextDialog(page: import('@playwright/test').Page, accept: boolean): Pro
 }
 const LEAVE = 'Leave without saving? Your changes will be lost.'
 
-test('changes not saved: Help and Back ask first on every screen with a form, and nothing is lost on "Cancel"', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  const screens: Array<[string, string, (p: typeof page) => Promise<unknown>, string?]> = [
-    ['/setup/hours', 'Opening hours', (p) => p.getByRole('switch', { name: 'Sun open' }).click()],
-    ['/salon/walk-in', 'New walk-in', (p) => p.getByLabel(/Haircut/).check()],
-    ['/setup/staff/st1', 'Ravi', (p) => p.getByLabel('Haircut').uncheck()],
-    ['/salon/offers/new', 'New offer', (p) => p.getByRole('button', { name: '30%' }).click()],
-    ['/salon/time-off', 'Add a break', (p) => p.getByLabel('From').fill('15:00')],
-    ['/setup/rules', 'Booking rules', (p) => p.getByLabel('Notice needed (minutes)').fill('90')],
-    ['/team', 'Team', (p) => p.getByLabel("Helper's mobile number").fill('98480 11111')],
-    // Salon details kept its own words (it asked before this round)
-    ['/setup/details', 'Salon details', (p) => p.getByLabel('Salon name').fill('Shine Salon New'), 'Your changes aren’t saved. Leave anyway?'],
-  ]
-  for (const [path, heading, change, words = LEAVE] of screens) {
+// One test for each screen: all of them in one did not fit in a test's 30 seconds on a busy machine
+const screens: Array<[string, string, (p: Page) => Promise<unknown>, string?]> = [
+  ['/setup/hours', 'Opening hours', (p) => p.getByRole('switch', { name: 'Sun open' }).click()],
+  ['/salon/walk-in', 'New walk-in', (p) => p.getByLabel(/Haircut/).check()],
+  ['/setup/staff/st1', 'Ravi', (p) => p.getByLabel('Haircut').uncheck()],
+  ['/salon/offers/new', 'New offer', (p) => p.getByRole('button', { name: '30%' }).click()],
+  ['/salon/time-off', 'Add a break', (p) => p.getByLabel('From').fill('15:00')],
+  ['/setup/rules', 'Booking rules', (p) => p.getByLabel('Notice needed (minutes)').fill('90')],
+  ['/team', 'Team', (p) => p.getByLabel("Helper's mobile number").fill('98480 11111')],
+  // Salon details kept its own words (it asked before this round)
+  ['/setup/details', 'Salon details', (p) => p.getByLabel('Salon name').fill('Shine Salon New'), 'Your changes aren’t saved. Leave anyway?'],
+]
+
+for (const [path, heading, change, words = LEAVE] of screens) {
+  test(`changes not saved on ${path}: Help and Back ask first, and nothing is lost on "Cancel"`, async ({ page, context, api }) => {
+    await atSalon(page, context, api)
     await page.goto(path)
     await expect(page.getByRole('heading', { name: heading }).first(), path).toBeVisible()
     await change(page)
@@ -241,7 +244,11 @@ test('changes not saved: Help and Back ask first on every screen with a form, an
     await expect(page, path).toHaveURL(/\/help\?from=/)
     // The help page is drawn, so the form screen (and its own "leave this site?" guard) is really gone
     await expect(page.getByRole('heading', { name: 'Help', exact: true }), path).toBeVisible()
-  }
+  })
+}
+
+test('nothing changed on a form: Help asks no question', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
   // Nothing changed: no question
   let asked = false
   page.on('dialog', (d) => {
@@ -260,7 +267,7 @@ test('the New service and New barber sheets have their own Help; with something 
   await page.getByRole('button', { name: '+ Add a service' }).click()
   const sheet = page.getByRole('dialog')
   // Minutes says what it is for
-  await expect(sheet.getByText('How long one customer takes. The barber is kept free for them that long.')).toBeVisible()
+  await expect(sheet.getByText('How long one customer takes. That time is kept free for them.')).toBeVisible()
   await sheet.getByLabel('Name').fill('Head massage')
   const asked = nextDialog(page, false)
   await sheet.getByRole('link', { name: 'Help' }).click()
@@ -273,7 +280,7 @@ test('the New service and New barber sheets have their own Help; with something 
 
   // Nothing typed: straight there
   await page.goto('/setup/staff')
-  await page.getByRole('button', { name: '+ Add a barber' }).click()
+  await page.getByRole('button', { name: '+ Add staff' }).click()
   let dialogs = 0
   page.on('dialog', (d) => {
     dialogs++

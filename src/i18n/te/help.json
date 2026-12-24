@@ -101,7 +101,7 @@
   "newReply": "కొత్త జవాబు",
   "howToTitle": "ఎలా చేయాలి…?",
   "searchLabel": "జవాబుల్లో వెతకండి",
-  "searchPlaceholder": "ఉదా. ధర, సెలవు, బార్బర్",
+  "searchPlaceholder": "ఉదా. ధర, సెలవు, స్టాఫ్",
   "matchCount": {
     "one": "{count} జవాబు",
     "other": "{count} జవాబులు"
@@ -133,7 +133,7 @@
   "topicSubscription": "సబ్‌స్క్రిప్షన్, పేమెంట్",
   "topicServices": "సర్వీసులు, ధరలు",
   "topicHours": "తెరిచే సమయాలు",
-  "topicBarbers": "బార్బర్లు",
+  "topicBarbers": "స్టాఫ్",
   "topicRules": "బుకింగ్ రూల్స్",
   "topicDetails": "సెలూన్ వివరాలు",
   "topicPhotos": "ఫోటోలు, వీడియో",

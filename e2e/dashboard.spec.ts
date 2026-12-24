@@ -57,14 +57,14 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   await expect(busy).toContainText('Emptiest: Tue 1:00 PM–3:00 PM')
   await expect(busy).toContainText('Busiest: Sat 6:00 PM–8:00 PM')
   await expect(busy).toContainText('Visits starting in each hour, on the last 4 days of each weekday the salon was open.')
-  await expect(busy.getByText('Pick a time and a discount. You check it before anything is sent.')).toBeVisible()
+  await expect(busy.getByText('The day and hours are filled in. You check it before anything is sent.')).toBeVisible()
   await expectOrangePlacement(page)
 
   // Start: each graph Grow and Pro add is a preview where it would stand: its title, its shape blurred, a lock and the
   // plan; no figure in it at all (nothing to mistake for the salon's own), no button, no pop-up
   const previews = page.locator('[data-preview]')
   await expect(previews.getByRole('heading', { level: 2 })).toHaveText([
-    'Your customers', 'Due in the next 7 days', 'Who comes back', 'Recorded income', 'Best services', 'Each barber',
+    'Your customers', 'Due in the next 7 days', 'Who comes back', 'Recorded income', 'Best services', 'Each staff member',
   ])
   for (const [i, plan] of ['Grow', 'Grow', 'Grow', 'Pro', 'Pro', 'Pro'].entries()) {
     const card = previews.nth(i)
@@ -86,8 +86,8 @@ test('the owner finds the Dashboard second in the bar, with Visits, Busy hours a
   await expect(page).toHaveURL(/\/subscription$/)
   await page.goBack()
 
-  // Run an offer: New offer as it is (nothing filled in for them)
-  await page.getByRole('button', { name: 'Run an offer' }).click()
+  // Make an offer: New offer with the quiet time filled in (part-b.spec)
+  await page.getByRole('button', { name: 'Make an offer' }).click()
   await expect(page).toHaveURL(/\/salon\/offers\/new$/)
 })
 
@@ -164,7 +164,8 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(due.getByRole('listitem').nth(3)).toContainText('Customer')
   // Who is reminded is never shown (it would tell who turned the reminders off): only how many
   await expect(due.getByText("Gets Clozest's reminder")).toHaveCount(0)
-  await expect(due).toContainText("6 of them get Clozest's reminder by themselves.")
+  await expect(due).toContainText('Clozest reminds the customers who use the app.')
+  await expect(due).not.toContainText('of them get')
   await expect(due.getByRole('link', { name: '5 more' })).toHaveAttribute('href', '/salon/customers?filter=DUE')
 
   const back = page.getByRole('region', { name: 'Who comes back' })
@@ -174,7 +175,7 @@ test('Grow: your customers (each once), the 14-day line once, who is due, who co
   await expect(back.getByRole('listitem').nth(0)).toContainText(`${monthShort(shiftMonth(thisMonth, -5))}14 of 22`)
 
   // Pro's graphs as previews; none of Grow's
-  await expect(page.locator('[data-preview]').getByRole('heading', { level: 2 })).toHaveText(['Recorded income', 'Best services', 'Each barber'])
+  await expect(page.locator('[data-preview]').getByRole('heading', { level: 2 })).toHaveText(['Recorded income', 'Best services', 'Each staff member'])
   await expect(page.locator('[data-preview]').filter({ hasText: 'Clozest Grow' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'More graphs' }).getByRole('link', { name: 'See plans' })).toBeVisible()
 
@@ -291,7 +292,7 @@ test('Pro: recorded income against this day last month, one month bar for servic
   const services = page.getByRole('region', { name: 'Best services' })
   await expect(services).toContainText('Haircut brings in the most: ₹14,200 this month')
   await expect(services).toContainText('Other services · 14 times')
-  const barbers = page.getByRole('region', { name: 'Each barber' })
+  const barbers = page.getByRole('region', { name: 'Each staff member' })
   await expect(barbers).toContainText('Ravi did the most this month: 58 visits')
   // Added on the 10th of this month
   await expect(barbers).toContainText(`Suresh · 31 visits · from 10 ${monthShort(calendar().thisMonth)}`)
@@ -443,9 +444,36 @@ test('in the free trial (Pro, Ananya’s review): the Dashboard has every graph,
   expect(api.plansView().plan).toBe('PRO')
   await openDashboard(page)
   await expect(page.getByText(/^Updated .* · India time$/)).toBeVisible()
-  for (const name of ['Your customers', 'Recorded income', 'Best services', 'Each barber']) {
+  for (const name of ['Your customers', 'Recorded income', 'Best services', 'Each staff member']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   await expect(page.locator('[data-preview]')).toHaveCount(0)
   await expect(page.getByText(/^Available on Clozest (Grow|Pro)$/)).toHaveCount(0)
+})
+
+test('how many saved the salon: never who, no number under 5, also before the first visit', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.dashboard.saved = 9
+  await openDashboard(page)
+  await expect(page.getByText('5 or more people saved your salon')).toBeVisible()
+  await expect(page.getByText('Your salon stays at the top of their Home.')).toBeVisible()
+
+  api.dashboard.saved = 4
+  await page.reload()
+  await expect(page.getByText('Fewer than 5 people saved your salon')).toBeVisible()
+  await expect(page.getByText('Your salon stays at the top of their Home.')).toHaveCount(0)
+
+  api.dashboard.empty = true
+  api.dashboard.saved = 5
+  await page.reload()
+  await expect(page.getByText('Your graphs start with your first visit')).toBeVisible()
+  await expect(page.getByText('5 or more people saved your salon')).toBeVisible()
+})
+
+test('a backend from before saving: the Dashboard says nothing about it', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.dashboard.saved = null
+  await openDashboard(page)
+  await expect(visits(page)).toBeVisible()
+  await expect(page.getByText(/saved your salon/)).toHaveCount(0)
 })

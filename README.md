@@ -500,6 +500,42 @@ the admin app makes a shared package worth it. `src/i18n/index.ts` is the same a
 areas some builds add (`addAreas`, `areasReady`: generic, used here for the kiranas' words) and its English glob
 skipping `kirana*.json` (matching nothing in the customer app): the customer app's copy can take it as it is.
 
+### Salon cards
+
+Ready-made designs (`src/cards/`) that carry a salon's own photo, name, area and one line of words, drawn in the
+reader's language. A card is a few facts (`CardInput`): a design number, a line code or typed words, the photo, and a
+"made with AI" mark. The app draws the picture itself, on the screen (`SalonCard`) or as a 1080 px PNG with no
+internet (`cardPicture`). Nine designs plus the owner's own picture. All of them can be looked at on `/cards-test` in development and test
+builds.
+
+**"My own card"** (`/salon/cards`, `src/features/cards/`; the salon's owner only) is where he chooses one card for
+reminders about the next visit and one for birthday wishes. It is a row on the Salon tab, under "Share your salon".
+
+- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused), and for
+  the next-visit card "Show my number" and one social media link. The server reads the link's text and never opens it.
+- After "Use this": the next-visit card can go to his WhatsApp Status as a 9:16 picture, with the salon's link in the
+  text, through the phone's share sheet. Where files can't be shared, the picture is saved instead.
+- Each card says what it is doing: on, stopped, not live yet, salon off the app, reminders off, on Clozest Start, or
+  taken off by our team. Counts are of people in the last 30 days, shown as the backend rounded them ("10+"); below 5
+  there is no number.
+- "See it as a customer" shows the customer's screens. Nothing on them works and nothing is counted.
+- The row takes the place of "Your own line in messages". The old row stays while a saved line can still go out.
+- A backend without cards (`GET /salon/cards` 404) keeps the app as it was: no row, and the old line's row.
+- The owner's own picture as a card isn't offered yet.
+
+
+- A photo smaller than 200 px, with nothing to see in it, or missing: the drawn design takes its place. An ordinary
+  photo is toned to the card's colours; a good one is left as it is. The owner's own picture is always shown whole.
+- Words never cover the top of a photo, where faces are. Long names wrap, then shrink; nothing is cut.
+- "Made with AI" is a band under the photo, on the screen and inside the picture file.
+- Sharing a photo from another site needs that site to allow reading it (CORS); if it doesn't, `cardPicture` says
+  `PHOTO_NOT_READABLE`.
+- The fonts (OFL, `src/cards/fonts/LICENSE.txt`) and drawing code load only when a card is shown.
+- **The folder is the same in the partner and customer apps.** Change it in both, then put the number that
+  `copies.test.ts` prints into `src/cards/CHECKSUM`.
+- Screenshots of every design in English and Telugu: `e2e/cards.spec.ts`
+  (`npx playwright test cards --update-snapshots` after a wanted change).
+
 ## Deploying
 
 **This app is not deployed on Railway.** Its Railway service was deleted on 22 December 2026. What replaced it:
@@ -861,6 +897,108 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — salon cards: the second screen look and the test review
+
+- A refused card shows a small picture of what was refused; a card with the same as one taken off is said so.
+- A card taken off for its link is chosen again without that link, and says so; against our rules, nothing is filled in.
+- Price refusals say where prices are seen. The privacy policy gives two more times card pictures are kept.
+- The Stop sheet says when the number is off; "Write my own" keeps its name at the limit.
+
+### Unreleased — a card refused because the same was taken off
+
+- When our team takes a card off while the same picture, words or link is still being checked, the card page says "We
+  couldn't use your card" and why, with "Choose another one" and "Write to us".
+
+### Unreleased — privacy, Terms and agreement words for salon cards and the salon's web page
+
+- The privacy policy, the agreement and the Terms say what the cards keep, who checks them, what the public salon page
+  shows and when card pictures are removed. Six languages (the Terms in English). The policy date is set at release.
+- Share your salon, the registration number, "Show my number" and the line under "Use this" say the same.
+
+### Unreleased — To new people nearby (the backend goes live first)
+
+- "My own card" has a third card: an ad in the customer app for people within 2 km who haven't booked you on Clozest. It comes with Clozest Pro (and the free trial). Choose your salon's photo, your prices (up to three services) or your own picture, see it as a customer, and see how many saw it and then booked.
+- The plan screens name "Featured nearby", and say before you pay that few people may see it at first.
+- Help answers "Does Clozest show other salons to my customers?".
+- The ad's page opens (and it can be stopped) also when it is paused, hidden or nobody can be booked, and says why. The free trial's note stands under the cards until its last 7 days.
+- A price written in the ad's words leads to the card "Our prices"; premium and spa salons pick the line beside "My salon"; before paying for Pro it says where to turn the ad on.
+
+### Unreleased — My own card: his own photo, checked first (the backend goes live first)
+
+- "My own" beside the ready cards: what makes a good photo and the rules about faces, then the app's camera or a photo
+  from the gallery, a tick for "made with AI", and words under it if he wants. The photo goes to the backend as
+  `purpose=CARD_PHOTO` (made a JPEG on the phone first).
+- A new photo or new words wait for their check: the card he has goes on meanwhile. "My own card" says what is being
+  checked, why something was refused with the way out, "Is this a mistake? Tell us", and reads again every 15 seconds.
+- A photo picked and not sent is kept on the phone (app closed, network dropped) until it is sent, left, or sign out.
+- A price or a discount in his words, in a picture or in his line under reminders belongs in Offers: it is said so, with
+  "Make an offer". A salon not yet approved is told its photo is checked when it is live.
+- What he chose is kept: after a refusal, a look at Offers or the app closed halfway, the page opens with his words,
+  number and link.
+- When checking is off, own photos and new words are not offered; ready cards work. On an older backend nothing of
+  this shows.
+
+### Unreleased — short salon links (the backend and the website go live first)
+
+- A salon's link is now `clozest.in/s/<code>` (the backend's `linkCode`) wherever the app shares it: "Share your
+  salon", the counter poster's QR, the WhatsApp Status card and "Share free times". With an older backend it stays
+  `clozest.in/salons/<id>`. Links and posters already out keep working.
+- "Share your salon" quotes what the web page really says while a salon is not live.
+- **Share free times** says "See them here" (no promise to book on the page) and names the day alone. The line under it says the link shows what is free: the
+  salon's web page shows that day's free times.
+
+### Unreleased — salon cards (needs backend `feat/part-c-cards-2026-12`; the backend goes live first)
+
+- New: "My own card" on the Salon tab: choose a card for reminders and birthday wishes, put it on WhatsApp Status,
+  see it as a customer, stop it, and see what it did.
+- "Share your salon" and its message now say "Book your time before you come".
+
+### Unreleased — part B screens (23 December 2026)
+
+- **Make-up, Bridal make-up, Mehendi, Saree draping** on the ready list, in six languages, in the backend's order.
+  "Price can go up at the salon" starts ticked where the list says so and can be changed on every ticked row. Saree
+  draping has the general picture (the salon chair). Scenario rows SL1–SL2.
+- **Dashboard, New on Clozest this month:** who booked for the first time and came (with the list, this month and
+  last, 30 at a time), how many customers use Clozest, and the saved line, now in that card.
+- **Busy hours:** the next quiet time with **Share free times** (the salon's link for that day) and **Make an offer**
+  (day and hours filled in, 10%). Needs the part B backend; an older one keeps "Run an offer". Scenario rows NC1–NC4,
+  QT1–QT4.
+Business registration: a live salon's owner is asked on the Dashboard and can change it under Salon → Registration (GST, Udyam, company, trade licence, shop registration, none, not sure). It says before the number is typed that customers will see it. Hidden with a backend from before it.
+After the privacy review: no count of who gets Clozest's reminder, no "Wished on" on a customer's page, a closed day's next quiet time is named by its date, and "None of your customers use Clozest yet" at 0.
+
+### Unreleased — how many saved the salon (23 December 2026)
+
+- The Dashboard says how many people saved the salon, never who; under 5 there is no number. Needs the backend that
+  sends `saved` on `GET /salon/dashboard`; with an older one nothing shows.
+- The first-visit tip on Staff no longer says what the line under the title already says.
+  Scenario rows SD1–SD4.
+
+### Unreleased — "Staff" instead of "barber" (23 December 2026)
+
+So a parlour or a spa feels at home too. Words only: field names and the API are unchanged.
+
+- The app says **Staff** (a person: their name, or "someone") in all six languages; "Salon / barber shop" stays at
+  sign-up, which now asks "Do you serve customers here yourself?".
+- Staff and Team each open with one line saying who they are for. A staff member's page uses their name, and shows the
+  sign-in status on its own line.
+- Help search still finds the articles by "barber".
+- The privacy policy and Terms still say "barber": they change later, all at once.
+- The backend's own messages keep their words; the app's translations of them are keyed by those words. Scenario rows
+  ST1–ST6.
+
+### Unreleased — the lowest price before an offer (needs backend `feat/part-a-2026-12`; the backend goes live first)
+
+- **Offer prices are compared only with the lowest price of the 30 days before the offer** (a rule from 1 January 2027).
+  The new offer's check shows each price, crossing one out only when it is really lower, with that lowest price under it;
+  "% off" appears only when the backend says customers are told it. When nothing is lower: why, and "Publish" (no
+  message). Offer prices are rounded down to the rupee.
+- **Offers list and Salon tab:** headed "20% off" or "Your prices" with each service's price.
+- **Day board and walk-ins:** an offer's price is shown alone; a price is crossed out only for a loyalty reward. The
+  day board says "offer price" only when it is really lower, else "booked price"; walk-ins say "today's price".
+- **"Is this price right?"** before a service price under half the earlier one is saved (edit, add, and several at once).
+- **Policy date 24 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
+  is asked to agree once more. The policy texts changed too (parts A to D).
 
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
@@ -1537,7 +1675,7 @@ Needs the backend's round for "Mark all read" (`upTo`), Running out pages and ol
 backend "Mark all read" marks everything and those two lists show their first page. Words in all six languages
 (native-speaker check pending for the new lines).
 
-- **Offer prices on bookings:** a booking made at the salon's offer shows the full price struck through, the offer
+- **Offer prices on bookings** (changed since, see Unreleased): a booking made at the salon's offer shows the full price struck through, the offer
   price and "offer price", on the card and in the sheet (`day/PriceLine.tsx`), so nobody charges the full price.
 - **The price always shows:** the services take at most two lines and the price has its own line.
 - **Coming up and History name the barber** (from the barbers list).
@@ -2494,6 +2632,10 @@ First version, for salons:
 - Team: helpers and walk-in access. More: profile, notifications, help, sign out, leave the salon.
 - Messages inbox for salon and shop news; push opens only this app's pages.
 - Unit and end-to-end tests in CI, and the scenario list in `docs/scenarios.md`.
+- Offer messages (part B): the check before publishing says when the message goes (now, or 9 AM) and to how many
+  ("fewer than 5 customers, maybe none" below 5, else "30 or more": a rounded total), and always that nobody gets more than one offer message a week from the
+  salon; the offers list says waiting, sent or none. An older backend (no `message`) is worded as before. A price
+  changed after publishing shows a note on the offer: the offer price stays as it was fixed.
 - After the independent reviews: start-code errors as the backend sends them (tries left, lock), field reasons
   spelled out, walk-in keys kept after a lost answer, a failed re-check keeps the screen, every tab forgets the
   previous person, cleared date fields can't crash a screen (plus an error boundary), shifts till midnight, the

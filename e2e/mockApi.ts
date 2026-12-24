@@ -1,8 +1,9 @@
+import { MockCards } from './cardsMock'
 import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
-import { dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
+import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -56,7 +57,7 @@ export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
 /** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
-export const POLICY_VERSION = '2026-12-17'
+export const POLICY_VERSION = '2026-12-24'
 
 export interface MockUser {
   id: string
@@ -118,10 +119,10 @@ function shortDay(date: string): string {
   return `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`
 }
 
-/** SalonOffer.priceOf: to the rupee, half up, never below ₹1. */
+/** SalonOffer.priceOf: down to the rupee, never below ₹1. */
 function offerPriceOf(paise: number, pct: number): number {
   if (paise <= 0) return paise
-  return Math.max(1, Math.floor((paise * (100 - pct) + 5000) / 10000)) * 100
+  return Math.max(1, Math.floor((paise * (100 - pct)) / 10000)) * 100
 }
 
 export function istInstant(date: string, hhmm: string): string {
@@ -143,12 +144,26 @@ export const SERVICES = [
 ]
 
 /** GET /salon/service-catalog (ServiceCatalog), the first few. */
+/** GET /salon/dashboard/free-days: the sample, every day free. */
+export function freeDaysSample(shopId: string) {
+  const { today } = calendar()
+  const day = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+  const one = (kind: string, n: number, from: string | null = null, until: string | null = null) =>
+    ({ kind, date: day(n), from, until, free: true, link: `/salons/${shopId}?day=${day(n)}` })
+  return { takingBookings: true, days: [one('TODAY', 0), one('TOMORROW', 1), one('EMPTIEST', 7, '10:00', '12:00')] }
+}
+
 export const CATALOG = [
   { name: 'Haircut', durationMinutes: 30, returnAfterDays: 21 },
   { name: 'Beard trim', durationMinutes: 15, returnAfterDays: 7 },
   { name: 'Clean shave', durationMinutes: 20, returnAfterDays: 7 },
   { name: 'Hair wash', durationMinutes: 15, returnAfterDays: 0 },
   { name: 'Facial', durationMinutes: 45, returnAfterDays: 30 },
+  // Part B's four (priceIsFrom); the backend orders the list by the salon's kind
+  { name: 'Make-up', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Bridal make-up', durationMinutes: 180, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Mehendi', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Saree draping', durationMinutes: 30, returnAfterDays: 0, priceIsFrom: false },
 ]
 
 /** SalonSetupService.hoursVersion: the week itself, in minutes. */
@@ -362,10 +377,32 @@ export class MockApi {
     const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
     return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
   }
+  /** The owner's answer about the business registration; kind null: not answered yet. */
+  registrationAnswer: { kind: string | null; number: string | null } = { kind: 'NONE', number: null }
+  /** An older backend: /salon/registration is 404. */
+  registrationMissing = false
+  /** "Not sure", asked again after 30 days: waiting, with the old answer still kept */
+  registrationAskAgain = false
+  private registrationView() {
+    const { kind, number } = this.registrationAnswer
+    const withNumber = ['GST', 'UDYAM', 'COMPANY']
+    return {
+      waiting: kind === null || this.registrationAskAgain, kind, number, answeredAt: kind ? '2026-12-23T06:30:00Z' : null, askAgainAt: null,
+      shown: { paper: kind === null || kind === 'NOT_SURE' ? 'NOT_TOLD' : kind === 'NONE' ? 'NONE_GIVEN' : kind, ...(number ? { number } : {}) },
+      choices: ['GST', 'UDYAM', 'COMPANY', 'TRADE_LICENCE', 'SHOP_REGISTRATION', 'NONE', 'NOT_SURE']
+        .map((k) => ({ kind: k, numberShown: withNumber.includes(k), holdsPan: k === 'GST' })),
+    }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
+  /** New on Clozest's list (NewCustomers), latest first. */
+  newCustomers: Json[] = []
+  /** GET /salon/dashboard/free-days; null: today, tomorrow and the next quiet time, all free. */
+  freeDays: Json | null = null
   /** The salon's own lines in its in-app come-back reminders and birthday wishes (salon_message_lines). */
   messageLines: { comeBack: string | null; birthday: string | null } = { comeBack: null, birthday: null }
+  /** "My own card" (part C): the cards saved. cardsMissing: a backend from before them (no such call). */
+  cards = new MockCards()
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
   offers: Json[] = []
   /** The salon's offer applying right now to walk-ins (SalonOffer.price at this minute): tests set it. */
@@ -381,6 +418,28 @@ export class MockApi {
   /** The owner's answer to that card. */
   googleAnswer: string | null = null
   offerCustomers = 3
+  /** A message held for later goes at this time (null: now); `offersOld`: a backend that sends no `message` */
+  offerMessageAt: string | null = null
+  offersOld = false
+  /** Nothing goes, for this reason (OVER_BEFORE: the offer ends before the message could) */
+  offerWhy: string | null = null
+  /** Another offer of his has its message first */
+  offerAfterAnother = false
+
+  /** The `message` of an offer preview or an offer, as the part B contract (with its Changes) words it. */
+  private offerMessage(lowerServices: number) {
+    const after = this.offerAfterAnother
+    const goes = !this.offerWhy && lowerServices > 0 && this.offerCustomers > 0
+    const now = this.offerMessageAt === null
+    const at = goes ? (this.offerMessageAt ?? new Date().toISOString()) : null
+    const n = this.offerCustomers
+    // A private choice: the backend sends it rounded down (5, 10, 20, 30…)
+    const customers = !goes || after ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n < 10 ? 5 : Math.floor(n / 10) * 10, fewerThan5: false }
+    return {
+      preview: { goes, now: goes && now, at, customers, afterAnother: after, why: goes ? null : (this.offerWhy ?? (lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER')) },
+      offer: { state: !goes ? 'NONE' : now && !after ? 'SENT' : 'WAITING', at, customers, afterAnother: after },
+    }
+  }
   ratingSummary: Json = { count: 0, average: null, tags: [] }
   appointments: Json[] = []
   members: Json[] = []
@@ -815,6 +874,8 @@ export class MockApi {
     return {
       id: 'shop1',
       shopCode: 10234,
+      // A salon's short link code; a kirana has none
+      linkCode: (over.type ?? 'SALON') === 'SALON' ? 'k7m2p9x' : null,
       name: 'Shine Unisex Salon',
       ownerName: 'Ravi Kumar',
       addressLine: 'Shop 12, Kondapur Main Road',
@@ -865,9 +926,13 @@ export class MockApi {
       name: s.name,
       durationMinutes: s.durationMinutes,
       // BookingResponses.ServiceLine: with the salon's offer, what was charged and the price before it
-      pricePaise: over.offerPercent ? Math.round((s.pricePaise * (100 - (over.offerPercent as number))) / 10000) * 100 : s.pricePaise,
+      pricePaise: over.offerPercent ? offerPriceOf(s.pricePaise, over.offerPercent as number) : s.pricePaise,
       priceIsFrom: s.priceIsFrom,
       listPricePaise: over.offerPercent ? s.pricePaise : null,
+      pricedAs: over.offerPercent ? 'OFFER' : 'LIST',
+      offerPrice: over.offerPercent
+        ? { serviceId: s.id, name: s.name, offerId: 'of0', offerPricePaise: offerPriceOf(s.pricePaise, over.offerPercent as number), priceIsFrom: s.priceIsFrom, lowestPricePaise: s.pricePaise, lowestPriceIsFrom: s.priceIsFrom, lowestPeriod: 'LAST_30_DAYS', lower: true }
+        : null,
     }))
     const minutes = services.reduce((t, s) => t + s.durationMinutes, 0)
     const start = new Date(over.startsAt).getTime()
@@ -1328,7 +1393,7 @@ export class MockApi {
    * SalonOfferService.check, in the same order, one error at a time as the backend: the request's own limits, the
    * salon live, the times, the dates, the services, the booking window, the pause, the hours, time left, overlaps.
    */
-  private checkOffer(body: Json): { all: boolean; priced: Json[] } | { err: [number, string, string, Json?] } {
+  private checkOffer(body: Json): { all: boolean; priced: Json[]; percentShown: number | null; lowerServices: number } | { err: [number, string, string, Json?] } {
     const today = todayIst()
     const bad = (field: string, problem: string) => ({ err: [400, 'VALIDATION_FAILED', 'Some fields are not valid', { [field]: problem }] as [number, string, string, Json] })
     const pct = body.percentOff as number
@@ -1388,8 +1453,35 @@ export class MockApi {
         return { err: [409, 'OFFER_OVERLAPS', `It overlaps your ${o.percentOff}% offer (${when}) on the same services. Pick other days, hours or services, or end that offer first.`, { offerId: o.id }] }
       }
     }
-    const priced = active.filter((s) => all || picked.includes(s.id as string)).map((s) => ({ serviceId: s.id, name: s.name, pricePaise: s.pricePaise, offerPricePaise: offerPriceOf(s.pricePaise as number, pct), priceIsFrom: s.priceIsFrom }))
-    return { all, priced }
+    const priced = active.filter((s) => all || picked.includes(s.id as string)).map((s) => {
+      const offerPricePaise = offerPriceOf(s.pricePaise as number, pct)
+      // The lowest of the 30 days before: the own price, unless a test says it was lower (never above today's)
+      const had = this.lowest[s.id as string]
+      const lowest = Math.min(had?.paise ?? (s.pricePaise as number), s.pricePaise as number)
+      return {
+        serviceId: s.id, name: s.name, pricePaise: s.pricePaise, offerPricePaise, priceIsFrom: s.priceIsFrom,
+        offerPrice: { serviceId: s.id, name: s.name, offerId: null, offerPricePaise, priceIsFrom: s.priceIsFrom, lowestPricePaise: lowest, lowestPriceIsFrom: s.priceIsFrom, lowestPeriod: 'LAST_30_DAYS', lower: offerPricePaise < lowest },
+        lowestOn: had?.on ?? todayIst(),
+        bookable: !this.unbookable.has(s.id as string),
+      }
+    })
+    const seen = priced.filter((s) => s.bookable)
+    const lower = seen.filter((s) => s.offerPrice.lower)
+    // "% off" only when every one drops at least that much under its lowest
+    const shown = lower.length > 0 && lower.length === seen.length && seen.every((s) => s.offerPricePaise * 100 <= s.offerPrice.lowestPricePaise * (100 - pct))
+    return { all, priced, percentShown: shown ? pct : null, lowerServices: lower.length }
+  }
+
+  /** Services nobody at the salon does (by id): the preview sends bookable false and leaves them out of the counts. */
+  unbookable = new Set<string>()
+
+  /** A lower price a service had in the last 30 days, and the last day it was in force. */
+  lowest: Record<string, { paise: number; on: string }> = {}
+
+  /** 409 PRICE_UNDER_HALF, only when the request asks to be asked (priceChecked false). */
+  private underHalf(body: Json, old: number | undefined, details: Json = {}) {
+    if (body.priceChecked !== false || old === undefined || (body.pricePaise as number) * 2 >= old) return null
+    return { oldPricePaise: old, newPricePaise: body.pricePaise, ...details }
   }
 
   private seesAll() {
@@ -2448,6 +2540,11 @@ export class MockApi {
       if (this.services.filter((s) => s.active).length + list.length > 100) {
         return fail(409, 'TOO_MANY_SERVICES', 'A salon can have up to 100 active services. Switch off ones you no longer offer.')
       }
+      for (const [index, item] of list.entries()) {
+        const had = this.services.find((x) => key(x.name as string) === key(item.name as string))
+        const asked = this.underHalf(item, had?.pricePaise as number | undefined, { name: item.name, index })
+        if (asked) return fail(409, 'PRICE_UNDER_HALF', 'This price is under half of the earlier one.', asked)
+      }
       if (list.some((s) => this.services.some((x) => x.active && key(x.name as string) === key(s.name as string)))) {
         return fail(409, 'SERVICE_NAME_TAKEN', 'There is already an active service with this name.')
       }
@@ -2522,12 +2619,17 @@ export class MockApi {
       if (!owner) return ownerOnly()
       const checked = this.checkOffer(body)
       if ('err' in checked) return fail(...checked.err)
-      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers: this.offerCustomers })
+      const { percentShown, lowerServices } = checked
+      const customers = lowerServices ? this.offerCustomers : 0
+      const message = this.offersOld ? null : this.offerMessage(lowerServices)
+      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers, percentShown, lowerServices, ...(message && { message: message.preview }) })
       const offer = {
-        offer: { id: `of${++this.n}`, percentOff: body.percentOff, allServices: checked.all, serviceIds: checked.all ? [] : [...body.serviceIds].sort(), startsOn: body.startsOn, endsOn: body.endsOn, from: body.from ?? null, until: body.until ?? null },
+        offer: { id: `of${++this.n}`, percentOff: body.percentOff, allServices: checked.all, serviceIds: checked.all ? [] : [...body.serviceIds].sort(), startsOn: body.startsOn, endsOn: body.endsOn, from: body.from ?? null, until: body.until ?? null,
+          percentShown, lower: lowerServices > 0, prices: (checked.priced as { offerPrice: Json; pricePaise: number; offerPricePaise: number }[]).filter((s) => s.offerPricePaise < s.pricePaise).map((s) => s.offerPrice) },
         createdAt: new Date().toISOString(),
         endedAt: null,
-        notified: this.offerCustomers,
+        notified: customers,
+        ...(message && { message: message.offer }),
         bookings: 0,
       }
       this.offers.unshift(offer)
@@ -2540,12 +2642,21 @@ export class MockApi {
       if (!o) return fail(404, 'OFFER_NOT_FOUND', 'No such offer.')
       if (offerState(o) === 'ENDED') return fail(409, 'OFFER_OVER', 'This offer has already ended.')
       o.endedAt = new Date().toISOString()
+      o.offer = { ...(o.offer as Json), prices: [] }
       return ok(200, { ...o, state: offerState(o) })
     }
     // SalonDashboard: the owner only (always on: no switch)
     if (p === '/salon/dashboard/status' && method === 'GET') {
       if (this.dashboardMissing) return fail(404, 'NOT_FOUND', 'Not found')
       return ok(200, { enabled: owner, plan: owner ? this.dashboardState().plan : null })
+    }
+    // SalonCards (part C): the owner only
+    if (p === '/salon/cards' || p.startsWith('/salon/cards/')) {
+      if (this.cards.missing) return fail(404, 'NOT_FOUND', 'Not found')
+      if (!owner) return fail(403, 'OWNER_ONLY', 'Only the salon owner can change this.')
+      const plan = this.subscription ? this.plansView().plan : 'START'
+      const answer = this.cards.handle(method, p, body, plan !== 'START', String(this.shop!.status), this.files.filter((f) => f.purpose === 'CARD_PHOTO').map((f) => String(f.id)), plan === 'PRO')
+      return answer.status === 200 ? ok(200, answer.json) : ok(answer.status, answer.json)
     }
     // SalonWhatsApp.messageLines / setMessageLines: owner and helpers read; the owner sets, on Grow or Pro
     if (p === '/salon/message-lines') {
@@ -2568,6 +2679,7 @@ export class MockApi {
           const v = body[k]
           if (v === undefined || v === null) continue
           const typed = String(v)
+          if (/₹\s*\d|\d\s*%|\bfree\b/i.test(typed)) return fail(400, 'LINE_PRICE', 'A price or a discount.', { field: k })
           if (!typed.trim()) {
             next[k] = null
             continue
@@ -2593,6 +2705,36 @@ export class MockApi {
       const view = incomeYearView(this.dashboardState(), asked === null ? null : Number(asked))
       return ok(view.status, view.body)
     }
+    // Part B: who is new this month or last (30 a page, latest first), and the days whose free times can be shared
+    if (p === '/salon/dashboard/new-customers' && method === 'GET') {
+      if (!owner) return notAllowed()
+      const thisMonth = calendar().thisMonth
+      const month = url.searchParams.get('month') ?? thisMonth
+      const before = new Date(`${thisMonth}-15T00:00:00Z`)
+      before.setUTCMonth(before.getUTCMonth() - 1)
+      if (month !== thisMonth && month !== before.toISOString().slice(0, 7)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { month: 'this month or the one before' })
+      const all = this.newCustomers.filter((c) => (c.at as string).startsWith(month))
+      const after = url.searchParams.get('afterStart')
+      const from = after ? all.findIndex((c) => c.id === url.searchParams.get('afterId')) + 1 : 0
+      return ok(200, { month, thisMonth, more: all.length > from + 30, customers: all.slice(from, from + 30) })
+    }
+    if (p === '/salon/dashboard/free-days' && method === 'GET') {
+      if (!owner) return notAllowed()
+      return ok(200, this.freeDays ?? freeDaysSample('shop-1'))
+    }
+    if (p === '/salon/registration' && !this.registrationMissing) {
+      if (!owner) return notAllowed()
+      if (this.shop?.status !== 'APPROVED') return fail(409, 'SALON_NOT_LIVE', 'You can answer this once your salon is live.')
+      if (method === 'PUT') {
+        const sent = req.postDataJSON() as { kind: string; number?: string }
+        const needs = ['GST', 'UDYAM', 'COMPANY'].includes(sent.kind)
+        const number = needs ? (sent.number ?? '').replace(/[\s]/g, '').toUpperCase() : null
+        if (needs && !number) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is needed' })
+        if (needs && number!.length < 8) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is not a valid number; check for a typo' })
+        this.registrationAnswer = { kind: sent.kind, number }
+      }
+      return ok(200, this.registrationView())
+    }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
@@ -2600,6 +2742,7 @@ export class MockApi {
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json
+      if (view.status === 200 && !this.registrationMissing) body.registrationWaiting = this.registrationAnswer.kind === null
       if (view.status === 200 && this.dueCustomerIds.length > 0 && body.due) {
         const dueOn = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
         const people = this.customers.filter((c) => this.dueCustomerIds.includes(c.id as string))
@@ -2676,7 +2819,11 @@ export class MockApi {
     if (p === '/salon/services' && method === 'POST') {
       if (!owner) return ownerOnly()
       if (this.services.some((s) => s.active && s.name === body.name)) return fail(409, 'SERVICE_NAME_TAKEN', 'You already have a service with this name.')
-      const s = { id: `v${++this.n}`, active: true, sortOrder: 0, version: 0, priceIsFrom: false, returnAfterDays: 14, ...body }
+      const had = this.services.find((s) => s.name === body.name)
+      const asked = this.underHalf(body, had?.pricePaise as number | undefined, { name: body.name })
+      if (asked) return fail(409, 'PRICE_UNDER_HALF', 'This price is under half of the earlier one.', asked)
+      const { priceChecked: _c, ...fields } = body
+      const s = { id: `v${++this.n}`, active: true, sortOrder: 0, version: 0, priceIsFrom: false, returnAfterDays: 14, ...fields }
       this.services.push(s)
       return ok(201, s)
     }
@@ -2685,7 +2832,9 @@ export class MockApi {
       if (!owner) return ownerOnly()
       const s = this.services.find((x) => x.id === svc[1])!
       if (body.version !== s.version) return fail(409, 'SERVICE_CHANGED', 'This service was changed meanwhile. Reload.')
-      const { version: _v, ...change } = body
+      const asked = body.pricePaise === undefined ? null : this.underHalf(body, s.pricePaise as number)
+      if (asked) return fail(409, 'PRICE_UNDER_HALF', 'This price is under half of the earlier one.', asked)
+      const { version: _v, priceChecked: _c, ...change } = body
       Object.assign(s, change, { version: (s.version as number) + 1 })
       return ok(200, s)
     }

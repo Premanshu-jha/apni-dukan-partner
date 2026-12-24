@@ -59,6 +59,6 @@
   "FSSAI_REQUIRED": "A shop selling food needs its FSSAI licence: add it in Licences first, then change this.",
   "TOO_LATE": "The 3 minutes to accept this order are over.",
   "CODE_LOCKED": "Too many wrong codes. Try again in a few minutes, or call the customer.",
-  "HAS_BARBERS": "Your barbers have their own sign-in. Remove it, and cancel their invitations, before changing to a kirana.",
+  "HAS_BARBERS": "Your staff have their own sign-in. Remove it, and cancel their invitations, before changing to a kirana.",
   "HAS_COUNTER_DATA": "Your shop already has bills, products, khata customers or helpers, so it stays a kirana. If it really is a salon, write to support."
 }

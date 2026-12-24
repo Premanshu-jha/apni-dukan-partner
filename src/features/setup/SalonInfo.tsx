@@ -7,7 +7,7 @@ import { useT } from '../../i18n'
 import { clock12 } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { weekLines } from '../../lib/salonHours'
-import { offerWhat, offerWhen } from '../offers/offerText'
+import { offerPrices, offerTitle, offerWhat, offerWhen } from '../offers/offerText'
 import { serviceName } from '../../lib/serviceName'
 
 /**
@@ -58,11 +58,11 @@ export function SalonInfo() {
             {offers.data.map(({ offer, state }) => (
               <li key={offer.id} className="flex flex-col">
                 <span className="flex items-center gap-2">
-                  <span className="font-medium">{t('setup.percentOff', { percent: offer.percentOff })}</span>
+                  <span className="font-medium">{offerTitle(offer)}</span>
                   <Pill tone={state === 'RUNNING' ? 'good' : 'brand'}>{state === 'RUNNING' ? t('setup.offerRunning') : t('setup.offerComing')}</Pill>
                 </span>
                 <span className="text-sm text-muted break-words">
-                  {offerWhat(offer, names)} · {offerWhen(offer)}
+                  {offerPrices(offer) ?? offerWhat(offer, names)} · {offerWhen(offer)}
                 </span>
               </li>
             ))}

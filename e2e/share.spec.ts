@@ -3,8 +3,8 @@ import { BarcodeFormat, BinaryBitmap, DecodeHintType, HybridBinarizer, MultiForm
 import sharp from 'sharp'
 import { atSalon, expect, signedIn, test } from './helpers'
 
-const LINK = 'https://clozest.in/salons/shop1'
-const MESSAGE = `Book your time at Shine Unisex Salon on Clozest, no waiting at the salon: ${LINK}`
+const LINK = 'https://clozest.in/s/k7m2p9x'
+const MESSAGE = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
 const hi = JSON.parse(readFileSync(new URL('../src/i18n/hi/share.json', import.meta.url), 'utf8')) as Record<string, string>
 
 /** Reads the QR out of a PNG as a phone camera would (the whole poster, shrunk to half: a far-off, small photo). */
@@ -93,7 +93,7 @@ test('waiting for the field team’s visit: not live yet, nothing to send or pri
   api.subscription = null
   await page.goto('/salon/share')
   await expect(page.getByText("Your salon isn't live yet")).toBeVisible()
-  await expect(page.getByText(/only see "No such salon"/)).toBeVisible()
+  await expect(page.getByText(/only see "This salon isn't on Clozest now"/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Share on WhatsApp' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Print' })).toHaveCount(0)
 })
@@ -131,10 +131,10 @@ test('paused: said, and one tap back to Today to start bookings again', async ({
 test('in Hindi: the page, the WhatsApp message and the poster are all in Hindi', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.user.language = 'hi'
-  // A real salon's id (a UUID): a longer link, a bigger code, still read
+  // A backend from before short links, and a real salon's id (a UUID): the long link, a bigger code, still read
   const id = '7c9e6679-7425-40de-944b-e07fc1f2b0a4'
   const LINK = `https://clozest.in/salons/${id}`
-  api.approvedSalon('OWNER', { id })
+  api.approvedSalon('OWNER', { id, linkCode: undefined })
   await page.goto('/salon/share')
   await expect(page.getByRole('heading', { name: hi.title })).toBeVisible()
   const message = hi.message.replace('{salon}', 'Shine Unisex Salon').replace('{link}', LINK)
@@ -176,9 +176,9 @@ test('live but no barber with hours: customers can’t book yet, one tap to the 
   api.approvedSalon('OWNER')
   for (const s of api.staff) s.hours = []
   await page.goto('/salon/share')
-  await expect(page.getByText("Customers will see your salon but can't book yet: give a barber his services and weekly hours.")).toBeVisible()
+  await expect(page.getByText("Customers will see your salon but can't book yet: give someone their services and weekly hours.")).toBeVisible()
   await expect(page.getByRole('link', { name: 'Share on WhatsApp' })).toBeVisible()
-  await page.getByRole('link', { name: 'Set up barbers' }).click()
+  await page.getByRole('link', { name: 'Set up staff' }).click()
   await expect(page).toHaveURL(/\/setup\/staff$/)
 })
 

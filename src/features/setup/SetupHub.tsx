@@ -1,4 +1,5 @@
-import { useClosures, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
+import { useClosures, useRegistration, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
+import { useSalonCards } from '../../api/cards'
 import { useShop } from '../../api/shop'
 import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
@@ -11,6 +12,7 @@ import { useLoyaltyRow } from '../loyalty/rows'
 import { planHas, usePlanFeatures } from '../subscription/features'
 import { useMessageLines } from '../../api/whatsapp'
 import { SalonLockedCard } from '../pro/SalonLocked'
+import { registrationLine } from '../../lib/registrationLine'
 
 /** The salon's setup: what it offers, who works, and the booking rules. Owner edits; helpers look. */
 export function SetupHub() {
@@ -32,6 +34,15 @@ export function SetupHub() {
   // Start: a line set in the trial can still be taken off, so its row shows while one is there (the owner only)
   const keptLine = useMessageLines(owner && !features.pending && !features.sees('OWN_LINE') && !planHas(features.plan, 'OWN_LINE'))
   const hasKeptLine = Boolean(keptLine.data?.comeBack || keptLine.data?.birthday)
+  // "My own card" (the owner; a backend without cards answers none) takes the place of "Your own line in messages".
+  // A line he saved before stays reachable while a message can still carry it (some card isn't on)
+  const cards = useSalonCards(owner && shop.type === 'SALON')
+  const hasCards = Boolean(cards.data)
+  const cardsAllOn = Boolean(cards.data?.cards.every((c) => c.state === 'ON'))
+  const oldLines = useMessageLines(hasCards && features.sees('OWN_LINE'))
+  // Nothing until the cards answer, so the row doesn't show and then vanish under the finger
+  const lineRow = features.sees('OWN_LINE') && !cards.isLoading && (!hasCards || (!cardsAllOn && Boolean(oldLines.data?.comeBack || oldLines.data?.birthday)))
+  const registration = useRegistration(owner && shop.type === 'SALON')
   // What the owner gave at registration: his to change any time (helpers don't see these)
   const salonRows = owner
     ? [
@@ -47,12 +58,17 @@ export function SetupHub() {
         ...(shop.registrationDocFileId
           ? [{ to: '/setup/document', title: t('setup.rowLicence'), sub: t('shop.licenceRemove') }]
           : []),
+        // The business registration (a live salon, and a backend that has it)
+        ...(registration.data
+          ? [{ to: '/setup/registration', title: t('setup.regRow'), sub: t('setup.regSee', { line: registrationLine(registration.data.shown) }) }]
+          : []),
       ]
     : []
   const rows = [
     // First: how to bring customers in (also in More)
     { to: '/salon/share', title: t('share.title'), sub: t('share.setupRowSub') },
-    // Second: who came (Share brings them in, this shows who did); owner and helpers
+    ...(hasCards ? [{ to: '/salon/cards', title: t('cards.title'), sub: t('cards.rowSub') }] : []),
+    // Then: who came (Share brings them in, this shows who did); owner and helpers
     { to: '/salon/customers', title: t('customers.title'), sub: t('customers.rowSub') },
     ...salonRows,
     {
@@ -85,7 +101,7 @@ export function SetupHub() {
     // Pro: next to the offers, the other discount (H04)
     ...(loyalty ? [{ to: '/salon/loyalty', title: t('loyalty.rowTitle'), sub: loyalty.sub, warn: false }] : []),
     // Grow: the owner's own line in the reminders and wishes his customers get in the app, beside the offers
-    ...(features.sees('OWN_LINE') ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.rowSub'), warn: false }] : []),
+    ...(lineRow ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.rowSub'), warn: false }] : []),
     ...(hasKeptLine ? [{ to: '/salon/own-line', title: t('lines.title'), sub: t('lines.needPlanRow'), warn: false }] : []),
     { to: '/salon/ratings', title: t('setup.rowRatings'), sub: t('setup.rowRatingsSub') },
     {

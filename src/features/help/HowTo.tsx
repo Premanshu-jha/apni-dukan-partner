@@ -17,9 +17,9 @@ export function HowToAnswers({ shop, from, onAsk }: { shop: Shop | null; from: s
   const role = shop?.myRole ?? 'OWNER'
   const name = shop?.name ?? ''
   const fromPath = from?.split('?')[0] ?? null
-  const text = (h: HowTo) => `${t(`howto.${h.id}Q`)} ${answerOf(h, name)}`
+  const text = (h: HowTo) => `${t(`howto.${h.id}Q`)} ${answerOf(h, name)} ${h.find ?? ''}`
   // In another language, the English words find it too (many type "offer", "QR" or "barber" in English letters)
-  const english = (h: HowTo) => `${inEnglish(`howto.${h.id}Q`)} ${answerOf(h, name, true)}`
+  const english = (h: HowTo) => `${inEnglish(`howto.${h.id}Q`)} ${answerOf(h, name, true)} ${h.find ?? ''}`
   const found = query.trim()
     ? list.filter((h) => matches(query, text(h)) || (language() !== 'en' && matches(query, english(h))))
     : null

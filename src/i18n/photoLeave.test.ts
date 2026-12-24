@@ -27,7 +27,7 @@ describe('the come-back plan texts (Pooja\'s addendum, Lakshmi\'s J)', () => {
     }
   })
   it('keep the zero-width non-joiner before glued Telugu and Kannada endings', () => {
-    expect(get('te', 'register', 'servicesIntro')).toContain('కుర్చీని')
+    expect(get('te', 'register', 'servicesIntro')).toContain('సర్వీస్\u200cలు')
     expect(get('te', 'setup', 'returnHint')).toContain('యాప్‌లో')
     expect(get('kn', 'register', 'servicesIntro')).toContain('ಆ್ಯಪ್‌ನಲ್ಲಿ')
     expect(get('kn', 'setup', 'returnHint')).toContain('ಹೇರ್‌ಕಟ್')

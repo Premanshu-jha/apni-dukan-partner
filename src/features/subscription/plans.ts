@@ -10,7 +10,7 @@ export const PLAN_ORDER: PlanName[] = ['START', 'GROW', 'PRO']
 export const PLAN_TEXT: Record<PlanName, { name: string; for: string; lead: string | null; features: string[] }> = {
   START: { name: 'plans.start', for: 'plans.forStart', lead: null, features: ['plans.fProfile', 'plans.fCustomers', 'plans.fAppointments', 'plans.fVisits'] },
   GROW: { name: 'plans.grow', for: 'plans.forGrow', lead: 'plans.fAllStart', features: ['plans.fReminders', 'plans.fStaff', 'plans.fAnalytics'] },
-  PRO: { name: 'plans.pro', for: 'plans.forPro', lead: 'plans.fAllGrow', features: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport'] },
+  PRO: { name: 'plans.pro', for: 'plans.forPro', lead: 'plans.fAllGrow', features: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport', 'plans.fFeatured'] },
 }
 
 /** "Clozest Grow" */

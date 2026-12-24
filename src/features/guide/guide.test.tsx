@@ -119,7 +119,7 @@ describe('the first-time tips', () => {
     expect(tips[1].body).toContain('8 am and 8 pm')
     expect(tips.every((x) => x.pic)).toBe(true)
     const all = tips.map((x) => `${x.title} ${x.body}`).join('\n')
-    for (const button of ['Start', '+ Walk-in', 'Free now', 'Done early', 'Mark no-show', 'Give to another barber', 'Too busy? Pause online bookings', 'Add break']) {
+    for (const button of ['Start', '+ Walk-in', 'Free now', 'Done early', 'Mark no-show', 'Give to someone else', 'Too busy? Pause online bookings', 'Add break']) {
       expect(all).toContain(`“${button}”`)
     }
     expect(all).toContain('4-digit code')
@@ -130,7 +130,7 @@ describe('the first-time tips', () => {
     const all = tipsFor('BARBER').map((x) => `${x.title} ${x.body}`).join('\n')
     expect(all).toContain('your column')
     expect(all).not.toContain('Pause online bookings')
-    expect(all).not.toContain('“Give to another barber”')
+    expect(all).not.toContain('“Give to someone else”')
     expect(all).not.toContain('start anyway')
     expect(all).toContain('today or tomorrow, up to 4 hours a day')
     expect(all).toContain('If the owner lets you')
@@ -176,7 +176,7 @@ describe('the first-time tips', () => {
     expect(tipsFor('BARBER')[3].body).toContain('If the owner lets you')
     expect(tipsFor('OWNER')[2].body).not.toContain('owner')
     // Everyone busy: a later time can be kept for the customer
-    expect(tipsFor('OWNER')[2].body).toContain('Keep a barber\'s free time for them')
+    expect(tipsFor('OWNER')[2].body).toContain('Keep someone\'s free time for them')
   })
 
   it('in another language, the button names in the tips are that language’s', async () => {

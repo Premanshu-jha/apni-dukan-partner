@@ -34,7 +34,7 @@ test('two phones: the second "Best at" save is refused and the page shows the li
   // Another phone picked Hair colour meanwhile
   Object.assign(api.staff[0], { bestAt: ['v3'], version: (api.staff[0].version as number) + 1 })
   await tile(page, 'Haircut').click()
-  await expect(page.getByText('Someone changed this barber meanwhile. The page now shows the latest; try again.')).toBeVisible()
+  await expect(page.getByText('Someone changed this page meanwhile. It now shows the latest; try again.')).toBeVisible()
   await expect(tile(page, 'Hair colour')).toHaveAttribute('aria-pressed', 'true')
   await expect(tile(page, 'Haircut')).toHaveAttribute('aria-pressed', 'false')
 })
@@ -46,8 +46,8 @@ test('no services yet: "Best at" says to tick them first; no photo: why to add o
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/setup/staff/st2')
   await expect(page.getByText('First tick the services వెంకట సుబ్రహ్మణ్యేశ్వరరావు does, above.')).toBeVisible()
-  await expect(page.getByText('Customers choose a barber by photo. Add one for వెంకట సుబ్రహ్మణ్యేశ్వరరావు.')).toBeVisible()
-  await expect(page.getByText('Customers see this photo when they choose a barber. Add it only if వెంకట సుబ్రహ్మణ్యేశ్వరరావు is 18 or older and says yes. If he changes his mind, remove it.')).toBeVisible()
+  await expect(page.getByText('Customers choose by photo. Add one for వెంకట సుబ్రహ్మణ్యేశ్వరరావు.')).toBeVisible()
+  await expect(page.getByText('Customers see this photo when they choose who they want. Add it only if వెంకట సుబ్రహ్మణ్యేశ్వరరావు is 18 or older and says yes. If వెంకట సుబ్రహ్మణ్యేశ్వరరావు says no later, remove it.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
@@ -68,6 +68,6 @@ test('"Asked for Ravi" on the booking card and in its sheet; giving it away says
   await page.getByText('Riya Sharma').click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByText('The customer asked for Ravi')).toBeVisible()
-  await sheet.getByRole('button', { name: 'Give to another barber' }).click()
+  await sheet.getByRole('button', { name: 'Give to someone else' }).click()
   await expect(sheet.getByText("Riya Sharma asked for Ravi. We'll tell Riya Sharma, who can keep the booking, pick another time or cancel it.")).toBeVisible()
 })

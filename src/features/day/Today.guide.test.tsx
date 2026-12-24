@@ -143,12 +143,14 @@ describe('Get your salon ready', () => {
     expect(screen.queryByText(/Booking alerts are/)).toBeNull()
   })
 
-  it('no barber yet: Add a barber, and Add me as a barber right there', async () => {
+  it('no staff yet: Add staff, and Add me too right there', async () => {
     state.services = [service('v1')]
     state.hours = OPEN
     show()
-    expect(await screen.findByRole('link', { name: 'Add a barber' })).toHaveAttribute('href', '/setup/staff')
-    fireEvent.click(screen.getByRole('button', { name: 'Add me as a barber' }))
+    // The card's button first: the empty board's own link reads "Add staff" too, until the card is in
+    const addMe = await screen.findByRole('button', { name: 'Add me too' })
+    expect(screen.getByRole('link', { name: 'Add staff' })).toHaveAttribute('href', '/setup/staff')
+    fireEvent.click(addMe)
     await waitFor(() => expect(state.addMe).toHaveBeenCalledTimes(1))
   })
 
@@ -157,7 +159,7 @@ describe('Get your salon ready', () => {
     state.staff = [barber('b2', 'Salim', { hours: [] }), barber('b3', 'Arun', { serviceIds: [] })]
     show()
     expect(await screen.findByRole('link', { name: 'Open Salim' })).toHaveAttribute('href', '/setup/staff/b2')
-    expect(screen.getByRole('region', { name: 'Next step' })).toHaveTextContent('Give Salim his services and weekly hours')
+    expect(screen.getByRole('region', { name: 'Next step' })).toHaveTextContent('Give Salim services and weekly hours')
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
   })
@@ -170,8 +172,8 @@ describe('Get your salon ready', () => {
     expect(await screen.findByRole('region', { name: 'Tips for using the app' })).toBeInTheDocument()
     skipTips()
     const next = await screen.findByRole('region', { name: 'Next step' })
-    expect(next).toHaveTextContent('Give Salim his services and weekly hours')
-    expect(screen.getByText('2 barbers still need them')).toBeInTheDocument()
+    expect(next).toHaveTextContent('Give Salim services and weekly hours')
+    expect(screen.getByText('2 people still need them')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open Salim' })).toHaveAttribute('href', '/setup/staff/b2')
     expect(screen.getByText('Needed before customers can book').nextElementSibling).not.toHaveTextContent('Salim')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
@@ -206,7 +208,7 @@ describe('Get your salon ready', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     // Skipped: out of the count, the next one is the team's sign-in
     expect(await screen.findByText('4 of 7 done')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: "Barbers' sign-in" })).toHaveAttribute('href', '/setup/staff')
+    expect(screen.getByRole('link', { name: 'Staff sign-in' })).toHaveAttribute('href', '/setup/staff')
     expect(screen.getByRole('link', { name: 'Add a helper' })).toHaveAttribute('href', '/team')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(screen.getByRole('link', { name: 'Share your salon' })).toHaveAttribute('href', '/salon/share')
@@ -426,8 +428,8 @@ describe('one next step at a time', () => {
   it('a new owner with needed steps: the empty board has no second "Add barbers", and no "Too busy?" yet', async () => {
     show()
     expect(await screen.findByRole('heading', { name: 'Get your salon ready' })).toBeInTheDocument()
-    expect(screen.getByText('No barbers yet')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Add barbers' })).toBeNull()
+    expect(screen.getByText('No staff added yet')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add staff' })).toBeNull()
     expect(screen.getByText('Pause not offered')).toBeInTheDocument()
   })
 

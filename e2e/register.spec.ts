@@ -20,7 +20,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await expect(page.getByRole('button', { name: 'Agree and continue' })).toBeDisabled()
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
-  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-17', adult: true })
+  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-24', adult: true })
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()
@@ -148,8 +148,8 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   const batch = api.calls.find((c) => c.path === '/api/v1/salon/services/batch')!
   expect(batch.body).toEqual({
     services: [
-      { name: 'Haircut', durationMinutes: 30, pricePaise: 15000, priceIsFrom: false, returnAfterDays: 21, icon: 'HAIRCUT' },
-      { name: 'Head massage', durationMinutes: 30, pricePaise: 10000, priceIsFrom: false, returnAfterDays: 14, icon: 'HEAD_MASSAGE' },
+      { name: 'Haircut', durationMinutes: 30, pricePaise: 15000, priceIsFrom: false, returnAfterDays: 21, icon: 'HAIRCUT', priceChecked: false },
+      { name: 'Head massage', durationMinutes: 30, pricePaise: 10000, priceIsFrom: false, returnAfterDays: 14, icon: 'HEAD_MASSAGE', priceChecked: false },
     ],
   })
 
@@ -180,9 +180,9 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await expect(page.getByRole('button', { name: 'Open again' })).toBeVisible()
   expect(api.closures).toEqual([expect.objectContaining({ date: diwali, barbers: 0 })])
   // The owner cuts hair too: added as a barber with every service and the salon's hours, and off on the holiday
-  await expect(page.getByText('Do you cut hair here yourself?')).toBeVisible()
+  await expect(page.getByText('Do you serve customers here yourself?')).toBeVisible()
   await page.getByRole('button', { name: 'Yes, add me' }).click()
-  await expect(page.getByRole('status').filter({ hasText: "You're one of the barbers" })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: "Customers can book you" })).toBeFocused()
   expect(api.closures).toEqual([expect.objectContaining({ date: diwali, barbers: 1 })])
   expect(api.staff).toHaveLength(1)
   expect(api.staff[0]).toMatchObject({ loginPhone: api.user.phone, serviceIds: ['v1', 'v2'].map(() => expect.any(String)) })
@@ -193,7 +193,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   // Being checked (4.18): no visit, no time promised, one useful thing to do meanwhile
   await expect(page.getByText("We're checking your salon")).toBeVisible()
   await expect(page.getByText('Our team is checking')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Add your barbers and their photos' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add your staff and their photos' })).toBeVisible()
   await expect(page.getByText('10234')).toBeVisible()
 
 })
@@ -265,10 +265,10 @@ test('the "do you cut hair" question: No is kept and says where to change it; a 
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   api.failOnce.set('/salon/staff', { status: 403, code: 'FORBIDDEN', message: 'Not allowed.' })
   await page.goto('/register/review')
-  await expect(page.getByText("Couldn't read your barbers")).toBeVisible()
+  await expect(page.getByText("Couldn't read your staff list")).toBeVisible()
   await page.getByRole('button', { name: 'Try again' }).click()
   await page.getByRole('button', { name: 'No, only staff' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'add yourself in the Salon tab → Barbers' })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: 'add yourself in the Salon tab → Staff' })).toBeFocused()
   expect(api.calls.some((c) => c.path === '/api/v1/salon/staff/me')).toBe(false)
 })
 
@@ -306,7 +306,7 @@ test('his own barber profile switched off: the review says nobody can book his c
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   api.staff.push({ id: 'st-me', name: 'Ravi', active: false, serviceIds: [], hours: [], loginPhone: api.user.phone, invitedPhone: null, photoFileId: null, version: 0 })
   await page.goto('/register/review')
-  await expect(page.getByText("Your barber profile is switched off, so customers can't book your chair.")).toBeVisible()
+  await expect(page.getByText("You are switched off, so customers can't book you.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Yes, add me' })).toHaveCount(0)
 })
 
@@ -361,4 +361,20 @@ test('the approval bar costs no request: moving between tabs reads the shop no m
   const approved = await reads('APPROVED')
   const pending = await reads('PENDING_VISIT')
   expect(pending).toBeLessThanOrEqual(approved)
+})
+
+test('a price under half one the salon had is asked about when services are saved in a batch', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
+  api.services = [{ id: 'v1', name: 'Haircut', durationMinutes: 30, pricePaise: 20000, priceIsFrom: false, returnAfterDays: 14, active: false, sortOrder: 0, version: 0 }]
+  await page.goto('/register/services')
+  await page.getByRole('checkbox', { name: 'Haircut' }).check()
+  await page.getByLabel('Haircut price (₹)').fill('20')
+  await page.getByRole('button', { name: /^Save 1 service/ }).click()
+  const ask = page.getByRole('group', { name: 'Is this price right?' })
+  await expect(ask).toContainText('You typed ₹20.')
+  expect(api.services.filter((s) => s.name === 'Haircut')).toHaveLength(1)   // nothing saved
+  await ask.getByRole('button', { name: 'Yes, ₹20 is right' }).click()
+  await expect(page).toHaveURL(/\/register\/hours$/)
+  expect(api.services.filter((s) => s.name === 'Haircut' && s.active)).toHaveLength(1)
 })

@@ -106,6 +106,7 @@ export function AgreeStep() {
       <ul className="flex flex-col gap-2 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc">
         <li>{t('auth.agreePoint1')}</li>
         <li>{t('auth.agreePoint2')}</li>
+        <li>{t('auth.agreeAd')}</li>
         <li>{t('auth.agreePoint3')}</li>
       </ul>
       <p className="text-sm text-muted">

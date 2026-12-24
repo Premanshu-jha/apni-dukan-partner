@@ -17,7 +17,7 @@
   "typeSALON_NEW_BOOKING": "New booking",
   "typeSALON_BOOKING_MOVED": "Booking moved",
   "typeSALON_BOOKING_CANCELLED": "Booking cancelled",
-  "typeSALON_BOOKING_REASSIGNED": "Booking moved to another barber",
+  "typeSALON_BOOKING_REASSIGNED": "Booking moved to someone else",
   "typeSALON_CANCELLED_BY_SALON": "Booking cancelled by the salon",
   "typeSALON_WALK_IN_CANCELLED": "Walk-in cancelled",
   "typeSHOP_APPROVED": "Your shop is live",

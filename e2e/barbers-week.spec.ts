@@ -44,12 +44,12 @@ test('R01: this week, a card per day: two shifts, Off, breaks, Leave, Closed, To
   block(api, 'st3', 'LEAVE', istInstant(addDays(mon, 5), '00:00'), istInstant(addDays(mon, 6), '00:00'))
   api.growPro.roster.busy = { day: 'SATURDAY', from: '17:00', to: '19:00', working: 2, total: 3 }
   await page.goto('/setup')
-  await page.getByRole('link', { name: /Barbers' week.*Who works which day/ }).click()
+  await page.getByRole('link', { name: /Staff week.*Who works which day/ }).click()
 
-  await expect(page.getByRole('heading', { name: "Barbers' week" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "Staff week" })).toBeVisible()
   await expect(page.getByText('This week', { exact: true })).toBeVisible()
   await expect(page.getByText(`${short(mon)} – ${short(addDays(mon, 6))}`)).toBeVisible()
-  await expect(page.getByText('Saturday 5:00 PM–7:00 PM is your busiest time. Only 2 of your 3 barbers work then.')).toBeVisible()
+  await expect(page.getByText('Saturday 5:00 PM–7:00 PM is your busiest time. Only 2 of your 3 staff work then.')).toBeVisible()
   await expect(page.locator('main a[href^="/salon/day?date="]')).toHaveCount(7)
 
   const monday = dayCard(page, mon)
@@ -140,15 +140,15 @@ test('R02, R03: the owner approves a request; bookings in the way first (nothing
   api.growPro.roster.ask('st1', 'Raju', first, addDays(first, 2))
   const booked = api.addBooking({ startsAt: istInstant(addDays(first, 1), '11:00'), staffId: 'st1' })
   await page.goto('/setup')
-  await expect(page.getByRole('link', { name: /Barbers' week/ })).toContainText('1 leave request to answer')
-  await page.getByRole('link', { name: /Barbers' week/ }).click()
+  await expect(page.getByRole('link', { name: /Staff week/ })).toContainText('1 leave request to answer')
+  await page.getByRole('link', { name: /Staff week/ }).click()
 
   await expect(page.getByText('Raju asks for leave')).toBeVisible()
   await expect(page.getByText(`${short(first)} to ${short(addDays(first, 2))} (3 days)`)).toBeVisible()
   await expect(page.getByText(`Asked ${short(todayIst())}`)).toBeVisible()
   await page.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByText('1 already booked in this time')).toBeVisible()
-  await expect(page.getByText(/Give these to another barber or cancel them/)).toBeVisible()
+  await expect(page.getByText(/Give these to someone else or cancel them/)).toBeVisible()
   expect(api.appointments.filter((a) => a.blockType === 'LEAVE')).toHaveLength(0)
   expect(api.growPro.roster.requests[0].status).toBe('WAITING')
 
@@ -162,7 +162,7 @@ test('R02, R03: the owner approves a request; bookings in the way first (nothing
   await expect(dayCard(page, first)).toContainText('RajuLeave')
 
   await page.goto('/setup')
-  await expect(page.getByRole('link', { name: /Barbers' week/ })).toContainText('Who works which day')
+  await expect(page.getByRole('link', { name: /Staff week/ })).toContainText('Who works which day')
 })
 
 test('R06 and Say no: a request taken back meanwhile says so; Say no tells the barber; the next request comes after', async ({ page, context, api }) => {
@@ -209,8 +209,8 @@ test('25: no barbers yet: today’s empty state and Add barbers', async ({ page,
   await atSalon(page, context, api)
   api.staff = []
   await page.goto('/salon/week')
-  await expect(page.getByText('No barbers yet')).toBeVisible()
-  await page.getByRole('link', { name: 'Add barbers' }).click()
+  await expect(page.getByText('No staff added yet')).toBeVisible()
+  await page.getByRole('link', { name: 'Add staff' }).click()
   await expect(page).toHaveURL(/\/setup\/staff$/)
 })
 
@@ -220,8 +220,8 @@ test('26 and helpers: a barber who switched off "Working here" isn’t listed; a
   api.staff[2].active = false
   api.growPro.roster.ask('st1', 'Raju', addDays(todayIst(), 2), addDays(todayIst(), 2))
   await page.goto('/setup')
-  await expect(page.getByRole('link', { name: /Barbers' week/ })).toContainText('Who works which day')
-  await page.getByRole('link', { name: /Barbers' week/ }).click()
+  await expect(page.getByRole('link', { name: /Staff week/ })).toContainText('Who works which day')
+  await page.getByRole('link', { name: /Staff week/ }).click()
   await expect(dayCard(page, mondayOf(todayIst()))).toContainText('Raju')
   await expect(page.getByRole('main')).not.toContainText('Suresh')
   await expect(page.getByText('Raju asks for leave')).toHaveCount(0)
@@ -237,7 +237,7 @@ test('Start: no Barbers’ week row, its address goes home', async ({ page, cont
   const before = api.calls.length
   await page.goto('/setup')
   await expect(page.getByRole('link', { name: /Services and prices/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Barbers' week/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Staff week/ })).toHaveCount(0)
   await page.goto('/salon/week')
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
   await expect(page.getByRole('link', { name: /leave request/ })).toHaveCount(0)

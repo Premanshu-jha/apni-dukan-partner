@@ -76,7 +76,7 @@ test('a helper sees customers can’t find the salon until the owner pays, and h
   await page.reload()
   await expect(page.getByText("Customers can't find Shine Unisex Salon until Ravi Kumar pays the Clozest subscription.", { exact: false })).toBeVisible()
   await page.getByRole('link', { name: 'Details' }).click()
-  await expect(page.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeVisible()
+  await expect(page.getByText('Only the owner (Ravi Kumar) pays and chooses the plan. Staff and helpers pay nothing.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Pay|AutoPay/ })).toHaveCount(0)
 })
 

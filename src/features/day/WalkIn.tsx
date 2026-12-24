@@ -248,7 +248,7 @@ export function WalkIn() {
                     <span className={total.listPricePaise != null ? 'text-accent' : ''}>{rupees(total.pricePaise, total.priceIsFrom)}</span>
                   </p>
                   <p className="text-sm text-muted">
-                    {total.listPricePaise == null
+                    {total.listPricePaise == null && !total.offer
                       ? t('day.walkInAbout', { duration: duration(total.minutes) })
                       : loyalty.used
                         ? t('day.walkInAboutReward', { duration: duration(total.minutes) })
@@ -343,6 +343,11 @@ export function WalkIn() {
                         {rupees(p.pricePaise, s.priceIsFrom)}
                       </span>
                       <span className="block text-xs text-muted">{byReward(pricesNow, s.id) ? t('day.rewardPrice') : p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
+                    </span>
+                  ) : p.offer ? (
+                    <span className="text-right">
+                      <span className="font-semibold">{rupees(p.pricePaise, s.priceIsFrom)}</span>
+                      <span className="block text-xs text-muted">{p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
                     </span>
                   ) : (
                     <span className="font-semibold">{rupees(p.pricePaise, s.priceIsFrom)}</span>

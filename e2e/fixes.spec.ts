@@ -13,11 +13,11 @@ test('a walk-in put on the wrong barber is moved, a mistaken one cancelled, and 
   // Meant for Imran: give it to him (the rest of the visit, from now)
   await page.getByText('Sunil').click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByRole('button', { name: 'Give to another barber' }).click()
-  await expect(sheet.getByText('The rest of the visit moves to him from now.', { exact: false })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Give to someone else' }).click()
+  await expect(sheet.getByText('The rest of the visit moves to them from now.', { exact: false })).toBeVisible()
   await sheet.getByRole('button', { name: 'Imran' }).click()
   await sheet.getByRole('button', { name: 'Give to Imran' }).click()
-  await expect(sheet.getByText('Given to another barber.')).toBeVisible()
+  await expect(sheet.getByText('Given to someone else.')).toBeVisible()
   await expect(sheet.getByText('· Imran')).toBeVisible()
 
   // Added by mistake: cancelled (no customer to tell)
@@ -46,7 +46,7 @@ test('a walk-in in the chair for over 15 minutes can only be finished, not cance
   await page.getByText('Long').click()
   await expect(page.getByText('In the chair for over 15 minutes: use Done early instead of cancelling.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Cancel walk-in' })).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Give to another barber' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Give to someone else' })).toBeVisible()
 })
 
 test('a barber with walk-in access sees everyone but works only his own column, and fixes walk-ins he added', async ({ page, context, api }) => {
@@ -79,7 +79,7 @@ test('a barber with walk-in access sees everyone but works only his own column, 
   await page.getByRole('button', { name: 'Start now with Ravi' }).click()
   await page.getByText('Wrong Chair').click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByRole('button', { name: 'Give to another barber' }).click()
+  await sheet.getByRole('button', { name: 'Give to someone else' }).click()
   await sheet.getByRole('button', { name: 'Imran' }).click()
   await sheet.getByRole('button', { name: 'Give to Imran' }).click()
   await expect(sheet.getByText('Imran is busy at that time.')).toBeVisible()
@@ -156,7 +156,7 @@ test('a barber whose walk-in access was taken away no longer gets fix buttons on
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByRole('button', { name: 'Done early' })).toBeVisible()   // his own chair
   await expect(sheet.getByRole('button', { name: 'Cancel walk-in' })).toBeHidden()
-  await expect(sheet.getByRole('button', { name: 'Give to another barber' })).toBeHidden()
+  await expect(sheet.getByRole('button', { name: 'Give to someone else' })).toBeHidden()
 })
 
 test('a booking taken from a barber says so instead of "no such appointment"', async ({ page, context, api }) => {
@@ -170,7 +170,7 @@ test('a booking taken from a barber says so instead of "no such appointment"', a
   await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click()
   await page.getByLabel("The customer's 4-digit code").fill('4821')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await expect(page.getByText('It was given to another barber. Reload.')).toBeVisible()
+  await expect(page.getByText('It was given to someone else. Reload.')).toBeVisible()
 })
 
 test('starting early while someone is still in the chair says why', async ({ page, context, api }) => {
@@ -254,7 +254,7 @@ test('the owner adds a break from "Everyone", choosing the barber', async ({ pag
   await atSalon(page, context, api)
   await page.getByRole('button', { name: 'Add break' }).click()
   await expect(page).toHaveURL(/time-off\?date=/)
-  await page.getByRole('group', { name: 'Barber' }).getByRole('button', { name: 'Imran' }).click()
+  await page.getByRole('group', { name: 'Who does it' }).getByRole('button', { name: 'Imran' }).click()
   await page.getByLabel('Day').fill(addDays(todayIst(), 1))
   await page.getByRole('button', { name: 'Save break' }).click()
   await expect(page).toHaveURL(/\/salon\/day/)
@@ -270,5 +270,5 @@ test('leave over several days shows its days, and the give-to list has only barb
   await page.goto('/salon/day')
   await expect(page.getByText('to Tomorrow')).toBeVisible()
   await page.getByText('Kavya').click()
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Give to another barber' })).toBeHidden()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Give to someone else' })).toBeHidden()
 })

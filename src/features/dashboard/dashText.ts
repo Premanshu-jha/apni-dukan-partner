@@ -87,6 +87,23 @@ export function partOfDay(w: BusyWindow): string {
   return t(mid < 12 ? 'dash.partMorning' : mid < 17 ? 'dash.partAfternoon' : 'dash.partEvening')
 }
 
+const utcDay = (date: string) => new Date(`${date}T06:00:00Z`)
+
+/** "Tuesday, 29 December" */
+export function longDate(date: string): string {
+  return local(utcDay(date), 'UTC', { weekday: 'long', day: 'numeric', month: 'long' }) ?? formatInTimeZone(utcDay(date), 'UTC', 'EEEE, d MMMM')
+}
+
+/** "29 December" */
+export function dayMonthLong(date: string): string {
+  return local(utcDay(date), 'UTC', { day: 'numeric', month: 'long' }) ?? formatInTimeZone(utcDay(date), 'UTC', 'd MMMM')
+}
+
+/** "10 AM", "12:30 PM" */
+export function shortClock(hhmm: string): string {
+  return clock12(hhmm).replace(':00', '')
+}
+
 /** Whole rupees with Indian grouping, without the ₹ (the sentences put it in): "28,450". */
 export function amount(paise: number): string {
   return Math.round(paise / 100).toLocaleString('en-IN')

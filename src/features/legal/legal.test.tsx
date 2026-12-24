@@ -117,9 +117,9 @@ describe('public pages', () => {
       "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
       "Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once from Clozest's number, naming your salon, with your link to book in the Clozest app. It doesn't go to customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest Grow and Pro, in the Clozest app.",
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
-      "Grow and Pro have features that Start doesn't. Your plan is never shown to customers and never changes how they find your salon.",
+      "Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers, and your plan never changes your place in the salon list.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
-      "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it.",
+      "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it. Messages about your offers go in the Clozest app between 9 AM and 9 PM, at most one a week to each customer. Customers can stop your salon's messages, and we don't tell you who.",
     ]) {
       expect(texts).toContain(line)
     }
@@ -143,11 +143,12 @@ describe('public pages', () => {
     expect(officer.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+916301647629')
   })
 
-  it('Privacy: customers never see the owner\'s phone, email or documents', () => {
+  it('Privacy: customers see the owner\'s phone only when it is turned on, and never the email or documents', () => {
     at('/privacy', <Privacy />)
-    expect(screen.getByText(/Customers never see the owner's phone, email or documents/)).toBeInTheDocument()
+    expect(screen.getByText(/Customers see the owner's phone number only if the owner turns on "Show my number".*They never see the owner's email or documents/)).toBeInTheDocument()
+    expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 17 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 24 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
@@ -278,15 +279,15 @@ describe('public pages', () => {
       'Google Play', 'Razorpay']) {
       expect(text).toContain(name)
     }
-    // The licence is no longer read by an AI, and the chat's files and the emails say how long they are kept
-    expect(text).not.toContain('Anthropic')
+    // The AI check of cards' pictures and words is named; the chat's files and the emails say how long they are kept
+    expect(text).toContain('Anthropic, a company in the USA, for an automatic check of the pictures and words you add to your cards')
     expect(text).toContain("Emails to our support are kept in our support mailbox (Gmail)")
     // Walk-ins' numbers: shown until 12 months after the last visit; online numbers while the account and a visit exist
     expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
     expect(text).not.toMatch(/only until the booking is over/)
-    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the photos and video, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
-    expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each barber's visits and recorded income.")
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the business registration answer and number, the photos and video, the cards, the ad and their pictures, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
+    expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each staff member's visits and recorded income.")
     expect(text).toContain("and when we send a thank-you for your salon to walk-ins who said yes:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
     expect(text).toContain('Payment records are kept for 8 years, as tax and company law require, then erased.')
@@ -351,10 +352,11 @@ describe('public pages', () => {
         await setLanguage(lang)
       })
       at('/privacy', <Privacy />)
-      // In the list of who gets data, right after OpenStreetMap
+      // In the list of who gets data, after OpenStreetMap and the AI check
       const item = screen.getByText(privacy.shareWhatsApp)
       expect(item.tagName).toBe('LI')
-      expect(item.previousElementSibling).toHaveTextContent(privacy.shareOsm)
+      expect(item.previousElementSibling).toHaveTextContent(privacy.shareAi)
+      expect(item.previousElementSibling?.previousElementSibling).toHaveTextContent(privacy.shareOsm)
       expect(screen.getByText(privacy.collectWork)).toBeInTheDocument()
       const keep = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').startsWith(privacy.keepClose.split('{tab}')[0]))
       expect(keep).toBeInTheDocument()

@@ -101,7 +101,7 @@
   "newReply": "புதிய பதில்",
   "howToTitle": "எப்படிச் செய்வது…?",
   "searchLabel": "பதில்களில் தேடுங்கள்",
-  "searchPlaceholder": "எ.கா. விலை, விடுமுறை, பார்பர்",
+  "searchPlaceholder": "எ.கா. விலை, விடுமுறை, ஸ்டாஃப்",
   "matchCount": {
     "one": "{count} பதில்",
     "other": "{count} பதில்கள்"
@@ -133,7 +133,7 @@
   "topicSubscription": "சப்ஸ்கிரிப்ஷன் மற்றும் பணம் கட்டுதல்",
   "topicServices": "சர்வீஸ்களும் விலைகளும்",
   "topicHours": "திறக்கும் நேரம்",
-  "topicBarbers": "பார்பர்கள்",
+  "topicBarbers": "ஸ்டாஃப்",
   "topicRules": "புக்கிங் விதிகள்",
   "topicDetails": "சலூன் விவரங்கள்",
   "topicPhotos": "போட்டோக்களும் வீடியோவும்",

@@ -41,13 +41,13 @@ test('a reassign the backend refuses for a field says why, not just "not valid"'
   api.approvedSalon()
   api.addBooking({ startsAt: minutesFromNow(20), serviceIds: ['v1'] })
   // The owner took Haircut off Imran on another phone after this screen loaded
-  api.failOnce.set('/reassign', { status: 400, code: 'VALIDATION_FAILED', message: 'Some fields are not valid', details: { staffId: "this barber doesn't do all of its services" } })
+  api.failOnce.set('/reassign', { status: 400, code: 'VALIDATION_FAILED', message: 'Some fields are not valid', details: { staffId: "this person doesn't do all of its services" } })
   await page.goto('/salon/day')
   await page.getByText('Riya Sharma').click()
-  await page.getByRole('button', { name: 'Give to another barber' }).click()
+  await page.getByRole('button', { name: 'Give to someone else' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Imran' }).click()
   await page.getByRole('button', { name: 'Give to Imran' }).click()
-  await expect(page.getByText("The barber: this barber doesn't do all of its services.")).toBeVisible()
+  await expect(page.getByText("The staff member: this person doesn't do all of its services.")).toBeVisible()
 })
 
 test('walk-in: services no barber does together, a service switched off meanwhile, a one-letter name', async ({ page, context, api }) => {
@@ -57,7 +57,7 @@ test('walk-in: services no barber does together, a service switched off meanwhil
   await page.getByLabel(/Beard trim/).check()
   api.staff[0].serviceIds = ['v1', 'v3']
   await page.getByLabel(/Haircut/).check()
-  await expect(page.getByText('No barber does all of these together.')).toBeVisible()
+  await expect(page.getByText('No one person does all of these together.')).toBeVisible()
 
   // The owner switches Hair colour off on another phone; when the app comes back to the front the services reload,
   // the choice drops it (Haircut and Beard trim stay ticked) and the barbers come back

@@ -54,7 +54,6 @@
   "birthdayAdd": "Add birthday",
   "birthdayRemove": "Remove birthday",
   "birthdayOnline": "Added by the customer. They get a birthday wish in the Clozest app.",
-  "birthdayWished": "Wished on {day}",
   "birthdaySheetTitle": "Birthday of {name}",
   "loyaltyLabel": "Loyalty",
   "loyaltyCount": "{count} of {every} visits",

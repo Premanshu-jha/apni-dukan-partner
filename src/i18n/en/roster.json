@@ -1,12 +1,12 @@
 {
-  "rowTitle": "Barbers' week",
+  "rowTitle": "Staff week",
   "rowSub": "Who works which day",
   "rowRequests": {"one": "1 leave request to answer", "other": "{count} leave requests to answer"},
-  "title": "Barbers' week",
+  "title": "Staff week",
   "range": "{from} – {to}",
   "off": "Off",
   "breaks": {"one": "1 break", "other": "{count} breaks"},
-  "busyHint": {"one": "{when} is your busiest time. Only 1 of your {total} barbers works then.", "other": "{when} is your busiest time. Only {count} of your {total} barbers work then."},
+  "busyHint": {"one": "{when} is your busiest time. Only 1 of your {total} staff works then.", "other": "{when} is your busiest time. Only {count} of your {total} staff work then."},
   "requestTitle": "{name} asks for leave",
   "requestDays": {"one": "{from} (1 day)", "other": "{from} to {to} ({count} days)"},
   "requestAsked": "Asked {day}",
@@ -24,5 +24,5 @@
   "askPastDay": "The first day can't be in the past.",
   "requestTakenBack": "Request taken back.",
   "waitingCard": {"one": "1 leave request is waiting for your answer.", "other": "{count} leave requests are waiting for your answer."},
-  "openWeek": "Open Barbers' week"
+  "openWeek": "Open Staff week"
 }
