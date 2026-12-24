@@ -5,15 +5,15 @@ import { expect, atSalon, test } from './helpers'
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString()
 const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString()
 
-test("a booking made at the salon's offer shows the full price struck through, so the offer price is charged", async ({ page, context, api }) => {
+test("a booking made at the salon's offer shows the offer price alone and says so, so it is charged", async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.addBooking({ startsAt: new Date(Date.now() + 2 * 3600_000).toISOString(), offerPercent: 20 })
   await page.goto('/salon/bookings')
   const card = page.getByRole('button', { name: /Riya Sharma/ }).first()
-  await expect(card).toContainText('₹200')
   await expect(card).toContainText('₹160')
   await expect(card).toContainText('offer price')
-  await expect(card.locator('s')).toHaveText(/₹200/)
+  await expect(card).not.toContainText('₹200')
+  await expect(card.locator('s')).toHaveCount(0)
 })
 
 test('the price stays visible on a card with many services; the barber is named in Coming up', async ({ page, context, api }) => {

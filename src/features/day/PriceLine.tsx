@@ -3,8 +3,8 @@ import { rupees } from '../../lib/money'
 import type { totalPaise } from './status'
 
 /**
- * The price of an appointment, with the full price struck through when the salon's offer applied ("₹300 ₹240 offer"),
- * so whoever takes the money charges the offer price.
+ * The price of an appointment ("₹240 · offer price"), so whoever takes the money charges it. A full price is crossed
+ * out only for a loyalty reward.
  */
 export function PriceLine({ total, className = '' }: { total: ReturnType<typeof totalPaise>; className?: string }) {
   const t = useT()
@@ -19,8 +19,9 @@ export function PriceLine({ total, className = '' }: { total: ReturnType<typeof 
           <span className="sr-only">{t('day.srNow')} </span>
         </>
       )}
-      <span className={total.listPaise != null ? 'font-semibold text-accent' : 'text-muted'}>{rupees(total.paise, total.from)}</span>
-      {total.listPaise != null && <span className="text-accent"> · {t('day.offerPrice')}</span>}
+      <span className={total.listPaise != null || total.offer ? 'font-semibold text-accent' : 'text-muted'}>{rupees(total.paise, total.from)}</span>
+      {total.offer && <span className="text-accent"> · {t('day.offerPrice')}</span>}
+      {total.booked && <span className="text-muted"> · {t('day.bookedPrice')}</span>}
     </span>
   )
 }
