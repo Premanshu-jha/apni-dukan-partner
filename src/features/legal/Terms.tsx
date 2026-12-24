@@ -3,7 +3,7 @@ import { BUSINESS, planPrice } from '../../lib/business'
 import { useT } from '../../i18n'
 import { LegalPage, Section } from './LegalPage'
 
-/** The terms of service for salons: owners, helpers and barbers using the partner app. */
+/** The terms of service for salons: owners, helpers and staff using the partner app. */
 export function Terms() {
   const t = useT()
   return (
@@ -31,7 +31,7 @@ export function Terms() {
             photos, video and any documents you give must be true and your salon's own.
           </li>
           <li>
-            The owner decides who helps run the salon in the app (helpers and barbers) and is responsible for what they
+            The owner decides who helps run the salon in the app (helpers and staff) and is responsible for what they
             do in it.
           </li>
         </ul>
@@ -45,7 +45,8 @@ export function Terms() {
           <li>
             You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When
             your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your
-            customers who use it.
+            customers who use it. Messages about your offers go in the Clozest app between 9 AM and 9 PM, at most one a
+            week to each customer. Customers can stop your salon&apos;s messages, and we don&apos;t tell you who.
           </li>
         </ul>
       </Section>

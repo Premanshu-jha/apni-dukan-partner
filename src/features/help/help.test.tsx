@@ -72,7 +72,7 @@ describe('where Help goes', () => {
 
   it('knows each screen by its address (a kirana\'s too), and which are help screens', () => {
     expect(topicFor('/salon/walk-in')).toBe('Walk-in')
-    expect(topicFor('/setup/staff/s1')).toBe('Barbers')
+    expect(topicFor('/setup/staff/s1')).toBe('Staff')
     expect(topicFor('/register')).toBe('Registering: salon details')
     // A kirana registering: a shop's details, never a salon's
     expect(topicFor('/register', 'KIRANA')).toBe('Registering: shop details')
@@ -185,6 +185,11 @@ describe('the how-to answers', () => {
     } finally {
       state.kirana = false
     }
+  })
+
+  it('search still finds by "barber" the articles that say it no longer', () => {
+    const found = HOWTOS.filter((h) => matches('barber', h.find ?? '')).map((h) => h.id)
+    expect(found).toEqual(expect.arrayContaining(['addBarbers', 'barberHours', 'inviteBarber', 'reassign', 'leave']))
   })
 
   it('search finds every typed word, in any order and case, in Indian scripts too', () => {

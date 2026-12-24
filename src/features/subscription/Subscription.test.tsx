@@ -446,7 +446,7 @@ describe('the subscription page', () => {
     state.role = 'HELPER'
     state.sub = sub({ canPay: false })
     const { unmount } = show(<SubscriptionPage />)
-    expect(screen.getByText('Only the owner (Ramesh) pays and chooses the plan. Helpers and barbers pay nothing.')).toBeInTheDocument()
+    expect(screen.getByText('Only the owner (Ramesh) pays and chooses the plan. Staff and helpers pay nothing.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
     unmount()
     state.role = 'OWNER'

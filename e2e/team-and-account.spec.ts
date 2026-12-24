@@ -185,7 +185,7 @@ test('More shows the whole salon as registered, with Edit, the pin and the code 
 test('a barber sees the salon card without the owner’s papers or Edit', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'BARBER')
   await page.goto('/more')
-  await expect(page.getByText('· You are the barber')).toBeVisible()
+  await expect(page.getByText('· Customers can book you')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Edit salon details' })).toHaveCount(0)
   await expect(page.getByText(/trade licence/i)).toHaveCount(0)
 })

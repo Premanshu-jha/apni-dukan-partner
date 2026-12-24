@@ -162,11 +162,11 @@ test('You: help right under the salon card; the setup screens are in the Salon t
   await atSalon(page, context, api)
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByText('Need help?')).toBeInViewport()
-  for (const name of ['Services and prices', 'Opening hours', 'Barbers']) {
+  for (const name of ['Services and prices', 'Opening hours', 'Staff']) {
     await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toHaveCount(0)
   }
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Barbers \d/, /\/setup\/staff$/]] as const) {
+  for (const [name, url] of [[/^Services and prices/, /\/setup\/services$/], [/^Opening hours/, /\/setup\/hours$/], [/^Staff \d/, /\/setup\/staff$/]] as const) {
     await page.getByRole('link', { name }).click()
     await expect(page).toHaveURL(url)
     await page.goBack()
@@ -181,7 +181,7 @@ test('More for a barber: no setup links (he can\'t open them)', async ({ page, c
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByText('Need help?')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Services and prices', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Barbers', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Staff', exact: true })).toHaveCount(0)
 })
 
 test('offline: the error says so and still offers support', async ({ page, context, api }) => {
@@ -260,7 +260,7 @@ test('the New service and New barber sheets have their own Help; with something 
   await page.getByRole('button', { name: '+ Add a service' }).click()
   const sheet = page.getByRole('dialog')
   // Minutes says what it is for
-  await expect(sheet.getByText('How long one customer takes. The barber is kept free for them that long.')).toBeVisible()
+  await expect(sheet.getByText('How long one customer takes. That time is kept free for them.')).toBeVisible()
   await sheet.getByLabel('Name').fill('Head massage')
   const asked = nextDialog(page, false)
   await sheet.getByRole('link', { name: 'Help' }).click()
@@ -273,7 +273,7 @@ test('the New service and New barber sheets have their own Help; with something 
 
   // Nothing typed: straight there
   await page.goto('/setup/staff')
-  await page.getByRole('button', { name: '+ Add a barber' }).click()
+  await page.getByRole('button', { name: '+ Add staff' }).click()
   let dialogs = 0
   page.on('dialog', (d) => {
     dialogs++

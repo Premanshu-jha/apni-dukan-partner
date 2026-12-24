@@ -343,17 +343,17 @@ describe('a live salon customers can’t book yet', () => {
   it('no barber with hours: to the barbers', () => {
     state.staff = [barber({ hours: [] })]
     show()
-    expect(screen.getByText(/give a barber his services and weekly hours/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Set up barbers' })).toHaveAttribute('href', '/setup/staff')
+    expect(screen.getByText(/give someone their services and weekly hours/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Set up staff' })).toHaveAttribute('href', '/setup/staff')
   })
 
   it('a helper or barber is told to ask the owner (only he edits the setup)', () => {
     state.staff = []
     state.role = 'HELPER'
     show()
-    expect(screen.getByText(/add your barbers\./)).toBeInTheDocument()
+    expect(screen.getByText(/add your staff\./)).toBeInTheDocument()
     expect(screen.getByText('Ask Ravi Kumar to set this up. You can still share the link now.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Set up barbers' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Set up staff' })).toBeNull()
   })
 
   it('says nothing until both lists are in', () => {

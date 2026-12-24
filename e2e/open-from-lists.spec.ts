@@ -36,7 +36,7 @@ test('new hours that strand a booking list it, and its link opens it on the boar
   await page.goto('/setup/staff/st1')
   await page.getByRole('button', { name: `Remove ${weekdayOf(day)} shift` }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()
-  await expect(page.getByText("Some of his upcoming bookings wouldn't fit any more.", { exact: false })).toBeVisible()
+  await expect(page.getByText("Some upcoming bookings wouldn't fit any more.", { exact: false })).toBeVisible()
   await expect(page.getByText('1 booking is in the way')).toBeVisible()
   const link = page.getByRole('link', { name: /6:00 PM–6:30 PM/ })
   await link.click()

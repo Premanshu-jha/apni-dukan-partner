@@ -43,8 +43,8 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   api.staff = []
   await page.goto('/salon/day')
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
-  await page.getByRole('link', { name: 'Add your barbers' }).click()
-  await page.getByRole('button', { name: '+ Add a barber' }).click()
+  await page.getByRole('link', { name: 'Add your staff' }).click()
+  await page.getByRole('button', { name: '+ Add staff' }).click()
   await page.getByLabel('Name').fill('Ravi')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page).toHaveURL(/\/setup\/staff\/st\d+$/)
@@ -67,10 +67,10 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   expect(hours.hours).toHaveLength(12)
   expect(hours.hours[0]).toEqual({ weekday: 1, start: '10:00', end: '14:00' })
 
-  await page.getByLabel('His mobile number').fill('90000 00009')
-  await page.getByRole('button', { name: 'Invite him to sign in' }).click()
-  await expect(page.getByText("Invitation sent. He'll see it in the Clozest Partner app when he signs in with this number.")).toBeVisible()
-  await expect(page.getByText('Invited: +91 90000 00009, waiting for him to accept', { exact: false })).toBeVisible()
+  await page.getByLabel('Mobile number').fill('90000 00009')
+  await page.getByRole('button', { name: 'Invite to sign in' }).click()
+  await expect(page.getByText("Invitation sent. Ravi sees it in the Clozest Partner app after signing in with this number.")).toBeVisible()
+  await expect(page.getByText('Invited: +91 90000 00009, not accepted yet', { exact: false })).toBeVisible()
   expect(api.calls.find((c) => c.path.endsWith('/login'))!.body).toEqual({ phone: '9000000009' })
 
   // Customers can book now: the needed steps are gone (the first-time tips come first, then only good-to-do steps)
@@ -90,7 +90,7 @@ test('two people editing a barber: the stale save says so and the next one works
   await page.getByLabel('Name').fill('Ravi K')
   api.staff[0].version = 7 // someone else saved meanwhile
   await page.getByRole('button', { name: 'Save name' }).click()
-  await expect(page.getByText('Someone changed this barber meanwhile')).toBeVisible()
+  await expect(page.getByText('Someone changed this page meanwhile')).toBeVisible()
   await expect(page.getByLabel('Name')).toHaveValue('Ravi K')
   await page.getByRole('button', { name: 'Save name' }).click()
   await expect(page.getByText('Saved.')).toBeVisible()

@@ -24,6 +24,8 @@ export interface HowTo {
    * exactly what the button says, in every language, even after a button is renamed. {name} in them is the salon's.
    */
   words?: Record<string, string>
+  /** Words people still search with that the answer no longer says (not shown) */
+  find?: string
 }
 
 const ALL = ['OWNER', 'HELPER', 'BARBER'] as const
@@ -41,18 +43,18 @@ export const GROUPS: readonly HowToGroup[] = ['setup', 'day', 'customers', 'acco
 export const HOWTOS: readonly HowTo[] = [
   { id: 'services', group: 'setup', roles: OWNER_HELPER, to: '/setup/services', ownerChanges: true,
     words: { salon: TAB_SALON, services: 'setup.servicesTitle', add: 'setup.addService', save: 'common.save' } },
-  { id: 'hours', group: 'setup', roles: OWNER_HELPER, to: '/setup/hours', ownerChanges: true,
+  { id: 'hours', find: 'barber barbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/hours', ownerChanges: true,
     words: { salon: TAB_SALON, hours: 'setup.hoursTitle', save: 'setup.saveSalonHours' } },
   { id: 'closedDays', group: 'setup', roles: OWNER, to: '/salon/closures',
     words: { salon: TAB_SALON, closed: 'profile.linkClosures', closeOn: 'day.closeSalonOn', openAgain: 'day.openAgain' } },
-  { id: 'addBarbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/staff', ownerChanges: true,
+  { id: 'addBarbers', find: 'barber barbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/staff', ownerChanges: true,
     words: { salon: TAB_SALON, barbers: 'setup.barbersTitle', add: 'setup.addBarber', addMe: 'setup.addMe' } },
-  { id: 'barberHours', group: 'setup', roles: OWNER_HELPER, to: '/setup/staff', ownerChanges: true,
+  { id: 'barberHours', find: 'barber barbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/staff', ownerChanges: true,
     words: {
       salon: TAB_SALON, barbers: 'setup.barbersTitle', weekly: 'setup.weeklyHours', useSalon: 'setup.useSalonHours',
-      saveHours: 'setup.saveBarberHours', services: 'setup.servicesHeDoes', saveServices: 'setup.saveServices',
+      saveHours: 'setup.saveBarberHours', services: 'setup.servicesHeading', saveServices: 'setup.saveServices',
     } },
-  { id: 'inviteBarber', group: 'setup', roles: OWNER, to: '/setup/staff',
+  { id: 'inviteBarber', find: 'barber barbers', group: 'setup', roles: OWNER, to: '/setup/staff',
     words: { salon: TAB_SALON, barbers: 'setup.barbersTitle', signIn: 'setup.hisSignIn', invite: 'setup.inviteHim' } },
   { id: 'inviteHelper', group: 'setup', roles: OWNER, to: '/team',
     words: { salon: TAB_SALON, team: 'setup.rowTeam', invite: 'team.inviteHelper', send: 'team.sendInvitation' } },
@@ -64,18 +66,18 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'notifications', group: 'day', roles: ALL, to: '/more',
     words: { more: TAB_MORE, today: TAB_TODAY, row: 'profile.bookingNotifications', turnOn: 'day.alertsTurnOn' } },
   { id: 'startCode', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, start: 'day.start' } },
-  { id: 'walkIn', group: 'day', roles: ALL, to: '/salon/walk-in',
+  { id: 'walkIn', find: 'barber barbers', group: 'day', roles: ALL, to: '/salon/walk-in',
     words: { today: TAB_TODAY, add: 'day.addWalkIn', salon: TAB_SALON, team: 'setup.rowTeam' } },
   { id: 'doneEarly', group: 'day', roles: ALL, to: '/salon/day',
     words: { today: TAB_TODAY, doneEarly: 'day.doneEarly', noShow: 'day.markNoShow' } },
-  { id: 'reassign', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
+  { id: 'reassign', find: 'barber barbers', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
     words: { today: TAB_TODAY, give: 'day.giveToAnother', cancel: 'day.cancelBooking' } },
   { id: 'pause', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
     words: { today: TAB_TODAY, pause: 'day.pauseLink', hour: 'day.pauseHour', rest: 'day.pauseToday', tomorrow: 'day.pauseTomorrow', resume: 'day.resume' } },
   // A barber's break is added from his own column on Today (the break screen needs to know it's his)
-  { id: 'breaks', group: 'day', roles: ALL, to: (role) => (role === 'BARBER' ? '/salon/day' : '/salon/time-off'),
+  { id: 'breaks', find: 'barber barbers', group: 'day', roles: ALL, to: (role) => (role === 'BARBER' ? '/salon/day' : '/salon/time-off'),
     words: { today: TAB_TODAY, add: 'day.addBreak', save: 'day.saveBreak' } },
-  { id: 'leave', group: 'day', roles: OWNER, to: '/salon/time-off',
+  { id: 'leave', find: 'barber barbers', group: 'day', roles: OWNER, to: '/salon/time-off',
     words: { today: TAB_TODAY, add: 'day.addBreak', leave: 'day.leaveWholeDays', save: 'day.saveLeave' } },
 
   { id: 'offers', group: 'customers', roles: OWNER_HELPER, to: '/salon/offers', ownerChanges: true,
@@ -87,7 +89,7 @@ export const HOWTOS: readonly HowTo[] = [
     words: { salon: TAB_SALON, share: 'share.moreLink', whatsapp: 'share.whatsapp', poster: 'share.download' } },
   { id: 'customersSee', group: 'customers', roles: ALL, to: '/salon/info', words: { info: 'setup.infoTitle', salon: TAB_SALON } },
 
-  { id: 'subscription', group: 'account', roles: ALL, to: '/subscription',
+  { id: 'subscription', find: 'barber barbers', group: 'account', roles: ALL, to: '/subscription',
     words: { more: TAB_MORE, subscription: 'profile.subscription', autoPay: 'subscription.setUpAutoPay' } },
   { id: 'details', group: 'account', roles: OWNER, to: '/setup/details',
     words: { salon: TAB_SALON, details: 'setup.rowDetails', edit: 'common.edit', more: TAB_MORE } },
@@ -112,7 +114,7 @@ export const HOWTOS: readonly HowTo[] = [
 export const EARLY_HOWTOS: readonly HowTo[] = [
   { id: 'regVideo', group: 'registering', roles: ALL, to: '/register/photos' },
   { id: 'regPin', group: 'registering', roles: ALL, to: '/register', words: { useLocation: 'register.useMyLocation' } },
-  { id: 'regAfter', group: 'registering', roles: ALL, to: '/register/review' },
+  { id: 'regAfter', find: 'barber barbers', group: 'registering', roles: ALL, to: '/register/review' },
   { id: 'regSentBack', group: 'registering', roles: ALL, to: '/register/review', words: { review: 'register.reviewTitle' } },
   { id: 'joinWhere', group: 'joining', roles: ALL, to: '/', words: { accept: 'shop.accept' } },
   { id: 'joinWrong', group: 'joining', roles: ALL, to: '/', words: { leave: 'profile.leaveShop', more: TAB_MORE } },

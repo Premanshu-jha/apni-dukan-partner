@@ -33,7 +33,7 @@ export function catalogRows(catalog: CatalogService[], have: ServiceItem[]): Row
       key: `c-${c.name.replace(/[^a-z0-9]/gi, '-')}`,
       ticked: false,
       custom: false,
-      form: { name: c.name, minutes: String(c.durationMinutes), rupees: '', from: false, returnDays: String(c.returnAfterDays) },
+      form: { name: c.name, minutes: String(c.durationMinutes), rupees: '', from: c.priceIsFrom === true, returnDays: String(c.returnAfterDays) },
     }))
 }
 
@@ -228,7 +228,7 @@ export function RegisterServices() {
                   checked={r.ticked}
                   onChange={(e) => change(r.key, (x) => ({ ...x, ticked: e.target.checked }))}
                 />
-                <ServiceIcon icon={pickedIcon(r.form)} size={22} className="text-link" />
+                <ServiceIcon service={{ name: r.form.name, icon: pickedIcon(r.form) }} size={22} className="text-link" />
                 <span className="font-semibold">{serviceName(r.form.name)}</span>
               </label>
             )}
@@ -245,6 +245,12 @@ export function RegisterServices() {
                 <Field id={`${r.key}-min`} label={t('register.minutesLabel')} aria-label={r.form.name.trim() ? t('register.minutesOf', { name: r.form.name.trim() }) : t('register.minutesOfNew')} inputMode="numeric" value={r.form.minutes} onChange={(e) => setField(r.key, 'minutes', e.target.value.replace(/\D/g, ''))} />
                 <Field id={`${r.key}-back`} label={t('register.backInLabel')} aria-label={r.form.name.trim() ? t('register.backInOf', { name: r.form.name.trim() }) : t('register.backInOfNew')} inputMode="numeric" value={r.form.returnDays} onChange={(e) => setField(r.key, 'returnDays', e.target.value.replace(/\D/g, ''))} />
               </div>
+            )}
+            {(r.ticked || r.custom) && (
+              <label className="mt-2 flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand" checked={r.form.from} onChange={(e) => setField(r.key, 'from', e.target.checked)} />
+                {t('setup.priceFrom')}
+              </label>
             )}
           </li>
         ))}

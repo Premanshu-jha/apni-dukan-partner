@@ -101,7 +101,7 @@
   "newReply": "New reply",
   "howToTitle": "How do I…?",
   "searchLabel": "Search the answers",
-  "searchPlaceholder": "e.g. price, holiday, barber",
+  "searchPlaceholder": "e.g. price, holiday, staff",
   "matchCount": {
     "one": "{count} answer",
     "other": "{count} answers"
@@ -133,7 +133,7 @@
   "topicSubscription": "Subscription and paying",
   "topicServices": "Services and prices",
   "topicHours": "Opening hours",
-  "topicBarbers": "Barbers",
+  "topicBarbers": "Staff",
   "topicRules": "Booking rules",
   "topicDetails": "Salon details",
   "topicPhotos": "Photos and video",

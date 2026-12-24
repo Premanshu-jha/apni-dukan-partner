@@ -45,7 +45,7 @@ test('a barber works his own bookings only', async ({ page, context, api }) => {
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByRole('link', { name: /Call/ })).toBeHidden()
   await expect(sheet.getByRole('button', { name: /Cancel booking/ })).toBeHidden()
-  await expect(sheet.getByRole('button', { name: 'Give to another barber' })).toBeHidden()
+  await expect(sheet.getByRole('button', { name: 'Give to someone else' })).toBeHidden()
   await sheet.getByRole('button', { name: 'Start' }).click()
   await expect(sheet.getByRole('button', { name: /start anyway/ })).toBeHidden()
 })
@@ -98,7 +98,7 @@ test('give a booking to another barber, and cancel one with a reason the custome
   await page.goto('/salon/day')
 
   await page.getByText('Riya Sharma').click()
-  await page.getByRole('button', { name: 'Give to another barber' }).click()
+  await page.getByRole('button', { name: 'Give to someone else' }).click()
   api.failOnce.set('/reassign', { status: 409, code: 'BARBER_BUSY', message: 'Imran is busy at that time.' })
   const sheet = page.getByRole('dialog')
   await sheet.getByRole('button', { name: 'Imran' }).click()
@@ -106,19 +106,19 @@ test('give a booking to another barber, and cancel one with a reason the custome
   await expect(page.getByText('Imran is busy at that time.')).toBeVisible()
   // Still on the choice, to try again
   await page.getByRole('button', { name: 'Give to Imran' }).click()
-  await expect(page.getByText('Given to another barber.')).toBeVisible()
+  await expect(page.getByText('Given to someone else.')).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
 
   await page.getByText('Arjun').click()
   await page.getByRole('button', { name: 'Cancel booking' }).click()
   const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel booking' })
   await expect(cancel).toBeDisabled()
-  await page.getByLabel('Reason (sent to the customer)').fill('Barber is unwell today')
+  await page.getByLabel('Reason (sent to the customer)').fill('Our staff member is unwell today')
   await cancel.dblclick()
   await expect(page.getByText('Cancelled. The customer has been told.')).toBeVisible()
   const cancels = api.calls.filter((c) => c.path.endsWith('/cancel'))
   expect(cancels).toHaveLength(1)
-  expect(cancels[0].body).toEqual({ reason: 'Barber is unwell today' })
+  expect(cancels[0].body).toEqual({ reason: 'Our staff member is unwell today' })
 })
 
 test('the customer cancelled while the sheet was open: the refusal is shown and the day reloads', async ({ page, context, api }) => {

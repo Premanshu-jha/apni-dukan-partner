@@ -2,7 +2,7 @@ import './clock'   // the fixed clock first, before anything here reads the time
 import { KiranaMock } from './kiranaMock'
 import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
-import { dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
+import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -143,12 +143,26 @@ export const SERVICES = [
 ]
 
 /** GET /salon/service-catalog (ServiceCatalog), the first few. */
+/** GET /salon/dashboard/free-days: the sample, every day free. */
+export function freeDaysSample(shopId: string) {
+  const { today } = calendar()
+  const day = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+  const one = (kind: string, n: number, from: string | null = null, until: string | null = null) =>
+    ({ kind, date: day(n), from, until, free: true, link: `/salons/${shopId}?day=${day(n)}` })
+  return { takingBookings: true, days: [one('TODAY', 0), one('TOMORROW', 1), one('EMPTIEST', 7, '10:00', '12:00')] }
+}
+
 export const CATALOG = [
   { name: 'Haircut', durationMinutes: 30, returnAfterDays: 21 },
   { name: 'Beard trim', durationMinutes: 15, returnAfterDays: 7 },
   { name: 'Clean shave', durationMinutes: 20, returnAfterDays: 7 },
   { name: 'Hair wash', durationMinutes: 15, returnAfterDays: 0 },
   { name: 'Facial', durationMinutes: 45, returnAfterDays: 30 },
+  // Part B's four (priceIsFrom); the backend orders the list by the salon's kind
+  { name: 'Make-up', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Bridal make-up', durationMinutes: 180, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Mehendi', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Saree draping', durationMinutes: 30, returnAfterDays: 0, priceIsFrom: false },
 ]
 
 /** SalonSetupService.hoursVersion: the week itself, in minutes. */
@@ -362,8 +376,28 @@ export class MockApi {
     const inEffect = (this.subscription ? this.plansView().plan : 'START') as DashboardState['plan']
     return { ...this.dashboard, plan: this.dashboard.plan ?? inEffect }
   }
+  /** The owner's answer about the business registration; kind null: not answered yet. */
+  registrationAnswer: { kind: string | null; number: string | null } = { kind: 'NONE', number: null }
+  /** An older backend: /salon/registration is 404. */
+  registrationMissing = false
+  /** "Not sure", asked again after 30 days: waiting, with the old answer still kept */
+  registrationAskAgain = false
+  private registrationView() {
+    const { kind, number } = this.registrationAnswer
+    const withNumber = ['GST', 'UDYAM', 'COMPANY']
+    return {
+      waiting: kind === null || this.registrationAskAgain, kind, number, answeredAt: kind ? '2026-12-23T06:30:00Z' : null, askAgainAt: null,
+      shown: { paper: kind === null || kind === 'NOT_SURE' ? 'NOT_TOLD' : kind === 'NONE' ? 'NONE_GIVEN' : kind, ...(number ? { number } : {}) },
+      choices: ['GST', 'UDYAM', 'COMPANY', 'TRADE_LICENCE', 'SHOP_REGISTRATION', 'NONE', 'NOT_SURE']
+        .map((k) => ({ kind: k, numberShown: withNumber.includes(k), holdsPan: k === 'GST' })),
+    }
+  }
   /** GET /salon/dashboard answers 500 while set. */
   dashboardDown = false
+  /** New on Clozest's list (NewCustomers), latest first. */
+  newCustomers: Json[] = []
+  /** GET /salon/dashboard/free-days; null: today, tomorrow and the next quiet time, all free. */
+  freeDays: Json | null = null
   /** The salon's own lines in its in-app come-back reminders and birthday wishes (salon_message_lines). */
   messageLines: { comeBack: string | null; birthday: string | null } = { comeBack: null, birthday: null }
   /** Offers (OwnerOffer rows, newest first) and how many past customers would get the message (RECIPIENTS) */
@@ -381,6 +415,28 @@ export class MockApi {
   /** The owner's answer to that card. */
   googleAnswer: string | null = null
   offerCustomers = 3
+  /** A message held for later goes at this time (null: now); `offersOld`: a backend that sends no `message` */
+  offerMessageAt: string | null = null
+  offersOld = false
+  /** Nothing goes, for this reason (OVER_BEFORE: the offer ends before the message could) */
+  offerWhy: string | null = null
+  /** Another offer of his has its message first */
+  offerAfterAnother = false
+
+  /** The `message` of an offer preview or an offer, as the part B contract (with its Changes) words it. */
+  private offerMessage(lowerServices: number) {
+    const after = this.offerAfterAnother
+    const goes = !this.offerWhy && lowerServices > 0 && this.offerCustomers > 0
+    const now = this.offerMessageAt === null
+    const at = goes ? (this.offerMessageAt ?? new Date().toISOString()) : null
+    const n = this.offerCustomers
+    // A private choice: the backend sends it rounded down (5, 10, 20, 30…)
+    const customers = !goes || after ? null : n < 5 ? { count: null, fewerThan5: true } : { count: n < 10 ? 5 : Math.floor(n / 10) * 10, fewerThan5: false }
+    return {
+      preview: { goes, now: goes && now, at, customers, afterAnother: after, why: goes ? null : (this.offerWhy ?? (lowerServices ? 'NO_CUSTOMERS' : 'NOTHING_LOWER')) },
+      offer: { state: !goes ? 'NONE' : now && !after ? 'SENT' : 'WAITING', at, customers, afterAnother: after },
+    }
+  }
   ratingSummary: Json = { count: 0, average: null, tags: [] }
   appointments: Json[] = []
   members: Json[] = []
@@ -2560,13 +2616,15 @@ export class MockApi {
       if ('err' in checked) return fail(...checked.err)
       const { percentShown, lowerServices } = checked
       const customers = lowerServices ? this.offerCustomers : 0
-      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers, percentShown, lowerServices })
+      const message = this.offersOld ? null : this.offerMessage(lowerServices)
+      if (p === '/salon/offers/preview') return ok(200, { services: checked.priced, customers, percentShown, lowerServices, ...(message && { message: message.preview }) })
       const offer = {
         offer: { id: `of${++this.n}`, percentOff: body.percentOff, allServices: checked.all, serviceIds: checked.all ? [] : [...body.serviceIds].sort(), startsOn: body.startsOn, endsOn: body.endsOn, from: body.from ?? null, until: body.until ?? null,
           percentShown, lower: lowerServices > 0, prices: (checked.priced as { offerPrice: Json; pricePaise: number; offerPricePaise: number }[]).filter((s) => s.offerPricePaise < s.pricePaise).map((s) => s.offerPrice) },
         createdAt: new Date().toISOString(),
         endedAt: null,
         notified: customers,
+        ...(message && { message: message.offer }),
         bookings: 0,
       }
       this.offers.unshift(offer)
@@ -2633,6 +2691,36 @@ export class MockApi {
       const view = incomeYearView(this.dashboardState(), asked === null ? null : Number(asked))
       return ok(view.status, view.body)
     }
+    // Part B: who is new this month or last (30 a page, latest first), and the days whose free times can be shared
+    if (p === '/salon/dashboard/new-customers' && method === 'GET') {
+      if (!owner) return notAllowed()
+      const thisMonth = calendar().thisMonth
+      const month = url.searchParams.get('month') ?? thisMonth
+      const before = new Date(`${thisMonth}-15T00:00:00Z`)
+      before.setUTCMonth(before.getUTCMonth() - 1)
+      if (month !== thisMonth && month !== before.toISOString().slice(0, 7)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { month: 'this month or the one before' })
+      const all = this.newCustomers.filter((c) => (c.at as string).startsWith(month))
+      const after = url.searchParams.get('afterStart')
+      const from = after ? all.findIndex((c) => c.id === url.searchParams.get('afterId')) + 1 : 0
+      return ok(200, { month, thisMonth, more: all.length > from + 30, customers: all.slice(from, from + 30) })
+    }
+    if (p === '/salon/dashboard/free-days' && method === 'GET') {
+      if (!owner) return notAllowed()
+      return ok(200, this.freeDays ?? freeDaysSample('shop-1'))
+    }
+    if (p === '/salon/registration' && !this.registrationMissing) {
+      if (!owner) return notAllowed()
+      if (this.shop?.status !== 'APPROVED') return fail(409, 'SALON_NOT_LIVE', 'You can answer this once your salon is live.')
+      if (method === 'PUT') {
+        const sent = req.postDataJSON() as { kind: string; number?: string }
+        const needs = ['GST', 'UDYAM', 'COMPANY'].includes(sent.kind)
+        const number = needs ? (sent.number ?? '').replace(/[\s]/g, '').toUpperCase() : null
+        if (needs && !number) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is needed' })
+        if (needs && number!.length < 8) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { number: 'is not a valid number; check for a typo' })
+        this.registrationAnswer = { kind: sent.kind, number }
+      }
+      return ok(200, this.registrationView())
+    }
     if (p === '/salon/dashboard' && method === 'GET') {
       if (!owner) return notAllowed()
       if (this.dashboardDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
@@ -2640,6 +2728,7 @@ export class MockApi {
       // With dueCustomerIds set, the Due card is built from the same people as the DUE list (as the backend shares
       // one rule): its count, and the first 4 with their Customers ids, latest visit first as the list
       const body = view.body as Json
+      if (view.status === 200 && !this.registrationMissing) body.registrationWaiting = this.registrationAnswer.kind === null
       if (view.status === 200 && this.dueCustomerIds.length > 0 && body.due) {
         const dueOn = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
         const people = this.customers.filter((c) => this.dueCustomerIds.includes(c.id as string))

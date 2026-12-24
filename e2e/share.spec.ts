@@ -176,9 +176,9 @@ test('live but no barber with hours: customers can’t book yet, one tap to the 
   api.approvedSalon('OWNER')
   for (const s of api.staff) s.hours = []
   await page.goto('/salon/share')
-  await expect(page.getByText("Customers will see your salon but can't book yet: give a barber his services and weekly hours.")).toBeVisible()
+  await expect(page.getByText("Customers will see your salon but can't book yet: give someone their services and weekly hours.")).toBeVisible()
   await expect(page.getByRole('link', { name: 'Share on WhatsApp' })).toBeVisible()
-  await page.getByRole('link', { name: 'Set up barbers' }).click()
+  await page.getByRole('link', { name: 'Set up staff' }).click()
   await expect(page).toHaveURL(/\/setup\/staff$/)
 })
 

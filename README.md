@@ -862,6 +862,39 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — part B screens (23 December 2026)
+
+- **Make-up, Bridal make-up, Mehendi, Saree draping** on the ready list, in six languages, in the backend's order.
+  "Price can go up at the salon" starts ticked where the list says so and can be changed on every ticked row. Saree
+  draping has the general picture (the salon chair). Scenario rows SL1–SL2.
+- **Dashboard, New on Clozest this month:** who booked for the first time and came (with the list, this month and
+  last, 30 at a time), how many customers use Clozest, and the saved line, now in that card.
+- **Busy hours:** the next quiet time with **Share free times** (the salon's link for that day) and **Make an offer**
+  (day and hours filled in, 10%). Needs the part B backend; an older one keeps "Run an offer". Scenario rows NC1–NC4,
+  QT1–QT4.
+Business registration: a live salon's owner is asked on the Dashboard and can change it under Salon → Registration (GST, Udyam, company, trade licence, shop registration, none, not sure). It says before the number is typed that customers will see it. Hidden with a backend from before it.
+After the privacy review: no count of who gets Clozest's reminder, no "Wished on" on a customer's page, a closed day's next quiet time is named by its date, and "None of your customers use Clozest yet" at 0.
+
+### Unreleased — how many saved the salon (23 December 2026)
+
+- The Dashboard says how many people saved the salon, never who; under 5 there is no number. Needs the backend that
+  sends `saved` on `GET /salon/dashboard`; with an older one nothing shows.
+- The first-visit tip on Staff no longer says what the line under the title already says.
+  Scenario rows SD1–SD4.
+
+### Unreleased — "Staff" instead of "barber" (23 December 2026)
+
+So a parlour or a spa feels at home too. Words only: field names and the API are unchanged.
+
+- The app says **Staff** (a person: their name, or "someone") in all six languages; "Salon / barber shop" stays at
+  sign-up, which now asks "Do you serve customers here yourself?".
+- Staff and Team each open with one line saying who they are for. A staff member's page uses their name, and shows the
+  sign-in status on its own line.
+- Help search still finds the articles by "barber".
+- The privacy policy and Terms still say "barber": they change later, all at once.
+- The backend's own messages keep their words; the app's translations of them are keyed by those words. Scenario rows
+  ST1–ST6.
+
 ### Unreleased — the lowest price before an offer (needs backend `feat/part-a-2026-12`; the backend goes live first)
 
 - **Offer prices are compared only with the lowest price of the 30 days before the offer** (a rule from 1 January 2027).
@@ -2507,6 +2540,10 @@ First version, for salons:
 - Team: helpers and walk-in access. More: profile, notifications, help, sign out, leave the salon.
 - Messages inbox for salon and shop news; push opens only this app's pages.
 - Unit and end-to-end tests in CI, and the scenario list in `docs/scenarios.md`.
+- Offer messages (part B): the check before publishing says when the message goes (now, or 9 AM) and to how many
+  ("fewer than 5 customers, maybe none" below 5, else "30 or more": a rounded total), and always that nobody gets more than one offer message a week from the
+  salon; the offers list says waiting, sent or none. An older backend (no `message`) is worded as before. A price
+  changed after publishing shows a note on the offer: the offer price stays as it was fixed.
 - After the independent reviews: start-code errors as the backend sends them (tries left, lock), field reasons
   spelled out, walk-in keys kept after a lost answer, a failed re-check keeps the screen, every tab forgets the
   previous person, cleared date fields can't crash a screen (plus an error boundary), shifts till midnight, the

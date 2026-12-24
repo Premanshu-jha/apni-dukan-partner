@@ -1,5 +1,5 @@
 import type { ServiceIconName } from '../lib/serviceIcons'
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey, useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { api } from './client'
 import { isApiError } from './errors'
@@ -15,6 +15,8 @@ import type {
   CustomerVisitsPage,
   DashboardStatus,
   DashboardView,
+  FreeDays,
+  NewCustomersPage,
   OpenDay,
   RatingsPage,
   SalonHours,
@@ -27,7 +29,7 @@ import type {
   Settings,
   Shift,
   Staff,
-  WalkInOption, WalkInPrice,
+  WalkInOption, WalkInPrice, Registration
 } from './types'
 
 const S = '/api/v1/salon'
@@ -184,12 +186,44 @@ export function useCustomerVisits(id: string) {
   })
 }
 
+// ---------- the business registration (the owner, a live salon) ----------
+
+const registrationKey = ['salon', 'registration'] as const
+
+/** An older backend (404) or a salon not live yet (409): no data, so the row is left out. */
+export function useRegistration(enabled: boolean) {
+  return useQuery({
+    queryKey: registrationKey,
+    queryFn: () => api<Registration>('GET', `${S}/registration`),
+    enabled,
+    retry: false,
+  })
+}
+
+export function useSaveRegistration() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (answer: { kind: string; number?: string }) => api<Registration>('PUT', `${S}/registration`, { body: answer }),
+    onSuccess: (saved) => {
+      client.setQueryData(registrationKey, saved)
+      // The Dashboard's card that asks goes at once
+      void client.invalidateQueries({ queryKey: ['salon', 'dashboard'] })
+    },
+  })
+}
+
 // ---------- the Dashboard (the owner only) ----------
 
 export const dashboardApi = {
   status: () => api<DashboardStatus>('GET', `${S}/dashboard/status`),
   /** A calendar year's income (Pro, owner only; 409 PLAN_FEATURE without Pro). null: this year. */
   incomeYear: (year: number | null) => api<IncomeYearView>('GET', `${S}/dashboard/income-year${year ? `?year=${year}` : ''}`),
+  /** month: YYYY-MM (null: this month, or the one before); after: the last one of the page before. */
+  newCustomers: (month: string | null, after: AfterCursor | null) => {
+    const params = `${month ? `&month=${month}` : ''}${cursorQuery(after)}`
+    return api<NewCustomersPage>('GET', `${S}/dashboard/new-customers${params ? `?${params.slice(1)}` : ''}`)
+  },
+  freeDays: () => api<FreeDays>('GET', `${S}/dashboard/free-days`),
   /** week: a Monday (null: this week); month: YYYY-MM (null: this month). */
   view: (week: string | null, month: string | null) => {
     const params = [week ? `week=${week}` : '', month ? `month=${month}` : ''].filter(Boolean).join('&')
@@ -227,6 +261,24 @@ export function useDashboard(week: string | null, month: string | null) {
     refetchInterval: 5 * 60_000,
     placeholderData: keepPreviousData,
   })
+}
+
+/** New on Clozest: the month's list, 30 a page. */
+export function useNewCustomers(month: string | null) {
+  return useInfiniteQuery({
+    queryKey: ['salon', 'new-customers', month ?? 'this'] as const,
+    queryFn: ({ pageParam }) => dashboardApi.newCustomers(month, pageParam),
+    initialPageParam: null as AfterCursor | null,
+    getNextPageParam: (last) => {
+      const end = last.customers[last.customers.length - 1]
+      return last.more && end ? { afterStart: end.at, afterId: end.id } : undefined
+    },
+  })
+}
+
+/** Free days to share: always read fresh (bookings come and go). */
+export function useFreeDays() {
+  return useQuery({ queryKey: ['salon', 'free-days'] as const, queryFn: dashboardApi.freeDays, staleTime: 0 })
 }
 
 /**

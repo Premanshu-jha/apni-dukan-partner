@@ -83,7 +83,7 @@ test('a setup change (or an old cursor) brings the whole day back: everything is
   api.staff[0].name = 'Ravi Kumar'
   await refresh(page, api)
   expect(api.deltas.at(-1)!.full).toBe(true)
-  await expect(page.getByRole('group', { name: 'Show barber' }).getByRole('button', { name: 'Ravi Kumar' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Show one person' }).getByRole('button', { name: 'Ravi Kumar' })).toBeVisible()
 
   // The backend forgets cursors older than an hour: the whole day again, then deltas from the new seq
   api.wholeDayNext = true

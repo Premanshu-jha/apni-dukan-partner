@@ -3,12 +3,16 @@ import { Link, useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { offersApi, refreshOffers, useOffers, type OwnerOffer } from '../../api/offers'
 import { useServices } from '../../api/salon'
+import type { OfferMessage } from '../../api/offers'
+import type { ServiceItem as Service } from '../../api/types'
+import { rupees } from '../../lib/money'
+import { cardMessageText, endText, publishedText } from './messageText'
 import { useShop } from '../../api/shop'
 import { messageOf } from '../../api/errors'
 import { Banner, Button, Card, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { can } from '../../lib/roles'
 import { useLanguage, useT } from '../../i18n'
-import { offerPrices, offerTitle, offerWhat, offerWhen } from './offerText'
+import { offerPrice, offerPrices, offerTitle, offerWhat, offerWhen } from './offerText'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { OfferResultLine } from '../pro/OfferResult'
@@ -35,7 +39,10 @@ export function Offers() {
   const services = useServices()
   const owner = can(useShop().myRole).editSetup
   const location = useLocation()
-  const published = (location.state as { published?: number } | null)?.published
+  const state = location.state as { published?: number; message?: OfferMessage } | null
+  const published = state?.published
+  // An older backend's offers carry no message: its rules (the message straight away) are the ones then
+  const oldRules = !!offers.data?.length && offers.data.every((o) => !o.message)
   // Catalog names are shown in the app's language: worded again when it changes
   const language = useLanguage()
   const names = useMemo(
@@ -47,11 +54,13 @@ export function Offers() {
     <Page back={cameFrom(location, '/more')} title={t('offers.title')}>
       <FirstTimeHint screen="offers" text={owner ? t('guide.hintMakeOffer', { new: t('guide.quoted', { text: t('offers.newOffer') }) }) : t('guide.hintOffersHelper')} />
       <p className="text-sm text-muted">
-        {t('offers.intro')}
+        {t(oldRules ? 'offers.intro' : 'offers.msgIntro')}
       </p>
       {published !== undefined && (
         <Banner tone="good">
-          {published === 0 ? t('offers.publishedNoMessage') : t('offers.published', { count: published })}
+          {state?.message
+            ? publishedText(t, state.message)
+            : published === 0 ? t('offers.publishedNoMessage') : t('offers.published', { count: published })}
         </Banner>
       )}
       {owner && (
@@ -68,7 +77,7 @@ export function Offers() {
       ) : (
         <ul className="flex flex-col gap-2" aria-label={t('offers.title')}>
           {offers.data.map((o) => (
-            <OfferItem key={o.offer.id} o={o} names={names} owner={owner} />
+            <OfferItem key={o.offer.id} o={o} names={names} owner={owner} services={services.data ?? []} />
           ))}
         </ul>
       )}
@@ -80,7 +89,7 @@ export function Offers() {
   )
 }
 
-function OfferItem({ o, names, owner }: { o: OwnerOffer; names: Map<string, string>; owner: boolean }) {
+function OfferItem({ o, names, owner, services }: { o: OwnerOffer; names: Map<string, string>; owner: boolean; services: Service[] }) {
   const t = useT()
   const qc = useQueryClient()
   const [asking, setAsking] = useState(false)
@@ -123,8 +132,24 @@ function OfferItem({ o, names, owner }: { o: OwnerOffer; names: Map<string, stri
         <p className="text-sm">{offerPrices(o.offer) ?? offerWhat(o.offer, names)}</p>
         <p className="text-sm text-muted">{offerWhen(o.offer)}</p>
         <p className="text-sm text-muted">
-          {o.notified === 0 ? t('offers.noMessage') : t('offers.sentTo', { count: o.notified })} · {t('offers.bookings', { count: o.bookings })}
+          {o.message
+            ? cardMessageText(t, o.message)
+            : o.notified === 0 ? t('offers.noMessage') : t('offers.sentTo', { count: o.notified })} · {t('offers.bookings', { count: o.bookings })}
         </p>
+        {/* A price changed since publishing: the offer price was fixed then, so say what customers still see */}
+        {o.state !== 'ENDED' && !ended && o.offer.prices?.map((p) => {
+          const s = services.find((x) => x.id === p.serviceId && x.active)
+          if (!s || offerPrice(s.pricePaise, o.offer.percentOff) === p.offerPricePaise) return null
+          const values = { name: serviceName(s.name), price: rupees(s.pricePaise, s.priceIsFrom), offer: rupees(p.offerPricePaise, p.priceIsFrom) }
+          const line = p.lowestPricePaise == null
+            ? null
+            : t(p.lowestPeriod === 'BEFORE_OFFER' ? 'offers.lowestBefore' : 'offers.lowest30', { price: rupees(p.lowestPricePaise, p.lowestPriceIsFrom) })
+          return (
+            <p key={p.serviceId} className="rounded-xl bg-raised p-3 text-sm">
+              {line ? t('offers.msgPriceChangedSee', { ...values, line }) : t('offers.msgPriceChanged', values)}
+            </p>
+          )
+        })}
         {/* Pro: "Did my offer work?" on an ended offer (O01, O02) */}
         {o.state === 'ENDED' && <OfferResultLine offerId={o.offer.id} />}
         {owner && o.state !== 'ENDED' && !asking && (
@@ -146,7 +171,7 @@ function OfferItem({ o, names, owner }: { o: OwnerOffer; names: Map<string, stri
         )}
         {asking && (
           <div ref={question} tabIndex={-1} className="flex flex-col gap-2 outline-none" role="group" aria-label={t('offers.endQuestion')}>
-            <p className="text-sm">{t('offers.endExplain')}</p>
+            <p className="text-sm">{endText(t, o.message)}</p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="danger" busy={busy} onClick={end}>
                 {t('offers.endYes')}

@@ -24,6 +24,29 @@ export type OfferView = {
 
 export type OfferState = 'RUNNING' | 'UPCOMING' | 'ENDED'
 
+/** How many get, or got, the message: never a number below 5 (0 included). */
+export type MessageCount = { count: number | null; fewerThan5: boolean }
+
+/** When the message goes, as the preview says it. Missing from an older backend. */
+export type PreviewMessage = {
+  goes: boolean
+  now: boolean
+  at: string | null
+  customers: MessageCount | null
+  /** Another offer's message goes first; the same customers get that one */
+  afterAnother?: boolean
+  /** NOTHING_LOWER, OVER_BEFORE, NO_CUSTOMERS; any other value says nothing */
+  why: string | null
+}
+
+/** A published offer's message. Missing from an older backend. */
+export type OfferMessage = {
+  state: 'WAITING' | 'SENT' | 'NONE'
+  at: string | null
+  customers: MessageCount | null
+  afterAnother?: boolean
+}
+
 /** An offer in the owner's list (SalonOfferResponses.OwnerOffer). */
 export type OwnerOffer = {
   offer: OfferView
@@ -33,6 +56,7 @@ export type OwnerOffer = {
   endedAt: string | null
   /** How many customers the message went to */
   notified: number
+  message?: OfferMessage
   /** Bookings made with it (not cancelled) */
   bookings: number
 }
@@ -66,6 +90,7 @@ export type OfferPreview = {
   customers: number
   percentShown?: number | null
   lowerServices?: number
+  message?: PreviewMessage
 }
 
 const O = '/api/v1/salon/offers'

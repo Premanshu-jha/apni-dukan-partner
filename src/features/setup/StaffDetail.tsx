@@ -156,7 +156,7 @@ function RemoveBarber({ s }: { s: Staff }) {
             {t('setup.removeNameButton', { name: s.name })}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
-            {t('setup.keepHim')}
+            {t('setup.keepHim', { name: s.name })}
           </Button>
         </>
       ) : (
@@ -189,7 +189,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-medium">{t('setup.workingHere')}</p>
-          <p className="text-sm text-muted">{t('setup.workingHereHint')}</p>
+          <p className="text-sm text-muted">{t('setup.workingHereHint', { name: s.name })}</p>
         </div>
         <Switch
           label={t('setup.workingHere')}
@@ -280,13 +280,12 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
     <Card className="flex flex-col gap-3">
       <div>
         <p className="font-medium">{t('setup.hisSignIn')}</p>
-        <p className="text-sm text-muted">
-          {t('setup.signInHint')} {s.invitedPhone ? t('setup.invitedWaiting', { phone: formatPhone(s.invitedPhone) }) : loginText(s.loginPhone)}.
-        </p>
+        <p className="text-sm text-muted">{t('setup.signInHint', { name: s.name })}</p>
+        <p className="text-sm font-semibold">{s.invitedPhone ? t('setup.invitedWaiting', { phone: formatPhone(s.invitedPhone) }) : loginText(s.loginPhone)}</p>
       </div>
       {edit &&
         (s.loginPhone ? (
-          <Button variant="secondary" busy={busy} onClick={() => run(() => setupApi.unlinkLogin(s.id), t('setup.signInRemoved'))}>
+          <Button variant="secondary" busy={busy} onClick={() => run(() => setupApi.unlinkLogin(s.id), t('setup.signInRemoved', { name: s.name }))}>
             {t('setup.removeSignIn')}
           </Button>
         ) : s.invitedPhone ? (
@@ -299,7 +298,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
             <Button
               busy={busy}
               disabled={!normalized}
-              onClick={() => run(() => setupApi.linkLogin(s.id, normalized!), t('setup.invitationSent'))}
+              onClick={() => run(() => setupApi.linkLogin(s.id, normalized!), t('setup.invitationSent', { name: s.name }))}
             >
               {t('setup.inviteHim')}
             </Button>
@@ -308,7 +307,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
       {error && <ErrorBanner message={error} />}
       {saved && !error && <Banner tone="good">{saved}</Banner>}
       {/* Waiting for him: the owner tells him which app and number, on WhatsApp in one tap */}
-      {edit && s.invitedPhone && <TellThem phone={s.invitedPhone} him />}
+      {edit && s.invitedPhone && <TellThem phone={s.invitedPhone} name={s.name} />}
     </Card>
   )
 }
@@ -323,7 +322,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
   const list = services.data?.filter((v) => v.active || s.serviceIds.includes(v.id)) ?? []
   return (
     <Card className="flex flex-col gap-3">
-      <p className="font-medium">{t('setup.servicesHeDoes')}</p>
+      <p className="font-medium">{t('setup.servicesHeDoes', { name: s.name })}</p>
       {services.isPending ? (
         <Loading />
       ) : list.length === 0 ? (

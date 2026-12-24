@@ -29,6 +29,7 @@ import { StaffDetail } from '../features/setup/StaffDetail'
 import { Home } from '../features/shop/Home'
 import { RegisterDetails, RegisterHours, RegisterLayout, RegisterPhotos, RegisterReview } from '../features/shop/Register'
 import { SalonDocumentPage } from '../features/shop/SalonDocument'
+import { RegistrationPage } from '../features/shop/RegistrationPage'
 import { SalonKindPage } from '../features/shop/SalonKind'
 import { OwnLinePage } from '../features/setup/OwnLine'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
@@ -41,6 +42,8 @@ import { SalonHoursPage } from '../features/setup/SalonHours'
 import { Ratings } from '../features/ratings/Ratings'
 import { Customers } from '../features/customers/Customers'
 import { Dashboard } from '../features/dashboard/Dashboard'
+import { FreeTimes } from '../features/dashboard/FreeTimes'
+import { NewCustomers } from '../features/dashboard/NewCustomers'
 import { CustomerDetail } from '../features/customers/CustomerDetail'
 import { NewOffer } from '../features/offers/NewOffer'
 import { Offers } from '../features/offers/Offers'
@@ -214,6 +217,8 @@ export function App() {
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
                   <Route path="/setup/complete" element={<CompleteSalonPage />} />
+                  {/* The business registration: no code needed */}
+                  <Route path="/setup/registration" element={<RegistrationPage />} />
                 </Route>
               </Route>
             </Route>
@@ -260,6 +265,8 @@ export function App() {
                 <Route path="/team" element={<Team />} />
                 <Route path="/salon/closures" element={<Closures />} />
                 <Route path="/salon/offers/new" element={<NewOffer />} />
+                <Route path="/salon/new-customers" element={<NewCustomers />} />
+                <Route path="/salon/free-times" element={<FreeTimes />} />
               </Route>
               </Route>
             </Route>

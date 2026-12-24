@@ -180,9 +180,9 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await expect(page.getByRole('button', { name: 'Open again' })).toBeVisible()
   expect(api.closures).toEqual([expect.objectContaining({ date: diwali, barbers: 0 })])
   // The owner cuts hair too: added as a barber with every service and the salon's hours, and off on the holiday
-  await expect(page.getByText('Do you cut hair here yourself?')).toBeVisible()
+  await expect(page.getByText('Do you serve customers here yourself?')).toBeVisible()
   await page.getByRole('button', { name: 'Yes, add me' }).click()
-  await expect(page.getByRole('status').filter({ hasText: "You're one of the barbers" })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: "Customers can book you" })).toBeFocused()
   expect(api.closures).toEqual([expect.objectContaining({ date: diwali, barbers: 1 })])
   expect(api.staff).toHaveLength(1)
   expect(api.staff[0]).toMatchObject({ loginPhone: api.user.phone, serviceIds: ['v1', 'v2'].map(() => expect.any(String)) })
@@ -193,7 +193,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   // Being checked (4.18): no visit, no time promised, one useful thing to do meanwhile
   await expect(page.getByText("We're checking your salon")).toBeVisible()
   await expect(page.getByText('Our team is checking')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Add your barbers and their photos' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add your staff and their photos' })).toBeVisible()
   await expect(page.getByText('10234')).toBeVisible()
 
 })
@@ -265,10 +265,10 @@ test('the "do you cut hair" question: No is kept and says where to change it; a 
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   api.failOnce.set('/salon/staff', { status: 403, code: 'FORBIDDEN', message: 'Not allowed.' })
   await page.goto('/register/review')
-  await expect(page.getByText("Couldn't read your barbers")).toBeVisible()
+  await expect(page.getByText("Couldn't read your staff list")).toBeVisible()
   await page.getByRole('button', { name: 'Try again' }).click()
   await page.getByRole('button', { name: 'No, only staff' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'add yourself in the Salon tab → Barbers' })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: 'add yourself in the Salon tab → Staff' })).toBeFocused()
   expect(api.calls.some((c) => c.path === '/api/v1/salon/staff/me')).toBe(false)
 })
 
@@ -306,7 +306,7 @@ test('his own barber profile switched off: the review says nobody can book his c
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
   api.staff.push({ id: 'st-me', name: 'Ravi', active: false, serviceIds: [], hours: [], loginPhone: api.user.phone, invitedPhone: null, photoFileId: null, version: 0 })
   await page.goto('/register/review')
-  await expect(page.getByText("Your barber profile is switched off, so customers can't book your chair.")).toBeVisible()
+  await expect(page.getByText("You are switched off, so customers can't book you.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Yes, add me' })).toHaveCount(0)
 })
 

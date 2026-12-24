@@ -13,12 +13,12 @@ test('the owner sets the opening hours; barbers working outside are named and th
   await page.getByLabel('Closes').first().fill('21:00')
   await page.getByRole('switch', { name: 'Sun open' }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()
-  await expect(page.getByText('Some barbers work outside these hours')).toBeVisible()
+  await expect(page.getByText('Some staff work outside these hours')).toBeVisible()
   await expect(page.getByText('Ravi, Imran')).toBeVisible()
   expect(api.hours).toHaveLength(7)   // nothing saved
   // Changing the week again: the names were for the week tried, so they go until the next save says again
   await page.getByRole('switch', { name: 'Sat open' }).click()
-  await expect(page.getByText('Some barbers work outside these hours')).toBeHidden()
+  await expect(page.getByText('Some staff work outside these hours')).toBeHidden()
   await page.getByRole('switch', { name: 'Sat open' }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()
   await expect(page.getByText('Ravi, Imran')).toBeVisible()

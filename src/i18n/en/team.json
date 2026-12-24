@@ -1,9 +1,10 @@
 {
   "title": "Team",
+  "intro": "Helpers and sign-ins. To add someone customers can book, open Staff.",
   "noName": "No name yet",
   "roleOwner": "Owner",
   "roleHelper": "Helper",
-  "roleBarber": "Barber",
+  "roleBarber": "Staff",
   "canAddWalkIns": "Can add walk-ins",
   "memberCanAddWalkIns": "{name} can add walk-ins",
   "unnamedCanAddWalkIns": "Member can add walk-ins",
@@ -14,7 +15,7 @@
   "invitesFailed": "Couldn't load the invitations waiting: {reason}",
   "phoneProblem": "That number {problem}.",
   "inviteHelper": "Invite a helper",
-  "inviteHelperHint": "A helper runs the day with you: walk-ins, starting bookings, breaks. They join when they accept your invitation in the Clozest Partner app, signed in with this number. For a barber, invite him on his page under Salon › Barbers instead.",
+  "inviteHelperHint": "A helper runs the day with you: walk-ins, starting bookings, breaks. They join when they accept your invitation in the Clozest Partner app, signed in with this number. For someone customers book, use their page under Salon › Staff instead.",
   "helperMobile": "Helper's mobile number",
   "sendInvitation": "Send invitation",
   "removeHelperTitle": "Remove helper?",
@@ -24,5 +25,5 @@
   "tellThem": "Now tell them: install the Clozest Partner app (get it from {site}) and sign in with +91 {phone}.",
   "sendOnWhatsApp": "Send on WhatsApp",
   "whatsappInvite": "{name} invited you on Clozest Partner. Install the Clozest Partner app (get it from {site}), sign in with this number and accept the invitation.",
-  "addBarberInstead": "Adding a barber? Invite him on his page"
+  "addBarberInstead": "Someone customers can book? Invite them on their page"
 }

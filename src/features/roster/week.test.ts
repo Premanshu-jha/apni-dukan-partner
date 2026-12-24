@@ -31,10 +31,10 @@ describe('Barbers’ week: weeks start Monday (India dates)', () => {
 
   it('the busy line: the full day name, the times, plural by how many work', () => {
     expect(busyLine({ day: 'SATURDAY', from: '17:00', to: '19:00', working: 2, total: 3 })).toBe(
-      'Saturday 5:00 PM–7:00 PM is your busiest time. Only 2 of your 3 barbers work then.',
+      'Saturday 5:00 PM–7:00 PM is your busiest time. Only 2 of your 3 staff work then.',
     )
     expect(busyLine({ day: 'SUNDAY', from: '10:00', to: '12:30', working: 1, total: 4 })).toBe(
-      'Sunday 10:00 AM–12:30 PM is your busiest time. Only 1 of your 4 barbers works then.',
+      'Sunday 10:00 AM–12:30 PM is your busiest time. Only 1 of your 4 staff works then.',
     )
     expect(busyLine(null)).toBeNull()
   })

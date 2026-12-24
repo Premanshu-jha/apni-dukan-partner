@@ -7,11 +7,11 @@ test('a barber with a photo: the hint says to remove it if he changes his mind, 
   await atSalon(page, context, api)
   api.staff[0].photoFileId = 'f-ravi'
   await page.goto('/setup/staff/st1')
-  await expect(page.getByText('Customers see this photo when they choose a barber. Add it only if Ravi is 18 or older and says yes. If he changes his mind, remove it.')).toBeVisible()
+  await expect(page.getByText('Customers see this photo when they choose who they want. Add it only if Ravi is 18 or older and says yes. If Ravi says no later, remove it.')).toBeVisible()
   await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect.poll(() => api.staff[0].photoFileId).toBeNull()
   await expect(page.getByRole('button', { name: 'Remove photo' })).toHaveCount(0)
-  await expect(page.getByText('Customers choose a barber by photo. Add one for Ravi.')).toBeVisible()
+  await expect(page.getByText('Customers choose by photo. Add one for Ravi.')).toBeVisible()
 })
 
 test('More: one place to write, no "My requests" link, and the words say replies come in the chat', async ({ page, context, api }) => {

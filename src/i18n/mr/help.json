@@ -101,7 +101,7 @@
   "newReply": "नवीन उत्तर",
   "howToTitle": "कसे करायचे…?",
   "searchLabel": "उत्तरांमध्ये शोधा",
-  "searchPlaceholder": "उदा. दर, सुट्टी, बार्बर",
+  "searchPlaceholder": "उदा. दर, सुट्टी, स्टाफ",
   "matchCount": {
     "one": "{count} उत्तर",
     "other": "{count} उत्तरे"
@@ -133,7 +133,7 @@
   "topicSubscription": "सबस्क्रिप्शन आणि पेमेंट",
   "topicServices": "सर्व्हिस आणि दर",
   "topicHours": "उघडण्याची वेळ",
-  "topicBarbers": "बार्बर",
+  "topicBarbers": "स्टाफ",
   "topicRules": "बुकिंगचे नियम",
   "topicDetails": "सलूनची माहिती (डिटेल)",
   "topicPhotos": "फोटो आणि व्हिडिओ",
