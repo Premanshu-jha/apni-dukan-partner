@@ -1856,5 +1856,6 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | Taken back by someone else meanwhile, or over a day old | 201 with `lateBookingId` null | The walk-in is added, nothing else changes | e2e:came-late "taken back by someone else…" |
 | A walk-in kept for later that was missed, added again | no `lateBookingId` (online bookings only) | As before | AppointmentSheet.tsx (by reading) |
 | A server from before this | 400 UNKNOWN_FIELD lateBookingId | The walk-in goes without the booking, as before | e2e:came-late "a server from before…" |
+| "See the message they get" on New walk-in | `linkCode` of the shop | The link as it is sent: `?from=<link code>`; the salon's number when the code has no letter or an older server sends none | unit WalkInWhatsApp "the thank-you preview" |
 | "Came late" in six languages, 360 px | — | One line in the card's pill | e2e:came-late "fits on Today's card…" |
 | A long customer name beside a long status (every status, six languages, 360 px), on Today and in Bookings | — | The status goes under the name; the name breaks between words only. One word wider than the card is broken, and stays on it | e2e:came-late "a long name…", "one very long word…" |
