@@ -12,5 +12,6 @@
   "phone": "அந்த நம்பர்",
   "hours": "நேரங்கள்:",
   "returnAfterDays": "திரும்ப வர நினைவூட்டல்",
-  "fileId": "ஃபைல்"
+  "fileId": "ஃபைல்",
+  "insidePhotoFileIds": "உள்ளே எடுத்த போட்டோக்கள்:"
 }

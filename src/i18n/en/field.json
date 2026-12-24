@@ -12,5 +12,6 @@
   "phone": "That number",
   "hours": "The hours:",
   "returnAfterDays": "The come-back reminder",
-  "fileId": "The file"
+  "fileId": "The file",
+  "insidePhotoFileIds": "Inside photos:"
 }

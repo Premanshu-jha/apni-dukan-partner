@@ -188,5 +188,6 @@
   "freePaused": "Bookings are paused, so there are no free times to share.",
   "freeNoDay": "There is no day to share right now.",
   "freeCopyFailed": "Couldn't copy. Press and hold the words above to copy them.",
-  "freeShareOn": "Share free times on {day}"
+  "freeShareOn": "Share free times on {day}",
+  "freeAsk": "To get one, reply to this message."
 }

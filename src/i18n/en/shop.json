@@ -107,7 +107,7 @@
   "inviteJoined": "You've joined {shopName}",
   "inviteJoin": "Join {shopName}?",
   "inviteBodyBarber": "{shopName} (shop code {shopCode}, {area}, {city}) invited you to join its staff. You will see your own bookings and add your breaks.",
-  "inviteBodyHelper": "{shopName} (shop code {shopCode}, {area}, {city}) invited you to join as a helper. You will help run the day: walk-ins, starting bookings, breaks.",
+  "inviteBodyHelper": "{shopName} (shop code {shopCode}, {area}, {city}) invited you to join as a helper. You will help run the day: starting bookings, breaks.",
   "inviteSentOpenUntil": "Sent on {sent}; open until {until}.",
   "invitesPageTitle": "Invitations",
   "recheckFixAsked": "Our team asked you to fix something",

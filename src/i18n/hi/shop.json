@@ -107,7 +107,7 @@
   "inviteJoined": "आप {shopName} से जुड़ गए हैं",
   "inviteJoin": "{shopName} से जुड़ें?",
   "inviteBodyBarber": "{shopName} (दुकान कोड {shopCode}, {area}, {city}) ने आपको अपने स्टाफ़ में जुड़ने के लिए इनवाइट किया है। आप अपनी बुकिंग देखेंगे और अपने ब्रेक जोड़ेंगे।",
-  "inviteBodyHelper": "{shopName} (दुकान कोड {shopCode}, {area}, {city}) ने आपको हेल्पर के तौर पर जुड़ने के लिए इनवाइट किया है। आप दिन भर का काम सँभालने में मदद करेंगे: वॉक-इन, बुकिंग शुरू करना, ब्रेक।",
+  "inviteBodyHelper": "{shopName} (दुकान कोड {shopCode}, {area}, {city}) ने आपको हेल्पर के तौर पर जुड़ने के लिए इनवाइट किया है। आप दिन भर का काम सँभालने में मदद करेंगे: बुकिंग शुरू करना, ब्रेक।",
   "inviteSentOpenUntil": "{sent} को भेजा गया; {until} तक खुला है।",
   "invitesPageTitle": "इनवाइट",
   "recheckFixAsked": "हमारी टीम ने आपसे कुछ ठीक करने को कहा है",
