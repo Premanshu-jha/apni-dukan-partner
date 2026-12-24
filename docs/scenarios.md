@@ -1859,3 +1859,12 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | "See the message they get" on New walk-in | `linkCode` of the shop | The link as it is sent: `?from=<link code>`; the salon's number when the code has no letter or an older server sends none | unit WalkInWhatsApp "the thank-you preview" |
 | "Came late" in six languages, 360 px | — | One line in the card's pill | e2e:came-late "fits on Today's card…" |
 | A long customer name beside a long status (every status, six languages, 360 px), on Today and in Bookings | — | The status goes under the name; the name breaks between words only. One word wider than the card is broken, and stays on it | e2e:came-late "a long name…", "one very long word…" |
+
+## Privacy words for the salon's web page — 2026-12-24
+
+| Situation | Backend | What the salon sees | Test |
+|---|---|---|---|
+| The policy changed, Telugu or Tamil, 360 px | `consentNeeded` with a new `policyVersion` | "Our privacy policy changed", the date, the short points; the policy opens with all that the salon's page shows, and Back keeps the tick | e2e:consent "a new policy in te…"; unit salonPageWords |
+| The owner hasn't agreed yet, or taps "Not now" | `SalonPageConsent`: the salon's web page stays without the address, level, brand, praise and closed days, with 3 free times a day | The app asks; customers can open the page and book as before | backend; e2e:consent |
+| "Agree and continue" without internet | — | "You're offline or the server can't be reached. Try again."; the tick stays, nothing is agreed; the next tap goes on | e2e:consent "a new policy in te…" |
+| "Not now: sign out", also without internet | POST /auth/logout may not arrive | Signed out on this phone, nothing agreed; asked again at the next sign-in | e2e:consent "a new policy in te…" |

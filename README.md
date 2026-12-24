@@ -905,6 +905,10 @@ and keeps whatever was typed.
 - Every tick box in the app has our own look (24 px, the real checkbox under it), and a picked one on New walk-in has a 2 px blue edge and a light blue fill. At 10 services the rest are quiet. A service switched off has a grey picture and price; tapping any service's picture opens it.
 - "Best at" never breaks a word: two tiles stand in a row when three don't fit. "Your services" at registration has "back in 3 weeks" on its own line. Salon info says "2 h 30 min", as everywhere else.
 
+### Unreleased — privacy words for the salon's web page
+
+- The privacy policy and the Share screen name all that the salon's page on clozest.in shows: the full address, level, brand, what customers praise, closed days and all free times. The backend shows these only once the owner agreed to this policy (`POLICY_SALON_PAGE_VERSION`, the policy's date). That date is set on the day of the release.
+
 ### Unreleased — came late (the backend goes live first)
 
 - "See the message they get" shows the thank-you with the link that is really sent: the salon's link code (`clozest.in/?from=87v5vig`), not its number.
