@@ -204,7 +204,7 @@ export function NewOffer() {
             {active.map((s) => (
               <li key={s.id}>
                 <label className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3">
-                  <input type="checkbox" className="h-5 w-5" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} />
+                  <input type="checkbox" className="tick" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} />
                   <span className="flex-1">{serviceName(s.name)}</span>
                   <span className="text-sm text-muted">
                     {rupees(s.pricePaise, s.priceIsFrom)} → <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>

@@ -190,13 +190,14 @@ export function Services() {
               {services.data.map((s) => (
                 <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
                   <div className="flex items-center gap-3">
-                  <ServiceCircle service={s} />
+                  {/* The picture is part of the button: it looks like one, so it opens the service too */}
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 text-left disabled:cursor-default"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
                     onClick={() => setEditing(s)}
                   >
+                    <ServiceCircle service={s} quiet={!s.active} />
                     <ServiceText
                       name={
                         <span className="flex items-center gap-2">
@@ -205,7 +206,7 @@ export function Services() {
                         </span>
                       }
                     >
-                      {duration(s.durationMinutes)} · <ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
+                      {duration(s.durationMinutes)} · <ServicePrice quiet={!s.active}>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
                       {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
                     </ServiceText>
                   </button>

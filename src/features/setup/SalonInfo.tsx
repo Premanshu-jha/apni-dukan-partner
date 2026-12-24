@@ -6,7 +6,7 @@ import { ServiceCircle, ServicePrice, ServiceText } from '../../components/Servi
 import { Card, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { useT } from '../../i18n'
 import { clock12 } from '../../lib/ist'
-import { rupees } from '../../lib/money'
+import { duration, rupees } from '../../lib/money'
 import { weekLines } from '../../lib/salonHours'
 import { offerPrices, offerTitle, offerWhat, offerWhen } from '../offers/offerText'
 import { serviceName } from '../../lib/serviceName'
@@ -91,7 +91,7 @@ export function SalonInfo() {
             {active.map((s) => (
               <li key={s.id} className="flex items-center gap-3">
                 <ServiceCircle service={s} />
-                <ServiceText name={serviceName(s.name)}>{t('setup.minutesShort', { minutes: s.durationMinutes })}</ServiceText>
+                <ServiceText name={serviceName(s.name)}>{duration(s.durationMinutes)}</ServiceText>
                 <span className="shrink-0"><ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice></span>
               </li>
             ))}

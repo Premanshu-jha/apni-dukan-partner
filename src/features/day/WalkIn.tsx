@@ -13,6 +13,7 @@ import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
 import { readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
+import { serviceRowLook } from '../../lib/serviceRowLook'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { unsavedWarning } from '../../lib/unsaved'
 import { can } from '../../lib/roles'
@@ -323,24 +324,27 @@ export function WalkIn() {
             {full && <p className="text-sm text-muted">{t('day.walkInMaxServices', { max: MAX_SERVICES })}</p>}
             {active.map((s) => {
               const p = priceNow(s, pricesNow)
+              const on = picked.includes(s.id)
+              // At most this many at once: the rest are quiet until one is ticked off
+              const off = full && !on
               return (
-                <label key={s.id} className="flex min-h-14 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
+                <label key={s.id} className={`flex min-h-14 items-center gap-2.5 rounded-xl ${serviceRowLook(on, off)}`}>
                   <input
                     type="checkbox"
-                    checked={picked.includes(s.id)}
-                    disabled={held || (full && !picked.includes(s.id))}
+                    checked={on}
+                    disabled={held || off}
                     onChange={() => toggle(s.id)}
-                    className="h-5 w-5 shrink-0 accent-brand"
+                    className="tick"
                   />
-                  <ServiceCircle service={s} />
-                  <ServiceText name={serviceName(s.name)}>{duration(s.durationMinutes)}</ServiceText>
+                  <ServiceCircle service={s} quiet={off} />
+                  <ServiceText name={serviceName(s.name)} quiet={off}>{duration(s.durationMinutes)}</ServiceText>
                   {p.listPricePaise != null ? (
                     <span className="text-right">
                       <s className="block text-sm text-muted">
                         <span className="sr-only">{t('day.srWas')} </span>
                         {rupees(p.listPricePaise, s.priceIsFrom)}
                       </s>
-                      <span className="font-bold text-accent">
+                      <span className={`font-bold ${off ? 'text-muted' : 'text-accent'}`}>
                         <span className="sr-only">{t('day.srNow')} </span>
                         {rupees(p.pricePaise, s.priceIsFrom)}
                       </span>
@@ -348,11 +352,11 @@ export function WalkIn() {
                     </span>
                   ) : p.offer ? (
                     <span className="text-right">
-                      <ServicePrice>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
+                      <ServicePrice quiet={off}>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
                       <span className="block text-xs text-muted">{p.offerUntil ? t('day.offerTill', { time: clock12(p.offerUntil) }) : t('day.offerToday')}</span>
                     </span>
                   ) : (
-                    <ServicePrice>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
+                    <ServicePrice quiet={off}>{rupees(p.pricePaise, s.priceIsFrom)}</ServicePrice>
                   )}
                 </label>
               )
