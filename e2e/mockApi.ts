@@ -57,7 +57,7 @@ export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
 /** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
-export const POLICY_VERSION = '2026-12-23'
+export const POLICY_VERSION = '2026-12-24'
 
 export interface MockUser {
   id: string

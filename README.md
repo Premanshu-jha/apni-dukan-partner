@@ -997,8 +997,8 @@ So a parlour or a spa feels at home too. Words only: field names and the API are
 - **Day board and walk-ins:** an offer's price is shown alone; a price is crossed out only for a loyalty reward. The
   day board says "offer price" only when it is really lower, else "booked price"; walk-ins say "today's price".
 - **"Is this price right?"** before a service price under half the earlier one is saved (edit, add, and several at once).
-- **Policy date 23 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
-  is asked to agree once more. The policy texts are the ones of 21 December; only the date is new.
+- **Policy date 24 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
+  is asked to agree once more. The policy texts changed too (parts A to D).
 
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
