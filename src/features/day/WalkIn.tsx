@@ -11,7 +11,7 @@ import { duration, rupees } from '../../lib/money'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
-import { readWalkInFrom } from './walkInFrom'
+import { addWalkInFor, readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
 import { serviceRowLook } from '../../lib/serviceRowLook'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -177,7 +177,7 @@ export function WalkIn() {
     try {
       // The total shown goes with it (the usual prices when the offer couldn't be checked): if the price now differs,
       // nothing is added (409 PRICE_CHANGED) and the screen says the new total
-      await dayApi.addWalkIn(key.current, {
+      await addWalkInFor(from?.lateBookingId, key.current, {
         serviceIds: picked,
         staffId,
         name: name.trim() || null,
@@ -288,8 +288,8 @@ export function WalkIn() {
         ) : undefined
       }
     >
-      {/* What this is, always said in one line: a customer at the door, without a booking */}
-      <p className="text-sm text-muted">{t('day.walkInIntro')}</p>
+      {/* What this is, always said in one line: a customer at the door, without a booking; or the one who came late */}
+      <p className="text-sm text-muted">{t(from?.lateBookingId ? 'day.walkInCameLate' : 'day.walkInIntro')}</p>
       {/* Only where a walk-in can be added (not to a barber the owner hasn't allowed) */}
       <FirstTimeHint screen="walkIn" text={t('guide.hintWalkIn', { free: t('guide.quoted', { text: t('day.freeNow') }) })} show={!services.isPending && active.length > 0 && !notAllowed} />
       {services.isPending ? (

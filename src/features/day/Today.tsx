@@ -511,9 +511,10 @@ export const AppointmentCard = memo(function AppointmentCard({
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-start justify-between gap-2">
-          {/* The name wraps; the status pill beside it stays whole */}
-          <span className="min-w-0 font-semibold break-words">{whoText(a)}</span>
+        <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+          {/* The status stands beside the name, or under it when both don't fit on one line: a name breaks between its
+              words only (inside one only when that word alone is wider than the card) */}
+          <span className="max-w-full min-w-0 font-semibold break-words">{whoText(a)}</span>
           {!block && <Pill tone={statusTone(a)}>{pillText(a)}</Pill>}
         </span>
         {/* The pictures inline before the services (not alone on their own line); the services at most two lines;

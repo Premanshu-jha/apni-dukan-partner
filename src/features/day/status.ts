@@ -28,8 +28,14 @@ const PILL_KEYS: Partial<Record<AppointmentStatus, string>> = {
   NO_SHOW: 'day.pillNoShow',
 }
 
+/** Missed at first, then he came and was added as a walk-in: the backend closes it as cancelled by the salon, with this code. */
+export function cameLate(a: Pick<Appointment, 'cancelReasonCode'>): boolean {
+  return a.cancelReasonCode === 'CAME_LATE'
+}
+
 /** A card's pill: "Not started" for a booking not started on time, else its status in short. */
-export function pillText(a: Pick<Appointment, 'status' | 'notStarted'>): string {
+export function pillText(a: Pick<Appointment, 'status' | 'notStarted' | 'cancelReasonCode'>): string {
+  if (cameLate(a)) return t('day.cameLate')
   if (a.notStarted) return t('day.pillNotStarted')
   const key = PILL_KEYS[a.status]
   return key ? t(key) : statusText(a.status)
@@ -44,6 +50,7 @@ export function statusTextOr(status: string): string {
 export type Tone = 'brand' | 'good' | 'warn' | 'bad' | 'muted'
 
 export function statusTone(a: Appointment): Tone {
+  if (cameLate(a)) return 'muted'
   if (a.status === 'CONFIRMED') return a.notStarted ? 'warn' : 'brand'
   if (a.status === 'IN_SERVICE') return 'good'
   if (a.status === 'COMPLETED') return 'muted'

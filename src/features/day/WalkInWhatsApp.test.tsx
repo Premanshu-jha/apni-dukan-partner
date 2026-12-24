@@ -117,15 +117,20 @@ describe('a busy number lookup (503 SERVICE_BUSY)', () => {
 
 describe('the thank-you preview (3.05)', () => {
   it('is word for word what Meta approved, with the salon and its code; English whatever the app language', async () => {
-    const { thankYouText } = await import('./WalkInWhatsApp')
-    expect(thankYouText('Neem Tree Salon', 10482)).toEqual({
+    const { linkCodeSent, thankYouText } = await import('./WalkInWhatsApp')
+    expect(thankYouText('Neem Tree Salon', '87v5vig')).toEqual({
       body: [
         'Thank you for visiting Neem Tree Salon today!',
-        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=10482',
+        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=87v5vig',
         'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
       ],
       footer: 'From Clozest, for your salon. Reply STOP to stop.',
     })
+    // The code as the backend picks it: the link code; the salon's number when that is digits only, or there is none
+    expect(linkCodeSent({ linkCode: '87v5vig', shopCode: 10482 })).toBe('87v5vig')
+    expect(linkCodeSent({ linkCode: '2345678', shopCode: 10482 })).toBe('10482')
+    expect(linkCodeSent({ linkCode: null, shopCode: 10482 })).toBe('10482')
+    expect(linkCodeSent({ shopCode: 10482 })).toBe('10482')
   })
 })
 

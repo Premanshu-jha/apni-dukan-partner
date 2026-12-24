@@ -29,6 +29,7 @@
   "pillCancelledByCustomer": "ग्राहक ने कैंसल",
   "pillCancelledBySalon": "सैलून ने कैंसल",
   "pillNoShow": "नहीं आए",
+  "cameLate": "देर से आए",
   "pillNotStarted": "शुरू नहीं",
   "kindBooking": "बुकिंग",
   "kindWalkIn": "वॉक-इन",
@@ -355,6 +356,7 @@
   "bookedPrice": "बुकिंग वाला दाम",
   "holdOver": "10 मिनट निकल चुके हैं, इसलिए यह बुकिंग अब शुरू नहीं हो सकती।",
   "addAsWalkIn": "वॉक-इन के तौर पर जोड़ें",
+  "walkInCameLate": "ये ग्राहक देर से आए हैं। वॉक-इन जोड़ने पर यह बुकिंग छूटी हुई नहीं गिनी जाएगी।",
   "whoseBreak": "ब्रेक किसके लिए है?",
   "whoseLeave": "छुट्टी किसके लिए है?",
   "slowDayBodyLook": "अपने सैलून का लिंक ग्राहकों को WhatsApp पर भेजें। उन्हें आपके दाम और ख़ाली समय दिखेंगे।"
