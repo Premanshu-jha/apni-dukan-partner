@@ -6,6 +6,7 @@ import { useShop } from '../../api/shop'
 import { sharePngInApp } from '../../lib/appShare'
 import { isApp } from '../../lib/platform'
 import { salonLink } from '../share/link'
+import { shareWords } from '../share/words'
 import { WhatsAppIcon } from './icons'
 
 const FILE = 'clozest-status.png'
@@ -46,7 +47,7 @@ export function StatusButton({ card, label, variant = 'primary', className = '',
     }
     if (!picture) return
     const title = t('share.shareTitle', { salon: shop.name })
-    const text = t('share.message', { salon: shop.name, link: salonLink(shop) })
+    const text = shareWords().message(shop.name, salonLink(shop))
     if (isApp()) {
       if ((await sharePngInApp(picture, FILE, title, text)) === 'failed') return setNote(t('cards.pictureFailed'))
       return onShared?.()

@@ -10,6 +10,7 @@ import { BUSINESS } from '../../lib/business'
 import { isApp } from '../../lib/platform'
 import { useOnline } from '../../lib/useOnline'
 import { salonLink } from '../share/link'
+import { shareWords } from '../share/words'
 import { dayMonth, dayMonthLong, partOfDay } from './dashText'
 
 const PARTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as const
@@ -57,7 +58,9 @@ export function FreeTimes() {
 
   // The short link when the salon has a code; an older backend's own path otherwise
   const link = !day ? '' : shop.linkCode ? salonLink(shop, day.date) : `${BUSINESS.customerSite}${day.link}`
-  const message = day ? `${words(day)} ${link}\n${shop.name}, ${shop.area}` : ''
+  // Nobody can book from the link yet: how to get one of the times (words.ts)
+  const ask = shareWords().freeAsk()
+  const message = day ? `${words(day)} ${link}\n${ask ? `${ask}\n` : ''}${shop.name}, ${shop.area}` : ''
   // The next day that still has something free, for the button under a full one
   const other = day && !day.free ? all.find((d) => d.free) : undefined
 
@@ -121,6 +124,7 @@ export function FreeTimes() {
               <h2 className="font-semibold">{t('dash.freeGet')}</h2>
               <div className="flex flex-col gap-2 rounded-2xl bg-raised p-4 break-words">
                 <p>{words(day)} <span className="text-link [overflow-wrap:anywhere]">{link}</span></p>
+                {ask && <p>{ask}</p>}
                 <p className="font-semibold">{shop.name}, {shop.area}</p>
               </div>
               <p className="text-sm text-muted">{t('dash.freeNote')}</p>

@@ -8,6 +8,8 @@ import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref } from
 import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, type Measure, type PosterLayout } from './poster'
 import QRCode from 'qrcode'
 import { SharePage } from './SharePage'
+import { shareWords } from './words'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/business'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 
 const state = vi.hoisted(() => ({
@@ -214,7 +216,7 @@ describe('Share your salon', () => {
     expect(screen.getByRole('heading', { name: 'Share your salon' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: "Your salon's link" })).toHaveValue(LINK)
     const wa = screen.getByRole('link', { name: 'Share on WhatsApp' })
-    expect(wa).toHaveAttribute('href', whatsappHref(`Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`))
+    expect(wa).toHaveAttribute('href', whatsappHref(`Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`))
     expect(wa).toHaveAttribute('target', '_blank')
     // No share sheet in this browser: no button for it
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull()
@@ -222,12 +224,12 @@ describe('Share your salon', () => {
     await screen.findByRole('button', { name: 'Copied' })
     expect(writeText).toHaveBeenCalledWith(LINK)
 
-    const poster = await screen.findByRole('img', { name: 'Poster for Shine Unisex Salon: scan to book your time' })
+    const poster = await screen.findByRole('img', { name: 'Poster for Shine Unisex Salon: scan to see prices and free times' })
     expect(poster).toHaveAttribute('src', 'blob:poster')
     expect(state.draw).toHaveBeenCalledWith(expect.anything(), LINK, {
       salon: 'Shine Unisex Salon',
-      scan: 'Scan to book your time',
-      steps: ['Scan this code', 'Pick your services', 'Pick a time'],
+      scan: 'Scan to see our prices and free times',
+      steps: ['Scan this code', 'Tap a service', 'See the free times'],
       pay: 'Pay at the salon',
       link: 'clozest.in/salons/shop1',
     })
@@ -255,7 +257,7 @@ describe('Share your salon', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
     await waitFor(() => expect(share).toHaveBeenCalledWith({
       title: 'Shine Unisex Salon on Clozest',
-      text: `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`,
+      text: `Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`,
     }))
     // Closing the sheet says nothing
     expect(screen.queryByRole('alert')).toBeNull()
@@ -413,7 +415,7 @@ describe('Share poster', () => {
     const sent = share.mock.calls[0][0] as ShareData
     expect(sent.files?.[0].name).toBe('shine-unisex-salon-clozest-poster.png')
     expect(sent.files?.[0].type).toBe('image/png')
-    expect(sent.text).toBe(`Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`)
+    expect(sent.text).toBe(`Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`)
   })
 
   it('hidden where files can’t be shared, or there is no share sheet', async () => {
@@ -443,7 +445,7 @@ describe('sharing in the Play Store app', () => {
     Object.assign(navigator, { share: undefined, canShare: undefined })
     show()
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
-    const message = `Shine Unisex Salon on Clozest. Book your time before you come: ${LINK}`
+    const message = `Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`
     await waitFor(() => expect(state.shareText).toHaveBeenCalledWith('Shine Unisex Salon on Clozest', message))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Share poster' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Share poster' }))
@@ -482,5 +484,22 @@ describe('sharing in the Play Store app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save to phone' }))
     await waitFor(() => expect(state.sharePng).toHaveBeenCalled())
     expect(screen.queryByText(/Couldn't save/)).toBeNull()
+  })
+})
+
+describe('the words that go out with the link', () => {
+  it('until customers can book from it: what can be seen there, never "book your time"', () => {
+    expect(CUSTOMER_APP_ON_PLAY).toBe(false)   // turned on with the customer app on Google Play
+    const w = shareWords()
+    const all = [w.message('Shine', LINK), w.freeAsk(), w.slowDay(), w.intro(), w.customersSee(), w.posterAlt('Shine'), w.poster().scan, ...w.poster().steps].join(' ')
+    expect(all).not.toMatch(/book/i)
+    expect(w.freeAsk()).toBe('To get one, reply to this message.')
+  })
+  it('once they can: every booking word is back', () => {
+    const w = shareWords(true)
+    expect(w.message('Shine', LINK)).toBe(`Shine on Clozest. Book your time before you come: ${LINK}`)
+    expect(w.poster()).toEqual({ scan: 'Scan to book your time', steps: ['Scan this code', 'Pick your services', 'Pick a time'] })
+    expect(w.freeAsk()).toBe('')
+    expect(w.slowDay()).toContain('They can book in one tap.')
   })
 })

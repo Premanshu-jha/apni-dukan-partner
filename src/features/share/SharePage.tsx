@@ -14,6 +14,7 @@ import { useNow } from '../../lib/useNow'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref, type Missing } from './link'
 import { drawPoster, posterBlob } from './poster'
+import { shareWords } from './words'
 import './share.css'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
@@ -64,12 +65,13 @@ export function SharePage() {
 }
 
 function Live() {
-  const t = useT()
+  // Drawn again in another language (shareWords reads it)
+  useT()
   const shop = useShop()
   const link = salonLink(shop)
   return (
     <>
-      <p className="text-muted">{t('share.intro')}</p>
+      <p className="text-muted">{shareWords().intro()}</p>
       <WhatCustomersSee />
       <LinkCard link={link} salon={shop.name} />
       <PosterCard link={link} salon={shop.name} />
@@ -167,7 +169,7 @@ function LinkCard({ link, salon }: { link: string; salon: string }) {
   const input = useRef<HTMLInputElement>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
-  const message = t('share.message', { salon, link })
+  const message = shareWords().message(salon, link)
   // The phone's own share sheet (Android, iPhone; in the Play Store app Android's, through Capacitor); a computer's
   // browser often has none, and then no button
   const app = isApp()
@@ -208,7 +210,7 @@ function LinkCard({ link, salon }: { link: string; salon: string }) {
         onFocus={(e) => e.currentTarget.select()}
         className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm text-ink"
       />
-      <p className="text-sm text-muted">{t('share.customersSee')}</p>
+      <p className="text-sm text-muted">{shareWords().customersSee()}</p>
       <a
         href={whatsappHref(message)}
         target="_blank"
@@ -249,8 +251,7 @@ function PosterCard({ link, salon }: { link: string; salon: string }) {
     const canvas = document.createElement('canvas')
     drawPoster(canvas, link, {
       salon,
-      scan: t('share.posterScan'),
-      steps: [t('share.posterStep1'), t('share.posterStep2'), t('share.posterStep3')],
+      ...shareWords().poster(),
       pay: t('share.posterPay'),
       link: link.replace(/^https:\/\//, ''),
     })
@@ -269,7 +270,7 @@ function PosterCard({ link, salon }: { link: string; salon: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [link, salon, lang, attempt])
 
-  const alt = t('share.posterAlt', { salon })
+  const alt = shareWords().posterAlt(salon)
   return (
     <Card className="flex flex-col gap-3">
       <h2 className="font-semibold">{t('share.posterTitle')}</h2>
@@ -356,11 +357,11 @@ function SharePosterButton({ blob, file, link, salon }: { blob: Blob; file: stri
   async function share() {
     setFailed(false)
     if (app) {
-      setFailed((await sharePngInApp(blob, file, t('share.shareTitle', { salon }), t('share.message', { salon, link }))) === 'failed')
+      setFailed((await sharePngInApp(blob, file, t('share.shareTitle', { salon }), shareWords().message(salon, link))) === 'failed')
       return
     }
     try {
-      await navigator.share({ files: [png], title: t('share.shareTitle', { salon }), text: t('share.message', { salon, link }) })
+      await navigator.share({ files: [png], title: t('share.shareTitle', { salon }), text: shareWords().message(salon, link) })
     } catch {
       // Closed without sending, or refused: the other buttons are still here
     }

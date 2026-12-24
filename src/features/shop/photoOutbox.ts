@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
-import { isApiError, messageOf } from '../../api/errors'
+import { explain, isApiError } from '../../api/errors'
 import { fetchMyShop, fileApi, shopApi, shopKeys } from '../../api/shop'
 import type { MyPhotos, PhotoKind, Shop } from '../../api/types'
 import { useSession } from '../../store/session'
@@ -120,7 +120,7 @@ async function send(job: PhotoJob) {
       patch(job.key, { state: 'waiting' })
       later()
     } else {
-      patch(job.key, { state: 'failed', error: messageOf(e) })
+      patch(job.key, { state: 'failed', error: explain(e) })
     }
   }
 }
