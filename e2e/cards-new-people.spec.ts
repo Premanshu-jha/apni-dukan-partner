@@ -29,8 +29,9 @@ test('choosing "Our prices" with its services turns the ad on; the preview shows
   await page.getByRole('button', { name: 'See it as a customer' }).click()
   await expect(page.getByRole('heading', { name: /Featured nearby/ }).getByText('Ad', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /When they tap the card/ }).click()
-  await expect(page.locator('main').getByText('Ad', { exact: true })).toBeVisible()
-  await expect(page.getByText("Shown because it's near")).toBeAttached()
+  // The opened ad's own preview: the Home one can still be on the screen for a moment, with its own "Ad"s
+  const opened = page.locator('main').filter({ hasText: "Shown because it's near" })
+  await expect(opened.getByText('Ad', { exact: true })).toBeVisible()
 })
 
 test('its own page: five counts, "Try another design" only when the server says so, and Stop', async ({ page, api }) => {
