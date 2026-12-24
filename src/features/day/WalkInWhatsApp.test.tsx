@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
-import type { NumberState } from '../../api/whatsapp'
+import { WA_WORDS, type NumberState } from '../../api/whatsapp'
 import { birthdayText } from '../customers/Birthday'
 import { waRowText } from '../customers/CustomerWhatsApp'
 import { t } from '../../i18n'
@@ -26,7 +26,7 @@ const state = (over: Partial<NumberState> = {}): NumberState => ({
 describe('the walk-in body’s WhatsApp fields (api.md 1.1)', () => {
   it('the tick shown (W01, and an older yes): true with the new words’ version; left out when not ticked', () => {
     for (const s of [state(), state({ whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })]) {
-      expect(walkInWaFields(s, true)).toEqual({ whatsappOk: true, waWords: '2026-12-21' })
+      expect(walkInWaFields(s, true)).toEqual({ whatsappOk: true, waWords: WA_WORDS })
       expect(walkInWaFields(s, false)).toEqual({})
     }
   })
@@ -143,4 +143,10 @@ describe('See the message they get', () => {
     expect(screen.getByText("It goes by itself. You don't have to do anything.")).toBeTruthy()
     expect(screen.queryByText(/birthday|reminder/i)).toBeNull()
   })
+})
+
+test('the words of the tick have their own version: a link to the salon\'s page is no longer the version of 21 December', () => {
+  expect(t('day.walkInWaOk')).toContain("a link to this salon's page")
+  expect(WA_WORDS).toMatch(/^\d{4}-\d\d-\d\d$/)
+  expect(WA_WORDS > '2026-12-21').toBe(true)
 })

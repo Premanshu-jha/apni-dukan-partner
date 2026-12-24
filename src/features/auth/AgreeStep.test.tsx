@@ -127,6 +127,14 @@ describe('AgreeStep', () => {
     expect(useSession.getState().status).toBe('signedOut')
   })
 
+  it("the salon's page, open to anyone with its full address, is the first point", () => {
+    open()
+    const points = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(points[0]).toMatch(/^Your salon's page on clozest\.in is open to anyone\. It shows your salon's full address, photos, prices, rating and all free times\./)
+    expect(points[0]).toMatch(/your phone number only if you turn that on/)
+    expect(points).toHaveLength(4)
+  })
+
   it('in Hindi, the words are Hindi', async () => {
     const read = (area: string) =>
       JSON.parse(readFileSync(join(process.cwd(), `src/i18n/hi/${area}.json`), 'utf8')) as Record<string, string>

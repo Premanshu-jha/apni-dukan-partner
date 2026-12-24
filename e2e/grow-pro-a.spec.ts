@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { WA_WORDS } from './growPro/walkInsMock'
 import { MockApi } from './mockApi'
 import { atSalon, expect, signedIn, test } from './helpers'
 
@@ -58,7 +59,7 @@ test('W13: an older yes shows its line and the normal tick; W05: STOP shows one 
   await tick(page).check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: '2026-12-21' })
+  expect(sentWalkIn(api)).toMatchObject({ whatsappOk: true, waWords: WA_WORDS })
 
   // A STOP shows only at a salon where the number has a completed walk-in (backend d5bd0d2, N5): elsewhere it is NO
   api.growPro.walkIns.setNumber('9848012347', { whatsApp: 'STOPPED', since: '2026-12-16T06:00:00Z' })
@@ -173,7 +174,7 @@ test('backend fix 10a: the number lookup carries the words of the tick, and a lo
   await expect(tick(page)).toBeVisible()
   const lookups = api.growPro.walkIns.sent.filter((c) => c.path === '/salon/walk-ins/number')
   expect(lookups.length).toBeGreaterThan(0)
-  expect(lookups.at(-1)!.body).toMatchObject({ phone: '9848012345', waWords: '2026-12-21' })
+  expect(lookups.at(-1)!.body).toMatchObject({ phone: '9848012345', waWords: WA_WORDS })
   // An older app sends no words: the server answers available false (nothing to tick)
   const auth = api.calls.filter((c) => c.auth).at(-1)!.auth!
   const answer = await page.evaluate(async (a) => {
@@ -362,7 +363,7 @@ test('the tick: one thank-you, the question to ask, the number; ticked sends the
   await atSalon(page, context, api)
   await walkInFor(page, '98480 12345')
   await expect(tick(page)).not.toBeChecked()
-  await expect(page.getByText(/^Ask: "Can Clozest send you one WhatsApp thank-you, with a link to book us next time\?"/)).toBeVisible()
+  await expect(page.getByText(/^Ask: "Can Clozest send you one WhatsApp thank-you, with a link to our page\?"/)).toBeVisible()
   await expect(page.getByText("It comes from Clozest's WhatsApp number +91 63016 47629.")).toBeVisible()
   await expect(page.getByLabel('Month', { exact: true })).toHaveCount(0)
   await tick(page).check()
@@ -373,7 +374,7 @@ test('the tick: one thank-you, the question to ask, the number; ticked sends the
   await tick(page).check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012346', whatsappOk: true, waWords: '2026-12-21' })
+  expect(sentWalkIn(api)).toMatchObject({ phone: '9848012346', whatsappOk: true, waWords: WA_WORDS })
   expect('birthdayMonth' in sentWalkIn(api)).toBe(false)
   expect(api.growPro.walkIns.number('9848012346')).toMatchObject({ whatsApp: 'YES' })
 })
@@ -513,7 +514,11 @@ test('the fake backend answers as the backend does since 21 Dec (Vikram L1, L2, 
   expect(JSON.stringify(old.body), JSON.stringify(old.body)).toContain('waWords')
   const v1 = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true, waWords: 'V1' })
   expect(v1.status).toBe(400)
-  const now = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true, waWords: '2026-12-21', birthdayMonth: 5, birthdayDay: 17 })
+  const now = await call('POST', '/salon/walk-ins', { ...base, whatsappOk: true, waWords: WA_WORDS, birthdayMonth: 5, birthdayDay: 17 })
   expect(now.status).toBeLessThan(300)
+  // A partner app from before the link to the salon's page sends the words of 21 Dec: the same thank-you
+  const before = await call('POST', '/salon/walk-ins', { ...base, startAt: new Date(Date.now() + 5 * 3600_000).toISOString(), phone: '9848012398', whatsappOk: true, waWords: '2026-12-21' })
+  expect(before.status).toBeLessThan(300)
+  expect(api.growPro.walkIns.number('9848012398').whatsApp).toBe('YES')
   expect(api.growPro.walkIns.number('9848012399').birthday).toBeNull()   // the birthday was ignored, not kept
 })

@@ -908,6 +908,8 @@ and keeps whatever was typed.
 ### Unreleased — privacy words for the salon's web page
 
 - The privacy policy and the Share screen name all that the salon's page on clozest.in shows: the full address, level, brand, what customers praise, closed days and all free times. The backend shows these only once the owner agreed to this policy (`POLICY_SALON_PAGE_VERSION`, the policy's date). That date is set on the day of the release.
+- The agree screen says first that the salon's page is open to anyone, with the full address.
+- The WhatsApp thank-you's tick, its question and the plans say "a link to the salon's page"; the tick's words have a new version (`WA_WORDS`, with the backend's `WORDS_CURRENT`).
 
 ### Unreleased — came late (the backend goes live first)
 
