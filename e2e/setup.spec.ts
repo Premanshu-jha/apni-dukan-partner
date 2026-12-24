@@ -25,6 +25,8 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
     icon: 'HEAD_MASSAGE',
     priceChecked: false,
   })
+  // Asked at once who does it (real-walk.spec has the answers)
+  await page.getByRole('dialog', { name: 'Who does this?' }).getByRole('button', { name: 'Do it later' }).click()
 
   await page.getByRole('button', { name: /Haircut/ }).click()
   await page.getByLabel('Price (₹)').fill('250')

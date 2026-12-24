@@ -224,6 +224,11 @@ test('prices not really lower: told why, "Publish" without a message', async ({ 
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page.getByText('Published. No message went to customers.')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Offers' })).toContainText('No message sent')
+  // Ended right away: "Published" no longer stands over it
+  await page.getByRole('button', { name: 'End offer now' }).click()
+  await page.getByRole('button', { name: 'Yes, end it' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Offer ended.' })).toBeVisible()
+  await expect(page.getByText('Published. No message went to customers.')).toHaveCount(0)
 })
 
 test('a price under half the old one is asked about before it is saved, on a change and on a new service', async ({ page, context, api }) => {

@@ -898,6 +898,14 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — from the first walk through the app against the real backend
+
+- A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": New walk-in opens with the same services and person. The day's line no longer says "next at" a time gone by.
+- A new service asks at once who does it (one person on the staff: ticked for them, and said). A service nobody does has the line "Nobody does this yet. Customers can't see it." in the list, which leads there.
+- "+ Walk-in" only for those who may add walk-ins (`useMayAddWalkIns`). The switch "Can add walk-ins" is at the invitation too, off by default: it is kept on the owner's phone and turned on when he opens the app after they joined. The invitation no longer promises walk-ins.
+- Until the customer app is on Google Play nobody can book from a salon's link, so the shared messages, the poster and the lines around them say what can be seen there, not "book your time". One constant, `CUSTOMER_APP_ON_PLAY` in `lib/business.ts`, brings the booking words back.
+- Add a break asks "Who is the break for?" instead of a grey button; "Same times every open day", "Use the salon's hours" and "Copy Monday" say so when the times are the same already; the same photo twice says why it is refused; "Published…" goes once an offer is ended.
+
 ### Unreleased — salon cards: the second screen look and the test review
 
 - A refused card shows a small picture of what was refused; a card with the same as one taken off is said so.

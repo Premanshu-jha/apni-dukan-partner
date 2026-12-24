@@ -625,14 +625,14 @@ Test letters in rows 532–577: **E** = e2e/help-everywhere.spec.ts, **O** = e2e
 | 578a | Finding it and sharing the link | The salon has a short link code; a backend from before it | `GET /shops/me` `linkCode` | Message, copy, poster QR, WhatsApp Status and Share free times carry `clozest.in/s/<code>` (with `?day=` for free times); without a code `clozest.in/salons/<id>`. The website must serve `/s/` before this app goes out | — | unit share.test; e2e share.spec, part-b "the quiet time…", "a backend from before short links…" | OK-tested |
 | 579 | Finding it and sharing the link | Helper | APPROVED, myRole HELPER | Same first row in Setup, same page | — | e2e "a helper finds it first in Setup" | OK-tested |
 | 580 | Finding it and sharing the link | Barber (no Setup tab) | APPROVED, myRole BARBER | "Share your salon" on More; full page (link + poster); Back goes to More | — | e2e "a barber finds it under More…" | OK-tested |
-| 581 | Finding it and sharing the link | Share on WhatsApp | none (built on the phone) | wa.me link with "Book your time at {salon} on Clozest, no waiting at the salon: {link}" in the app's language, opens in a new tab/WhatsApp | — | unit + e2e (href checked) | OK-tested |
+| 581 | Finding it and sharing the link | Share on WhatsApp | none (built on the phone) | wa.me link with "{salon} on Clozest. See our services, prices and free times: {link}" (the booking words once `CUSTOMER_APP_ON_PLAY`) in the app's language, opens in a new tab/WhatsApp | — | unit + e2e (href checked) | OK-tested |
 | 582 | Finding it and sharing the link | Share (share sheet) | none | Button only where navigator.share exists; same message; closing the sheet says nothing | — | unit "the phone's share sheet…" / "no share sheet: no button" | OK-tested |
 | 583 | Finding it and sharing the link | Copy link | none | "Copied" for 2 s, then "Copy link" again; clipboard holds the link | — | unit + e2e (clipboard read back) | OK-tested |
 | 584 | Finding it and sharing the link | Copy blocked (old browser / permission) | none | "Couldn't copy. The link is selected above: press and hold it to copy." and the link field is focused and selected | — | unit "no clipboard…" | OK-tested |
 | 585 | Finding it and sharing the link | Double tap on Copy | none | Timer restarted, stays "Copied", no stacked timers | — | code (clearTimeout) | OK-untested |
 | 586 | Finding it and sharing the link | Language switch / Hindi account | /me language hi | Page, WhatsApp message, poster all in Hindi when opened in Hindi. A switch while the page is open redraws the poster (it follows `useLanguage()`), not run in a test | — | e2e "in Hindi: the page, the WhatsApp message and the poster are all in Hindi" (opened in Hindi) | OK-tested (opened in Hindi); OK-untested (switch with the page open) |
 | 587 | Finding it and sharing the link | Offline | subscription/pause reads fail | Link, WhatsApp, copy and poster still work (all on the phone); banners just don't show | — | code (no blocking on those reads) | OK-untested |
-| 588 | The counter poster | Poster shown | none | White A-size poster preview: Clozest, salon name, "Scan to book your time", QR, 3 numbered steps, "Pay at the salon", link in words | — | unit (texts passed to drawPoster), e2e (img alt) | OK-tested |
+| 588 | The counter poster | Poster shown | none | White A-size poster preview: Clozest, salon name, "Scan to see our prices and free times" (the booking words once `CUSTOMER_APP_ON_PLAY`), QR, 3 numbered steps, "Pay at the salon", link in words | — | unit (texts passed to drawPoster), e2e (img alt) | OK-tested |
 | 589 | The counter poster | Download | none | PNG 1748×2480 (A5 300 dpi / A4 ~210 dpi), file "<salon>-clozest-poster.png" | — | e2e (size, name) | OK-tested |
 | 590 | The counter poster | QR scannable | none | Error correction Q, 4-module quiet zone, whole pixels per module; decoded by ZXing from a half-size copy, short id and real UUID id | — | e2e readQr (en + hi with UUID) | OK-tested |
 | 591 | The counter poster | Print | none | Only the poster prints, on white, fills A4 or A5 portrait (same 1:√2 shape) | — | e2e "printing gives only the poster" (print media emulated) | OK-tested |
@@ -1800,3 +1800,24 @@ Backend tests are on `feat/part-c-cards-2026-12`. App tests: e2e:cards-screens, 
 
 
 NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who does your services first." with the way there (e2e cards-new-people "nobody does a service yet").
+
+## The first real walk — 2026-12-24
+
+| Scenario | API | Screen | Proof |
+|---|---|---|---|
+| A customer comes 12 minutes late | start: 409 WRONG_STATUS HELD_OVER | "The 10 minutes are over, so this booking can't be started." and "Add as walk-in" first, then Call, No-show and the rest; New walk-in opens with the services and person | e2e:real-walk "a customer 12 minutes late…" |
+| The same on another day's board, or for someone who may not add walk-ins | — | The words, without the walk-in button | AppointmentSheet.tsx (by reading) |
+| New walk-in filled in, the person busy or gone | walk-ins/options | Busy: his next free time is offered; no time today or gone: nobody is chosen yet | WalkIn.tsx (by reading) |
+| Back from a filled-in walk-in, nothing changed | — | No "changes not saved" question | e2e:real-walk "within the 10 minutes…" |
+| A late booking on the day's line | — | Counts while it is kept, never "next at" a time gone by; after 10 minutes not to come | unit DayGlance "a late customer…" |
+| A new service, more than one person | POST services, PUT staff/{id}/services | "Who does this?" at once; Save ticks them; "Do it later" leaves the line in the list | e2e:real-walk "a new service asks…" |
+| A new service, one person | same | Ticked for them, said on the list | e2e:real-walk "a salon with one person…" |
+| Someone changed that person meanwhile | 409 STAFF_CHANGED | One person: asked instead. In the question: said, ticks stay, the next Save works | Services.tsx, WhoDoes.tsx (by reading) |
+| A helper or staff without walk-in access opens Today | GET walk-ins/prices 403 WALK_INS_NOT_ALLOWED | No "+ Walk-in"; it comes within a minute of the owner turning it on | e2e:real-walk "HELPER…", "BARBER…" |
+| An invitation with "Can add walk-ins" on | PUT members/{id}/walk-in-access, after they join | Kept on this phone; turned on once when the owner opens Today or Team; cancelled with the invitation; forgotten on sign-out. Turned off later, it stays off | e2e:real-walk "the walk-in switch is at the invitation…" |
+| An invitation without it | — | Nothing is turned on | e2e:real-walk "an invitation without the switch…" |
+| Sharing before the customer app is on Google Play | — | Messages, poster and their lines never say "book"; with the constant on, all booking words | unit share "the words that go out with the link"; e2e:share |
+| Save break without a person | — | "Who is the break for?" stands out, the first name has the focus | e2e:real-walk "a break without a person…" |
+| Copy buttons in the hours when nothing would change | — | "The times are the same already." | e2e:real-walk "the same times already…" |
+| The same inside photo twice | 400 VALIDATION_FAILED insidePhotoFileIds | "Inside photos: this photo is already added. Take a different one." | unit photoOutbox "the same photo twice…" |
+| An offer ended right after publishing | POST offers/{id}/end | "Published…" goes | e2e:offers |

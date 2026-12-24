@@ -143,6 +143,7 @@ test('a service’s picture comes with it; Change offers the others that fit onl
   await expect(pictures).toHaveCount(0)
   await page.getByLabel('Price (₹)').fill('150')
   await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Do it later' }).click()   // who does it is asked at once
   // The request may reach the fake backend just after the click returns: wait for it
   await expect
     .poll(() => api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/services')?.body)
