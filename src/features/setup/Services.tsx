@@ -316,7 +316,7 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
           <Field id="svc-price" label={t('setup.priceLabel')} inputMode="decimal" value={form.rupees} onChange={(e) => setForm({ ...form, rupees: e.target.value })} error={problems.rupees ?? fieldError(error, 'pricePaise')} />
         </div>
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" className="h-5 w-5 accent-brand" checked={form.from} onChange={(e) => setForm({ ...form, from: e.target.checked })} />
+          <input type="checkbox" className="tick" checked={form.from} onChange={(e) => setForm({ ...form, from: e.target.checked })} />
           {t('setup.priceFrom')}
         </label>
         <Field

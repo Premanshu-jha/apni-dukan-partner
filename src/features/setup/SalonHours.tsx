@@ -166,7 +166,7 @@ export function SalonHoursEditor({
                   <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
                     <input
                       type="checkbox"
-                      className="h-4 w-4 accent-brand"
+                      className="tick"
                       checked={h.close === '24:00'}
                       onChange={(e) => setDay(d, 'close', e.target.checked ? '24:00' : '23:45')}
                     />

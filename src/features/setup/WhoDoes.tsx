@@ -64,7 +64,7 @@ export function WhoDoes({ service, onClose, onSaved }: { service: ServiceItem; o
                   <label className="flex min-h-12 items-center gap-3">
                     <input
                       type="checkbox"
-                      className="h-5 w-5 accent-brand"
+                      className="tick"
                       checked={picked.includes(p.id)}
                       onChange={() => setPicked((x) => (x.includes(p.id) ? x.filter((i) => i !== p.id) : [...x, p.id]))}
                     />

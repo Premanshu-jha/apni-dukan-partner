@@ -466,7 +466,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             <label className="flex min-h-14 items-start gap-3 rounded-2xl border border-line bg-surface p-4">
               <input
                 type="checkbox"
-                className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
+                className="tick"
                 checked={ai}
                 // Already marked on the picture he has: it can't be taken off
                 disabled={!draft.photo && Boolean(savedOwn?.madeWithAi)}

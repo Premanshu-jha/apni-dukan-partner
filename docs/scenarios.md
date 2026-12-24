@@ -1838,6 +1838,7 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | "Best at": picked, free, and quiet once three are picked | — | Picked: blue tile, cream circle, tick. Free: dark tile, cream circle. Quiet: grey circle | e2e:service-rows "picked, free and quiet tiles…" |
 | A long name with a "from" price on New walk-in, 360 px, English, Telugu, Tamil | — | No word broken in the middle, nothing off the screen | e2e:service-rows "a long service name…" |
 | Ticking a service on New walk-in by touch or keyboard; 10 picked | — | Our own 24 px box; the picked row has a 2 px blue edge and a light blue fill, nothing moves; at 10 the rest are grey and can't be ticked | e2e:service-rows "New walk-in: our own tick box…" |
+| Any tick box: the WhatsApp yes, agreeing, till midnight, closing the salon… | — | The same box everywhere | unit theme.test "every tick box…" |
 | A service switched off; a tap on a service's picture | — | Grey picture and price; the tap opens the service | e2e:service-rows "one switched off…" |
 | "Your services" at registration, 360 px | — | "back in 3 weeks" on its own line, a row at most 64 px | e2e:service-rows "registration…" |
 | "Best at" with a long name, 360 px, any font | — | No word broken; two tiles in a row when three don't fit | e2e:service-rows ""Best at" at 360 px…" |

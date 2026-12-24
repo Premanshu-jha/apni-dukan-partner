@@ -902,7 +902,7 @@ and keeps whatever was typed.
 
 - On New walk-in, Services, registration, Salon info and "Best at", a service has its picture in navy on a round cream background; its name is bold, the line under it small, the price bold. A "Best at" tile that can't be picked now has a grey picture.
 - One look, `components/ServiceRow.tsx`, with the theme's `service` and `service-ink`; the small pictures on Today's cards and the choices in the picture picker stay as they were.
-- A service is ticked in our own box (24 px, the real checkbox under it), and a picked one on New walk-in has a 2 px blue edge and a light blue fill. At 10 services the rest are quiet. A service switched off has a grey picture and price; tapping any service's picture opens it.
+- Every tick box in the app has our own look (24 px, the real checkbox under it), and a picked one on New walk-in has a 2 px blue edge and a light blue fill. At 10 services the rest are quiet. A service switched off has a grey picture and price; tapping any service's picture opens it.
 - "Best at" never breaks a word: two tiles stand in a row when three don't fit. "Your services" at registration has "back in 3 weeks" on its own line. Salon info says "2 h 30 min", as everywhere else.
 
 ### Unreleased — from the first walk through the app against the real backend

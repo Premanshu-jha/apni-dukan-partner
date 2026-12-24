@@ -87,7 +87,7 @@ export function WalkInWhatsApp({
           disabled={disabled}
           onChange={(e) => onTick(e.target.checked)}
           aria-describedby="guest-whatsapp-hint guest-whatsapp-from"
-          className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+          className="tick"
         />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="break-words">{t('day.walkInWaOk')}</span>
