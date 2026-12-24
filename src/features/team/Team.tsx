@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { fieldError, messageOf } from '../../api/errors'
-import { dayApi, forgetBarberInvite, salonKeys } from '../../api/salon'
+import { dayApi, forgetBarberInvite, salonKeys, setupApi } from '../../api/salon'
 import { shopApi, shopKeys, useShopInvites } from '../../api/shop'
 import type { Member } from '../../api/types'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet, Switch } from '../../components/ui'
@@ -12,9 +12,7 @@ import { Link, useLocation } from 'react-router'
 import { unsavedWarning } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
 import { TellThem } from './TellThem'
-import { useApplyWalkInWishes, WalkInAtInvite } from './WalkInAtInvite'
-import { setWalkInWish, walkInWishes } from '../../lib/walkInWishes'
-import { useShop } from '../../api/shop'
+import { WalkInAtInvite } from './WalkInAtInvite'
 
 /** The words for each role: keys in the language files. */
 const roleText = { OWNER: 'team.roleOwner', HELPER: 'team.roleHelper', BARBER: 'team.roleBarber' } as const
@@ -33,15 +31,8 @@ export function Team() {
   // The number just invited: the owner tells them which app and number (the backend can't reach a new number)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [phone, setPhone] = useState('')
-  const shop = useShop()
-  useApplyWalkInWishes()
-  // Walk-ins for the person being invited, and for those still to accept (kept on this phone until they join)
+  // Walk-ins for the person being invited
   const [walkIns, setWalkIns] = useState(false)
-  const [wishes, setWishes] = useState(() => walkInWishes(shop.id))
-  const wish = (p: string, on: boolean) => {
-    setWalkInWish(shop.id, p, on)
-    setWishes(walkInWishes(shop.id))
-  }
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
@@ -122,14 +113,21 @@ export function Team() {
                     </p>
                   </div>
                   {/* A barber's invitation shows on his page ("Invited: …"): refresh the barbers so it goes there too */}
-                  <Button variant="secondary" busy={busy === v.id} onClick={() => act(v.id, () => shopApi.cancelInvite(v.id), () => {
-                    wish(v.phone, false)
-                    if (v.staffId) forgetBarberInvite(qc, v.staffId)
-                  })}>
+                  <Button variant="secondary" busy={busy === v.id} onClick={() => act(v.id, () => shopApi.cancelInvite(v.id), v.staffId ? () => forgetBarberInvite(qc, v.staffId!) : undefined)}>
                     {t('team.cancelInvite')}
                   </Button>
                   </div>
-                  <WalkInAtInvite name={`+91 ${formatPhone(v.phone)}`} checked={wishes.includes(normalizePhone(v.phone) ?? '')} onChange={(on) => wish(v.phone, on)} />
+                  {/* Changed on the waiting invitation itself (not shown for an older backend, which doesn't keep it) */}
+                  {v.walkIns !== undefined && (
+                    <WalkInAtInvite
+                      name={`+91 ${formatPhone(v.phone)}`}
+                      checked={v.walkIns}
+                      disabled={busy !== null}
+                      onChange={(on) => act(`walk-ins ${v.id}`, () => (v.staffId ? setupApi.linkLogin(v.staffId, v.phone, on) : shopApi.addHelper(v.phone, on)))}
+                    />
+                  )}
+                  {/* Staff see only their own bookings until they may add walk-ins (SalonAccess.seesAll) */}
+                  {v.role === 'BARBER' && v.walkIns && <p className="text-sm text-muted">{t('team.checkNumber')}</p>}
                 </Card>
               </li>
             ))}
@@ -143,15 +141,14 @@ export function Team() {
         <p className="text-sm text-muted">
           {t('team.inviteHelperHint')}
         </p>
-        <Field id="helper-phone" label={t('team.helperMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Field id="helper-phone" label={t('team.helperMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={t('team.checkNumber')} />
         <WalkInAtInvite checked={walkIns} onChange={setWalkIns} />
         <Button
           busy={busy === 'add'}
           disabled={!normalized}
           onClick={() =>
             act('add', async () => {
-              await shopApi.addHelper(normalized!)
-              wish(normalized!, walkIns)
+              await shopApi.addHelper(normalized!, walkIns)
               setWalkIns(false)
               setSentTo(normalized!)
               setPhone('')

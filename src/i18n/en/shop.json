@@ -232,5 +232,6 @@
   "videoExpired": "This video expired. Upload it again.",
   "handoverRequestSent": "Request sent. If that number has a Clozest account, they'll see it when they open the app.",
   "leaveShopBelow": "You can leave {name} with the button below.",
-  "notCalledYet": "Not called yet? Call us or WhatsApp us, with your shop code."
+  "notCalledYet": "Not called yet? Call us or WhatsApp us, with your shop code.",
+  "inviteWalkIns": "You can also add walk-ins."
 }

@@ -23,9 +23,6 @@ vi.mock('../../api/shop', async (orig) => ({
   ...(await orig<typeof import('../../api/shop')>()),
   useShop: () => ({ id: 'shop1', name: 'Kumar Salon', myRole: 'OWNER', status: 'APPROVED', statusReason: null }),
 }))
-// Who may add walk-ins, and the wishes made at an invitation, have their own tests (real-walk e2e): the owner here
-vi.mock('../../api/walkIns', () => ({ useMayAddWalkIns: () => true }))
-vi.mock('../team/WalkInAtInvite', () => ({ useApplyWalkInWishes: () => undefined }))
 vi.mock('./status', async (orig) => {
   const real = await orig<typeof import('./status')>()
   return {

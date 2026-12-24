@@ -1,3 +1,4 @@
+import { withWalkIns } from './withWalkIns'
 import type { ServiceIconName } from '../lib/serviceIcons'
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type QueryClient, type QueryKey, useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -103,7 +104,9 @@ export const setupApi = {
   addMeAsBarber: () => api<Staff>('POST', `${S}/staff/me`),
   /** Remove a barber for good (owner): out of the list, his sign-in goes; past bookings keep his name. 204. */
   removeStaff: (id: string) => api<void>('DELETE', `${S}/staff/${id}`),
-  linkLogin: (id: string, phone: string) => api<Staff>('PUT', `${S}/staff/${id}/login`, { body: { phone } }),
+  /** Invites that phone to sign in as him; the same phone still waiting: changes its walk-in choice. */
+  linkLogin: (id: string, phone: string, walkIns?: boolean) =>
+    withWalkIns(walkIns, (extra) => api<Staff>('PUT', `${S}/staff/${id}/login`, { body: { phone, ...extra } })),
   unlinkLogin: (id: string) => api<Staff>('DELETE', `${S}/staff/${id}/login`),
   setPhoto: (id: string, fileId: string | null) => api<Staff>('PUT', `${S}/staff/${id}/photo`, { body: { fileId } }),
   setServices: (id: string, version: number, serviceIds: string[]) =>

@@ -95,43 +95,92 @@ for (const role of ['HELPER', 'BARBER'] as const) {
   })
 }
 
-test('the walk-in switch is at the invitation: off by default, and turned on once the helper has joined', async ({ page, context, api }) => {
+test('"+ Walk-in" comes and goes with the day\'s next poll, and the prices are never asked for it', async ({ page, context, api }) => {
+  await page.clock.install()
+  await signedIn(context, api)
+  api.approvedSalon('HELPER')
+  await page.goto('/salon/day')
+  await expect(page.getByRole('button', { name: 'Add break' })).toBeVisible()
+  const walkIn = page.getByRole('button', { name: /\+ Walk-in/ })
+  await expect(walkIn).toHaveCount(0)
+  api.walkIns = true
+  await page.clock.runFor(31_000)
+  await expect(walkIn).toBeVisible()
+  api.walkIns = false
+  await page.clock.runFor(31_000)
+  await expect(walkIn).toHaveCount(0)
+  expect(api.calls.some((c) => c.path.includes('/walk-ins/prices'))).toBe(false)
+})
+
+test('the walk-in switch is at the invitation: off by default, kept with it, changed while it waits', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
   await page.goto('/team')
   await expect(page.getByText(/A helper runs the day with you/)).not.toContainText(/walk-in/i)
+  await expect(page.getByText("Check the number. This person will see everyone's day.")).toBeVisible()
   const atInvite = page.getByRole('switch', { name: 'Can add walk-ins', exact: true })
   await expect(atInvite).not.toBeChecked()
   await page.getByLabel("Helper's mobile number").fill('9000000007')
   await atInvite.click()
-  await expect(page.getByText('This turns on when you open the app on this phone after they join.')).toBeVisible()
   await page.getByRole('button', { name: 'Send invitation' }).click()
-  await expect(page.getByRole('switch', { name: '+91 90000 00007 can add walk-ins' })).toBeChecked()
-  // They accept; the owner opens the app again
-  api.shopInvites = []
-  api.members.push({ userId: 'u7', name: 'Meena', phone: '9000000007', role: 'HELPER', staffId: null, walkInAccess: false })
-  await page.goto('/salon/day')
-  await expect.poll(() => api.members.find((m) => m.userId === 'u7')!.walkInAccess).toBe(true)
-  // Once: turned off later by the owner, it stays off
-  await page.goto('/team')
-  await page.getByRole('switch', { name: 'Meena can add walk-ins' }).click()
-  await page.goto('/salon/day')
-  await expect(page.getByRole('button', { name: /\+ Walk-in/ })).toBeVisible()
-  await page.goto('/team')
-  await expect(page.getByRole('switch', { name: 'Meena can add walk-ins' })).not.toBeChecked()
+  const waiting = page.getByRole('switch', { name: '+91 90000 00007 can add walk-ins' })
+  await expect(waiting).toBeChecked()
+  expect(api.shopInvites).toMatchObject([{ phone: '9000000007', walkIns: true }])
+  // The owner changes his mind before they accept: the same invitation, also after a reload (nothing is kept on the phone)
+  await waiting.click()
+  await expect(waiting).not.toBeChecked()
+  expect(api.shopInvites).toMatchObject([{ phone: '9000000007', walkIns: false }])
+  await page.reload()
+  await expect(waiting).not.toBeChecked()
+  // The next one starts without it
+  await expect(atInvite).not.toBeChecked()
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /walk/i.test(k)))).toEqual([])
 })
 
-test('an invitation without the switch gives nothing', async ({ page, context, api }) => {
+test('a staff member\'s invitation: whose bookings the number will see, following the switch', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
+  await page.goto('/setup/staff/st1')
+  await expect(page.getByText('Check the number. This person will see the bookings with Ravi.')).toBeVisible()
+  await page.locator('#staff-phone').fill('9000000008')
+  const walkIns = page.getByRole('switch', { name: 'Ravi can add walk-ins' })
+  await walkIns.click()
+  await expect(page.getByText("Check the number. This person will see everyone's day.")).toBeVisible()
+  await expect(page.getByText(/see only bookings with Ravi/)).toHaveCount(0)
+  await page.getByRole('button', { name: /Invite/ }).click()
+  await expect(page.getByText(/^Invited/)).toBeVisible()
+  await expect(walkIns).toBeChecked()
+  expect(api.shopInvites).toMatchObject([{ staffId: 'st1', walkIns: true }])
+  await walkIns.click()
+  await expect(walkIns).not.toBeChecked()
+  await expect(page.getByText('Check the number. This person will see the bookings with Ravi.')).toBeVisible()
+  expect(api.shopInvites).toMatchObject([{ staffId: 'st1', walkIns: false }])
+})
+
+test('the invited helper reads that they may add walk-ins, and can from the start', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.offerInvite('HELPER')
+  api.incomingInvites[0].view.walkIns = true
+  await page.goto('/')
+  await expect(page.getByText(/You can also add walk-ins\./)).toBeVisible()
+  await page.getByRole('button', { name: 'Accept', exact: true }).click()
+  await expect(page.getByRole('button', { name: /\+ Walk-in/ })).toBeVisible()
+})
+
+test('a server from before all this: invitations still go, no switch on them, "+ Walk-in" as it was', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon()
+  api.beforeWalkInRight = true
   await page.goto('/team')
   await page.getByLabel("Helper's mobile number").fill('9000000007')
+  await page.getByRole('switch', { name: 'Can add walk-ins', exact: true }).click()
   await page.getByRole('button', { name: 'Send invitation' }).click()
   await expect(page.getByText(/^Invitation sent\./)).toBeVisible()
-  api.members.push({ userId: 'u7', name: 'Meena', phone: '9000000007', role: 'HELPER', staffId: null, walkInAccess: false })
+  await expect(page.getByText('+91 90000 00007', { exact: true })).toBeVisible()
+  await expect(page.getByRole('switch', { name: '+91 90000 00007 can add walk-ins' })).toHaveCount(0)
+  expect(api.shopInvites).toHaveLength(1)
   await page.goto('/salon/day')
   await expect(page.getByRole('button', { name: /\+ Walk-in/ })).toBeVisible()
-  expect(api.calls.some((c) => c.path.includes('walk-in-access'))).toBe(false)
 })
 
 test('a break without a person: the question is asked, not a grey button', async ({ page, context, api }) => {

@@ -152,6 +152,7 @@ function Invite({ invite, onNote, quiet }: { invite: IncomingInvite; onNote: (te
       <p className="text-lg font-semibold">{t('shop.inviteJoin', { shopName: invite.shopName })}</p>
       <p className="text-sm">
         {t(invite.role === 'BARBER' ? 'shop.inviteBodyBarber' : 'shop.inviteBodyHelper', { shopName: invite.shopName, shopCode: String(invite.shopCode), area: invite.area, city: invite.city })}
+        {invite.walkIns && ` ${t('shop.inviteWalkIns')}`}
       </p>
       <p className="text-xs text-muted">{t('shop.inviteSentOpenUntil', { sent: dateTimeIst(invite.createdAt), until: dateTimeIst(invite.expiresAt) })}</p>
       {error && <Banner tone="bad">{error}</Banner>}

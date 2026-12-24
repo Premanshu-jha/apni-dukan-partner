@@ -1813,9 +1813,12 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | A new service, more than one person | POST services, PUT staff/{id}/services | "Who does this?" at once; Save ticks them; "Do it later" leaves the line in the list | e2e:real-walk "a new service asks…" |
 | A new service, one person | same | Ticked for them, said on the list | e2e:real-walk "a salon with one person…" |
 | Someone changed that person meanwhile | 409 STAFF_CHANGED | One person: asked instead. In the question: said, ticks stay, the next Save works | Services.tsx, WhoDoes.tsx (by reading) |
-| A helper or staff without walk-in access opens Today | GET walk-ins/prices 403 WALK_INS_NOT_ALLOWED | No "+ Walk-in"; it comes within a minute of the owner turning it on | e2e:real-walk "HELPER…", "BARBER…" |
-| An invitation with "Can add walk-ins" on | PUT members/{id}/walk-in-access, after they join | Kept on this phone; turned on once when the owner opens Today or Team; cancelled with the invitation; forgotten on sign-out. Turned off later, it stays off | e2e:real-walk "the walk-in switch is at the invitation…" |
-| An invitation without it | — | Nothing is turned on | e2e:real-walk "an invitation without the switch…" |
+| A helper or staff without walk-in access opens Today | GET /salon/day mayAddWalkIns false | No "+ Walk-in"; it comes and goes with the next poll (30 s) after the owner changes it | e2e:real-walk "HELPER…", "BARBER…", "comes and goes…" |
+| An invitation with "Can add walk-ins" on, changed while it waits | POST /shops/me/helpers, PUT staff/{id}/login `walkIns`; GET /shops/me/invites | Shown on the waiting invitation, on Team and on the staff member's page; the same invitation changes, not a second one; nothing is kept on the phone | e2e:real-walk "the walk-in switch is at the invitation…", "a staff member's invitation…" |
+| The person invited | GET /me/invites `walkIns` | "You can also add walk-ins." when it is on; "+ Walk-in" there from the start | e2e:real-walk "the invited helper reads…" |
+| A wrong number at an invitation | — | Beside it: "Check the number. This person will see everyone's day." (a helper, or staff with walk-ins), or "… the bookings with Ravi." | e2e:real-walk "a staff member's invitation…" |
+| A server from before these fields | 400 UNKNOWN_FIELD walkIns; fields missing | The invitation goes without it, no switch on it, "+ Walk-in" as before | e2e:real-walk "a server from before all this…" |
+| Too many invitations a day, a change at the moment they accept | 429; 409 TRY_AGAIN, ALREADY_A_MEMBER | The server's words; the switch shows what the server has | Team.tsx, StaffDetail.tsx (by reading) |
 | Sharing before the customer app is on Google Play | — | Messages, poster and their lines never say "book"; with the constant on, all booking words | unit share "the words that go out with the link"; e2e:share |
 | Save break without a person | — | "Who is the break for?" stands out, the first name has the focus | e2e:real-walk "a break without a person…" |
 | Copy buttons in the hours when nothing would change | — | "The times are the same already." | e2e:real-walk "the same times already…" |

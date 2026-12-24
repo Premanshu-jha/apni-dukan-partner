@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { salonShifts } from '../../lib/salonHours'
-import { fileApi, useShop } from '../../api/shop'
+import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
@@ -15,7 +15,6 @@ import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { TellThem } from '../team/TellThem'
 import { WalkInAtInvite } from '../team/WalkInAtInvite'
-import { setWalkInWish, walkInWishes } from '../../lib/walkInWishes'
 import { can } from '../../lib/roles'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
@@ -262,8 +261,22 @@ function StaffPhoto({ s }: { s: Staff }) {
 function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirty }) {
   const t = useT()
   const [phone, setPhone] = useState('')
-  const shop = useShop()
-  const [walkIns, setWalkIns] = useState(() => s.invitedPhone != null && walkInWishes(shop.id).includes(normalizePhone(s.invitedPhone) ?? ''))
+  const qc = useQueryClient()
+  const [walkIns, setWalkIns] = useState(false)
+  // Whether the invitation waiting for him lets him add walk-ins (missing from an older backend: no switch then)
+  const waiting = useShopInvites().data?.find((v) => v.staffId === s.id)
+  // Who may add walk-ins sees everyone's bookings, others only their own (SalonAccess.seesAll)
+  const everyone = s.invitedPhone ? waiting?.walkIns === true : !s.loginPhone && walkIns
+  const checkNumber = everyone ? t('team.checkNumber') : t('setup.checkNumberOwn', { name: s.name })
+  /** An invitation made, changed or taken back: the list of those waiting is read again too. */
+  const invite = (call: () => Promise<unknown>, message?: string) =>
+    run(async () => {
+      try {
+        await call()
+      } finally {
+        await qc.invalidateQueries({ queryKey: shopKeys.invites })
+      }
+    }, message)
   const { busy, error, saved, run } = useSaver()
   // A number typed but not invited yet (it stays typed after inviting only when the invitation failed)
   useReportUnsaved(onDirty, 'phone', edit && phone.trim() !== '' && !s.loginPhone && !s.invitedPhone)
@@ -284,7 +297,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
     <Card className="flex flex-col gap-3">
       <div>
         <p className="font-medium">{t('setup.hisSignIn')}</p>
-        <p className="text-sm text-muted">{t('setup.signInHint', { name: s.name })}</p>
+        <p className="text-sm text-muted">{t(everyone ? 'setup.signInHintAll' : 'setup.signInHint', { name: s.name })}</p>
         <p className="text-sm font-semibold">{s.invitedPhone ? t('setup.invitedWaiting', { phone: formatPhone(s.invitedPhone) }) : loginText(s.loginPhone)}</p>
       </div>
       {edit &&
@@ -294,22 +307,16 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           </Button>
         ) : s.invitedPhone ? (
           <>
-            <WalkInAtInvite
-              name={s.name}
-              checked={walkIns}
-              onChange={(on) => {
-                setWalkIns(on)
-                setWalkInWish(shop.id, s.invitedPhone!, on)
-              }}
-            />
+            <p className="text-sm text-muted">{checkNumber}</p>
+            {waiting?.walkIns !== undefined && (
+              <WalkInAtInvite name={s.name} checked={waiting.walkIns} disabled={busy} onChange={(on) => invite(() => setupApi.linkLogin(s.id, s.invitedPhone!, on))} />
+            )}
             <Button
               variant="secondary"
               busy={busy}
               onClick={() =>
-                run(async () => {
-                  const phone = s.invitedPhone!
+                invite(async () => {
                   await setupApi.unlinkLogin(s.id)
-                  setWalkInWish(shop.id, phone, false)
                   setWalkIns(false)
                 }, t('setup.invitationCancelled'))
               }
@@ -319,16 +326,13 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           </>
         ) : (
           <>
-            <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={checkNumber} />
             <WalkInAtInvite name={s.name} checked={walkIns} onChange={setWalkIns} />
             <Button
               busy={busy}
               disabled={!normalized}
               onClick={() =>
-                run(async () => {
-                  await setupApi.linkLogin(s.id, normalized!)
-                  setWalkInWish(shop.id, normalized!, walkIns)
-                }, t('setup.invitationSent', { name: s.name }))
+                invite(() => setupApi.linkLogin(s.id, normalized!, walkIns), t('setup.invitationSent', { name: s.name }))
               }
             >
               {t('setup.inviteHim')}

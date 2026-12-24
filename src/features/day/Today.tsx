@@ -3,8 +3,6 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { useMayAddWalkIns } from '../../api/walkIns'
-import { useApplyWalkInWishes } from '../team/WalkInAtInvite'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
 import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
@@ -77,8 +75,6 @@ export function Today() {
   const t = useT()
   const shop = useShop()
   const icons = useServiceIcons()
-  const mayAddWalkIns = useMayAddWalkIns()
-  useApplyWalkInWishes()
   const rights = can(shop.myRole)
   const [params, setParams] = useSearchParams()
   // Moves on by itself: a board left open overnight shows the new day.
@@ -166,6 +162,8 @@ export function Today() {
     markTipsSeen()
   }, [markTipsSeen])
 
+  // Not said by an older backend: offered as before, and New walk-in says whether they may
+  const mayAddWalkIns = day.data?.mayAddWalkIns ?? true
   const columns = useMemo(() => day.data?.barbers ?? [], [day.data])
   const barber =
     chosenBarber === 'all' || (chosenBarber !== null && columns.some((c) => c.staffId === chosenBarber))
@@ -385,6 +383,7 @@ export function Today() {
           readOnly={suspended || gone}
           gone={gone}
           myStaffId={day.data?.myStaffId ?? null}
+          mayAddWalkIns={mayAddWalkIns}
           onClose={() => setOpenId(null)}
         />
       )}

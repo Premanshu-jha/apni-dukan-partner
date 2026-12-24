@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { useMayAddWalkIns } from '../../api/walkIns'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
@@ -38,6 +37,7 @@ export function AppointmentSheet({
   readOnly,
   gone = false,
   myStaffId = null,
+  mayAddWalkIns = true,
   onClose,
 }: {
   a: Appointment
@@ -45,6 +45,8 @@ export function AppointmentSheet({
   readOnly: boolean
   /** The barber's own profile (from the day), so a barber who sees every column acts only on his own. */
   myStaffId?: string | null
+  /** This person may add walk-ins (from the day): else a late booking isn't offered as one. */
+  mayAddWalkIns?: boolean
   /** No longer on this day's board (moved by the customer, or given to a barber this person can't see). */
   gone?: boolean
   onClose: () => void
@@ -103,7 +105,6 @@ export function AppointmentSheet({
   // Past the 10 minutes it is kept: it can't be started any more (the backend refuses it). A customer who comes now is
   // a walk-in: the same services and person, in one tap, on its own day for those who may add one
   const holdOver = a.status === 'CONFIRMED' && a.kind !== 'BLOCK' && now >= heldUntil
-  const mayAddWalkIns = useMayAddWalkIns()
   const asWalkIn = holdOver && mayAddWalkIns && dateOfIst(a.startsAt) === todayIst()
   const undoOpen = now <= startMs + 24 * 3600_000
   const beforeEnd = now < new Date(a.endsAt).getTime()
