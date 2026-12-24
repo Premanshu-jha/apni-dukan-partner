@@ -224,6 +224,15 @@ function Summary({ s, picked, change }: { s: SubscriptionView; picked: PlanName;
     body = (
       <>
         <p className="font-medium">{t('plans.upTitle', { plan: name })}</p>
+        {picked === 'PRO' && (
+          <div className="flex flex-col gap-1.5 rounded-xl bg-raised px-3 py-2.5 text-sm">
+            <p>
+              <span className="font-semibold">{t('plans.aboutFeatured')}</span> {t('cards.fewPeople')} {t('plans.turnOnFeatured', { salon: t('app.tabSalon'), cards: t('cards.title') })}
+            </p>
+            {/* Turns, and "first or second": he reads it before he pays, without a tap */}
+            <p className="text-muted">{t('cards.newPeopleTurns')}</p>
+          </div>
+        )}
         <p className="text-sm">{t('plans.upNow', { amount: q.amount, count: q.daysLeft, day })}</p>
         <p className="text-xs text-muted">{t('plans.upMath', { diff: q.diff, count: q.daysLeft, cycle: q.cycle, exact: q.exact })}</p>
         <p className="text-sm">{t('plans.upThen', { day, price })}</p>

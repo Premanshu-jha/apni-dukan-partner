@@ -80,6 +80,7 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'leave', find: 'barber barbers', group: 'day', roles: OWNER, to: '/salon/time-off',
     words: { today: TAB_TODAY, add: 'day.addBreak', leave: 'day.leaveWholeDays', save: 'day.saveLeave' } },
 
+  { id: 'otherSalons', group: 'customers', roles: ALL, to: '/salon/share' },
   { id: 'offers', group: 'customers', roles: OWNER_HELPER, to: '/salon/offers', ownerChanges: true,
     words: { salon: TAB_SALON, offers: 'profile.linkOffers', add: 'offers.newOffer', preview: 'offers.seePreview', publish: 'offers.publishAndSend' } },
   { id: 'ratings', group: 'customers', roles: OWNER_HELPER, to: '/salon/ratings',

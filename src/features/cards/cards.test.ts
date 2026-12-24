@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SalonCards } from '../../api/cards'
-import { atLeast, designsFor, firstLine, knownLine, shortUrl, toSave } from './model'
+import { atLeast, chosenServices, designsFor, firstLine, knownLine, pricesOf, shortUrl, toSave } from './model'
 import { withoutLink, withoutPhone } from './words'
 
 const salon: SalonCards = {
@@ -46,5 +46,28 @@ describe('salon cards', () => {
     const saved = { design: 1, line: 'CHAIR', words: null, photoFileId: 'old', photoUrl: 'u', photoGone: true, madeWithAi: false, showPhone: true, link: null }
     expect(toSave(salon, saved, { link: null })).toMatchObject({ photoFileId: 'front', showPhone: true, on: true })
     expect(shortUrl('https://www.instagram.com/newlook/')).toBe('instagram.com/newlook')
+  })
+})
+
+describe('the ad to new people', () => {
+  const service = (id: string, name: string) => ({ id, name, icon: 'scissors', durationMinutes: 30, pricePaise: 20000, priceIsFrom: false })
+  const priced: SalonCards = { ...salon, prices: ['a', 'b', 'c', 'd'].map((id) => service(id, `Service ${id}`)) }
+
+  it('offers "My salon" first with a good photo, "Our prices" first without one, and no prices with no services', () => {
+    expect(designsFor('parlour', 'new', 'good', 4)).toEqual(['salon', 'prices'])
+    expect(designsFor('parlour', 'new', 'none', 4)).toEqual(['prices', 'salon'])
+    expect(designsFor('parlour', 'new', 'good', 0)).toEqual(['salon'])
+  })
+
+  it('draws the services he chose that are still his, else his first three, at most three', () => {
+    expect(chosenServices(priced, ['d', 'gone'])).toEqual(['d'])
+    expect(chosenServices(priced, ['gone'])).toEqual(['a', 'b', 'c'])
+    expect(chosenServices(priced, undefined)).toEqual(['a', 'b', 'c'])
+    expect(chosenServices({ ...salon }, ['a'])).toEqual([])
+    expect(pricesOf(priced, ['b']).map((p) => p.name)).toEqual(['Service b'])
+  })
+
+  it('a line this app does not know is said as "New here? Come and see us."', () => {
+    expect(knownLine('SOMETHING_LATER', 'new')).toBe('NEW_HERE')
   })
 })

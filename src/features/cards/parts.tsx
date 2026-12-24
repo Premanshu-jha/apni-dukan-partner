@@ -11,13 +11,18 @@ import { SITE_NAME, shortUrl } from './model'
 const SalonCard = lazy(() => import('../../cards/SalonCard').then((m) => ({ default: m.SalonCard })))
 
 /** A card, keeping its 4:5 room while the drawing loads. */
-export function Art({ card, quiet = true, className = '' }: { card: CardInput; quiet?: boolean; className?: string }) {
+export function Art({ card, quiet = true, className = '', small }: { card: CardInput; quiet?: boolean; className?: string; small?: boolean }) {
   return (
     <Suspense fallback={<span className={`block aspect-[4/5] w-full bg-raised ${className}`} />}>
-      <SalonCard card={card} quiet={quiet} className={className} />
+      <SalonCard card={card} quiet={quiet} className={className} small={small} />
     </Suspense>
   )
 }
+
+/** His own photo on a small picture, as the customer app draws it: 4:5, cut to fit, the short "AI" across its foot. */
+export const SMALL_OWN =
+  '[&_[data-card=own]]:relative [&_[data-card=own]]:aspect-[4/5] [&_[data-card=own]>img]:h-full [&_[data-card=own]>img]:object-cover ' +
+  '[&_[data-card=own]>*+span]:absolute [&_[data-card=own]>*+span]:inset-x-0 [&_[data-card=own]>*+span]:bottom-0'
 
 /** The words under his own picture (a drawn card carries its words itself). */
 export function OwnSaid({ input, words, className }: { input: CardInput; words?: string | null; className: string }) {

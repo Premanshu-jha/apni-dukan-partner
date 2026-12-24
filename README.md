@@ -916,6 +916,14 @@ and keeps whatever was typed.
   shows and when card pictures are removed. Six languages (the Terms in English). The policy date is set at release.
 - Share your salon, the registration number, "Show my number" and the line under "Use this" say the same.
 
+### Unreleased — To new people nearby (the backend goes live first)
+
+- "My own card" has a third card: an ad in the customer app for people within 2 km who haven't booked you on Clozest. It comes with Clozest Pro (and the free trial). Choose your salon's photo, your prices (up to three services) or your own picture, see it as a customer, and see how many saw it and then booked.
+- The plan screens name "Featured nearby", and say before you pay that few people may see it at first.
+- Help answers "Does Clozest show other salons to my customers?".
+- The ad's page opens (and it can be stopped) also when it is paused, hidden or nobody can be booked, and says why. The free trial's note stands under the cards until its last 7 days.
+- A price written in the ad's words leads to the card "Our prices"; premium and spa salons pick the line beside "My salon"; before paying for Pro it says where to turn the ad on.
+
 ### Unreleased — My own card: his own photo, checked first (the backend goes live first)
 
 - "My own" beside the ready cards: what makes a good photo and the rules about faces, then the app's camera or a photo
@@ -989,8 +997,8 @@ So a parlour or a spa feels at home too. Words only: field names and the API are
 - **Day board and walk-ins:** an offer's price is shown alone; a price is crossed out only for a loyalty reward. The
   day board says "offer price" only when it is really lower, else "booked price"; walk-ins say "today's price".
 - **"Is this price right?"** before a service price under half the earlier one is saved (edit, add, and several at once).
-- **Policy date 23 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
-  is asked to agree once more. The policy texts are the ones of 21 December; only the date is new.
+- **Policy date 24 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
+  is asked to agree once more. The policy texts changed too (parts A to D).
 
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)
 
