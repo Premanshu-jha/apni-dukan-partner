@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, salonKeys, useServices, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
@@ -11,6 +11,7 @@ import { duration, rupees } from '../../lib/money'
 import { ServiceIcon } from '../../components/ServiceIcon'
 import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
+import { readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { unsavedWarning } from '../../lib/unsaved'
@@ -74,8 +75,11 @@ export function WalkIn() {
   const navigate = useNavigate()
   const shop = useShop()
   const services = useServices()
-  const [chosenIds, setPicked] = useState<string[]>([])
-  const [staffId, setStaffId] = useState<string | null>(null)
+  // From a booking whose 10 minutes are over: its services and person are filled in
+  const location = useLocation()
+  const [from] = useState(() => readWalkInFrom(location.state))
+  const [chosenIds, setPicked] = useState<string[]>(() => from?.services ?? [])
+  const [staffId, setStaffId] = useState<string | null>(() => from?.staffId ?? null)
   const [name, setName] = useState('')
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
   const [phone, setPhone] = useState('')
@@ -92,7 +96,7 @@ export function WalkIn() {
   // One key per walk-in being added: a retry after a lost answer can't add it twice.
   const key = useRef(newIdempotencyKey())
   // Something ticked, typed or picked and not added yet: Back and Help ask first
-  const unsaved = chosenIds.length > 0 || name.trim() !== '' || phone.trim() !== '' || staffId !== null
+  const unsaved = chosenIds.join() !== (from?.services ?? []).join() || name.trim() !== '' || phone.trim() !== '' || staffId !== (from?.staffId ?? null)
   // The number as it is stored (10 digits), or null while it isn't a mobile number yet
   const mobile = normalizePhone(phone)
   // The WhatsApp thank-you is on every plan (Premanshu, 21 Dec): the typed number's state is read on every plan, and
@@ -109,7 +113,8 @@ export function WalkIn() {
     enabled: picked.length > 0,
     retry: false,
   })
-  const option = options.data?.find((o) => o.staffId === staffId)
+  // (one filled in from a booking may have no time left today: then nobody is chosen yet)
+  const option = options.data?.find((o) => o.staffId === staffId && (o.freeNow || o.startAt))
   // A barber busy now with a free time later today: that time is kept for the customer
   const later = option && !option.freeNow && option.startAt ? option.startAt : null
   // Prices now (or at the kept time), with the salon's offer: read again every minute (an offer's hours start or end

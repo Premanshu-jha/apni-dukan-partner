@@ -97,6 +97,18 @@ describe('DaySummary', () => {
     expect(state.dayCalls).toEqual([])
   })
 
+  test('a late customer still counts while the salon keeps the booking, but is never "next at" a time gone by', () => {
+    vi.setSystemTime(at('14:40'))
+    const { unmount } = wrap(<DaySummary columns={[column('Imran', booking(at('14:35')))]} own={false} onTomorrow={() => {}} />)
+    expect(screen.getByRole('status')).toHaveTextContent('1 booking still to come today')
+    expect(screen.getByRole('status')).not.toHaveTextContent('next at')
+    unmount()
+    // After its 10 minutes it isn't to come any more
+    vi.setSystemTime(at('14:46'))
+    wrap(<DaySummary columns={[column('Imran', booking(at('14:35')))]} own={false} onTomorrow={() => {}} />)
+    expect(screen.getByRole('status')).toHaveTextContent('No more bookings today')
+  })
+
   test('a barber sees his own; nothing left says so', () => {
     vi.setSystemTime(at('11:00'))
     const { unmount } = wrap(<DaySummary columns={[column('Raju', booking(at('12:30')))]} own onTomorrow={() => {}} />)

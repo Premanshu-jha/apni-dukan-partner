@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
@@ -59,6 +59,9 @@ export function TimeOff() {
   const [params] = useSearchParams()
   const today = todayIst()
   const [staffId, setStaffId] = useState<string | null>(params.get('staff'))
+  // Save tapped before anyone was picked: the question stands out and its first name gets the focus
+  const [asked, setAsked] = useState(false)
+  const people = useRef<HTMLDivElement>(null)
   const [kind, setKind] = useState<Kind>('BREAK')
   const startDate = params.get('date') && params.get('date')! >= today ? params.get('date')! : today
   const [date, setDate] = useState(startDate)
@@ -88,7 +91,13 @@ export function TimeOff() {
     lastDay !== startDate
 
   async function save() {
-    if (!chosen || busy) return
+    if (busy) return
+    if (!chosen) {
+      setAsked(true)
+      people.current?.querySelector('button')?.focus()
+      people.current?.scrollIntoView?.({ block: 'center' })
+      return
+    }
     const range = blockRange(kind, { date, from, to, firstDay, lastDay, own: ownOnly })
     if ('error' in range) {
       setError(range.error)
@@ -138,12 +147,17 @@ export function TimeOff() {
           <Banner tone="warn">{t('day.openFromColumn')}</Banner>
         )
       ) : (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t('day.barber')}>
-          {barbers.map((b) => (
-            <Chip key={b.id} selected={staffId === b.id} onClick={() => setStaffId(b.id)}>
-              {b.name}
-            </Chip>
-          ))}
+        <div ref={people} className="flex flex-col gap-2">
+          <h2 id="time-off-who" role={asked && !chosen ? 'alert' : undefined} className={`font-semibold ${asked && !chosen ? 'text-bad' : ''}`}>
+            {kind === 'BREAK' ? t('day.whoseBreak') : t('day.whoseLeave')}
+          </h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="time-off-who">
+            {barbers.map((b) => (
+              <Chip key={b.id} selected={staffId === b.id} onClick={() => setStaffId(b.id)}>
+                {b.name}
+              </Chip>
+            ))}
+          </div>
         </div>
       )}
 
@@ -185,7 +199,7 @@ export function TimeOff() {
         </Card>
       )}
       {error && <ErrorBanner message={error} />}
-      <Button busy={busy} disabled={!chosen} onClick={save}>
+      <Button busy={busy} disabled={!chosen && (ownOnly || barbers.length === 0)} onClick={save}>
         {kind === 'BREAK' ? t('day.saveBreak') : t('day.saveLeave')}
       </Button>
     </Page>

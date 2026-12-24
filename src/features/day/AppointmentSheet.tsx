@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
+import { useMayAddWalkIns } from '../../api/walkIns'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
-import { dateOfIst, dateTimeIst, timeIst } from '../../lib/ist'
+import { dateOfIst, dateTimeIst, timeIst, todayIst } from '../../lib/ist'
 import { PriceLine } from './PriceLine'
 import { formatPhone } from '../../lib/phone'
 import { can } from '../../lib/roles'
@@ -16,6 +17,7 @@ import { useNow } from '../../lib/useNow'
 import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
+import type { WalkInFrom } from './walkInFrom'
 import { askedHere, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
@@ -98,6 +100,11 @@ export function AppointmentSheet({
   const startFrom = startMs - 15 * 60_000
   const heldUntil = a.noShowFrom ? new Date(a.noShowFrom).getTime() : startMs + LATE_ALLOWANCE_MS
   const startOpen = now >= startFrom && now < heldUntil
+  // Past the 10 minutes it is kept: it can't be started any more (the backend refuses it). A customer who comes now is
+  // a walk-in: the same services and person, in one tap, on its own day for those who may add one
+  const holdOver = a.status === 'CONFIRMED' && a.kind !== 'BLOCK' && now >= heldUntil
+  const mayAddWalkIns = useMayAddWalkIns()
+  const asWalkIn = holdOver && mayAddWalkIns && dateOfIst(a.startsAt) === todayIst()
   const undoOpen = now <= startMs + 24 * 3600_000
   const beforeEnd = now < new Date(a.endsAt).getTime()
   // Only barbers who can take it: working here and doing every one of its services
@@ -180,7 +187,7 @@ export function AppointmentSheet({
           )}
           {a.cancelReason && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
           {a.status === 'IN_SERVICE' && a.startedWithCode === false && <p className="text-muted">{t('day.startedWithoutCode')}</p>}
-          {a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
+          {holdOver ? <Banner tone="warn">{t('day.holdOver')}</Banner> : a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
         </div>
 
         {gone && <Banner tone="warn">{t('day.sheetGone')}</Banner>}
@@ -192,6 +199,17 @@ export function AppointmentSheet({
             {confirmed && !block && mine && startOpen && (
               <Button onClick={() => (booking ? setMode('start') : run(() => dayApi.start(a.id, {}), t('day.doneStarted')))} busy={busy && !booking}>
                 {t('day.start')}
+              </Button>
+            )}
+            {asWalkIn && mine && (
+              <Button
+                onClick={() =>
+                  navigate('/salon/walk-in', {
+                    state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId } satisfies WalkInFrom },
+                  })
+                }
+              >
+                {t('day.addAsWalkIn')}
               </Button>
             )}
             {confirmed && !block && mine && now < startFrom && (
