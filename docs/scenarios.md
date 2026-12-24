@@ -1843,3 +1843,17 @@ NEW 5 (24 Dec): nobody at the salon does a service: no "Our prices", "Add who do
 | "Your services" at registration, 360 px | — | "back in 3 weeks" on its own line, a row at most 64 px | e2e:service-rows "registration…" |
 | "Best at" with a long name, 360 px, any font | — | No word broken; two tiles in a row when three don't fit | e2e:service-rows ""Best at" at 360 px…" |
 | Salon info, a service of 150 minutes | — | "2 h 30 min" | e2e:service-rows "Salon info…" |
+
+## Came late — 2026-12-24
+
+| Situation | Backend | What the salon sees | Test |
+|---|---|---|---|
+| "Add as walk-in" on a missed booking, then the walk-in is added | POST /salon/walk-ins `lateBookingId`; the booking: CANCELLED_BY_SALON, `cancelReasonCode` CAME_LATE | On New walk-in: "This customer came late. When you add the walk-in, the booking no longer counts as missed." Then the booking says "Came late" in grey: no reason, no "Add as walk-in", no "Undo no-show" | e2e:came-late "added as a walk-in…" |
+| New walk-in opened, then Back | — | Still missed, the button still there | e2e:came-late "opened and left again…" |
+| An ordinary New walk-in | no `lateBookingId` | The usual line; the missed booking stays missed | e2e:came-late "an ordinary New walk-in…" |
+| The walk-in is refused (price changed, person busy) | 409 | Nothing added, still missed; the next try names the booking again | e2e:came-late "the walk-in is refused…" |
+| No answer, tapped again | same Idempotency-Key | One walk-in; the booking came late | e2e:came-late "no answer…" |
+| Taken back by someone else meanwhile, or over a day old | 201 with `lateBookingId` null | The walk-in is added, nothing else changes | e2e:came-late "taken back by someone else…" |
+| A walk-in kept for later that was missed, added again | no `lateBookingId` (online bookings only) | As before | AppointmentSheet.tsx (by reading) |
+| A server from before this | 400 UNKNOWN_FIELD lateBookingId | The walk-in goes without the booking, as before | e2e:came-late "a server from before…" |
+| "Came late" in six languages, 360 px | — | One line in the card's pill | e2e:came-late "fits on Today's card…" |

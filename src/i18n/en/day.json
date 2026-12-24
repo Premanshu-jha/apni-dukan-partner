@@ -29,6 +29,7 @@
   "pillCancelledByCustomer": "Cancelled by customer",
   "pillCancelledBySalon": "Cancelled by salon",
   "pillNoShow": "No-show",
+  "cameLate": "Came late",
   "pillNotStarted": "Not started",
   "kindBooking": "Booking",
   "kindWalkIn": "Walk-in",
@@ -355,6 +356,7 @@
   "bookedPrice": "booked price",
   "holdOver": "The 10 minutes are over, so this booking can't be started.",
   "addAsWalkIn": "Add as walk-in",
+  "walkInCameLate": "This customer came late. When you add the walk-in, the booking no longer counts as missed.",
   "whoseBreak": "Who is the break for?",
   "whoseLeave": "Who is the leave for?",
   "slowDayBodyLook": "Share your salon's link with your customers on WhatsApp. They see your prices and free times."

@@ -905,6 +905,10 @@ and keeps whatever was typed.
 - Every tick box in the app has our own look (24 px, the real checkbox under it), and a picked one on New walk-in has a 2 px blue edge and a light blue fill. At 10 services the rest are quiet. A service switched off has a grey picture and price; tapping any service's picture opens it.
 - "Best at" never breaks a word: two tiles stand in a row when three don't fit. "Your services" at registration has "back in 3 weeks" on its own line. Salon info says "2 h 30 min", as everywhere else.
 
+### Unreleased — came late (the backend goes live first)
+
+- "Add as walk-in" on a missed booking sends which booking it is for (`lateBookingId`): once the walk-in is added, the booking no longer counts as missed and says "Came late" (`cancelReasonCode`), with no reason and nothing left to do on it. New walk-in says so in one line. A backend that doesn't know the field yet: the walk-in is added as before.
+
 ### Unreleased — from the first walk through the app against the real backend
 
 - A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": the booking is marked missed (it frees the person) and New walk-in opens with the same services and person. The button stays on today's missed bookings. The day's line no longer says "next at" a time gone by.

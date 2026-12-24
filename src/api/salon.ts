@@ -383,6 +383,8 @@ export const dayApi = {
       /** Both or neither, only with the phone and a yes under the current words (ticked now, or the number's yes) */
       birthdayMonth?: number
       birthdayDay?: number
+      /** The missed online booking of this same customer: closed as "came late", its missed mark goes. */
+      lateBookingId?: string
     },
   ) => api<Appointment>('POST', `${S}/walk-ins`, { body, headers: { 'Idempotency-Key': key } }),
   /** The morning and evening day summaries: whether this person gets each. */
