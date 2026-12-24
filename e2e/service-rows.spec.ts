@@ -16,7 +16,9 @@ async function look(row: Locator, price: string) {
 }
 
 /** Every word of the service names on one line, and nothing wider than the phone. */
-async function wordsWhole(page: Page) {
+async function wordsWhole(page: Page, spacing = '0') {
+  // Wider letters stand for a phone with a wider font
+  await page.evaluate((s) => { document.body.style.letterSpacing = s }, spacing)
   const broken = await page.locator('span:has(> svg[data-icon]) + span > span:first-child').evaluateAll((names) =>
     names.flatMap((n) => {
       const text = n.firstChild as Text
@@ -73,4 +75,5 @@ for (const lang of ['en', 'te', 'ta'])
     await page.goto('/salon/walk-in')
     await expect(page.locator('label svg[data-icon]')).toHaveCount(4)
     await wordsWhole(page)
+    await wordsWhole(page, '0.08em')
   })

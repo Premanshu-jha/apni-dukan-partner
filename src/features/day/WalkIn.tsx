@@ -330,7 +330,7 @@ export function WalkIn() {
                     checked={picked.includes(s.id)}
                     disabled={held || (full && !picked.includes(s.id))}
                     onChange={() => toggle(s.id)}
-                    className="h-5 w-5 accent-brand"
+                    className="h-5 w-5 shrink-0 accent-brand"
                   />
                   <ServiceCircle service={s} />
                   <ServiceText name={serviceName(s.name)}>{duration(s.durationMinutes)}</ServiceText>
