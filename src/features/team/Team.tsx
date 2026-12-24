@@ -83,6 +83,7 @@ export function Team() {
                   )}
                 </div>
                 {m.role !== 'OWNER' && (
+                  <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm">{t('team.canAddWalkIns')}</span>
                     <Switch
@@ -91,6 +92,9 @@ export function Team() {
                       disabled={busy === m.userId}
                       onChange={(on) => act(m.userId, () => dayApi.setWalkInAccess(m.userId, on))}
                     />
+                  </div>
+                  {/* Staff saw only their own bookings until now (a helper always sees everyone's) */}
+                  {m.role === 'BARBER' && m.walkInAccess && <p role="status" className="text-sm text-muted">{t('team.seesEveryone')}</p>}
                   </div>
                 )}
               </Card>

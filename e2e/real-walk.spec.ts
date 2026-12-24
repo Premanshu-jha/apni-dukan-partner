@@ -117,7 +117,7 @@ test('the walk-in switch is at the invitation: off by default, kept with it, cha
   api.approvedSalon()
   await page.goto('/team')
   await expect(page.getByText(/A helper runs the day with you/)).not.toContainText(/walk-in/i)
-  await expect(page.getByText("Check the number. This person will see everyone's day.")).toBeVisible()
+  await expect(page.getByText("Check the number. This person will see everyone's bookings for the day.")).toBeVisible()
   const atInvite = page.getByRole('switch', { name: 'Can add walk-ins', exact: true })
   await expect(atInvite).not.toBeChecked()
   await page.getByLabel("Helper's mobile number").fill('9000000007')
@@ -145,7 +145,7 @@ test('a staff member\'s invitation: whose bookings the number will see, followin
   await page.locator('#staff-phone').fill('9000000008')
   const walkIns = page.getByRole('switch', { name: 'Ravi can add walk-ins' })
   await walkIns.click()
-  await expect(page.getByText("Check the number. This person will see everyone's day.")).toBeVisible()
+  await expect(page.getByText("Check the number. This person will see everyone's bookings for the day.")).toBeVisible()
   await expect(page.getByText(/see only bookings with Ravi/)).toHaveCount(0)
   await page.getByRole('button', { name: /Invite/ }).click()
   await expect(page.getByText(/^Invited/)).toBeVisible()
@@ -155,6 +155,27 @@ test('a staff member\'s invitation: whose bookings the number will see, followin
   await expect(walkIns).not.toBeChecked()
   await expect(page.getByText('Check the number. This person will see the bookings with Ravi.')).toBeVisible()
   expect(api.shopInvites).toMatchObject([{ staffId: 'st1', walkIns: false }])
+})
+
+test('walk-ins turned on for staff who already joined: whose bookings they then see; nothing new for a helper', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon()
+  api.members.push(
+    { userId: 'u8', name: 'Imran', phone: '9000000008', role: 'BARBER', staffId: 'st2', walkInAccess: false },
+    { userId: 'u7', name: 'Meena', phone: '9000000007', role: 'HELPER', staffId: null, walkInAccess: false },
+  )
+  await page.goto('/team')
+  const said = page.getByText("They will see everyone's bookings for the day.")
+  const staff = page.getByRole('switch', { name: 'Imran can add walk-ins' })
+  await expect(staff).not.toBeChecked()
+  await expect(said).toHaveCount(0)
+  await page.getByRole('switch', { name: 'Meena can add walk-ins' }).click()
+  await expect(page.getByRole('switch', { name: 'Meena can add walk-ins' })).toBeChecked()
+  await expect(said).toHaveCount(0)
+  await staff.click()
+  await expect(said).toBeVisible()
+  await staff.click()
+  await expect(said).toHaveCount(0)
 })
 
 test('the invited helper reads that they may add walk-ins, and can from the start', async ({ page, context, api }) => {

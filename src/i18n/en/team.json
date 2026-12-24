@@ -26,5 +26,6 @@
   "sendOnWhatsApp": "Send on WhatsApp",
   "whatsappInvite": "{name} invited you on Clozest Partner. Install the Clozest Partner app (get it from {site}), sign in with this number and accept the invitation.",
   "addBarberInstead": "Someone customers can book? Invite them on their page",
-  "checkNumber": "Check the number. This person will see everyone's day."
+  "checkNumber": "Check the number. This person will see everyone's bookings for the day.",
+  "seesEveryone": "They will see everyone's bookings for the day."
 }
