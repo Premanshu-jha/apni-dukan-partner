@@ -57,7 +57,7 @@ export type Role = 'OWNER' | 'HELPER' | 'BARBER'
 export type Status = 'DRAFT' | 'PENDING_VISIT' | 'APPROVED' | 'SUSPENDED'
 
 /** The partner privacy policy in force (backend: app.policy.partner-version; the app's BUSINESS.policiesUpdated). */
-export const POLICY_VERSION = '2026-12-24'
+export const POLICY_VERSION = '2026-12-25'
 
 export interface MockUser {
   id: string
@@ -953,6 +953,7 @@ export class MockApi {
       customerPhone: '9811122233',
       guestName: null,
       cancelReason: null,
+      cancelReasonCode: null,
       closureId: null,
       code: '4821',
       // AppointmentView: the barber the customer asked for (null: anyone)
@@ -3139,7 +3140,8 @@ export class MockApi {
         (a) => a.kind !== 'BLOCK' && Date.parse(a.startsAt as string) >= start && Date.parse(a.startsAt as string) < end,
       )
       const counts: Record<string, number> = {}
-      inRange.forEach((a) => (counts[a.status as string] = (counts[a.status as string] ?? 0) + 1))
+      // (a booking that came late was cancelled by nobody: AppointmentStore.NOT_CAME_LATE)
+      inRange.filter((a) => a.cancelReasonCode !== 'CAME_LATE').forEach((a) => (counts[a.status as string] = (counts[a.status as string] ?? 0) + 1))
       const completedPaise = inRange
         .filter((a) => a.status === 'COMPLETED')
         .reduce((t, a) => t + (a.services as Json[]).reduce((u, sv) => u + (sv.pricePaise as number), 0), 0)
@@ -3221,7 +3223,7 @@ export class MockApi {
         if (a.status !== 'NO_SHOW') return changed()
         if (Date.now() > start + 24 * 3600_000) return fail(409, 'WRONG_STATUS', 'Too late to undo here (more than 24 hours). Apni Dukan support can still remove the customer\'s strike.', { reason: 'TOO_LATE' })
         // The backend closes it as cancelled by the salon (the strike goes); it never waits again
-        Object.assign(a, { status: 'CANCELLED_BY_SALON', cancelReason: 'No-show undone' })
+        Object.assign(a, { status: 'CANCELLED_BY_SALON', cancelReason: 'No-show undone', cancelReasonCode: 'NO_SHOW_UNDONE' })
         return ok(200, this.view(a))
       }
       if (act[2] === 'reassign') {
@@ -3294,7 +3296,7 @@ export class MockApi {
       const earlier = this.appointments.find((a) => a.key === key)
       if (earlier) return ok(201, this.view(earlier))
       // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
-      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay']
+      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay', ...(this.beforeCameLate ? [] : ['lateBookingId'])]
       const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
       if (walkInUnknown) return fail(400, 'UNKNOWN_FIELD', `'${walkInUnknown}' is not a field of this request`, { field: walkInUnknown })
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
@@ -3330,11 +3332,11 @@ export class MockApi {
         const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
         this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
         kept.whatsAppReminderAt = this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now())
-        return ok(201, this.view(kept))
+        return ok(201, { ...this.view(kept), ...this.cameLate(body.lateBookingId) })
       }
       const a = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: minutesFromNow(0), status: 'IN_SERVICE', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: minutesFromNow(0) })
       this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
-      return ok(201, this.view(a))
+      return ok(201, { ...this.view(a), ...this.cameLate(body.lateBookingId) })
     }
 
     const blocks = p.match(/^\/salon\/staff\/([^/]+)\/blocks(\/conflicts|\/[^/]+)?$/)
@@ -3560,6 +3562,19 @@ export class MockApi {
   /** SalonDayService.markNoShows: about a minute after the 10 minutes the server marks what wasn't started by itself. */
   markNoShows() {
     for (const a of this.appointments) if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.now() >= Date.parse(a.startsAt as string) + 10 * 60_000) a.status = 'NO_SHOW'
+  }
+
+  /** A server from before "Came late": it refuses `lateBookingId`. */
+  beforeCameLate = false
+
+  /** SalonDayService.addWalkIn's `lateBookingId`: the missed booking is closed as "came late" (its strike goes), or null when it can't be (undone already, over a day old, not a booking of this salon). */
+  private cameLate(id: string | undefined): { lateBookingId?: string | null } {
+    if (this.beforeCameLate) return {}
+    const b = this.appointments.find((x) => x.id === id && x.kind === 'BOOKING')
+    const over = b && (b.status === 'NO_SHOW' || (b.status === 'CONFIRMED' && Date.now() >= Date.parse(b.startsAt as string) + 10 * 60_000))
+    if (!b || !over || Date.now() > Date.parse(b.startsAt as string) + 24 * 3600_000) return { lateBookingId: null }
+    Object.assign(b, { status: 'CANCELLED_BY_SALON', cancelReason: 'No-show undone', cancelReasonCode: 'CAME_LATE' })
+    return { lateBookingId: id }
   }
 
   /** DayView.mayAddWalkIns: always true for the owner; missing from a server before it. */

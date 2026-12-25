@@ -36,7 +36,6 @@
   "noOffers": "No offers on now or coming.",
   "hoursNotSet": "Not set yet.",
   "servicesHeading": "Services",
-  "minutesShort": "{minutes} min",
   "noServices": "No services yet",
   "noticeLabel": "Notice needed (minutes)",
   "noticeError": "From 0 to 1440 minutes (a day)",

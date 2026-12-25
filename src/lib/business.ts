@@ -40,11 +40,11 @@ export const BUSINESS = {
   plans: { start: 499, grow: 999, pro: 1999 },
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "24 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "25 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-24',
+  policiesUpdated: '2026-12-25',
 } as const
 
 /**

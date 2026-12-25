@@ -8,10 +8,11 @@ import { retryBusy, retryDelay } from './errors'
  */
 
 /**
- * The version of the walk-in tick's words on screen (`day.walkInWaOk`: one thank-you, 21 Dec), sent with
- * `whatsappOk: true` (api.md 1.1). The backend's CustomerStore.WORDS_CURRENT moves to it in the same release.
+ * The version of the walk-in tick's words on screen (`day.walkInWaOk`: one thank-you, with a link to the
+ * salon's page), sent with `whatsappOk: true` (api.md 1.1): the day those words went live. The backend's
+ * CustomerStore.WORDS_CURRENT is the same; a yes to the words of 21 Dec 2026 still counts there.
  */
-export const WA_WORDS = '2026-12-21'
+export const WA_WORDS = '2026-12-25'
 
 /**
  * A number's WhatsApp state at this salon: YES (under the current words), YES_OLD_WORDS (the first words: reminders

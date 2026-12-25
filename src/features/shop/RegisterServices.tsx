@@ -8,7 +8,7 @@ import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../co
 import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { checkService, comeBackText, IconPicker, pickedIcon, serviceIn, ServiceSheet, type ServiceForm } from '../setup/Services'
-import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { useShop } from '../../api/shop'
 import { SentBack, Steps } from './Register'
 import { shopAsk } from './TeamReasons'
@@ -190,14 +190,13 @@ export function RegisterServices() {
           <p className="font-medium">{t('register.yourServices')}</p>
           <ul className="flex flex-col gap-1">
             {have.map((s) => (
-              <li key={s.id} className="flex items-center gap-2">
-                <ServiceIcon service={s} size={22} className="text-link" />
-                <button type="button" className="flex min-w-0 flex-1 flex-col text-left" onClick={() => setEditing(s)}>
-                  <span className="font-semibold">{serviceName(s.name)}</span>
-                  <span className="text-sm text-muted">
-                    {duration(s.durationMinutes)} · {rupees(s.pricePaise, s.priceIsFrom)}
-                    {comeBackText(s.returnAfterDays) && ` · ${comeBackText(s.returnAfterDays)}`}
-                  </span>
+              <li key={s.id} className="flex items-center gap-1">
+                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => setEditing(s)}>
+                  <ServiceCircle service={s} small />
+                  <ServiceText name={serviceName(s.name)}>
+                    {duration(s.durationMinutes)} · <ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
+                    {comeBackText(s.returnAfterDays) && <span className="block">{comeBackText(s.returnAfterDays)}</span>}
+                  </ServiceText>
                 </button>
                 <Button variant="ghost" aria-label={t('register.removeNamed', { name: serviceName(s.name) })} disabled={busy} onClick={() => remove(s)}>
                   {t('common.remove')}
@@ -212,7 +211,7 @@ export function RegisterServices() {
       </p>
       <ul className="flex flex-col gap-2">
         {list.map((r) => (
-          <li key={r.key} className={`rounded-2xl border p-3 ${r.ticked ? 'border-brand bg-surface' : 'border-line bg-surface'}`}>
+          <li key={r.key} className={`rounded-2xl bg-surface ${r.ticked ? 'border-2 border-brand p-[11px]' : 'border border-line p-3'}`}>
             {r.custom ? (
               <div className="flex items-end gap-2">
                 <Field id={`${r.key}-name`} label={t('register.serviceName')} value={r.form.name} maxLength={60} onChange={(e) => setField(r.key, 'name', e.target.value)} />
@@ -224,12 +223,12 @@ export function RegisterServices() {
               <label className="flex min-h-9 items-center gap-3">
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-brand"
+                  className="tick"
                   checked={r.ticked}
                   onChange={(e) => change(r.key, (x) => ({ ...x, ticked: e.target.checked }))}
                 />
-                <ServiceIcon service={{ name: r.form.name, icon: pickedIcon(r.form) }} size={22} className="text-link" />
-                <span className="font-semibold">{serviceName(r.form.name)}</span>
+                <ServiceCircle service={{ name: r.form.name, icon: pickedIcon(r.form) }} />
+                <ServiceText name={serviceName(r.form.name)} />
               </label>
             )}
             {/* A service from the list comes with its picture; one typed in shows the picture its name gets ("Change" when
@@ -248,7 +247,7 @@ export function RegisterServices() {
             )}
             {(r.ticked || r.custom) && (
               <label className="mt-2 flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand" checked={r.form.from} onChange={(e) => setField(r.key, 'from', e.target.checked)} />
+                <input type="checkbox" className="tick" checked={r.form.from} onChange={(e) => setField(r.key, 'from', e.target.checked)} />
                 {t('setup.priceFrom')}
               </label>
             )}

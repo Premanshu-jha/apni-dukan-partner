@@ -194,7 +194,7 @@ export function SummariesRow() {
           <input
             type="checkbox"
             role="switch"
-            className="h-6 w-6 shrink-0 accent-brand"
+            className="tick"
             checked={q.data![w] === true}
             disabled={busy !== null}
             onChange={() => void flip(w)}

@@ -673,6 +673,9 @@ export interface Appointment {
   customerPhone: string | null
   guestName: string | null
   cancelReason: string | null
+  /** CAME_LATE: closed because the late customer was added as a walk-in; NO_SHOW_UNDONE: the missed mark was taken back;
+   *  null: somebody typed the reason. Missing from an older backend. */
+  cancelReasonCode?: string | null
   closureId: string | null
   /** CONFIRMED and its start has passed: staff should press Start or No-show. */
   notStarted: boolean

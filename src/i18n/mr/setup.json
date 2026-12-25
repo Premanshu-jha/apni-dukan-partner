@@ -36,7 +36,6 @@
   "noOffers": "सध्या चालू किंवा येणारी ऑफर नाही.",
   "hoursNotSet": "अजून ठरवलेल्या नाहीत.",
   "servicesHeading": "सर्व्हिसेस",
-  "minutesShort": "{minutes} मि.",
   "noServices": "अजून सर्व्हिसेस नाहीत",
   "noticeLabel": "किती आधी सांगावे लागेल (मिनिटे)",
   "noticeError": "0 ते 1440 मिनिटे (एक दिवस)",

@@ -73,9 +73,9 @@ describe('AgreeStep', () => {
 
   it('409 POLICY_CHANGED: reads the new version, clears the tick and asks again', async () => {
     const agree = vi.spyOn(authApi, 'agree')
-      .mockRejectedValueOnce(new ApiError(409, { code: 'POLICY_CHANGED', message: 'The privacy policy changed.', details: { version: '2026-12-24' } }))
+      .mockRejectedValueOnce(new ApiError(409, { code: 'POLICY_CHANGED', message: 'The privacy policy changed.', details: { version: '2026-12-25' } }))
       .mockResolvedValueOnce({ ...user, consentNeeded: false })
-    vi.spyOn(authApi, 'me').mockResolvedValue({ ...user, policyVersion: '2026-12-24' })
+    vi.spyOn(authApi, 'me').mockResolvedValue({ ...user, policyVersion: '2026-12-25' })
     open()
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: 'Agree and continue' }))
@@ -83,7 +83,7 @@ describe('AgreeStep', () => {
     expect(screen.getByRole('checkbox')).not.toBeChecked()
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: 'Agree and continue' }))
-    expect(agree).toHaveBeenLastCalledWith('2026-12-24')
+    expect(agree).toHaveBeenLastCalledWith('2026-12-25')
     expect(await screen.findByText('email screen')).toBeInTheDocument()
   })
 
@@ -100,12 +100,12 @@ describe('AgreeStep', () => {
     open()
     await userEvent.click(screen.getByRole('checkbox'))
     cleanup()
-    open({ ...user, policyVersion: '2026-12-24' })
+    open({ ...user, policyVersion: '2026-12-25' })
     expect(screen.getByRole('checkbox')).not.toBeChecked()
     await userEvent.click(screen.getByRole('checkbox'))
     cleanup()
     useSession.setState({ status: 'signedOut', user: null })
-    open({ ...user, policyVersion: '2026-12-24' })
+    open({ ...user, policyVersion: '2026-12-25' })
     expect(screen.getByRole('checkbox')).not.toBeChecked()
   })
 
@@ -125,6 +125,14 @@ describe('AgreeStep', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Not now: sign out' }))
     expect(await screen.findByText('sign-in screen')).toBeInTheDocument()
     expect(useSession.getState().status).toBe('signedOut')
+  })
+
+  it("the salon's page, open to anyone with its full address, is the first point", () => {
+    open()
+    const points = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(points[0]).toMatch(/^Your salon's page on clozest\.in is open to anyone\. It shows your salon's full address, photos, prices, rating and all free times\./)
+    expect(points[0]).toMatch(/your phone number only if you turn that on/)
+    expect(points).toHaveLength(4)
   })
 
   it('in Hindi, the words are Hindi', async () => {

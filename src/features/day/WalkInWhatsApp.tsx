@@ -87,7 +87,7 @@ export function WalkInWhatsApp({
           disabled={disabled}
           onChange={(e) => onTick(e.target.checked)}
           aria-describedby="guest-whatsapp-hint guest-whatsapp-from"
-          className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+          className="tick"
         />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="break-words">{t('day.walkInWaOk')}</span>
@@ -100,11 +100,16 @@ export function WalkInWhatsApp({
   )
 }
 
+/** The code the backend puts in the message's link: the salon's link code, or its number when that has no letter (or an older backend sends none). */
+export function linkCodeSent(shop: { linkCode?: string | null; shopCode: number }): string {
+  return shop.linkCode && /[a-z]/.test(shop.linkCode) ? shop.linkCode : String(shop.shopCode)
+}
+
 /**
- * The thank-you exactly as Meta approved it (clozest_thank_you), with this salon's name and code filled in. Meta approved
+ * The thank-you exactly as Meta approved it (clozest_thank_you), with this salon's name and link code filled in. Meta approved
  * it in English only, so it is never translated: it goes in English whatever the app's language.
  */
-export function thankYouText(salon: string, code: number): { body: string[]; footer: string } {
+export function thankYouText(salon: string, code: string): { body: string[]; footer: string } {
   return {
     body: [
       `Thank you for visiting ${salon} today!`,
@@ -123,7 +128,7 @@ function SeeTheMessage() {
   const t = useT()
   const shop = useShop()
   const [open, setOpen] = useState(false)
-  const message = thankYouText(shop.name, shop.shopCode)
+  const message = thankYouText(shop.name, linkCodeSent(shop))
   return (
     <>
       <Button variant="ghost" className="self-start px-0 text-link underline" onClick={() => setOpen(true)}>

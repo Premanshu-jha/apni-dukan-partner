@@ -104,8 +104,9 @@ export function AgreeStep() {
         {returning && version ? t('auth.agreeChangedIntro', { date: policyDate(version, lang) }) : t('auth.agreeIntro')}
       </p>
       <ul className="flex flex-col gap-2 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc">
-        <li>{t('auth.agreePoint1')}</li>
+        {/* First what is newest and biggest: the salon's page is open to anyone, with its full address */}
         <li>{t('auth.agreePoint2')}</li>
+        <li>{t('auth.agreePoint1')}</li>
         <li>{t('auth.agreeAd')}</li>
         <li>{t('auth.agreePoint3')}</li>
       </ul>
@@ -126,7 +127,7 @@ export function AgreeStep() {
           type="checkbox"
           checked={ticked}
           onChange={(e) => tick(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]"
+          className="tick"
         />
         <span className="flex-1">
           <span className="block font-medium">{t('auth.agreeTick')}</span>

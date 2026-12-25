@@ -2,10 +2,11 @@ import { useCurrentOffers } from '../../api/offers'
 import { messageOf } from '../../api/errors'
 import { useSalonHours, useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { Card, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
 import { useT } from '../../i18n'
 import { clock12 } from '../../lib/ist'
-import { rupees } from '../../lib/money'
+import { duration, rupees } from '../../lib/money'
 import { weekLines } from '../../lib/salonHours'
 import { offerPrices, offerTitle, offerWhat, offerWhen } from '../offers/offerText'
 import { serviceName } from '../../lib/serviceName'
@@ -88,11 +89,10 @@ export function SalonInfo() {
         {active.length ? (
           <ul className="flex flex-col gap-2">
             {active.map((s) => (
-              <li key={s.id} className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 break-words">
-                  {serviceName(s.name)} <span className="text-sm text-muted">· {t('setup.minutesShort', { minutes: s.durationMinutes })}</span>
-                </span>
-                <span className="shrink-0">{rupees(s.pricePaise, s.priceIsFrom)}</span>
+              <li key={s.id} className="flex items-center gap-3">
+                <ServiceCircle service={s} />
+                <ServiceText name={serviceName(s.name)}>{duration(s.durationMinutes)}</ServiceText>
+                <span className="shrink-0"><ServicePrice>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice></span>
               </li>
             ))}
           </ul>

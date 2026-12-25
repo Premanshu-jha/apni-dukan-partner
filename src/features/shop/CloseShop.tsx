@@ -92,7 +92,7 @@ export function CloseShop() {
         error={reasonProblem ?? fieldError(error, 'reason')}
       />
       <label className="flex min-h-11 items-start gap-3">
-        <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+        <input type="checkbox" className="tick" checked={sure} onChange={(e) => setSure(e.target.checked)} />
         <span>{t('shop.closeUnderstand', { name: shop.name })}</span>
       </label>
       {text && <Banner tone="bad">{text}</Banner>}

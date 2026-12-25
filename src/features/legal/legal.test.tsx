@@ -115,7 +115,7 @@ describe('public pages', () => {
       "After a free trial of 30 days from approval, the salon pays for one of three plans: Clozest Start ₹499 a month, Clozest Grow ₹999 a month or Clozest Pro ₹1,999 a month, paid in advance through Razorpay, or through Google Play in the Play Store app. The free trial gives everything in Clozest Pro.",
       "If the trial ends unpaid, the salon has Clozest Start's features and keeps all its data. Start is not free: it is ₹499 a month. A salon paying in the Play Store app keeps Clozest Grow's features for the 3 days after its trial ends, then has Start's.",
       "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
-      "Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once from Clozest's number, naming your salon, with your link to book in the Clozest app. It doesn't go to customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest Grow and Pro, in the Clozest app.",
+      "Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once from Clozest's number, naming your salon, with a link to your salon's page on clozest.in. It doesn't go to customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest Grow and Pro, in the Clozest app.",
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
       "Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers, and your plan never changes your place in the salon list.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
@@ -148,7 +148,7 @@ describe('public pages', () => {
     expect(screen.getByText(/Customers see the owner's phone number only if the owner turns on "Show my number".*They never see the owner's email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 24 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 25 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 

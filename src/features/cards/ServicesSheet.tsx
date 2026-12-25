@@ -21,7 +21,7 @@ export function ServicesSheet({ all, start, onUse, onClose }: { all: readonly Ca
                 <label className="flex min-h-14 items-center gap-3">
                   <input
                     type="checkbox"
-                    className="h-6 w-6 shrink-0 accent-brand"
+                    className="tick"
                     checked={on}
                     disabled={!on && full}
                     // Shown in the order of his Services page, however they were ticked

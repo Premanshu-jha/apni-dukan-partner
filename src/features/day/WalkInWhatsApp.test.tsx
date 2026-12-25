@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ApiError } from '../../api/errors'
-import type { NumberState } from '../../api/whatsapp'
+import { WA_WORDS, type NumberState } from '../../api/whatsapp'
 import { birthdayText } from '../customers/Birthday'
 import { waRowText } from '../customers/CustomerWhatsApp'
 import { t } from '../../i18n'
@@ -26,7 +26,7 @@ const state = (over: Partial<NumberState> = {}): NumberState => ({
 describe('the walk-in body’s WhatsApp fields (api.md 1.1)', () => {
   it('the tick shown (W01, and an older yes): true with the new words’ version; left out when not ticked', () => {
     for (const s of [state(), state({ whatsApp: 'YES_OLD_WORDS', since: '2026-11-20T06:00:00Z' })]) {
-      expect(walkInWaFields(s, true)).toEqual({ whatsappOk: true, waWords: '2026-12-21' })
+      expect(walkInWaFields(s, true)).toEqual({ whatsappOk: true, waWords: WA_WORDS })
       expect(walkInWaFields(s, false)).toEqual({})
     }
   })
@@ -117,15 +117,20 @@ describe('a busy number lookup (503 SERVICE_BUSY)', () => {
 
 describe('the thank-you preview (3.05)', () => {
   it('is word for word what Meta approved, with the salon and its code; English whatever the app language', async () => {
-    const { thankYouText } = await import('./WalkInWhatsApp')
-    expect(thankYouText('Neem Tree Salon', 10482)).toEqual({
+    const { linkCodeSent, thankYouText } = await import('./WalkInWhatsApp')
+    expect(thankYouText('Neem Tree Salon', '87v5vig')).toEqual({
       body: [
         'Thank you for visiting Neem Tree Salon today!',
-        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=10482',
+        'Next time, pick your time before you come, in the free Clozest app: https://clozest.in/?from=87v5vig',
         'You get this because you said yes at the salon. Privacy: https://clozest.in/privacy',
       ],
       footer: 'From Clozest, for your salon. Reply STOP to stop.',
     })
+    // The code as the backend picks it: the link code; the salon's number when that is digits only, or there is none
+    expect(linkCodeSent({ linkCode: '87v5vig', shopCode: 10482 })).toBe('87v5vig')
+    expect(linkCodeSent({ linkCode: '2345678', shopCode: 10482 })).toBe('10482')
+    expect(linkCodeSent({ linkCode: null, shopCode: 10482 })).toBe('10482')
+    expect(linkCodeSent({ shopCode: 10482 })).toBe('10482')
   })
 })
 
@@ -138,4 +143,10 @@ describe('See the message they get', () => {
     expect(screen.getByText("It goes by itself. You don't have to do anything.")).toBeTruthy()
     expect(screen.queryByText(/birthday|reminder/i)).toBeNull()
   })
+})
+
+test('the words of the tick have their own version: a link to the salon\'s page is no longer the version of 21 December', () => {
+  expect(t('day.walkInWaOk')).toContain("a link to this salon's page")
+  expect(WA_WORDS).toMatch(/^\d{4}-\d\d-\d\d$/)
+  expect(WA_WORDS > '2026-12-21').toBe(true)
 })

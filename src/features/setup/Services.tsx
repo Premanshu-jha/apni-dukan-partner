@@ -10,6 +10,7 @@ import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { ICON_LABELS, iconsFor, SERVICE_ICONS, type ServiceIconName } from '../../lib/serviceIcons'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -189,31 +190,35 @@ export function Services() {
               {services.data.map((s) => (
                 <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
                   <div className="flex items-center gap-3">
-                  <ServiceIcon service={s} size={24} className="text-link" />
+                  {/* The picture is part of the button: it looks like one, so it opens the service too */}
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 flex-col text-left disabled:cursor-default"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
                     onClick={() => setEditing(s)}
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="font-semibold break-words">{serviceName(s.name)}</span>
-                      {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
-                    </span>
-                    <span className="text-sm text-muted">
-                      {duration(s.durationMinutes)} · {rupees(s.pricePaise, s.priceIsFrom)}
+                    <ServiceCircle service={s} quiet={!s.active} />
+                    <ServiceText
+                      name={
+                        <span className="flex items-center gap-2">
+                          <span className="min-w-0 break-words">{serviceName(s.name)}</span>
+                          {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
+                        </span>
+                      }
+                    >
+                      {duration(s.durationMinutes)} · <ServicePrice quiet={!s.active}>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
                       {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
-                    </span>
+                    </ServiceText>
                   </button>
                   {edit && <Switch label={t('setup.serviceOnOffer', { name: serviceName(s.name) })} checked={s.active} disabled={busyId === s.id} onChange={(on) => toggle(s, on)} />}
                   </div>
                   {nobody(s) &&
                     (edit ? (
-                      <button type="button" className="min-h-11 pl-9 text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
+                      <button type="button" className="min-h-11 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
                         {t('setup.nobodyYet')}
                       </button>
                     ) : (
-                      <p className="pt-1 pl-9 text-sm text-warn">{t('setup.nobodyYet')}</p>
+                      <p className="pt-1 pl-[52px] text-sm text-warn">{t('setup.nobodyYet')}</p>
                     ))}
                 </li>
               ))}
@@ -311,7 +316,7 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
           <Field id="svc-price" label={t('setup.priceLabel')} inputMode="decimal" value={form.rupees} onChange={(e) => setForm({ ...form, rupees: e.target.value })} error={problems.rupees ?? fieldError(error, 'pricePaise')} />
         </div>
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" className="h-5 w-5 accent-brand" checked={form.from} onChange={(e) => setForm({ ...form, from: e.target.checked })} />
+          <input type="checkbox" className="tick" checked={form.from} onChange={(e) => setForm({ ...form, from: e.target.checked })} />
           {t('setup.priceFrom')}
         </label>
         <Field
@@ -381,7 +386,7 @@ export function IconPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-sm">
-        <ServiceIcon icon={value} size={22} className="text-link" />
+        <ServiceCircle icon={value} />
         <p ref={line} tabIndex={-1} aria-live="polite">
           {t('setup.picture')} <span className="font-medium">{t(ICON_LABELS[value])}</span>
         </p>

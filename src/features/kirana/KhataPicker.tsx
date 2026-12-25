@@ -126,7 +126,7 @@ export function NewCustomer({ start = '', onMade, onCancel }: { start?: string; 
             <Field id="new-customer-limit" label={t('kiranaBills.khataLimitRupees')} hint={t('kiranaBills.khataLimitHint')} inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} error={(touched && limitProblem) || fieldError(error, 'creditLimitPaise') || undefined} />
           )}
           <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" checked={noLimit} onChange={(e) => setNoLimit(e.target.checked)} className="h-5 w-5" />
+            <input type="checkbox" checked={noLimit} onChange={(e) => setNoLimit(e.target.checked)} className="tick" />
             {t('kiranaBills.noLimit')}
           </label>
         </>

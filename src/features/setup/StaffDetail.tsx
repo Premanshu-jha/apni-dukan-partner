@@ -8,7 +8,7 @@ import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
-import { ServiceIcon } from '../../components/ServiceIcon'
+import { ServiceCircle } from '../../components/ServiceRow'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
@@ -18,6 +18,7 @@ import { WalkInAtInvite } from '../team/WalkInAtInvite'
 import { can } from '../../lib/roles'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
+import { useWholeWords } from './useWholeWords'
 import { useSession } from '../../store/session'
 import { unsavedWarning, useReportUnsaved, useUnsavedParts } from '../../lib/unsaved'
 import { cameFrom } from '../shop/Register'
@@ -369,7 +370,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
               <label className="flex min-h-11 items-center gap-3">
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-brand"
+                  className="tick"
                   disabled={!edit}
                   checked={picked.includes(v.id)}
                   onChange={() => setPicked((p) => (p.includes(v.id) ? p.filter((x) => x !== v.id) : [...p, v.id]))}
@@ -411,6 +412,7 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
   // Only services he does and that are on: the backend takes nothing else
   const list = services.data?.filter((v) => v.active && s.serviceIds.includes(v.id)) ?? []
   const picked = (s.bestAt ?? []).filter((id) => list.some((v) => v.id === id))
+  const tiles = useWholeWords(list.map((v) => serviceName(v.name)).join('\n'))
   async function toggle(id: string) {
     if (busy) return
     const on = picked.includes(id)
@@ -445,7 +447,7 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
       ) : (
         <>
           <p className="text-sm text-muted">{t('barber.bestHint')}</p>
-          <div role="group" aria-label={t('barber.bestAt')} className="grid grid-cols-3 gap-2">
+          <div ref={tiles} role="group" aria-label={t('barber.bestAt')} className="grid grid-cols-3 gap-2 data-two:grid-cols-2">
             {list.map((v) => {
               const on = picked.includes(v.id)
               const quiet = !on && picked.length >= BEST_MAX
@@ -457,12 +459,12 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
                   disabled={!edit}
                   aria-busy={busy === v.id || undefined}
                   onClick={() => void toggle(v.id)}
-                  className={`relative flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-1 py-3 text-center text-sm leading-tight ${
-                    on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : `border-line bg-bg ${quiet ? 'text-muted' : ''}`
+                  className={`relative flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-0.5 py-2 text-center text-[13px] leading-tight font-semibold ${
+                    on ? 'border-brand bg-brand-deep text-brand-deep-ink' : `border-line bg-bg ${quiet ? 'text-muted' : ''}`
                   }`}
                 >
-                  <ServiceIcon service={v} size={28} className={on ? '' : quiet ? 'text-muted' : 'text-link'} />
-                  <span className="max-w-full [overflow-wrap:anywhere]">{serviceName(v.name)}</span>
+                  <ServiceCircle service={v} quiet={quiet} />
+                  <span data-name className="max-w-full break-words">{serviceName(v.name)}</span>
                   {on && (
                     <span aria-hidden className="absolute top-1.5 right-1.5">
                       <LineIcon name="check" size={18} />
@@ -627,7 +629,7 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                       <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
                         <input
                           type="checkbox"
-                          className="h-4 w-4 accent-brand"
+                          className="tick"
                           checked={x.end === '24:00'}
                           onChange={(e) => setShift(d, i, 'end', e.target.checked ? '24:00' : '23:45')}
                         />

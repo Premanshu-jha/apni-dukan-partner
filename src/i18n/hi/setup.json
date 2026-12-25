@@ -36,7 +36,6 @@
   "noOffers": "अभी कोई ऑफ़र नहीं चल रहा, न आने वाला है।",
   "hoursNotSet": "अभी तय नहीं।",
   "servicesHeading": "सर्विस",
-  "minutesShort": "{minutes} मि.",
   "noServices": "अभी कोई सर्विस नहीं",
   "noticeLabel": "कितना पहले बताना ज़रूरी (मिनट)",
   "noticeError": "0 से 1440 मिनट तक (एक दिन)",

@@ -1,3 +1,4 @@
+import { WA_WORDS } from './growPro/walkInsMock'
 import { MockApi } from './mockApi'
 import { atSalon, expect, test } from './helpers'
 
@@ -337,7 +338,7 @@ test('a walk-in keeps the number and the WhatsApp yes only when typed; a wrong n
   await tick.check()
   await page.getByRole('button', { name: /Start now with Ravi/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(api.walkInRequests.at(-1)).toMatchObject({ name: 'Venu', phone: '9848012345', whatsappOk: true, waWords: '2026-12-21' })
+  expect(api.walkInRequests.at(-1)).toMatchObject({ name: 'Venu', phone: '9848012345', whatsappOk: true, waWords: WA_WORDS })
 })
 
 test('a walk-in without a number sends neither field', async ({ page, context, api }) => {

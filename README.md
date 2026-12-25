@@ -898,6 +898,25 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — services look the same as on the salon's web page
+
+- On New walk-in, Services, registration, Salon info and "Best at", a service has its picture in navy on a round cream background; its name is bold, the line under it small, the price bold. A "Best at" tile that can't be picked now has a grey picture.
+- One look, `components/ServiceRow.tsx`, with the theme's `service` and `service-ink`; the small pictures on Today's cards and the choices in the picture picker stay as they were.
+- Every tick box in the app has our own look (24 px, the real checkbox under it), and a picked one on New walk-in has a 2 px blue edge and a light blue fill. At 10 services the rest are quiet. A service switched off has a grey picture and price; tapping any service's picture opens it.
+- "Best at" never breaks a word: two tiles stand in a row when three don't fit. "Your services" at registration has "back in 3 weeks" on its own line. Salon info says "2 h 30 min", as everywhere else.
+
+### Unreleased — privacy words for the salon's web page
+
+- The privacy policy and the Share screen name all that the salon's page on clozest.in shows: the full address, level, brand, what customers praise, closed days and all free times. The backend shows these only once the owner agreed to this policy (`POLICY_SALON_PAGE_VERSION`, the policy's date). That date is set on the day of the release.
+- The agree screen says first that the salon's page is open to anyone, with the full address.
+- The WhatsApp thank-you's tick, its question and the plans say "a link to the salon's page"; the tick's words have a new version (`WA_WORDS`, with the backend's `WORDS_CURRENT`).
+
+### Unreleased — came late (the backend goes live first)
+
+- "See the message they get" shows the thank-you with the link that is really sent: the salon's link code (`clozest.in/?from=87v5vig`), not its number.
+- "Add as walk-in" on a missed booking sends which booking it is for (`lateBookingId`): once the walk-in is added, the booking no longer counts as missed and says "Came late" (`cancelReasonCode`), with no reason and nothing left to do on it. New walk-in says so in one line. A backend that doesn't know the field yet: the walk-in is added as before.
+- On a booking's card (Today, Bookings) the status goes under the customer's name when it doesn't fit beside it, so a name is never broken inside a word.
+
 ### Unreleased — from the first walk through the app against the real backend
 
 - A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": the booking is marked missed (it frees the person) and New walk-in opens with the same services and person. The button stays on today's missed bookings. The day's line no longer says "next at" a time gone by.
@@ -1005,7 +1024,7 @@ So a parlour or a spa feels at home too. Words only: field names and the API are
 - **Day board and walk-ins:** an offer's price is shown alone; a price is crossed out only for a loyalty reward. The
   day board says "offer price" only when it is really lower, else "booked price"; walk-ins say "today's price".
 - **"Is this price right?"** before a service price under half the earlier one is saved (edit, add, and several at once).
-- **Policy date 24 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
+- **Policy date 25 December 2026** (`policiesUpdated`; the backend's `app.policy.partner-version` is the same day): everyone
   is asked to agree once more. The policy texts changed too (parts A to D).
 
 ### Unreleased — round 2026-12 (needs backend `feat/round-2026-12`; design `design/round-2026-12` b6daa03a)

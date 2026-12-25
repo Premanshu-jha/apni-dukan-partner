@@ -27,8 +27,10 @@ export interface WaCustomer {
 }
 
 /** The words' version the new tick sends (api.md 1.1) */
-/** The tick's words now (one thank-you, 21 Dec); '2026-12-17' and 'V1' are the older yeses (the app asks again). */
-export const WA_WORDS = '2026-12-21'
+/** The tick's words now (one thank-you, with a link to the salon's page). '2026-12-17' and 'V1' are older yeses (the app asks again). */
+export const WA_WORDS = '2026-12-25'
+/** CustomerStore.WORDS_THANK_YOU: today's, and those of 21 Dec 2026 (an older app; the same one thank-you). */
+const THANK_YOU: unknown[] = [WA_WORDS, '2026-12-21']
 
 /** The number as the backend keeps it (walkInPhone): 10 digits, or null. */
 export function walkInPhone(raw: unknown): string | null {
@@ -100,9 +102,9 @@ export class WalkInsMock implements GrowProPart {
     if (body.whatsappOk !== undefined && typeof body.whatsappOk !== 'boolean') return { field: 'whatsappOk', message: 'must be true or false' }
     if (body.whatsappOk === true && phone == null) return { field: 'whatsappOk', message: 'needs the customer’s phone number' }
     // A known version (V1, 2026-12-17) without whatsappOk true is taken and ignored, as the backend does; another: 400
-    if (body.waWords !== undefined && body.waWords !== WA_WORDS && body.waWords !== '2026-12-17' && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
+    if (body.waWords !== undefined && !THANK_YOU.includes(body.waWords) && body.waWords !== '2026-12-17' && body.waWords !== 'V1') return { field: 'waWords', message: 'is not a version of the words' }
     // P5: a new yes is only given under today's words (or 17 Dec's, kept but covering nothing); none or V1: 400
-    if (body.whatsappOk === true && body.waWords !== WA_WORDS && body.waWords !== '2026-12-17') return { field: 'waWords', message: `a new yes needs the current words (${WA_WORDS})` }
+    if (body.whatsappOk === true && !THANK_YOU.includes(body.waWords) && body.waWords !== '2026-12-17') return { field: 'waWords', message: `a new yes needs the current words (${WA_WORDS})` }
     // Walk-ins' birthdays aren't kept since 21 Dec 2026: an older app's birthdayMonth and birthdayDay are ignored
     return null
   }
@@ -112,7 +114,7 @@ export class WalkInsMock implements GrowProPart {
     if (!phone) return
     const r = this.number(phone)
     if (body.whatsappOk === true && r.whatsApp !== 'STOPPED') {
-      this.setNumber(phone, { whatsApp: body.waWords === WA_WORDS ? 'YES' : 'YES_OLD_WORDS', since: new Date(now).toISOString() })
+      this.setNumber(phone, { whatsApp: THANK_YOU.includes(body.waWords) ? 'YES' : 'YES_OLD_WORDS', since: new Date(now).toISOString() })
     } else if (body.whatsappOk === false && r.whatsApp !== 'STOPPED') {
       this.setNumber(phone, { whatsApp: 'NO', since: null, birthday: null })
     }
@@ -149,8 +151,8 @@ export class WalkInsMock implements GrowProPart {
         since: r.since,
         birthday: r.birthday,
         // The thank-you is on every plan (Premanshu, 21 Dec): available once WhatsApp is set up; no monthly count
-        // Only with today's words (backend fix 10a): an older app sends none and is offered no tick
-        available: this.live && body?.waWords === '2026-12-21',
+        // Only with words that cover the thank-you (backend fix 10a): an older app sends none and is offered no tick
+        available: this.live && THANK_YOU.includes(body?.waWords),
         capUsedUp: null,
       })
       return true

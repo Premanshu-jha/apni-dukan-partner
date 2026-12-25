@@ -78,7 +78,7 @@ export function Terms() {
           </li>
           <li>
             Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once
-            from Clozest's number, naming your salon, with your link to book in the Clozest app. It doesn't go to
+            from Clozest's number, naming your salon, with a link to your salon's page on clozest.in. It doesn't go to
             customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and
             Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest
             Grow and Pro, in the Clozest app.

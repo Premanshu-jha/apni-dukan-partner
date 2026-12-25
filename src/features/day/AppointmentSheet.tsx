@@ -17,7 +17,7 @@ import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
 import type { WalkInFrom } from './walkInFrom'
-import { askedHere, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
+import { askedHere, cameLate, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
 
@@ -102,7 +102,7 @@ export function AppointmentSheet({
       // Who is free was asked while the booking still held the time
       qc.removeQueries({ queryKey: ['salon', 'walk-in-options'] })
       navigate('/salon/walk-in', {
-        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId } satisfies WalkInFrom },
+        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
       })
     } catch (e) {
       setError(sheetError(e))
@@ -202,7 +202,7 @@ export function AppointmentSheet({
             <>
               <p className="text-muted">
                 {kindText(a)}
-                {a.bookingNo && ` · ${a.bookingNo}`} · {statusText(a.status)}
+                {a.bookingNo && ` · ${a.bookingNo}`} · {cameLate(a) ? t('day.cameLate') : statusText(a.status)}
               </p>
               <p>{servicesText(a)}</p>
               <p className="font-semibold">
@@ -216,7 +216,7 @@ export function AppointmentSheet({
               {t('barber.askedLong', { name: a.requestedStaffName })}
             </p>
           )}
-          {a.cancelReason && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
+          {a.cancelReason && !cameLate(a) && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
           {a.status === 'IN_SERVICE' && a.startedWithCode === false && <p className="text-muted">{t('day.startedWithoutCode')}</p>}
           {holdOver ? <Banner tone="warn">{t('day.holdOver')}</Banner> : a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
         </div>
