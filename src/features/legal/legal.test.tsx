@@ -148,7 +148,7 @@ describe('public pages', () => {
     expect(screen.getByText(/Customers see the owner's phone number only if the owner turns on "Show my number".*They never see the owner's email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 24 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 25 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 

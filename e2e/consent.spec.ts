@@ -13,7 +13,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
   await page.goto('/salon/day')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await expect(page.getByRole('heading', { name: 'Our privacy policy changed' })).toBeVisible()
-  await expect(page.getByText(/It changed on 24 December 2026/)).toBeVisible()
+  await expect(page.getByText(/It changed on 25 December 2026/)).toBeVisible()
 
   // Read it first: the policy opens, Back comes back with the tick kept
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
@@ -26,7 +26,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
 
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-24')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-25')
 })
 
 test('a barber is asked too; the policy changing meanwhile clears the tick and asks again', async ({ page, context, api }) => {
@@ -45,7 +45,7 @@ test('a barber is asked too; the policy changing meanwhile clears the tick and a
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).not.toHaveURL(/\/welcome\//)
   const agreed = api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => c.body)
-  expect(agreed).toEqual([{ version: '2026-12-24', adult: true }, { version: '2030-01-05', adult: true }])
+  expect(agreed).toEqual([{ version: '2026-12-25', adult: true }, { version: '2030-01-05', adult: true }])
 })
 
 test('a new phone: nothing else opens before agreeing, not even the email step; "Not now" signs out', async ({ page, context, api }) => {
@@ -87,7 +87,7 @@ test('the agree screen on a 360px phone in Kannada: readable, nothing sideways, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await agree.click()
   await expect(page).toHaveURL(/\/welcome\/email$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-24')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-25')
 })
 
 test('the policy changes while the app is open: agreeing once is enough', async ({ page, context, api }) => {
