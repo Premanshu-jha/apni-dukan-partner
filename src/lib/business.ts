@@ -47,13 +47,6 @@ export const BUSINESS = {
   policiesUpdated: '2026-12-25',
 } as const
 
-/**
- * Whether customers can get the Clozest app on Google Play. Until then nobody who opens a salon's link can book, so what
- * the partner app shares (messages, the poster) invites them to look, not to book. Turn it on the day the app is there:
- * all the booking words come back.
- */
-export const CUSTOMER_APP_ON_PLAY: boolean = false
-
 /** A plan's monthly price as the policies show it, with en-IN grouping: "499", "1,999" (never "1999"). */
 export function planPrice(plan: keyof typeof BUSINESS.plans): string {
   return BUSINESS.plans[plan].toLocaleString('en-IN')

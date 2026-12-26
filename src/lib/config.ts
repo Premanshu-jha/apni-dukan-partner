@@ -2,8 +2,9 @@
 export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
 
 /**
- * Whether the customers' Android app is on Google Play (build-time, off until it is): off, nobody can book from a salon's link yet, and
- * the Share page says so; on, only iPhone customers can't.
+ * Whether the customers' Android app is on Google Play (build-time, off until it is): the one switch for everything said about it. Off,
+ * nobody can book from a salon's link yet: the Share page says so, and what goes out (messages, the poster) invites people to look, not
+ * to book. On: every booking word is there, and only iPhone customers can't book.
  */
 export const CUSTOMER_APP_ON_PLAY = import.meta.env.VITE_CUSTOMER_APP_ON_PLAY === 'true'
 

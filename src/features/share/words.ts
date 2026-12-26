@@ -1,5 +1,5 @@
 import { t } from '../../i18n'
-import { CUSTOMER_APP_ON_PLAY } from '../../lib/business'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 
 /**
  * The words that go out with the salon's link. While customers can't book from it (CUSTOMER_APP_ON_PLAY is false) they

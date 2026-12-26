@@ -9,7 +9,6 @@ import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, POSTER_LOGO, QUIE
 import QRCode from 'qrcode'
 import { SharePage } from './SharePage'
 import { shareWords } from './words'
-import { CUSTOMER_APP_ON_PLAY } from '../../lib/business'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 
 const state = vi.hoisted(() => ({
@@ -551,7 +550,6 @@ describe('sharing in the Play Store app', () => {
 
 describe('the words that go out with the link', () => {
   it('until customers can book from it: what can be seen there, never "book your time"', () => {
-    expect(CUSTOMER_APP_ON_PLAY).toBe(false)   // turned on with the customer app on Google Play
     const w = shareWords()
     const all = [w.message('Shine', LINK), w.freeAsk(), w.slowDay(), w.customersSee(), w.posterBook() ?? ''].join(' ')
     expect(all).not.toMatch(/book/i)
