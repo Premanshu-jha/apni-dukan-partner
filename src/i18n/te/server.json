@@ -293,5 +293,8 @@
   "can't have a phone number or 6 or more digits": "ఇందులో ఫోన్ నంబర్ లేదా 6 లేదా ఎక్కువ అంకెలు ఉండకూడదు",
   "needed with a brand level": "బ్రాండ్ లెవెల్‌తో అవసరం",
   "You can answer this once your salon is live.": "మీ సెలూన్ లైవ్ అయ్యాక దీనికి జవాబు ఇవ్వవచ్చు.",
-  "each photo once, and not the front photo again": "ఈ ఫోటో ఇప్పటికే యాడ్ అయింది. వేరే ఫోటో తీయండి"
+  "each photo once, and not the front photo again": "ఈ ఫోటో ఇప్పటికే యాడ్ అయింది. వేరే ఫోటో తీయండి",
+  "This question is answered already.": "ఈ ప్రశ్నకు ఇప్పటికే జవాబు ఇచ్చారు.",
+  "No such question.": "ఈ ప్రశ్న ఇప్పుడు లేదు.",
+  "Only the salon owner can see this.": "దీన్ని సెలూన్ ఓనర్ మాత్రమే చూడగలరు."
 }

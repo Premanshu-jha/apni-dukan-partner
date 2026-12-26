@@ -79,7 +79,6 @@
   "setupNotifications": "ಪ್ರತಿ ಬುಕಿಂಗ್‌ಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ನೋಟಿಫಿಕೇಶನ್ ಪಡೆಯಿರಿ",
   "setupTeam": "ನಿಮ್ಮ ಸ್ಟಾಫ್‌ಗೆ ಮತ್ತು ಸಹಾಯಕರಿಗೆ ಅವರದೇ ಸೈನ್-ಇನ್ ಕೊಡಿ",
   "setupTeamBody": "ಸ್ಟಾಫ್‌ಗಾಗಿ, 'ಸ್ಟಾಫ್' ಒಳಗೆ ಅವರ ಪುಟ ತೆರೆಯಿರಿ. ಸಹಾಯಕರನ್ನು 'ಟೀಮ್'ನಲ್ಲಿ ಸೇರಿಸಿ.",
-  "setupShare": "ನಿಮ್ಮ ಸಲೂನ್ ಅನ್ನು ಗ್ರಾಹಕರಿಗೆ ಶೇರ್ ಮಾಡಿ",
   "setupOffer": "ನಿಮ್ಮ ಮೊದಲ ಆಫರ್ ಹಾಕಿ",
   "setupGoServices": "ಸೇವೆಗಳನ್ನು ಸೇರಿಸಿ",
   "setupGoBarbers": "ಸ್ಟಾಫ್ ಸೇರಿಸಿ",
@@ -87,7 +86,6 @@
   "setupGoHours": "ಸಮಯ ಹಾಕಿ",
   "setupGoBarbersSignIn": "ಸ್ಟಾಫ್ ಸೈನ್-ಇನ್",
   "setupGoHelper": "ಸಹಾಯಕರನ್ನು ಸೇರಿಸಿ",
-  "setupGoShare": "ಸಲೂನ್ ಶೇರ್ ಮಾಡಿ",
   "setupGoOffer": "ಆಫರ್ ಹಾಕಿ",
   "setupSkip": "ಬಿಡಿ",
   "setupSkippedCount": {

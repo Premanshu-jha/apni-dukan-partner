@@ -293,5 +293,8 @@
   "can't have a phone number or 6 or more digits": "यात फोन नंबर किंवा 6 किंवा जास्त अंक असू शकत नाहीत",
   "needed with a brand level": "ब्रँड लेव्हलसोबत हवे",
   "You can answer this once your salon is live.": "तुमचे सलून चालू झाले की याचे उत्तर देता येईल.",
-  "each photo once, and not the front photo again": "हा फोटो आधीच जोडला आहे. दुसरा फोटो काढा"
+  "each photo once, and not the front photo again": "हा फोटो आधीच जोडला आहे. दुसरा फोटो काढा",
+  "This question is answered already.": "या प्रश्नाचं उत्तर आधीच दिलं आहे.",
+  "No such question.": "हा प्रश्न आता नाही.",
+  "Only the salon owner can see this.": "हे फक्त सलूनचे मालक पाहू शकतात."
 }

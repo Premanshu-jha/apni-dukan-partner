@@ -79,7 +79,6 @@
   "setupNotifications": "Get a notification on this phone for every booking",
   "setupTeam": "Give your staff and helper their own sign-in",
   "setupTeamBody": "For staff, open their page under Staff. A helper is added in Team.",
-  "setupShare": "Share your salon with your customers",
   "setupOffer": "Make your first offer",
   "setupGoServices": "Add services",
   "setupGoBarbers": "Add staff",
@@ -87,7 +86,6 @@
   "setupGoHours": "Set opening hours",
   "setupGoBarbersSignIn": "Staff sign-in",
   "setupGoHelper": "Add a helper",
-  "setupGoShare": "Share your salon",
   "setupGoOffer": "Make an offer",
   "setupSkip": "Skip",
   "setupSkippedCount": {

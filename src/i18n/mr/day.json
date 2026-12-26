@@ -79,7 +79,6 @@
   "setupNotifications": "प्रत्येक बुकिंगची सूचना या फोनवर मिळवा",
   "setupTeam": "तुमच्या स्टाफला आणि हेल्परला त्यांचे स्वतःचे साइन-इन द्या",
   "setupTeamBody": "स्टाफसाठी, 'स्टाफ' मध्ये त्यांचे पान उघडा. हेल्पर 'टीम' मध्ये जोडा.",
-  "setupShare": "तुमचे सलून ग्राहकांना पाठवा",
   "setupOffer": "तुमची पहिली ऑफर बनवा",
   "setupGoServices": "सर्व्हिसेस जोडा",
   "setupGoBarbers": "स्टाफ जोडा",
@@ -87,7 +86,6 @@
   "setupGoHours": "वेळा टाका",
   "setupGoBarbersSignIn": "स्टाफ साइन-इन",
   "setupGoHelper": "हेल्पर जोडा",
-  "setupGoShare": "सलून पाठवा",
   "setupGoOffer": "ऑफर बनवा",
   "setupSkip": "सोडा",
   "setupSkippedCount": {

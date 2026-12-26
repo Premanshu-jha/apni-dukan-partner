@@ -293,5 +293,8 @@
   "can't have a phone number or 6 or more digits": "can't have a phone number or 6 or more digits",
   "needed with a brand level": "needed with a brand level",
   "You can answer this once your salon is live.": "You can answer this once your salon is live.",
-  "each photo once, and not the front photo again": "this photo is already added. Take a different one"
+  "each photo once, and not the front photo again": "this photo is already added. Take a different one",
+  "This question is answered already.": "This question is answered already.",
+  "No such question.": "No such question.",
+  "Only the salon owner can see this.": "Only the salon owner can see this."
 }

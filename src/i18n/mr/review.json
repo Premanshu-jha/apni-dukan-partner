@@ -1,7 +1,7 @@
 {
   "whatToFix": "काय दुरुस्त करायचे:",
   "noteFromTeam": "टीमची नोंद",
-  "fixLink": "दुरुस्त करा ›",
+  "fixLink": "दुरुस्त करा",
   "fixAria": "दुरुस्त करा: {reason}",
   "reasonSHOP_FRONT_PHOTO": "सलूनच्या समोरचा फोटो नाही किंवा स्पष्ट नाही",
   "reasonBOARD_NOT_VISIBLE": "फोटोमध्ये सलूनच्या नावाचा बोर्ड दिसत नाही",

@@ -293,5 +293,8 @@
   "can't have a phone number or 6 or more digits": "இதில் போன் நம்பர் அல்லது 6 அல்லது அதிக இலக்கங்கள் இருக்கக்கூடாது",
   "needed with a brand level": "பிராண்ட் லெவலுடன் தேவை",
   "You can answer this once your salon is live.": "உங்கள் சலூன் லைவ் ஆனதும் இதற்குப் பதில் சொல்லலாம்.",
-  "each photo once, and not the front photo again": "இந்த போட்டோ ஏற்கனவே சேர்க்கப்பட்டுள்ளது. வேறு போட்டோ எடுங்கள்"
+  "each photo once, and not the front photo again": "இந்த போட்டோ ஏற்கனவே சேர்க்கப்பட்டுள்ளது. வேறு போட்டோ எடுங்கள்",
+  "This question is answered already.": "இந்தக் கேள்விக்கு ஏற்கெனவே பதில் சொல்லியாச்சு.",
+  "No such question.": "இந்தக் கேள்வி இப்போது இல்லை.",
+  "Only the salon owner can see this.": "இதை சலூன் ஓனர் மட்டுமே பார்க்கலாம்."
 }
