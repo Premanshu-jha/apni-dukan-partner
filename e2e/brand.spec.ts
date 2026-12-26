@@ -53,19 +53,19 @@ for (const lang of ['en', 'hi', 'te'] as const) {
     await expect(page).toHaveURL(/\/salon\/day$/)
   })
 
-  test(`${lang}: the support number in every call and WhatsApp link, and on Contact`, async ({ page, context, api }) => {
+  test(`${lang}: the support number as text on Contact, and no link that calls or opens WhatsApp`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 780 })
     await signedIn(context, api)
     api.approvedSalon('OWNER')
     await context.addInitScript((l) => localStorage.setItem('language', l), lang)
     await page.goto('/help?from=%2Fsalon%2Fday')
-    await expect(page.getByRole('link', { name: text(lang, 'help.callUs') }).first()).toHaveAttribute('href', 'tel:+916301647629')
-    await expect(page.getByRole('link', { name: text(lang, 'help.whatsappUs') }).first()).toHaveAttribute('href', /^https:\/\/wa\.me\/916301647629(\?text=|$)/)
+    const outside = page.locator('a[href^="tel:"], a[href*="wa.me"], a[href^="mailto:"]')
+    await expect(page.getByRole('link', { name: text(lang, 'help.contact'), exact: true })).toBeVisible()
+    await expect(outside).toHaveCount(0)
     await page.goto('/contact')
-    // The phone line and the grievance officer's line
-    const calls = page.getByRole('link', { name: '+91 63016 47629' })
-    await expect(calls).toHaveCount(2)
-    for (const a of await calls.all()) await expect(a).toHaveAttribute('href', 'tel:+916301647629')
+    // Our number and the grievance officer's
+    await expect(page.getByText('+91 63016 47629')).toHaveCount(2)
+    await expect(outside).toHaveCount(0)
     expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/93812|9381251613/)
   })
 }
@@ -126,7 +126,8 @@ for (const l of Object.keys(ALL)) {
     const retry = (await page.locator('#offline-retry').boundingBox())!
     expect(retry.height).toBeGreaterThanOrEqual(48)
     expect(retry.width).toBe(320)
-    await expect(page.locator('#offline-call')).toHaveAttribute('href', 'tel:+916301647629')
+    await expect(page.getByText('+91 63016 47629')).toBeVisible()
+    await expect(page.locator('a[href^="tel:"], a[href*="wa.me"]')).toHaveCount(0)
     expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/93812|9381251613/)
     if (l !== 'en') await expect(page.locator('#offline-retry')).not.toHaveText('Try again')
   })

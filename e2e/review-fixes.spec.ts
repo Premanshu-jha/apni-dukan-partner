@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { BrowserContext, Page } from '@playwright/test'
 import { MockApi } from './mockApi'
-import { atSalon, expect, languageKept, signedIn, takePhoto, test } from './helpers'
+import { asksFirst, atSalon, expect, languageKept, signedIn, takePhoto, test } from './helpers'
 
 /** Ananya's review of 21 Dec, the partner app: focus, the own line's preview, photo tiles and the failed photo. */
 
-const KIND = { category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' }
+const KIND = { category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5' }
 const words = (lang: string, area: string) => JSON.parse(readFileSync(join(process.cwd(), 'src/i18n', lang, `${area}.json`), 'utf8')) as Record<string, string>
 
 function inside(api: MockApi, ids: string[]) {
@@ -62,7 +62,7 @@ test('M3 and M4: a photo refused is not counted toward the 2; each tile says whi
   await takePhoto(page, group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ }).first())
   await expect(group.getByRole('img', { name: "Photo 2 of 2. This photo didn't go up. Your photo is still here: try again." })).toBeVisible()
   await expect(page.getByText('1 of 6')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add 1 more to continue' })).toBeVisible()
+  await expect(page.getByText('Add 1 more to continue')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save and continue' })).toHaveCount(0)
   // Check and send names it, with Try again and Remove, and Send waits
   await page.evaluate(() => {
@@ -72,7 +72,7 @@ test('M3 and M4: a photo refused is not counted toward the 2; each tile says whi
   const failed = page.getByRole('region', { name: /This photo didn't go up/ })
   await expect(failed).toBeVisible()
   await expect(failed.getByText('That file is not a picture.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Send to Clozest' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Send to Clozest' }))
   await failed.getByRole('button', { name: 'Try again' }).click()
   await expect(failed).toHaveCount(0)
   await expect.poll(() => api.insidePhotoIds.length).toBe(2)

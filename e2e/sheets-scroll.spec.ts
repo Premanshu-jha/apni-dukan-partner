@@ -51,7 +51,7 @@ for (const lang of ['te', 'en']) {
   test(`the inside-photo sheet (sign-up), at 360x640 with 130% text in ${lang}: its top is in view and it scrolls`, async ({ page, context, api }) => {
     await tightPhone(page, context, lang)
     await signedIn(context, api)
-    api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' })
+    api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5' })
     for (const id of ['f-in1', 'f-in2', 'f-in3']) api.files.push({ id, purpose: 'SHOP_PHOTO', contentType: 'image/jpeg', sizeBytes: 1000, originalName: null, createdAt: new Date().toISOString(), duplicate: false })
     api.insidePhotoIds = ['f-in1', 'f-in2', 'f-in3']
     await page.goto('/register/photos?part=inside')
@@ -69,7 +69,7 @@ for (const lang of ['te', 'en']) {
       }
     })
     await signedIn(context, api)
-    api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null, category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' })
+    api.shop = MockApi.shopOf({ status: 'DRAFT', shopPhotoFileId: null, category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5' })
     await page.goto('/register/photos?part=front')
     await page.getByRole('button', { name: words(lang, 'sign').openCamera }).click()
     const dialog = page.getByRole('dialog')

@@ -52,12 +52,12 @@ test.describe('on a small phone (360 px)', () => {
   })
 })
 
-test('signed out, Help on the sign-in screens opens Help (Call us and WhatsApp us need no sign-in)', async ({ page, context }) => {
+test('signed out, Help on the sign-in screens opens Help (Contact needs no sign-in)', async ({ page, context }) => {
   await languageKept(context)
   await page.goto('/signin')
   await page.getByRole('link', { name: 'Help' }).click()
   await expect(page).toHaveURL(/\/help\?from=%2Fsignin$/)
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: /^Help/ })).toHaveCount(0)   // not on the help page itself
 })
 

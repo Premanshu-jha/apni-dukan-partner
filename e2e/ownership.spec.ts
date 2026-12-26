@@ -1,5 +1,5 @@
 import { minutesFromNow, MockApi } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 /** Closing a shop and handing it over (backend README, "Closing a shop or handing it over"). */
 
@@ -52,7 +52,7 @@ test('hand over: the neutral answer, the waiting request with Cancel, and the er
 
   // Not a mobile number: the button stays off; the owner's own number: said plainly
   await field.fill('12345')
-  await expect(page.getByRole('button', { name: 'Send request' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Send request' }))
   await field.fill('98480 12345')
   await page.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByText("That's your own number.", { exact: false })).toBeVisible()
@@ -181,7 +181,7 @@ test('the inbox shows the hand-over messages with their own icons', async ({ pag
 
 test('a draft\'s owner can hand it over or close it from registration; then delete the account from Start', async ({ page, context, api }) => {
   await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' })
+  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
   await page.goto('/')
   // Everything done: coming back lands on the review, which offers the same ways out as step 1
   await expect(page).toHaveURL(/\/register\/review$/)

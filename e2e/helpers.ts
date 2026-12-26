@@ -124,6 +124,12 @@ export async function atSalon(page: Page, context: BrowserContext, api: MockApi,
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
 }
 
+/** A button tapped too early isn't grey: what it still needs is marked and gets the focus, and a line says so. */
+export async function asksFirst(page: Page, button: Locator) {
+  await button.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Do this first.' })).toBeVisible()
+}
+
 /** A tiny real JPEG, for the photo pickers. */
 export const JPEG = Buffer.from(
   '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',

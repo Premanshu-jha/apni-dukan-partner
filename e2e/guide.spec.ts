@@ -42,7 +42,7 @@ test('a brand-new owner: the card leads step by step to the exact barber still m
   await page.getByLabel('Minutes').fill('30')
   await page.getByLabel('Price (₹)').fill('150')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('30 min · ₹150')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Haircut' })).toContainText('₹150')
 
   await page.goto('/salon/day')
   await expect(next(page)).toContainText('Add your staff')
@@ -86,7 +86,7 @@ test('the share step links to the share page and the offer step to a new offer',
   // Past the notifications step where the phone offers it
   const skipPush = next(page).filter({ hasText: 'Get a notification on this phone' }).getByRole('button', { name: 'Skip' })
   if (await skipPush.count()) await skipPush.click()
-  await expect(next(page).getByRole('link', { name: 'Share your salon' })).toHaveAttribute('href', '/salon/share')
+  await expect(next(page).getByRole('link', { name: 'Show my QR' })).toHaveAttribute('href', '/salon/share?qr=1')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page).getByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
   await next(page).getByRole('button', { name: 'Skip' }).click()
@@ -102,7 +102,7 @@ test('the share step links to the share page and the offer step to a new offer',
   await page.getByRole('button', { name: /^Steps you skipped \(\d\)/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(card(page)).toBeVisible()
-  await expect(page.getByText('Share your salon with your customers')).toBeVisible()
+  await expect(page.getByText('Show my QR').first()).toBeVisible()
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Salon' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Steps you skipped/ })).toHaveCount(0)
@@ -131,7 +131,7 @@ test('waiting for the visit: the owner prepares, no sharing or offer yet, and no
   await expect(page.getByText(/once Shine Unisex Salon is approved, customers can book straight away/)).toBeVisible()
   await expect(next(page).getByRole('link', { name: 'Open Ravi' })).toHaveAttribute('href', '/setup/staff/st1')
   await expect(page.getByText('After approval: share your salon and make your first offer.')).toBeVisible()
-  await expect(page.getByText('Share your salon with your customers')).toHaveCount(0)
+  await expect(page.getByText('Show my QR').first()).toHaveCount(0)
   await expect(tips(page)).toHaveCount(0)
 })
 

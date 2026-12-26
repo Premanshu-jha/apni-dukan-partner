@@ -1,5 +1,5 @@
 import { MockApi } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 test('the owner sets the opening hours; barbers working outside are named and their hours cut to fit when asked', async ({ page, context, api }) => {
   await atSalon(page, context, api)
@@ -74,7 +74,7 @@ test('the review shows what is missing and Send stays off until the hours are se
   await page.goto('/register/review')
   await expect(page.getByText('Opening hours: missing')).toBeVisible()
   await expect(page.getByText(/trade licence/i)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Send to Clozest' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Send to Clozest' }))
   await page.getByRole('link', { name: 'Change: Opening hours' }).click()
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await expect(page).toHaveURL(/\/register\/review$/)
@@ -100,8 +100,7 @@ test('the come-back reminder of a service is set on its sheet', async ({ page, c
   await page.getByRole('button', { name: /Beard trim/ }).click()
   await page.getByLabel('Remind customers to come back after (days)').fill('0')
   await page.getByRole('button', { name: 'Save' }).click()
-  const patch = api.calls.find((c) => c.method === 'PATCH' && c.path === '/api/v1/salon/services/v2')!
-  expect(patch.body).toMatchObject({ returnAfterDays: 0 })
+  await expect.poll(() => api.calls.find((c) => c.method === 'PATCH' && c.path === '/api/v1/salon/services/v2')?.body).toMatchObject({ returnAfterDays: 0 })
 })
 
 test('a service’s picture comes with it; Change offers the others that fit only when there are any', async ({ page, context, api }) => {

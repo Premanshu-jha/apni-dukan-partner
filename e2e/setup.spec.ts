@@ -1,5 +1,5 @@
 import { addDays, minutesFromNow, todayIst } from './mockApi'
-import { atSalon, expect, languageKept, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, languageKept, signedIn, test } from './helpers'
 
 test('the owner adds a service, edits its price and switches one off', async ({ page, context, api }) => {
   await atSalon(page, context, api)
@@ -15,7 +15,7 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
   await page.getByLabel('Minutes').fill('20')
   await page.getByLabel('Price (₹)').fill('149.50')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('20 min · ₹149.50')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Head massage' })).toContainText('₹149.50')
   expect(api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/services')!.body).toEqual({
     name: 'Head massage',
     durationMinutes: 20,
@@ -31,7 +31,7 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
   await page.getByRole('button', { name: /Haircut/ }).click()
   await page.getByLabel('Price (₹)').fill('250')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('30 min · ₹250')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Haircut' }).filter({ hasText: '₹250' })).toBeVisible()
 
   await page.getByRole('switch', { name: 'Hair colour on offer' }).click()
   await expect(page.getByRole('switch', { name: 'Hair colour on offer' })).toHaveAttribute('aria-checked', 'false')
@@ -61,7 +61,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await page.locator('#h-1-0-e').fill('14:00')
   await page.locator('#h-1-1-s').fill('13:00')
   await expect(page.getByText('Mon: two shifts overlap.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save hours' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save hours' }))
   await page.locator('#h-1-1-s').fill('15:00')
   await page.getByRole('button', { name: 'Copy Monday to Tue–Sat' }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()

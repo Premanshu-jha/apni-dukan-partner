@@ -62,8 +62,8 @@ test('a new phone: nothing else opens before agreeing, not even the email step; 
     await page.goto(typed)
     await expect(page).toHaveURL(/\/welcome\/agree$/)
   }
-  // Never a dead end: call or WhatsApp us from here
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  // Never a dead end: how to reach us from here
+  await expect(page.getByRole('link', { name: 'Contact us' })).toBeVisible()
   await page.getByRole('button', { name: 'Not now: sign out' }).click()
   await expect(page).toHaveURL(/\/signin$/)
   expect(api.calls.some((c) => c.path.endsWith('/auth/me/consent'))).toBe(false)

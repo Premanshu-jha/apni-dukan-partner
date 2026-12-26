@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { addDays, todayIst } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 // Stream C (Megha): loyalty, the offer result, the Monday summary, Call me back and the locked card, on each plan and
 // for each role, against the fake backend's Pro part (e2e/growPro/proMock.ts, as backend docs/grow-pro/api.md)
@@ -47,7 +47,7 @@ test('Pro owner: the Loyalty row says the rule; the screen changes it, refuses 1
   const every = page.getByLabel('Which visit gets the reward')
   await every.fill('12')
   await expect(page.getByText('Pick a number from 4 to 10.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save' }))
   await every.fill('8')
   await page.getByLabel('Discount on that visit (%)').fill('30')
   await expect(page.getByText(/^A change counts for new visits\./)).toBeVisible()
