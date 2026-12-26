@@ -112,7 +112,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
   // The one thing to do now, with its button
   const box = (
     <section aria-label={t('day.setupNext')} className="flex flex-col gap-2 rounded-xl border border-brand/40 bg-brand/10 p-3">
-      <p className="text-xs font-medium tracking-wide text-link uppercase">{t('day.setupNext')}</p>
+      <p className="text-xs font-medium tracking-wide text-link uppercase">{t(next.needed && !brief ? 'day.setupNeeded' : 'day.setupNext')}</p>
       <p className="font-semibold">{stepText(next)}</p>
       {next.id === 'allBarbers' && (next.barbersLeft ?? 0) > 1 && (
         <p className="text-sm text-muted">{t('day.setupBarbersLeft', { count: next.barbersLeft ?? 0 })}</p>
@@ -172,17 +172,13 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
       >
         <div className="h-full rounded-full bg-brand" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
-      {/* Why it matters, only while it does: customers can't book yet */}
-      {next.needed && (
-        <p className="text-sm leading-snug text-muted">
-          {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
-        </p>
-      )}
-
       {box}
 
       {all && (
         <>
+          <p className="text-sm leading-snug text-muted">
+            {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
+          </p>
           <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
           {good.length > 0 && (
             <StepList
