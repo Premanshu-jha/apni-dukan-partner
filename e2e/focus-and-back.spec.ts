@@ -217,3 +217,16 @@ test('"Woman" under her name: the way to take it off stands in You, also without
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
   await expect(row).toHaveCount(0)
 })
+
+test("your salon's page with the services and the photos not read: never \"Add\" over what she has", async ({ page, context, api }) => {
+  await live(context, api)
+  api.page.knownFor = ['v1']
+  api.page.photos = [{ id: 'w1', fileId: 'fw1', serviceId: 'v1', state: 'ON', reason: null, hiddenFor: null, reply: null, repliedAt: null }]
+  await context.route(/\/salon\/(services|page\/photos)$/, (r) => (r.request().method() === 'GET' ? r.abort() : r.fallback()))
+  await page.goto('/setup/page')
+  for (const name of [/^Known for/, /^Our work/]) {
+    const row = page.getByRole('main').getByRole('link', { name })
+    await expect(row).toContainText('…')
+    await expect(row).not.toContainText('Add')
+  }
+})

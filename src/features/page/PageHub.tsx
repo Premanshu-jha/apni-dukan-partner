@@ -130,7 +130,10 @@ export function PageHub() {
       <ul className="flex flex-col gap-2.5">
         <li>
           <Row to="known-for" icon="best" title={t('page.knownFor')} start={nothing}>
-            {known.length > 0 && (
+            {/* Not read is not "none": never "Add" over what she has */}
+            {services.data === undefined && p.knownFor.length > 0
+              ? '…'
+              : known.length > 0 && (
               <span className="flex flex-col gap-1.5">
                 <span className="flex gap-1.5">
                   {known.map((s) => (
@@ -160,7 +163,7 @@ export function PageHub() {
         </li>
         <li>
           <Row to="work" icon="image" title={t('page.ourWork')} warn={hidden + refused > 0}>
-            {work.isError && !work.data
+            {work.data === undefined || (work.isError && !work.data)
               ? '…'
               : shown.length > 0 && (
                   <span className="flex flex-col gap-1.5">

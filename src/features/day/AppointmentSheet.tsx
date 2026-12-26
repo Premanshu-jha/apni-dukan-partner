@@ -128,8 +128,11 @@ export function AppointmentSheet({
    * New walk-in opens with its services and person. Marked already (by the backend, someone else, or a try whose answer
    * was lost): straight on. No answer: said here, and the next tap goes on from where it stopped.
    */
+  const adding = useRef(false)
   async function addAsWalkIn() {
-    if (busy) return
+    // A double tap comes twice before "busy" is drawn: it would open the screen twice, and Back would meet it again
+    if (busy || adding.current) return
+    adding.current = true
     setBusy(true)
     setError(null)
     setDone(null)
@@ -145,6 +148,7 @@ export function AppointmentSheet({
         state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
       })
     } catch (e) {
+      adding.current = false
       setError(sheetError(e))
     } finally {
       setBusy(false)

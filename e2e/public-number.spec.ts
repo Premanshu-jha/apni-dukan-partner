@@ -39,7 +39,7 @@ test.describe('a salon from before', () => {
     api.priceGroups.state = { group: 'MID', followsUntil: Date.now(), levelCard: true } as never
     await page.goto('/salon/day')
     await expect(card(page)).toContainText('New online bookings are off')
-    await expect(card(page)).toContainText("Customers can't find you in the list or book you online, because you have no number to call. Choose it, and both are on again at once.")
+    await expect(card(page)).toContainText("Customers can't find you in the list or book you online, because you have no number to call. Choose a number, and both are on again at once.")
     await expect(page.getByRole('region', { name: 'Levels are gone.' })).toHaveCount(0)   // one piece of news at a time
     await expect(page.getByRole('button', { name: /Walk-in/ })).toBeVisible()
     await card(page).getByRole('button', { name: 'Choose the number' }).click()

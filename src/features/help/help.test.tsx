@@ -137,6 +137,12 @@ describe('the how-to answers', () => {
 
   it('shows each role only the screens it can open (the routes in App.tsx)', () => {
     const ids = (role: ShopRole) => howToFor(shop(role)).map((h) => h.id)
+    // What owners ask about the number, the price group and a hidden photo; everybody: why a missed booking isn't counted
+    expect(ids('OWNER')).toEqual(expect.arrayContaining(['numberSeen', 'priceGroup', 'workHidden', 'notMissed']))
+    for (const role of ['HELPER', 'BARBER'] as const) {
+      expect(ids(role)).toContain('notMissed')
+      expect(ids(role).filter((id) => ['numberSeen', 'priceGroup', 'workHidden'].includes(id))).toEqual([])
+    }
     expect(ids('OWNER')).toEqual(expect.arrayContaining(['services', 'closedDays', 'inviteHelper', 'leave', 'handover', 'close']))
     expect(ids('OWNER')).not.toContain('leaveSalon')
     expect(ids('HELPER')).toEqual(expect.arrayContaining(['services', 'hours', 'pause', 'offers', 'leaveSalon']))

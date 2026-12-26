@@ -214,7 +214,7 @@ test.describe('the link on Google', () => {
     // Never Google's booking link: ours isn't one
     await expect(page.locator('main')).not.toContainText(/booking/i)
     await page.getByRole('button', { name: /No Google profile yet\?/ }).click()
-    await expect(page.getByRole('heading', { name: 'Add my salon to Google first' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Add your salon to Google first' })).toBeVisible()
     await page.getByRole('button', { name: 'Back' }).click()
     await expect(page).toHaveURL(/\/salon\/share$/)
   })

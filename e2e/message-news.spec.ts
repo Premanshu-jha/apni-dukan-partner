@@ -90,7 +90,7 @@ test('the brand is off: what customers see, no brand left in the form, and the w
   await signedIn(context, api)
   api.approvedSalon('OWNER', { name: 'Sree Style Salon', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5', brandName: 'Mint & Rose', branchName: 'Yapral' })
   await message(page, context, api, 'SHOP_BRAND_CHANGED', "Your salon's brand", '/setup/kind', () => Object.assign(api.shop!, { brandName: null, branchName: null, version: (api.shop!.version as number) + 1 }))
-  await expect(page.getByText('Customers see Sree Style Salon without a brand name. Not right?')).toBeVisible()
+  await expect(page.getByText('Customers see Sree Style Salon without a brand name. Is this wrong?')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'No', exact: true })).toBeChecked()
   await expect(page.getByText('Mint & Rose')).toHaveCount(0)
   await page.getByRole('link', { name: 'Write to us' }).click()
