@@ -240,6 +240,7 @@ test('sign-up with 130% text at 360 px: no step name is broken inside a word, an
   const names = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
   await expect(names).toHaveCount(5)
   for (const pill of await names.all()) expect((await pill.locator('span[class*=rounded-full]').boundingBox())!.height).toBeLessThan(30)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   const title = page.getByRole('heading', { level: 1 })
   expect(await title.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1)).toBe(true)
 })

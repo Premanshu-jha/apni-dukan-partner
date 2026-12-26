@@ -163,7 +163,7 @@ export function Steps({
           </>
         )
         return (
-          <li key={n} className="flex min-w-12 flex-auto" aria-current={i + 1 === at ? 'step' : undefined}>
+          <li key={n} className="flex min-w-[48px] flex-auto" aria-current={i + 1 === at ? 'step' : undefined}>
             {linked && i + 1 !== at ? (
               <Link
                 to={paths[i]}

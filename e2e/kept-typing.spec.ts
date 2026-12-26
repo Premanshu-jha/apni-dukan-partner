@@ -209,6 +209,8 @@ test('Our work: chosen photos, one with its service, are there after the app was
   await expect(page).toHaveURL(/step=1/)
   await page.getByRole('button', { name: 'Haircut' }).click()
   await expect(page).toHaveURL(/step=2/)
+  // The phone's storage writes a moment after the tap
+  await page.waitForTimeout(500)
   await page.goto('/setup/page/work')
   await expect(page.getByRole('main').locator('img[src^="blob:"]')).toHaveCount(2)
   await page.getByRole('button', { name: 'Continue' }).click()
