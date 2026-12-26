@@ -1,63 +1,45 @@
 import { Link } from 'react-router'
+import { CopyRow } from '../../components/ContactUs'
+import { LineIcon } from '../../components/LineIcon'
 import { spaceBefore, useT } from '../../i18n'
-import { BUSINESS, CALL_US } from '../../lib/business'
+import { BUSINESS } from '../../lib/business'
+import { missingSteps, useSession } from '../../store/session'
+import { chatLink } from '../help/links'
 import { LegalPage, Section } from './LegalPage'
-import { ContactUs } from '../../components/ContactUs'
 
 /**
- * How to reach Clozest: email, phone and address (also the grievance contact under the privacy policy). The words are
- * in the reader's language; the email, phone and address are data, the same in every language.
+ * How to reach Clozest, for anyone (the law asks for it, also of someone who can't sign in): the number and the email as
+ * text, each with Copy, never a button that calls or opens another app; then the address and the grievance contact under the
+ * privacy policy. Signed in, the chat first: it is quicker. The words are in the reader's language; the number, email and
+ * addresses are data, the same in every language.
  */
 export function Contact() {
   const t = useT()
-  const tel = BUSINESS.phone.replace(/\s/g, '')
+  const signedIn = useSession((s) => s.status === 'signedIn' && s.user !== null && missingSteps(s.user).length === 0)
+  const plain = (label: string, value: string) => (
+    <div className="border-t border-line py-2.5 first:border-t-0">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="break-words">{value}</dd>
+    </div>
+  )
   return (
     <LegalPage path="/contact" title={t('about.contactTitle')}>
-      {/* The quickest way first, for anyone (signed in or not, sign-up not finished) */}
-      <ContactUs screen={t('about.contactTitle')} heading={t('help.talkToUs')} />
-      <Section title={t('about.contactWriteTitle')}>
-        <dl className="flex flex-col gap-3">
-          <div>
-            <dt>{t('about.contactEmail')}</dt>
-            <dd>
-              <a href={`mailto:${BUSINESS.email}`} className="text-link underline [overflow-wrap:anywhere]">
-                {BUSINESS.email}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>{t('about.contactPhone')}</dt>
-            <dd>
-              <a href={`tel:${tel}`} className="text-link underline">
-                {BUSINESS.phone}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>{t('about.contactAddress')}</dt>
-            <dd className="text-ink">
-              {BUSINESS.operator} ({BUSINESS.brand}), {BUSINESS.address}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('about.contactCin')}</dt>
-            <dd className="text-ink">{BUSINESS.cin}</dd>
-          </div>
-          <div>
-            <dt>{t('about.contactRegisteredOffice')}</dt>
-            <dd className="text-ink">{BUSINESS.registeredOffice}</dd>
-          </div>
-        </dl>
-      </Section>
-
-      <Section title={t('about.contactHelpTitle')}>
-        <p>
-          {t('about.contactHelpBefore')} <strong>{t('help.writeToSupport')}</strong>
-          {spaceBefore(t('about.contactHelpMiddle', { more: t('app.tabMoreInText') }))}
-          {t('about.contactHelpMiddle', { more: t('app.tabMoreInText') })}
-        </p>
-      </Section>
-
+      <p className="leading-snug">{t(signedIn ? 'help.signedIn' : 'help.cantSignIn')}</p>
+      {signedIn && (
+        <Link to={chatLink({ from: '/contact' })} className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-action px-5 font-semibold text-action-ink active:bg-action-deep">
+          <LineIcon name="chat" />
+          {t('help.writeToUs')}
+        </Link>
+      )}
+      <section aria-label={t('help.customerCare')} className="rounded-2xl border border-line bg-surface px-4 py-1">
+        <CopyRow label={t('help.customerCare')} value={BUSINESS.phone} sub={t('help.hours')} />
+        <CopyRow label={t('about.contactEmail')} value={BUSINESS.email} />
+      </section>
+      <dl className="rounded-2xl border border-line bg-surface px-4 py-1">
+        {plain(t('about.contactAddress'), `${BUSINESS.operator} (${BUSINESS.brand}), ${BUSINESS.address}`)}
+        {plain(t('about.contactCin'), BUSINESS.cin)}
+        {plain(t('about.contactRegisteredOffice'), BUSINESS.registeredOffice)}
+      </dl>
       <Section title={t('about.contactGrievanceTitle')}>
         <p>
           {t('about.contactGrievanceBefore')}{' '}
@@ -66,12 +48,9 @@ export function Contact() {
           </Link>
           {spaceBefore(t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer }))}
           {t('about.contactGrievanceMiddle', { officer: BUSINESS.grievanceOfficer })}{' '}
-          <span className="[overflow-wrap:anywhere]">{BUSINESS.email}</span>
+          <span className="text-ink select-all [overflow-wrap:anywhere]">{BUSINESS.email}</span>
           {spaceBefore(t('about.contactGrievanceOr'))}
-          {t('about.contactGrievanceOr')}{' '}
-          <a href={CALL_US} className="whitespace-nowrap text-link underline">
-            {BUSINESS.phone}
-          </a>
+          {t('about.contactGrievanceOr')} <span className="whitespace-nowrap text-ink select-all">{BUSINESS.phone}</span>
           {spaceBefore(t('about.contactGrievanceAfter'))}
           {t('about.contactGrievanceAfter')}
         </p>

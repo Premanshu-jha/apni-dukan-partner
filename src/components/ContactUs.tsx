@@ -1,61 +1,88 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { helpHref } from '../features/help/links'
 import { useT } from '../i18n'
-import { BUSINESS, CALL_US, whatsappUs } from '../lib/business'
-import { isApp } from '../lib/platform'
-
-function PhoneIcon() {
-  return (
-    <svg aria-hidden="true" className="shrink-0" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 3.5h3.2l1.6 4-2.1 1.3a11 11 0 0 0 5.5 5.5l1.3-2.1 4 1.6V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2Z" />
-    </svg>
-  )
-}
-
-function ChatIcon() {
-  return (
-    <svg aria-hidden="true" className="shrink-0" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.4 18.6Z" />
-    </svg>
-  )
-}
+import { BUSINESS } from '../lib/business'
+import { missingSteps, useSession } from '../store/session'
+import { LineIcon } from './LineIcon'
 
 /**
- * "Call us" and "WhatsApp us": two big buttons, for anyone (signed in or not, with or without an email), so nobody is
- * ever stuck where typing a message isn't possible. Plain links (no router): they work on the crash screen and the
- * update screens too. The WhatsApp message is already typed: the screen they were on and, when known, the shop code.
+ * A person to ask, never a dead end: signed in, our chat ("Write to us", with the screen and, when known, the shop code in its
+ * box); signed out or sign-up not finished, the Contact page, whose number and email are text for anyone. The app never calls
+ * us or opens WhatsApp for it (our websites do).
  */
 export function ContactUs({ screen, shopCode, heading }: { screen: string; shopCode?: number | string | null; heading?: string }) {
   const t = useT()
-  const text = shopCode
-    ? t('help.whatsappTextShop', { screen, code: String(shopCode) })
-    : t('help.whatsappText', { screen })
-  // Side by side while both fit on their words' own width; when one doesn't (Tamil at 130% text on a 360 px phone),
-  // each takes the whole row instead of squeezing its words into the padding
-  const button =
-    'inline-flex min-h-14 grow basis-auto items-center justify-center gap-2 rounded-xl border border-line bg-raised px-3 text-center text-base font-semibold text-ink hover:bg-line'
+  const chat = useSession((s) => s.status === 'signedIn' && s.user !== null && missingSteps(s.user).length === 0)
+  const text = shopCode ? t('help.whatsappTextShop', { screen, code: String(shopCode) }) : t('help.whatsappText', { screen })
+  const from = window.location.pathname + window.location.search
   return (
-    <section aria-label={t('help.talkToUs')} className="flex flex-col gap-2">
-      {heading && <p className="text-center text-sm font-medium text-muted">{heading}</p>}
-      <div className="flex flex-wrap gap-2">
-        <a href={CALL_US} className={button}>
-          <PhoneIcon />
-          {t('help.callUs')}
-        </a>
-        <a href={whatsappUs(text)} {...newTab()} className={button}>
-          <ChatIcon />
-          {t('help.whatsappUs')}
-        </a>
+    <div className="flex flex-col items-center gap-1 text-center">
+      {heading && <p className="text-sm text-muted">{heading}</p>}
+      {chat ? (
+        <Link
+          to={helpHref({ write: true, from, text })}
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-edge bg-raised px-4 font-semibold hover:bg-line"
+        >
+          <LineIcon name="chat" />
+          {t('help.writeToUs')}
+        </Link>
+      ) : (
+        <Link to="/contact" className="inline-flex min-h-12 items-center px-2 font-semibold text-link underline underline-offset-4">
+          {t('help.contactUs')}
+        </Link>
+      )}
+    </div>
+  )
+}
+
+/** A number or an email as text: marked with one tap to copy by hand, and Copy beside it, which says "Copied". */
+export function CopyRow({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  const t = useT()
+  const [copied, setCopied] = useState(false)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // No clipboard (an old browser, or not allowed): one tap on the text marks it all
+    }
+  }
+  return (
+    <div className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted">{label}</p>
+        <p className="text-lg font-semibold break-words select-all">{value}</p>
+        {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>
-      <p className="text-center text-sm text-muted">{t('help.ourNumber', { phone: BUSINESS.phone })}</p>
-      {/* When someone answers (a call at 9 PM shouldn't make the number look dead) */}
-      <p className="text-center text-xs text-muted">{t('help.callHours')}</p>
-    </section>
+      <button
+        type="button"
+        aria-label={`${t('ui.copyCopy')}: ${label}`}
+        onClick={() => void copy()}
+        className="inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold text-link underline underline-offset-4"
+      >
+        <LineIcon name={copied ? 'check' : 'copy'} size={20} />
+        <span aria-live="polite">{t(copied ? 'ui.copyCopied' : 'ui.copyCopy')}</span>
+      </button>
+    </div>
   )
 }
 
 /**
- * WhatsApp in a new tab on the website (the app stays open behind it); a plain link in the Play Store app, where a new
- * tab does nothing in the WebView and the link is handed to WhatsApp itself.
+ * Our customer care's number and email as text only, for the screens where the app itself is broken or can't be updated:
+ * links may not work there. The number and the email are data (lib/business.ts), the same in every language.
  */
-function newTab(): { target?: string; rel?: string } {
-  return isApp() ? {} : { target: '_blank', rel: 'noopener noreferrer' }
+export function ContactText() {
+  const t = useT()
+  return (
+    <section aria-label={t('help.customerCare')} className="w-full rounded-2xl border border-line bg-surface p-4 text-center">
+      <p className="text-sm text-muted">
+        {t('help.stillNotWorking')} {t('help.customerCare')}
+      </p>
+      <p className="mt-1 text-xl font-semibold select-all">{BUSINESS.phone}</p>
+      <p className="text-sm text-muted">{t('help.hours')}</p>
+      <p className="mt-2 break-words select-all">{BUSINESS.email}</p>
+    </section>
+  )
 }

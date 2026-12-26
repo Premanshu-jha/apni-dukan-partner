@@ -55,10 +55,10 @@ describe('the help page', () => {
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
     expect(screen.getByRole('heading', { name: 'Chat with us' })).toBeInTheDocument()
     expect(screen.getByText(/A person reads every message · Our team replies 10 AM–7 PM/)).toBeInTheDocument()
-    // The chat knows the screen it was opened from (a key for support); calling and WhatsApp come after it
+    // The chat knows the screen it was opened from (a key for support); Contact stands small at the end
     const start = screen.getByRole('link', { name: 'Start chat' })
     expect(start).toHaveAttribute('href', '/help/chat?from=salon%2Fwalk-in')
-    expect(start.compareDocumentPosition(screen.getByRole('link', { name: 'Call us' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(start.compareDocumentPosition(screen.getByRole('link', { name: 'Contact' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('link', { name: /My requests/ })).not.toBeInTheDocument()
   })
 
@@ -133,7 +133,7 @@ describe('the help page', () => {
     open('/help')
     fireEvent.change(screen.getByLabelText('Search the answers'), { target: { value: 'share' } })
     // The owner and helpers find it in the Salon tab (a barber, who has none, on his You tab)
-    expect(screen.getByText(/Salon › “Share your salon”\. Tap “Share on WhatsApp”.*“Download poster”/)).toBeInTheDocument()
+    expect(screen.getByText(/Salon › “Share your salon”\. Tap “Send on WhatsApp”.*“Download poster”/)).toBeInTheDocument()
   })
 
   it('while the salon is still a draft: the answers about registering (what the video shows, the licence, the pin)', () => {
@@ -163,7 +163,7 @@ describe('the help page', () => {
   })
 })
 
-describe('Call us and WhatsApp us, for everyone', () => {
+describe('Contact, for everyone', () => {
   it('only the name missing: says the name (not the email), "Add my name"', () => {
     useSession.setState({ status: 'signedIn', user: { ...USER, name: null } })
     open('/help')
@@ -181,24 +181,19 @@ describe('Call us and WhatsApp us, for everyone', () => {
     expect(state.mine).not.toHaveBeenCalled()
   })
 
-  const call = () => screen.getByRole('link', { name: 'Call us' })
-  const whatsapp = () => screen.getByRole('link', { name: 'WhatsApp us' })
-  const typed = () => new URL(whatsapp().getAttribute('href')!).searchParams.get('text')
+  const contact = () => screen.getByRole('link', { name: 'Contact' })
 
-  it('right under the chat; the WhatsApp message names the screen and the shop code', () => {
+  it('a small link to our number and email as text; no call or WhatsApp button', () => {
     state.shop = { ...shop('OWNER'), shopCode: 482913 } as Shop
     open('/help?from=%2Fsalon%2Fwalk-in&topic=Walk-in')
-    expect(call()).toHaveAttribute('href', 'tel:+916301647629')
-    expect(whatsapp().getAttribute('href')!.startsWith('https://wa.me/916301647629?text=')).toBe(true)
-    expect(typed()).toBe('Hello Clozest, I need help. Screen: Walk-in. Shop code: 482913')
-    expect(screen.getByRole('link', { name: 'Start chat' }).compareDocumentPosition(call()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByText('Tell us your shop code: 482913')).toBeInTheDocument()
+    expect(contact()).toHaveAttribute('href', '/contact')
+    expect(document.querySelector('a[href^="tel:"], a[href*="wa.me"], a[href^="mailto:"]')).toBeNull()
   })
 
-  it('email not verified: Write to us says why it needs one, one tap to add it (and back here after); Call us stays', () => {
+  it('email not verified: Write to us says why it needs one, one tap to add it (and back here after); Contact stays', () => {
     useSession.setState({ status: 'signedIn', user: { ...USER, emailVerified: false } })
     open('/help?from=%2Fwelcome%2Femail')
-    expect(call()).toBeInTheDocument()
+    expect(contact()).toBeInTheDocument()
     expect(screen.getByText('Writing to us needs your email')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Start chat' })).not.toBeInTheDocument()
     // Nothing is asked of the backend for someone who can't use it yet
@@ -210,18 +205,18 @@ describe('Call us and WhatsApp us, for everyone', () => {
     expect(localStorage.getItem('adp.returnTo')).toBe('/help?from=%2Fwelcome%2Femail&write=1')
   })
 
-  it('a link straight to the chat while the email isn\'t verified: no chat, the reason, and Call us', () => {
+  it('a link straight to the chat while the email isn\'t verified: no chat, the reason, and Contact', () => {
     useSession.setState({ status: 'signedIn', user: { ...USER, emailVerified: false } })
     open('/help?write=1&about=Walk-in')
     expect(screen.getByTestId('where')).toHaveTextContent('/help?write=1')
     expect(screen.getByText('Writing to us needs your email')).toBeInTheDocument()
-    expect(typed()).toBe('Hello Clozest, I need help. Screen: Walk-in')
+    expect(contact()).toBeInTheDocument()
   })
 
-  it('signed out: Call us and WhatsApp us, and Sign in to write', () => {
+  it('signed out: Contact, and Sign in to write', () => {
     useSession.setState({ status: 'signedOut', user: null })
     open('/help?from=%2Fsignin')
-    expect(call()).toBeInTheDocument()
+    expect(contact()).toBeInTheDocument()
     expect(screen.getByText('Writing to us needs a sign-in')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByTestId('where')).toHaveTextContent('/signin')

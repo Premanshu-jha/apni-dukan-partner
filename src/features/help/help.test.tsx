@@ -202,7 +202,7 @@ describe('the how-to answers', () => {
 })
 
 describe('the Help button in every screen', () => {
-  it('signed out: the help page too (Call us and WhatsApp us are there for everyone), and no call for requests', async () => {
+  it('signed out: the help page too (Contact is there for everyone), and no call for requests', async () => {
     renderAt('/signin/code', <Page title="Enter the code" back="/signin"><p>code</p></Page>)
     expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help?from=%2Fsignin%2Fcode')
     expect(state.mine).not.toHaveBeenCalled()
@@ -293,7 +293,7 @@ describe('every error offers support', () => {
     expect(q.get('from')).toBe('/setup/services')
   })
 
-  it('signed out: the help page too (it says why writing needs an email, and offers Call us)', () => {
+  it('signed out: the help page too (it says why writing needs an email, and leads to Contact)', () => {
     renderAt('/signin', <ErrorState message="No internet" />)
     const q = new URLSearchParams(screen.getByRole('link', { name: 'Write to us' }).getAttribute('href')!.split('?')[1])
     expect(q.get('write')).toBe('1')

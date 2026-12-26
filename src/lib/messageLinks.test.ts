@@ -1,4 +1,4 @@
-import { CALL_US, whatsappTo, whatsappUs } from './business'
+import { whatsappTo } from './business'
 import { messageScreen, noScreenTarget } from './messageLinks'
 
 describe('the screens a message opens (one list for Messages, web push and the app)', () => {
@@ -47,13 +47,7 @@ describe('a kirana\'s messages (kirana switch on only)', () => {
   })
 })
 
-describe('Call us and WhatsApp us (one number, lib/business.ts)', () => {
-  it('dials and chats with our number, the message typed in', () => {
-    expect(CALL_US).toBe('tel:+916301647629')
-    expect(whatsappUs()).toBe('https://wa.me/916301647629')
-    expect(whatsappUs('Screen: Today & more')).toBe('https://wa.me/916301647629?text=Screen%3A%20Today%20%26%20more')
-  })
-
+describe('a WhatsApp chat with a number', () => {
   it('an invited helper\'s 10-digit number gets India\'s code in front', () => {
     expect(whatsappTo('98480 12345', 'Hi')).toBe('https://wa.me/919848012345?text=Hi')
     expect(whatsappTo('919848012345')).toBe('https://wa.me/919848012345')

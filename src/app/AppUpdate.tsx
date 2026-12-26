@@ -64,7 +64,7 @@ function UpdateRequired() {
       >
         {checking ? t('app.updateRequiredChecking') : t('app.updateRequiredCheck')}
       </button>
-      <UpdateHelp screen={t('app.updateRequiredTitle')} />
+      <UpdateHelp />
     </main>
   )
 }

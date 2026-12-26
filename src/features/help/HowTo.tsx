@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Shop } from '../../api/types'
 import { inEnglish, language, t, useT } from '../../i18n'
 import { GROUPS, howToFor, matches, targetOf, type HowTo } from './howto'
+import { LineIcon } from '../../components/LineIcon'
 
 /**
  * "How do I…?": the answers for this person's role, grouped, with a search box that narrows them as they type. Opened
@@ -121,11 +122,11 @@ function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop:
       {items.map((h) => (
         <li key={h.id}>
           {/* A search shows its answers open; otherwise a question opens with one tap (a long list stays short) */}
-          <details open={open || undefined} className="group rounded-2xl border border-line bg-surface">
+          <details open={open || undefined} className="group rounded-2xl border border-edge bg-surface">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 break-words">{t(`howto.${h.id}Q`)}</span>
-              <span aria-hidden="true" className="shrink-0 text-muted transition group-open:rotate-90">
-                ›
+              <span aria-hidden="true" className="shrink-0 text-link transition group-open:rotate-90">
+                <LineIcon name="chevron" size={20} />
               </span>
             </summary>
             <div className="flex flex-col gap-3 px-4 pb-4">

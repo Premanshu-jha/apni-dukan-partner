@@ -136,11 +136,11 @@ describe('public pages', () => {
     expect(intro).toContain('(the partner app at https://partner.clozest.in and the customer')
   })
 
-  it('the grievance officer can be written to or called: the support number, as a phone link', () => {
+  it('the grievance officer can be written to or called: the support number, as text', () => {
     at('/contact', <Contact />)
     const officer = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(`write to ${BUSINESS.grievanceOfficer}, Director`))
     expect(officer).toHaveTextContent(`at ${BUSINESS.email} or call ${BUSINESS.phone}.`)
-    expect(officer.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+916301647629')
+    expect(officer.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull()
   })
 
   it('Privacy: customers see the owner\'s phone only when it is turned on, and never the email or documents', () => {
@@ -152,15 +152,16 @@ describe('public pages', () => {
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
-  it('Contact gives an email, a phone to tap and the address, and points to More → Write to support', () => {
+  it('Contact gives the phone and email as text with Copy, never a call or WhatsApp button, and the addresses', () => {
     at('/contact', <Contact />)
-    expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
-    // Twice: the phone line and the grievance officer's line
-    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
+    // Twice each: customer care's line and the grievance officer's
+    for (const text of [BUSINESS.phone, BUSINESS.email]) expect(screen.getAllByText(text)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Copy: Customer care' })).toBeInTheDocument()
+    expect(document.querySelector('a[href^=\"tel:\"], a[href^=\"mailto:\"], a[href*=\"wa.me\"]')).toBeNull()
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     // The full contact address, with its PIN code: Razorpay's website check wants a full address
     expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
-    expect(screen.getByText('Write to support')).toBeInTheDocument()
+    expect(screen.getByText("Can't sign in? Write or call us with your mobile number, and we'll help.")).toBeInTheDocument()
     // The company runs Clozest; the grievance officer is a named person (IT Rules), with his role
     expect(screen.getByText(new RegExp(`^${BUSINESS.operator} \\(Clozest\\)`))).toBeInTheDocument()
     expect(document.body.textContent).toContain('write to Premanshu Jha, Director, at')
@@ -217,15 +218,12 @@ describe('public pages', () => {
     })
     at('/contact', <Contact />)
     expect(screen.getByRole('heading', { level: 1, name: te.contactTitle })).toBeInTheDocument()
-    expect(screen.getByText(te.contactPhone)).toBeInTheDocument()
-    // Twice: the phone line and the grievance officer's line
-    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
-    expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
+    expect(screen.getByText(words('te', 'help').customerCare)).toBeInTheDocument()
+    for (const text of [BUSINESS.phone, BUSINESS.email]) expect(screen.getAllByText(text)).toHaveLength(2)
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
-    expect(screen.getByText(words('te', 'help').writeToSupport)).toBeInTheDocument()
-    expect(document.body.textContent).toContain(words('te', 'app').tabMore)
+    expect(screen.getByText(words('te', 'help').cantSignIn)).toBeInTheDocument()
     expect(document.body.textContent).toContain('డైరెక్టర్ Premanshu Jha గారికి')
-    expect(document.body.textContent).not.toMatch(/Write or call|Grievance officer|Signed in\?/)
+    expect(document.body.textContent).not.toMatch(/Can't sign in|Grievance officer|Signed in\?/)
   })
 
   it.each([
