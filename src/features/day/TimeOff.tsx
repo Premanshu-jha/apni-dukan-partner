@@ -4,13 +4,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { AHEAD_DAYS } from './Today'
+import { AHEAD_DAYS, dayLink } from './Today'
 import type { Appointment, InTheWay } from '../../api/types'
 import { Banner, Button, Card, Chip, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { addDays, dateOfIst, dateTimeIst, isDate, istInstant, timeIst, todayIst } from '../../lib/ist'
 import { can } from '../../lib/roles'
 import { t, useT } from '../../i18n'
 import { unsavedWarning } from '../../lib/unsaved'
+import { whoText } from './status'
 
 type Kind = 'BREAK' | 'LEAVE'
 
@@ -40,6 +41,9 @@ export function blockRange(
   return { startAt: istInstant(f.firstDay, '00:00'), endAt: istInstant(addDays(f.lastDay, 1), '00:00') }
 }
 
+/** "13:05" from the address, or nothing. */
+const clock = (s: string | null) => (s && /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : null)
+
 function minutesBetween(from: string, to: string): number {
   const m = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
   return m(to) - m(from)
@@ -62,13 +66,14 @@ export function TimeOff() {
   // Save tapped before anyone was picked: the question stands out and its first name gets the focus
   const [asked, setAsked] = useState(false)
   const people = useRef<HTMLDivElement>(null)
-  const [kind, setKind] = useState<Kind>('BREAK')
+  // Back from a booking in the way (`here`): what was chosen is in the address, so nothing is typed twice
+  const [kind, setKind] = useState<Kind>(params.get('kind') === 'LEAVE' && rights.leave ? 'LEAVE' : 'BREAK')
   const startDate = params.get('date') && params.get('date')! >= today ? params.get('date')! : today
   const [date, setDate] = useState(startDate)
-  const [from, setFrom] = useState('13:00')
-  const [to, setTo] = useState('14:00')
+  const [from, setFrom] = useState(clock(params.get('from')) ?? '13:00')
+  const [to, setTo] = useState(clock(params.get('to')) ?? '14:00')
   const [firstDay, setFirstDay] = useState(startDate)
-  const [lastDay, setLastDay] = useState(startDate)
+  const [lastDay, setLastDay] = useState(isDate(params.get('last')) && params.get('last')! >= startDate ? params.get('last')! : startDate)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [inTheWay, setInTheWay] = useState<Array<Appointment | InTheWay> | null>(null)
@@ -89,6 +94,8 @@ export function TimeOff() {
     to !== '14:00' ||
     firstDay !== startDate ||
     lastDay !== startDate
+
+  const here = `/salon/time-off?${new URLSearchParams({ ...(staffId && { staff: staffId }), kind, date: kind === 'LEAVE' ? firstDay : date, from, to, last: lastDay })}`
 
   async function save() {
     if (busy) return
@@ -189,10 +196,12 @@ export function TimeOff() {
           <ul className="flex flex-col gap-1 text-sm">
             {inTheWay.map((a) => (
               <li key={a.id}>
-                <Link className="text-link underline" to={`/salon/day?date=${dateOfIst(a.startsAt)}`}>
+                {/* The booking itself, and a way back here with all of this (Today) */}
+                <Link className="inline-flex min-h-11 items-center text-link underline" to={dayLink(a)} state={{ from: here }}>
                   {dateTimeIst(a.startsAt)}–{timeIst(a.endsAt)}
                   {'customerName' in a && a.customerName ? ` · ${a.customerName}` : ''}
                 </Link>
+                {'choseWoman' in a && a.choseWoman && <p className="-mt-1.5 text-muted">{t('lost.choseWoman', { customer: whoText(a) })}</p>}
               </li>
             ))}
           </ul>

@@ -17,6 +17,7 @@ import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
 import type { WalkInFrom } from './walkInFrom'
+import { GiveChosenWoman, type Giving } from './GiveChosenWoman'
 import { askedHere, cameLate, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
@@ -40,6 +41,7 @@ export function AppointmentSheet({
   mayAddWalkIns = true,
   unanswered = false,
   onClose,
+  onGiven,
 }: {
   a: Appointment
   barbers: BarberColumn[]
@@ -53,6 +55,8 @@ export function AppointmentSheet({
   /** The customer couldn't find the salon and nobody answered: a miss doesn't count for them. */
   unanswered?: boolean
   onClose: () => void
+  /** One whose customer chose a woman was given to somebody else: the board says so, and this sheet closes */
+  onGiven?: (words: string) => void
 }) {
   const t = useT()
   const qc = useQueryClient()
@@ -63,6 +67,9 @@ export function AppointmentSheet({
   const [code, setCode] = useState('')
   const [reason, setReason] = useState('')
   const [target, setTarget] = useState<string | null>(null)
+  /** The customer chose a woman: who it is being given to, and whether they have to be asked. null: the list */
+  const [giving, setGiving] = useState<Giving | null>(null)
+  const [chose, setChose] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
@@ -82,6 +89,36 @@ export function AppointmentSheet({
     } finally {
       setBusy(false)
       // Whatever happened, show the day as the backend has it now.
+      refreshSalonWork(qc)
+    }
+  }
+
+  /**
+   * To somebody else. The customer chose a woman and this person isn't shown as one (perhaps since a moment ago): nothing changed, and
+   * the step that asks opens. Busy meanwhile: back to who is free. No answer: the step and its tick stay, and a second try is safe.
+   */
+  async function give(to: BarberColumn, saidYes: boolean) {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    setDone(null)
+    try {
+      await dayApi.reassign(a.id, to.staffId, saidYes)
+      const words = woman ? t('lost.givenTold', { name: to.name, customer: whoText(a) }) : t('day.doneReassigned')
+      if (woman && onGiven) return onGiven(words)
+      setDone(words)
+      setMode('menu')
+      setGiving(null)
+    } catch (e) {
+      if (isApiError(e, 'ASK_CUSTOMER_FIRST')) {
+        setChose(true)
+        setGiving({ to, ask: true, since: true, startsAt: a.startsAt })
+      } else {
+        setError(sheetError(e))
+        if (isApiError(e, 'BARBER_BUSY') || isApiError(e, 'STAFF_NOT_FOUND')) setGiving(null)
+      }
+    } finally {
+      setBusy(false)
       refreshSalonWork(qc)
     }
   }
@@ -118,13 +155,18 @@ export function AppointmentSheet({
   // Each step of the sheet replaces the button that had focus: put focus on the new step's first control.
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    body.current?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]')?.focus()
-  }, [mode])
+    const at = body.current
+    ;(at?.querySelector<HTMLElement>('[data-first]') ?? at?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]'))?.focus()
+  }, [mode, giving])
 
   const total = totalPaise(a)
   const booking = a.kind === 'BOOKING'
   const block = a.kind === 'BLOCK'
   const confirmed = a.status === 'CONFIRMED'
+  const woman = booking && (a.choseWoman === true || chose)
+  // Given, but the answer never came (no internet): the board has it now
+  const given = woman && mode === 'reassign' && giving !== null && !busy && a.staffId === giving.to.staffId
+  const givingNow = woman && mode === 'reassign' && !given && !readOnly
   // Ticks, so "No-show from 4:45 PM" turns on by itself while the sheet is open.
   const now = useNow(15_000)
   const noShowOpen = a.noShowFrom ? now >= new Date(a.noShowFrom).getTime() : false
@@ -190,13 +232,22 @@ export function AppointmentSheet({
       }
     >
       <HelpIcon />
-      {t('help.sheetHelp')}
+      {/* The two steps of a chosen woman have a long title: the picture alone, with its name read out */}
+      <span className={givingNow ? 'sr-only' : undefined}>{t('help.sheetHelp')}</span>
     </SheetButton>
   )
   return (
-    <Sheet open busy={busy} title={block ? kindText(a) : whoText(a)} onClose={onClose} help={block ? undefined : bookingHelp}>
+    <Sheet
+      open
+      busy={busy}
+      title={block ? kindText(a) : givingNow ? (giving?.ask ? t('lost.askFirst', { customer: whoText(a) }) : giving ? t('day.giveTo', { name: giving.to.name }) : t('day.giveToAnother')) : whoText(a)}
+      onClose={onClose} help={block ? undefined : bookingHelp}
+    >
       <div ref={body} className="flex max-h-[75dvh] flex-col gap-3 overflow-y-auto">
-        <div className="flex flex-col gap-1 text-sm">
+        {givingNow && (
+          <p className="text-sm text-muted">{[`${dateTimeIst(a.startsAt)} – ${timeIst(a.endsAt)}`, servicesText(a), barberName, a.bookingNo].filter(Boolean).join(' · ')}</p>
+        )}
+        <div className="flex flex-col gap-1 text-sm" hidden={givingNow}>
           <p>
             {dateTimeIst(a.startsAt)} – {dateOfIst(a.endsAt) === dateOfIst(a.startsAt) ? timeIst(a.endsAt) : dateTimeIst(a.endsAt)}
             {barberName && ` · ${barberName}`}
@@ -225,10 +276,10 @@ export function AppointmentSheet({
         </div>
 
         {gone && <Banner tone="warn">{t('day.sheetGone')}</Banner>}
-        {done && <Banner tone="good">{done}</Banner>}
-        {error && <Banner tone="bad">{error}</Banner>}
+        {given ? <Banner tone="good">{t('lost.givenTold', { name: giving.to.name, customer: whoText(a) })}</Banner> : done && <Banner tone="good">{done}</Banner>}
+        {error && !given && <Banner tone="bad">{error}</Banner>}
 
-        {readOnly ? null : mode === 'menu' ? (
+        {readOnly ? null : mode === 'menu' || given ? (
           <div className="flex flex-col gap-2">
             {confirmed && !block && mine && startOpen && (
               <Button onClick={() => (booking ? setMode('start') : run(() => dayApi.start(a.id, {}), t('day.doneStarted')))} busy={busy && !booking}>
@@ -262,7 +313,7 @@ export function AppointmentSheet({
               </Button>
             )}
             {canReassign && (
-              <Button variant="secondary" onClick={() => setMode('reassign')}>
+              <Button variant="secondary" onClick={() => { setGiving(null); setError(null); setDone(null); setMode('reassign') }}>
                 {t('day.giveToAnother')}
               </Button>
             )}
@@ -333,6 +384,20 @@ export function AppointmentSheet({
             onYes={() => run(() => dayApi.noShow(a.id), t('day.doneNoShow'))}
             onNo={() => setMode('menu')}
           />
+        ) : givingNow ? (
+          <GiveChosenWoman
+            a={a}
+            able={others}
+            giving={giving}
+            onGiving={(g) => {
+              setError(null)
+              setGiving(g)
+            }}
+            busy={busy}
+            onGive={(to, saidYes) => void give(to, saidYes)}
+            onBack={() => setMode('menu')}
+            onCancel={canCancel ? () => setMode('cancel') : undefined}
+          />
         ) : mode === 'reassign' ? (
           <div className="flex flex-col gap-3">
             {/* Giving away the barber the customer asked for: we tell the customer, who can keep, move or cancel (2.14) */}
@@ -353,7 +418,7 @@ export function AppointmentSheet({
                 </Chip>
               ))}
             </div>
-            <Button busy={busy} missing={target ? null : 'give-to'} onClick={() => run(() => dayApi.reassign(a.id, target!), t('day.doneReassigned'))}>
+            <Button busy={busy} missing={target ? null : 'give-to'} onClick={() => void give(others.find((b) => b.staffId === target)!, false)}>
               {t('day.giveTo', { name: others.find((b) => b.staffId === target)?.name ?? '…' })}
             </Button>
             <Button variant="ghost" onClick={() => setMode('menu')}>
@@ -439,7 +504,7 @@ function SheetButton({ onClick, children }: { onClick: () => void; children: Rea
   return (
     <button
       type="button"
-      className="inline-flex min-h-11 items-center gap-1.5 px-1 text-right text-sm text-link underline"
+      className="inline-flex min-h-11 min-w-11 items-center justify-end gap-1.5 px-1 text-right text-sm text-link underline"
       onClick={() => {
         if (sheet?.busy()) return
         if (sheet?.typed() && !window.confirm(t('help.leaveUnsaved'))) return

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { useDay } from '../../api/salon'
@@ -6,6 +6,7 @@ import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
 import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Note, Page, Pill } from '../../components/ui'
+import { useMessageNews } from '../../lib/useMessageNews'
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
@@ -97,12 +98,22 @@ export function Today() {
   // null: not chosen yet (everyone, or the first barber when there are many)
   const [chosenBarber, setBarber] = useState<string | 'all' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  const location = useLocation()
+  const from: unknown = location.state
   // ?open=<id>: open it once this day is read (`linked`), then take it out of the address so a reload doesn't
   // open it again
   const openParam = params.get('open')
   const [seenParam, setSeenParam] = useState<string | null>(null)
   const [linked, setLinked] = useState<string | null>(null)
   const [notHere, setNotHere] = useState(false)
+  /** A booking was just given to somebody else, and its customer told */
+  const [given, setGiven] = useState<string | null>(null)
+  const givenLine = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!given) return
+    window.scrollTo(0, 0)
+    givenLine.current?.focus({ preventScroll: true })
+  }, [given])
   if (openParam !== seenParam) {
     setSeenParam(openParam)
     if (openParam) {
@@ -119,13 +130,12 @@ export function Today() {
         next.delete('open')
         return next
       },
-      { replace: true },
+      { replace: true, state: from },
     )
-  }, [openParam, setParams])
+  }, [openParam, setParams, from])
   const suspended = shop.status === 'SUSPENDED'
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
-  const location = useLocation()
   const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
@@ -201,7 +211,9 @@ export function Today() {
   const tipsWait = owner ? checklist === 'loading' || checklist === 'needed' : false
   // The language offer open: the guide's cards and what isn't pressing wait for its answer
   const guide = !languageOffer
-  const news = newsNow({
+  // From "Is this price right?": the question before other news, or that it is over
+  const priceNews = useMessageNews('price', group.refetch)
+  const pressing = newsNow({
     lost: lost.length > 0,
     numberOff: live && numberSays === 'off',
     subscription: live && subscription !== null,
@@ -216,6 +228,10 @@ export function Today() {
     tips: guide && !tipsAsked && !tipsSeen && live && !tipsWait,
     steps: guide && setupCard && !waiting && (checklist === 'good' || checklist === 'needed'),
   })
+  const news = priceNews.asked && pressing !== 'lost' && group.data?.suggestions.length ? 'price' : pressing
+  const [priceHere, setPriceHere] = useState(false)
+  if (priceNews.asked && group.data?.suggestions.length && !priceHere) setPriceHere(true)
+  const priceOver = priceNews.asked && priceNews.read && group.isSuccess && !priceHere
   const priceAsked = news === 'price'
   // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
   const asks = lostWaits || priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || (waiting && (alertsOff || numberSays === 'ask'))
@@ -264,6 +280,7 @@ export function Today() {
   }
   const openCard = useCallback((a: Appointment) => {
     setNotHere(false)
+    setGiven(null)
     setOpenId(a.id)
   }, [])
   // The open appointment as last seen: if a refresh no longer has it on this day (the customer moved it, or it was
@@ -276,10 +293,13 @@ export function Today() {
   // Opened from the Dashboard (a day of Visits): a way back to it, kept while the date changes here
   const fromState = (location.state as { from?: unknown } | null)?.from
   const dashboardFrom = typeof fromState === 'string' && fromState.startsWith('/salon/dashboard') ? fromState : null
+  // From the bookings in the way of a break, a leave or a closed day: back to it, with what was chosen there
+  const blockFrom = typeof fromState === 'string' && /^\/salon\/(time-off|closures)\?/.test(fromState) ? fromState : null
   const go = (d: string) => {
     setParams(d === today ? {} : { date: d }, { replace: true, state: location.state })
     setOpenId(null)
     setNotHere(false)
+    setGiven(null)
   }
 
   const actions = columns.length > 0 && !suspended && date >= today && (
@@ -296,12 +316,22 @@ export function Today() {
           <LineIcon name="before" size={18} /> {t('dash.title')}
         </Link>
       )}
+      {blockFrom && (
+        <Link to={blockFrom} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
+          <LineIcon name="before" size={18} /> {t(blockFrom.startsWith('/salon/closures') ? 'day.closedDays' : blockFrom.includes('kind=LEAVE') ? 'day.addLeaveTitle' : 'day.addBreakTitle')}
+        </Link>
+      )}
       {/* While our team checks the salon, the blue card says it: the day's name is only read out */}
       <div className={waiting && date === today ? 'sr-only' : 'min-w-0'}>
         <p className="truncate text-sm text-muted">{shop.name}</p>
         <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
       </div>
 
+      {given && (
+        <div ref={givenLine} tabIndex={-1} className="rounded-xl outline-none">
+          <Banner tone="good">{given}</Banner>
+        </div>
+      )}
       <LostCards
         cards={lost}
         date={date}
@@ -349,6 +379,7 @@ export function Today() {
           }
         />
       )}
+      {priceOver && <Note icon="check">{t('group.questionOver')}</Note>}
       {/* The one piece of news */}
       {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
       {(news === 'numberOff' || news === 'number') && <NumberCard view={number.data!} />}
@@ -490,6 +521,10 @@ export function Today() {
           mayAddWalkIns={mayAddWalkIns}
           unanswered={day.data?.cantFind?.some((c) => c.appointmentId === open.id && c.state === 'NOBODY_ANSWERED' && !c.countsAsMissed)}
           onClose={() => setOpenId(null)}
+          onGiven={(words) => {
+            setOpenId(null)
+            setGiven(words)
+          }}
         />
       )}
     </Page>
