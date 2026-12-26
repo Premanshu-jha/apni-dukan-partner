@@ -1,12 +1,17 @@
-import { useNavigate } from 'react-router'
+import { useId } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useLoyalty } from '../../api/pro'
 import { useShop } from '../../api/shop'
 import { LineIcon } from '../../components/LineIcon'
 import { Button, TextButton } from '../../components/ui'
-import { useT } from '../../i18n'
+import { useLanguage, useT } from '../../i18n'
 import { MY_QR } from './link'
 import { StepButtons } from '../guide/StepButtons'
 import { useSeen } from '../guide/storage'
 import { useSetupState } from '../guide/useSetupState'
+import { markLoyaltySeen } from '../loyalty/LoyaltyOnCard'
+import { ordinal } from '../loyalty/ordinal'
+import { usePlanFeatures } from '../subscription/features'
 
 /** Set on this phone while the salon waits for our team (shop/Home.tsx): only then is its approval news. */
 export const waitedKey = (shopId: string) => `waited.${shopId}`
@@ -23,12 +28,20 @@ export function useApprovedNews(): [boolean, () => void] {
  * The day it is approved: a moment, then one tap to the code. Gone after either tap; the code stays in "Share your salon".
  * While nobody can book yet (no services, nobody to do them, no hours), the missing step is the button instead: a customer who
  * scans the code now could book nothing. That button doesn't close the card: once the step is done, the code is next.
+ * What loyalty gives stands here too, before the first customer comes: it is on from the start. The rule is the server's.
  */
 export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void; /** "Later": the card goes and she stays here */ onLater?: () => void }) {
   const t = useT()
   const shop = useShop()
   const navigate = useNavigate()
   const setup = useSetupState()
+  const lang = useLanguage()
+  const ruleId = useId()
+  const features = usePlanFeatures()
+  const loyalty = useLoyalty(features.sees('LOYALTY'))
+  const rule = loyalty.data?.pages[0]
+  // Waited for once, so that nothing moves under the finger; a read that fails never holds the QR code back
+  const loyaltyComes = (features.pending || loyalty.isLoading) && loyalty.failureCount === 0
   const left = setup.steps.filter((s) => s.needed && !s.done)
   return (
     <section aria-labelledby="approved" className="ticket flex flex-col gap-4 rounded-3xl p-4">
@@ -40,7 +53,7 @@ export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void;
           {t('sign.nowOn', { salon: shop.name })}
         </h2>
       </div>
-      {setup.waiting ? (
+      {setup.waiting || loyaltyComes ? (
         // Which button it is depends on her setup: nothing that changes under the finger
         <span className="h-24 animate-pulse rounded-xl bg-white/10 motion-reduce:animate-none">
           <span role="status" className="sr-only">
@@ -62,6 +75,22 @@ export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void;
             <LineIcon name="qr" />
             {t('share.showQr')}
           </Button>
+          {rule?.available && rule.every != null && rule.percent != null && (
+            <div className="flex items-center gap-x-3 border-t border-white/35 pt-2">
+              <p id={ruleId} className="min-w-0 flex-1 leading-snug break-words">
+                {t('loyalty.approved', { nth: ordinal(rule.every, lang), percent: rule.percent })}
+              </p>
+              <Link
+                to="/salon/loyalty"
+                state={{ from: '/salon/day' }}
+                aria-describedby={ruleId}
+                onClick={() => markLoyaltySeen(shop.id)}
+                className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center font-semibold text-link underline underline-offset-4"
+              >
+                {t('loyalty.onCardChange')}
+              </Link>
+            </div>
+          )}
         </>
       )}
       <TextButton className="-my-2 self-center" onClick={onLater}>

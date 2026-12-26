@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
+import { useSubscription } from '../../api/subscription'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
@@ -13,6 +14,7 @@ import { formatPhone } from '../../lib/phone'
 import { can } from '../../lib/roles'
 import { t, useT } from '../../i18n'
 import { useNow } from '../../lib/useNow'
+import { AskedHere } from '../help/HowTo'
 import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
@@ -170,6 +172,7 @@ export function AppointmentSheet({
 
   const total = totalPaise(a)
   const booking = a.kind === 'BOOKING'
+  const trial = useSubscription().data?.state === 'TRIAL'
   const block = a.kind === 'BLOCK'
   const confirmed = a.status === 'CONFIRMED'
   const woman = booking && (a.choseWoman === true || chose)
@@ -273,6 +276,8 @@ export function AppointmentSheet({
               </p>
             </>
           )}
+          {/* A reward took part of the price off: why, and where the rule is */}
+          {!block && total.listPaise != null && <AskedHere ids={['whyHalf']} />}
           {/* The customer chose the barber (design 2.13); kept when the salon gave it to someone else */}
           {!block && a.requestedStaffName && (
             <p className="my-2 rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-bg p-3 font-semibold break-words">
@@ -352,6 +357,8 @@ export function AppointmentSheet({
             <Button variant="ghost" onClick={onClose}>
               {t('common.close')}
             </Button>
+            {/* His first bookings, in the free trial */}
+            {booking && trial && <AskedHere ids={['whoPaysMe']} />}
           </div>
         ) : mode === 'start' ? (
           <div className="flex flex-col gap-3">

@@ -23,6 +23,7 @@ import { isApp } from '../../lib/platform'
 import { chooseInApp, inAppErrorCode, onLatePurchase, playSubscriptionsUrl, unconfirmedPurchases } from '../../lib/playBilling'
 import { dayIst, payByDay, playRetrying, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
+import { AskedHere } from '../help/HowTo'
 import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst, grouped } from './plans'
 import { EnglishNext, LockedCard, PlanChoice, Problem, ReadOnlyPlans, WhatsIn } from './PlanParts'
 import { StopAutoPay } from './StopAutoPay'
@@ -554,6 +555,8 @@ function Details({
         )}
       </Card>
 
+      {/* What owners ask before they pay for the first time, under the plan they see on top */}
+      {owner && !suspended && (s.state === 'NONE' || s.state === 'TRIAL') && <AskedHere ids={['notPaying', 'mustPro']} />}
       {/* Before he pays: what he pays for doesn't start bookings while this stands */}
       {owner && !suspended && <NotBookableYet />}
       {/* Google Play retrying, in the Play Store app: no pay card until a Play test-track run shows paying another way

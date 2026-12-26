@@ -12,6 +12,7 @@ import { useTodayIst } from '../../lib/useNow'
 import { leftAlready } from '../../lib/nav'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
+import { AskedHere } from '../help/HowTo'
 import { helpHref } from '../help/links'
 import { ArrivedNote } from '../../components/ArrivedNote'
 import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
@@ -510,6 +511,8 @@ export function Today() {
               ))}
             </ul>
           )}
+          {/* A new salon's empty day, in its free trial: is something wrong? */}
+          {ahead.length === 0 && closed.length === 0 && live && bookable && news !== 'approved' && date === today && plan?.state === 'TRIAL' && <AskedHere ids={['noBookings']} />}
           {/* The barbers' hours under the bookings: + Walk-in and the day's first bookings come first on a small phone */}
           <Hours columns={shown} />
           {closed.length > 0 && (
@@ -533,7 +536,7 @@ export function Today() {
       {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
       {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
-      {!suspended && <LoyaltyOnCard />}
+      {!suspended && news !== 'approved' && <LoyaltyOnCard />}
       {waiting && <WaitingFoot />}
 
       {open && (

@@ -16,6 +16,7 @@ import { HandoverOffers } from './HandoverOffers'
 import { InviteOffers } from './InviteOffers'
 import { useRecheckShop } from './ShopGate'
 import { useWriteToUsHref } from '../help/HelpButton'
+import { AskedHere } from '../help/HowTo'
 import { ContactUs } from '../../components/ContactUs'
 import { LineIcon } from '../../components/LineIcon'
 import { AlertsLine } from '../day/DayGlance'
@@ -178,6 +179,7 @@ function SalonBeingChecked({ onAlertsOff, steps: list }: { onAlertsOff?: (off: b
       </section>
       <AlertsLine main onOff={onAlertsOff} />
       {list}
+      <AskedHere ids={['whenApproved']} />
       <p className="flex items-center gap-3 rounded-2xl bg-raised p-3.5 leading-snug font-medium">
         <span className="shrink-0 text-link">
           <LineIcon name="qr" size={26} />
