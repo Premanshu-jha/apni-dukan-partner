@@ -59,7 +59,7 @@ export function ChangeEmail() {
               {t('profile.sendSmsCode')}
             </Button>
           ) : (
-            <Button disabled={phoneCode.length !== 6} onClick={() => setStep('email')}>
+            <Button missing={phoneCode.length === 6 ? null : 'change-phone-code'} onClick={() => setStep('email')}>
               {t('common.continue')}
             </Button>
           )}
@@ -79,7 +79,7 @@ export function ChangeEmail() {
           {error && <Banner tone="bad">{error}</Banner>}
           <Button
             busy={busy}
-            disabled={!looksLikeEmail(email)}
+            missing={looksLikeEmail(email) ? null : 'new-email'}
             onClick={() =>
               run(async () => {
                 try {
@@ -110,7 +110,7 @@ export function ChangeEmail() {
           {error && <Banner tone="bad">{error}</Banner>}
           <Button
             busy={busy}
-            disabled={code.length !== 6}
+            missing={code.length === 6 ? null : 'new-email-code'}
             onClick={() =>
               run(async () => {
                 setUser(await authApi.verifyEmail(email.trim(), code))

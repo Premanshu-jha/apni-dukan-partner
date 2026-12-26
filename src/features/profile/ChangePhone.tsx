@@ -163,7 +163,7 @@ export function ChangePhone() {
               </Banner>
             </div>
           )}
-          <Button busy={busy} disabled={!newPhone || same} onClick={send}>
+          <Button busy={busy} missing={newPhone && !same ? null : 'new-phone'} onClick={send}>
             {t('profile.sendCodes')}
           </Button>
         </div>
@@ -182,7 +182,7 @@ export function ChangePhone() {
               </Banner>
             </div>
           )}
-          <Button busy={busy} disabled={phoneCode.length !== 6 || secondCode.length !== 6} onClick={change}>
+          <Button busy={busy} missing={phoneCode.length !== 6 ? 'new-phone-code' : secondCode.length !== 6 ? 'phone-change-second-code' : null} onClick={change}>
             {t('profile.changeNumber')}
           </Button>
           <Button variant="ghost" disabled={busy} onClick={send}>

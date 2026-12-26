@@ -295,7 +295,7 @@ export function AppointmentSheet({
             <CodeInput id="start-code" label={t('day.startCodeLabel')} length={4} value={code} onChange={setCode} />
             <p className="text-sm text-muted">{t('day.startCodeHint')}</p>
             {!startOpen && <Banner tone="warn">{now < startFrom ? t('day.startClosedOpensAt', { time: timeIst(new Date(startFrom).toISOString()) }) : t('day.startClosedHoldOver', { time: timeIst(new Date(heldUntil).toISOString()) })}</Banner>}
-            <Button busy={busy} disabled={code.length !== 4 || !startOpen} onClick={() => run(() => dayApi.start(a.id, { code }), t('day.doneStarted'))}>
+            <Button busy={busy} missing={!startOpen || code.length === 4 ? null : 'start-code'} disabled={!startOpen} onClick={() => run(() => dayApi.start(a.id, { code }), t('day.doneStarted'))}>
               {t('day.start')}
             </Button>
             {rights.startWithoutCode ? (
@@ -343,14 +343,14 @@ export function AppointmentSheet({
                 ? t('day.reassignInChair')
                 : t('day.reassignBooked')}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div id="give-to" className="flex flex-wrap gap-2 rounded-xl">
               {others.map((b) => (
                 <Chip key={b.staffId} selected={target === b.staffId} onClick={() => setTarget(b.staffId)}>
                   {b.name}
                 </Chip>
               ))}
             </div>
-            <Button busy={busy} disabled={!target} onClick={() => run(() => dayApi.reassign(a.id, target!), t('day.doneReassigned'))}>
+            <Button busy={busy} missing={target ? null : 'give-to'} onClick={() => run(() => dayApi.reassign(a.id, target!), t('day.doneReassigned'))}>
               {t('day.giveTo', { name: others.find((b) => b.staffId === target)?.name ?? '…' })}
             </Button>
             <Button variant="ghost" onClick={() => setMode('menu')}>

@@ -2,11 +2,12 @@ import { Link, useSearchParams } from 'react-router'
 import { useNewCustomers } from '../../api/salon'
 import { messageOf } from '../../api/errors'
 import { uniqueById } from '../../api/pages'
-import { Button, ErrorState, Loading, Page } from '../../components/ui'
+import { Button, ErrorState, Loading, Page, Chevron } from '../../components/ui'
 import { useT } from '../../i18n'
 import { dateOfIst, todayIst } from '../../lib/ist'
 import { serviceName } from '../../lib/serviceName'
 import { dayShort, shiftMonth } from './dashText'
+import { LineIcon } from '../../components/LineIcon'
 
 /** Who booked the salon in the app for the first time and came, this month or the one before (owner). */
 export function NewCustomers() {
@@ -20,9 +21,9 @@ export function NewCustomers() {
   return (
     <Page back="/salon/dashboard" title={t('dash.newListTitle')}>
       <div className="flex items-center justify-between gap-3">
-        <button type="button" className={arrow} disabled={last} aria-label={t('dash.monthLast')} onClick={() => setParams({ month: 'last' }, { replace: true })}>‹</button>
+        <button type="button" className={arrow} disabled={last} aria-label={t('dash.monthLast')} onClick={() => setParams({ month: 'last' }, { replace: true })}><LineIcon name="before" size={20} /></button>
         <p className="min-w-0 text-center font-semibold break-words" aria-live="polite">{t(last ? 'dash.monthLast' : 'dash.monthThis')}</p>
-        <button type="button" className={arrow} disabled={!last} aria-label={t('dash.monthThis')} onClick={() => setParams({}, { replace: true })}>›</button>
+        <button type="button" className={arrow} disabled={!last} aria-label={t('dash.monthThis')} onClick={() => setParams({}, { replace: true })}><LineIcon name="chevron" size={20} /></button>
       </div>
       <p className="text-sm text-muted">{t('dash.newListNote')}</p>
       {list.isPending ? (
@@ -43,7 +44,7 @@ export function NewCustomers() {
                     {[c.services.map(serviceName).join(', '), dayShort(dateOfIst(c.at))].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span aria-hidden="true" className="shrink-0 text-muted">›</span>
+                <Chevron />
               </Link>
             </li>
           ))}

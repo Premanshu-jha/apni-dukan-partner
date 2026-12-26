@@ -58,7 +58,7 @@ export function WhoDoes({ service, onClose, onSaved }: { service: ServiceItem; o
           </Link>
         ) : (
           <>
-            <ul className="flex max-h-[45dvh] flex-col overflow-y-auto">
+            <ul id="who-does" className="flex max-h-[45dvh] flex-col overflow-y-auto">
               {people.map((p) => (
                 <li key={p.id}>
                   <label className="flex min-h-12 items-center gap-3">
@@ -74,7 +74,7 @@ export function WhoDoes({ service, onClose, onSaved }: { service: ServiceItem; o
               ))}
             </ul>
             {error && <ErrorBanner message={error} />}
-            <Button busy={busy} disabled={picked.length === 0} onClick={() => void save()}>
+            <Button busy={busy} missing={picked.length ? null : 'who-does'} onClick={() => void save()}>
               {t('common.save')}
             </Button>
           </>

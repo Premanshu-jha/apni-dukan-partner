@@ -215,7 +215,7 @@ function UnlockSheet({
           {sentAt === null ? t('shop.editSendCode') : wait > 0 ? t('shop.editCodeSentWait') : t('shop.editSendCodeAgain')}
         </Button>
         <CodeInput id="edit-code" label={t('shop.editSmsCode')} value={code} onChange={setCode} autoFocus={sentAt !== null} />
-        <Button busy={busy && code.length === 6} disabled={code.length !== 6} onClick={check}>
+        <Button busy={busy && code.length === 6} missing={code.length === 6 ? null : 'edit-code'} onClick={check}>
           {ending ? t('common.confirm') : t('shop.editStart')}
         </Button>
         {error && <Banner tone="bad">{error}</Banner>}

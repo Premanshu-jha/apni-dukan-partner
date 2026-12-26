@@ -111,9 +111,7 @@ export function Profile() {
       </div>
       <p className="text-sm text-muted">
         {t('profile.orEmailBefore')}{' '}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="text-link underline [overflow-wrap:anywhere]">
-          {SUPPORT_EMAIL}
-        </a>
+        <span className="text-ink select-all [overflow-wrap:anywhere]">{SUPPORT_EMAIL}</span>
       </p>
     </Card>
   )
@@ -207,7 +205,7 @@ export function Profile() {
             <Field id="profile-name" label={t('profile.yourName')} hint={t(kirana ? 'profile.yourNameHintKirana' : 'profile.yourNameHint')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
             {error && <Banner tone="bad">{error}</Banner>}
             <div className="flex gap-2">
-              <Button busy={busy} disabled={name.trim().length < 2} onClick={saveName} className="flex-1">
+              <Button busy={busy} missing={name.trim().length < 2 ? 'profile-name' : null} onClick={saveName} className="flex-1">
                 {t('common.save')}
               </Button>
               <Button

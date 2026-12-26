@@ -184,7 +184,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
     <Card className="flex flex-col gap-3">
       <Field id="staff-edit-name" label={t('setup.barberName')} value={name} maxLength={60} disabled={!edit} onChange={(e) => setName(e.target.value)} />
       {edit && changed && (
-        <Button busy={busy} disabled={name.trim().length < 2} onClick={() => run(() => setupApi.updateStaff(s.id, s.version, { name: name.trim() }))}>
+        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={() => run(() => setupApi.updateStaff(s.id, s.version, { name: name.trim() }))}>
           {t('setup.saveName')}
         </Button>
       )}
@@ -331,7 +331,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
             <WalkInAtInvite name={s.name} checked={walkIns} onChange={setWalkIns} />
             <Button
               busy={busy}
-              disabled={!normalized}
+              missing={normalized ? null : 'staff-phone'}
               onClick={() =>
                 invite(() => setupApi.linkLogin(s.id, normalized!, walkIns), t('setup.invitationSent', { name: s.name }))
               }
@@ -636,7 +636,7 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                         {t('setup.tillMidnight')}
                       </label>
                       <Button variant="ghost" className="min-h-11 w-11 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
-                        ✕
+                        <LineIcon name="x" size={20} />
                       </Button>
                     </div>
                   </>
@@ -650,9 +650,13 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           </li>
         ))}
       </ul>
-      {edit && changed && problem && <Banner tone="warn">{problem}</Banner>}
+      {edit && changed && problem && (
+        <div id="staff-hours-problem" tabIndex={-1} className="rounded-xl">
+          <Banner tone="warn">{problem}</Banner>
+        </div>
+      )}
       {edit && changed && (
-        <Button busy={busy} disabled={Boolean(problem)} onClick={() => run(() => setupApi.setStaffHours(s.id, s.version, fromWeek(week)))}>
+        <Button busy={busy} missing={problem ? 'staff-hours-problem' : null} onClick={() => run(() => setupApi.setStaffHours(s.id, s.version, fromWeek(week)))}>
           {t('setup.saveBarberHours')}
         </Button>
       )}

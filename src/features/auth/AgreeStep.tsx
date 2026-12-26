@@ -125,6 +125,7 @@ export function AgreeStep() {
       <label className="flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3">
         <input
           type="checkbox"
+          id="agree-tick"
           checked={ticked}
           onChange={(e) => tick(e.target.checked)}
           className="tick"
@@ -137,7 +138,7 @@ export function AgreeStep() {
         </span>
       </label>
       {error && <Banner tone="bad">{error}</Banner>}
-      <Button busy={busy} disabled={!ticked || !version || leaving} onClick={agree}>
+      <Button busy={busy} missing={ticked ? null : 'agree-tick'} disabled={!version || leaving} onClick={agree}>
         {t('auth.agreeButton')}
       </Button>
       <Button variant="ghost" busy={leaving} disabled={busy} onClick={notNow}>

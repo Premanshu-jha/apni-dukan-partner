@@ -178,7 +178,11 @@ export function SalonHoursEditor({
           )
         })}
       </ul>
-      {problem && <Banner tone="warn">{problem}</Banner>}
+      {problem && (
+        <div id="hours-problem" tabIndex={-1} className="rounded-xl">
+          <Banner tone="warn">{problem}</Banner>
+        </div>
+      )}
       {outside && (
         <div className="flex flex-col gap-2 rounded-xl border border-warn/50 p-3">
           <p className="font-semibold">{t('setup.barbersOutside')}</p>
@@ -190,7 +194,7 @@ export function SalonHoursEditor({
       )}
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
-      <Button busy={busy} disabled={Boolean(problem)} onClick={() => save(false)}>
+      <Button busy={busy} missing={problem ? 'hours-problem' : null} onClick={() => save(false)}>
         {saveLabel}
       </Button>
     </Card>

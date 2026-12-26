@@ -65,7 +65,7 @@ export function ClosedDaysEditor({ optional = false }: { optional?: boolean }) {
         <Button
           variant={optional ? 'secondary' : 'primary'}
           busy={busy === 'add'}
-          disabled={!date || date < today}
+          missing={date && date >= today ? null : 'closed-date'}
           onClick={() => act('add', () => dayApi.addClosure(date).then(() => setDate('')))}
         >
           {date ? t('day.closeDay', { day: dayLabel(date) }) : t('day.pickDayToClose')}

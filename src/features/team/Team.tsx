@@ -149,7 +149,7 @@ export function Team() {
         <WalkInAtInvite checked={walkIns} onChange={setWalkIns} />
         <Button
           busy={busy === 'add'}
-          disabled={!normalized}
+          missing={normalized ? null : 'helper-phone'}
           onClick={() =>
             act('add', async () => {
               await shopApi.addHelper(normalized!, walkIns)

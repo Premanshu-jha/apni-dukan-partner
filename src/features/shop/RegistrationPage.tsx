@@ -75,7 +75,7 @@ function Choices({ now, back }: { now: Registration; back: string }) {
               {t('setup.regSaved', { line: registrationLine(save.data.shown) })}
             </Banner>
           )}
-          <Button type="submit" form="registration-form" className="w-full" disabled={!chosen} busy={save.isPending}>
+          <Button type="submit" form="registration-form" className="w-full" missing={chosen ? null : 'registration-form'} busy={save.isPending}>
             {t('setup.regSave')}
           </Button>
         </div>
