@@ -22,6 +22,10 @@ export const MESSAGE_SCREENS: readonly string[] = [
   '/setup/address',
   // What became of a work photo, own words, women staff or a landline (backend PageVerdicts.PAGE)
   '/setup/page',
+  // Our team answered about a price, or the price group moved; took the number off; took the brand off
+  '/setup/services',
+  '/setup/number',
+  '/setup/kind',
   '/register/photos',
   '/handover',
   '/invites',
@@ -59,6 +63,18 @@ export const FIX_SCREEN = '/setup?fix=1'
 export const LOST_TYPE = 'SALON_CANT_FIND'
 const TODAY = '/salon/day'
 
+/**
+ * Messages whose screen says what they were about (`?news=`): read afresh there, as what the phone kept is from before. Without the
+ * mark the screen is the everyday one. The service worker keeps a copy (sw.test.ts).
+ */
+export const MESSAGE_NEWS: Readonly<Record<string, readonly [path: string, news: string]>> = {
+  SALON_PRICE_ASKED: ['/salon/day', 'price'],
+  SALON_PRICE_SETTLED: ['/setup/services', 'settled'],
+  SALON_PRICE_GROUP_MOVED: ['/setup/services', 'moved'],
+  SALON_NUMBER_OFF: ['/setup/number', 'off'],
+  SHOP_BRAND_CHANGED: ['/setup/kind', 'brand'],
+}
+
 /** Where shop news opens. */
 export const SHOP_NEWS_SCREEN = '/more'
 
@@ -82,6 +98,8 @@ export function messageScreen(url: string | null | undefined, type?: string | nu
   if (p !== url.split(/[?#]/)[0]) return null
   // Somebody stands outside: Today shows it first, or says that it is over (day/LostCards.tsx)
   if (p === TODAY && type === LOST_TYPE) return `${p}${target.search ? `${target.search}&` : '?'}lost=1`
+  const news = type ? MESSAGE_NEWS[type] : undefined
+  if (news && p === news[0]) return `${p}${target.search ? `${target.search}&` : '?'}news=${news[1]}`
   if (p.startsWith('/salon/')) return p + target.search + target.hash
   // A fix asked for: marked, so a kirana's (its /setup is the salon's tab) opens More instead (guards KindOnly)
   if (p === '/setup' && !target.search) return FIX_SCREEN

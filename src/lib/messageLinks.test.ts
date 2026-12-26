@@ -1,5 +1,5 @@
 import { whatsappTo } from './business'
-import { messageScreen, noScreenTarget } from './messageLinks'
+import { MESSAGE_NEWS, messageScreen, noScreenTarget } from './messageLinks'
 
 describe('the screens a message opens (one list for Messages, web push and the app)', () => {
   it('pay, a fix asked for, the licence, the address, photos: each its own screen, with its query', () => {
@@ -19,6 +19,12 @@ describe('the screens a message opens (one list for Messages, web push and the a
     expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_CANT_FIND')).toBe('/salon/day?date=2026-12-23&lost=1')
     expect(messageScreen('/salon/day', 'SALON_CANT_FIND')).toBe('/salon/day?lost=1')
     expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_NEW_BOOKING')).toBe('/salon/day?date=2026-12-23')
+  })
+
+  it('prices, the number and the brand: each its screen, marked so that it says what the message was about', () => {
+    for (const [type, [path, news]] of Object.entries(MESSAGE_NEWS)) expect(messageScreen(path, type)).toBe(`${path}?news=${news}`)
+    expect(messageScreen('/setup/services')).toBe('/setup/services')
+    expect(messageScreen('/setup/services', 'SALON_NUMBER_OFF')).toBe('/setup/services')
   })
 
   it('shop news opens More; anything else, another site or a trick path is no screen', () => {

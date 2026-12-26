@@ -56,10 +56,18 @@ self.addEventListener('fetch', (event) => {
 
 // The screens a message may open: a copy of MESSAGE_SCREENS and KIRANA_SCREENS in src/lib/messageLinks.ts (sw.test.ts
 // checks they agree). A kirana's are sent only when the backend's kirana switch is on, which goes with the app's.
-const MESSAGE_SCREENS = ['/subscription', '/setup', '/setup/document', '/setup/address', '/setup/page', '/register/photos', '/handover', '/invites', '/terms']
+const MESSAGE_SCREENS = ['/subscription', '/setup', '/setup/document', '/setup/address', '/setup/page', '/setup/services', '/setup/number', '/setup/kind', '/register/photos', '/handover', '/invites', '/terms']
 const KIRANA_SCREENS = ['/kirana/licences', '/register/licences']
 const SHOP_NEWS_SCREEN = '/more'
 const FIX_SCREEN = '/setup?fix=1'
+// Messages whose screen says what they were about (MESSAGE_NEWS in messageLinks.ts)
+const MESSAGE_NEWS = {
+  SALON_PRICE_ASKED: ['/salon/day', 'price'],
+  SALON_PRICE_SETTLED: ['/setup/services', 'settled'],
+  SALON_PRICE_GROUP_MOVED: ['/setup/services', 'moved'],
+  SALON_NUMBER_OFF: ['/setup/number', 'off'],
+  SHOP_BRAND_CHANGED: ['/setup/kind', 'brand'],
+}
 
 self.addEventListener('push', (event) => {
   let data = {}
@@ -96,6 +104,7 @@ self.addEventListener('notificationclick', (event) => {
     const p = target.pathname
     // Somebody stands outside: marked, so Today shows it first or says that it is over (LOST_TYPE in messageLinks.ts)
     if (p === '/salon/day' && type === 'SALON_CANT_FIND') path = p + (target.search ? target.search + '&' : '?') + 'lost=1'
+    else if (MESSAGE_NEWS[type]?.[0] === p) path = p + (target.search ? target.search + '&' : '?') + 'news=' + MESSAGE_NEWS[type][1]
     else if (p.startsWith('/salon/')) path = p + target.search + target.hash
     // A fix asked for: marked, so a kirana's opens More (FIX_SCREEN in messageLinks.ts)
     else if (p === '/setup' && !target.search) path = FIX_SCREEN
