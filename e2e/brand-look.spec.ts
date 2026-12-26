@@ -67,14 +67,18 @@ for (const lang of LANGS)
       await open(page, context, api, { lang, big })
       await page.goto('/salon/day')
       const button = page.locator('[data-walk-in]')
-      const box = (await button.boundingBox())!
-      const [name, sub] = await button.locator('span').evaluateAll((all) => all.map((e) => ({ top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom })))
-      expect(box.height).toBeGreaterThanOrEqual(56)
-      expect(name.top - box.y).toBeGreaterThanOrEqual(8)
-      expect(box.y + box.height - sub.bottom).toBeGreaterThanOrEqual(8)
-      expect(Math.abs(sub.top - name.bottom)).toBeLessThanOrEqual(1)
-      const rest = (await button.locator('xpath=following-sibling::button').first().boundingBox())!
-      if (Math.abs(rest.y - box.y) < 1) expect(Math.abs(rest.height - box.height)).toBeLessThan(1)   // else on a line of its own
+      // The button changes its place once the day's news is read: measured whole, on the one that stays
+      await expect(async () => {
+        const m = await button.evaluate((e) => {
+          const at = (x: Element) => { const r = x.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height } }
+          return { box: at(e), name: at(e.children[0]), sub: at(e.children[1]), rest: at(e.nextElementSibling!) }
+        })
+        expect(m.box.height).toBeGreaterThanOrEqual(56)
+        expect(m.name.top - m.box.top).toBeGreaterThanOrEqual(8)
+        expect(m.box.bottom - m.sub.bottom).toBeGreaterThanOrEqual(8)
+        expect(Math.abs(m.sub.top - m.name.bottom)).toBeLessThanOrEqual(1)
+        if (Math.abs(m.rest.top - m.box.top) < 1) expect(Math.abs(m.rest.height - m.box.height)).toBeLessThan(1)   // else on a line of its own
+      }).toPass({ timeout: 5000 })
     })
 
 test('nothing booked: our calendar and the words; the headings of Today and Dashboard are in the brand\'s letters', async ({ page, context, api }) => {

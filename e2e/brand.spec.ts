@@ -143,8 +143,12 @@ for (const l of Object.keys(ALL)) {
     await page.goto('/salon/day')
     const walkIn = page.getByRole('button', { name: `${text(l, 'day.addWalkIn')}, ${text(l, 'day.addWalkInSub')}` })
     const name = walkIn.getByText(text(l, 'day.addWalkIn'), { exact: true })
-    const line = await name.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
-    expect((await name.boundingBox())!.height).toBeLessThanOrEqual(line + 1)
+    // The button changes its place once the day's news is read: measured whole, on the one that stays
+    await expect(async () => {
+      const [height, line] = await name.evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).lineHeight)])
+      expect(height).toBeGreaterThan(0)
+      expect(height).toBeLessThanOrEqual(line + 1)
+    }).toPass({ timeout: 5000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 }
