@@ -58,6 +58,7 @@
   "checkSend": "Check and send",
   "sendNow": "Send to Clozest",
   "sendHint": "Our team checks it and tells you here. Customers can book after that.",
+  "sendHintSoon": "Our team checks it and tells you here.",
   "customersSee": "Customers see",
   "teamSees": "Only our team sees",
   "video": "Video, {seconds} seconds",

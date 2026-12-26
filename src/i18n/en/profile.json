@@ -101,7 +101,7 @@
   "bookingNotificationsBody": "New bookings, changes and cancellations, on this device",
   "deleteAccountTitle": "Delete account",
   "deleteOwnerFirst": "Close or hand over your shop first. Then you can delete your account.",
-  "deleteWarningWithShop": "This can't be undone. You leave {name}, any salon bookings you made as a customer are cancelled, your name, phone and email are removed, and you are signed out everywhere. The salon keeps a record of your past work without your details.",
+  "deleteWarningWithShop": "This can't be undone. You leave {name}, any salon bookings you made as a customer are cancelled, your name, phone and email are removed, and you are signed out everywhere. The salon keeps a record of your past work, and the staff name and photo it had for you.",
   "deleteWarningNoShop": "This can't be undone. Any salon bookings you made as a customer are cancelled, your name, phone and email are removed, and you are signed out everywhere.",
   "sendCodeToPhone": "Send code to +91 {phone}",
   "keepMyAccount": "Keep my account",
