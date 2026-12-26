@@ -78,5 +78,8 @@
   "withAddress": "Customers see it with your address",
   "open": "Open your page",
   "lookSoon": "We'll look within one working day.",
-  "changesMind": "If she changes her mind, take it off."
+  "changesMind": "If she changes her mind, take it off.",
+  "asWomanTitle": "Under your name",
+  "asWoman": "{salon} shows customers “Woman” under your name.",
+  "asWomanOff": "Customers don't see it."
 }

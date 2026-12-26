@@ -66,5 +66,8 @@
   "typeSALON_PRICE_SETTLED": "మీ ధరలను చూశాం",
   "typeSALON_PRICE_GROUP_MOVED": "మీ ధరల గ్రూప్ మారింది",
   "typeSALON_NUMBER_OFF": "మీ నంబర్ మీ సెలూన్ పేజీ నుంచి తీసేశాం",
-  "typeSHOP_BRAND_CHANGED": "మీ సెలూన్ బ్రాండ్"
+  "typeSHOP_BRAND_CHANGED": "మీ సెలూన్ బ్రాండ్",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "మీరు తీసేసిన ఒక ఫోటో",
+  "typeSALON_LANDMARK_OFF": "“మా దగ్గరికి ఎలా రావాలి”ని మీ పేజీ నుండి తీసేశాం",
+  "typeSALON_SHOWN_AS_WOMAN": "మీ పేరు కింద కస్టమర్లకు “మహిళ” అని కనిపిస్తుంది"
 }

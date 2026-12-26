@@ -66,5 +66,8 @@
   "typeSALON_PRICE_SETTLED": "आम्ही तुमच्या किमती पाहिल्या",
   "typeSALON_PRICE_GROUP_MOVED": "तुमचा किमतीचा गट बदलला",
   "typeSALON_NUMBER_OFF": "तुमचा नंबर सलूनच्या पेजवरून काढला आहे",
-  "typeSHOP_BRAND_CHANGED": "तुमच्या सलूनचा ब्रँड"
+  "typeSHOP_BRAND_CHANGED": "तुमच्या सलूनचा ब्रँड",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "तुम्ही काढलेला एक फोटो",
+  "typeSALON_LANDMARK_OFF": "“आमच्याकडे कसे यायचे” हे तुमच्या पेजवरून काढले",
+  "typeSALON_SHOWN_AS_WOMAN": "ग्राहकांना तुमच्या नावाखाली “महिला” दिसते"
 }
