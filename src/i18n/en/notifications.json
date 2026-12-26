@@ -61,5 +61,10 @@
   "typeSUBSCRIPTION_NEW_PLANS": "New plans",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest",
   "typeSHOP_LEVEL_CHANGED": "Your salon's level changed",
-  "typeSALON_CANT_FIND": "A customer can't find your salon"
+  "typeSALON_CANT_FIND": "A customer can't find your salon",
+  "typeSALON_PRICE_ASKED": "Is this price right?",
+  "typeSALON_PRICE_SETTLED": "We looked at your prices",
+  "typeSALON_PRICE_GROUP_MOVED": "Your price group changed",
+  "typeSALON_NUMBER_OFF": "Your number is off your salon's page",
+  "typeSHOP_BRAND_CHANGED": "Your salon's brand"
 }

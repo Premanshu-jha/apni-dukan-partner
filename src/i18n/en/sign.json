@@ -149,5 +149,7 @@
     "one": "One step left before customers can book.",
     "other": "{count} steps left before customers can book."
   },
-  "tellCustomers": "Tell customers about your salon"
+  "tellCustomers": "Tell customers about your salon",
+  "brandOff": "Customers see {name} without a brand name. Not right?",
+  "brandOffText": "My salon is part of a brand, but customers see it without the brand's name."
 }

@@ -61,5 +61,10 @@
   "typeSUBSCRIPTION_NEW_PLANS": "ಹೊಸ ಪ್ಲಾನ್‌ಗಳು",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ನಿಮ್ಮ AutoPay ನಿಲ್ಲಿಸಿದೆ",
   "typeSHOP_LEVEL_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಬದಲಾಗಿದೆ",
-  "typeSALON_CANT_FIND": "ಒಬ್ಬ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಸಲೂನ್ ಸಿಗುತ್ತಿಲ್ಲ"
+  "typeSALON_CANT_FIND": "ಒಬ್ಬ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಸಲೂನ್ ಸಿಗುತ್ತಿಲ್ಲ",
+  "typeSALON_PRICE_ASKED": "ಈ ಬೆಲೆ ಸರಿಯೇ?",
+  "typeSALON_PRICE_SETTLED": "ನಿಮ್ಮ ಬೆಲೆಗಳನ್ನು ನೋಡಿದೆವು",
+  "typeSALON_PRICE_GROUP_MOVED": "ನಿಮ್ಮ ಬೆಲೆ ಗ್ರೂಪ್ ಬದಲಾಗಿದೆ",
+  "typeSALON_NUMBER_OFF": "ನಿಮ್ಮ ನಂಬರ್ ಸಲೂನ್ ಪುಟದಿಂದ ತೆಗೆಯಲಾಗಿದೆ",
+  "typeSHOP_BRAND_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಬ್ರ್ಯಾಂಡ್"
 }

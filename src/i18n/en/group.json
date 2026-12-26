@@ -47,5 +47,8 @@
   "noneOne": "Add one of these if you do it:",
   "noneMassage": "If you do it, add “{service}” with its price, and customers can find you by price too.",
   "anotherPrice": "It's another price",
-  "number": "Number customers can call"
+  "number": "Number customers can call",
+  "questionOver": "That question is over: it is answered already, or the price has changed.",
+  "settled": "This is settled. There's nothing more for you to do.",
+  "noneNow": "Your salon has no price group now. Customers still find it under All."
 }

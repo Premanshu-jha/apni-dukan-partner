@@ -61,5 +61,10 @@
   "typeSUBSCRIPTION_NEW_PLANS": "नए प्लान",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने आपका AutoPay बंद किया",
   "typeSHOP_LEVEL_CHANGED": "आपके सैलून का लेवल बदल गया",
-  "typeSALON_CANT_FIND": "एक ग्राहक को आपका सैलून नहीं मिल रहा"
+  "typeSALON_CANT_FIND": "एक ग्राहक को आपका सैलून नहीं मिल रहा",
+  "typeSALON_PRICE_ASKED": "क्या यह दाम सही है?",
+  "typeSALON_PRICE_SETTLED": "हमने आपके दाम देखे",
+  "typeSALON_PRICE_GROUP_MOVED": "आपका दाम का ग्रुप बदल गया",
+  "typeSALON_NUMBER_OFF": "आपका नंबर सैलून के पेज से हट गया है",
+  "typeSHOP_BRAND_CHANGED": "आपके सैलून का ब्रांड"
 }

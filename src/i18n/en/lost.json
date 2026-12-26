@@ -19,5 +19,19 @@
   "wasKept": "The time was kept until {time}.",
   "someone": "Someone else",
   "changed": "{name}'s booking has changed meanwhile, so your answer wasn't sent.",
-  "over": "That message is over. The visit started, was moved or cancelled, or its time has passed."
+  "over": "That message is over. The visit started, was moved or cancelled, or its time has passed.",
+  "choseWoman": "{customer} chose a woman.",
+  "womenFirst": "Women who can do it then",
+  "noWoman": "No other woman is free then.",
+  "askFirst": "Ask {customer} first",
+  "askBefore": "{customer} chose a woman. Ask before you change it.",
+  "askedYes": "I asked, and the answer was yes",
+  "ifNo": "No, or no answer? Leave it as it is, offer another time, or cancel. It won't count against {customer}.",
+  "sheGets": "{customer} gets this message",
+  "told": "{salon} says you agreed that {name} will serve you. Not right? Cancel free, or tell us in a chat.",
+  "givenTold": "Given to {name}. {customer} has been told.",
+  "nobodyFree": "Nobody else is free then. Leave it as it is, offer another time, or cancel. It won't count against {customer}.",
+  "needsYes": "Nothing was changed. {name} needs {customer}'s yes now.",
+  "timeChanged": "{customer}'s booking has another time now. Choose again.",
+  "notFreeNow": "{name} isn't free then any more. Choose somebody else."
 }

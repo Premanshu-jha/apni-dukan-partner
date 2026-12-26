@@ -30,5 +30,6 @@
   "oldSwitch": "“Show my number” from your earlier card is still on, for the number you sign in with.",
   "oldSwitchOff": "Stop showing it",
   "none": "Want no number on your page? {write}. New online bookings then stop.",
-  "noneText": "I want no number on my salon's page. I know that new online bookings then stop."
+  "noneText": "I want no number on my salon's page. I know that new online bookings then stop.",
+  "takenBack": "Your number is off your salon's page, as you asked us. Choose one below any time."
 }

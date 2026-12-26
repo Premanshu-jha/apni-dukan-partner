@@ -61,5 +61,10 @@
   "typeSUBSCRIPTION_NEW_PLANS": "नवीन प्लॅन",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने तुमचे AutoPay बंद केले",
   "typeSHOP_LEVEL_CHANGED": "तुमच्या सलूनचे लेव्हल बदलले",
-  "typeSALON_CANT_FIND": "एका ग्राहकाला तुमचे सलून सापडत नाही"
+  "typeSALON_CANT_FIND": "एका ग्राहकाला तुमचे सलून सापडत नाही",
+  "typeSALON_PRICE_ASKED": "ही किंमत बरोबर आहे का?",
+  "typeSALON_PRICE_SETTLED": "आम्ही तुमच्या किमती पाहिल्या",
+  "typeSALON_PRICE_GROUP_MOVED": "तुमचा किमतीचा गट बदलला",
+  "typeSALON_NUMBER_OFF": "तुमचा नंबर सलूनच्या पेजवरून काढला आहे",
+  "typeSHOP_BRAND_CHANGED": "तुमच्या सलूनचा ब्रँड"
 }

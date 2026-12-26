@@ -61,5 +61,10 @@
   "typeSUBSCRIPTION_NEW_PLANS": "కొత్త ప్లాన్లు",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest మీ AutoPay ఆపింది",
   "typeSHOP_LEVEL_CHANGED": "మీ సెలూన్ లెవెల్ మారింది",
-  "typeSALON_CANT_FIND": "ఒక కస్టమర్‌కి మీ సెలూన్ కనిపించడం లేదు"
+  "typeSALON_CANT_FIND": "ఒక కస్టమర్‌కి మీ సెలూన్ కనిపించడం లేదు",
+  "typeSALON_PRICE_ASKED": "ఈ ధర సరైనదేనా?",
+  "typeSALON_PRICE_SETTLED": "మీ ధరలను చూశాం",
+  "typeSALON_PRICE_GROUP_MOVED": "మీ ధరల గ్రూప్ మారింది",
+  "typeSALON_NUMBER_OFF": "మీ నంబర్ మీ సెలూన్ పేజీ నుంచి తీసేశాం",
+  "typeSHOP_BRAND_CHANGED": "మీ సెలూన్ బ్రాండ్"
 }
