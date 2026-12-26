@@ -3,7 +3,7 @@ import { cameraTrouble } from '../../components/LiveCamera'
 import { barPercent, recorderType, VIDEO_KEEP_FROM } from '../../components/LiveVideo'
 import { VIDEO_MAX_SECONDS, VIDEO_MIN_SECONDS } from '../../lib/salonVideo'
 import { partsDone, partToOpen } from './SalonPhotos'
-import { kindDone, levelShown } from './SalonKind'
+import { kindDone, brandAnswer } from './SalonKind'
 import { photoReasonText, PHOTO_GENERAL_CODES } from './photoReasons'
 
 const shop = { ownerPhotoFileId: 'o', shopPhotoFileId: 'f', shopVideoFileId: null }
@@ -56,12 +56,15 @@ describe('why the camera did not open', () => {
   })
 })
 
-describe('kind and level', () => {
-  it('a brand level waiting for our team is the one the owner sees as his', () => {
-    expect(levelShown({ level: 'PREMIUM', levelRequested: 'CITY_BRAND' })).toBe('CITY_BRAND')
-    expect(levelShown({ level: null, levelRequested: null })).toBeNull()
-    expect(kindDone({ category: 'OTHER', staffCount: 'OVER_10', level: null, levelRequested: 'BIG_BRAND' })).toBe(true)
-    expect(kindDone({ category: 'OTHER', staffCount: null, level: 'PREMIUM', levelRequested: null })).toBe(false)
+describe('kind, people and brand', () => {
+  it('done with the kind and the people; no level is asked', () => {
+    expect(kindDone({ category: 'OTHER', staffCount: 'OVER_10' })).toBe(true)
+    expect(kindDone({ category: 'OTHER', staffCount: null })).toBe(false)
+  })
+  it('part of a brand: yes with its name, no once the rest is saved without one, else not answered yet', () => {
+    expect(brandAnswer({ category: 'OTHER', staffCount: 'OVER_10', brandName: 'Mint & Rose' })).toBe(true)
+    expect(brandAnswer({ category: 'OTHER', staffCount: 'OVER_10', brandName: null })).toBe(false)
+    expect(brandAnswer({ category: null, staffCount: null, brandName: null })).toBeNull()
   })
 })
 

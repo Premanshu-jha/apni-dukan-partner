@@ -4,7 +4,7 @@ import { useShop } from '../../api/shop'
 import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
-import { CATEGORY_WORD, LEVEL_WORD, levelShown } from '../shop/SalonKind'
+import { CATEGORY_WORD } from '../shop/SalonKind'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SkippedStepsRow } from '../guide/SkippedStepsRow'
 import { useBarbersWeekRow } from '../roster/rows'
@@ -48,11 +48,11 @@ export function SetupHub() {
     ? [
         { to: '/setup/details', title: t('setup.rowDetails'), sub: `${shop.name} · ${shop.area}` },
         { to: '/setup/photos', title: t('setup.rowPhotos'), sub: t('setup.rowPhotosSub') },
-        // What kind of salon, how many work there, its level (customers search by kind and level)
+        // What kind of salon, how many work there, its brand (customers search by kind)
         {
           to: '/setup/kind',
           title: t('sign.kindRow'),
-          sub: shop.category ? `${t(CATEGORY_WORD[shop.category])}${levelShown(shop) ? ` · ${t(LEVEL_WORD[levelShown(shop)!])}` : ''}` : t('sign.notPicked'),
+          sub: shop.category ? [t(CATEGORY_WORD[shop.category]), shop.brandName].filter(Boolean).join(' · ') : t('sign.notPicked'),
         },
         // No trade licence is asked for any more: the row stays only while one from before is stored, to remove it
         ...(shop.registrationDocFileId

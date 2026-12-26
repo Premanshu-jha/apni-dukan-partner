@@ -19,7 +19,7 @@ import { PHOTO_GENERAL_CODES } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
 import { INSIDE_MIN, SalonRegisterPhotos } from './SalonPhotos'
-import { CATEGORY_WORD, LEVEL_WORD, levelShown, STAFF_TEXT } from './SalonKind'
+import { CATEGORY_WORD, kindDone, STAFF_TEXT } from './SalonKind'
 import { photoOutbox, usePhotoJobs } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
 import { shopAsk, TeamReasons, type FixShop, type TeamAsk } from './TeamReasons'
@@ -51,6 +51,9 @@ import {
 import { signOutHere } from '../profile/signOut'
 import { kiranaOn, shopTypeOn } from '../../lib/config'
 import { withKiranaTexts } from '../../i18n/kirana'
+import { usePriceGroup } from '../../api/priceGroup'
+import { LineIcon } from '../../components/LineIcon'
+import { GroupCard, GroupPending } from '../setup/PriceGroup'
 
 /** A kirana's last step: its own download (kirana switch on only; off, no kirana reaches registration). */
 const KiranaReview = lazy(() => withKiranaTexts(import('./KiranaRegister')).then((m) => ({ default: m.KiranaReview })))
@@ -1224,9 +1227,13 @@ function SalonReview() {
   const failed = jobs.filter((j) => j.state === 'failed')
   const offered = services.data?.filter((s) => s.active).length ?? 0
   const open = hours.data?.days ?? []
-  const level = levelShown(shop)
+  const group = usePriceGroup(true)
   const insideOk = !shop.category || inside.length >= INSIDE_MIN
-  const ready = readyForVisit(shop) && insideOk && (!shop.category || Boolean(level)) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending && failed.length === 0
+  // The first thing still to do, where it stands on this screen; null: it can be sent
+  const missing =
+    toFix.length > 0 ? 'to-fix-list' : failed.length > 0 ? 'not-up-list' : !insideOk || !readyForVisit(shop) ? 'review-photos' : services.data && offered === 0 ? 'review-services' : hours.data && open.length === 0 ? 'review-hours' : null
+  // Lists still being read, or a photo on its way: nothing for her to do but wait
+  const notYet = !services.data || !hours.data || sending
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1264,8 +1271,8 @@ function SalonReview() {
       {t('chat.change')}
     </Link>
   )
-  const row = (what: string, value: ReactNode, to: string) => (
-    <div className="flex items-center gap-3 border-b border-line py-1.5 last:border-b-0">
+  const row = (what: string, value: ReactNode, to: string, id?: string) => (
+    <div id={id} tabIndex={id ? -1 : undefined} className="flex items-center gap-3 border-b border-line py-1.5 last:border-b-0">
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted">{what}</p>
         <div className="break-words">{value}</div>
@@ -1278,7 +1285,7 @@ function SalonReview() {
       <Steps at={5} />
       {shopAsk(shop) && <SentBack ask={shopAsk(shop)!} shop={shop} />}
       {toFix.length > 0 && (
-        <section aria-labelledby="to-fix" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+        <section id="to-fix-list" tabIndex={-1} aria-labelledby="to-fix" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
           <div>
             <h2 id="to-fix" className="font-display text-xl leading-snug font-semibold">
               {t('sign.fixTitle', { count: toFix.length })}
@@ -1304,7 +1311,7 @@ function SalonReview() {
         </section>
       )}
       {failed.length > 0 && (
-        <section aria-labelledby="not-up" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+        <section id="not-up-list" tabIndex={-1} aria-labelledby="not-up" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
           <h2 id="not-up" className="font-display text-xl leading-snug font-semibold">
             {t('sign.photoFailed')}
           </h2>
@@ -1327,8 +1334,8 @@ function SalonReview() {
         </section>
       )}
       <div>
-        <h2 className="font-display text-xl leading-snug font-semibold">{t('sign.checkSend')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('sign.sendHint')}</p>
+        <h2 className="font-display text-[1.375rem] leading-snug font-bold">{t('sign.checkSend')}</h2>
+        <p className="mt-1 leading-snug text-muted">{t('sign.sendHint')}</p>
       </div>
       <section aria-label={t('sign.customersSee')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.customersSee')}</h3>
@@ -1336,14 +1343,20 @@ function SalonReview() {
           <div className="min-w-0 flex-1">
             <p className="font-display text-xl leading-snug font-semibold break-words">{shop.name}</p>
             <p className="mt-1 text-sm text-link">
-              {level ? t(LEVEL_WORD[level]) : t('sign.notPicked')}
-              {shop.category && ` · ${t(CATEGORY_WORD[shop.category])}`}
+              {kindDone(shop) ? t(CATEGORY_WORD[shop.category!]) : t('sign.notPicked')}
             </p>
             {shop.brandName && <p className="text-sm text-muted break-words">{`${shop.brandName}, ${shop.branchName ?? ''}`}</p>}
           </div>
           {change('/register/salon?from=review', t('sign.rowFront'))}
         </div>
-        <div className="mt-2 border-y border-line py-1.5">
+        <div className="mt-3">
+          {group.data ? (
+            <GroupCard view={group.data} prices="/register/services" review />
+          ) : (
+            group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />
+          )}
+        </div>
+        <div id="review-photos" tabIndex={-1} className="mt-3 border-y border-line py-1.5">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted">{t('sign.rowPhotos')}</p>
             {change(part('front'), t('sign.rowPhotos'))}
@@ -1371,11 +1384,13 @@ function SalonReview() {
           t('sign.rowServices'),
           !services.data ? (services.isError ? messageOf(services.error) : '…') : offered ? t('register.reviewServicesAdded', { count: offered }) : t('register.reviewServicesMissing'),
           '/register/services',
+          'review-services',
         )}
         {row(
           t('sign.rowHours'),
           !hours.data ? (hours.isError ? messageOf(hours.error) : '…') : open.length ? weekLines(open, clock12).map((l) => <p key={l}>{l}</p>) : t('register.reviewHoursMissing'),
           '/register/hours',
+          'review-hours',
         )}
       </section>
       {(services.isError || hours.isError) && !(services.data && hours.data) && (
@@ -1407,9 +1422,10 @@ function SalonReview() {
       {sending && <Banner tone="info">{t('sign.upWait')}</Banner>}
       {error && <ErrorBanner message={error} />}
       {toFix.length > 0 ? (
-        <Button waiting>{t('sign.fixLeft', { count: toFix.length })}</Button>
+        <Button missing={missing}>{t('sign.fixLeft', { count: toFix.length })}</Button>
       ) : (
-        <Button disabled={!ready} busy={busy} onClick={() => void submit()}>
+        <Button className="min-h-14 text-lg!" missing={missing} disabled={!missing && notYet} busy={busy} onClick={() => void submit()}>
+          {!busy && <LineIcon name="send" />}
           {sentBackBefore && shop.statusReasonCodes?.length ? t('sign.sendAgain') : t('sign.sendNow')}
         </Button>
       )}

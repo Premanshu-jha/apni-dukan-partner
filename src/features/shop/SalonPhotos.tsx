@@ -189,12 +189,13 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
         <>
           {sections[part]}
           {part === 'inside' && insideLeft > 0 ? (
-            <Button waiting>
+            // The camera's button is the one to tap now; Continue comes with the last photo
+            <p role="status" className="text-center text-muted">
               {t('sign.oneMore', { count: insideLeft })}
-            </Button>
+            </p>
           ) : (
-            (part !== 'video' || done.video) && (
-              <Button disabled={!done[part] || (part === 'video' && videoBusy)} onClick={() => go('next')}>
+            done[part] && (
+              <Button disabled={part === 'video' && videoBusy} onClick={() => go('next')}>
                 {fromReview ? t('register.backToReview') : part === 'video' ? t('common.continue') : t('register.saveAndContinue')}
               </Button>
             )

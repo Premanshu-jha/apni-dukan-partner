@@ -14,6 +14,9 @@ import { SentBack, Steps } from './Register'
 import { shopAsk } from './TeamReasons'
 import { serviceName } from '../../lib/serviceName'
 import { PriceRight, underHalfOf, type UnderHalf } from '../setup/PriceRight'
+import { LineIcon } from '../../components/LineIcon'
+import { priceGroupKey } from '../../api/priceGroup'
+import { isBridalTrial } from '../setup/BridalTrial'
 
 /** One line of the list: a service from the catalog (ticked or not) or one the owner typed in. */
 export interface Row {
@@ -109,6 +112,9 @@ export function RegisterServices() {
   const [confirmed, setConfirmed] = useState<Record<string, string>>({})
   const [ask, setAsk] = useState<(UnderHalf & { key: string; rupees: string }) | null>(null)
 
+  /** The services as saved, and the price group they give (shown on the last step). */
+  const readAgain = () => Promise.all([qc.invalidateQueries({ queryKey: salonKeys.services }), qc.invalidateQueries({ queryKey: priceGroupKey })])
+
   if (services.isPending || catalog.isPending) return <Loading />
   // Only when nothing was read: a failed background refresh keeps the page (and what was typed)
   if ((services.isError && !services.data) || (catalog.isError && !catalog.data)) {
@@ -145,7 +151,7 @@ export function RegisterServices() {
       setAsk(null)
       setRows(null)
       setTouched(false)
-      await qc.invalidateQueries({ queryKey: salonKeys.services })
+      await readAgain()
       navigate('/register/hours')
     } catch (e) {
       const under = underHalfOf(e, '')
@@ -160,7 +166,7 @@ export function RegisterServices() {
         // Saved already (a retry after a lost reply) or on another phone: start the list again from what is saved,
         // so the ticked rows don't then read as "in the list twice"
         setRows(null)
-        await qc.invalidateQueries({ queryKey: salonKeys.services })
+        await readAgain()
       }
     } finally {
       setBusy(false)
@@ -176,7 +182,7 @@ export function RegisterServices() {
     } catch (e) {
       setError(explain(e))
     } finally {
-      await qc.invalidateQueries({ queryKey: salonKeys.services })
+      await readAgain()
       setBusy(false)
     }
   }
@@ -216,7 +222,7 @@ export function RegisterServices() {
               <div className="flex items-end gap-2">
                 <Field id={`${r.key}-name`} label={t('register.serviceName')} value={r.form.name} maxLength={60} onChange={(e) => setField(r.key, 'name', e.target.value)} />
                 <Button variant="ghost" aria-label={r.form.name.trim() ? t('register.removeNamed', { name: r.form.name.trim() }) : t('register.removeThisService')} onClick={() => setRows(list.filter((x) => x.key !== r.key))}>
-                  ✕
+                  <LineIcon name="x" size={20} />
                 </Button>
               </div>
             ) : (
@@ -251,6 +257,7 @@ export function RegisterServices() {
                 {t('setup.priceFrom')}
               </label>
             )}
+            {r.ticked && isBridalTrial(r.form.name) && <p className="mt-1 text-sm leading-snug text-muted">{t('group.trialTip')}</p>}
           </li>
         ))}
       </ul>
