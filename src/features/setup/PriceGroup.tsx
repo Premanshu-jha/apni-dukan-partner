@@ -118,8 +118,9 @@ export function GroupCard({ view, prices, review = false }: { view: PriceGroupVi
 /**
  * On Services and prices: the group in one line with "How?" (the card, while there is none); a coming move with its date as
  * long as it is coming; what the last save did; and what our team answered, until it is closed.
+ * @param news opened from a message: our team settled something, or the group moved
  */
-export function GroupOnServices({ view, change }: { view: PriceGroupView; change: GroupChange | null }) {
+export function GroupOnServices({ view, change, news = null }: { view: PriceGroupView; change: GroupChange | null; news?: 'settled' | 'moved' | null }) {
   const t = useT()
   const [open, setOpen] = useState<Open>(null)
   const { now, next } = view
@@ -133,7 +134,9 @@ export function GroupOnServices({ view, change }: { view: PriceGroupView; change
       {next && (
         <Note icon="clock">{next.group ? t('group.willMove', { group: groupText(next.group), date: moveDay(next.on) }) : t('group.willLeave', { date: moveDay(next.on) })}</Note>
       )}
-      <TeamAnswer view={view} />
+      {news === 'moved' && !change && <Note icon="clock">{now ? t('group.movedNow', { group: groupText(now) }) : t('group.noneNow')}</Note>}
+      <TeamAnswer view={view} again={news === 'settled'} />
+      {news === 'settled' && <Note tone="good" icon="check">{t('group.settled')}</Note>}
       {now ? (
         <div className="flex min-h-14 items-center gap-3 rounded-2xl border border-brand/60 bg-brand/10 pr-2 pl-4">
           <p className="min-w-0 flex-1 leading-snug font-semibold">{t('group.line', { group: groupText(now) })}</p>
@@ -148,17 +151,18 @@ export function GroupOnServices({ view, change }: { view: PriceGroupView; change
   )
 }
 
-/** Our team looked at what she told us: said once on this phone, with our reason. */
-function TeamAnswer({ view }: { view: PriceGroupView }) {
+/** Our team looked at what she told us: said once on this phone, with our reason; `again`: she came from the message about it. */
+function TeamAnswer({ view, again }: { view: PriceGroupView; again: boolean }) {
   const t = useT()
   const note = view.note
   const [seen, markSeen] = useSeen(`group.answer.${note?.at ?? ''}`)
-  if (!note?.answer || seen) return null
+  const [closed, setClosed] = useState(false)
+  if (!note?.answer || (again ? closed : seen)) return null
   return (
     <Note icon="chat">
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1 py-1 break-words">{t(note.answer === 'RIGHT' ? 'group.weLooked' : 'group.weCorrected', { reason: note.reason ?? '' })}</span>
-        <button type="button" aria-label={t('common.close')} onClick={markSeen} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+        <button type="button" aria-label={t('common.close')} onClick={() => { markSeen(); setClosed(true) }} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
           <LineIcon name="x" size={20} />
         </button>
       </span>

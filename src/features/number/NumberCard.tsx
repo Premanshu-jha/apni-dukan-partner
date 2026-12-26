@@ -11,6 +11,8 @@ import { bookingsText } from './words'
 export function numberNews(n: PublicNumber | null | undefined, live: boolean): 'off' | 'ask' | null {
   if (!n) return null
   if (live && n.bookings === 'STOPPED') return 'off'
+  // She wanted none: not asked for one
+  if (n.takenBack) return null
   // A landline waits for our call: nothing for her to do
   return n.needsAnswer && !n.waiting?.landline ? 'ask' : null
 }

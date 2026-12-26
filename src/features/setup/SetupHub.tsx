@@ -61,7 +61,7 @@ export function SetupHub() {
                 to: '/setup/number',
                 title: t('number.title'),
                 sub: number.data.number ? numberText(number.data.number) : number.data.waiting?.landline ? t('number.weCall', { phone: numberText(number.data.waiting.number) }) : t('sign.notPicked'),
-                warn: number.data.needsAnswer && !number.data.waiting?.landline,
+                warn: number.data.needsAnswer && !number.data.waiting?.landline && !(number.data.takenBack && number.data.bookings === 'ON'),
               },
             ]
           : []),

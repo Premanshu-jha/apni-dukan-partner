@@ -21,6 +21,8 @@ export interface PublicNumber {
   bookings: 'ON' | 'STOP_ON_A_DAY' | 'STOPPED'
   /** The first day without them, India's (yyyy-MM-dd) */
   stopsOn: string | null
+  /** She wrote to us that she wants none, and our team took it off: not asked again; choosing one ends it (missing from an older backend) */
+  takenBack?: boolean
 }
 
 export const numberKey = ['salon', 'public-number'] as const

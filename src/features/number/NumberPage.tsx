@@ -9,6 +9,7 @@ import { Button, Card, ErrorState, Loading, Note, Page, TextButton } from '../..
 import { useT } from '../../i18n'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { helpHref } from '../help/links'
+import { useMessageNews } from '../../lib/useMessageNews'
 import { cameFrom } from '../shop/Register'
 import { NumberPart, useNumberChoice } from './NumberPart'
 import { bookingsText, numberText } from './words'
@@ -18,10 +19,12 @@ export function NumberPage() {
   const t = useT()
   const location = useLocation()
   const number = usePublicNumber()
-  if (number.data) return <TheNumber view={number.data} />
+  // From "Your number is off your salon's page": as it is now, not as this phone kept it
+  const { asked, read } = useMessageNews('off', number.refetch)
+  if (number.data && read && !(asked && number.isError)) return <TheNumber view={number.data} />
   return (
     <Page back={cameFrom(location, '/setup')} title={t('number.title')}>
-      {number.isPending ? <Loading /> : <ErrorState message={number.isError ? messageOf(number.error) : t('number.loadFailed')} onRetry={() => void number.refetch()} />}
+      {number.isPending || !read ? <Loading /> : <ErrorState message={number.isError ? messageOf(number.error) : t('number.loadFailed')} onRetry={() => void number.refetch()} />}
     </Page>
   )
 }
@@ -64,6 +67,7 @@ function TheNumber({ view }: { view: PublicNumber }) {
         </Note>
       ) : (
         <>
+          {view.takenBack && <Note icon="phone">{t('number.takenBack')}</Note>}
           {stops && (
             <Note tone="warn" icon="warn">
               {stops}
@@ -78,8 +82,8 @@ function TheNumber({ view }: { view: PublicNumber }) {
         </>
       )}
       <NumberPart n={n} signIn={view.signInNumber} sendHere onDone={() => setSaved(true)} />
-      {view.needsAnswer && live && <OldSwitch />}
-      <NoNumber />
+      {view.needsAnswer && live && !view.takenBack && <OldSwitch />}
+      {!view.takenBack && <NoNumber />}
     </Page>
   )
 }

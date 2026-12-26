@@ -17,6 +17,7 @@ import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
+import { useMessageNews } from '../../lib/useMessageNews'
 import { usePlanFeatures } from '../subscription/features'
 import { PriceRight, underHalfOf, type UnderHalf } from './PriceRight'
 import { WhoDoes } from './WhoDoes'
@@ -109,6 +110,9 @@ export function Services() {
   // The price group these prices give (the owner only): read again after each save, and what that did is said
   const group = usePriceGroup(edit)
   const { change, saved: groupAfterSave } = useGroupAfterSave(edit)
+  // From a message: our team answered, or the group moved; read afresh, and said here
+  const settled = useMessageNews('settled', group.refetch)
+  const moved = useMessageNews('moved', group.refetch)
   const teamAsks = Boolean(group.data?.suggestions.length)
   const [trial, setTrial] = useState(false)
   const location = useLocation()
@@ -176,7 +180,7 @@ export function Services() {
           {edit && services.data.length > 0 && (
             <>
               <PriceQuestions view={group.data} onAnother={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} />
-              {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+              {group.data ? <GroupOnServices view={group.data} change={change} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
             </>
           )}
           {services.data.length === 0 ? (

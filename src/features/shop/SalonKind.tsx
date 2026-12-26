@@ -1,13 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { priceGroupKey } from '../../api/priceGroup'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
 import { SALON_CATEGORIES, STAFF_COUNTS, type SalonCategory, type Shop, type StaffCount } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
-import { Banner, Button, ErrorBanner, Field, Page, Sheet, TextButton } from '../../components/ui'
+import { Banner, Button, ErrorBanner, Field, Loading, Note, Page, Sheet, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
+import { useMessageNews } from '../../lib/useMessageNews'
+import { helpHref } from '../help/links'
 import { cameFrom, Steps } from './Register'
 
 /** The words of each kind (kind.json); the staff numbers are digits, the same in every language. */
@@ -99,6 +101,15 @@ type Asked = 'kind' | 'staff' | 'brand'
 export function SalonKindPage({ edit = false }: { edit?: boolean }) {
   const t = useT()
   const qc = useQueryClient()
+  // From "Your salon's brand" (taken off, or not taken): the questions as they are answered now, and what customers see
+  const readShop = useCallback(() => qc.invalidateQueries({ queryKey: shopKeys.mine }), [qc])
+  const { asked, read } = useMessageNews('brand', readShop)
+  return read ? <TheKind edit={edit} brandOff={asked} /> : <Page back="/setup" title={t('sign.kindRow')}><Loading /></Page>
+}
+
+function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
+  const t = useT()
+  const qc = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
   const shop = useShop()
@@ -176,6 +187,14 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
   return (
     <Page back={back} title={edit ? t('sign.kindRow') : t('sign.yourSalon')}>
       {!edit && <Steps at={1} />}
+      {brandOff && !shop.brandName && (
+        <Note icon="salon">
+          {t('sign.brandOff', { name: shop.name })}{' '}
+          <Link to={helpHref({ from: '/setup/kind', about: t('sign.kindRow'), text: t('sign.brandOffText'), write: true })} className="font-semibold whitespace-nowrap text-link underline underline-offset-4">
+            {t('help.writeToUs')}
+          </Link>
+        </Note>
+      )}
       <Question ref={heading}>{t('sign.kindQ')}</Question>
       <div {...group('kind', t('sign.kindQ'))} className="flex flex-wrap gap-2.5 rounded-2xl">
         {SALON_CATEGORIES.map((c) => (
