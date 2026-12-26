@@ -9,6 +9,8 @@ export type CardState = 'NONE' | 'ON' | 'OFF' | 'NOT_LIVE' | 'OFF_THE_APP' | 'PL
   /** Of the ad that is gone; never sent for these two: bookings paused, or nobody could be booked */
   | 'PAUSED' | 'NOT_BOOKABLE'
 export interface SavedCard {
+  /** An earlier "Show my number": no card shows a number any more, but it still counts until she says which number customers can call */
+  showPhone?: boolean
   /** The design's number (src/cards DESIGN) */
   design: number
   line: string | null
@@ -101,6 +103,8 @@ export const cardsApi = {
   },
   put: (kind: CardKind, card: CardToSave) => api<SentCards>('PUT', `/api/v1/salon/cards/${kind}`, { body: card }).then(known),
   setOn: (kind: CardKind, on: boolean) => api<SentCards>('PUT', `/api/v1/salon/cards/${kind}/on`, { body: { on } }).then(known),
+  /** An earlier "Show my number", off: on any plan, also for a card already sent. It can't be turned on here (features/number). */
+  hidePhone: (kind: CardKind) => api<SentCards>('PUT', `/api/v1/salon/cards/${kind}/phone`, { body: { showPhone: false } }).then(known),
   /** "Don't use this photo", or a refusal put away. */
   dropNext: (kind: CardKind) => api<SentCards>('DELETE', `/api/v1/salon/cards/${kind}/next`).then(known),
   /** "Is this a mistake? Tell us": our team looks. */

@@ -15,6 +15,18 @@
   "oldShows": "Customers still see {phone} until the new number is confirmed.",
   "changed": "Saved. Customers see {phone} now.",
   "choose": "Choose the number",
-  "agreePoint": "Your salon's page shows a phone number customers can call. You choose which one, after you agree.",
-  "title": "Number to call"
+  "title": "Number to call",
+  "notANumber": "Enter a 10-digit mobile number, or a landline with its area code.",
+  "isLandline": "It's a landline",
+  "landlineLater": "We'll call this number once to check it. Customers see it after that.",
+  "offTitle": "New online bookings are off",
+  "stopped": "Customers need a number to call. Choose it, and new online bookings are on again at once. Bookings you already have stay, and walk-ins go on.",
+  "stoppedLandline": "We'll call {phone} once to check it. Then new online bookings are on again. To start at once, use the number you sign in with.",
+  "stopsOn": "From {date}, new online bookings stop if customers have no number to call. Bookings you already have stay, and walk-ins go on.",
+  "beforeLive": "Without it, customers can't book you online once your salon is approved.",
+  "refused": "We called your landline and didn't reach your salon. Choose the number again.",
+  "weCall": "We'll call {phone} once to check it",
+  "loadFailed": "Couldn't load your number.",
+  "oldSwitch": "“Show my number” from your earlier card is still on, for the number you sign in with.",
+  "oldSwitchOff": "Stop showing it"
 }

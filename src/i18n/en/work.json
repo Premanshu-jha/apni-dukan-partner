@@ -41,5 +41,13 @@
   "shownFirst": "Shown first",
   "failed": "Not sent. Your photo is still here.",
   "tapToChange": "Tap a photo to change it.",
-  "takeOut": "Take it out"
+  "takeOut": "Take it out",
+  "onlySome": {
+    "one": "There is room for {count} more photo. The others weren't added.",
+    "other": "There is room for {count} more photos. The others weren't added."
+  },
+  "chosen": {
+    "one": "{count} photo chosen, not sent yet",
+    "other": "{count} photos chosen, not sent yet"
+  }
 }

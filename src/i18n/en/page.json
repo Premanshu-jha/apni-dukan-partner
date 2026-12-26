@@ -41,7 +41,6 @@
   "noPrice": "Take out the price. Customers see your prices on your page.",
   "checking": "We're checking your words. It takes a moment.",
   "refused": "We can't show this line: {reason} Your old line stays.",
-  "refusedOther": "it names another salon.",
   "takeOff": "Take it off",
   "tapUpTo3": "Tap up to 3.",
   "takeOneOff": "Take one off first.",
@@ -67,7 +66,15 @@
   "nearDoor": "What is near your door?",
   "nearExample": "Opposite the water tank, above the medical shop.",
   "example": "For example:",
-  "withDirections": "Customers see it with the directions",
   "pickReady": "Pick a ready line instead",
-  "leaveBody": "What you changed here isn't saved yet."
+  "leaveBody": "What you changed here isn't saved yet.",
+  "refusedNew": "We can't show this line: {reason}",
+  "womenStopped": "We took “Women staff” off your page. If this is a mistake, write to us.",
+  "offShort": "Women staff is off now, because {name} is switched off.",
+  "photosRefused": {
+    "one": "{count} photo isn't used. See why.",
+    "other": "{count} photos aren't used. See why."
+  },
+  "withAddress": "Customers see it with your address",
+  "open": "Open your page"
 }

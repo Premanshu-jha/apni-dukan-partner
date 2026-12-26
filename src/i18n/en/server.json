@@ -285,7 +285,7 @@
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.",
   "Too many customer pages at once. Wait a few seconds and try again.": "Too many customer pages at once. Wait a few seconds and try again.",
   "Take the photos we sent back again first.": "Take the photos we sent back again first.",
-  "Add 1 photo of the inside of your salon first.": "Add 1 photo of the inside of your salon first.",
+  "Add a photo of the inside of your salon first.": "Add a photo of the inside of your salon first.",
   "Pick your salon's level first.": "Pick your salon's level first.",
   "You don't need a trade licence on Clozest any more. Nothing to add here.": "You don't need a trade licence on Clozest any more. Nothing to add here.",
   "must be one line": "must be one line",
@@ -296,5 +296,17 @@
   "each photo once, and not the front photo again": "this photo is already added. Take a different one",
   "This question is answered already.": "This question is answered already.",
   "No such question.": "No such question.",
-  "Only the salon owner can see this.": "Only the salon owner can see this."
+  "Only the salon owner can see this.": "Only the salon owner can see this.",
+  "at most 3 photos of the inside": "at most 3 photos of the inside",
+  "at least 1 photo of the inside": "at least 1 photo of the inside",
+  "This changed meanwhile. Look at it again, then save.": "This changed meanwhile. Look at it again, then save.",
+  "This is hidden while our team looks at it. You can change it after that.": "This is hidden while our team looks at it. You can change it after that.",
+  "Our team took this off. Please write to us.": "Our team took this off. Please write to us.",
+  "This isn't hidden any more.": "This isn't hidden any more.",
+  "Your own photos and words can't be added right now. Try again later.": "Your own photos and words can't be added right now. Try again later.",
+  "This photo isn't there any more.": "This photo isn't there any more.",
+  "There is nothing to write to us about this photo now.": "There is nothing to write to us about this photo now.",
+  "This picture isn't here any more. Send it again.": "This picture isn't here any more. Send it again.",
+  "No number waits for a code. Choose it again.": "No number waits for a code. Choose it again.",
+  "Enter the landline with its area code, like 040 2345 6789.": "Enter the landline with its area code, like 040 2345 6789."
 }

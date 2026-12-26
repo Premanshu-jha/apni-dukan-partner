@@ -285,7 +285,7 @@
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ಒಂದು ಅಂಗಡಿಯಲ್ಲಿ ಹೆಚ್ಚೆಂದರೆ 10 ಸಹಾಯಕರು ಇರಬಹುದು, ಇನ್ನೂ ಕಾಯುತ್ತಿರುವ ಆಹ್ವಾನಗಳೂ ಸೇರಿ. ಮೊದಲು ಒಬ್ಬರನ್ನು ತೆಗೆಯಿರಿ ಅಥವಾ ಆಹ್ವಾನ ರದ್ದು ಮಾಡಿ.",
   "Too many customer pages at once. Wait a few seconds and try again.": "ಒಂದೇ ಸಲಕ್ಕೆ ತುಂಬಾ ಗ್ರಾಹಕರ ಪೇಜ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ. ಕೆಲವು ಸೆಕೆಂಡ್ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "Take the photos we sent back again first.": "ಮೊದಲು ನಾವು ವಾಪಸ್ ಕಳಿಸಿದ ಫೋಟೋಗಳನ್ನು ಮತ್ತೆ ತೆಗೆಯಿರಿ.",
-  "Add 1 photo of the inside of your salon first.": "ಮೊದಲು ನಿಮ್ಮ ಸಲೂನ್ ಒಳಗಿನ 1 ಫೋಟೋ ಸೇರಿಸಿ.",
+  "Add a photo of the inside of your salon first.": "ಮೊದಲು ನಿಮ್ಮ ಸಲೂನ್ ಒಳಗಿನ 1 ಫೋಟೋ ಸೇರಿಸಿ.",
   "Pick your salon's level first.": "ಮೊದಲು ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಆಯ್ಕೆಮಾಡಿ.",
   "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest ನಲ್ಲಿ ಇನ್ನು ಟ್ರೇಡ್ ಲೈಸೆನ್ಸ್ ಬೇಕಿಲ್ಲ. ಇಲ್ಲಿ ಏನೂ ಸೇರಿಸಬೇಕಿಲ್ಲ.",
   "must be one line": "ಒಂದೇ ಸಾಲು ಇರಬೇಕು",
@@ -296,5 +296,17 @@
   "each photo once, and not the front photo again": "ಈ ಫೋಟೋ ಈಗಾಗಲೇ ಸೇರಿದೆ. ಬೇರೆ ಫೋಟೋ ತೆಗೆಯಿರಿ",
   "This question is answered already.": "ಈ ಪ್ರಶ್ನೆಗೆ ಈಗಾಗಲೇ ಉತ್ತರ ಕೊಟ್ಟಾಗಿದೆ.",
   "No such question.": "ಈ ಪ್ರಶ್ನೆ ಈಗ ಇಲ್ಲ.",
-  "Only the salon owner can see this.": "ಇದನ್ನು ಸಲೂನ್ ಮಾಲೀಕರು ಮಾತ್ರ ನೋಡಬಹುದು."
+  "Only the salon owner can see this.": "ಇದನ್ನು ಸಲೂನ್ ಮಾಲೀಕರು ಮಾತ್ರ ನೋಡಬಹುದು.",
+  "at most 3 photos of the inside": "ಹೆಚ್ಚೆಂದರೆ 3 ಫೋಟೋಗಳು",
+  "at least 1 photo of the inside": "ಕನಿಷ್ಠ 1 ಫೋಟೋ",
+  "This changed meanwhile. Look at it again, then save.": "ಈ ಮಧ್ಯೆ ಇದು ಬದಲಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ನೋಡಿ, ಸೇವ್ ಮಾಡಿ.",
+  "This is hidden while our team looks at it. You can change it after that.": "ನಮ್ಮ ಟೀಮ್ ನೋಡುವವರೆಗೆ ಇದು ಕಾಣುವುದಿಲ್ಲ. ಆಮೇಲೆ ಬದಲಾಯಿಸಬಹುದು.",
+  "Our team took this off. Please write to us.": "ನಮ್ಮ ಟೀಮ್ ಇದನ್ನು ತೆಗೆದಿದೆ. ದಯವಿಟ್ಟು ನಮಗೆ ಬರೆಯಿರಿ.",
+  "This isn't hidden any more.": "ಇದು ಈಗ ಮರೆಯಾಗಿಲ್ಲ.",
+  "Your own photos and words can't be added right now. Try again later.": "ಈಗ ನಿಮ್ಮ ಸ್ವಂತ ಫೋಟೋ ಮತ್ತು ಮಾತುಗಳನ್ನು ಸೇರಿಸಲು ಆಗುವುದಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "This photo isn't there any more.": "ಈ ಫೋಟೋ ಈಗ ಇಲ್ಲ.",
+  "There is nothing to write to us about this photo now.": "ಈ ಫೋಟೋ ಬಗ್ಗೆ ಈಗ ನಮಗೆ ಬರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ.",
+  "This picture isn't here any more. Send it again.": "ಈ ಫೋಟೋ ಈಗ ಇಲ್ಲಿ ಇಲ್ಲ. ಮತ್ತೆ ಕಳುಹಿಸಿ.",
+  "No number waits for a code. Choose it again.": "ಕೋಡ್‌ಗಾಗಿ ಯಾವ ನಂಬರ್ ಕಾಯುತ್ತಿಲ್ಲ. ನಂಬರ್ ಮತ್ತೆ ಆರಿಸಿ.",
+  "Enter the landline with its area code, like 040 2345 6789.": "ಲ್ಯಾಂಡ್‌ಲೈನ್ ಅನ್ನು ಏರಿಯಾ ಕೋಡ್ ಜೊತೆ ಹಾಕಿ, ಉದಾ. 040 2345 6789."
 }

@@ -250,5 +250,7 @@
   "locationAtShopAskKirana": "Stand inside your shop, then tap “{button}”.",
   "locationFar": "Your phone is {distance} from the address you typed. Are you inside your salon?",
   "locationFarKirana": "Your phone is {distance} from the address you typed. Are you inside your shop?",
-  "locationFarYes": "Yes, I'm inside. Keep it"
+  "locationFarYes": "Yes, I'm inside. Keep it",
+  "homeParlour": "Parlours run from home can't join yet.",
+  "homeOwnDoor": "A shop with its own door and board can join, even in the building you live in."
 }

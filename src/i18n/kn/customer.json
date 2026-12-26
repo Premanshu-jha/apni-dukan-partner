@@ -1,0 +1,18 @@
+{
+  "directions": "ದಾರಿ",
+  "share": "ಶೇರ್",
+  "customersLine": "ಗ್ರಾಹಕರು ಹೇಳುವುದು: {tags}",
+  "seeAllServices": "ಎಲ್ಲಾ {count} ಸೇವೆಗಳನ್ನು ನೋಡಿ",
+  "addressPhone": "ವಿಳಾಸ, ಫೋನ್",
+  "phone": "ಸಲೂನ್ ನಂಬರ್",
+  "salonSays": "ಸಲೂನ್ ಹೇಳುವುದು",
+  "whoWorks": "ಇಲ್ಲಿ ಕೆಲಸ ಮಾಡುವವರು",
+  "woman": "ಮಹಿಳೆ",
+  "seeWork": "ಎಲ್ಲಾ {count} ಫೋಟೋ ನೋಡಿ",
+  "save": "ಸೇವ್ ಮಾಡಿ",
+  "openTill": "{time} ವರೆಗೆ ತೆರೆದಿರುತ್ತದೆ",
+  "branchOf": "{count} ಬ್ರ್ಯಾಂಚ್‌ಗಳು",
+  "services": "ಸೇವೆಗಳು",
+  "openingHours": "ತೆರೆದಿರುವ ಸಮಯ",
+  "closed": "ಮುಚ್ಚಿದೆ"
+}

@@ -1,0 +1,18 @@
+{
+  "directions": "रस्ता",
+  "share": "शेअर करा",
+  "customersLine": "ग्राहक सांगतात: {tags}",
+  "seeAllServices": "सगळ्या {count} सर्व्हिसेस पहा",
+  "addressPhone": "पत्ता आणि फोन",
+  "phone": "सलूनचा नंबर",
+  "salonSays": "सलून सांगते",
+  "whoWorks": "इथे काम करणारे",
+  "woman": "महिला",
+  "seeWork": "सगळे {count} फोटो पहा",
+  "save": "सेव्ह करा",
+  "openTill": "{time} पर्यंत उघडे",
+  "branchOf": "{count} शाखा",
+  "services": "सर्व्हिसेस",
+  "openingHours": "उघडण्याच्या वेळा",
+  "closed": "बंद"
+}

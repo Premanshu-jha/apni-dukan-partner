@@ -285,7 +285,7 @@
   "A shop can have up to 10 helpers, counting invitations still waiting. Remove or cancel one first.": "ఒక షాప్‌లో గరిష్ఠంగా 10 హెల్పర్‌లు ఉండొచ్చు, ఇంకా పెండింగ్‌లో ఉన్న ఆహ్వానాలతో కలిపి. ముందు ఒకరిని తీసేయండి లేదా ఆహ్వానం రద్దు చేయండి.",
   "Too many customer pages at once. Wait a few seconds and try again.": "ఒకేసారి చాలా కస్టమర్ పేజీలు ఓపెన్ చేశారు. కొన్ని సెకన్లు ఆగి మళ్లీ ప్రయత్నించండి.",
   "Take the photos we sent back again first.": "ముందు మేము తిరిగి పంపిన ఫోటోలు మళ్ళీ తీయండి.",
-  "Add 1 photo of the inside of your salon first.": "ముందు మీ సెలూన్ లోపలి 1 ఫోటో జోడించండి.",
+  "Add a photo of the inside of your salon first.": "ముందు మీ సెలూన్ లోపలి 1 ఫోటో జోడించండి.",
   "Pick your salon's level first.": "ముందు మీ సెలూన్ లెవెల్ ఎంచుకోండి.",
   "You don't need a trade licence on Clozest any more. Nothing to add here.": "Clozest లో ఇక ట్రేడ్ లైసెన్స్ అవసరం లేదు. ఇక్కడ ఏమీ జోడించాల్సిన పని లేదు.",
   "must be one line": "ఒకే లైన్ ఉండాలి",
@@ -296,5 +296,17 @@
   "each photo once, and not the front photo again": "ఈ ఫోటో ఇప్పటికే యాడ్ అయింది. వేరే ఫోటో తీయండి",
   "This question is answered already.": "ఈ ప్రశ్నకు ఇప్పటికే జవాబు ఇచ్చారు.",
   "No such question.": "ఈ ప్రశ్న ఇప్పుడు లేదు.",
-  "Only the salon owner can see this.": "దీన్ని సెలూన్ ఓనర్ మాత్రమే చూడగలరు."
+  "Only the salon owner can see this.": "దీన్ని సెలూన్ ఓనర్ మాత్రమే చూడగలరు.",
+  "at most 3 photos of the inside": "గరిష్టంగా 3 ఫోటోలు",
+  "at least 1 photo of the inside": "కనీసం 1 ఫోటో",
+  "This changed meanwhile. Look at it again, then save.": "ఈలోగా ఇది మారింది. మళ్లీ ఒకసారి చూసి, సేవ్ చేయండి.",
+  "This is hidden while our team looks at it. You can change it after that.": "మా టీమ్ చూస్తోంది, అప్పటివరకు ఇది కనిపించదు. ఆ తర్వాత మార్చుకోవచ్చు.",
+  "Our team took this off. Please write to us.": "మా టీమ్ దీన్ని తీసేసింది. దయచేసి మాకు రాయండి.",
+  "This isn't hidden any more.": "ఇది ఇప్పుడు దాచి లేదు.",
+  "Your own photos and words can't be added right now. Try again later.": "ఇప్పుడు మీ సొంత ఫోటోలు, మాటలు చేర్చలేరు. తర్వాత మళ్లీ ప్రయత్నించండి.",
+  "This photo isn't there any more.": "ఈ ఫోటో ఇప్పుడు లేదు.",
+  "There is nothing to write to us about this photo now.": "ఈ ఫోటో గురించి ఇప్పుడు మాకు రాయాల్సిన అవసరం లేదు.",
+  "This picture isn't here any more. Send it again.": "ఈ ఫోటో ఇప్పుడు ఇక్కడ లేదు. మళ్లీ పంపండి.",
+  "No number waits for a code. Choose it again.": "కోడ్ కోసం ఏ నంబర్ వేచి లేదు. నంబర్ మళ్లీ ఎంచుకోండి.",
+  "Enter the landline with its area code, like 040 2345 6789.": "ల్యాండ్‌లైన్‌ను ఏరియా కోడ్‌తో ఎంటర్ చేయండి, ఉదా. 040 2345 6789."
 }
