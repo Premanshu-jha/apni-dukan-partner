@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { BrowserContext, Page } from '@playwright/test'
 import type { MockApi } from './mockApi'
 import { expect, languageKept, signedIn, test } from './helpers'
@@ -14,6 +15,7 @@ const rename = async (page: Page, name: string) => {
   await page.getByRole('button', { name: 'Save name' }).click()
 }
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'Is this still the same person?' })
+const anySheet = (page: Page) => page.getByRole('dialog')
 const sent = (api: MockApi) => api.calls.filter((c) => c.method === 'PATCH' && /\/salon\/staff\/[^/]+$/.test(c.path)).map((c) => c.body)
 
 test('a new name for "Woman": asked before it is saved, nothing chosen; "same person" keeps the tick', async ({ page, context, api }) => {
@@ -72,7 +74,7 @@ test('a man a customer asked for by name: asked too, never a word of "Woman" or 
   await expect(sheet(page)).toContainText("This can't be undone.")
   await expect(sheet(page)).not.toContainText(/Woman|\bher\b/)
   // Read with the button itself
-  await expect(sheet(page).getByRole('button', { name: 'Somebody else' })).toHaveAccessibleDescription(/Imran's photo.*can't be undone/)
+  await expect(sheet(page).getByRole('button', { name: 'Somebody else' })).toHaveAccessibleDescription(/can't be undone.*Imran's photo/)
   await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
   await expect(page.getByText('+91 99000 11223')).toHaveCount(0)
@@ -162,11 +164,13 @@ test('"Somebody else": a waiting invitation is cancelled; his own profile: he st
   await rename(page, 'Meena')
   await expect(sheet(page)).toContainText('The invitation to 99000 11223 is cancelled.')
   await expect(sheet(page)).not.toContainText("can't open the salon")
-  api.handedOverMeanwhile = true
+  // Not from today's server any more (404 NO_SHOP instead); the app still has the words
+  const owner = '**/api/v1/salon/staff/st1'
+  await page.route(owner, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 409, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ code: 'SHOP_OWNER', message: 'This person is the owner of the salon now.', details: {} }) }) : r.fallback()))
   await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
   await expect(page.getByRole('alert')).toHaveText('Priya has just become the owner of this salon. Nothing was saved.')
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Meena')
-  api.handedOverMeanwhile = false
+  await page.unroute(owner)
   Object.assign(api.staff[0], { invitedPhone: null, loginPhone: api.user.phone })
   await page.reload()
   await rename(page, 'Meena')
@@ -219,6 +223,107 @@ test('a customer who chose a woman comes to her, the tick is off: asked too; no 
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
   expect(sent(api).at(-1)).toEqual({ version: 5, name: 'Raju', samePerson: false })
 })
+
+test('saved without internet: the name stays, what happened is said, and the page never becomes an error; "Try again" saves it', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.goto('/setup/staff/st1')
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priya')
+  api.offline = true
+  let reads = 0
+  page.on('requestfailed', (r) => { if (r.url().endsWith('/salon/staff')) reads++ })
+  await rename(page, 'Priyaa')
+  await expect(page.getByRole('alert')).toContainText("You're offline or the server can't be reached. Try again.")
+  // The list is read again after a save, three tries: only when they are all over did the page go
+  await expect.poll(() => reads, { timeout: 20_000 }).toBe(3)
+  await page.waitForTimeout(300)
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priyaa')
+  await expect(page.getByRole('alert')).toContainText("You're offline")
+  // Still no internet: the same again, nothing lost
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priyaa')
+  api.offline = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await expect(page.locator('main :focus')).toContainText('Saved.')
+  expect(api.staff[0].name).toBe('Priyaa')
+  expect(sent(api)).toEqual([{ version: 0, name: 'Priyaa' }])
+})
+
+test('"Somebody else" without internet: "Try again" asks again, never sends the old answer by itself', async ({ page, context, api }) => {
+  await live(context, api)
+  api.page.women.ids = ['st1']
+  await page.goto('/setup/staff/st1')
+  await rename(page, 'Meena')
+  api.offline = true
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByRole('alert')).toContainText("You're offline")
+  api.offline = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(sheet(page)).toContainText('Priya → Meena')
+  expect(sent(api)).toEqual([])
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+})
+
+test('"Somebody else": a leave request of the one before is gone from the Salon tab at once', async ({ page, context, api }) => {
+  await live(context, api)
+  Object.assign(api.staff[0], { loginPhone: '9900011223' })
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+  api.growPro.roster.ask('st1', 'Priya', day(3), day(4))
+  await page.goto('/setup')
+  await expect(page.getByRole('link', { name: /1 leave request/ })).toBeVisible()
+  await page.getByRole('link', { name: /^Staff\b/ }).first().click()
+  await page.getByRole('link', { name: /Priya/ }).click()
+  await rename(page, 'Meena')
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  // Back at once: what was read before the new name may not come up again
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page).toHaveURL(/\/setup$/)
+  await expect(page.getByRole('link', { name: /leave request/ })).toHaveCount(0)
+})
+
+test('a booking that asked for Priya and is with Imran: asked for both; a visit that should have begun counts until its end', async ({ page, context, api }) => {
+  await live(context, api)
+  api.staff[1].loginPhone = null
+  const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+  api.addBooking({ startsAt: at(-5), endsAt: at(25), staffId: 'st2', requestedStaffId: 'st1' })
+  for (const [id, name] of [['st1', 'Meena'], ['st2', 'Salman']]) {
+    await page.goto(`/setup/staff/${id}`)
+    await rename(page, name)
+    await expect(sheet(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+  expect(sent(api)).toEqual([])
+})
+
+for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const)
+  for (const height of [440, 640, 740])
+    test(`${lang}, 360 x ${height}, 130% text: "This can't be undone" is in sight wherever "Somebody else" can be tapped`, async ({ page, context, api }) => {
+      await page.setViewportSize({ width: 360, height })
+      await context.addInitScript((l) => {
+        localStorage.setItem('language', l)
+        document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+      }, lang)
+      await signedIn(context, api)
+      api.approvedSalon('OWNER', { category: 'UNISEX_SALON' })
+      api.page.women.ids = ['st1']
+      Object.assign(api.staff[0], { loginPhone: '9900011223' })
+      await page.goto('/setup/staff/st1')
+      await page.locator('#staff-edit-name').fill('Venkatalakshmi Narasimhamurthy')
+      await page.locator('main button').first().click()
+      const words = JSON.parse(readFileSync(`src/i18n/${lang}/setup.json`, 'utf8')) as Record<string, string>
+      const undo = anySheet(page).getByText(words.sameNoUndo)
+      const other = anySheet(page).getByRole('button', { name: words.sameNo })
+      // As the sheet opens, before any scrolling: any part of the button in sight means the whole line is
+      const [line, button] = [(await undo.boundingBox())!, (await other.boundingBox())!]
+      if (button.y < height) expect(line.y + line.height).toBeLessThanOrEqual(height)
+      // And right over it, so it comes into sight first
+      expect(button.y - (line.y + line.height)).toBeGreaterThanOrEqual(0)
+      expect(button.y - (line.y + line.height)).toBeLessThan(24)
+    })
 
 for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const)
   test(`${lang} at 360 px with 130% text: the question and what came of it run past no edge`, async ({ page, context, api }) => {

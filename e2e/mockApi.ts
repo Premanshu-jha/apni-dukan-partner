@@ -1374,6 +1374,7 @@ export class MockApi {
     // The customer chose somebody shown as "Woman" (AppointmentView.choseWoman)
     if (!this.beforeWomanChosen) out.choseWoman = a.choseWoman === true
     else delete out.choseWoman
+    delete out.askedIsGone
     delete out.code
     delete out.createdBy
     delete out.reassignedFrom
@@ -1382,8 +1383,6 @@ export class MockApi {
     return out
   }
 
-  /** The person became the salon's owner a moment ago (409 SHOP_OWNER on "Somebody else") */
-  handedOverMeanwhile = false
   /** A backend from before "Is this still the same person?": no askSamePerson, and samePerson is refused */
   beforeSamePerson = false
   /** A backend from before a woman could be chosen: no such fields */
@@ -1403,9 +1402,18 @@ export class MockApi {
     )
   }
 
-  /** AppointmentStore.askedByName: coming bookings whose customer chose this person by name, or a woman */
+  /**
+   * AppointmentStore.lockAskedByName: bookings not over yet that asked for somebody by name (a woman chosen is a person chosen), and
+   * asked for this one or are with this one. `askedIsGone` (asked_name): whom they asked for isn't there any more.
+   */
   private askedByName(staffId: unknown) {
-    return this.appointments.filter((a) => a.staffId === staffId && (a.requestedStaffId === staffId || a.choseWoman === true) && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) > Date.now())
+    return this.appointments.filter(
+      (a) =>
+        (a.requestedStaffId != null || a.choseWoman === true || a.askedIsGone === true) &&
+        a.status === 'CONFIRMED' &&
+        Date.parse(a.endsAt as string) > Date.now() &&
+        (a.staffId === staffId || a.requestedStaffId === staffId),
+    )
   }
   /** SalonSetupService.requireRoomForStaff: at most 50 active barbers. */
   private noRoomForStaff() {
@@ -3076,7 +3084,6 @@ export class MockApi {
           return fail(409, 'STAFF_HAS_BOOKINGS', 'He has bookings coming up. Move or cancel them first.')
         }
         if (body.active === true && !s.active && this.noRoomForStaff()) return fail(409, 'TOO_MANY_STAFF', 'A salon can have up to 50 active barbers. Switch off ones who have left.')
-        if (this.handedOverMeanwhile && body.samePerson === false) return fail(409, 'SHOP_OWNER', 'This person is the owner of the salon now.')
         // Another name (not only spaces, small and capital letters): somebody else, unless he says it is the same person (samePerson)
         if (this.beforeSamePerson && body.samePerson !== undefined) return fail(400, 'UNKNOWN_FIELD', "'samePerson' is not a field of this request", { field: 'samePerson' })
         const another = body.name !== undefined && letters(body.name) !== letters(s.name) && body.samePerson !== true
@@ -3095,7 +3102,10 @@ export class MockApi {
           this.shopInvites = this.shopInvites.filter((v) => v.staffId !== s.id)
         }
         if (another && body.samePerson === false) Object.assign(s, { photoFileId: null, bestAt: [] })
-        for (const a of theirs) Object.assign(a, { requestedStaffId: null })
+        // SalonSetupService.updateStaff: a leave request of the one before is closed
+        if (another && body.samePerson === false) this.growPro.roster.closeOf(s.id as string)
+        // Whom they asked for is gone; a booking that asked for somebody else, given to this one, still asks for that one
+        for (const a of theirs) if (body.samePerson !== true && a.requestedStaffId === s.id) Object.assign(a, { requestedStaffId: null, askedIsGone: true })
         if (body.name !== undefined) s.name = body.name
         // Switched off, a barber's sign-in, membership and waiting invitation go (not the owner's own:
         // SalonSetupService.unlink)
