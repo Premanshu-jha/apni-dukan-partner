@@ -38,8 +38,8 @@ async function headersOf(path) {
   check(directive('object-src') === "object-src 'none'", `${path}: object-src is "${directive('object-src')}"`)
   check(directive('worker-src') === "worker-src 'self'", `${path}: worker-src is "${directive('worker-src')}"`)
   check(!csp.includes('unsafe-eval'), `${path}: CSP allows eval`)
-  // The location pin's map tiles (OpenStreetMap's, the build sets no VITE_MAP_TILES)
-  check(directive('img-src').includes('https://tile.openstreetmap.org'), `${path}: img-src is "${directive('img-src')}"`)
+  // Google's map hosts only come with a map key (this build has none), and no map tiles of anybody
+  check(!/googleapis|gstatic|openstreetmap/.test(csp), `${path}: the policy opens to a map without a key: "${csp}"`)
   const maxAge = Number(/max-age=(\d+)/.exec(h('strict-transport-security'))?.[1] ?? 0)
   check(maxAge >= 31536000, `${path}: Strict-Transport-Security is "${h('strict-transport-security')}"`)
   check(h('referrer-policy') === 'strict-origin-when-cross-origin', `${path}: Referrer-Policy is "${h('referrer-policy')}"`)

@@ -8,6 +8,13 @@ export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as st
  */
 export const CUSTOMER_APP_ON_PLAY = import.meta.env.VITE_CUSTOMER_APP_ON_PLAY === 'true'
 
+/**
+ * Google's key for the map on the screen (the Maps JavaScript API), the same setting as in the customer app. Public: every map on the web
+ * carries its own, so it is limited at Google (our address, this one service, a daily quota). Empty = no map: the salon's place is set by
+ * standing at its door.
+ */
+export const GOOGLE_MAPS_KEY = (import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined) || ''
+
 /** Where salon partners write for help. */
 export const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || 'support@clozest.in'
 
