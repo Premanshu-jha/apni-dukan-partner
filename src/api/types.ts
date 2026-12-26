@@ -599,7 +599,7 @@ export interface Staff {
   bestAt?: string[]
   /** Customers see "Woman" under this name (missing from an older backend) */
   woman?: boolean
-  /** Customers see "Woman" under this name, or one with a coming booking asked for this person by name: ask before another name is saved (missing from an older backend, which refuses the answer) */
+  /** Customers see "Woman" under this name, one with a coming booking asked for this person by name, or somebody signs in (or is invited) with it: the server's rule, never the app's. Ask before another name is saved (missing from an older backend, which refuses the answer) */
   askSamePerson?: boolean
   /** Of a save: customers saw "Woman" under this name and don't any more */
   womanTickEnded?: boolean

@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
-import { setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { salonKeys, setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { refreshLeave } from '../../api/roster'
 import { pageKey } from '../../api/salonPage'
 import { salonShifts } from '../../lib/salonHours'
 import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
@@ -80,8 +81,8 @@ function useSaver() {
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
-  /** `refused`: this change's own words for a refusal, if it has any. */
-  async function run(call: () => Promise<unknown>, message = t('setup.saved'), refused?: (e: unknown) => string | null) {
+  /** `refused`: this change's own words for a refusal, if it has any; false: nothing to say, the change goes on by itself. */
+  async function run(call: () => Promise<unknown>, message = t('setup.saved'), refused?: (e: unknown) => string | false | null) {
     setBusy(true)
     setError(null)
     setSaved(null)
@@ -90,9 +91,8 @@ function useSaver() {
       await call()
       setSaved(message)
     } catch (e) {
-      setError(
-        isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : (refused?.(e) ?? explain(e)),
-      )
+      const own = refused?.(e) ?? null
+      setError(own === false ? null : (own ?? (isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))))
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
         const list = e.details.appointments
         setInTheWay(Array.isArray(list) ? (list as InTheWay[]) : [])
@@ -204,24 +204,43 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const another = letters(typed) !== letters(s.name)
   const myPhone = useSession((x) => x.user?.phone ?? null)
   const own = myPhone !== null && s.loginPhone === myPhone
-  const saveName = (samePerson?: boolean) => {
+  const saveName = async (samePerson?: boolean) => {
     setEnded(null)
     setToInvite(null)
-    return run(
+    // The question became due since this screen was read (a booking by name came in): nothing was saved, and it is asked now.
+    // Only for a save without an answer, so it can't go round
+    const due = (e: unknown) => samePerson === undefined && isApiError(e, 'SAME_PERSON_NEEDED')
+    let ask = false
+    await run(
       async () => {
-        const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) })
+        const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) }).catch(async (e: unknown) => {
+          if (due(e)) {
+            // What the question says of this profile has to be as it is now: when that can't be read, its error is said and nothing asked
+            await qc.cancelQueries({ queryKey: salonKeys.staff })
+            qc.setQueryData(salonKeys.staff, await setupApi.staff())
+          }
+          throw e
+        })
         if (now.womanTickEnded) setEnded(now.name)
         if (samePerson === false) {
           if (!now.loginPhone && !now.invitedPhone) setToInvite(now.name)
           // The sign-in or the invitation of the one before is gone: also from Team and the waiting invitations
           void qc.invalidateQueries({ queryKey: shopKeys.invites })
+          refreshLeave(qc)   // and a leave request of theirs that waited
         }
         void qc.invalidateQueries({ queryKey: pageKey })
       },
       undefined,
-      // A hand-over at the same moment
-      (e) => (isApiError(e, 'SHOP_OWNER') ? t('setup.ownerNow', { name: s.name }) : null),
+      (e) => {
+        if (due(e)) {
+          ask = true
+          return false
+        }
+        // A hand-over at the same moment
+        return isApiError(e, 'SHOP_OWNER') ? t('setup.ownerNow', { name: s.name }) : null
+      },
     )
+    if (ask) setAsking(true)
   }
   const answer = async (samePerson: boolean) => {
     setAsking(false)
@@ -274,7 +293,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
 }
 
 /**
- * Another name for somebody customers see as "Woman", or whom a customer with a coming booking asked for by name: corrected, or another
+ * Another name where the server says it matters who it is (`askSamePerson`, or 409 SAME_PERSON_NEEDED): corrected, or another
  * person? Asked before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
  * Under "Somebody else" stands everything that then happens, for this profile: a man's never speaks of "Woman", and the sign-in only
  * when there is one.
