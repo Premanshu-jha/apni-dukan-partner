@@ -8,7 +8,7 @@ import type { Shop, ShopRole } from '../../api/types'
 import { ErrorBanner, ErrorState, Page } from '../../components/ui'
 import { ShopContext } from '../../api/shop'
 import { useSession } from '../../store/session'
-import { EARLY_HOWTOS, HOWTOS, KIRANA_HOWTOS, howToFor, matches, noBookings } from './howto'
+import { EARLY_HOWTOS, HOWTOS, KIRANA_HOWTOS, howToFor, matches, noBookings, untilTheyCanBook } from './howto'
 import { AskedHere, HowToAnswers } from './HowTo'
 import { BUSINESS, planPrice } from '../../lib/business'
 import { isApp } from '../../lib/platform'
@@ -124,7 +124,8 @@ describe('the how-to answers', () => {
   const shop = (myRole: ShopRole, status: Shop['status'] = 'APPROVED', type: Shop['type'] = 'SALON') => ({ myRole, status, type, name: 'Style Studio' }) as Shop
 
   it('every answer has its question and answer, and every button name it uses is a real text with a blank for it', () => {
-    for (const h of [...HOWTOS, ...EARLY_HOWTOS, ...KIRANA_HOWTOS, noBookings(false), noBookings(true)]) {
+    for (const h of [...HOWTOS, ...EARLY_HOWTOS, ...KIRANA_HOWTOS, noBookings(false), noBookings(true), ...[...HOWTOS, ...EARLY_HOWTOS].map((x) => untilTheyCanBook(x, false)),
+      ...howToFor({ ...shop('OWNER', 'PENDING_VISIT'), addressLocked: true } as Shop)]) {
       expect(en[`${h.id}Q`], h.id).toBeTruthy()
       const answer = en[`${h.answer ?? h.id}A`]
       expect(answer, h.id).toBeTruthy()
@@ -167,10 +168,21 @@ describe('the how-to answers', () => {
     expect(ids('BARBER').filter((id) => [...FIRST_WEEK, 'whenApproved'].includes(id))).toEqual([])
   })
 
-  it('no bookings yet: until our customers\' app is on Google Play it says that nobody can book, never "a few days"', () => {
-    expect(en[`${noBookings(false).answer}A`]).toContain("Customers can't book yet: that opens with our Android app.")
+  it('no bookings yet: until our customers\' app is on Google Play it says that nobody can book, never how long it takes', () => {
+    expect(en[`${noBookings(false).answer}A`]).toContain('Customers can book once our Android app is out.')
     expect(noBookings(true).answer).toBeUndefined()
-    expect(en.noBookingsA).toContain('can take a few days')
+    expect(en.noBookingsA).toContain('can take time')
+  })
+
+  it('sharing, and what happens after sending: without "and then customers can book you" until they can', () => {
+    for (const [id, list] of [['share', HOWTOS], ['regAfter', EARLY_HOWTOS]] as const) {
+      const h = list.find((x) => x.id === id)!
+      expect(en[`${untilTheyCanBook(h, false).answer}A`]).not.toMatch(/book/i)
+      expect(untilTheyCanBook(h, true)).toBe(h)
+    }
+    // As this build has them (not on Google Play yet)
+    expect(howToFor(shop('OWNER')).find((h) => h.id === 'share')!.answer).toBe('shareSoon')
+    expect(howToFor(null).find((h) => h.id === 'regAfter')!.answer).toBe('regAfterSoon')
   })
 
   it('the plans and prices in "Must I pay for Clozest Pro?" are those of the plans, and the free days those of the policy', () => {

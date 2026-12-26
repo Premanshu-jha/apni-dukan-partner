@@ -1,7 +1,9 @@
-import type { Shop, ShopRole } from '../../api/types'
+import type { Shop, ShopRole, SubscriptionView } from '../../api/types'
 import { BUSINESS, planPrice } from '../../lib/business'
 import { CUSTOMER_APP_ON_PLAY, kiranaOn } from '../../lib/config'
 import { isApp } from '../../lib/platform'
+import { planHas } from '../subscription/features'
+import { payByDay, whatEnded } from '../subscription/text'
 
 /**
  * The how-to answers on the help page: what salon people ask most, each answered in 1–3 plain sentences with the
@@ -29,6 +31,8 @@ export interface HowTo {
   numbers?: Record<string, string>
   /** Another answer to the same question: its text's id (`<answer>A`) */
   answer?: string
+  /** Another screen's own sentence as the answer (its key and what fills it), where that says it for this salon */
+  says?: { key: string; fill?: Record<string, string> }
   /** Words people still search with that the answer no longer says (not shown) */
   find?: string
 }
@@ -191,11 +195,11 @@ export function targetOf(h: HowTo, role: ShopRole): string {
  * Whether the how-to answers fit this person: a salon past registration (the guard PastRegistration in guards.tsx:
  * the owner once it is submitted, everyone else once it is approved). Before that, the early answers: registering for
  * the owner of a draft, joining for a helper or barber waiting, both for someone with no shop yet (null). A kirana's
- * people have their own screens.
+ * people have their own screens. `sub`: the salon's subscription, for the answers that depend on it (not read: what holds for every salon).
  */
-export function howToFor(shop: Shop | null | undefined): readonly HowTo[] {
+export function howToFor(shop: Shop | null | undefined, sub?: SubscriptionView | null): readonly HowTo[] {
   // No shop: nothing to leave yet
-  if (shop === null) return EARLY_HOWTOS.filter((h) => h.id !== 'joinWrong')
+  if (shop === null) return EARLY_HOWTOS.filter((h) => h.id !== 'joinWrong').map((h) => untilTheyCanBook(h))
   if (!shop || shop.status === 'CLOSED') return []
   // A kirana's people from the day its counter works (submitted: the owner and helpers bill from then)
   if (shop.type === 'KIRANA') {
@@ -203,15 +207,34 @@ export function howToFor(shop: Shop | null | undefined): readonly HowTo[] {
   }
   if (shop.type !== 'SALON') return []
   const past = shop.myRole === 'OWNER' ? shop.status !== 'DRAFT' : shop.status === 'APPROVED' || shop.status === 'SUSPENDED'
-  if (!past) return EARLY_HOWTOS.filter((h) => h.group === (shop.myRole === 'OWNER' ? 'registering' : 'joining'))
+  if (!past) return EARLY_HOWTOS.filter((h) => h.group === (shop.myRole === 'OWNER' ? 'registering' : 'joining')).map((h) => untilTheyCanBook(h))
   return HOWTOS.filter((h) => h.roles.includes(shop.myRole) && (h.id !== 'whenApproved' || shop.status === 'PENDING_VISIT'))
-    .map((h) => (h.id === 'noBookings' ? noBookings() : h)).map(inThisApp).map((h) => forRole(h, shop.myRole))
+    .map((h) => (h.id === 'noBookings' ? noBookings() : untilTheyCanBook(h))).map((h) => forThisSalon(h, shop, sub)).map(inThisApp).map((h) => forRole(h, shop.myRole))
 }
 
 /** Until our customers' app is on Google Play nobody can book: said so, never "it can take a few days". */
 export function noBookings(canBook: boolean = CUSTOMER_APP_ON_PLAY): HowTo {
   const h = HOWTOS.find((x) => x.id === 'noBookings')!
   return canBook ? h : { ...h, answer: 'noBookingsSoon', words: { salon: TAB_SALON, share: 'share.moreLink' } }
+}
+
+/** The same for the answers that end with "and then customers can book you": without that sentence until they can. */
+export function untilTheyCanBook(h: HowTo, canBook: boolean = CUSTOMER_APP_ON_PLAY): HowTo {
+  return !canBook && (h.id === 'share' || h.id === 'regAfter') ? { ...h, answer: `${h.id}Soon` } : h
+}
+
+/** The answers that depend on where this salon stands: approved before, its plan, its payment. */
+function forThisSalon(h: HowTo, shop: Shop, sub?: SubscriptionView | null): HowTo {
+  // Approved once, then suspended, and waiting again: the free days were given with the first approval and don't come twice
+  if (h.id === 'whenApproved' && shop.addressLocked) return { ...h, answer: 'whenApprovedAgain', numbers: undefined }
+  // Without Pro there is no Loyalty in the Salon tab: a reward is one earned before, and only the offers can be looked at
+  if (h.id === 'whyHalf' && !planHas(sub?.plans?.plan, 'LOYALTY')) return { ...h, answer: 'whyHalfLater', to: '/salon/offers', words: { after: 'loyalty.afterPro' } }
+  // The three days run, or are over: what Subscription itself says, not the rule
+  if (h.id === 'notPaying' && sub && (sub.state === 'GRACE' || sub.state === 'HIDDEN')) {
+    if (!sub.enforced) return { ...h, says: { key: 'subscription.gracePlease', fill: { what: whatEnded(sub) } } }
+    return { ...h, says: sub.state === 'HIDDEN' ? { key: 'subscription.hiddenUntilPaid' } : { key: 'subscription.gracePayBy', fill: { what: whatEnded(sub), day: payByDay(sub) } } }
+  }
+  return h
 }
 
 /** A barber has no Salon tab: his salon's link to share is on his You tab. */

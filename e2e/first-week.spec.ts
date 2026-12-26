@@ -61,12 +61,82 @@ test('waiting for our team: "When will my salon be approved?", answered on the s
   await expect(page.getByText("We can't promise a time; you get a notification here when it's done. Your 30 free days start only then.")).toBeVisible()
 })
 
+test('suspended once, and waiting for our team again: no word of free days that come only once', async ({ page, context, api }) => {
+  await live(context, api, { status: 'PENDING_VISIT', addressLocked: true })
+  api.subscription!.trialEndsAt = new Date(Date.now() - 40 * 86_400_000).toISOString()
+  await page.goto('/salon/day')
+  await question(page, 'When will my salon be approved?').click()
+  await expect(page.getByText("We can't promise a time; you get a notification here when it's done.")).toBeVisible()
+  await expect(page.getByText('free days start')).toHaveCount(0)
+  await page.goto('/help')
+  await question(page, 'When will my salon be approved?').click()
+  await expect(page.getByText("We can't promise a time;")).toBeVisible()
+  await expect(page.getByText('free days start')).toHaveCount(0)
+})
+
+test('after Pro: "Why did a customer pay half" sends nobody to a Loyalty that isn\'t there', async ({ page, context, api }) => {
+  await live(context, api)
+  const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+  api.addBooking({ id: 'half', startsAt: at(5), endsAt: at(35), staffId: 'st1', customerName: 'Kiran', services: [{ serviceId: 'v1', name: 'Haircut', durationMinutes: 30, priceIsFrom: false, pricePaise: 7_500, listPricePaise: 15_000, pricedAs: 'LOYALTY' }] })
+  for (const plan of ['START', 'GROW'] as const) {
+    api.onPlan(plan)
+    await page.goto('/salon/day?open=half')
+    await question(page, 'Why did a customer pay half, or less than my price?').click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toContainText('It was your loyalty reward or your own offer. If your salon leaves Pro (also when the free trial ends), rewards customers have earned can be used for 30 days, then end.')
+    await expect(sheet).not.toContainText('both are in')
+    await sheet.getByRole('link', { name: /^Take me there: Why did/ }).click()
+    await expect(page).toHaveURL(/\/salon\/offers$/)
+  }
+})
+
+test('Help on not paying: in the three days the day itself, hidden: what is so now, never "3 more days"', async ({ page, context, api }) => {
+  await live(context, api)
+  const DAY = 86_400_000
+  const ask = async (ago: number) => {
+    api.subscription!.trialEndsAt = new Date(Date.now() - ago * DAY).toISOString()
+    await page.goto('/help')
+    await question(page, "What if I don't pay when the free days are over?").click()
+  }
+  await ask(1)
+  await expect(page.getByText(/^Your free trial has ended\. Pay by .+, or customers won't find your salon from the next day\.$/)).toBeVisible()
+  await expect(page.getByText('3 more days to pay')).toHaveCount(0)
+  await ask(5)
+  await expect(page.getByText("Customers can't find your salon on Clozest and it takes no new online bookings until it's paid. Bookings already made stay.")).toBeVisible()
+  await expect(page.getByText('3 more days to pay')).toHaveCount(0)
+  // On Subscription neither is asked any more: it says itself how things are
+  await page.goto('/subscription')
+  await expect(page.getByText("Customers can't find your salon").first()).toBeVisible()
+  await expect(question(page, "What if I don't pay")).toHaveCount(0)
+  await expect(question(page, 'Must I pay')).toHaveCount(0)
+})
+
+test('a needed setup step open: no "No bookings yet", the step says what stops them', async ({ page, context, api }) => {
+  await live(context, api)
+  api.staff.forEach((s) => (s.hours = []))
+  await page.goto('/salon/day')
+  await expect(page.getByRole('progressbar')).toBeVisible()
+  await expect(page.getByText('Nothing booked today yet.')).toBeVisible()
+  await expect(question(page, 'No bookings yet.')).toHaveCount(0)
+})
+
+test('"Do I get my money from Clozest?" stands on a booking in the free trial only', async ({ page, context, api }) => {
+  await live(context, api)
+  const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+  api.addBooking({ id: 'full', startsAt: at(40), endsAt: at(70), staffId: 'st1', customerName: 'Suresh' })
+  api.onPlan('PRO')
+  await page.goto('/salon/day?open=full')
+  await expect(page.getByRole('dialog')).toContainText('Suresh')
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true })).toBeVisible()
+  await expect(question(page, 'Do I get my money')).toHaveCount(0)
+})
+
 test('an empty day in the free trial: "No bookings yet. Is something wrong?"; not once he pays', async ({ page, context, api }) => {
   await live(context, api)
   await page.goto('/salon/day')
   await question(page, 'No bookings yet. Is something wrong?').click()
   // This build is from before our customers' app is on Google Play
-  await expect(page.getByText("Customers can't book yet: that opens with our Android app.")).toBeVisible()
+  await expect(page.getByText("Customers can book once our Android app is out.")).toBeVisible()
   await page.getByRole('link', { name: /^Take me there: No bookings yet/ }).click()
   await expect(page).toHaveURL(/\/salon\/share$/)
   api.onPlan('START')

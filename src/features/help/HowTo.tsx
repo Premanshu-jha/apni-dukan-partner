@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useShop } from '../../api/shop'
+import { useSubscription } from '../../api/subscription'
 import type { Shop } from '../../api/types'
 import { inEnglish, language, t, useT } from '../../i18n'
 import { GROUPS, howToFor, matches, targetOf, type HowTo } from './howto'
@@ -8,13 +9,15 @@ import { LineIcon } from '../../components/LineIcon'
 
 /**
  * "How do I…?": the answers for this person's role, grouped, with a search box that narrows them as they type. Opened
- * from a screen (`from`), that screen's answers come first. Nothing is fetched: the texts are in the language files.
+ * from a screen (`from`), that screen's answers come first. The texts are in the language files; only the salon's subscription is read,
+ * for the two answers that depend on it.
  */
 export function HowToAnswers({ shop, from, onAsk }: { shop: Shop | null; from: string | null; onAsk: (query: string) => void }) {
   const t = useT()
   const searchId = useId()
   const [query, setQuery] = useState('')
-  const list = useMemo(() => howToFor(shop), [shop])
+  const sub = useSubscription(false, shop?.type === 'SALON' && shop.status !== 'DRAFT' && shop.status !== 'CLOSED').data
+  const list = useMemo(() => howToFor(shop, sub), [shop, sub])
   // No shop yet (the start screen): the early answers, whose screens are the same for everyone
   const role = shop?.myRole ?? 'OWNER'
   const name = shop?.name ?? ''
@@ -110,6 +113,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 /** The answer, with each button's name as that screen shows it in this language (or in English, for the search). */
 function answerOf(h: HowTo, salonName: string, english = false): string {
   const say = english ? inEnglish : t
+  if (h.says) return say(h.says.key, h.says.fill)
   const words = Object.fromEntries(Object.entries(h.words ?? {}).map(([blank, key]) => [blank, say(key, { name: salonName })]))
   return say(`howto.${h.answer ?? h.id}A`, { ...h.numbers, ...words })
 }
@@ -121,7 +125,8 @@ function answerOf(h: HowTo, salonName: string, english = false): string {
 export function AskedHere({ ids }: { ids: readonly string[] }) {
   const shop = useShop()
   const { pathname } = useLocation()
-  const items = howToFor(shop).filter((h) => ids.includes(h.id))
+  const sub = useSubscription(false, ids.includes('whyHalf') || ids.includes('notPaying')).data
+  const items = howToFor(shop, sub).filter((h) => ids.includes(h.id))
   return items.length > 0 && <Answers items={items} shop={shop} here={pathname} />
 }
 
