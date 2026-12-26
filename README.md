@@ -948,7 +948,7 @@ and keeps whatever was typed.
 
 ## Changelog
 
-### Unreleased — Padma's last walk (27 December 2026; the backend goes live first, `0cece25b` and the commit after it with `SAME_PERSON_NEEDED`)
+### Unreleased — Padma's last walk (27 December 2026; the backend goes live first, `9f7b3183` or later)
 
 - **The day of approval says what loyalty gives** (`share/ApprovedCard.tsx`): the server's rule in one line, with "Change". The rule itself is as it was.
 - **"Somebody else"** (`setup/StaffDetail.tsx`) says all that then happens, for a man and for a woman: who is told, the photo and "Best at", the sign-in or the waiting invitation, and that it can't be undone. Then "Invite {name}". Only spaces or capitals changed: not asked. 409 `SHOP_OWNER`: nothing was saved. When to ask is the server's (`askSamePerson`, now also for a profile with a sign-in or an invitation); 409 `SAME_PERSON_NEEDED` turns the save into the question, with the profile read again and what he typed kept.

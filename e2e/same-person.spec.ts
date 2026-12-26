@@ -127,6 +127,33 @@ test('a booking by name came in after the screen was read: the save becomes the 
   expect(sent(api)).toEqual([{ version: 0, name: 'Priyaa' }, { version: 0, name: 'Priyaa' }, { version: 0, name: 'Priyaa', samePerson: true }])
 })
 
+test('refused for want of an answer, and nobody asked for by name when it is read again: asked all the same', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.goto('/setup/staff/st1')
+  let first = true
+  await page.route('**/api/v1/salon/staff/st1', (r) => {
+    if (r.request().method() !== 'PATCH' || !first) return r.fallback()
+    first = false
+    return r.fulfill({ status: 409, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ code: 'SAME_PERSON_NEEDED', message: 'Is this still the same person, or somebody else now?', details: {} }) })
+  })
+  await rename(page, 'Priyaa')
+  await sheet(page).getByRole('button', { name: 'Same person, I corrected the name' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  expect(sent(api)).toEqual([{ version: 0, name: 'Priyaa', samePerson: true }])
+})
+
+for (const what of ['a new name', 'Remove'] as const)
+  test(`${what}, the salon handed over a moment ago (404 NO_SHOP): to the start, as everybody without a salon`, async ({ page, context, api }) => {
+    await live(context, api)
+    await page.goto('/setup/staff/st1')
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priya')
+    if (what === 'Remove') await page.getByRole('button', { name: 'Remove from staff' }).click()
+    api.shop = null
+    if (what === 'Remove') await page.getByRole('button', { name: 'Remove Priya' }).click()
+    else await rename(page, 'Priyaa')
+    await expect(page).toHaveURL(/\/start$/)
+  })
+
 test('"Somebody else": a waiting invitation is cancelled; his own profile: he stays the owner; he became the owner meanwhile: nothing saved', async ({ page, context, api }) => {
   await live(context, api)
   api.page.women.ids = ['st1']
