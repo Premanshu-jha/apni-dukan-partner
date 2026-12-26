@@ -72,7 +72,7 @@ Card: name 1.625rem, kept time 1.125rem semibold, both buttons 56 high. The word
 Two `Choice` rows, then today's `Field` and `CodeInput`. The code checks itself at the sixth digit. Save comes back when the number is confirmed or is a landline.
 
 ### P11, P12. Share, QR, poster, Google · `share/SharePage.tsx`, `share/poster.ts` · `src/screens/share.tsx`, `src/poster.ts`
-QR card 328 wide at 360, error correction Q. Keep the screen awake while it shows. `src/poster.ts` is today's file with the new layout, ready to copy (its tests need the new fields). **P12's Google words** come from Google's help page (read 26 Dec, a copy of 12 Dec); Tanvi checks them on a phone before this is built.
+QR card 328 wide at 360, error correction Q. Keep the screen awake while it shows. The poster's buttons are drawn as in the Play Store app; on the website they stay Download and Print, as today. `src/poster.ts` is today's file with the new layout, ready to copy (its tests need the new fields). **P12's Google words** come from Google's help page (read 26 Dec, a copy of 12 Dec); Tanvi checks them on a phone before this is built.
 
 ### P1, P2, P5 · `shop/Start.tsx`, `RegisterReady.tsx`, `SalonKind.tsx`, `Home.tsx`, `guide/SetupChecklist.tsx` · `src/screens/sign.tsx`
 P5: staff first (filled icon); when done, the filled icon moves to "Tell customers about your salon". The QR step leaves the list once "Show my QR" was tapped.
