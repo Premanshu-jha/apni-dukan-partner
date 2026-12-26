@@ -5,6 +5,7 @@ import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
 import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
+import { PriceGroups } from './priceGroupMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -159,9 +160,14 @@ export const CATALOG = [
   { name: 'Clean shave', durationMinutes: 20, returnAfterDays: 7 },
   { name: 'Hair wash', durationMinutes: 15, returnAfterDays: 0 },
   { name: 'Facial', durationMinutes: 45, returnAfterDays: 30 },
+  // Those a price group counts and the list has since price groups ("Women's haircut" is in it too)
+  { name: 'Eyebrow threading', durationMinutes: 15, returnAfterDays: 14 },
+  { name: 'Face clean-up', durationMinutes: 30, returnAfterDays: 21 },
+  { name: 'Body massage, 60 minutes', durationMinutes: 60, returnAfterDays: 30 },
   // Part B's four (priceIsFrom); the backend orders the list by the salon's kind
   { name: 'Make-up', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
   { name: 'Bridal make-up', durationMinutes: 180, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Bridal trial', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: false },
   { name: 'Mehendi', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
   { name: 'Saree draping', durationMinutes: 30, returnAfterDays: 0, priceIsFrom: false },
 ]
@@ -740,19 +746,28 @@ export class MockApi {
   }
 
   /**
-   * ShopService.pickLevel on create and PATCH: an ordinary level is the salon's at once (a waiting ask is taken back,
-   * the names cleared); a brand level waits for our team with both names (400 naming the one missing). A kirana's: ignored.
+   * ShopService.pickLevel on create and PATCH. Without a level (the app since price groups): the brand's and the branch's
+   * names ask for a brand, kept inside as the level CITY_BRAND; a blank brandName says the salon is of none. 400 naming the
+   * name that is missing. A level still works, for older apps. A kirana's: ignored.
    */
   private levelChange(body: Json): Json | { error: Json } {
-    if (body.level === undefined) return {}
-    const brand = body.level === 'CITY_BRAND' || body.level === 'BIG_BRAND'
-    if (!['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND'].includes(String(body.level))) return { error: { level: 'must be one of NEIGHBOURHOOD, PREMIUM, CITY_BRAND, BIG_BRAND' } }
-    if (!brand) return { level: body.level, levelRequested: null, brandName: null, branchName: null }
-    const name = typeof body.brandName === 'string' ? body.brandName.trim() : ''
-    const branch = typeof body.branchName === 'string' ? body.branchName.trim() : ''
+    const now: Json = this.shop ?? {}
+    const isBrand = (l: unknown) => l === 'CITY_BRAND' || l === 'BIG_BRAND'
+    if (body.level != null && !['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND'].includes(String(body.level))) return { error: { level: 'must be one of NEIGHBOURHOOD, PREMIUM, CITY_BRAND, BIG_BRAND' } }
+    if (body.level == null && typeof body.brandName === 'string' && !body.brandName.trim()) {
+      return { ...(isBrand(now.level) ? { level: null } : {}), levelRequested: null, brandName: null, branchName: null }
+    }
+    const asksBrand = body.level == null && body.brandName != null && !isBrand(now.level) && !now.levelRequested
+    const wanted = body.level ?? (asksBrand ? 'CITY_BRAND' : null)
+    const level = wanted ?? now.levelRequested ?? now.level ?? null
+    if (level === null || (body.level == null && body.brandName == null && body.branchName == null)) return {}
+    if (!isBrand(level)) return wanted ? { level, levelRequested: null, brandName: null, branchName: null } : {}
+    const text = (typed: unknown, had: unknown) => String(typed ?? had ?? '').trim()
+    const name = text(body.brandName, now.brandName)
+    const branch = text(body.branchName, now.branchName)
     if (name.length < 2 || name.length > 60) return { error: { brandName: 'needed with a brand level' } }
     if (branch.length < 2 || branch.length > 60) return { error: { branchName: 'needed with a brand level' } }
-    return { levelRequested: body.level, brandName: name, branchName: branch }
+    return { levelRequested: level === now.level ? null : level, brandName: name, branchName: branch }
   }
 
   private editLocked(): boolean {
@@ -2270,9 +2285,8 @@ export class MockApi {
         const missing: Json = {}
         if (!this.services.some((s) => s.active)) missing.services = 'add the services the salon offers'
         if (!this.hours.length) missing.hours = "set the salon's opening hours"
-        if (this.shop.category && !this.shop.level && !this.shop.levelRequested) missing.level = "pick the salon's level"
         if (Object.keys(missing).length) {
-          return fail(409, 'REGISTRATION_INCOMPLETE', missing.services || missing.hours ? "Add the salon's services and its opening hours first." : "Pick your salon's level first.", missing)
+          return fail(409, 'REGISTRATION_INCOMPLETE', "Add the salon's services and its opening hours first.", missing)
         }
       }
       this.shop = { ...this.shop, status: 'PENDING_VISIT', statusReason: null, statusReasonCodes: [], version: (this.shop.version as number) + 1 }
@@ -2531,6 +2545,8 @@ export class MockApi {
     const notAllowed = () => fail(403, 'NOT_ALLOWED', "You can't do this.")
 
     if (p === '/salon/services' && method === 'GET') return ok(200, this.services)
+    const price = this.priceGroups.call(method, p, body as Json | undefined, this.role)
+    if (price) return price.error ? fail(price.status, ...price.error) : ok(price.status, price.body)
     if (p === '/salon/service-catalog' && method === 'GET') return ok(200, CATALOG)
     if (p === '/salon/services/batch' && method === 'POST') {
       if (!owner) return ownerOnly()
@@ -2562,6 +2578,7 @@ export class MockApi {
       const next = Math.max(-1, ...this.services.map((s) => s.sortOrder as number)) + 1
       const added = list.map((s, i) => ({ id: `v${++this.n}`, active: true, sortOrder: next + i, version: 0, priceIsFrom: false, returnAfterDays: 14, ...s }))
       this.services.push(...added)
+      this.priceGroups.changed()
       return ok(201, added)
     }
     if (p === '/salon/hours' && method === 'GET') return ok(200, { version: hoursVersion(this.hours), days: this.hours })
@@ -2836,6 +2853,7 @@ export class MockApi {
       const { priceChecked: _c, ...fields } = body
       const s = { id: `v${++this.n}`, active: true, sortOrder: 0, version: 0, priceIsFrom: false, returnAfterDays: 14, ...fields }
       this.services.push(s)
+      this.priceGroups.changed()
       return ok(201, s)
     }
     const svc = p.match(/^\/salon\/services\/([^/]+)$/)
@@ -2847,6 +2865,7 @@ export class MockApi {
       if (asked) return fail(409, 'PRICE_UNDER_HALF', 'This price is under half of the earlier one.', asked)
       const { version: _v, priceChecked: _c, ...change } = body
       Object.assign(s, change, { version: (s.version as number) + 1 })
+      this.priceGroups.changed()
       return ok(200, s)
     }
     // Barbers' sign-in phones are for the owner only (SalonSetupService)
@@ -3563,6 +3582,9 @@ export class MockApi {
   markNoShows() {
     for (const a of this.appointments) if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.now() >= Date.parse(a.startsAt as string) + 10 * 60_000) a.status = 'NO_SHOW'
   }
+
+  /** What the salon's prices say (e2e/priceGroupMock.ts). */
+  readonly priceGroups: PriceGroups = new PriceGroups(() => this.services as never, () => this.shop)
 
   /** A server from before "Came late": it refuses `lateBookingId`. */
   beforeCameLate = false
