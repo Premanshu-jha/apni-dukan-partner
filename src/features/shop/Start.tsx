@@ -35,6 +35,19 @@ export function startWords() {
 }
 
 /**
+ * Before she fills in anything: a parlour run from home can't join yet, a shop with its own door can. Only said: there is no list
+ * to be told from yet, so nothing here promises a message.
+ */
+export function HomeParlours() {
+  const t = useT()
+  return (
+    <p className="text-sm leading-snug text-muted">
+      <b className="font-semibold text-ink">{t('register.homeParlour')}</b> {t('register.homeOwnDoor')}
+    </p>
+  )
+}
+
+/**
  * Signed in, no shop yet (404 NO_SHOP): register a shop (with the kirana switch on, a kirana or a salon: "What do
  * you run?" comes next; off, a salon), or, for someone who works in one, show the number the owner must add.
  */
@@ -101,6 +114,7 @@ export function Start() {
               {t(w.ownBody)}
             </p>
             <Button variant={offers.stepBack ? 'secondary' : 'primary'} onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
+            <HomeParlours />
           </Card>
           <Card className="flex flex-col gap-3">
             <p className="text-lg font-semibold">{t(w.workTitle)}</p>

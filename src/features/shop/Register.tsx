@@ -54,6 +54,9 @@ import { kiranaOn, shopTypeOn } from '../../lib/config'
 import { withKiranaTexts } from '../../i18n/kirana'
 import { usePriceGroup } from '../../api/priceGroup'
 import { LineIcon } from '../../components/LineIcon'
+import { usePublicNumber } from '../../api/publicNumber'
+import { NumberPart, useNumberChoice } from '../number/NumberPart'
+import { numberText } from '../number/words'
 import { GroupCard, GroupPending } from '../setup/PriceGroup'
 
 /** A kirana's last step: its own download (kirana switch on only; off, no kirana reaches registration). */
@@ -319,6 +322,16 @@ export function RegisterDetails({
   const [gstin, setGstin] = useState(() => shop?.gstin ?? loadRegisterDraft<{ gstin: string }>(userId)?.gstin ?? '')
   const [gstinBase, setGstinBase] = useState(() => shop?.gstin ?? '')
   const start = request?.start ?? null
+  // Which number customers can call: asked here while signing up (later it has a screen of its own). The salon must be saved before a
+  // code can be sent, so "Save and continue" does both, and the code is then asked for on this very screen
+  const asksNumber = !kirana && !request && !edit
+  const publicNumber = usePublicNumber(asksNumber && shop !== null)
+  const [numberDraft] = useState(() => (shop ? null : loadRegisterDraft<{ numberPick: 'same' | 'other' | null; numberTyped: string }>(userId)))
+  const number = useNumberChoice(publicNumber.data ?? null, numberDraft && { pick: numberDraft.numberPick ?? null, typed: numberDraft.numberTyped ?? '' })
+  const [numberAsked, setNumberAsked] = useState(false)
+  const signIn = useSession((x) => x.user?.phone ?? '')
+  // An older backend has no such question
+  const showNumber = asksNumber && (shop === null || publicNumber.data !== null)
   const [form, setForm] = useState<Form>(() =>
     shop ? { ...formOf(shop), ...(start ? addressOf(start) : {}) } : { ...empty, ...loadRegisterDraft<Form>(userId) },
   )
@@ -389,8 +402,8 @@ export function RegisterDetails({
 
   // Nothing is on the backend before the first save: keep the typing on this phone meanwhile.
   useEffect(() => {
-    if (!shop && userId) saveRegisterDraft(userId, { ...form, gstin })
-  }, [form, gstin, shop, userId])
+    if (!shop && userId) saveRegisterDraft(userId, { ...form, gstin, ...(asksNumber ? { numberPick: number.pick, numberTyped: number.typed } : {}) })
+  }, [form, gstin, shop, userId, asksNumber, number.pick, number.typed])
 
   useEffect(() => {
     void permissionState().then((s) => setBlocked(s === 'denied'))
@@ -530,7 +543,10 @@ export function RegisterDetails({
   async function save() {
     setTouched(true)
     setError(null)
-    if (Object.keys(problems).length || !pin || !insideIndia(pin.lat, pin.lng)) return
+    const noNumber = showNumber && number.pick === null
+    setNumberAsked(noNumber)
+    if (noNumber) document.getElementById('public-number-choice')?.scrollIntoView?.({ block: 'center' })
+    if (noNumber || Object.keys(problems).length || !pin || !insideIndia(pin.lat, pin.lng)) return
     const details: ShopDetailsIn = {
       name: form.name.trim(),
       ownerName: form.ownerName.trim(),
@@ -612,6 +628,11 @@ export function RegisterDetails({
       // The form as stored now: nothing unsaved any more
       setForm(formOf(result))
       setBaseline({ form: formOf(result), lat: result.latitude, lng: result.longitude })
+      // The number after the salon it belongs to. A code is on its way, or something is wrong with it: this screen stays and says so
+      if (showNumber && !number.settled && !(await number.save())) {
+        document.getElementById('public-number-choice')?.scrollIntoView?.({ block: 'center' })
+        return
+      }
       if (fromReview) {
         navigate('/register/review')
       } else if (edit) {
@@ -677,6 +698,33 @@ export function RegisterDetails({
   // A new registration starts at "Before you start" (be at the shop, what to keep ready), worded for the kind picked
   if (!shop && !edit && !request && !ready) return <Navigate to="/register/ready" replace />
 
+  const address = (
+    <>
+      <Field id="address" label={t('register.addressLine')} value={form.addressLine} onChange={set('addressLine')} maxLength={200} readOnly={locked} error={show('addressLine')} />
+      <Field id="area" label={t('register.area')} value={form.area} onChange={set('area')} maxLength={100} readOnly={locked} error={show('area')} />
+      <div className="grid grid-cols-2 gap-3">
+        <Field id="city" label={t('register.city')} value={form.city} onChange={set('city')} maxLength={60} readOnly={locked} error={show('city')} />
+        <Field id="pincode" label={t('register.pincode')} inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} readOnly={locked} error={show('pincode')} />
+      </div>
+      {locked && (
+        <div id="address-locked" className="flex flex-col gap-1 text-sm">
+          <p className="text-muted">
+            {t('register.addressLocked')}
+          </p>
+          <Link
+            to="/setup/address"
+            state={{ from: edit ? '/setup/details' : '/register' }}
+            className="self-start text-link underline"
+            onClick={(e) => {
+              if (dirty && !window.confirm(UNSAVED)) e.preventDefault()
+            }}
+          >
+            {t('register.requestAddressChange')}
+          </Link>
+        </div>
+      )}
+    </>
+  )
   return (
     // A saved draft has no screen before this one ("/" comes back here), so no back arrow then
     <Page
@@ -714,30 +762,14 @@ export function RegisterDetails({
             />
           </>
         )}
-        <Field id="address" label={t('register.addressLine')} value={form.addressLine} onChange={set('addressLine')} maxLength={200} readOnly={locked} error={show('addressLine')} />
-        <Field id="area" label={t('register.area')} value={form.area} onChange={set('area')} maxLength={100} readOnly={locked} error={show('area')} />
-        <div className="grid grid-cols-2 gap-3">
-          <Field id="city" label={t('register.city')} value={form.city} onChange={set('city')} maxLength={60} readOnly={locked} error={show('city')} />
-          <Field id="pincode" label={t('register.pincode')} inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} readOnly={locked} error={show('pincode')} />
-        </div>
-        {locked && (
-          <div id="address-locked" className="flex flex-col gap-1 text-sm">
-            <p className="text-muted">
-              {t('register.addressLocked')}
-            </p>
-            <Link
-              to="/setup/address"
-              state={{ from: edit ? '/setup/details' : '/register' }}
-              className="self-start text-link underline"
-              onClick={(e) => {
-                if (dirty && !window.confirm(UNSAVED)) e.preventDefault()
-              }}
-            >
-              {t('register.requestAddressChange')}
-            </Link>
-          </div>
-        )}
+        {!showNumber && address}
       </Card>
+      {showNumber && (
+        <>
+          <NumberPart n={number} signIn={publicNumber.data?.signInNumber ?? signIn} sendHere={false} asked={numberAsked} onDone={() => navigate(fromReview ? '/register/review' : '/register/salon')} />
+          <Card className="flex flex-col gap-4">{address}</Card>
+        </>
+      )}
 
       {kirana && !request && (
         <Card className="flex flex-col gap-2">
@@ -885,7 +917,7 @@ export function RegisterDetails({
         </Banner>
       )}
       {/* One orange button at a time: Use my location until the salon has a pin, then this */}
-      <Button variant={pin ? 'primary' : 'secondary'} busy={busy} onClick={save}>
+      <Button variant={pin ? 'primary' : 'secondary'} busy={busy || number.busy} missing={showNumber && number.asksCode && !number.settled ? 'public-code' : null} onClick={save}>
         {request ? (request.waiting ? t('register.sendChangedRequest') : t('register.sendToFieldTeam')) : edit ? (confirmRecheck ? t('register.saveAndRecheck') : t('common.save')) : t('register.saveAndContinue')}
       </Button>
       {!edit && !request && (
@@ -1229,12 +1261,15 @@ function SalonReview() {
   const offered = services.data?.filter((s) => s.active).length ?? 0
   const open = hours.data?.days ?? []
   const group = usePriceGroup(true)
+  const number = usePublicNumber()
+  // A landline waits for our call, and she can still send; a mobile only needs its code. An older backend doesn't ask
+  const numberOk = !number.data || !number.data.needsAnswer || number.data.waiting?.landline === true
   const insideOk = !shop.category || inside.length >= INSIDE_MIN
   // The first thing still to do, where it stands on this screen; null: it can be sent
   const missing =
-    toFix.length > 0 ? 'to-fix-list' : failed.length > 0 ? 'not-up-list' : !insideOk || !readyForVisit(shop) ? 'review-photos' : services.data && offered === 0 ? 'review-services' : hours.data && open.length === 0 ? 'review-hours' : null
+    toFix.length > 0 ? 'to-fix-list' : failed.length > 0 ? 'not-up-list' : !insideOk || !readyForVisit(shop) ? 'review-photos' : services.data && offered === 0 ? 'review-services' : hours.data && open.length === 0 ? 'review-hours' : !numberOk ? 'review-number' : null
   // Lists still being read, or a photo on its way: nothing for her to do but wait
-  const notYet = !services.data || !hours.data || sending
+  const notYet = !services.data || !hours.data || number.isPending || sending
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1369,6 +1404,19 @@ function SalonReview() {
           </div>
           {!insideOk && <p className="text-sm text-warn">{t('sign.atLeast1')}</p>}
         </div>
+        {number.data &&
+          row(
+            t('group.number'),
+            number.data.number ? (
+              <span className="whitespace-nowrap">{numberText(number.data.number)}</span>
+            ) : number.data.waiting?.landline ? (
+              t('number.weCall', { phone: numberText(number.data.waiting.number) })
+            ) : (
+              <span className="text-warn">{t('number.need')}</span>
+            ),
+            '/register?from=review',
+            'review-number',
+          )}
         {row(t('sign.rowAddress'), `${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`, '/register?from=review')}
         <div className="flex flex-col gap-1 border-b border-line py-1.5">
           <div className="flex items-center gap-3">
