@@ -81,6 +81,52 @@ test('a man a customer asked for by name: asked too, never a word of "Woman" or 
   await expect(page.locator('#staff-phone')).toBeFocused()
 })
 
+test('nobody booked, nobody shown as "Woman", but Priya signs in with it: asked too; his own sign-in alone: not', async ({ page, context, api }) => {
+  await live(context, api)
+  Object.assign(api.staff[0], { loginPhone: '9900011223' })
+  await page.goto('/setup/staff/st1')
+  await rename(page, 'Kavitha')
+  await expect(sheet(page)).toContainText("Priya can't open the salon in the app any more (99000 11223).")
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  expect(api.staff[0]).toMatchObject({ name: 'Kavitha', loginPhone: null })
+  Object.assign(api.staff[0], { loginPhone: api.user.phone })
+  await page.reload()
+  await rename(page, 'Kavita')
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await expect(sheet(page)).toHaveCount(0)
+})
+
+test('a booking by name came in after the screen was read: the save becomes the question, with what he typed and no error; then his answer is saved', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.goto('/setup/staff/st1')
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priya')
+  const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+  api.addBooking({ startsAt: at(90), endsAt: at(120), staffId: 'st1', requestedStaffId: 'st1' })
+  api.page.women.ids = ['st1']
+  // Refused, and the profile can't be read again: the usual words, and never the question with old lines
+  let down = true
+  await page.route('**/api/v1/salon/staff', (r) => (down ? r.abort() : r.fallback()))
+  await rename(page, 'Priyaa')
+  await expect(page.getByRole('alert')).toContainText("You're offline or the server can't be reached. Try again.")
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priyaa')
+  down = false
+  await page.getByRole('button', { name: 'Save name' }).click()
+  await expect(sheet(page)).toContainText('Priya → Priyaa')
+  // As the profile is now, not as it was read before
+  await expect(sheet(page)).toContainText("Customers don't see “Woman” any more.")
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByText('Saved.', { exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Priyaa')
+  expect(api.staff[0].name).toBe('Priya')
+  await page.getByRole('button', { name: 'Save name' }).click()
+  await sheet(page).getByRole('button', { name: 'Same person, I corrected the name' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  expect(sent(api)).toEqual([{ version: 0, name: 'Priyaa' }, { version: 0, name: 'Priyaa' }, { version: 0, name: 'Priyaa', samePerson: true }])
+})
+
 test('"Somebody else": a waiting invitation is cancelled; his own profile: he stays the owner; he became the owner meanwhile: nothing saved', async ({ page, context, api }) => {
   await live(context, api)
   api.page.women.ids = ['st1']

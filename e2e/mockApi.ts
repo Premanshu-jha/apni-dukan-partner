@@ -2944,8 +2944,10 @@ export class MockApi {
       return ok(200, { ...s, photosTakenOff: change.name === undefined ? 0 : this.page.nowForChildren(s.id as string) })
     }
     // Barbers' sign-in phones are for the owner only (SalonSetupService)
-    // StaffResponse.askSamePerson: ticked as "Woman", or somebody with a coming booking asked for this one by name
-    const staffView = (s: Json) => (this.beforeSamePerson ? s : { ...s, woman: this.page.women.ids.includes(s.id as string), askSamePerson: this.page.women.ids.includes(s.id as string) || this.askedByName(s.id).length > 0 })
+    // StaffResponse.askSamePerson: ticked as "Woman", somebody with a coming booking asked for this one by name, or a sign-in or a
+    // waiting invitation is there (addition 3; not the owner's own sign-in alone)
+    const askSame = (s: Json) => this.page.women.ids.includes(s.id as string) || this.askedByName(s.id).length > 0 || Boolean(s.invitedPhone) || (Boolean(s.loginPhone) && s.loginPhone !== this.user.phone)
+    const staffView = (s: Json) => (this.beforeSamePerson ? s : { ...s, woman: this.page.women.ids.includes(s.id as string), askSamePerson: askSame(s) })
     if (p === '/salon/staff' && method === 'GET') return ok(200, this.staff.map((s) => ({ ...staffView(s), ...(!owner && { loginPhone: null, invitedPhone: null }) })))
     if (p === '/salon/staff/me' && method === 'POST') {
       // SalonSetupService.addOwnerAsBarber: linked to his own sign-in, every active service, the salon's hours
@@ -3078,6 +3080,10 @@ export class MockApi {
         // Another name (not only spaces, small and capital letters): somebody else, unless he says it is the same person (samePerson)
         if (this.beforeSamePerson && body.samePerson !== undefined) return fail(400, 'UNKNOWN_FIELD', "'samePerson' is not a field of this request", { field: 'samePerson' })
         const another = body.name !== undefined && letters(body.name) !== letters(s.name) && body.samePerson !== true
+        // The question is due and wasn't answered: nothing is saved
+        if (!this.beforeSamePerson && another && body.samePerson === undefined && askSame(s)) {
+          return fail(409, 'SAME_PERSON_NEEDED', 'Is this still the same person, or somebody else now? Update the app to answer and change this name.')
+        }
         const theirs = another ? this.askedByName(s.id) : []
         womanTickEnded = another && this.page.renamed(s.id as string)
         // Said, or (an older app) ticked or asked for by name: the profile is another person's now, and the sign-in or the
