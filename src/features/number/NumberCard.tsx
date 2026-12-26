@@ -29,7 +29,7 @@ export function NumberCard({ view, quiet = false }: { view: PublicNumber; quiet?
     <section aria-label={t('number.title')} className={`flex flex-col gap-3 rounded-3xl border border-l-4 bg-surface p-4 ${off ? 'border-warn/60 border-l-warn' : 'border-accent/45 border-l-accent'}`}>
       {/* What comes of it instead of what it is: the next screen explains it, and the day below stays in sight */}
       <Lead sub={what ? undefined : t('number.explain')}>{t(off ? 'number.offTitle' : 'number.question')}</Lead>
-      {what && <p className="leading-snug font-semibold text-warn">{what}</p>}
+      {what && <p className="leading-snug font-semibold [overflow-wrap:anywhere] text-warn">{what}</p>}
       <Button variant={quiet ? 'secondary' : 'primary'} className="font-semibold" onClick={() => navigate('/setup/number', { state: { from: '/salon/day' } })}>
         <LineIcon name="phone" />
         {t('number.choose')}

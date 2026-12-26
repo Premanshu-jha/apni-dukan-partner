@@ -15,9 +15,9 @@ const past = (page: Page) => page.evaluate(() => [...document.querySelectorAll('
 test.describe('a salon from before', () => {
   test('told on Today what stops and from which day; one tap to the fix, then nothing more is said', async ({ page, context, api }) => {
     await live(context, api)
-    unanswered(api)
+    unanswered(api, { everybodyFrom: '2027-01-09' })   // the day is the server's, whatever it is
     await page.goto('/salon/day')
-    await expect(card(page)).toContainText('From 3 January, new online bookings stop if customers have no number to call. Bookings you already have stay, and walk-ins go on.')
+    await expect(card(page)).toContainText("From 9 January, customers can't find you in the list or book you online if you have no number to call. Bookings you already have stay, and walk-ins go on.")
     await expect(page.getByRole('region', { name: 'New online bookings are off' })).toHaveCount(0)
     await card(page).getByRole('button', { name: 'Choose the number' }).click()
     await expect(page).toHaveURL(/\/setup\/number$/)
@@ -39,7 +39,7 @@ test.describe('a salon from before', () => {
     api.priceGroups.state = { group: 'MID', followsUntil: Date.now(), levelCard: true } as never
     await page.goto('/salon/day')
     await expect(card(page)).toContainText('New online bookings are off')
-    await expect(card(page)).toContainText('Choose it, and new online bookings are on again at once.')
+    await expect(card(page)).toContainText("Customers can't find you in the list or book you online, because you have no number to call. Choose it, and both are on again at once.")
     await expect(page.getByRole('region', { name: 'Levels are gone.' })).toHaveCount(0)   // one piece of news at a time
     await expect(page.getByRole('button', { name: /Walk-in/ })).toBeVisible()
     await card(page).getByRole('button', { name: 'Choose the number' }).click()
@@ -47,7 +47,7 @@ test.describe('a salon from before', () => {
     await page.getByLabel('The number customers can call').fill('40 2345 6789')
     await expect(page.getByText("We'll call this number once to check it. Customers see it after that.")).toBeVisible()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByText("We'll call 04023456789 once to check it. Then new online bookings are on again. To start at once, use the number you sign in with.")).toBeVisible()
+    await expect(page.getByText("We'll call 04023456789 once to check it. Until then, customers can't find you in the list or book you online. To start at once, use the number you sign in with.")).toBeVisible()
     expect(api.page.codesSent).toEqual([])
     expect(api.calls.findLast((c) => c.method === 'PUT' && c.path.endsWith('/public-number'))!.body).toMatchObject({ landline: true })
     // Our team didn't reach the salon: said, and asked again
@@ -55,6 +55,31 @@ test.describe('a salon from before', () => {
     await page.reload()
     await expect(page.getByText("We called your landline and didn't reach your salon. Choose the number again.")).toBeVisible()
   })
+
+  test('wants no number at all: what it costs is said, and the message to us starts by itself', async ({ page, context, api }) => {
+    await live(context, api)
+    await page.goto('/setup/number')
+    await expect(page.getByText('Want no number on your page? Write to us. New online bookings then stop.')).toBeVisible()
+    await page.getByRole('link', { name: 'Write to us' }).click()
+    await expect(page).toHaveURL(/\/help\/chat/)
+    await expect(page.getByRole('textbox')).toHaveValue(/I want no number on my salon's page/)
+  })
+
+  for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr']) {
+    test(`${lang} at 360 px: with the number card, + Walk-in still ends above the bottom bar`, async ({ page, context, api }) => {
+      await page.setViewportSize({ width: 360, height: 720 })
+      await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+      await live(context, api)
+      unanswered(api)
+      api.staff.push({ ...api.staff[0], id: 'st7', name: 'Lakshmi', loginPhone: null })   // several barbers: a row to choose from
+      await page.goto('/salon/day')
+      const button = page.locator('[data-walk-in]')
+      await expect(button).toBeVisible()
+      const nav = await page.locator('nav').last().boundingBox()
+      const at = await button.boundingBox()
+      expect(at!.y + at!.height).toBeLessThanOrEqual(nav!.y)
+    })
+  }
 
   test('"Show my number" from an earlier card still shows it: turned off here, on any plan, and nothing on the screen shows it any more', async ({ page, context, api }) => {
     await live(context, api)
@@ -194,7 +219,7 @@ test.describe('sign-up', () => {
 
 for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const) {
   test(`${lang} at 360 px with 130% text: the number runs past no edge, on Today and on its own screen`, async ({ page, context, api }) => {
-    await page.setViewportSize({ width: 360, height: 740 })
+    await page.setViewportSize({ width: 360, height: 720 })
     await context.addInitScript((l) => {
       localStorage.setItem('language', l)
       document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
@@ -205,7 +230,7 @@ for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const) {
     await expect(page.locator('main section .border-l-warn, main section.border-l-warn').first()).toBeVisible()
     expect(await past(page), lang).toEqual([])
     await page.goto('/setup/number')
-    await page.getByRole('radio').nth(1).check({ force: true })
+    await page.locator('label:has(input[type=radio])').nth(1).click()   // waits until it stands still
     await page.locator('#public-number').fill('90000 11111')
     expect(await past(page), `${lang} number`).toEqual([])
   })

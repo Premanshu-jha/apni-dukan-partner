@@ -20,13 +20,15 @@
   "isLandline": "It's a landline",
   "landlineLater": "We'll call this number once to check it. Customers see it after that.",
   "offTitle": "New online bookings are off",
-  "stopped": "Customers need a number to call. Choose it, and new online bookings are on again at once. Bookings you already have stay, and walk-ins go on.",
-  "stoppedLandline": "We'll call {phone} once to check it. Then new online bookings are on again. To start at once, use the number you sign in with.",
-  "stopsOn": "From {date}, new online bookings stop if customers have no number to call. Bookings you already have stay, and walk-ins go on.",
-  "beforeLive": "Without it, customers can't book you online once your salon is approved.",
+  "stopped": "Customers can't find you in the list or book you online, because you have no number to call. Choose it, and both are on again at once. Bookings you already have stay, and walk-ins go on.",
+  "stoppedLandline": "We'll call {phone} once to check it. Until then, customers can't find you in the list or book you online. To start at once, use the number you sign in with.",
+  "stopsOn": "From {date}, customers can't find you in the list or book you online if you have no number to call. Bookings you already have stay, and walk-ins go on.",
+  "beforeLive": "Without it, customers can't find you in the list or book you online once your salon is approved.",
   "refused": "We called your landline and didn't reach your salon. Choose the number again.",
   "weCall": "We'll call {phone} once to check it",
   "loadFailed": "Couldn't load your number.",
   "oldSwitch": "“Show my number” from your earlier card is still on, for the number you sign in with.",
-  "oldSwitchOff": "Stop showing it"
+  "oldSwitchOff": "Stop showing it",
+  "none": "Want no number on your page? {write}. New online bookings then stop.",
+  "noneText": "I want no number on my salon's page. I know that new online bookings then stop."
 }

@@ -249,6 +249,12 @@ export function Today() {
     setNotHere(false)
   }
 
+  const actions = columns.length > 0 && !suspended && date >= today && (
+    <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} quiet={asks} />
+  )
+  // Under a card, + Walk-in comes before the day and the barbers: in a long language it would else go under the bottom bar
+  const actionsFirst = news !== null && date === today
+
   return (
     <Page ownHelp>
       {/* The language, Help and the bell are in the top bar (AppHeader) */}
@@ -338,6 +344,7 @@ export function Today() {
         <SlowDayShare columns={columns} />
       )}
 
+      {actionsFirst && actions}
       <div className="flex items-center gap-2">
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
           <LineIcon name="before" size={20} />
@@ -376,7 +383,7 @@ export function Today() {
       ) : (
         <>
           {columns.length > 1 && (
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('day.showBarber')}>
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-scroll-x role="group" aria-label={t('day.showBarber')}>
               <Chip selected={barber === 'all'} onClick={() => setBarber('all')}>
                 {t('day.everyone')}
               </Chip>
@@ -387,7 +394,7 @@ export function Today() {
               ))}
             </div>
           )}
-          {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} quiet={asks} />}
+          {!actionsFirst && actions}
           {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
           {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {ahead.length === 0 ? (
@@ -477,6 +484,7 @@ function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: Barb
       {today && walkIn && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
+          data-walk-in
           variant={quiet ? 'secondary' : 'primary'}
           className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}

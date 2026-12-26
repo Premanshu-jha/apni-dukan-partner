@@ -29,8 +29,8 @@ describe('the number customers can call', () => {
 
   it('what comes of it for new online bookings', () => {
     expect(bookingsText(view())).toBeNull()
-    expect(bookingsText(view({ bookings: 'STOP_ON_A_DAY', stopsOn: '2027-01-03' }))).toContain('From 3 January')
-    expect(bookingsText(view({ bookings: 'STOPPED' }))).toContain('on again at once')
+    expect(bookingsText(view({ bookings: 'STOP_ON_A_DAY', stopsOn: '2027-02-11' }))).toContain("From 11 February, customers can't find you in the list or book you online")
+    expect(bookingsText(view({ bookings: 'STOPPED' }))).toContain('both are on again at once')
     expect(bookingsText(view({ bookings: 'STOPPED', waiting: { number: '04023456789', landline: true } }))).toContain("We'll call 04023456789 once")
   })
 

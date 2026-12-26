@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { cardsApi, cardsKey, useSalonCards } from '../../api/cards'
 import { numberKey, usePublicNumber, type PublicNumber } from '../../api/publicNumber'
@@ -8,6 +8,7 @@ import { useShop } from '../../api/shop'
 import { Button, Card, ErrorState, Loading, Note, Page, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { useLeaveGuard } from '../../lib/leaveGuard'
+import { helpHref } from '../help/links'
 import { cameFrom } from '../shop/Register'
 import { NumberPart, useNumberChoice } from './NumberPart'
 import { bookingsText, numberText } from './words'
@@ -78,7 +79,23 @@ function TheNumber({ view }: { view: PublicNumber }) {
       )}
       <NumberPart n={n} signIn={view.signInNumber} sendHere onDone={() => setSaved(true)} />
       {view.needsAnswer && live && <OldSwitch />}
+      <NoNumber />
     </Page>
+  )
+}
+
+/** Taking the number back is ours to do: without one, new online bookings stop. What it costs is said before he writes. */
+function NoNumber() {
+  const t = useT()
+  const [before, after = ''] = t('number.none').split('{write}')
+  return (
+    <p className="text-[0.9375rem] leading-relaxed text-muted">
+      {before}
+      <Link to={helpHref({ from: '/setup/number', about: t('number.title'), text: t('number.noneText'), write: true })} className="font-semibold whitespace-nowrap text-link underline underline-offset-4">
+        {t('help.writeToUs')}
+      </Link>
+      {after}
+    </p>
   )
 }
 
