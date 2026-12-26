@@ -93,10 +93,10 @@ test.describe('before the salon is sent (Check and send)', () => {
   })
 
   for (const [kind, words, list] of [
-    ['UNISEX_SALON', 'Add Haircut with its price, and customers can find you by price too.', []],
-    ['MENS_SALON', 'Add Haircut with its price, and customers can find you by price too.', []],
+    ['UNISEX_SALON', 'If you do it, add Haircut with its price, and customers can find you by price too.', []],
+    ['MENS_SALON', 'If you do it, add Haircut with its price, and customers can find you by price too.', []],
     ['BEAUTY_PARLOUR', 'Add two of these if you do them:', ["Women's haircut", 'Eyebrow threading', 'Face clean-up', 'Facial']],
-    ['SPA_WELLNESS', 'Add “Body massage, 60 minutes” with its price, and customers can find you by price too.', []],
+    ['SPA_WELLNESS', 'If you do it, add “Body massage, 60 minutes” with its price, and customers can find you by price too.', []],
   ] as const) {
     test(`no group yet, ${kind}: exactly what to add, by the names in our list`, async ({ page, context, api }) => {
       await draft(context, api, [service('v5', 'Hair colour', 90, 1200, true)], { category: kind })

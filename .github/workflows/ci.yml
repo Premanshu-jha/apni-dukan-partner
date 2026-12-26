@@ -120,6 +120,7 @@ jobs:
       VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
       VITE_MAP_TILES: ${{ vars.VITE_MAP_TILES }}
       VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL }}
+      VITE_CUSTOMER_APP_ON_PLAY: ${{ vars.VITE_CUSTOMER_APP_ON_PLAY }}
       PHOTO_ORIGIN: ${{ vars.PHOTO_ORIGIN }}
       # Google compares this number to decide what is newer: it grows with every run
       ANDROID_VERSION_CODE: ${{ github.run_number }}

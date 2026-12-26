@@ -1,6 +1,12 @@
 /** The Cloudflare Turnstile site key (public). Empty = no robot check (a local backend without a secret). */
 export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
 
+/**
+ * Whether the customers' Android app is on Google Play (build-time, off until it is): off, nobody can book from a salon's link yet, and
+ * the Share page says so; on, only iPhone customers can't.
+ */
+export const CUSTOMER_APP_ON_PLAY = import.meta.env.VITE_CUSTOMER_APP_ON_PLAY === 'true'
+
 /** Where salon partners write for help. */
 export const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || 'support@clozest.in'
 

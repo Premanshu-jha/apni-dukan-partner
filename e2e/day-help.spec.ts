@@ -15,7 +15,7 @@ async function setupDone(page: Page, context: BrowserContext, api: MockApi) {
   const key = `adp.guide.skips.${api.user.id}.${(api.shop as { id: string }).id}`
   const tips = `adp.guide.tips.OWNER.${api.user.id}`   // the first-time tips seen
   await context.addInitScript(([k, seen]) => {
-    localStorage.setItem(k, JSON.stringify(['allBarbers', 'notifications', 'team', 'share', 'offer']))
+    localStorage.setItem(k, JSON.stringify(['allBarbers', 'notifications', 'page', 'team', 'share', 'offer']))
     localStorage.setItem(seen, '1')
   }, [key, tips])
   await page.reload()

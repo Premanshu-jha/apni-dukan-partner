@@ -54,5 +54,6 @@
   "qrLabel": "QR code of {salon}",
   "qrFailed": "Couldn't make the QR code on this phone. Send your link instead.",
   "notLiveTitle": "Your salon isn't live yet",
-  "printHow": "To print: send it to a print shop on WhatsApp. Black and white, A4 or A5."
+  "printHow": "To print: send it to a print shop on WhatsApp. Black and white, A4 or A5.",
+  "soon": "Customers can see your prices and free times. Booking opens with our Android app."
 }

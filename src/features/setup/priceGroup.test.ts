@@ -43,10 +43,10 @@ describe("the price group's words", () => {
 
   it('what to add, by kind: one is enough for a man’s haircut or a spa’s massage; a parlour needs two, or one more', () => {
     const missing = ["Women's haircut", 'Eyebrow threading', 'Face clean-up', 'Facial']
-    expect(whatToAdd(view({ missing: ['Haircut', 'Beard trim'] }), 'MENS_SALON')).toEqual({ text: 'Add Haircut with its price, and customers can find you by price too.', list: [], after: null })
+    expect(whatToAdd(view({ missing: ['Haircut', 'Beard trim'] }), 'MENS_SALON')).toEqual({ text: 'If you do it, add Haircut with its price, and customers can find you by price too.', list: [], after: null })
     expect(whatToAdd(view({ missing }), 'BEAUTY_PARLOUR')).toMatchObject({ text: 'Add two of these if you do them:', list: missing })
     expect(whatToAdd(view({ missing: missing.slice(0, 3), counted: [service('Facial', 900, 'POCKET')] }), 'BEAUTY_PARLOUR').text).toBe('Add one of these if you do it:')
-    expect(whatToAdd(view({ missing: ['Body massage, 60 minutes', 'Facial'] }), 'SPA_WELLNESS').text).toBe('Add “Body massage, 60 minutes” with its price, and customers can find you by price too.')
+    expect(whatToAdd(view({ missing: ['Body massage, 60 minutes', 'Facial'] }), 'SPA_WELLNESS').text).toBe('If you do it, add “Body massage, 60 minutes” with its price, and customers can find you by price too.')
   })
 
   it('the day it moves, as the India day the backend gives', () => {

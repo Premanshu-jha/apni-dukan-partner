@@ -16,6 +16,7 @@ import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref, type 
 import { drawPoster, posterBlob } from './poster'
 import { shareWords } from './words'
 import './share.css'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { LineIcon } from '../../components/LineIcon'
 import { useSeen } from '../guide/storage'
 import { MyQr } from './MyQr'
@@ -129,7 +130,13 @@ function Live() {
           <LineIcon name="help" />
         </span>
         <span>
-          <b>{t('share.iphoneWho')}</b> {t('share.iphone')}
+          {CUSTOMER_APP_ON_PLAY ? (
+            <>
+              <b>{t('share.iphoneWho')}</b> {t('share.iphone')}
+            </>
+          ) : (
+            t('share.soon')
+          )}
         </span>
       </p>
       {can(shop.myRole).editSetup && (

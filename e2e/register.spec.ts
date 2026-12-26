@@ -179,12 +179,19 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await expect(page.getByText(/trade licence|visit/i)).toHaveCount(0)
   await expect(page.getByText('Sun: Closed')).toBeVisible()
   // A festival holiday though there are no barbers yet; no day is picked for him (one tap mustn't close tomorrow)
+  // Closed days ahead are one row until it is opened, and the days show in it once closed again
+  const ahead = page.getByRole('region', { name: 'Closed days ahead (optional)' })
+  await expect(page.getByRole('button', { name: 'Pick a day to close' })).toHaveCount(0)
+  await ahead.getByRole('button', { name: 'Add' }).click()
   await asksFirst(page, page.getByRole('button', { name: 'Pick a day to close' }))
   const diwali = addDays(todayIst(), 3)
   await page.getByLabel('Close the salon on').fill(diwali)
   await page.getByRole('button', { name: /^Close / }).click()
   await expect(page.getByRole('button', { name: 'Open again' })).toBeVisible()
   expect(api.closures).toEqual([expect.objectContaining({ date: diwali, barbers: 0 })])
+  await ahead.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Open again' })).toHaveCount(0)
+  await expect(ahead.getByRole('button', { name: 'Change' })).toBeVisible()
   // The owner cuts hair too: added as a barber with every service and the salon's hours, and off on the holiday
   await expect(page.getByText('Do you serve customers here yourself?')).toBeVisible()
   await page.getByRole('button', { name: 'Yes, add me' }).click()
@@ -243,7 +250,7 @@ test('an owner coming back to a registration lands on the first step not done, a
   await expect(page).toHaveURL(/\/register$/)
   await page.getByRole('link', { name: /Hours/ }).click()
   await expect(page).toHaveURL(/\/register\/hours$/)
-  await page.getByRole('link', { name: /Submit/ }).click()
+  await page.getByRole('link', { name: /Send$/ }).click()
   await expect(page).toHaveURL(/\/register\/review$/)
   // The pin as a map, not numbers
   await expect(page.getByLabel("Map: your salon's pin, where customers find you")).toBeVisible()

@@ -36,7 +36,7 @@
   "levelsFix": "Wrong price? Correct it within 7 days and your group changes at once.",
   "trialTip": "Customers book a trial to talk about their wedding date. You can call them after they book. For a wedding day, block the time with a Break, up to 90 days ahead.",
   "addBreak": "Add a break",
-  "noneHaircut": "Add Haircut with its price, and customers can find you by price too.",
+  "noneHaircut": "If you do it, add Haircut with its price, and customers can find you by price too.",
   "noneTwo": "Add two of these if you do them:",
   "noneThen": "Then customers can find you by price too.",
   "mensHaircut": "Haircut (men's)",
@@ -45,7 +45,7 @@
   "weLooked": "We looked: your group is right. {reason}",
   "weCorrected": "We corrected your group. {reason}",
   "noneOne": "Add one of these if you do it:",
-  "noneMassage": "Add “{service}” with its price, and customers can find you by price too.",
+  "noneMassage": "If you do it, add “{service}” with its price, and customers can find you by price too.",
   "anotherPrice": "It's another price",
   "number": "Number customers can call"
 }

@@ -96,7 +96,6 @@
     "one": "back in {count} day",
     "other": "back in {count} days"
   },
-  "picturesNote": "The service pictures are new: each service comes with the one that shows it. Tap a service to see or change it.",
   "gotIt": "Got it",
   "noServicesBody": "Add what you offer, like Haircut ₹200 for 30 minutes.",
   "serviceOnOffer": "{name} on offer",

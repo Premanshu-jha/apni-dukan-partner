@@ -185,18 +185,13 @@ test('pause online bookings for the rest of today, then resume', async ({ page, 
   await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toBeVisible()
 })
 
-test('the new service pictures are said once; a picture this app doesn’t know still opens and saves the one that fits', async ({ page, context, api }) => {
+test('no note above the services; a picture this app doesn’t know still opens and saves the one that fits', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.services.find((v) => v.id === 'v1')!.icon = 'SOMETHING_NEWER'   // saved by a newer app
   await page.goto('/setup/services')
-  const note = page.getByText('The service pictures are new: each service comes with the one that shows it. Tap a service to see or change it.')
-  await expect(note).toBeVisible()
-  await expect(page.locator('li', { hasText: 'Haircut' }).locator('svg[data-icon="HAIRCUT"]')).toBeVisible()   // drawn from the name
-  await page.getByRole('button', { name: 'Got it' }).click()
-  await expect(note).toHaveCount(0)
-  await page.reload()
   await expect(page.getByRole('button', { name: /^Haircut/ })).toBeVisible()
-  await expect(note).toHaveCount(0)   // once per phone
+  await expect(page.getByText(/service pictures are new/)).toHaveCount(0)
+  await expect(page.locator('li', { hasText: 'Haircut' }).locator('svg[data-icon="HAIRCUT"]')).toBeVisible()   // drawn from the name
 
   await page.getByRole('button', { name: /^Haircut/ }).click()
   await expect(page.getByText(/^Picture:/)).toHaveText('Picture: Haircut')

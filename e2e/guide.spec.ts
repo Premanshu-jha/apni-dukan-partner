@@ -86,6 +86,8 @@ test('the share step links to the share page and the offer step to a new offer',
   // Past the notifications step where the phone offers it
   const skipPush = next(page).filter({ hasText: 'Get a notification on this phone' }).getByRole('button', { name: 'Skip' })
   if (await skipPush.count()) await skipPush.click()
+  await expect(next(page).getByRole('link', { name: 'Open your page' })).toHaveAttribute('href', '/setup/page')
+  await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page).getByRole('link', { name: 'Show my QR' })).toHaveAttribute('href', '/salon/share?qr=1')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page).getByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
@@ -210,15 +212,6 @@ test('first-time hints: one line at the top of each screen, once per account, Go
     // In the page, never over its buttons
     await expect(hint).toBeInViewport()
   }
-})
-
-test('the services hint waits while the pictures note is up: one note at a time', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await page.goto('/setup/services')
-  await expect(page.getByText(/The service pictures are new/)).toBeVisible()
-  await expect(page.getByTestId('first-time-hint')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Got it' }).click()
-  await expect(page.getByTestId('first-time-hint')).toContainText('Tap “+ Add a service”')
 })
 
 test('a helper’s hints say only the owner changes things', async ({ page, context, api }) => {

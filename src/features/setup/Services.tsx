@@ -91,17 +91,6 @@ export function comeBackText(days: number): string | null {
   return t('setup.backInDays', { count: days })
 }
 
-/** Remembers on this phone that the owner saw the note about the second set of service pictures (0.25.0). */
-const PICTURES_NOTE_KEY = 'clozest.servicePictures2.noted'
-
-function picturesNoteSeen(): boolean {
-  try {
-    return localStorage.getItem(PICTURES_NOTE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 /** The salon's services: what customers can book, how long each takes and its price. */
 export function Services() {
   const t = useT()
@@ -122,7 +111,6 @@ export function Services() {
   const { change, saved: groupAfterSave } = useGroupAfterSave(edit)
   const teamAsks = Boolean(group.data?.suggestions.length)
   const [trial, setTrial] = useState(false)
-  const [picturesNoted, setPicturesNoted] = useState(picturesNoteSeen)
   const location = useLocation()
 
   // ?edit=<service>: opened from our team's question about its price ("It's another price"); once, then out of the address
@@ -133,15 +121,6 @@ export function Services() {
     setEditing(services.data.find((x) => x.id === asked) ?? null)
     setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
   }, [asked, services.data, setParams, location.state])
-
-  function hidePicturesNote() {
-    setPicturesNoted(true)
-    try {
-      localStorage.setItem(PICTURES_NOTE_KEY, '1')
-    } catch {
-      // storage off (private mode): the note just shows again next time
-    }
-  }
 
   /** A new service: who does it. One person here: they do, and it is said. Otherwise it is asked at once. */
   async function added(s: ServiceItem) {
@@ -182,11 +161,9 @@ export function Services() {
   return (
     // Back where it was opened from (Today's setup card, More), else the Salon tab
     <Page back={cameFrom(location, '/setup')} title={t('setup.servicesTitle')}>
-      {/* Waits while the pictures note is up: one note at a time */}
       <FirstTimeHint
         screen="services"
         text={edit ? t('guide.hintServices', { add: t('guide.quoted', { text: t('setup.addService') }) }) : t('guide.hintServicesHelper')}
-        show={!(edit && (services.data?.length ?? 0) > 0 && !picturesNoted)}
       />
       {services.isPending ? (
         <Loading />
@@ -201,14 +178,6 @@ export function Services() {
               <PriceQuestions view={group.data} onAnother={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} />
               {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
             </>
-          )}
-          {edit && services.data.length > 0 && !picturesNoted && (
-            <Banner live={false}>
-              <p>{t('setup.picturesNote')}</p>
-              <button type="button" className="mt-1 font-medium text-link underline" onClick={hidePicturesNote}>
-                {t('setup.gotIt')}
-              </button>
-            </Banner>
           )}
           {services.data.length === 0 ? (
             <EmptyState title={t('setup.noServices')} body={edit ? t('setup.noServicesBody') : undefined} />

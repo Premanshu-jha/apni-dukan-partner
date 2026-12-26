@@ -26,6 +26,14 @@ const state = vi.hoisted(() => ({
   savePng: vi.fn(),
 }))
 
+/** Whether the customers' app is on Google Play (a build setting) */
+const onPlay = vi.hoisted(() => ({ now: false }))
+vi.mock('../../lib/config', async (orig) => ({
+  ...(await orig<typeof import('../../lib/config')>()),
+  get CUSTOMER_APP_ON_PLAY() {
+    return onPlay.now
+  },
+}))
 vi.mock('../../lib/platform', () => ({ isApp: () => state.app }))
 vi.mock('../../lib/appShare', () => ({
   shareTextInApp: (...a: unknown[]) => state.shareText(...a),
@@ -340,6 +348,18 @@ describe('Share your salon', () => {
     expect(screen.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/subscription')
     // Still shareable: the poster outlasts the payment
     expect(screen.getByRole('link', { name: 'Send on WhatsApp' })).toBeInTheDocument()
+  })
+
+  it('until our customers’ app is on Google Play nobody can book from the link, and it says so; then only iPhone customers can’t', () => {
+    const { unmount } = show()
+    expect(screen.getByText('Customers can see your prices and free times. Booking opens with our Android app.')).toBeInTheDocument()
+    expect(screen.queryByText('iPhone customers')).toBeNull()
+    unmount()
+    onPlay.now = true
+    show()
+    expect(screen.getByText('iPhone customers').parentElement).toHaveTextContent("iPhone customers can see your prices and free times, but can't book yet.")
+    expect(screen.queryByText(/Booking opens with/)).toBeNull()
+    onPlay.now = false
   })
 
   it('not yet enforced: no "can’t find" line', () => {

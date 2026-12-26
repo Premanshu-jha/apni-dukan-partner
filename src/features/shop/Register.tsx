@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { useLeaveGuard } from '../../lib/leaveGuard'
@@ -9,9 +9,9 @@ import { LocationGuide } from '../../components/LocationGuide'
 import { MapBoundary } from '../../components/MapBoundary'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { readyForVisit } from '../../lib/salonVideo'
-import { clock12 } from '../../lib/ist'
+import { clock12, dayLabel } from '../../lib/ist'
 import { weekLines } from '../../lib/salonHours'
-import { addOwnerAsBarber, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
+import { addOwnerAsBarber, dayApi, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
 import { ClosedDaysEditor } from '../day/Closures'
 import { SalonHoursEditor } from '../setup/SalonHours'
 import { licenceState } from './RegistrationDoc'
@@ -1233,6 +1233,41 @@ export function RegisterReview() {
   )
 }
 
+/** "Closed days ahead (optional)": one row; the days are added right here, without leaving "Check and send". */
+function ClosedDaysAhead() {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const list = useQuery({ queryKey: salonKeys.closures, queryFn: dayApi.closures })
+  const days = list.data ?? []
+  return (
+    <section aria-labelledby="holidays" className="flex flex-col gap-3">
+      <div className="flex items-center gap-3 rounded-3xl border border-line bg-surface px-4 py-1.5">
+        <div className="min-w-0 flex-1">
+          <h2 id="holidays" className="leading-snug font-semibold">
+            {t('register.holidaysTitle')}
+          </h2>
+          {!open && days.length > 0 && <p className="text-sm break-words text-muted">{days.map((d) => dayLabel(d.date)).join(' · ')}</p>}
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-describedby="holidays"
+          onClick={() => setOpen(!open)}
+          className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 font-semibold text-link underline underline-offset-4"
+        >
+          {t(open ? 'common.close' : days.length ? 'chat.change' : 'common.add')}
+        </button>
+      </div>
+      {open && (
+        <>
+          <p className="text-sm text-muted">{t('register.holidaysBody')}</p>
+          <ClosedDaysEditor optional />
+        </>
+      )}
+    </section>
+  )
+}
+
 /**
  * Step 5, "Check and send" (4.17): everything given, split by who sees it, each row with its own Change that comes back
  * here. Photos our team sent back come first, each with its reasons and the camera (4.19); Send again opens once all are
@@ -1460,13 +1495,7 @@ function SalonReview() {
         {row(t('sign.rowStaff'), shop.staffCount ? STAFF_TEXT[shop.staffCount] : t('sign.notPicked'), '/register/salon?from=review')}
         {row(t('sign.rowVideo'), shop.shopVideoFileId ? t('register.reviewVideoAdded') : t('register.reviewVideoMissing'), part('video'))}
       </section>
-      <section aria-labelledby="holidays" className="flex flex-col gap-2">
-        <h2 id="holidays" className="font-semibold">
-          {t('register.holidaysTitle')}
-        </h2>
-        <p className="text-sm text-muted">{t('register.holidaysBody')}</p>
-        <ClosedDaysEditor optional />
-      </section>
+      <ClosedDaysAhead />
       <OwnerAsBarber />
       {sending && <Banner tone="info">{t('sign.upWait')}</Banner>}
       {error && <ErrorBanner message={error} />}
