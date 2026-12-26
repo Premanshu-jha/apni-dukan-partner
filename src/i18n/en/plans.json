@@ -115,5 +115,10 @@
   "fAllGrowAbove": "All of Grow (see above), plus:",
   "errPlanNeeded": "Update the app to pick your plan.",
   "fEveryPlanWa": "In every plan: offers, walk-ins, ratings and closed days, and a WhatsApp thank-you to new walk-ins who say yes, with a link to your salon's page.",
-  "choosePlan": "Choose {plan}"
+  "choosePlan": "Choose {plan}",
+  "notYetNumber": "Customers can't book you online yet, because you have no number they can call.",
+  "notYetLandline": "Customers can't book you online until we have called your landline once. To start at once, use the number you sign in with.",
+  "notYetPaused": "Customers can't book you online now: you paused online bookings until {time}.",
+  "notYetApproved": "Customers can't book you online yet: your salon isn't approved.",
+  "notYetWhatLeft": "See what's left to do"
 }

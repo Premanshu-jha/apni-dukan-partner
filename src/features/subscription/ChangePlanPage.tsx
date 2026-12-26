@@ -1,3 +1,4 @@
+import { NotBookableYet } from './NotBookableYet'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
@@ -46,7 +47,10 @@ export function ChangePlanPage() {
         // Nothing to change here now (a helper, a month to pay first, the trial's pick): the Subscription page says why
         <Navigate to="/subscription" replace />
       ) : (
-        <Change s={sub.data} shopId={shop.id} onWatch={() => setWatchUntil(Date.now() + WATCH_MS)} />
+        <>
+          <NotBookableYet />
+          <Change s={sub.data} shopId={shop.id} onWatch={() => setWatchUntil(Date.now() + WATCH_MS)} />
+        </>
       )}
     </Page>
   )

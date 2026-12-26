@@ -51,6 +51,7 @@ vi.mock('../loyalty/LoyaltyOnCard', () => ({ LoyaltyOnCard: () => null }))
 vi.mock('../roster/AskLeaveParts', () => ({ AskLeaveButton: () => null, LeaveSentBanner: () => null, LeaveWaitingOnToday: () => null }))
 // The setup card has its own tests (Today.guide.test.tsx); held at "loading" here, so the tips wait too
 vi.mock('../guide/SetupChecklist', () => ({ SetupChecklist: () => null }))
+vi.mock('../../api/subscription', () => ({ useSubscription: () => ({ data: undefined }) }))
 vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => null }))
 vi.mock('./AppointmentSheet', () => ({
   AppointmentSheet: ({ a, gone }: { a: Appointment; gone: boolean }) => (

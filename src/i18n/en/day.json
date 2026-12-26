@@ -359,5 +359,6 @@
   "whoseLeave": "Who is the leave for?",
   "slowDayBodyLook": "Share your salon's link with your customers on WhatsApp. They see your prices and free times.",
   "setupAll": "See all steps",
-  "setupOnlyNext": "Show only the next step"
+  "setupOnlyNext": "Show only the next step",
+  "alertsOffShort": "Booking alerts are off"
 }

@@ -26,6 +26,13 @@ Written after her second read of 26 December (`words-partner-round2`), in all fi
 | `howto.notMissedA` | They told you they couldn't find your salon, and nobody answered. When that message comes, it stands first on {today}: tap “{coming}”, or call. Turn on booking notifications so that you hear it. The time is free again either way. |
 | `lost.ifNo` | No, or no answer? Leave it as it is, ask {customer} to move it in the app, or cancel. It won't count against {customer}. |
 | `lost.nobodyFree` | Nobody else is free then. Leave it as it is, ask {customer} to move it in the app, or cancel. It won't count against {customer}. |
+| `day.alertsOffShort` | Booking alerts are off |
+| `plans.notYetNumber` | Customers can't book you online yet, because you have no number they can call. |
+| `plans.notYetLandline` | Customers can't book you online until we have called your landline once. To start at once, use the number you sign in with. |
+| `plans.notYetPaused` | Customers can't book you online now: you paused online bookings until {time}. |
+| `plans.notYetApproved` | Customers can't book you online yet: your salon isn't approved. |
+| `plans.notYetWhatLeft` | See what's left to do |
+| `subscription.autoPayOnNowOnly` | AutoPay is on: ₹{price} is being paid now, then each month. |
 
 `notifications.typeSALON_PHOTO_TAKEN_OFF` is the server's `SALON_PHOTO_TAKEN_OFF.title`, with “removed” as she corrected it elsewhere (ta, kn, mr). The answers in `howto.*` take the names of buttons and tabs from the screens.
 

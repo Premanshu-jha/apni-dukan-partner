@@ -237,3 +237,75 @@ for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const) {
     expect(await past(page), `${lang} number`).toEqual([])
   })
 }
+
+/** Two things that stop bookings by themselves (Neha's S3), and paying while nobody can book (her S2). */
+test.describe('no number, and the subscription', () => {
+  const DAY = 86_400_000
+  const order = async (page: Page) => {
+    const number = (await card(page).boundingBox())!.y
+    const pay = (await page.getByRole('main').getByRole('link', { name: /Pay now|Details/ }).first().boundingBox())!.y
+    return pay < number ? 'payment first' : 'number first'
+  }
+  test('both show on Today: bookings are off for the number, the payment is due; the alerts take one line, and one button is orange', async ({ page, context, api }) => {
+    await context.addInitScript(() => {
+      const w = window as unknown as Record<string, unknown>
+      w.PushManager ??= class {}
+      w.Notification ??= class { static permission = 'default' }
+    })
+    await live(context, api)
+    unanswered(api, { who: 'EVERYBODY', everybodyFrom: null })
+    api.subscription!.trialEndsAt = new Date(Date.now() - DAY).toISOString()
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/salon/day')
+    await expect(card(page)).toContainText('New online bookings are off')
+    await expect(page.getByText(/Your free trial has ended: pay by/)).toBeVisible()
+    expect(await order(page)).toBe('number first')
+    await expect(page.getByText('Booking alerts are off', { exact: true })).toBeVisible()
+    expect((await page.getByText('Booking alerts are off', { exact: true }).boundingBox())!.height).toBeLessThan(30)
+    await expect(page.getByRole('button', { name: /Walk-in/ })).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')
+    expect(await past(page)).toEqual([])
+  })
+
+  test('hidden for an unpaid month, the number only from 3 January: the payment first, the number under it', async ({ page, context, api }) => {
+    await live(context, api)
+    unanswered(api)
+    api.subscription!.trialEndsAt = new Date(Date.now() - 5 * DAY).toISOString()
+    await page.goto('/salon/day')
+    await expect(card(page)).toContainText("From 3 January, customers can't find you")
+    await expect(page.getByRole('main').getByRole('link', { name: 'Pay now' })).toBeVisible()
+    expect(await order(page)).toBe('payment first')
+  })
+
+  test('before paying: that nobody can book yet and what to do, for the number, the landline, a pause; he can pay all the same', async ({ page, context, api }) => {
+    await live(context, api)
+    api.subscription!.trialEndsAt = new Date(Date.now() - DAY).toISOString()
+    await page.goto('/subscription')
+    await expect(page.getByRole('radio', { name: /Clozest Pro/ })).toBeVisible()
+    await expect(page.getByText(/Customers can't book you online/)).toHaveCount(0)
+    unanswered(api, { who: 'EVERYBODY', everybodyFrom: null })
+    await page.reload()
+    await expect(page.getByText("Customers can't book you online yet, because you have no number they can call.")).toBeVisible()
+    await page.getByRole('radio', { name: /Clozest Pro/ }).check()
+    await expect(page.getByRole('button', { name: 'Pay ₹1,999' })).toBeEnabled()
+    await page.getByRole('link', { name: 'Choose the number' }).click()
+    await expect(page).toHaveURL(/\/setup\/number$/)
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(page).toHaveURL(/\/subscription$/)
+    Object.assign(api.page, { number: { same: false, number: null, landline: false, next: '04023456789', nextLandline: true, refused: false } })
+    await page.reload()
+    await expect(page.getByText(/until we have called your landline once/)).toBeVisible()
+    Object.assign(api.page, { number: { same: true, number: null, landline: false, next: null, nextLandline: false, refused: false }, agreed: true, liveBefore: false })
+    api.pausedUntil = new Date(Date.now() + 3 * 3_600_000).toISOString()
+    await page.reload()
+    await expect(page.getByText(/you paused online bookings until/)).toBeVisible()
+  })
+
+  test('changing the plan says it too', async ({ page, context, api }) => {
+    await live(context, api)
+    unanswered(api, { who: 'EVERYBODY', everybodyFrom: null })
+    api.onPlan('GROW')
+    await page.goto('/subscription/plan')
+    await expect(page.getByRole('heading', { name: 'Change plan' })).toBeVisible()
+    await expect(page.getByText("Customers can't book you online yet, because you have no number they can call.")).toBeVisible()
+  })
+})

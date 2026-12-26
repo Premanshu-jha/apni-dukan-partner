@@ -963,6 +963,7 @@ Needs the backend's `feat/city-and-profile-2026-12` (9d3b7792) live first; goes 
 - **Nothing typed is lost** (`lib/drafts.ts`): prices in sign-up, the kind of salon, own words, a new service and replies stay on the phone, for that person and that salon, until they are sent or thrown away; all of it goes at sign-out. Work photos chosen but not sent are on the photo outbox's shelf, by its rules.
 - **The arrow does what the phone's Back does** (`Page` in `components/ui.tsx`, `lib/nav.ts`): a `back` path is only where to go when no screen is behind. "Change" on Check and send leads back to it.
 - **After a tap whose button goes away the focus goes on** (`lib/focus.ts`). Every button and link that stands alone is at least 48 px.
+- **The number and the subscription** never hide each other on Today (`stopsBookings` in `day/news.ts`), and the plan's screens say before paying when nobody can book yet (`subscription/NotBookableYet.tsx`).
 - **At sign-out** a ringing "can't find your salon" stops, and a photo on its way up doesn't go on under the next sign-in.
 - **Help** answers what owners will ask: the number, the price group, a hidden photo, and a missed booking that isn't counted.
 - **The internet back:** what is on the screen is read again at once, each thing once (`refetchOnReconnect` is set by hand: with `networkMode: 'always'` the library leaves it off).

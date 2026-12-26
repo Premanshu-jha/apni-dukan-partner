@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { useDay } from '../../api/salon'
@@ -31,7 +31,8 @@ import { AppointmentSheet } from './AppointmentSheet'
 import { LostCards } from './LostCards'
 import { useFocusNext } from '../../lib/focus'
 import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
-import { newsNow } from './news'
+import { newsNow, stopsBookings } from './news'
+import { useSubscription } from '../../api/subscription'
 import { PauseControl } from './Pause'
 import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
@@ -235,8 +236,14 @@ export function Today() {
   if (priceNews.asked && group.data?.suggestions.length && !priceHere) setPriceHere(true)
   const priceOver = priceNews.asked && priceNews.read && group.isSuccess && !priceHere
   const priceAsked = news === 'price'
+  // The number and the subscription, both: neither is hidden behind the other
+  const plan = useSubscription().data
+  const both =
+    live && plan && subscription !== null && numberSays !== null && (news === 'numberOff' || news === 'subscription')
+      ? stopsBookings({ off: numberSays === 'off', stopsOn: number.data?.stopsOn ?? null }, plan)
+      : null
   // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
-  const asks = lostWaits || priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || (waiting && (alertsOff || numberSays === 'ask'))
+  const asks = lostWaits || priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || both !== null || (waiting && (alertsOff || numberSays === 'ask'))
   const showTips = tipsAsked || news === 'tips'
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
@@ -384,10 +391,11 @@ export function Today() {
       {priceOver && <Note icon="check">{t('group.questionOver')}</Note>}
       {/* The one piece of news */}
       {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
-      {(news === 'numberOff' || news === 'number') && <NumberCard view={number.data!} />}
+      {both?.map((what) => (what === 'number' ? <NumberCard key={what} view={number.data!} /> : <Fragment key={what}>{subscription}</Fragment>))}
+      {!both && (news === 'numberOff' || news === 'number') && <NumberCard view={number.data!} />}
       {news === 'approved' && <ApprovedCard onDone={approvedTold} onLater={() => { approvedTold(); focusNext('the-day') }} />}
       {news === 'levels' && group.data && <LevelsGone view={group.data} />}
-      {news === 'subscription' && subscription}
+      {!both && news === 'subscription' && subscription}
       {(news === 'fix' || news === 'recheck') && <RecheckWaiting />}
       {news === 'leave' && <LeaveRequestsCard />}
       {/* A request to take over a shop (this one, as its helper or barber, or another) */}
@@ -404,7 +412,7 @@ export function Today() {
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
       {setupCard && !waiting && <SetupChecklist hidden={languageOffer || showTips || (news !== null && news !== 'setup' && news !== 'steps')} onState={setChecklist} />}
       {/* Whether a booking will ring this phone: beside the news, never in its place */}
-      {live && !languageOffer && <AlertsLine />}
+      {live && !languageOffer && <AlertsLine oneLine={both !== null} />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}

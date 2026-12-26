@@ -70,6 +70,7 @@ vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
 vi.mock('../shop/RecheckWaiting', () => ({ RecheckWaiting: () => null }))
 vi.mock('../shop/Home', () => ({ WaitingForVisit: ({ steps }: { steps?: unknown }) => <><p>Waiting for visit</p>{steps as never}</>, WaitingFoot: () => null }))
 vi.mock('./Pause', () => ({ PauseControl: ({ offer = true }: { offer?: boolean }) => <p>{offer ? 'Pause offered' : 'Pause not offered'}</p> }))
+vi.mock('../../api/subscription', () => ({ useSubscription: () => ({ data: undefined }) }))
 vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => (state.paying ? <p>Pay by Friday</p> : null) }))
 
 const { Today } = await import('./Today')

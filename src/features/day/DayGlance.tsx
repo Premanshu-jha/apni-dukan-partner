@@ -6,7 +6,7 @@ import { dayApi, salonKeys } from '../../api/salon'
 import { googleListingApi } from '../../api/shop'
 import { CopyCode } from '../../components/CopyCode'
 import type { BarberColumn } from '../../api/types'
-import { Button, Card } from '../../components/ui'
+import { Button, Card, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, compareTimes, timeIst, todayIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
@@ -118,7 +118,7 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
  * `main`: while the salon waits for our team, where the news of its approval would be missed: the screen's one orange button
  * (`onOff` tells Today, whose "+ Walk-in" is then outlined).
  */
-export function AlertsLine({ main = false, onOff }: { main?: boolean; onOff?: (off: boolean) => void }) {
+export function AlertsLine({ main = false, oneLine = false, onOff }: { main?: boolean; /** Under two boxes already: a line of text, no box */ oneLine?: boolean; onOff?: (off: boolean) => void }) {
   const t = useT()
   const [on, setOn] = useSubscribed()
   const [busy, setBusy] = useState(false)
@@ -164,6 +164,22 @@ export function AlertsLine({ main = false, onOff }: { main?: boolean; onOff?: (o
           {t('day.alertsTurnOn')}
         </Button>
       </div>
+    )
+  }
+  if (oneLine) {
+    return (
+      <>
+        <p className="-my-2 flex items-center gap-2 text-sm">
+          <span className="shrink-0 text-warn">
+            <LineIcon name="bell" size={20} />
+          </span>
+          <span className="min-w-0 break-words">{t('day.alertsOffShort')}</span>
+          <TextButton className="ml-auto shrink-0 text-right" aria-label={t('day.alertsTurnOn')} disabled={busy} onClick={() => void turnOn()}>
+            {t('profile.turnOn')}
+          </TextButton>
+        </p>
+        {error && <PushProblem text={error} />}
+      </>
     )
   }
   // One line, "Turn on" at its right (under it only when both don't fit): the bookings are what Today is for

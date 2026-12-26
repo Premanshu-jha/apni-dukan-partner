@@ -1,3 +1,4 @@
+import { NotBookableYet, useNotBookable } from './NotBookableYet'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -360,6 +361,7 @@ function Details({
     }
   }
 
+  const notBookable = useNotBookable() !== null
   const autoPayNow = s.state === 'AUTOPAY'
   const trial = inTrial(s)
   const waiting = p.change
@@ -389,7 +391,7 @@ function Details({
         <Banner tone="good">
           {outcome.firstOn
             ? t('subscription.autoPayOnFirst', { price: outcome.price, day: dayIst(outcome.firstOn) })
-            : t('subscription.autoPayOnNow', { price: outcome.price })}
+            : t(notBookable ? 'subscription.autoPayOnNowOnly' : 'subscription.autoPayOnNow', { price: outcome.price })}
         </Banner>
       )}
       {outcome?.kind === 'googlePlay' && <Banner tone="good">{t('subscription.googlePlayDone')}</Banner>}
@@ -552,6 +554,8 @@ function Details({
         )}
       </Card>
 
+      {/* Before he pays: what he pays for doesn't start bookings while this stands */}
+      {owner && !suspended && <NotBookableYet />}
       {/* Google Play retrying, in the Play Store app: no pay card until a Play test-track run shows paying another way
           works then (P60); the website keeps it */}
       {suspended || (owner && retrying && isApp()) ? null : owner ? (
