@@ -227,7 +227,10 @@ describe('the code from the SMS (Android app)', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    await userEvent.click(await screen.findByRole('button', { name: 'Send code' }))
+    // A sheet takes no tap in its first half second
+    const send = await screen.findByRole('button', { name: 'Send code' })
+    await waitFor(() => expect(document.querySelector('[data-opening]')).toBeNull())
+    await userEvent.click(send)
     await waitFor(() => expect(sms.calls).toEqual(['listen', 'send']))
     act(() => sms.onCode!(TEMPLATE_CODE))
     expect(screen.getByLabelText('SMS code')).toHaveValue(TEMPLATE_CODE)

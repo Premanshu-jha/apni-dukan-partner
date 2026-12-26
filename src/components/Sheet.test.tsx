@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { Button, Field, Sheet } from './ui'
@@ -57,6 +57,43 @@ describe('a sheet\'s own Help (every sheet, a salon\'s and a kirana\'s)', () => 
   it('a sheet that says it is busy has no Help', () => {
     at(<Form busy />)
     expect(screen.queryByRole('link', { name: 'Help' })).not.toBeInTheDocument()
+  })
+
+  it('a tap in the first half second does nothing but light the edge up, on a button, a link and the dark part; then it counts', () => {
+    vi.useFakeTimers()
+    try {
+      const [close, save] = [vi.fn(), vi.fn()]
+      at(<Sheet open title="Sure?" onClose={close}><Button onClick={save}>Save</Button></Sheet>)
+      const dark = document.querySelector('[data-opening]')!
+      const button = screen.getByRole('button', { name: 'Save' })
+      const tap = (el: Element) => { fireEvent.pointerDown(el); fireEvent.click(el, { detail: 1 }) }
+      tap(button)
+      expect(dark).toHaveAttribute('data-too-soon')
+      tap(dark)
+      tap(screen.getByRole('link', { name: 'Help' }))
+      expect(screen.getByTestId('where')).toHaveTextContent('/kirana/khata')
+      // Put down in time, lifted after it: still the opening tap's
+      fireEvent.pointerDown(button)
+      act(() => void vi.advanceTimersByTime(800))
+      expect(dark).not.toHaveAttribute('data-opening')
+      expect(dark).not.toHaveAttribute('data-too-soon')
+      fireEvent.click(button, { detail: 1 })
+      expect([close, save].map((f) => f.mock.calls.length)).toEqual([0, 0])
+      expect(dark).toHaveAttribute('data-too-soon')
+      tap(button)
+      expect(save).toHaveBeenCalledTimes(1)
+      tap(dark)
+      expect(close).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('the keyboard and a screen reader (a click without a pointer) count at once', () => {
+    const save = vi.fn()
+    at(<Sheet open title="Sure?" onClose={() => {}}><Button onClick={save}>Save</Button></Sheet>)
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }), { detail: 0 })
+    expect(save).toHaveBeenCalledTimes(1)
   })
 
   it('focus starts on the sheet\'s title; Tab goes round inside it', () => {

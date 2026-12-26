@@ -341,12 +341,18 @@ export function ErrorSupportLink({ message, about }: { message: string; about?: 
 
 /**
  * A save or a send that failed: the red line, and under it "Still not working? Write to us" with the words it said
- * already in the message (the full-page ErrorState has the same).
+ * already in the message (the full-page ErrorState has the same). `onRetry`: "Try again", for what got no answer.
  */
-export function ErrorBanner({ message, about }: { message: string; about?: string }) {
+export function ErrorBanner({ message, about, onRetry }: { message: string; about?: string; onRetry?: () => void }) {
+  const t = useT()
   return (
     <div className="flex flex-col gap-1">
       <Banner tone="bad">{message}</Banner>
+      {onRetry && (
+        <Button variant="secondary" className="my-1 self-start" onClick={onRetry}>
+          {t('common.retry')}
+        </Button>
+      )}
       <ErrorSupportLink message={message} about={about} />
     </div>
   )
@@ -570,6 +576,58 @@ function emptyValue(el: FormField): string {
   return el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? 'false' : ''
 }
 
+/** How long after a sheet opens a tap in it still belongs to the tap that opened it. */
+const OPENING_MS = 500
+
+/**
+ * The dark part around a sheet, with the sheet in it. A sheet opens right under the finger: the second half of a double tap (or an
+ * impatient tap while its question was on the way) would answer what nobody has read yet. So for the first half second no tap or
+ * click in it counts, a finger put down in that time neither; the sheet's edge lights up instead, so a tap is never lost without a
+ * sign. The keyboard and a screen reader (a click without a pointer: `detail` 0) count at once.
+ */
+function Scrim({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const [opening, setOpening] = useState(true)
+  const [tooSoon, setTooSoon] = useState(false)
+  const early = useRef(true)
+  useEffect(() => {
+    // From when it is on the screen, not from when it was made (a slow phone)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => setOpening(false), OPENING_MS)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [])
+  useEffect(() => {
+    if (!tooSoon) return
+    const timer = setTimeout(() => setTooSoon(false), 700)
+    return () => clearTimeout(timer)
+  }, [tooSoon])
+  return (
+    <div
+      data-opening={opening || undefined}
+      data-too-soon={tooSoon || undefined}
+      className="group/scrim fixed inset-0 z-30 flex items-end justify-center bg-scrim/70"
+      onPointerDownCapture={() => {
+        early.current = opening
+      }}
+      onClickCapture={(e) => {
+        const held = e.detail > 0 && (opening || early.current)
+        early.current = false
+        if (!held) return
+        e.preventDefault()
+        e.stopPropagation()
+        setTooSoon(true)
+      }}
+      onClick={onClose}
+    >
+      {children}
+    </div>
+  )
+}
+
 /**
  * A panel that slides up over the screen, for confirmations. It covers the screen's own Help, so it has Help in its
  * own header (about this screen, and back here after); a sheet with a form gives its own (`help`, asking first when
@@ -639,14 +697,14 @@ export function Sheet({
   }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-scrim/70" onClick={onClose}>
+    <Scrim onClose={onClose}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-edge bg-surface px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-edge bg-surface px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] group-data-[too-soon]/scrim:outline-3 group-data-[too-soon]/scrim:-outline-offset-3 group-data-[too-soon]/scrim:outline-brand"
       >
         <SheetContext.Provider value={sheetState.current}>
         <span aria-hidden className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-edge" />
@@ -659,7 +717,7 @@ export function Sheet({
         {children}
         </SheetContext.Provider>
       </div>
-    </div>
+    </Scrim>
   )
 }
 
