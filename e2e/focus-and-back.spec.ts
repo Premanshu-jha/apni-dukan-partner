@@ -230,3 +230,16 @@ test("your salon's page with the services and the photos not read: never \"Add\"
     await expect(row).not.toContainText('Add')
   }
 })
+
+test('sign-up with 130% text at 360 px: no step name is broken inside a word, and the title is whole', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' }))
+  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/register/photos')
+  const names = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
+  await expect(names).toHaveCount(5)
+  for (const pill of await names.all()) expect((await pill.locator('span[class*=rounded-full]').boundingBox())!.height).toBeLessThan(30)
+  const title = page.getByRole('heading', { level: 1 })
+  expect(await title.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1)).toBe(true)
+})

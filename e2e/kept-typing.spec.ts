@@ -222,3 +222,32 @@ test('Our work: chosen photos, one with its service, are there after the app was
   await expect(page.getByText('2 of 12')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue' })).toHaveCount(0)
 })
+
+test('How to find us: what she typed near the door is there after the app was closed', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.goto('/setup/page/find-us')
+  await page.getByRole('textbox').fill('Opposite the water tank')
+  await page.reload()
+  await expect(page.getByRole('textbox')).toHaveValue('Opposite the water tank')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page).toHaveURL(/\/setup\/page$/)
+  expect(api.page.landmark).toBe('Opposite the water tank')
+})
+
+test('Known for on a slow connection: a service tapped while it saves doesn\'t look chosen, and what was chosen is saved', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.goto('/setup/page/known-for')
+  await page.getByRole('button', { name: 'Haircut' }).click()
+  let go = () => {}
+  const held = new Promise<void>((r) => { go = r })
+  await context.route(/known-for$/, async (r) => {
+    if (r.request().method() !== 'GET' && r.request().resourceType() !== 'document') await held
+    await r.fallback()
+  })
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('button', { name: 'Beard trim' }).click({ force: true })
+  await expect(page.getByRole('button', { name: 'Beard trim' })).toHaveAttribute('aria-pressed', 'false')
+  go()
+  await expect(page.getByText('Saved. Customers see it now.')).toBeVisible()
+  expect(api.page.knownFor).toEqual(['v1'])
+})

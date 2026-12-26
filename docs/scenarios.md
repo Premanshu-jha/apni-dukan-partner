@@ -1984,7 +1984,7 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 |---|---|---|---|---|---|---|
 | CW1 | The booking | The customer chose a woman; another woman is free | `choseWoman`, column `woman`; POST …/reassign {staffId} | "Meena chose a woman.", the women first; one more tap gives it; Today says that she was told | give "women first"; unit giveAway | OK-tested |
 | CW2 | The booking | To a man | {staffId, customerSaidYes: true} | "Ask Meena first": Call, the tick, the message she will get, then Give. A yes for one isn't a yes for another | give "a man: call, tick, give" | OK-tested; a real dialler not |
-| CW3 | The booking | She says no, or doesn't answer | POST …/cancel | What is left to do; Back, Cancel booking. Another time is agreed on the call: the server has no call to move it for her | give "she says no" | OK-tested |
+| CW3 | The booking | She says no, or doesn't answer | POST …/cancel | What is left to do; Back, Cancel booking. She moves it herself in the app: the server has no call to move it for her | give "she says no" | OK-tested |
 | CW4 | The booking | INCONVENIENCE: she asks the customer about somebody who can't | — | Only who works and is free then, as the board has it; nobody: said, with Cancel | give "only who is free"; unit giveAway | OK-tested |
 | CW5 | The booking | "Woman" was hidden or taken off a moment ago | 409 ASK_CUSTOMER_FIRST | "Nothing was changed. Fatima needs Meena's yes now.", the step that asks | give "not shown as a woman" | OK-tested |
 | CW6 | The booking | No internet; sent but the answer lost | NETWORK; the same again is 200 | Said; the tick stays; the next tap counts once | give "no internet" | OK-tested |
@@ -2007,3 +2007,33 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | PGF2 | How? | A group, and a "from" price left out | `fromPrices`, `now` | Only that such prices don't count | group "with a group" | OK-tested |
 | PGF3 | Services | A live salon loses its group by it | `next` {group: null, on} | The date | group "a live salon keeps its group" | OK-tested |
 | PGF4 | New service, sign-up | "From" ticked beforehand | GET /salon/service-catalog `priceIsFrom` | Never for a new service; in the list only as the server says: Make-up, Bridal make-up and Mehendi, none of which counts | group "a live salon…"; the list read in ServiceCatalog.java | OK-tested for a new service |
+
+## After the reviews: nothing typed is lost, the arrow and Back agree, the focus goes on — 2026-12-26
+
+`e2e/kept-typing.spec.ts` ("kept"), `e2e/focus-and-back.spec.ts` ("focus"), `e2e/qr-and-contact.spec.ts` ("qr").
+
+| # | Journey | Scenario | API | What the screen shows | Tests | Verdict |
+|---|---|---|---|---|---|---|
+| FR1 | Sign-up, Services | INCONVENIENCE: another step, the arrow, a phone call that closes the app, before Save | — | Ticks, prices and his own services as typed, until saved | kept "ticks, prices…"; unit drafts | OK-tested |
+| FR2 | Sign-up, Services | Save with no internet; saved but the answer lost, and the app closed | POST /salon/services | The prices are there; what is saved by now isn't asked for twice | kept "no internet at Save" | OK-tested |
+| FR3 | Any | A shared phone: signed out with things typed, chosen or ringing | — | Nothing of it is left on the phone; no bar with a customer's name and no sound with nobody signed in | kept "signed out"; unit drafts, RingBar, workOutbox | OK-tested; the sound on a phone not |
+| FR4 | Kind of salon, What we stand for, How to find us, New service, replies, "the group isn't right" | INCONVENIENCE: the arrow, a tap beside the sheet, the phone's Back, the app closed | — | There again. Leave, or Cancel in a service, throws it away. A service says that it isn't saved yet | kept, one test each | OK-tested |
+| FR5 | The same | What it was about changed meanwhile (our team, another phone) | — | The saved state, not the old draft | unit drafts | OK-tested |
+| FR6 | Our work | INCONVENIENCE: the app closed with photos chosen but not sent | — | Chosen still, in order, with their services; never sent by themselves. No room on the phone: only while the app is open | kept "Our work"; unit workOutbox | OK-tested; a full phone not |
+| FR7 | Our work, sign-up photos | Signed out while one goes up, and somebody else signs in | POST /files, …/page/photos | It stops there: nothing more is sent or shown | unit workOutbox, photoOutbox | OK-tested |
+| FR8 | Share | 320 to 390 px, 100% and 130% text, six languages | — | The code and the X whole, and read by a scanner; the poster too | qr "whole on every phone" | OK-tested; a real camera not |
+| FR9 | Any screen | The arrow | — | What the phone's Back does: the screen before; opened by a link, the screen above it | focus "Today, your page…" | OK-tested |
+| FR10 | Check and send | "Change" services or hours | — | The arrow or Save leads back to it, once | focus "Check and send: Change" | OK-tested |
+| FR11 | Check and send, your salon's page | A read failed (photos, the number, services) | NETWORK | Not said to be missing; it can't be sent past it; Try again | focus "without an answer", "not read" | OK-tested |
+| FR12 | Today | Approved while it is open | push SHOP_APPROVED | "… is on Clozest." with the QR code, at once | focus "approved while" | OK-tested |
+| FR13 | Today | Waiting, 360 x 640 | — | The alerts' button above the bottom bar | focus "waiting, at 360" | OK-tested in English |
+| FR14 | Today | MANY AT ONCE: one lost customer answered, another waiting | — | The waiting one on top; the focus on "Kiran knows." | focus "two customers" | OK-tested |
+| FR15 | The booking | Enter pressed as it opens | — | Nothing: the focus is on the customer's name | focus "a booking opens" | OK-tested |
+| FR16 | QR, poster, door, work photos, own words, reply, Later | Where the focus goes when the button is gone | — | On what the tap did, or back on the button | focus, kept | OK-tested; TalkBack not |
+| FR17 | Known for, What we stand for, Good to know | A tap while it saves | — | Nothing changes until it is saved | kept "Known for on a slow connection" | OK-tested for Known for; the others by the same rule |
+| FR18 | The screens used most | 48 px to tap | — | Every button and link that stands alone | focus "48 px" | OK-tested on 23 screens |
+| FR19 | You | "Woman" under her name, the message deleted | GET /salon/page/shown-as-woman | A row in You, only while it is shown | focus "under her name" | OK-tested |
+| FR20 | The booking | A double tap on "Add as walk-in" | POST …/no-show | One screen, so Back leads to Today | real-walk "no answer to the first step" | OK-tested |
+| FR21 | Messages, Photos | Our team took a photo of the salon down | SALON_PHOTO_TAKEN_OFF → /setup/photos; reason NOT_ALLOWED | Why, and take it again | unit messageLinks, salonSignup | OK-tested as a link and words |
+| FR23 | Sign-up | 130% text, 360 px | — | Step names whole, the title on two lines | focus "130% text" | OK-tested in English; long Tamil names may still break |
+| FR22 | Sign-up, the pin | INCONVENIENCE: the app closed before the first save | — | What was typed is there, the pin is not: one tap takes it again | — | Left (N4) |

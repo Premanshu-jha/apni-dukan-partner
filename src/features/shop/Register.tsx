@@ -154,8 +154,8 @@ export function Steps({
     <KindLine leaveWarning={leaveWarning} />
     <ol className="flex gap-1.5" aria-label={t('register.stepsLabel')}>
       {names.map((n, i) => {
-        // min-w-0 and a second line if ever needed: five pills fit a 360px phone in every language
-        const look = `block w-full min-w-0 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
+        // min-w-0 and a second line if ever needed: five pills fit a 360px phone in every language; with large text they stop growing where a word would break
+        const look = `block w-full min-w-0 rounded-full px-0.5 py-1 text-center text-[min(0.75rem,3.4vw)] leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
         const text = (
           <>
             <span className="sr-only">{i + 1}. </span>
