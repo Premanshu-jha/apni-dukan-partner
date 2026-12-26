@@ -50,6 +50,18 @@ function WhatToAdd({ view }: { view: PriceGroupView }) {
   )
 }
 
+/** Straight to where they are added, and back here after. */
+function AddServices({ to }: { to: string }) {
+  const t = useT()
+  const navigate = useNavigate()
+  return (
+    <Button variant="secondary" className="mt-1.5 mb-1 font-semibold" onClick={() => navigate(to, { state: { from: window.location.pathname } })}>
+      <LineIcon name="plus" />
+      {t('day.setupGoServices')}
+    </Button>
+  )
+}
+
 type Open = 'how' | 'wrong' | null
 
 /** "How?" and "Is this wrong? Tell us", opened from any of the places that show the group. */
@@ -85,6 +97,7 @@ export function GroupCard({ view, prices, review = false }: { view: PriceGroupVi
         <>
           <p className="font-display text-lg leading-snug font-bold">{t(bridalOnly ? 'group.bridal' : 'group.none')}</p>
           {!bridalOnly && <WhatToAdd view={view} />}
+          {!bridalOnly && prices && <AddServices to={prices} />}
         </>
       )}
       {bridalOnly ? (
@@ -267,10 +280,13 @@ function WrongSheet({ prices, onClose }: { prices: string | null; onClose: () =>
 
 /**
  * Our team's question about a price, one at a time: only her yes changes it. Gone once answered, with a line that says what
- * it is now; answered elsewhere meanwhile, that is said. Not sent: the question stays.
+ * it is now; answered elsewhere meanwhile, that is said. Not sent: the question stays. "It's another price" opens that service
+ * (`onAnother`: here; else on Services): the server closes the question by itself once another price is saved, and not before.
+ * @param hidden no question now (Today shows other news first); what the last answer did is still said
  */
-export function PriceQuestions({ view }: { view: PriceGroupView | null | undefined }) {
+export function PriceQuestions({ view, hidden = false, onAnother }: { view: PriceGroupView | null | undefined; hidden?: boolean; onAnother?: (serviceId: string) => void }) {
   const t = useT()
+  const navigate = useNavigate()
   const qc = useQueryClient()
   const [busy, setBusy] = useState<'yes' | 'no' | null>(null)
   const [said, setSaid] = useState<{ tone: 'good' | 'info'; text: string } | null>(null)
@@ -308,7 +324,7 @@ export function PriceQuestions({ view }: { view: PriceGroupView | null | undefin
           </Note>
         </div>
       )}
-      {s && (
+      {s && !hidden && (
         <section aria-labelledby="price-question" className="flex flex-col gap-3 rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-surface p-4">
           <h2 id="price-question" className="font-display text-lg leading-snug font-bold break-words">
             {t('group.teamAsks', { name: serviceName(s.serviceName), price: rupees(s.pricePaise), better: rupees(s.suggestedPaise) })}
@@ -324,6 +340,13 @@ export function PriceQuestions({ view }: { view: PriceGroupView | null | undefin
           <Button variant="secondary" className="font-semibold" busy={busy === 'no'} disabled={busy === 'yes'} keepFocus onClick={() => void answer(s, false)}>
             {t('group.noRight')}
           </Button>
+          <TextButton
+            className="-my-1 self-center"
+            disabled={busy !== null}
+            onClick={() => (onAnother ? onAnother(s.serviceId) : navigate(`/setup/services?edit=${encodeURIComponent(s.serviceId)}`, { state: { from: window.location.pathname } }))}
+          >
+            {t('group.anotherPrice')}
+          </TextButton>
         </section>
       )}
     </>
@@ -364,7 +387,14 @@ export function LevelsGone({ view }: { view: PriceGroupView }) {
       ) : (
         <>
           <p className="text-lg leading-snug">{t('group.levelsNone')}</p>
-          {view.bridalOnly ? <p className="leading-snug">{t('group.bridal')}</p> : <WhatToAdd view={view} />}
+          {view.bridalOnly ? (
+            <p className="leading-snug">{t('group.bridal')}</p>
+          ) : (
+            <>
+              <WhatToAdd view={view} />
+              <AddServices to="/setup/services" />
+            </>
+          )}
         </>
       )}
       {view.now && view.correctsUntil && <p className="leading-snug">{t('group.levelsFix')}</p>}

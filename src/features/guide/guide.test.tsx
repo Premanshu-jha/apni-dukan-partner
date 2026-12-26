@@ -112,10 +112,9 @@ describe('the first-time tips', () => {
   it('owner and helpers: six tips (what to expect, then the day) with the app’s real button names and pictures', () => {
     const tips = tipsFor('OWNER')
     expect(tips).toHaveLength(6)
-    // What to expect first: customers can book now (share the link), how a booking reaches them (alerts on or off)
+    // What to expect first: customers can book now (share the link), how a booking reaches them (whether they are on stands beside the tips)
     expect(tips[0].title).toBe('Customers near you can now book you')
     expect(tips[0].action).toBe('share')
-    expect(tips[1].action).toBe('alerts')
     expect(tips[1].body).toContain('8 am and 8 pm')
     expect(tips.every((x) => x.pic)).toBe(true)
     const all = tips.map((x) => `${x.title} ${x.body}`).join('\n')

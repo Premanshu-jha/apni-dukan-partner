@@ -1,0 +1,32 @@
+/**
+ * What may stand above the day's bookings on Today, the most pressing first. Only one shows at a time: the bookings are what the
+ * screen is for. Beside it only the booking alerts, while they are off (a missed booking costs money; missed news doesn't).
+ */
+export const NEWS = [
+  /** Her salon can't be found or paid for: the subscription */
+  'subscription',
+  /** Our team asks whether a price is typed wrong */
+  'price',
+  /** The day it is approved */
+  'approved',
+  /** A needed setup step: nobody can book without it */
+  'setup',
+  /** Our team asked for a fix */
+  'fix',
+  /** A barber waits for an answer about leave */
+  'leave',
+  /** "Levels are gone" */
+  'levels',
+  /** Our team looks at new photos: nothing to do */
+  'recheck',
+  /** The first-time tips: a day without news */
+  'tips',
+  /** The setup card's steps that are only good to do */
+  'steps',
+] as const
+export type News = (typeof NEWS)[number]
+
+/** The one to show now; null: a calm day, with room for a growth card. */
+export function newsNow(has: Partial<Record<News, boolean>>): News | null {
+  return NEWS.find((n) => has[n]) ?? null
+}

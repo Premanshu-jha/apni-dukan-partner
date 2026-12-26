@@ -121,16 +121,16 @@ test('skipped steps are counted on the card, and Show them brings them back', as
   await expect(next(page)).toHaveText((await skipped)!)
 })
 
-test('waiting for the visit: the owner prepares, no sharing or offer yet, and no tips', async ({ page, context, api }) => {
+test('waiting for our team: one next step, no sharing or offer yet, and no tips', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
   api.shop = { ...api.shop!, status: 'PENDING_VISIT' }
   api.staff[0].hours = []
   await page.goto('/salon/day')
-  await expect(card(page)).toBeVisible()
-  await expect(page.getByText(/once Shine Unisex Salon is approved, customers can book straight away/)).toBeVisible()
+  // One list, and of it only the next step
+  await expect(page.getByRole('heading', { name: 'While you wait' })).toBeVisible()
   await expect(next(page).getByRole('link', { name: 'Open Ravi' })).toHaveAttribute('href', '/setup/staff/st1')
-  await expect(page.getByText('After approval: share your salon and make your first offer.')).toBeVisible()
+  await expect(card(page)).toHaveCount(0)
   await expect(page.getByText('Show my QR').first()).toHaveCount(0)
   await expect(tips(page)).toHaveCount(0)
 })

@@ -134,35 +134,48 @@ export function AlertsLine({ main = false, onOff }: { main?: boolean; onOff?: (o
       </p>
     )
   }
+  const turnOn = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await turnOnPush()
+      if (r === 'on') setOn(true)
+      else setError(resultText(r))
+    } catch (e) {
+      setError(pushErrorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const words = (
+    <p className={`flex min-w-0 flex-[1_1_9rem] items-center gap-3 leading-snug font-semibold ${main ? '' : 'text-sm'}`}>
+      <span className="shrink-0 text-warn">
+        <LineIcon name="bell" />
+      </span>
+      <span className="min-w-0 break-words">{t('day.alertsOff')}</span>
+    </p>
+  )
+  if (main) {
+    return (
+      <div className="flex flex-col gap-3 rounded-2xl border border-warn/50 bg-warn/10 p-4">
+        {words}
+        {error && <PushProblem text={error} />}
+        <Button busy={busy} onClick={() => void turnOn()}>
+          {t('day.alertsTurnOn')}
+        </Button>
+      </div>
+    )
+  }
+  // One line, "Turn on" at its right (under it only when both don't fit): the bookings are what Today is for
   return (
-    <div className={`flex flex-col border border-warn/50 bg-warn/10 ${main ? 'gap-3 rounded-2xl p-4' : 'gap-2 rounded-xl px-4 py-2'}`}>
-      <p className={`flex items-center gap-3 leading-snug font-semibold ${main ? '' : 'text-sm'}`}>
-        <span className="shrink-0 text-warn">
-          <LineIcon name="bell" />
-        </span>
-        {t('day.alertsOff')}
-      </p>
+    <div className="flex flex-col gap-2 rounded-xl border border-warn/50 bg-warn/10 py-1 pr-1 pl-3">
+      <div className="flex flex-wrap items-center justify-end gap-x-2">
+        {words}
+        <Button variant="secondary" className="px-4! font-semibold" aria-label={t('day.alertsTurnOn')} busy={busy} onClick={() => void turnOn()}>
+          {t('profile.turnOn')}
+        </Button>
+      </div>
       {error && <PushProblem text={error} />}
-      {/* Secondary: the screen's one orange button is the next step (or + Walk-in) */}
-      <Button
-        variant={main ? 'primary' : 'secondary'}
-        busy={busy}
-        onClick={async () => {
-          setBusy(true)
-          setError(null)
-          try {
-            const r = await turnOnPush()
-            if (r === 'on') setOn(true)
-            else setError(resultText(r))
-          } catch (e) {
-            setError(pushErrorText(e))
-          } finally {
-            setBusy(false)
-          }
-        }}
-      >
-        {t('day.alertsTurnOn')}
-      </Button>
     </div>
   )
 }

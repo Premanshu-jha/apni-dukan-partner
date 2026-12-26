@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useId, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { salonKeys, setupApi, useServices, useStaff, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
@@ -125,6 +125,15 @@ export function Services() {
   const [picturesNoted, setPicturesNoted] = useState(picturesNoteSeen)
   const location = useLocation()
 
+  // ?edit=<service>: opened from our team's question about its price ("It's another price"); once, then out of the address
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('edit')
+  useEffect(() => {
+    if (!asked || !services.data) return
+    setEditing(services.data.find((x) => x.id === asked) ?? null)
+    setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
+  }, [asked, services.data, setParams, location.state])
+
   function hidePicturesNote() {
     setPicturesNoted(true)
     try {
@@ -189,7 +198,7 @@ export function Services() {
           {note && <Banner tone="good">{note}</Banner>}
           {edit && services.data.length > 0 && (
             <>
-              <PriceQuestions view={group.data} />
+              <PriceQuestions view={group.data} onAnother={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} />
               {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
             </>
           )}

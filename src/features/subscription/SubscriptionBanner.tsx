@@ -12,6 +12,11 @@ import { priceOf } from './plans'
  * AutoPay payment, and once it has ended. Helpers and barbers see it once it has ended (they can remind the owner).
  */
 export function SubscriptionBanner() {
+  return useSubscriptionNews()
+}
+
+/** The banner, or null when there is nothing to say (Today shows one piece of news at a time). */
+export function useSubscriptionNews() {
   const t = useT()
   const shop = useShop()
   const sub = useSubscription()

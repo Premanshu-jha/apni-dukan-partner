@@ -90,8 +90,8 @@ describe('the "Get your salon ready" steps', () => {
     expect(ids(facts({ pushOn: null, teamInvited: null, anyOffer: null }))).toEqual(['services', 'barbers', 'barberSetup', 'hours', 'share'])
   })
 
-  it('waiting for the visit: no sharing or offer yet (no customer can find the salon)', () => {
-    expect(ids(facts({ status: 'PENDING_VISIT' }))).toEqual(['services', 'barbers', 'barberSetup', 'hours', 'notifications', 'team'])
+  it('waiting for our team: no sharing or offer yet (no customer can find the salon), and not the alerts (their own card on Today)', () => {
+    expect(ids(facts({ status: 'PENDING_VISIT' }))).toEqual(['services', 'barbers', 'barberSetup', 'hours', 'team'])
   })
 
   it('off the app: only the needed steps', () => {

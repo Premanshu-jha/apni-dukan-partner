@@ -11,7 +11,8 @@ import type { Step, StepId } from './setupSteps'
 import { useSeen } from './storage'
 import { useSetupState } from './useSetupState'
 import { LineIcon } from '../../components/LineIcon'
-import { MY_QR } from '../share/ApprovedCard'
+import { MY_QR } from '../share/link'
+import { stepLink } from './stepLinks'
 
 /** The salon's QR code, as large as the phone, on its share page (share/SharePage.tsx); this card only links to it. */
 export const SHARE_PATH = MY_QR
@@ -32,9 +33,10 @@ export type ChecklistState = 'loading' | 'needed' | 'good' | 'none'
 
 /**
  * @param hidden worked out but not drawn (Today shows the first-time tips in its place: one guide card at a time)
+ * @param brief only the "Next step" box: while the salon waits for our team, after she thought she was done
  * @param onState told what the card holds, so Today can choose what to show first
  */
-export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; onState?: (state: ChecklistState) => void }) {
+export function SetupChecklist({ hidden = false, brief = false, onState }: { hidden?: boolean; brief?: boolean; onState?: (state: ChecklistState) => void }) {
   const t = useT()
   const qc = useQueryClient()
   const shop = useShop()
@@ -52,7 +54,7 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
   const suspended = shop.status === 'SUSPENDED'
   // The moment it is ready: said once (on this phone, for this account), and kept on screen for this visit
   // (not while hidden: the moment would pass unseen; not while suspended: it isn't true then)
-  if (allDone && owner && !hidden && !suspended && !readySeen && !readyNow) setReadyNow(true)
+  if (allDone && owner && !hidden && !brief && !suspended && !readySeen && !readyNow) setReadyNow(true)
   useEffect(() => {
     if (readyNow) markReady()
   }, [readyNow, markReady])
@@ -71,6 +73,7 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
       </p>
     )
   }
+  if (brief && next === null) return null
   if (readyNow && !suspended) {
     return (
       <Banner tone="good">
@@ -104,6 +107,52 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
     }
   }
 
+  // The one thing to do now, with its button
+  const box = (
+    <section aria-label={t('day.setupNext')} className="flex flex-col gap-2 rounded-xl border border-brand/40 bg-brand/10 p-3">
+      <p className="text-xs font-medium tracking-wide text-link uppercase">{t('day.setupNext')}</p>
+      <p className="font-semibold">{stepText(next)}</p>
+      {next.id === 'allBarbers' && (next.barbersLeft ?? 0) > 1 && (
+        <p className="text-sm text-muted">{t('day.setupBarbersLeft', { count: next.barbersLeft ?? 0 })}</p>
+      )}
+      {next.id === 'team' && <p className="text-sm text-muted">{t('day.setupTeamBody')}</p>}
+      {error && <PushProblem text={error} />}
+      {next.needed && !owner ? (
+        <p className="text-sm text-muted">{t('day.setupOwnerOnly')}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <NextButtons
+            step={next}
+            from={from}
+            busy={busy}
+            ownerAddsMe={ownerAddsMe}
+            onAddMe={() => run('barbers', () => addOwnerAsBarber(qc))}
+            onPush={turnOn}
+          />
+          {!next.needed && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setError(null)
+                skip(next.id)
+              }}
+            >
+              {t('day.setupSkip')}
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+  if (brief) {
+    return (
+      <>
+        <h2 className="-mb-1.5 font-display text-lg font-bold">{t('sign.meanwhile')}</h2>
+        {box}
+      </>
+    )
+  }
+
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
@@ -125,41 +174,7 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
         {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
       </p>
 
-      {/* The one thing to do now, with its button */}
-      <section aria-label={t('day.setupNext')} className="flex flex-col gap-2 rounded-xl border border-brand/40 bg-brand/10 p-3">
-        <p className="text-xs font-medium tracking-wide text-link uppercase">{t('day.setupNext')}</p>
-        <p className="font-semibold">{stepText(next)}</p>
-        {next.id === 'allBarbers' && (next.barbersLeft ?? 0) > 1 && (
-          <p className="text-sm text-muted">{t('day.setupBarbersLeft', { count: next.barbersLeft ?? 0 })}</p>
-        )}
-        {next.id === 'team' && <p className="text-sm text-muted">{t('day.setupTeamBody')}</p>}
-        {error && <PushProblem text={error} />}
-        {next.needed && !owner ? (
-          <p className="text-sm text-muted">{t('day.setupOwnerOnly')}</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <NextButtons
-              step={next}
-              from={from}
-              busy={busy}
-              ownerAddsMe={ownerAddsMe}
-              onAddMe={() => run('barbers', () => addOwnerAsBarber(qc))}
-              onPush={turnOn}
-            />
-            {!next.needed && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setError(null)
-                  skip(next.id)
-                }}
-              >
-                {t('day.setupSkip')}
-              </Button>
-            )}
-          </div>
-        )}
-      </section>
+      {box}
 
       <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
       {good.length > 0 && (
@@ -208,29 +223,6 @@ function stepText(s: Step): string {
       return t('share.showQr')
     case 'offer':
       return t('day.setupOffer')
-  }
-}
-
-/** Where a step's row goes (the exact barber still missing his services or hours). Null: done on the card itself. */
-function stepLink(s: Step): string | null {
-  switch (s.id) {
-    case 'services':
-      return '/setup/services'
-    case 'barbers':
-      return '/setup/staff'
-    case 'barberSetup':
-    case 'allBarbers':
-      return s.barber ? `/setup/staff/${s.barber.id}` : '/setup/staff'
-    case 'hours':
-      return '/setup/hours'
-    case 'notifications':
-      return null
-    case 'team':
-      return '/setup/staff'
-    case 'share':
-      return SHARE_PATH
-    case 'offer':
-      return '/salon/offers/new'
   }
 }
 

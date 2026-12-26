@@ -85,7 +85,8 @@ export function setupSteps(f: StepFacts): Step[] {
           barbersLeft: waiting.length,
         }
       : null,
-    f.pushOn === null ? null : { id: 'notifications', needed: false, done: f.pushOn },
+    // While the salon waits for our team, the booking alerts have a card of their own on Today
+    f.pushOn === null || f.status === 'PENDING_VISIT' ? null : { id: 'notifications', needed: false, done: f.pushOn },
     owner && f.teamInvited !== null ? { id: 'team', needed: false, done: f.teamInvited } : null,
     // Her QR code: off the list for good once it was shown (from here, or from "Share your salon")
     owner && live && !f.shared ? { id: 'share', needed: false, done: false } : null,

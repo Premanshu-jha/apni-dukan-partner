@@ -1,12 +1,12 @@
 import { dateTimeIst } from '../../lib/ist'
 import { kindDone } from './SalonKind'
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { useSalonHours, useServices, useStaff } from '../../api/salon'
+import { useSalonHours, useServices } from '../../api/salon'
 import { shopAsk } from './TeamReasons'
 import { useOffersWaiting, useShop } from '../../api/shop'
-import { Button, Card, Chevron, EmptyState, Loading, Page, RowIcon } from '../../components/ui'
+import { Button, Card, EmptyState, Loading, Page } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
 import { useT } from '../../i18n'
 import { withKiranaTexts } from '../../i18n/kirana'
@@ -115,10 +115,10 @@ function NotLiveYet() {
 }
 
 /** On Today for an owner waiting for the visit: what happens next, and the shop code to quote. */
-export function WaitingForVisit({ onAlertsOff }: { onAlertsOff?: (off: boolean) => void } = {}) {
+export function WaitingForVisit({ onAlertsOff, steps }: { onAlertsOff?: (off: boolean) => void; steps?: ReactNode } = {}) {
   const t = useT()
   const shop = useShop()
-  if (shop.type === 'SALON') return <SalonBeingChecked onAlertsOff={onAlertsOff} />
+  if (shop.type === 'SALON') return <SalonBeingChecked onAlertsOff={onAlertsOff} steps={steps} />
   return (
     <Card className="flex flex-col gap-2 border-brand/40">
       <p className="text-lg font-semibold">{t('shop.visitNextTitle')}</p>
@@ -139,18 +139,17 @@ export function WaitingForVisit({ onAlertsOff }: { onAlertsOff?: (off: boolean) 
 /**
  * A salon sent to our team (4.18): the screen's one blue card. Where it stands, that nobody can book yet, and that a
  * notification says when it's done (no time is promised). Right under it, only while they are off, the booking alerts: without
- * them she misses the very news she waits for. Then what is worth doing meanwhile, staff first, and when her QR code comes.
+ * them she misses the very news she waits for. Then the one next step worth doing meanwhile (`steps`: the setup list's box, never a
+ * second list of ours), and when her QR code comes.
  */
-function SalonBeingChecked({ onAlertsOff }: { onAlertsOff?: (off: boolean) => void }) {
+function SalonBeingChecked({ onAlertsOff, steps: list }: { onAlertsOff?: (off: boolean) => void; steps?: ReactNode }) {
   const t = useT()
   const shop = useShop()
-  const staff = useStaff()
   const [, markWaited] = useSeen(waitedKey(shop.id))
   // This phone saw it waiting: the day it is approved, Today says so (ApprovedCard)
   useEffect(markWaited, [markWaited])
   // When it was sent: the shop's last change (nothing else changes it while our team checks it)
   const steps = [t('sign.sentDone', { when: dateTimeIst(shop.updatedAt) }), t('sign.nowChecking'), t('sign.thenLive')]
-  const staffAdded = Boolean(staff.data?.some((s) => s.active))
   return (
     <>
       <section aria-labelledby="being-checked" className="ticket flex flex-col gap-4 rounded-3xl p-4">
@@ -178,16 +177,7 @@ function SalonBeingChecked({ onAlertsOff }: { onAlertsOff?: (off: boolean) => vo
         </ol>
       </section>
       <AlertsLine main onOff={onAlertsOff} />
-      <h2 className="-mb-1.5 font-display text-lg font-bold">{t('sign.meanwhile')}</h2>
-      <Link
-        to="/setup/staff"
-        state={{ from: '/' }}
-        className={`flex min-h-16 items-center gap-3.5 rounded-2xl border bg-surface p-3 ${staffAdded ? 'border-line' : 'border-edge'}`}
-      >
-        <RowIcon name="people" done={staffAdded} />
-        <span className={`min-w-0 flex-1 text-[1.0625rem] leading-snug font-semibold break-words ${staffAdded ? 'text-muted' : ''}`}>{t('sign.meanBarbers')}</span>
-        <Chevron size={22} />
-      </Link>
+      {list}
       <p className="flex items-center gap-3 rounded-2xl bg-raised p-3.5 leading-snug font-medium">
         <span className="shrink-0 text-link">
           <LineIcon name="qr" size={26} />

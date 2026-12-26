@@ -108,6 +108,14 @@ test.describe('before the salon is sent (Check and send)', () => {
     })
   }
 
+  test('no group yet: "Add services" goes straight there', async ({ page, context, api }) => {
+    await draft(context, api, [service('v1', 'Waxing', 30, 400)])
+    await page.goto('/register/review')
+    await expect(group(page)).toContainText('No price group yet')
+    await group(page).getByRole('button', { name: 'Add services' }).click()
+    await expect(page).toHaveURL(/\/register\/services/)
+  })
+
   test('a parlour with one of them already: add one more of the others', async ({ page, context, api }) => {
     await draft(context, api, [service('v3', 'Facial', 45, 900)], { category: 'BEAUTY_PARLOUR' })
     await page.goto('/register/review')
@@ -253,6 +261,29 @@ test.describe('our team asks about a price', () => {
     expect(api.services[0].pricePaise).toBe(200000)
   })
 
+  test('"It\'s another price": the service opens, and the question stays until another price is saved', async ({ page, context, api }) => {
+    await live(context, api)
+    ask(api)
+    await page.goto('/salon/day')
+    await page.getByRole('button', { name: "It's another price" }).click()
+    await expect(page).toHaveURL(/\/setup\/services$/)   // said once: not again on a reload
+    const box = page.getByRole('textbox', { name: /^Price/ })
+    await expect(box).toHaveValue('2000')
+    // Closed without a price: still asked, here and on Today
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('heading', { name: question })).toBeVisible()
+    await page.getByRole('button', { name: "It's another price" }).click()
+    await box.fill('250')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByRole('button', { name: 'Yes, ₹250 is right' }).click()   // less than half of before: asked as always
+    await expect(page.getByRole('heading', { name: question })).toHaveCount(0)
+    expect(api.services[0].pricePaise).toBe(25000)
+    expect(calls(api, '/answer')).toBe(0)
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(page).toHaveURL(/\/salon\/day$/)
+    await expect(page.getByRole('heading', { name: question })).toHaveCount(0)
+  })
+
   test('answered on another phone meanwhile: that is said, and the question goes', async ({ page, context, api }) => {
     await live(context, api)
     ask(api)
@@ -284,6 +315,20 @@ test.describe('"Levels are gone" on Today', () => {
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
     await expect(card).toHaveCount(0)
+  })
+
+  test('at 360 x 740 with the booking alerts off: this news and the alerts only, no tip, and "+ Walk-in" without scrolling', async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await live(context, api, { days: 8 })
+    api.priceGroups.state!.levelCard = true
+    await page.goto('/salon/day')
+    await expect(page.getByRole('region', { name: 'Levels are gone.' })).toBeVisible()
+    await expect(page.getByText('Booking alerts are off. You may miss bookings.')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Tips for using the app' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toHaveCount(0)
+    const bar = (await page.getByRole('navigation').last().boundingBox())!
+    const walkIn = (await page.getByRole('button', { name: /Walk-in/ }).boundingBox())!
+    expect(walkIn.y + walkIn.height).toBeLessThanOrEqual(bar.y)
   })
 
   test('told us from the card: said in the card; after the 7 days nothing is promised about changing at once', async ({ page, context, api }) => {
@@ -328,7 +373,7 @@ for (const lang of ['te', 'hi'] as const) {
         expect(await past(page), path).toEqual([])
       }
       // The question first, then what is new about levels
-      await page.locator('section[aria-labelledby=price-question] button').last().click()
+      await page.locator('section[aria-labelledby=price-question] button').nth(1).click()
       await expect(page.locator('#levels-gone')).toBeVisible()
       expect(await past(page)).toEqual([])
     })

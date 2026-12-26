@@ -45,5 +45,6 @@
   "weLooked": "We looked: your group is right. {reason}",
   "weCorrected": "We corrected your group. {reason}",
   "noneOne": "Add one of these if you do it:",
-  "noneMassage": "Add “{service}” with its price, and customers can find you by price too."
+  "noneMassage": "Add “{service}” with its price, and customers can find you by price too.",
+  "anotherPrice": "It's another price"
 }

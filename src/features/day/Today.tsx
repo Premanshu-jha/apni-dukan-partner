@@ -21,9 +21,11 @@ import { ApprovedCard, useApprovedNews } from '../share/ApprovedCard'
 import { LevelsGone, PriceQuestions } from '../setup/PriceGroup'
 import { usePriceGroup } from '../../api/priceGroup'
 import { CompleteSalonRow } from '../shop/SalonComplete'
-import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
+import { useSubscriptionNews } from '../subscription/SubscriptionBanner'
+import { shopAsk } from '../shop/TeamReasons'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
+import { newsNow } from './news'
 import { PauseControl } from './Pause'
 import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
@@ -35,7 +37,7 @@ import { useSeen } from '../guide/storage'
 import { useLanguageOffer } from '../guide/languageOffer'
 import { PriceLine } from './PriceLine'
 import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
-import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
+import { LeaveRequestsCard, useLeaveWaiting } from '../roster/LeaveRequestsCard'
 import { LineIcon } from '../../components/LineIcon'
 
 /**
@@ -143,30 +145,47 @@ export function Today() {
       { replace: true },
     )
   }, [tipsParam, setParams])
-  // One guide card at a time, so a first open is calm. The language offer at the top (someone who never chose one)
-  // comes first: nothing else until it is answered, so a 740 px phone still shows the board's buttons. Then the
-  // owner's needed setup steps (the board is empty until they are done); then the tips (not while waiting for the
-  // visit or off the app: no booking can arrive yet); then the setup card's good-to-do steps. Helpers and barbers:
+  // One piece of news at a time above the bookings (news.ts says which first), so a first open is calm and the day is what
+  // shows. The language offer at the top (someone who never chose one) comes first: nothing else until it is answered. A needed
+  // setup step waits for no tip (the board is empty until it is done); the tips wait for a day without news (not while waiting
+  // for our team or off the app: no booking can arrive yet), then the setup card's good-to-do steps. Helpers and barbers:
   // the tips first (using the board is their job). Tips asked for from Help come at once.
   const languageOffer = useLanguageOffer((s) => s.open)
-  // The owner's news about his salon, one at a time on top: our team's question about a price, then the day it was approved,
-  // then "Levels are gone". What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
-  const group = usePriceGroup(shop.myRole === 'OWNER' && shop.status === 'APPROVED')
+  const owner = shop.myRole === 'OWNER'
+  const group = usePriceGroup(owner && shop.status === 'APPROVED')
   const [approvedNews, approvedTold] = useApprovedNews()
-  const priceAsked = Boolean(group.data?.suggestions.length)
-  const approvedShows = approvedNews && !priceAsked && !languageOffer
-  const levelsGone = !priceAsked && !approvedShows && !languageOffer ? group.data : null
+  const subscription = useSubscriptionNews()
+  const leaveWaiting = useLeaveWaiting()
   const [alertsOff, setAlertsOff] = useState(false)
-  const asks = priceAsked || approvedShows || (waiting && alertsOff)
   const [checklist, setChecklist] = useState<ChecklistState>('loading')
   const setupCard = shop.myRole !== 'BARBER'
-  const tipsFirst = shop.myRole !== 'OWNER' || checklist === 'good' || checklist === 'none'
-  const showTips = tipsAsked || (!asks && !tipsSeen && !suspended && !waiting && !languageOffer && tipsFirst)
+  const live = !suspended && !waiting
+  const recheck = live && Boolean(shop.recheckSince)
+  const fixAsked = recheck && shopAsk(shop) !== null
+  const tipsWait = owner ? checklist === 'loading' || checklist === 'needed' : false
+  // The language offer open: the guide's cards and what isn't pressing wait for its answer
+  const guide = !languageOffer
+  const news = newsNow({
+    subscription: live && subscription !== null,
+    price: Boolean(group.data?.suggestions.length),
+    approved: guide && approvedNews,
+    setup: guide && setupCard && owner && !waiting && checklist === 'needed',
+    fix: fixAsked,
+    leave: leaveWaiting > 0,
+    levels: guide && Boolean(group.data?.levelsGone),
+    recheck: recheck && !fixAsked,
+    tips: guide && !tipsAsked && !tipsSeen && live && !tipsWait,
+    steps: guide && setupCard && !waiting && (checklist === 'good' || checklist === 'needed'),
+  })
+  const priceAsked = news === 'price'
+  // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
+  const asks = priceAsked || news === 'approved' || (waiting && alertsOff)
+  const showTips = tipsAsked || news === 'tips'
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
   const bookable = !setupCard || checklist === 'good' || checklist === 'none'
-  // Nothing else asking first (the tips, the language, the setup card's steps): room for one growth card
-  const calm = !suspended && !waiting && !asks && !levelsGone?.levelsGone && !showTips && !languageOffer && (!setupCard || checklist === 'none')
+  // Nothing else asking first: room for one growth card
+  const calm = live && news === null && !showTips && !languageOffer && (!setupCard || checklist === 'none')
   const google = useGoogleCard(calm && shop.myRole === 'OWNER')
   const googleShows = calm && shop.myRole === 'OWNER' && Boolean(google.data?.show)
   const closeTips = useCallback(() => {
@@ -182,11 +201,11 @@ export function Today() {
       ? chosenBarber
       : openingColumn(columns)
   const shown = useMemo(() => (barber === 'all' ? columns : columns.filter((c) => c.staffId === barber)), [columns, barber])
-  const { live, closed } = useMemo(() => {
+  const { ahead, closed } = useMemo(() => {
     const all = shown
       .flatMap((c) => c.appointments.map((a) => ({ a, barber: c.name })))
       .sort((x, y) => compareTimes(x.a.startsAt, y.a.startsAt))
-    return { live: all.filter((x) => isLive(x.a)), closed: all.filter((x) => !isLive(x.a)) }
+    return { ahead: all.filter((x) => isLive(x.a)), closed: all.filter((x) => !isLive(x.a)) }
   }, [shown])
   const found = useMemo(() => {
     if (!openId) return null
@@ -260,14 +279,14 @@ export function Today() {
           </Link>
         </div>
       )}
-      {waiting && <WaitingForVisit onAlertsOff={setAlertsOff} />}
-      <PriceQuestions view={group.data} />
-      {approvedShows && <ApprovedCard onDone={approvedTold} />}
-      {levelsGone && <LevelsGone view={levelsGone} />}
-      {/* The salon's subscription: paying soon, or ended (customers can't find it) */}
-      {!suspended && !waiting && <SubscriptionBanner />}
-      {/* A live salon's changes wait for the field team (the owner's only: the backend sends recheckSince to him) */}
-      <RecheckWaiting />
+      {waiting && <WaitingForVisit onAlertsOff={setAlertsOff} steps={setupCard && !languageOffer && <SetupChecklist brief onState={setChecklist} />} />}
+      {/* The one piece of news */}
+      {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
+      {news === 'approved' && <ApprovedCard onDone={approvedTold} />}
+      {news === 'levels' && group.data && <LevelsGone view={group.data} />}
+      {news === 'subscription' && subscription}
+      {(news === 'fix' || news === 'recheck') && <RecheckWaiting />}
+      {news === 'leave' && <LeaveRequestsCard />}
       {/* A request to take over a shop (this one, as its helper or barber, or another) */}
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
@@ -279,19 +298,17 @@ export function Today() {
       )}
       {/* Grow: a barber's leave request just sent (L04) */}
       <LeaveSentBanner />
-      {/* Grow: leave requests waiting for the owner's answer, one tap to Barbers' week */}
-      <LeaveRequestsCard />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
-      {setupCard && <SetupChecklist hidden={showTips || languageOffer || priceAsked || approvedShows} onState={setChecklist} />}
-      {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
-      {!suspended && !waiting && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
+      {setupCard && !waiting && <SetupChecklist hidden={languageOffer || showTips || (news !== null && news !== 'setup' && news !== 'steps')} onState={setChecklist} />}
+      {/* Whether a booking will ring this phone: beside the news, never in its place */}
+      {live && !languageOffer && <AlertsLine />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
       {/* Paused: always said here, with Resume ("Too busy?" is under the day's bookings) */}
       {!suspended && !waiting && rights.pause && <PauseControl part="paused" />}
-      {/* The day at a glance (and tomorrow's from 6 pm), on today's board */}
-      {!suspended && !waiting && date === today && day.data && columns.length > 0 && (
+      {/* The day at a glance (and tomorrow's from 6 pm), on today's board; news takes its place, so never three boxes above the day */}
+      {!suspended && !waiting && news === null && date === today && day.data && columns.length > 0 && (
         <DaySummary
           columns={columns}
           own={day.data.myStaffId !== null && columns.length === 1}
@@ -325,7 +342,7 @@ export function Today() {
         <Loading />
       ) : day.isError && day.data === undefined ? (
         <ErrorState message={messageOf(day.error)} onRetry={() => day.refetch()} />
-      ) : columns.length === 0 ? (
+      ) : columns.length === 0 && waiting ? null : columns.length === 0 ? (
         <EmptyState
           title={t('day.noBarbersTitle')}
           body={rights.editSetup ? t('day.noBarbersOwner') : t('day.noBarbersOther')}
@@ -355,11 +372,11 @@ export function Today() {
           {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} quiet={asks} />}
           {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
           {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
-          {live.length === 0 ? (
+          {ahead.length === 0 ? (
             <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {live.map(({ a, barber: name }) => (
+              {ahead.map(({ a, barber: name }) => (
                 <li key={a.id} className={OFFSCREEN_CHEAP}>
                   <AppointmentCard a={a} barber={columns.length > 1 && barber === 'all' ? name : null} onOpen={openCard} icons={icons} />
                 </li>

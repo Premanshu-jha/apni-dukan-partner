@@ -43,12 +43,12 @@ vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
 vi.mock('./Pause', () => ({ PauseControl: () => null }))
 // Barbers' week's parts on Today (their own tests: roster, grow-pro e2e)
-vi.mock('../roster/LeaveRequestsCard', () => ({ LeaveRequestsCard: () => null }))
+vi.mock('../roster/LeaveRequestsCard', () => ({ LeaveRequestsCard: () => null, useLeaveWaiting: () => 0 }))
 vi.mock('../loyalty/LoyaltyOnCard', () => ({ LoyaltyOnCard: () => null }))
 vi.mock('../roster/AskLeaveParts', () => ({ AskLeaveButton: () => null, LeaveSentBanner: () => null, LeaveWaitingOnToday: () => null }))
 // The setup card has its own tests (Today.guide.test.tsx); held at "loading" here, so the tips wait too
 vi.mock('../guide/SetupChecklist', () => ({ SetupChecklist: () => null }))
-vi.mock('../subscription/SubscriptionBanner', () => ({ SubscriptionBanner: () => null }))
+vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => null }))
 vi.mock('./AppointmentSheet', () => ({
   AppointmentSheet: ({ a, gone }: { a: Appointment; gone: boolean }) => (
     <div role="dialog" aria-label="Appointment">

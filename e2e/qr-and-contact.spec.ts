@@ -124,7 +124,12 @@ test.describe('waiting for our team, and the day it is approved', () => {
     await expect(card).toContainText('Sent Wed 23 Dec, 10:12 AM')
     await expect(page.getByText('Waiting for approval')).toHaveCount(0)
     await expect(page.getByText("Your QR code is ready the day you're approved.")).toBeVisible()
-    await page.getByRole('link', { name: 'Add your staff and their photos' }).click()
+    // One list: the next step, with "Add me too" for a one-chair barber; no second "Add staff" anywhere
+    await expect(page.getByRole('heading', { name: 'While you wait' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add me too' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add staff' })).toHaveCount(1)
+    await expect(page.getByText('No staff added yet')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Add staff' }).click()
     await expect(page).toHaveURL(/\/setup\/staff$/)
     // Everywhere else the one line says it
     await expect(page.getByText('Waiting for approval')).toBeVisible()
