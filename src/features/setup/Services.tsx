@@ -180,7 +180,7 @@ export function Services() {
           {edit && services.data.length > 0 && (
             <>
               <PriceQuestions view={group.data} onAnother={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} />
-              {group.data ? <GroupOnServices view={group.data} change={change} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+              {group.data ? <GroupOnServices view={group.data} change={change} onService={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
             </>
           )}
           {services.data.length === 0 ? (

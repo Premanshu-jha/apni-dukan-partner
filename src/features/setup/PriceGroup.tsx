@@ -28,6 +28,27 @@ function Told({ review = false }: { review?: boolean }) {
   )
 }
 
+/** No group, as a "from" price doesn't count: which service needs one fixed price, and straight to it (`onService`: here; else on `to`). */
+function FixedPrice({ service: s, to, onService }: { service: { serviceId: string; serviceName: string }; to: string | null; onService?: (id: string) => void }) {
+  const t = useT()
+  const navigate = useNavigate()
+  const name = serviceName(s.serviceName)
+  return (
+    <>
+      <p className="leading-snug break-words">
+        {t('group.fromDont')} {t('group.fromFix', { service: name })}
+      </p>
+      <Button
+        variant="secondary"
+        className="mt-1.5 mb-1 font-semibold"
+        onClick={() => (onService ? onService(s.serviceId) : navigate(`${to}?edit=${encodeURIComponent(s.serviceId)}`, { state: { from: window.location.pathname } }))}
+      >
+        {t('group.fromOpen', { service: name })}
+      </Button>
+    </>
+  )
+}
+
 /** No group yet: exactly what to add, for this kind of salon, named as in the service list. */
 function WhatToAdd({ view }: { view: PriceGroupView }) {
   const shop = useShop()
@@ -78,10 +99,11 @@ const waiting = (view: PriceGroupView) => view.note !== null && view.note.answer
  * The group before the salon is sent (Check and send), and wherever there is none yet: what it is, that it comes from her
  * own prices, and the two questions she will have. `prices`: where a price typed wrong is put right; null: this screen.
  */
-export function GroupCard({ view, prices, review = false }: { view: PriceGroupView; prices: string | null; review?: boolean }) {
+export function GroupCard({ view, prices, review = false, onService }: { view: PriceGroupView; prices: string | null; review?: boolean; /** Opens one of the services here (Services and prices) */ onService?: (id: string) => void }) {
   const t = useT()
   const [open, setOpen] = useState<Open>(null)
   const { now, bridalOnly } = view
+  const from = view.fromPrices?.[0]
   return (
     <section aria-label={t('group.label')} className="flex flex-col gap-1 rounded-2xl border border-brand/60 bg-brand/10 p-4 pb-2">
       <p className="text-sm font-semibold text-link">{t('group.label')}</p>
@@ -96,8 +118,8 @@ export function GroupCard({ view, prices, review = false }: { view: PriceGroupVi
       ) : (
         <>
           <p className="font-display text-lg leading-snug font-bold">{t(bridalOnly ? 'group.bridal' : 'group.none')}</p>
-          {!bridalOnly && <WhatToAdd view={view} />}
-          {!bridalOnly && prices && <AddServices to={prices} />}
+          {from ? <FixedPrice service={from} to={prices} onService={onService} /> : !bridalOnly && <WhatToAdd view={view} />}
+          {!from && !bridalOnly && prices && <AddServices to={prices} />}
         </>
       )}
       {bridalOnly ? (
@@ -120,7 +142,7 @@ export function GroupCard({ view, prices, review = false }: { view: PriceGroupVi
  * long as it is coming; what the last save did; and what our team answered, until it is closed.
  * @param news opened from a message: our team settled something, or the group moved
  */
-export function GroupOnServices({ view, change, news = null }: { view: PriceGroupView; change: GroupChange | null; news?: 'settled' | 'moved' | null }) {
+export function GroupOnServices({ view, change, news = null, onService }: { view: PriceGroupView; change: GroupChange | null; news?: 'settled' | 'moved' | null; onService: (id: string) => void }) {
   const t = useT()
   const [open, setOpen] = useState<Open>(null)
   const { now, next } = view
@@ -143,7 +165,7 @@ export function GroupOnServices({ view, change, news = null }: { view: PriceGrou
           <TextButton onClick={() => setOpen('how')}>{t('group.how')}</TextButton>
         </div>
       ) : (
-        <GroupCard view={view} prices={null} />
+        <GroupCard view={view} prices={null} onService={onService} />
       )}
       {now && waiting(view) && <Told />}
       <GroupSheets view={view} open={open} onOpen={setOpen} prices={null} />
@@ -206,6 +228,7 @@ function HowSheet({ view, onClose, onWrong }: { view: PriceGroupView; onClose: (
           </p>
           <p className="leading-snug">{t('group.middle')}</p>
         </div>
+        {Boolean(view.fromPrices?.length) && <p className="leading-snug text-muted">{t('group.fromDont')}</p>}
         {onWrong && (
           <TextButton className="self-center" onClick={onWrong}>
             {t('group.wrong')}
@@ -395,8 +418,14 @@ export function LevelsGone({ view }: { view: PriceGroupView }) {
             <p className="leading-snug">{t('group.bridal')}</p>
           ) : (
             <>
-              <WhatToAdd view={view} />
-              <AddServices to="/setup/services" />
+              {view.fromPrices?.[0] ? (
+                <FixedPrice service={view.fromPrices[0]} to="/setup/services" />
+              ) : (
+                <>
+                  <WhatToAdd view={view} />
+                  <AddServices to="/setup/services" />
+                </>
+              )}
             </>
           )}
         </>

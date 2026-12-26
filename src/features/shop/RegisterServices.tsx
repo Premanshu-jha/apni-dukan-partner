@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { explain, isApiError, serverText } from '../../api/errors'
 import { salonKeys, setupApi, useCatalog, useServices } from '../../api/salon'
 import type { CatalogService, ServiceItem } from '../../api/types'
@@ -114,6 +114,17 @@ export function RegisterServices() {
 
   /** The services as saved, and the price group they give (shown on the last step). */
   const readAgain = () => Promise.all([qc.invalidateQueries({ queryKey: salonKeys.services }), qc.invalidateQueries({ queryKey: priceGroupKey })])
+
+  // ?edit=<service>: from "Give Haircut one fixed price" on Check and send; once, then out of the address
+  const [params, setParams] = useSearchParams()
+  const { state } = useLocation()
+  const asked = params.get('edit')
+  const saved = services.data
+  useEffect(() => {
+    if (!asked || !saved) return
+    setEditing(saved.find((x) => x.id === asked) ?? null)
+    setParams((p) => { p.delete('edit'); return p }, { replace: true, state })
+  }, [asked, saved, setParams, state])
 
   if (services.isPending || catalog.isPending) return <Loading />
   // Only when nothing was read: a failed background refresh keeps the page (and what was typed)

@@ -37,6 +37,8 @@ export interface PriceGroupView {
   next: { group: PriceGroupName | null; on: string } | null
   /** Common services that count for its kind and it doesn't have, as our service list names them */
   missing: string[]
+  /** Would count with one fixed price: a "from" price doesn't (missing from an older backend) */
+  fromPrices?: { serviceId: string; serviceName: string; pricePaise: number }[]
   /** No common service, but something for weddings: found by searching Bridal */
   bridalOnly: boolean
   /** Until then the group follows a changed price at once; null: that is over, or the salon isn't live */
