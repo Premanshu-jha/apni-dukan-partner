@@ -1,5 +1,5 @@
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, fullDate, nextDates, timeIst, timeKey, todayIst, weekdayName } from './ist'
-import { resetLanguageForTests, setLanguage, t } from '../i18n'
+import { keepTimes, resetLanguageForTests, setLanguage, t } from '../i18n'
 import { duration, rupees } from './money'
 import { formatPhone, looksLikeEmail, normalizePhone } from './phone'
 
@@ -28,11 +28,13 @@ describe('India time', () => {
   })
 
   it('shows times in India', () => {
-    expect(timeIst('2026-11-05T11:00:00Z')).toBe('4:30 PM')
-    expect(clock12('09:05')).toBe('9:05 AM')
-    expect(clock12('12:00')).toBe('12:00 PM')
+    expect(timeIst('2026-11-05T11:00:00Z')).toBe('4:30\u00a0PM')
+    expect(clock12('09:05')).toBe('9:05\u00a0AM')
+    expect(clock12('12:00')).toBe('12:00\u00a0PM')
     expect(clock12('24:00')).toBe('midnight')   // open till the end of the day
-    expect(clock12('00:30')).toBe('12:30 AM')
+    expect(clock12('00:30')).toBe('12:30\u00a0AM')
+    // Written in a sentence too, by us or by the server; other words keep their spaces
+    expect(keepTimes('At 8 am and 8:35 PM, I am here: 10 AMC')).toBe('At 8\u00a0am and 8:35\u00a0PM, I am here: 10 AMC')
     expect(weekdayName(1)).toBe('Mon')
     expect(weekdayName(7)).toBe('Sun')
   })

@@ -1,4 +1,4 @@
-import { hasText, language, t } from '../i18n'
+import { hasText, keepTimes, language, t } from '../i18n'
 import { rupees } from '../lib/money'
 import type { ErrorBody } from './types'
 
@@ -59,7 +59,7 @@ export function messageOf(e: unknown): string {
     if (e.code === 'NETWORK') return t('error.NETWORK')
     if (hasText(`server.${e.message}`)) return serverText(e.message)
     if (language() !== 'en' && hasText(`error.${e.code}`)) return t(`error.${e.code}`, textVars(e.details))
-    return e.message
+    return keepTimes(e.message)
   }
   return t('error.UNKNOWN')
 }

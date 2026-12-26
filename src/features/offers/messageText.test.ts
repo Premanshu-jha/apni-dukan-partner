@@ -9,9 +9,9 @@ const many = { count: 30, fewerThan5: false }
 
 describe('the offer message wording', () => {
   it('reads the day and time from what the backend gives', () => {
-    expect(messageWhen(t, nineTomorrow, now)).toBe('tomorrow at 9 AM')
-    expect(messageWhen(t, nineTomorrow, new Date('2026-12-23T01:00:00Z'))).toBe('today at 9 AM')
-    expect(messageWhen(t, '2026-12-26T09:30:00Z', now)).toBe('on 26 Dec at 3 PM')
+    expect(messageWhen(t, nineTomorrow, now)).toBe('tomorrow at 9\u00a0AM')
+    expect(messageWhen(t, nineTomorrow, new Date('2026-12-23T01:00:00Z'))).toBe('today at 9\u00a0AM')
+    expect(messageWhen(t, '2026-12-26T09:30:00Z', now)).toBe('on 26 Dec at 3\u00a0PM')
   })
 
   it('never says a number below 5, nor "nobody"', () => {
@@ -41,7 +41,7 @@ describe('the offer message wording', () => {
   })
 
   it('tells a waiting message from a sent one', () => {
-    expect(cardMessageText(t, { state: 'WAITING', at: nineTomorrow, customers: many }, now)).toBe('Message tomorrow at 9 AM to 30 or more customers')
+    expect(cardMessageText(t, { state: 'WAITING', at: nineTomorrow, customers: many }, now)).toBe('Message tomorrow at 9\u00a0AM to 30 or more customers')
     expect(cardMessageText(t, { state: 'WAITING', at: '2026-12-22T16:00:00Z', customers: many }, now)).toBe('Message going now to 30 or more customers')
     expect(cardMessageText(t, { state: 'NONE', at: null, customers: null }, now)).toBe('No message sent')
     expect(endText(t, { state: 'WAITING', at: nineTomorrow, customers: many })).toMatch(/^The message hasn't gone yet, so nobody will get it\. New bookings/)

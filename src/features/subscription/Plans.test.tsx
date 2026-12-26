@@ -574,7 +574,7 @@ describe('how a change waiting for Razorpay’s word ended', () => {
   it('through, too late, or not at all', () => {
     expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'PRO' }))).toBe("Done: you're on Clozest Pro from today. ₹433 paid now; the next ₹1,999 on 29 Dec 2026. Your old AutoPay is stopped.")
     expect(settled(made, sub({}, { plan: 'PRO', autoPayPlan: 'GROW', changesFrom: '2026-12-30T04:30:00Z' }), Date.parse('2026-12-28T04:00:00Z'))).toBe(
-      "Your AutoPay approval came after 9:00 AM on 28 Dec 2026, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. Clozest Pro stays until 29 Dec 2026; you can upgrade again from 30 Dec 2026.",
+      "Your AutoPay approval came after 9:00\u00a0AM on 28 Dec 2026, too close to the next payment, so we cancelled it: it won't take any payment, and the ₹5 check comes back to you automatically. Clozest Pro stays until 29 Dec 2026; you can upgrade again from 30 Dec 2026.",
     )
     expect(settled(made, sub())).toBe("Nothing changed: you're still on Clozest Grow, and your AutoPay is as before.")
     expect(settled(made, sub({}, { change: waiting({ status: 'APPROVED' }) })) ).toBeNull()

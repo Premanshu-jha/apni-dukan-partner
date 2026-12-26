@@ -351,6 +351,14 @@ function fill(text: string, vars: Vars | undefined): string {
 }
 
 
+/**
+ * "10:40 AM" is one word to the line: a no-break space before AM and PM, so no narrow column or long language ever puts them on the
+ * next line. Every text the app shows comes through {@link t}, and with it every time in it.
+ */
+export function keepTimes(text: string): string {
+  return text.replace(/(\d) (?=[ap]m\b)/gi, '$1\u00a0')
+}
+
 function pick(entry: string | Plural, vars: Vars | undefined, lang: Lang): string {
   if (typeof entry === 'string') return entry
   const count = typeof vars?.count === 'number' ? vars.count : 0
@@ -363,10 +371,10 @@ function pick(entry: string | Plural, vars: Vars | undefined, lang: Lang): strin
  */
 export function t(key: string, vars?: Vars, fallback?: string): string {
   const mine = lookup(current, key)
-  if (mine !== undefined) return fill(pick(mine, vars, current), vars)
+  if (mine !== undefined) return keepTimes(fill(pick(mine, vars, current), vars))
   const en = lookup('en', key)
-  if (en !== undefined) return fill(pick(en, vars, 'en'), vars)
-  return fallback ?? key
+  if (en !== undefined) return keepTimes(fill(pick(en, vars, 'en'), vars))
+  return keepTimes(fallback ?? key)
 }
 
 /** A text in English whatever the language: for words saved as data (a tapped reason), shown later via {@link shownAs}. */

@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { INBOX_MAX_PAGES, useInbox, useMarkRead, type InboxItem } from '../../api/notifications'
 import { messageOf } from '../../api/errors'
 import { Button, EmptyState, ErrorState, Loading, Page } from '../../components/ui'
-import { hasText, language, t, useT } from '../../i18n'
+import { hasText, keepTimes, language, t, useT } from '../../i18n'
 import { dateTimeIst, minutesUntil } from '../../lib/ist'
 import { messageScreen } from '../../lib/messageLinks'
 import { cameFrom } from '../shop/Register'
@@ -176,14 +176,14 @@ export function Inbox() {
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-start justify-between gap-2">
-                    <span className={m.read ? 'font-medium' : 'font-semibold'}>{titleOf(m)}</span>
+                    <span className={m.read ? 'font-medium' : 'font-semibold'}>{keepTimes(titleOf(m))}</span>
                     {!m.read && (
                       <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent">
                         <span className="sr-only">{t('notifications.unread')}</span>
                       </span>
                     )}
                   </span>
-                  <span className="text-sm text-muted">{m.body}</span>
+                  <span className="text-sm text-muted">{keepTimes(m.body)}</span>
                   <span className="text-xs text-muted">{when(m.sentAt)}</span>
                 </span>
               </button>
