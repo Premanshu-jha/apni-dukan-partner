@@ -23,6 +23,10 @@ vi.mock('../../api/shop', async (orig) => ({
   ...(await orig<typeof import('../../api/shop')>()),
   useShop: () => ({ id: 'shop1', name: 'Kumar Salon', myRole: 'OWNER', status: 'APPROVED', statusReason: null }),
 }))
+// The price group and our team's question have their own tests (setup/priceGroup.test.ts, e2e/price-group.spec.ts)
+vi.mock('../../api/priceGroup', async (orig) => ({ ...(await orig<typeof import('../../api/priceGroup')>()), usePriceGroup: () => ({ data: undefined }) }))
+vi.mock('../../api/publicNumber', () => ({ usePublicNumber: () => ({ data: null }) }))
+vi.mock('../setup/PriceGroup', () => ({ PriceQuestions: () => null, LevelsGone: () => null }))
 vi.mock('./status', async (orig) => {
   const real = await orig<typeof import('./status')>()
   return {
@@ -38,14 +42,16 @@ vi.mock('../notifications/Bell', () => ({ Bell: () => null }))
 vi.mock('./DayGlance', () => ({ AlertsLine: () => null, DaySummary: () => null, GoogleListingCard: () => null, SlowDayShare: () => null, useGoogleCard: () => ({ data: undefined }) }))
 vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
+// "Can't find your salon" has its own tests (e2e/cant-find.spec.ts)
+vi.mock('./LostCards', () => ({ LostCards: () => null }))
 vi.mock('./Pause', () => ({ PauseControl: () => null }))
 // Barbers' week's parts on Today (their own tests: roster, grow-pro e2e)
-vi.mock('../roster/LeaveRequestsCard', () => ({ LeaveRequestsCard: () => null }))
+vi.mock('../roster/LeaveRequestsCard', () => ({ LeaveRequestsCard: () => null, useLeaveWaiting: () => 0 }))
 vi.mock('../loyalty/LoyaltyOnCard', () => ({ LoyaltyOnCard: () => null }))
 vi.mock('../roster/AskLeaveParts', () => ({ AskLeaveButton: () => null, LeaveSentBanner: () => null, LeaveWaitingOnToday: () => null }))
 // The setup card has its own tests (Today.guide.test.tsx); held at "loading" here, so the tips wait too
 vi.mock('../guide/SetupChecklist', () => ({ SetupChecklist: () => null }))
-vi.mock('../subscription/SubscriptionBanner', () => ({ SubscriptionBanner: () => null }))
+vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => null }))
 vi.mock('./AppointmentSheet', () => ({
   AppointmentSheet: ({ a, gone }: { a: Appointment; gone: boolean }) => (
     <div role="dialog" aria-label="Appointment">

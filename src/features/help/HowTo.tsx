@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Shop } from '../../api/types'
 import { inEnglish, language, t, useT } from '../../i18n'
 import { GROUPS, howToFor, matches, targetOf, type HowTo } from './howto'
+import { LineIcon } from '../../components/LineIcon'
 
 /**
  * "How do I…?": the answers for this person's role, grouped, with a search box that narrows them as they type. Opened
@@ -66,7 +67,7 @@ export function HowToAnswers({ shop, from, onAsk }: { shop: Shop | null; from: s
             {found.length ? t('help.matchCount', { count: found.length }) : t('help.noMatch', { query: query.trim() })}
           </p>
           {found.length === 0 ? (
-            <button type="button" className="min-h-11 self-start text-link underline" onClick={() => onAsk(query.trim())}>
+            <button type="button" className="min-h-12 self-start text-link underline" onClick={() => onAsk(query.trim())}>
               {t('help.askThisInstead')}
             </button>
           ) : (
@@ -121,11 +122,11 @@ function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop:
       {items.map((h) => (
         <li key={h.id}>
           {/* A search shows its answers open; otherwise a question opens with one tap (a long list stays short) */}
-          <details open={open || undefined} className="group rounded-2xl border border-line bg-surface">
+          <details open={open || undefined} className="group rounded-2xl border border-edge bg-surface">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 break-words">{t(`howto.${h.id}Q`)}</span>
-              <span aria-hidden="true" className="shrink-0 text-muted transition group-open:rotate-90">
-                ›
+              <span aria-hidden="true" className="shrink-0 text-link transition group-open:rotate-90">
+                <LineIcon name="chevron" size={20} />
               </span>
             </summary>
             <div className="flex flex-col gap-3 px-4 pb-4">
@@ -134,7 +135,7 @@ function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop:
               <Link
                 to={targetOf(h, role)}
                 aria-label={t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
-                className="inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
+                className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
               >
                 {t('help.takeMeThere')}
               </Link>

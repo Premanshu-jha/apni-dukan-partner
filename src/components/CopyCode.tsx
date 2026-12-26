@@ -21,7 +21,7 @@ export function CopyCode({ code, label, big = false }: { code: string; label?: s
   return (
     <button
       type="button"
-      className={big ? 'min-h-11 min-w-20 shrink-0 whitespace-nowrap rounded-lg border border-line px-3 font-semibold text-link' : 'text-link underline'}
+      className={big ? 'min-h-12 min-w-20 shrink-0 whitespace-nowrap rounded-lg border border-line px-3 font-semibold text-link' : '-my-3 inline-flex min-h-12 min-w-12 items-center justify-center text-link underline'}
       aria-label={label ?? t('ui.copyCodeAria', { code })} onClick={() => void copy()}>
       <span aria-live="polite">{copied ? t('ui.copyCopied') : t('ui.copyCopy')}</span>
     </button>

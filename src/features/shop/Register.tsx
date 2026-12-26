@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { useLeaveGuard } from '../../lib/leaveGuard'
@@ -6,20 +6,21 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { fileApi, ShopContext, shopApi, shopKeys, useMyPhotos, useMyShop, usePhotoLink, useShop } from '../../api/shop'
 import type { AddressIn, AddressRequest, GeocodePrecision, Shop, ShopDetailsIn, ShopPhoto, ShopType } from '../../api/types'
 import { LocationGuide } from '../../components/LocationGuide'
-import { MapBoundary } from '../../components/MapBoundary'
+import { SalonMap } from '../../components/SalonMap'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { readyForVisit } from '../../lib/salonVideo'
-import { clock12 } from '../../lib/ist'
+import { clock12, dayLabel } from '../../lib/ist'
 import { weekLines } from '../../lib/salonHours'
-import { addOwnerAsBarber, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
+import { addOwnerAsBarber, dayApi, ownProfile, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
 import { ClosedDaysEditor } from '../day/Closures'
 import { SalonHoursEditor } from '../setup/SalonHours'
 import { licenceState } from './RegistrationDoc'
 import { PHOTO_GENERAL_CODES } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
-import { INSIDE_MIN, SalonRegisterPhotos } from './SalonPhotos'
-import { CATEGORY_WORD, LEVEL_WORD, levelShown, STAFF_TEXT } from './SalonKind'
+import { INSIDE_MIN } from './insidePhotos'
+import { SalonRegisterPhotos } from './SalonPhotos'
+import { CATEGORY_WORD, kindDone, STAFF_TEXT } from './SalonKind'
 import { photoOutbox, usePhotoJobs } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
 import { shopAsk, TeamReasons, type FixShop, type TeamAsk } from './TeamReasons'
@@ -35,8 +36,13 @@ import {
   type LocateError,
 } from '../../lib/locate'
 import { t, useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { forgetRegisterDraft, forgetRegisterKind, forgetRegisterReady, loadRegisterDraft, loadRegisterKind, loadRegisterReady, saveRegisterDraft } from '../../lib/registerDraft'
+import { useGoogleMap } from '../../lib/googleMap'
+import { PinMap } from '../../components/PinMap'
+import { NoMap } from '../../components/SalonMap'
 import { useSession } from '../../store/session'
+import { useFocusNext } from '../../lib/focus'
 import {
   ADDRESS_FIELDS,
   addressSearchOff,
@@ -51,6 +57,12 @@ import {
 import { signOutHere } from '../profile/signOut'
 import { kiranaOn, shopTypeOn } from '../../lib/config'
 import { withKiranaTexts } from '../../i18n/kirana'
+import { usePriceGroup } from '../../api/priceGroup'
+import { LineIcon } from '../../components/LineIcon'
+import { usePublicNumber } from '../../api/publicNumber'
+import { NumberPart, useNumberChoice } from '../number/NumberPart'
+import { numberText } from '../number/words'
+import { GroupCard, GroupPending } from '../setup/PriceGroup'
 
 /** A kirana's last step: its own download (kirana switch on only; off, no kirana reaches registration). */
 const KiranaReview = lazy(() => withKiranaTexts(import('./KiranaRegister')).then((m) => ({ default: m.KiranaReview })))
@@ -62,8 +74,6 @@ const KiranaGuide = lazy(() =>
     .catch(() => ({ default: () => null })),
 )
 
-/** The map library is big and only registration needs it: loaded when this screen shows the map. */
-const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
 
 /**
  * Registration screens. Step 1 works with no shop yet (it creates one); steps 2 and 3 need the owner's draft.
@@ -145,7 +155,7 @@ export function Steps({
     <ol className="flex gap-1.5" aria-label={t('register.stepsLabel')}>
       {names.map((n, i) => {
         // min-w-0 and a second line if ever needed: five pills fit a 360px phone in every language
-        const look = `block min-w-0 flex-1 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
+        const look = `block w-full min-w-0 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
         const text = (
           <>
             <span className="sr-only">{i + 1}. </span>
@@ -157,15 +167,18 @@ export function Steps({
             {linked && i + 1 !== at ? (
               <Link
                 to={paths[i]}
-                className={`${look} underline-offset-2 hover:underline`}
+                // The pill is small; what can be tapped is as tall as a finger
+                className="-my-3 flex min-h-12 min-w-0 flex-1 items-center underline-offset-2 hover:underline"
                 onClick={(e) => {
                   if (leaveWarning && !window.confirm(leaveWarning)) e.preventDefault()
                 }}
               >
-                {text}
+                <span className={look}>{text}</span>
               </Link>
             ) : (
-              <span className={look}>{text}</span>
+              <span className="flex min-w-0 flex-1 items-center">
+                <span className={look}>{text}</span>
+              </span>
             )}
           </li>
         )
@@ -254,6 +267,10 @@ interface Pin {
   lng: number
   /** Where GPS put it, to tell how far it was dragged. */
   gps: Fix | null
+  /** Where Google's search put it, not moved since: not to be kept (Google's terms), and rarely the door. His own location or his own hand: false */
+  googles: boolean
+  /** He said it is his door (or it is the one saved before) */
+  door: boolean
   /** The map's zoom when it was placed. */
   zoom: number
   /** Counts placements, so the map re-centres even on the same point. */
@@ -315,14 +332,24 @@ export function RegisterDetails({
   const [gstin, setGstin] = useState(() => shop?.gstin ?? loadRegisterDraft<{ gstin: string }>(userId)?.gstin ?? '')
   const [gstinBase, setGstinBase] = useState(() => shop?.gstin ?? '')
   const start = request?.start ?? null
+  // Which number customers can call: asked here while signing up (later it has a screen of its own). The salon must be saved before a
+  // code can be sent, so "Save and continue" does both, and the code is then asked for on this very screen
+  const asksNumber = !kirana && !request && !edit
+  const publicNumber = usePublicNumber(asksNumber && shop !== null)
+  const [numberDraft] = useState(() => (shop ? null : loadRegisterDraft<{ numberPick: 'same' | 'other' | null; numberTyped: string }>(userId)))
+  const number = useNumberChoice(publicNumber.data ?? null, numberDraft && { pick: numberDraft.numberPick ?? null, typed: numberDraft.numberTyped ?? '' })
+  const [numberAsked, setNumberAsked] = useState(false)
+  const signIn = useSession((x) => x.user?.phone ?? '')
+  // An older backend has no such question
+  const showNumber = asksNumber && (shop === null || publicNumber.data !== null)
   const [form, setForm] = useState<Form>(() =>
     shop ? { ...formOf(shop), ...(start ? addressOf(start) : {}) } : { ...empty, ...loadRegisterDraft<Form>(userId) },
   )
   const [pin, setPin] = useState<Pin | null>(() =>
     start
-      ? { lat: start.latitude, lng: start.longitude, gps: null, zoom: 18, placement: 0 }
+      ? { lat: start.latitude, lng: start.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 }
       : shop
-        ? { lat: shop.latitude, lng: shop.longitude, gps: null, zoom: 18, placement: 0 }
+        ? { lat: shop.latitude, lng: shop.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 }
         : null,
   )
   /**
@@ -337,6 +364,8 @@ export function RegisterDetails({
         : { form: formOf(shop), lat: shop.latitude, lng: shop.longitude }
       : null,
   )
+  // Loaded once there is a pin to show. Without a key, or when it doesn't load, he stands at his door instead
+  const map = useGoogleMap(pin !== null && !locked)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState<LocateError | null>(null)
   const [blocked, setBlocked] = useState(false)
@@ -382,11 +411,12 @@ export function RegisterDetails({
   const [addressPoint, setAddressPoint] = useState<{ lat: number; lng: number; precision: GeocodePrecision } | null>(null)
   /** "Yes, I'm inside": the owner answered the far-from-address question (or placed the pin by hand) for this fix. */
   const [farAnswered, setFarAnswered] = useState(false)
+  const focusNext = useFocusNext()
 
   // Nothing is on the backend before the first save: keep the typing on this phone meanwhile.
   useEffect(() => {
-    if (!shop && userId) saveRegisterDraft(userId, { ...form, gstin })
-  }, [form, gstin, shop, userId])
+    if (!shop && userId) saveRegisterDraft(userId, { ...form, gstin, ...(asksNumber ? { numberPick: number.pick, numberTyped: number.typed } : {}) })
+  }, [form, gstin, shop, userId, asksNumber, number.pick, number.typed])
 
   useEffect(() => {
     void permissionState().then((s) => setBlocked(s === 'denied'))
@@ -423,13 +453,13 @@ export function RegisterDetails({
   }, [focusGps])
 
   function place(lat: number, lng: number, gps: Fix | null, zoom: number) {
-    setPin((p) => ({ lat, lng, gps, zoom, placement: (p?.placement ?? 0) + 1 }))
+    setPin((p) => ({ lat, lng, gps, googles: gps === null, door: false, zoom, placement: (p?.placement ?? 0) + 1 }))
   }
 
   /** The owner dragged the pin (or tapped the map): it stays there, whatever answer comes in later. */
   function moveByHand(lat: number, lng: number) {
     latest.current++
-    setPin((p) => (p ? { ...p, lat, lng } : p))
+    setPin((p) => (p ? { ...p, lat, lng, googles: false, door: false } : p))
     setFound(null)
     setAddressChanged(false)
     setFarAnswered(true)
@@ -526,7 +556,10 @@ export function RegisterDetails({
   async function save() {
     setTouched(true)
     setError(null)
-    if (Object.keys(problems).length || !pin || !insideIndia(pin.lat, pin.lng)) return
+    const noNumber = showNumber && number.pick === null
+    setNumberAsked(noNumber)
+    if (noNumber) document.getElementById('public-number-choice')?.scrollIntoView?.({ block: 'center' })
+    if (noNumber || Object.keys(problems).length || !pin || !insideIndia(pin.lat, pin.lng)) return
     const details: ShopDetailsIn = {
       name: form.name.trim(),
       ownerName: form.ownerName.trim(),
@@ -608,8 +641,13 @@ export function RegisterDetails({
       // The form as stored now: nothing unsaved any more
       setForm(formOf(result))
       setBaseline({ form: formOf(result), lat: result.latitude, lng: result.longitude })
+      // The number after the salon it belongs to. A code is on its way, or something is wrong with it: this screen stays and says so
+      if (showNumber && !number.settled && !(await number.save())) {
+        document.getElementById('public-number-choice')?.scrollIntoView?.({ block: 'center' })
+        return
+      }
       if (fromReview) {
-        navigate('/register/review')
+        backTo(navigate, '/register/review')
       } else if (edit) {
         setSaved(true)
         setConfirmRecheck(false)
@@ -626,7 +664,7 @@ export function RegisterDetails({
         if (edit && newest) {
           setForm(formOf(newest))
           setBaseline({ form: formOf(newest), lat: newest.latitude, lng: newest.longitude })
-          setPin({ lat: newest.latitude, lng: newest.longitude, gps: null, zoom: 18, placement: 0 })
+          setPin({ lat: newest.latitude, lng: newest.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 })
           setConfirmRecheck(false)
         }
       }
@@ -636,6 +674,9 @@ export function RegisterDetails({
     }
   }
 
+  // A pin still to be put right before saving, once everything else is filled in: where it is asked
+  const pinAsks =
+    locked || !pin || pin.door || Object.keys(problems).length > 0 || !insideIndia(pin.lat, pin.lng) ? null : !pin.googles ? 'the-door' : map.failed ? 'use-my-location' : 'the-map'
   const moved = pin?.gps ? metresBetween(pin.gps, pin) : 0
   // The phone's location far from the address found: is the owner really at the shop?
   const far =
@@ -673,6 +714,33 @@ export function RegisterDetails({
   // A new registration starts at "Before you start" (be at the shop, what to keep ready), worded for the kind picked
   if (!shop && !edit && !request && !ready) return <Navigate to="/register/ready" replace />
 
+  const address = (
+    <>
+      <Field id="address" label={t('register.addressLine')} value={form.addressLine} onChange={set('addressLine')} maxLength={200} readOnly={locked} error={show('addressLine')} />
+      <Field id="area" label={t('register.area')} value={form.area} onChange={set('area')} maxLength={100} readOnly={locked} error={show('area')} />
+      <div className="grid grid-cols-2 gap-3">
+        <Field id="city" label={t('register.city')} value={form.city} onChange={set('city')} maxLength={60} readOnly={locked} error={show('city')} />
+        <Field id="pincode" label={t('register.pincode')} inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} readOnly={locked} error={show('pincode')} />
+      </div>
+      {locked && (
+        <div id="address-locked" className="flex flex-col gap-1 text-sm">
+          <p className="text-muted">
+            {t('register.addressLocked')}
+          </p>
+          <Link
+            to="/setup/address"
+            state={{ from: edit ? '/setup/details' : '/register' }}
+            className="self-start text-link underline"
+            onClick={(e) => {
+              if (dirty && !window.confirm(UNSAVED)) e.preventDefault()
+            }}
+          >
+            {t('register.requestAddressChange')}
+          </Link>
+        </div>
+      )}
+    </>
+  )
   return (
     // A saved draft has no screen before this one ("/" comes back here), so no back arrow then
     <Page
@@ -682,7 +750,7 @@ export function RegisterDetails({
           ? t('register.requestAddressChange')
           : edit
             ? t(kirana ? 'register.shopDetailsTitleKirana' : 'register.salonDetailsTitle')
-            : t(kirana ? 'register.registerTitleShop' : 'register.registerTitle')
+            : t(kirana ? 'register.registerTitleShop' : 'sign.yourSalon')
       }
       leaveWarning={dirty ? UNSAVED : null}
     >
@@ -710,30 +778,14 @@ export function RegisterDetails({
             />
           </>
         )}
-        <Field id="address" label={t('register.addressLine')} value={form.addressLine} onChange={set('addressLine')} maxLength={200} readOnly={locked} error={show('addressLine')} />
-        <Field id="area" label={t('register.area')} value={form.area} onChange={set('area')} maxLength={100} readOnly={locked} error={show('area')} />
-        <div className="grid grid-cols-2 gap-3">
-          <Field id="city" label={t('register.city')} value={form.city} onChange={set('city')} maxLength={60} readOnly={locked} error={show('city')} />
-          <Field id="pincode" label={t('register.pincode')} inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} readOnly={locked} error={show('pincode')} />
-        </div>
-        {locked && (
-          <div id="address-locked" className="flex flex-col gap-1 text-sm">
-            <p className="text-muted">
-              {t('register.addressLocked')}
-            </p>
-            <Link
-              to="/setup/address"
-              state={{ from: edit ? '/setup/details' : '/register' }}
-              className="self-start text-link underline"
-              onClick={(e) => {
-                if (dirty && !window.confirm(UNSAVED)) e.preventDefault()
-              }}
-            >
-              {t('register.requestAddressChange')}
-            </Link>
-          </div>
-        )}
+        {!showNumber && address}
       </Card>
+      {showNumber && (
+        <>
+          <NumberPart n={number} signIn={publicNumber.data?.signInNumber ?? signIn} sendHere={false} asked={numberAsked} onDone={() => (fromReview ? backTo(navigate, '/register/review') : navigate('/register/salon'))} />
+          <Card className="flex flex-col gap-4">{address}</Card>
+        </>
+      )}
 
       {kirana && !request && (
         <Card className="flex flex-col gap-2">
@@ -756,11 +808,7 @@ export function RegisterDetails({
       {locked && shop ? (
         <Card className="flex flex-col gap-2">
           <p className="font-semibold">{t(kirana ? 'register.shopLocationKirana' : 'register.salonLocation')}</p>
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         </Card>
       ) : (
       <Card className="flex flex-col gap-3">
@@ -769,12 +817,15 @@ export function RegisterDetails({
             {t(kirana ? 'register.shopLocationKirana' : 'register.salonLocation')}
           </p>
           <p className="text-sm text-muted">
-            {searchHidden
+            {map.failed
+              ? t('register.noMapIntro')
+              : searchHidden
               ? t(kirana ? 'register.locationIntroGpsOnlyKirana' : 'register.locationIntroGpsOnly')
               : t(kirana ? 'register.locationIntroKirana' : 'register.locationIntro')}
           </p>
         </div>
-        {!searchHidden && (
+        {/* Google's point can't be kept as it is, so without a map to move it on there is no search */}
+        {!searchHidden && !map.failed && (
           <Button
             variant="secondary"
             busy={searching}
@@ -794,10 +845,20 @@ export function RegisterDetails({
               {t('register.findNeedsFields')}
             </p>
           )}
-          {filled && <Banner tone="info" live={false}>{filledText()}</Banner>}
+          {filled && (
+            <Banner tone="info" live={false}>
+              {filledText()}
+              {/* The address is Google's: its name stands with it where its map doesn't */}
+              {map.failed && (
+                <span translate="no" lang="en" className="mt-1 block font-sans text-sm whitespace-nowrap text-white">
+                  Google Maps
+                </span>
+              )}
+            </Banner>
+          )}
           {searchError && <Banner tone="warn" live={false}>{searchError}</Banner>}
-          {found && <Banner tone={found === 'EXACT' ? 'info' : 'warn'} live={false}>{precisionHint(found)}</Banner>}
-          {addressChanged && (
+          {found && !map.failed && <Banner tone={found === 'EXACT' ? 'info' : 'warn'} live={false}>{precisionHint(found)}</Banner>}
+          {addressChanged && !map.failed && (
             <Banner tone="info" live={false}>
               {t(kirana ? 'register.addressChangedKirana' : 'register.addressChanged')}
             </Banner>
@@ -808,27 +869,55 @@ export function RegisterDetails({
         </div>
         {pin && (
           <>
-            <MapBoundary>
-              <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-                <PinMap lat={pin.lat} lng={pin.lng} zoom={pin.zoom} placement={pin.placement} onMove={moveByHand} />
-              </Suspense>
-            </MapBoundary>
-            <p className="text-sm text-muted">
-              {t('register.dragPin')}
-              {pin.gps && ` ${t('register.gpsAccuracy', { metres: String(pin.gps.accuracy) })}`}
-              {moved > 0 && ` ${t('register.pinMoved', { metres: String(moved) })}`}
-            </p>
+            {map.maps ? (
+              <PinMap id="the-map" maps={map.maps} lat={pin.lat} lng={pin.lng} zoom={pin.zoom} placement={pin.placement} onMove={moveByHand} />
+            ) : map.failed ? (
+              (pin.door || pin.googles || map.failed === 'retry') && (
+                <NoMap id="door-done" onRetry={map.failed === 'retry' ? map.retry : null}>
+                  {pin.googles ? t('register.noMapPin', { button: t('register.useMyLocation') }) : pin.door ? t('ui.placeSet') : null}
+                </NoMap>
+              )
+            ) : (
+              <Loading label={t('register.loadingMap')} />
+            )}
+            {/* The one thing to be sure of: customers walk to this pin. Asked again after every move */}
+            {far === 0 && !pin.googles && (map.maps || map.failed) && !pin.door && (
+              <div id="the-door" tabIndex={-1} role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-edge bg-raised p-3 outline-none">
+                <p id="door-q" className="text-lg leading-snug font-bold">{t(map.failed ? 'register.atDoorQ' : 'register.doorQ')}</p>
+                {!map.failed && <p className="text-sm text-muted">{t('register.doorNo')}</p>}
+                <Button onClick={() => { setPin((p) => (p ? { ...p, door: true } : p)); focusNext('door-done') }}>{t(map.failed ? 'register.atDoorYes' : 'register.doorYes')}</Button>
+              </div>
+            )}
+            {pin.door && pin.placement > 0 && map.maps && (
+              <p id="door-done" tabIndex={-1} role="status" className="flex items-center gap-2.5 font-semibold text-good outline-none">
+                <LineIcon name="check" />
+                {t('register.doorDone')}
+              </p>
+            )}
+            {(pin.gps || moved > 0) && (
+              <p className="text-sm text-muted">
+                {pin.gps && t('register.gpsAccuracy', { metres: String(pin.gps.accuracy) })}
+                {moved > 0 && ` ${t('register.pinMoved', { metres: String(moved) })}`}
+              </p>
+            )}
             {pin.gps && pin.gps.accuracy > ROUGH_METRES && (
               <Banner tone="warn">{t('register.gpsRough')}</Banner>
             )}
             {!insideIndia(pin.lat, pin.lng) && <Banner tone="bad">{t('register.pinInIndia')}</Banner>}
             {/* Far from the address: one question with its two answers (not also "check the address") */}
             {far > 0 ? (
-              <div className="flex flex-col gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3">
-                <p className="text-sm font-semibold">
+              <div id="the-door" role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3">
+                <p id="door-q" className="text-sm font-semibold">
                   {t(kirana ? 'register.locationFarKirana' : 'register.locationFar', { distance: distanceText(far) })}
                 </p>
-                <Button variant="secondary" onClick={() => setFarAnswered(true)}>
+                <Button
+                  onClick={() => {
+                    setFarAnswered(true)
+                    // Without a map there is nothing more to look at
+                    if (map.failed) setPin((p) => (p ? { ...p, door: true } : p))
+                    focusNext(map.failed ? 'door-done' : 'the-door')
+                  }}
+                >
                   {t('register.locationFarYes')}
                 </Button>
                 <Button variant="ghost" busy={locating} onClick={locate}>
@@ -836,7 +925,7 @@ export function RegisterDetails({
                 </Button>
               </div>
             ) : (
-              checkAddress && <Banner tone="info">{t('register.checkAddressMatches')}</Banner>
+              checkAddress && !map.failed && <Banner tone="info">{t('register.checkAddressMatches')}</Banner>
             )}
           </>
         )}
@@ -845,7 +934,7 @@ export function RegisterDetails({
         ) : (
           <>
           {/* Said where it matters: the location is only right when taken inside the shop */}
-          {!edit && !pin?.gps && (
+          {!edit && !pin?.gps && map.failed !== 'never' && (
             <p className="flex items-start gap-2 rounded-xl bg-raised p-3 text-sm font-semibold">
               <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-link" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
                 <path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z" />
@@ -880,8 +969,8 @@ export function RegisterDetails({
           {request ? t(kirana ? 'register.sentToFieldTeamKirana' : 'register.sentToFieldTeam') : t('register.saved')}
         </Banner>
       )}
-      {/* One orange button at a time: Use my location until the salon has a pin, then this */}
-      <Button variant={pin ? 'primary' : 'secondary'} busy={busy} onClick={save}>
+      {/* One orange button at a time: Use my location until there is a pin, then "Yes, this is my door", then this */}
+      <Button variant={pin && (pin.door || pin.googles) ? 'primary' : 'secondary'} busy={busy || number.busy} missing={showNumber && number.asksCode && !number.settled ? 'public-code' : pinAsks} onClick={save}>
         {request ? (request.waiting ? t('register.sendChangedRequest') : t('register.sendToFieldTeam')) : edit ? (confirmRecheck ? t('register.saveAndRecheck') : t('common.save')) : t('register.saveAndContinue')}
       </Button>
       {!edit && !request && (
@@ -903,11 +992,11 @@ export function DraftExits({ name }: { name: string }) {
   return (
     <p className="text-center text-sm text-muted">
       {t('register.draftExitsBefore', { name })}{' '}
-      <Link to="/shop/handover" className="text-link underline">
+      <Link to="/shop/handover" className="inline-flex min-h-12 items-center px-1.5 text-link underline">
         {t('register.draftExitsHandover')}
       </Link>{' '}
       {t('register.draftExitsOr')}{' '}
-      <Link to="/shop/close" className="text-bad underline">
+      <Link to="/shop/close" className="inline-flex min-h-12 items-center px-1.5 text-bad underline">
         {t('register.draftExitsClose')}
       </Link>
       {t('register.draftExitsAfter')}
@@ -1045,7 +1134,7 @@ function KiranaPhotos({ edit = false }: { edit?: boolean }) {
         <>
           <Button
             disabled={!done || videoBusy || photosBusy > 0}
-            onClick={() => navigate(fromReview ? '/register/review' : kirana ? '/register/licences' : '/register/services')}
+            onClick={() => (fromReview ? backTo(navigate, '/register/review') : navigate(kirana ? '/register/licences' : '/register/services'))}
           >
             {fromReview ? t('register.backToReview') : t('common.continue')}
           </Button>
@@ -1072,6 +1161,9 @@ export function RegisterHours() {
   const navigate = useNavigate()
   const shop = useShop()
   const hours = useSalonHours()
+  // From "Change" on Check and send: back to it, not a second one after it
+  const fromReview = new URLSearchParams(useLocation().search).get('from') === 'review'
+  const toReview = () => (fromReview ? backTo(navigate, '/register/review') : void navigate('/register/review'))
   return (
     <Page back="/register/services" title={t('register.openingHours')}>
       <Steps at={4} />
@@ -1084,11 +1176,19 @@ export function RegisterHours() {
         <SalonHoursEditor
           hours={hours.data}
           saveLabel={t('register.saveAndContinue')}
-          onSaved={() => navigate('/register/review')}
+          onSaved={toReview}
         />
       )}
       {hours.data && hours.data.days.length > 0 && (
-        <Link to="/register/review" className="text-center text-sm text-link underline">
+        <Link
+          to="/register/review"
+          className="flex min-h-12 items-center justify-center text-center text-sm text-link underline"
+          onClick={(e) => {
+            if (!fromReview) return
+            e.preventDefault()
+            toReview()
+          }}
+        >
           {t('register.keepHours')}
         </Link>
       )}
@@ -1197,6 +1297,41 @@ export function RegisterReview() {
   )
 }
 
+/** "Closed days ahead (optional)": one row; the days are added right here, without leaving "Check and send". */
+function ClosedDaysAhead() {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const list = useQuery({ queryKey: salonKeys.closures, queryFn: dayApi.closures })
+  const days = list.data ?? []
+  return (
+    <section aria-labelledby="holidays" className="flex flex-col gap-3">
+      <div className="flex items-center gap-3 rounded-3xl border border-line bg-surface px-4 py-1.5">
+        <div className="min-w-0 flex-1">
+          <h2 id="holidays" className="leading-snug font-semibold">
+            {t('register.holidaysTitle')}
+          </h2>
+          {!open && days.length > 0 && <p className="text-sm break-words text-muted">{days.map((d) => dayLabel(d.date)).join(' · ')}</p>}
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-describedby="holidays"
+          onClick={() => setOpen(!open)}
+          className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 font-semibold text-link underline underline-offset-4"
+        >
+          {t(open ? 'common.close' : days.length ? 'chat.change' : 'common.add')}
+        </button>
+      </div>
+      {open && (
+        <>
+          <p className="text-sm text-muted">{t('register.holidaysBody')}</p>
+          <ClosedDaysEditor optional />
+        </>
+      )}
+    </section>
+  )
+}
+
 /**
  * Step 5, "Check and send" (4.17): everything given, split by who sees it, each row with its own Change that comes back
  * here. Photos our team sent back come first, each with its reasons and the camera (4.19); Send again opens once all are
@@ -1224,9 +1359,18 @@ function SalonReview() {
   const failed = jobs.filter((j) => j.state === 'failed')
   const offered = services.data?.filter((s) => s.active).length ?? 0
   const open = hours.data?.days ?? []
-  const level = levelShown(shop)
-  const insideOk = !shop.category || inside.length >= INSIDE_MIN
-  const ready = readyForVisit(shop) && insideOk && (!shop.category || Boolean(level)) && offered > 0 && open.length > 0 && toFix.length === 0 && !sending && failed.length === 0
+  const group = usePriceGroup(true)
+  const number = usePublicNumber()
+  // A landline waits for our call, and she can still send; a mobile only needs its code. An older backend doesn't ask
+  const numberOk = !number.data || !number.data.needsAnswer || number.data.waiting?.landline === true
+  // Not read is not "none": then nothing is said to be missing, and she can't send past it either
+  const insideOk = !shop.category || !photos.data || inside.length >= INSIDE_MIN
+  // The first thing still to do, where it stands on this screen; null: it can be sent
+  const missing =
+    toFix.length > 0 ? 'to-fix-list' : failed.length > 0 ? 'not-up-list' : !insideOk || !readyForVisit(shop) ? 'review-photos' : services.data && offered === 0 ? 'review-services' : hours.data && open.length === 0 ? 'review-hours' : !numberOk ? 'review-number' : null
+  // Lists still being read, or a photo on its way: nothing for her to do but wait
+  const unread = [services, hours, photos, number].filter((q) => q.data === undefined)
+  const notYet = unread.length > 0 || sending
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1260,12 +1404,12 @@ function SalonReview() {
   }
 
   const change = (to: string, what: string) => (
-    <Link to={to} aria-label={t('sign.changeThe', { what })} className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 text-sm font-semibold text-link">
+    <Link to={to} aria-label={t('sign.changeThe', { what })} className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 font-semibold text-link underline underline-offset-4">
       {t('chat.change')}
     </Link>
   )
-  const row = (what: string, value: ReactNode, to: string) => (
-    <div className="flex items-center gap-3 border-b border-line py-1.5 last:border-b-0">
+  const row = (what: string, value: ReactNode, to: string, id?: string) => (
+    <div id={id} tabIndex={id ? -1 : undefined} className="flex items-center gap-3 border-b border-line py-1.5 last:border-b-0">
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted">{what}</p>
         <div className="break-words">{value}</div>
@@ -1278,7 +1422,7 @@ function SalonReview() {
       <Steps at={5} />
       {shopAsk(shop) && <SentBack ask={shopAsk(shop)!} shop={shop} />}
       {toFix.length > 0 && (
-        <section aria-labelledby="to-fix" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+        <section id="to-fix-list" tabIndex={-1} aria-labelledby="to-fix" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
           <div>
             <h2 id="to-fix" className="font-display text-xl leading-snug font-semibold">
               {t('sign.fixTitle', { count: toFix.length })}
@@ -1304,7 +1448,7 @@ function SalonReview() {
         </section>
       )}
       {failed.length > 0 && (
-        <section aria-labelledby="not-up" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
+        <section id="not-up-list" tabIndex={-1} aria-labelledby="not-up" className="flex flex-col gap-3 rounded-3xl border border-bad/40 bg-surface p-4">
           <h2 id="not-up" className="font-display text-xl leading-snug font-semibold">
             {t('sign.photoFailed')}
           </h2>
@@ -1327,23 +1471,29 @@ function SalonReview() {
         </section>
       )}
       <div>
-        <h2 className="font-display text-xl leading-snug font-semibold">{t('sign.checkSend')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('sign.sendHint')}</p>
+        <h2 className="font-display text-[1.375rem] leading-snug font-bold">{t('sign.checkSend')}</h2>
+        <p className="mt-1 leading-snug text-muted">{t('sign.sendHint')}</p>
       </div>
       <section aria-label={t('sign.customersSee')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.customersSee')}</h3>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl leading-snug font-semibold break-words">{shop.name}</p>
-            <p className="mt-1 text-sm text-link">
-              {level ? t(LEVEL_WORD[level]) : t('sign.notPicked')}
-              {shop.category && ` · ${t(CATEGORY_WORD[shop.category])}`}
+            <p className="font-display text-xl leading-snug font-bold break-words">{shop.name}</p>
+            <p className="mt-0.5 text-muted">
+              {kindDone(shop) ? t(CATEGORY_WORD[shop.category!]) : t('sign.notPicked')}
             </p>
             {shop.brandName && <p className="text-sm text-muted break-words">{`${shop.brandName}, ${shop.branchName ?? ''}`}</p>}
           </div>
           {change('/register/salon?from=review', t('sign.rowFront'))}
         </div>
-        <div className="mt-2 border-y border-line py-1.5">
+        <div className="mt-3">
+          {group.data ? (
+            <GroupCard view={group.data} prices="/register/services?from=review" review />
+          ) : (
+            group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />
+          )}
+        </div>
+        <div id="review-photos" tabIndex={-1} className="mt-3 border-y border-line py-1.5">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted">{t('sign.rowPhotos')}</p>
             {change(part('front'), t('sign.rowPhotos'))}
@@ -1353,35 +1503,44 @@ function SalonReview() {
               <img key={p.id} src={p.url} alt="" className="h-24 w-32 shrink-0 rounded-2xl object-cover" />
             ))}
           </div>
-          {!insideOk && <p className="text-sm text-warn">{inside.length ? t('sign.oneMore', { count: INSIDE_MIN - inside.length }) : t('sign.atLeast2')}</p>}
+          {!insideOk && <p className="text-sm text-warn">{t('sign.atLeast1')}</p>}
         </div>
+        {number.data &&
+          row(
+            t('group.number'),
+            number.data.number ? (
+              <span className="whitespace-nowrap">{numberText(number.data.number)}</span>
+            ) : number.data.waiting?.landline ? (
+              t('number.weCall', { phone: numberText(number.data.waiting.number) })
+            ) : (
+              <span className="text-warn">{t('number.need')}</span>
+            ),
+            '/register?from=review',
+            'review-number',
+          )}
         {row(t('sign.rowAddress'), `${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`, '/register?from=review')}
         <div className="flex flex-col gap-1 border-b border-line py-1.5">
           <div className="flex items-center gap-3">
             <p className="min-w-0 flex-1 text-sm text-muted">{t('sign.rowPin')}</p>
             {change('/register?from=review', t('sign.rowPin'))}
           </div>
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         </div>
         {row(
           t('sign.rowServices'),
           !services.data ? (services.isError ? messageOf(services.error) : '…') : offered ? t('register.reviewServicesAdded', { count: offered }) : t('register.reviewServicesMissing'),
-          '/register/services',
+          '/register/services?from=review',
+          'review-services',
         )}
         {row(
           t('sign.rowHours'),
           !hours.data ? (hours.isError ? messageOf(hours.error) : '…') : open.length ? weekLines(open, clock12).map((l) => <p key={l}>{l}</p>) : t('register.reviewHoursMissing'),
-          '/register/hours',
+          '/register/hours?from=review',
+          'review-hours',
         )}
       </section>
-      {(services.isError || hours.isError) && !(services.data && hours.data) && (
-        <Button variant="secondary" onClick={() => void Promise.all([services.refetch(), hours.refetch()])}>
-          {t('common.retry')}
-        </Button>
+      {unread.some((q) => q.isError) && (
+        <ErrorState message={messageOf(unread.find((q) => q.isError)!.error)} onRetry={() => void Promise.all(unread.map((q) => q.refetch()))} />
       )}
       <section aria-label={t('sign.teamSees')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.teamSees')}</h3>
@@ -1396,20 +1555,15 @@ function SalonReview() {
         {row(t('sign.rowStaff'), shop.staffCount ? STAFF_TEXT[shop.staffCount] : t('sign.notPicked'), '/register/salon?from=review')}
         {row(t('sign.rowVideo'), shop.shopVideoFileId ? t('register.reviewVideoAdded') : t('register.reviewVideoMissing'), part('video'))}
       </section>
-      <section aria-labelledby="holidays" className="flex flex-col gap-2">
-        <h2 id="holidays" className="font-semibold">
-          {t('register.holidaysTitle')}
-        </h2>
-        <p className="text-sm text-muted">{t('register.holidaysBody')}</p>
-        <ClosedDaysEditor optional />
-      </section>
+      <ClosedDaysAhead />
       <OwnerAsBarber />
       {sending && <Banner tone="info">{t('sign.upWait')}</Banner>}
       {error && <ErrorBanner message={error} />}
       {toFix.length > 0 ? (
-        <Button waiting>{t('sign.fixLeft', { count: toFix.length })}</Button>
+        <Button missing={missing}>{t('sign.fixLeft', { count: toFix.length })}</Button>
       ) : (
-        <Button disabled={!ready} busy={busy} onClick={() => void submit()}>
+        <Button className="min-h-14 text-lg!" missing={missing} disabled={!missing && notYet} busy={busy} onClick={() => void submit()}>
+          {!busy && <LineIcon name="send" />}
           {sentBackBefore && shop.statusReasonCodes?.length ? t('sign.sendAgain') : t('sign.sendNow')}
         </Button>
       )}

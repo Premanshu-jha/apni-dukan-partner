@@ -1,0 +1,21 @@
+{
+  "directions": "रास्ता",
+  "share": "शेयर करें",
+  "customersLine": "ग्राहक कहते हैं: {tags}",
+  "seeAllServices": "सभी {count} सर्विस देखें",
+  "addressPhone": "पता और फ़ोन",
+  "phone": "सैलून का नंबर",
+  "salonSays": "सैलून कहता है",
+  "whoWorks": "यहाँ काम करने वाले",
+  "woman": "महिला",
+  "seeWork": "सभी {count} फ़ोटो देखें",
+  "save": "सेव करें",
+  "openTill": "{time} तक खुला",
+  "branchOf": "{count} ब्रांच",
+  "services": "सर्विस",
+  "openingHours": "खुलने का समय",
+  "closed": "बंद",
+  "photosOf": "{salon} की फ़ोटो",
+  "photoOutside": "{total} में से फ़ोटो {n}, बाहर की",
+  "photoInside": "{total} में से फ़ोटो {n}, अंदर की"
+}

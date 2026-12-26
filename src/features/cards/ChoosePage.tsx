@@ -1,28 +1,26 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
-import { cardsApi, cardsKey, useSalonCards, type CardKind, type CardLink, type CardToSave, type SalonCards } from '../../api/cards'
+import { cardsApi, cardsKey, useSalonCards, type CardKind, type CardToSave, type SalonCards } from '../../api/cards'
 import { isApiError, messageOf } from '../../api/errors'
 import { fileApi, useShop } from '../../api/shop'
 import { LINE_MAX, lineProblem, useMessageLines } from '../../api/whatsapp'
-import { Button, ErrorBanner, ErrorSupportLink, Page, Sheet, Spinner, Switch, TextArea } from '../../components/ui'
-import { DESIGN, designName, lineText, linesFor, salonCardWords, WITH_PHOTO, type DrawnName, type LineId } from '../../cards'
+import { Button, ErrorBanner, ErrorSupportLink, Page, Sheet, Spinner, TextArea, Chevron } from '../../components/ui'
+import { DESIGN, designName, lineText, linesFor, WITH_PHOTO, type DrawnName, type LineId } from '../../cards'
 import { useLanguage, useT } from '../../i18n'
+import { goBack } from '../../lib/nav'
 import { useLeaveGuard } from '../../lib/leaveGuard'
-import { formatPhone } from '../../lib/phone'
 import { serviceName } from '../../lib/serviceName'
 import { useOnline } from '../../lib/useOnline'
-import { useSession } from '../../store/session'
 import { CardsFailed, CardsLoading } from './CardsPage'
 import { asBlob, dropDraft, keepDraft, readDraft, type OwnDraft } from './ownDraft'
 import { OwnPhotoSheet } from './OwnPhotoSheet'
 import { reasonKey } from './reasons'
-import { CameraIcon, PenIcon, PhoneIcon, PlayIcon, WifiOffIcon } from './icons'
-import { LinkSheet, linkProblemKey } from './LinkSheet'
-import { adOf, canChooseCard, cardInput, cardOfKind, chosenServices, designsFor, firstLine, frontPhoto, kindOf, knownLine, NAME_KEY, occasionOf, salonKindOf, SLUG, TITLE_KEY } from './model'
-import { ServicesSheet } from './ServicesSheet'
-import { Art, Big, Stage, VideoCard } from './parts'
-import { withoutLink, withoutPhone } from './words'
+import { CameraIcon, PenIcon, WifiOffIcon } from './icons'
+import { cardInput, cardOfKind, designsFor, firstLine, frontPhoto, kindOf, knownLine, NAME_KEY, occasionOf, salonKindOf, SLUG, TITLE_KEY } from './model'
+import { Art, Big, Stage } from './parts'
+import { withoutLink } from './words'
+import { LineIcon } from '../../components/LineIcon'
 
 /** Whether the front photo can carry a card: read once, on this phone. */
 function usePhotoState(url: string | undefined): 'good' | 'unclear' | 'none' | 'reading' {
@@ -52,7 +50,7 @@ function usePhotoState(url: string | undefined): 'good' | 'unclear' | 'none' | '
   return found?.url === url ? (found.good ? 'good' : 'unclear') : 'reading'
 }
 
-/** Choose a card (next visit, birthdays, or the ad to new people): the design, the words or prices, number and link. */
+/** Choose a card (next visit or birthdays): the design and the words. */
 export function ChoosePage() {
   const t = useT()
   const kind = kindOf(useParams().kind)
@@ -61,9 +59,9 @@ export function ChoosePage() {
   // What waits (checked, or refused) is what he chose last: the page starts from it
   const saved = slot?.next?.card ?? slot?.card ?? null
   // With no card yet, the line he wrote for the messages is filled in, so nothing he wrote is lost
-  const lines = useMessageLines(Boolean(kind && kind !== 'NEW_PEOPLE' && cards.data && !saved))
+  const lines = useMessageLines(Boolean(kind && cards.data && !saved))
   const photo = usePhotoState(cards.data ? frontPhoto(cards.data)?.url : undefined)
-  if (!kind || cards.data === null || (cards.data && !canChooseCard(cards.data, kind))) return <Navigate to="/salon/cards" replace />
+  if (!kind || cards.data === null || (cards.data && !cards.data.canChoose)) return <Navigate to="/salon/cards" replace />
   const title = t(TITLE_KEY[kind])
   if (!cards.data || photo === 'reading' || (!saved && lines.isLoading)) {
     return (
@@ -72,8 +70,7 @@ export function ChoosePage() {
       </Page>
     )
   }
-  // The line written for the messages is offered for their cards, not for the ad to people who never booked
-  const old = kind === 'NEW_PEOPLE' ? null : ((kind === 'BIRTHDAY' ? lines.data?.birthday : lines.data?.comeBack) ?? null)
+  const old = (kind === 'BIRTHDAY' ? lines.data?.birthday : lines.data?.comeBack) ?? null
   return <Choose key={kind} kind={kind} cards={cards.data} photo={photo} old={saved ? null : old} title={title} />
 }
 
@@ -82,13 +79,9 @@ interface Draft {
   line: LineId | null
   mine: boolean
   words: string
-  showPhone: boolean
-  link: CardLink | null
   /** His own picture: the one just picked (a data: address), and the "made with AI" tick for it */
   photo: string | null
   ai: boolean
-  /** "Our prices": the services picked (none on the other cards) */
-  services: string[]
 }
 
 function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: SalonCards; photo: 'good' | 'unclear' | 'none'; old: string | null; title: string }) {
@@ -99,14 +92,12 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const navigate = useNavigate()
   const location = useLocation()
   const online = useOnline()
-  const phone = useSession((s) => s.user?.phone)
   const birthday = kind === 'BIRTHDAY'
-  const ad = kind === 'NEW_PEOPLE'
   const occasion = occasionOf(kind)
   const salonKind = salonKindOf(cards)
   const slot = cardOfKind(cards, kind)
   const own = cards.own ?? 'OFF'
-  // What he chose last stays, also when it was refused: his words, his number, his link. A refused picture is not one
+  // What he chose last stays, also when it was refused: his words. A refused picture is not one
   // of them: "My own" stays picked and he chooses another
   const next = own === 'OFF' ? null : (slot?.next ?? null)
   const saved = next?.card ?? slot?.card ?? null
@@ -116,7 +107,6 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const badPicture = (refusedPart === 'PICTURE' || refusedPart === 'RULES') && saved?.design === DESIGN.own
   // Against our rules as a whole: he starts with nothing chosen
   const fresh = taken === 'RULES'
-  const badLink = taken === 'LINK' ? (saved?.link?.url ?? null) : null
   // A new picture or new words can't be sent now (today's or the month's limit, or stopped)
   const blockedNew = own !== 'YES' && own !== 'OFF'
   // With checking off no new words can be sent: the line he wrote before isn't filled in
@@ -126,11 +116,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
     line: saved && !fresh ? knownLine(saved.line, occasion) : null,
     mine: !fresh && Boolean(saved ? saved.words : oldWords),
     words: fresh ? '' : (saved?.words ?? oldWords ?? ''),
-    showPhone: saved?.showPhone ?? false,
-    link: fresh || badLink ? null : (saved?.link ?? null),
     photo: null,
     ai: saved?.design === DESIGN.own && !badPicture && saved.madeWithAi,
-    services: ad ? chosenServices(cards, saved?.services) : [],
   }))
   // A photo picked earlier and not sent (the app closed, the network dropped) is still here
   const [left] = useState<OwnDraft | null>(() => {
@@ -142,7 +129,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   })
   const [draft, setDraft] = useState<Draft>(() =>
     left
-      ? { design: left.photo ? DESIGN.own : (left.design ?? start.design), line: left.line, mine: left.mine, words: left.words, showPhone: left.showPhone, link: left.link, photo: left.photo, ai: left.ai, services: ad ? chosenServices(cards, left.services ?? start.services) : [] }
+      ? { design: left.photo ? DESIGN.own : (left.design ?? start.design), line: left.line, mine: left.mine, words: left.words, photo: left.photo, ai: left.ai }
       : start,
   )
   const [unsent, setUnsent] = useState(left?.sending ?? false)
@@ -169,17 +156,13 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   }
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
-  const [linking, setLinking] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const [picks, setPicks] = useState(false)
 
-  const offered = designsFor(salonKind, occasion, photo, cards.prices?.length ?? 0)
+  const offered = designsFor(salonKind, occasion, photo)
   // A salon that changed its kind keeps the card it has
   const kept = saved ? (designName(saved.design) as DrawnName) : null
-  // Nobody at the salon does a service (the server lists only those somebody does): no "Our prices"
-  const noPrices = ad && cards.prices?.length === 0
-  const designs = kept && kept in NAME_KEY && !offered.includes(kept) && !(kept === 'prices' && noPrices) ? [kept, ...offered] : offered
-  const design = draft.design != null && !(draft.design === DESIGN.prices && noPrices) ? draft.design : DESIGN[designs[0]]
+  const designs = kept && kept in NAME_KEY && !offered.includes(kept) ? [kept, ...offered] : offered
+  const design = draft.design != null ? draft.design : DESIGN[designs[0]]
   const name = designName(design)
   const isOwn = name === 'own'
   const savedOwn = saved?.design === DESIGN.own && !badPicture ? saved : null
@@ -188,25 +171,24 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
   const ai = draft.ai || (!draft.photo && Boolean(savedOwn?.madeWithAi))
   // "My own" is offered while pictures can be checked (and always to a salon that has one on)
   const offersOwn = own !== 'OFF' || Boolean(savedOwn)
-  const isPrices = name === 'prices'
-  // Cards that carry no words: the premium ones show his photo and name, "Our prices" its prices
-  const quiet = name === 'quiet' || (name === 'salon' && !salonCardWords(salonKind))
+  // The premium card carries no words: it shows his photo and name
+  const quiet = name === 'quiet'
   // Under his own picture a line is his choice; a drawn design always has one
-  const line = isOwn ? draft.line : (draft.line ?? firstLine(cards, kind, design) ?? (birthday ? 'WARM' : ad ? 'NEW_HERE' : 'SOON'))
-  const words = draft.mine && !isPrices ? draft.words.trim() : ''
+  const line = isOwn ? draft.line : (draft.line ?? firstLine(cards, kind, design) ?? (birthday ? 'WARM' : 'SOON'))
+  const words = draft.mine ? draft.words.trim() : ''
   const front = frontPhoto(cards)
   const keptPhoto = cards.photos.find((p) => p.fileId === saved?.photoFileId)
   const shownPhoto = keptPhoto ?? front
   const show = (n: number) =>
     n === DESIGN.own
-      ? cardInput(shop, cards.services, lang, kind, { design: n, photo: ownPhoto, madeWithAi: ai }, adOf(cards, kind, draft.services))
+      ? cardInput(shop, cards.services, lang, kind, { design: n, photo: ownPhoto, madeWithAi: ai })
       : cardInput(shop, cards.services, lang, kind, {
       design: n,
       line: draft.line ?? firstLine(cards, kind, n),
       words: designName(n) === 'quiet' ? null : words || null,
       photo: shownPhoto?.url,
       madeWithAi: saved?.madeWithAi && saved.photoFileId === shownPhoto?.fileId,
-    }, adOf(cards, kind, draft.services))
+    })
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(start)
   useLeaveGuard(dirty, t('cards.leaveTitle'))
@@ -217,9 +199,9 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
     else dropDraft(shop.id, kind)
   }, [draft, dirty, unsent, sending, shop.id, kind])
 
-  const typed = !quiet && !isPrices && draft.mine ? lineProblem(draft.words) : null
+  const typed = !quiet && draft.mine ? lineProblem(draft.words) : null
   const refused = isApiError(error, 'CARD_WORDS_PHONE') ? 'phone' : isApiError(error, 'CARD_WORDS_LINK') ? 'link' : isApiError(error, 'CARD_WORDS_PRICE') ? 'price' : null
-  const problem = typed ?? (isPrices ? null : refused)
+  const problem = typed ?? refused
 
   async function save() {
     setBusy(true)
@@ -235,14 +217,10 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       }
       const body: CardToSave = {
         design,
-        // "My salon" must carry a line or words, also where the look draws none
-        line: isPrices || (name === 'quiet') || (words && !quiet) ? null : line,
+        line: quiet || words ? null : line,
         words: quiet || !words ? null : words,
         photoFileId,
         madeWithAi: isOwn ? ai : Boolean(photoCard && saved?.madeWithAi && saved.photoFileId === shownPhoto?.fileId),
-        showPhone: !birthday && draft.showPhone,
-        link: birthday ? null : (draft.link?.url ?? null),
-        ...(isPrices ? { services: chosenServices(cards, draft.services) } : {}),
         on: true,
       }
       const next = await cardsApi.put(kind, body)
@@ -284,8 +262,6 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       ? null
       : blockedNow
         ? stopped
-        : isApiError(error, 'CARD_LINK')
-        ? t(linkProblemKey(error.details.reason))
         : isApiError(error, 'CARD_TAKEN_OFF')
           ? t('cards.cardTaken')
           : isApiError(error, 'PHOTO_NOT_APPROVED')
@@ -294,30 +270,9 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
 
   const footer =
     problem === 'phone' ? (
-      <>
-        <p role="alert" className="mb-2 text-sm text-bad">
-          {birthday || !phone ? t('cards.phoneInWordsBirthday') : t('cards.phoneInWords', { number: formatPhone(phone) })}
-        </p>
-        {!birthday && (
-          <Button className="w-full" onClick={() => change({ words: withoutPhone(draft.words), showPhone: true })}>
-            <PhoneIcon />
-            {t('cards.showNumberInstead')}
-          </Button>
-        )}
-      </>
-    ) : problem === 'price' && ad && !noPrices ? (
-      // His prices have their own card here
-      <>
-        <p role="alert" className="mb-2 text-sm text-bad">
-          {t('cards.priceUseOurs')}
-        </p>
-        <Button className="w-full" onClick={() => change({ design: DESIGN.prices, line: null })}>
-          {t('cards.useOurPrices')}
-        </Button>
-        <Button variant="ghost" className="w-full" onClick={() => navigate('/salon/offers/new', { state: { from: location.pathname } })}>
-          <span className="text-link">{t('dash.makeOffer')}</span>
-        </Button>
-      </>
+      <p role="alert" className="text-sm text-bad">
+        {t('cards.phoneInWordsBirthday')}
+      </p>
     ) : problem === 'price' ? (
       <>
         <p role="alert" className="mb-2 text-sm text-bad">
@@ -330,7 +285,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
     ) : problem === 'link' ? (
       <>
         <p role="alert" className="mb-2 text-sm text-bad">
-          {t(birthday ? 'cards.linkInWordsBirthday' : 'cards.linkInWords')}
+          {t('cards.linkInWordsBirthday')}
         </p>
         <Button className="w-full" onClick={() => change({ words: withoutLink(draft.words) })}>
           {t('cards.takeLinkOut')}
@@ -398,9 +353,8 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
       </>
     )
 
-  const tileName = (d: DrawnName | 'own') => ad && <span className="block pt-1 text-center text-xs leading-tight break-words">{d === 'own' ? t('cards.ownTile') : t(NAME_KEY[d])}</span>
   const chip = (on: boolean) =>
-    `min-h-11 max-w-full rounded-xl border px-4 py-2 text-left text-sm ${on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : 'border-line bg-surface text-ink hover:bg-raised'}`
+    `min-h-12 max-w-full rounded-xl border px-4 py-2 text-left text-sm ${on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : 'border-line bg-surface text-ink hover:bg-raised'}`
   const services = cards.services.map(serviceName)
   return (
     <Page back="/salon/cards" title={title} onBack={dirty ? () => setLeaving(true) : undefined} footer={footer}>
@@ -429,10 +383,9 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
               <span className="block overflow-hidden rounded-lg">
                 <Art card={show(DESIGN[d])} />
               </span>
-              {tileName(d)}
               {picked && (
                 <span aria-hidden className="absolute -top-2 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">
-                  ✓
+                  <LineIcon name="check" size={14} />
                 </span>
               )}
             </button>
@@ -486,55 +439,17 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           {(own === 'STOPPED' || isApiError(error, 'CARD_OWN_STOPPED')) && <ErrorSupportLink message={stopped} />}
         </div>
       )}
-      {noPrices && (
-        <Link to="/setup/staff" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
-          <span className="min-w-0 flex-1">{t('cards.addWhoFirst')}</span>
-          <span aria-hidden className="text-muted">›</span>
-        </Link>
-      )}
-      {photo === 'none' && ad && !isOwn && (
-        <Link to="/setup/photos" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
-          <span className="text-link"><CameraIcon /></span>
-          <span className="min-w-0 flex-1 font-semibold text-link">{t('cards.noPhotoAd')}</span>
-          <span aria-hidden className="text-muted">›</span>
-        </Link>
-      )}
-      {photo !== 'good' && !isOwn && !(photo === 'none' && ad) && (
+      {photo !== 'good' && !isOwn && (
         <Link to="/setup/photos" state={{ from: `/salon/cards/${SLUG[kind]}/choose` }} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm">
           {photo === 'unclear' && front ? <img src={front.url} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <span className="text-link"><CameraIcon /></span>}
           <span className="min-w-0 flex-1">
             {t(photo === 'unclear' ? 'cards.unclearPhoto' : 'cards.noPhoto')} <span className="font-semibold text-link">{t(photo === 'unclear' ? 'cards.unclearPhotoNew' : 'cards.addPhoto')}</span>
           </span>
-          <span aria-hidden className="text-muted">›</span>
+          <Chevron />
         </Link>
       )}
-      {isPrices ? (
-        <button type="button" onClick={() => setPicks(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left">
-          <span className="min-w-0 flex-1">
-            <span className="block font-medium">{t('cards.changeServices')}</span>
-            <span className="block text-sm text-muted">{t('cards.pricesFollow')}</span>
-          </span>
-          <span aria-hidden className="text-muted">›</span>
-        </button>
-      ) : quiet ? (
-        <>
-          <p className="rounded-xl bg-raised px-4 py-3 text-sm">{t('cards.quietNote')}</p>
-          {/* On the ad a line stands beside this card on Home: he sees it and picks it */}
-          {ad && name === 'salon' && (
-            <section aria-labelledby="card-beside" className="flex flex-col gap-2">
-              <h2 id="card-beside" className="font-semibold">
-                {t('cards.besideIt')}
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {linesFor(salonKind, occasion, { services: services.length, bridal: cards.bridal }).map((id) => (
-                  <button key={id} type="button" aria-pressed={line === id} className={chip(line === id)} onClick={() => change({ line: id, mine: false })}>
-                    {lineText(id, lang, services)}
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-        </>
+      {quiet ? (
+        <p className="rounded-xl bg-raised px-4 py-3 text-sm">{t('cards.quietNote')}</p>
       ) : (
         <section aria-labelledby="card-words" className="flex flex-col gap-2">
           <h2 id="card-words" className="font-semibold">
@@ -576,61 +491,9 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
               />
             </div>
           ) : (
-            <p className="text-sm text-muted">{t(isOwn ? 'cards.ownWordsEmpty' : ad ? 'cards.readyReach' : 'cards.readyWords')}</p>
+            <p className="text-sm text-muted">{t(isOwn ? 'cards.ownWordsEmpty' : 'cards.readyWords')}</p>
           )}
         </section>
-      )}
-      {!birthday && (
-        <>
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t('cards.showNumber')}</p>
-              <p className="text-sm text-muted">{t(ad ? 'cards.showNumberHintAd' : 'cards.showNumberHint')}</p>
-            </div>
-            <Switch label={t('cards.showNumber')} checked={draft.showPhone} onChange={(showPhone) => change({ showPhone })} />
-          </div>
-          {badLink && !draft.link && <p role="status" className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">{t('cards.linkCantUse')}</p>}
-          {draft.link ? (
-            <section aria-labelledby="card-under" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
-              <h2 id="card-under" tabIndex={-1} className="px-1 font-semibold">
-                {t('cards.underCard')}
-              </h2>
-              <VideoCard link={draft.link} />
-              <div className="grid grid-cols-2">
-                <Button variant="ghost" onClick={() => setLinking(true)}>
-                  <span className="text-sm text-link">{t('cards.change')}</span>
-                </Button>
-                <Button variant="ghost" onClick={() => change({ link: null })}>
-                  <span className="text-sm text-link">{t('cards.takeItOff')}</span>
-                </Button>
-              </div>
-            </section>
-          ) : (
-            <button type="button" onClick={() => setLinking(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left">
-              <span className="text-link">
-                <PlayIcon size={24} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{t('cards.addLink')}</span>
-                <span className="block text-sm text-muted">{t('cards.addLinkSub')}</span>
-              </span>
-              <span aria-hidden className="text-muted">
-                ›
-              </span>
-            </button>
-          )}
-        </>
-      )}
-      {picks && (
-        <ServicesSheet
-          all={cards.prices ?? []}
-          start={chosenServices(cards, draft.services)}
-          onClose={() => setPicks(false)}
-          onUse={(services) => {
-            change({ services })
-            setPicks(false)
-          }}
-        />
       )}
       <OwnPhotoSheet
         open={picking}
@@ -641,17 +504,6 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           change({ design: DESIGN.own, photo: url, ai: false })
         }}
       />
-      {linking && (
-        <LinkSheet
-          start={draft.link?.url ?? ''}
-          onClose={() => setLinking(false)}
-          onUse={(link) => {
-            change({ link })
-            setLinking(false)
-            setFocusOn({ id: 'card-under' })
-          }}
-        />
-      )}
       <Sheet open={why !== null} title={t(why === 'words' ? 'cards.writeOwn' : 'cards.ownTitle')} onClose={() => setWhy(null)}>
         <div className="flex flex-col gap-3">
           <p role="alert">{stopped}</p>
@@ -668,7 +520,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             onClick={() => {
               stop.current?.abort()
               dropDraft(shop.id, kind)
-              navigate('/salon/cards')
+              goBack(navigate, '/salon/cards')
             }}
           >
             <span className="text-link">{t('cards.leave')}</span>

@@ -1,7 +1,7 @@
 {
   "whatToFix": "What to fix:",
   "noteFromTeam": "Note from the team",
-  "fixLink": "Fix ›",
+  "fixLink": "Fix",
   "fixAria": "Fix: {reason}",
   "reasonSHOP_FRONT_PHOTO": "The photo of the salon front is missing or not clear",
   "reasonBOARD_NOT_VISIBLE": "The salon's name board can't be seen in the photo",

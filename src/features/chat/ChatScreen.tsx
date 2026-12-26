@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi, chatKeys, loadOlder, refreshLinks, useChat, useChatState, type ChatState, type ChatTopic } from '../../api/chat'
 import { isApiError, messageOf } from '../../api/errors'
 import { pushSupported, turnOnPush } from '../../api/push'
@@ -14,7 +14,6 @@ import { useSession } from '../../store/session'
 import { validKey } from '../help/screenKey'
 import { PushProblem, pushErrorText, resultText, useSubscribed } from '../profile/Notifications'
 import { Message, Mine, topicText, useOffline, useWaiting, Waiting } from './Bubbles'
-import { CallButton } from './CallButton'
 import { Composer } from './Composer'
 import { useChatDraft } from './draft'
 import { openOutbox } from './outbox'
@@ -57,7 +56,6 @@ export function ChatScreen() {
   const choices = shop.data?.type === 'KIRANA' ? KIRANA_CHOICES : CHOICES
   const box = useRef<HTMLTextAreaElement | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const [speakNow] = useState(() => (location.state as { speak?: boolean } | null)?.speak === true)
 
   useEffect(() => {
     open(user.id)
@@ -182,7 +180,7 @@ export function ChatScreen() {
           onClick={() => (location.key === 'default' ? navigate('/help', { replace: true }) : navigate(-1))}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl hover:bg-raised"
         >
-          ←
+          <LineIcon name="back" size={24} />
         </button>
         <SupportFace />
         <div className="min-w-0 flex-1">
@@ -191,10 +189,6 @@ export function ChatScreen() {
           </h1>
           {!tight && <p className="pb-0.5 text-xs leading-snug text-muted">{t('chat.hours')}</p>}
         </div>
-        <CallButton onSpeak={() => navigate('/help/chat', { replace: true, state: { speak: true } })} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-link hover:bg-raised">
-          <LineIcon name="phone" />
-          <span className="sr-only">{t('help.callUs')}</span>
-        </CallButton>
       </header>
       {offline && (
         <div role="status" className="flex items-start gap-2 bg-warn/15 px-4 py-2.5 text-sm text-warn">
@@ -216,7 +210,15 @@ export function ChatScreen() {
           </div>
         )}
         {!loaded && !offline && chat.isPending && <Loading />}
-        {!loaded && chat.isError && <ErrorState message={messageOf(chat.error)} onRetry={() => void chat.refetch()} />}
+        {!loaded && chat.isError && (
+          <>
+            <ErrorState message={messageOf(chat.error)} onRetry={() => void chat.refetch()} />
+            {/* The chat itself doesn't work: our number and email, as text */}
+            <Link to="/contact" className="inline-flex min-h-12 items-center self-center px-2 font-semibold text-link underline underline-offset-4">
+              {t('help.contactUs')}
+            </Link>
+          </>
+        )}
         {loaded && chat.isError && !offline && !isApiError(chat.error, 'TOO_MANY_REQUESTS') && <Banner tone="warn">{t('help.couldntRefresh', { reason: messageOf(chat.error) })}</Banner>}
 
         <div role="log" aria-label={t('chat.title')} className="flex flex-col gap-3 empty:hidden">
@@ -243,7 +245,7 @@ export function ChatScreen() {
         {draft.topic && (
           <Mine
             foot={
-              <button type="button" onClick={() => change({ topic: null })} className="min-h-11 px-2 text-sm font-semibold text-link">
+              <button type="button" onClick={() => change({ topic: null })} className="min-h-12 px-2 text-sm font-semibold text-link">
                 {t('chat.change')}
               </button>
             }
@@ -260,13 +262,13 @@ export function ChatScreen() {
               toBottom()
               setBelow(false)
             }}
-            className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full border border-brand bg-raised px-4 text-sm font-semibold text-link shadow-bar"
+            className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-full border border-brand bg-raised px-4 text-sm font-semibold text-link shadow-bar"
           >
             {t('chat.newReply')} ↓
           </button>
         </div>
       )}
-      <Composer key={speakNow ? 'speak' : 'write'} userId={user.id} box={box} speakNow={speakNow} onSent={() => { stick.current = true; requestAnimationFrame(toBottom) }} />
+      <Composer userId={user.id} box={box} onSent={() => { stick.current = true; requestAnimationFrame(toBottom) }} />
     </div>
   )
 }
@@ -387,7 +389,7 @@ function RepliesLine() {
       <Button
         variant="secondary"
         busy={busy}
-        className="min-h-11"
+        className="min-h-12"
         onClick={async () => {
           setBusy(true)
           setError(null)

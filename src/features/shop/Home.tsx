@@ -1,7 +1,7 @@
 import { dateTimeIst } from '../../lib/ist'
 import { kindDone } from './SalonKind'
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useSalonHours, useServices } from '../../api/salon'
 import { shopAsk } from './TeamReasons'
@@ -17,6 +17,10 @@ import { InviteOffers } from './InviteOffers'
 import { useRecheckShop } from './ShopGate'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { ContactUs } from '../../components/ContactUs'
+import { LineIcon } from '../../components/LineIcon'
+import { AlertsLine } from '../day/DayGlance'
+import { useSeen } from '../guide/storage'
+import { waitedKey } from '../share/ApprovedCard'
 import { LeaveShop } from '../profile/LeaveShop'
 
 /** Where "/" goes: registration for a draft owner, a wait screen for staff of a salon not live yet, else today. */
@@ -58,8 +62,8 @@ function ResumeRegistration() {
   const hours = useSalonHours()
   // Sent back by the field team: the review shows their reason, with a link to each step
   if (shopAsk(shop)) return <Navigate to="/register/review" replace />
-  // A salon's kind, staff number and level come right after its details (step 1)
-  if (shop.type === 'SALON' && !kindDone(shop)) return <Navigate to={shop.category && shop.staffCount ? '/register/salon?part=level' : '/register/salon'} replace />
+  // A salon's kind, staff number and brand come right after its details (step 1)
+  if (shop.type === 'SALON' && !kindDone(shop)) return <Navigate to="/register/salon" replace />
   if (!photosDone) return <Navigate to="/register/photos" replace />
   if (services.isError || hours.isError) return <Navigate to="/register/review" replace />
   if (!services.data || !hours.data) return <Loading />
@@ -111,10 +115,10 @@ function NotLiveYet() {
 }
 
 /** On Today for an owner waiting for the visit: what happens next, and the shop code to quote. */
-export function WaitingForVisit() {
+export function WaitingForVisit({ onAlertsOff, steps }: { onAlertsOff?: (off: boolean) => void; steps?: ReactNode } = {}) {
   const t = useT()
   const shop = useShop()
-  if (shop.type === 'SALON') return <SalonBeingChecked />
+  if (shop.type === 'SALON') return <SalonBeingChecked onAlertsOff={onAlertsOff} steps={steps} />
   return (
     <Card className="flex flex-col gap-2 border-brand/40">
       <p className="text-lg font-semibold">{t('shop.visitNextTitle')}</p>
@@ -126,48 +130,74 @@ export function WaitingForVisit() {
         <CopyCode code={String(shop.shopCode)} />
       </p>
       <p className="text-xs text-muted">{t('shop.quoteShopCode')}</p>
-      {/* Not called yet: a person to ask, the shop code already in the WhatsApp message */}
+      {/* Not called yet: a person to ask, the shop code already in the message */}
       <ContactUs screen={t('shop.visitNextTitle')} shopCode={shop.shopCode} heading={t('shop.notCalledYet')} />
     </Card>
   )
 }
 
 /**
- * A salon sent to our team (4.18): where it stands, and one useful thing to do meanwhile. Nobody visits, and no time is
- * promised: a notification says when it's done. The shop code to quote and a person to ask stay under it.
+ * A salon sent to our team (4.18): the screen's one blue card. Where it stands, that nobody can book yet, and that a
+ * notification says when it's done (no time is promised). Right under it, only while they are off, the booking alerts: without
+ * them she misses the very news she waits for. Then the one next step worth doing meanwhile (`steps`: the setup list's box, never a
+ * second list of ours), and when her QR code comes.
  */
-function SalonBeingChecked() {
+function SalonBeingChecked({ onAlertsOff, steps: list }: { onAlertsOff?: (off: boolean) => void; steps?: ReactNode }) {
   const t = useT()
   const shop = useShop()
+  const [, markWaited] = useSeen(waitedKey(shop.id))
+  // This phone saw it waiting: the day it is approved, Today says so (ApprovedCard)
+  useEffect(markWaited, [markWaited])
   // When it was sent: the shop's last change (nothing else changes it while our team checks it)
   const steps = [t('sign.sentDone', { when: dateTimeIst(shop.updatedAt) }), t('sign.nowChecking'), t('sign.thenLive')]
   return (
-    <Card className="flex flex-col gap-4 border-brand/40">
-      <div>
-        <p className="font-display text-2xl leading-snug font-semibold">{t('sign.waitTitle')}</p>
-        <p className="mt-1 text-muted">{t('sign.waitBody')}</p>
-      </div>
-      <ol className="flex flex-col">
-        {steps.map((text, i) => (
-          <li key={i} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-start gap-4 pb-6 last:pb-0">
-            {i < 2 && <span aria-hidden className={`absolute top-9 left-[17px] h-[calc(100%-36px)] w-0.5 ${i < 1 ? 'bg-brand' : 'bg-line'}`} />}
-            <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i < 1 ? 'bg-brand text-brand-ink' : i === 1 ? 'bg-bg text-link ring-[3px] ring-brand' : 'bg-raised text-muted'}`}>
-              {i < 1 ? '✓' : i + 1}
-            </span>
-            <span className={`pt-1.5 ${i === 1 ? 'font-semibold' : i > 1 ? 'text-muted' : ''}`}>{text}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold">{t('sign.meanwhile')}</p>
-        <Link to="/setup/staff" state={{ from: '/' }} className="text-link underline">
-          {t('sign.meanBarbers')}
-        </Link>
-      </div>
-      <p className="text-sm">
-        {t('shop.yourShopCode')} <span className="font-bold tracking-wide">{shop.shopCode}</span> <CopyCode code={String(shop.shopCode)} />
+    <>
+      <section aria-labelledby="being-checked" className="ticket flex flex-col gap-4 rounded-3xl p-4">
+        <div>
+          <h2 id="being-checked" className="font-display text-[1.625rem] leading-tight font-bold text-balance">
+            {t('sign.waitTitle')}
+          </h2>
+          <p className="mt-1.5 leading-snug">
+            <b className="font-semibold">{t('sign.waitCant')}</b> {t('sign.waitBody')}
+          </p>
+        </div>
+        <ol className="flex flex-col">
+          {steps.map((text, i) => (
+            <li key={i} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-start gap-3.5 pb-4 last:pb-0">
+              {i < 2 && <span aria-hidden className={`absolute top-8 left-[15px] h-[calc(100%-32px)] w-0.5 ${i < 1 ? 'bg-white' : 'bg-white/40'}`} />}
+              <span
+                aria-hidden
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold ${i < 1 ? 'bg-white text-bg' : i === 1 ? 'border-[3px] border-white' : 'border-2 border-white/50'}`}
+              >
+                {i < 1 ? <LineIcon name="check" size={18} /> : i + 1}
+              </span>
+              <span className={`min-w-0 pt-1 break-words ${i === 1 ? 'font-bold' : ''}`}>{text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <AlertsLine main onOff={onAlertsOff} />
+      {list}
+      <p className="flex items-center gap-3 rounded-2xl bg-raised p-3.5 leading-snug font-medium">
+        <span className="shrink-0 text-link">
+          <LineIcon name="qr" size={26} />
+        </span>
+        <span className="min-w-0 break-words">{t('sign.qrWhenApproved')}</span>
       </p>
-      <ContactUs screen={t('sign.waitTitle')} shopCode={shop.shopCode} heading={t('shop.needHelpWriteSupport')} />
-    </Card>
+    </>
+  )
+}
+
+/** Under the rest of Today while a salon waits: the shop code to quote, and a person to ask. */
+export function WaitingFoot() {
+  const t = useT()
+  const shop = useShop()
+  return (
+    <>
+      <p className="text-[0.9375rem]">
+        {t('shop.yourShopCode')} <b className="tracking-wide">{shop.shopCode}</b> <CopyCode code={String(shop.shopCode)} />
+      </p>
+      <ContactUs screen={t('sign.waitTitle')} shopCode={shop.shopCode} />
+    </>
   )
 }

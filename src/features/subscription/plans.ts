@@ -2,6 +2,7 @@ import { formatInTimeZone } from 'date-fns-tz'
 import type { PlanName, PlansView, SubscriptionView } from '../../api/types'
 import { t } from '../../i18n'
 import { clock12, IST } from '../../lib/ist'
+import { rupees } from '../../lib/money'
 
 /** The plans, from the smallest (Premanshu's: Start ₹499, Grow ₹999, Pro ₹1,999; the prices come from the backend). */
 export const PLAN_ORDER: PlanName[] = ['START', 'GROW', 'PRO']
@@ -10,7 +11,7 @@ export const PLAN_ORDER: PlanName[] = ['START', 'GROW', 'PRO']
 export const PLAN_TEXT: Record<PlanName, { name: string; for: string; lead: string | null; features: string[] }> = {
   START: { name: 'plans.start', for: 'plans.forStart', lead: null, features: ['plans.fProfile', 'plans.fCustomers', 'plans.fAppointments', 'plans.fVisits'] },
   GROW: { name: 'plans.grow', for: 'plans.forGrow', lead: 'plans.fAllStart', features: ['plans.fReminders', 'plans.fStaff', 'plans.fAnalytics'] },
-  PRO: { name: 'plans.pro', for: 'plans.forPro', lead: 'plans.fAllGrow', features: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport', 'plans.fFeatured'] },
+  PRO: { name: 'plans.pro', for: 'plans.forPro', lead: 'plans.fAllGrow', features: ['plans.fInsights', 'plans.fLoyalty', 'plans.fSupport'] },
 }
 
 /** "Clozest Grow" */
@@ -23,9 +24,15 @@ export function above(a: PlanName, b: PlanName): boolean {
   return PLAN_ORDER.indexOf(a) > PLAN_ORDER.indexOf(b)
 }
 
-/** A plan's monthly price, printed as it is ("1999", not grouped: the app's rule); the backend's, never ours. */
+/** Whole rupees as every amount in the app is written, without the sign ("1,999"): the texts carry the ₹ themselves. */
+export function grouped(amount: number): string {
+  return rupees(amount * 100).slice(1)
+}
+
+/** A plan's monthly price as shown ("1,999"); the backend's, never ours. */
 export function priceOf(p: PlansView, plan: PlanName): string {
-  return String(p.prices[plan] ?? '')
+  const price = p.prices[plan]
+  return price == null ? '' : grouped(price)
 }
 
 /** The plans to show: those on sale, and the salon's own even if it isn't (it still has it). */
@@ -36,7 +43,7 @@ export function shownPlans(p: PlansView): PlanName[] {
 /** The smallest price on sale ("From ₹499"). */
 export function cheapest(p: PlansView): string {
   const prices = PLAN_ORDER.map((k) => p.prices[k]).filter((n): n is number => n != null)
-  return prices.length ? String(Math.min(...prices)) : ''
+  return prices.length ? grouped(Math.min(...prices)) : ''
 }
 
 /** The plan the next payment is for: a waiting change of plan, else AutoPay's plan, else the one in effect. */

@@ -6,7 +6,7 @@ import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
 import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
-import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page } from '../../components/ui'
+import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page, Chevron } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
@@ -202,7 +202,7 @@ function NewCard({ data }: { data: DashboardView }) {
         <Link to="/salon/new-customers" className={link}>
           <span className="font-display text-4xl font-bold">{fresh.thisMonth}</span>{' '}
           <span className="min-w-0 flex-1 text-base font-semibold break-words">{t('dash.newCame', { count: fresh.thisMonth })}</span>
-          <span aria-hidden="true" className="text-muted">›</span>
+          <Chevron />
         </Link>
       ) : (
         <>
@@ -212,7 +212,7 @@ function NewCard({ data }: { data: DashboardView }) {
         </>
       )}
       {fresh.lastMonth !== null ? (
-        <Link to="/salon/new-customers?month=last" className="inline-flex min-h-11 items-center self-start text-sm text-muted">
+        <Link to="/salon/new-customers?month=last" className="inline-flex min-h-12 items-center self-start text-sm text-muted">
           {t('dash.newLast', { count: fresh.lastMonth })}
         </Link>
       ) : fresh.since && <p className="text-sm text-muted">{t('dash.newFirstMonth', { date: dayMonthLong(fresh.since) })}</p>}
@@ -236,7 +236,7 @@ function NewCard({ data }: { data: DashboardView }) {
       {data.saved && (
         <Link to="/salon/share" state={{ from: here }} className={`${link} border-t border-line pt-3`}>
           <SavedWords saved={data.saved} />
-          <span aria-hidden="true" className="text-muted">›</span>
+          <Chevron />
         </Link>
       )}
     </section>
@@ -368,7 +368,7 @@ function PeriodBar({ name, prevLabel, nextLabel, prevOff, nextOff, onPrev, onNex
     setOffline(null)
     go()
   }
-  const arrow = (label: string, text: string, off: boolean, go: () => void) => (
+  const arrow = (label: string, icon: 'before' | 'chevron', off: boolean, go: () => void) => (
     <button
       type="button"
       aria-label={label}
@@ -376,15 +376,15 @@ function PeriodBar({ name, prevLabel, nextLabel, prevOff, nextOff, onPrev, onNex
       onClick={press(label, off, go)}
       className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-raised px-5 text-base text-ink transition ${off ? 'cursor-not-allowed opacity-60' : 'hover:bg-line'}`}
     >
-      {text}
+      <LineIcon name={icon} size={20} />
     </button>
   )
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {arrow(prevLabel, '‹', prevOff, onPrev)}
+        {arrow(prevLabel, 'before', prevOff, onPrev)}
         <p className="min-w-0 flex-1 text-center font-semibold break-words">{name}</p>
-        {arrow(nextLabel, '›', nextOff, onNext)}
+        {arrow(nextLabel, 'chevron', nextOff, onNext)}
       </div>
       {offline && <Banner tone="warn" live={false}>{t('ui.moreOffline', { label: offline })}</Banner>}
     </div>

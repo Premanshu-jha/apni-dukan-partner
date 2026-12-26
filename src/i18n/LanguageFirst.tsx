@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Page } from '../components/ui'
 import { Brand } from '../features/auth/Brand'
 import { LANGUAGES, browserLanguage, languageChosen, setLanguage, useLanguage, useT, type Lang } from './index'
+import { LineIcon } from '../components/LineIcon'
 
 /**
  * "Choose your language" in each language, in its own script: the first screen is read before any language is
@@ -128,7 +129,7 @@ export function LanguageFirst({ note }: { note?: React.ReactNode } = {}) {
               )}
             </span>
             <span aria-hidden="true" className="text-2xl text-muted">
-              {busy === l.code ? '…' : '›'}
+              {busy === l.code ? '…' : <LineIcon name="chevron" />}
             </span>
           </button>
         ))}
@@ -150,7 +151,7 @@ export function LanguageFirst({ note }: { note?: React.ReactNode } = {}) {
       {/* Came to change it: going back keeps the one already chosen */}
       {languageChosen() &&
         (from?.back ? (
-          <button type="button" onClick={() => navigate(-1)} className="min-h-11 py-2 text-center text-sm text-link underline">
+          <button type="button" onClick={() => navigate(-1)} className="min-h-12 py-2 text-center text-sm text-link underline">
             {t('common.back')}
           </button>
         ) : (
@@ -197,7 +198,7 @@ export function LanguageLine({ onLeave }: { onLeave?: () => void } = {}) {
           // Opened in another tab, this screen stays: nothing to keep for later
           if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) onLeave?.()
         }}
-        className="inline-flex min-h-11 items-center text-link underline"
+        className="inline-flex min-h-12 items-center text-link underline"
       >
         {t('language.change')}
         {current !== 'en' && <span lang="en">&nbsp;(Change)</span>}

@@ -14,9 +14,7 @@ import { mondayOf } from './week'
 export function LeaveRequestsCard() {
   const t = useT()
   const location = useLocation()
-  const shown = usePlanFeatures().sees('ANSWER_LEAVE')
-  const week = useWeek(null, mondayOf(useTodayIst()), shown)
-  const waiting = shown ? (week.data?.requests.length ?? 0) : 0
+  const waiting = useLeaveWaiting()
   if (waiting === 0) return null
   return (
     <LinkRow to="/salon/week" state={{ from: location.pathname + location.search }}>
@@ -26,4 +24,11 @@ export function LeaveRequestsCard() {
       </span>
     </LinkRow>
   )
+}
+
+/** How many leave requests wait for this person's answer. */
+export function useLeaveWaiting(): number {
+  const shown = usePlanFeatures().sees('ANSWER_LEAVE')
+  const week = useWeek(null, mondayOf(useTodayIst()), shown)
+  return shown ? (week.data?.requests.length ?? 0) : 0
 }

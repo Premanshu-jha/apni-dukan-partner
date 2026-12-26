@@ -21,7 +21,7 @@ test('More: one place to write, no "My requests" link, and the words say replies
   await expect(page.getByRole('link', { name: 'Write to support' })).toBeVisible()
   await expect(page.getByRole('link', { name: /My requests/ })).toHaveCount(0)
   await page.goto('/contact')
-  await expect(page.getByText('We reply in the chat.')).toBeVisible()
+  await expect(page.getByText("Signed in? Write to us in the chat: it's quicker.")).toBeVisible()
   await expect(page.getByText('resolve it within 7 days')).toBeVisible()
 })
 

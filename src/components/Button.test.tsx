@@ -42,21 +42,43 @@ test('other buttons are disabled while busy, as before', () => {
   expect(screen.getByRole('button', { name: /Retry/ })).toBeDisabled()
 })
 
-test('waiting for a step first: grey at full contrast (never faded), still focusable (aria-disabled), and a tap does nothing', () => {
+test('tapped too early: never grey; what is missing is marked, focused and said, and nothing is sent; filled in, it goes', () => {
   const onClick = vi.fn()
-  render(
-    <Button waiting onClick={onClick}>
-      Pay now
-    </Button>,
+  const form = (missing: string | null) => (
+    <>
+      <input id="salon-name" aria-label="Name" />
+      <Button missing={missing} onClick={onClick}>
+        Save
+      </Button>
+    </>
   )
-  const button = screen.getByRole('button', { name: 'Pay now' })
+  const { rerender } = render(form('salon-name'))
+  const button = screen.getByRole('button', { name: 'Save' })
   expect(button).toBeEnabled()
-  expect(button).toHaveAttribute('aria-disabled', 'true')
-  expect(button).toHaveClass('bg-raised', 'text-muted', 'cursor-not-allowed')
-  expect(button).not.toHaveClass('bg-action')
-  expect(button.className).not.toMatch(/(^| )opacity-/)
-  button.focus()
-  expect(button).toHaveFocus()
+  expect(button).toHaveClass('bg-action', 'text-action-ink')
+  expect(screen.queryByRole('alert')).toBeNull()
   fireEvent.click(button)
   expect(onClick).not.toHaveBeenCalled()
+  expect(screen.getByLabelText('Name')).toHaveFocus()
+  expect(screen.getByLabelText('Name')).toHaveAttribute('data-asked')
+  expect(screen.getByRole('alert')).toHaveTextContent('Do this first.')
+  rerender(form(null))
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByLabelText('Name')).not.toHaveAttribute('data-asked')
+  fireEvent.click(button)
+  expect(onClick).toHaveBeenCalledTimes(1)
+})
+
+test('what is missing is a group of choices: the focus goes to the first one', () => {
+  render(
+    <>
+      <div id="who">
+        <button type="button">Ravi</button>
+        <button type="button">Meena</button>
+      </div>
+      <Button missing="who">Give</Button>
+    </>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Give' }))
+  expect(screen.getByRole('button', { name: 'Ravi' })).toHaveFocus()
 })

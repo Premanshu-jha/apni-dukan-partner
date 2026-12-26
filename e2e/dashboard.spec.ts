@@ -270,7 +270,7 @@ test('taps, each with one plain result: a busy hour, a group of customers, a due
   await visits(page).getByText('See the numbers').click()
   await visits(page).getByRole('row').nth(1).getByRole('link').click()
   await expect(page).toHaveURL(/\/salon\/day\?date=/)
-  await page.getByRole('link', { name: /Dashboard/ }).filter({ hasText: '‹' }).click()
+  await page.locator('main').getByRole('link', { name: /Dashboard/ }).first().click()
   await expect(page).toHaveURL(`${here.pathname}${here.search}`)
 })
 

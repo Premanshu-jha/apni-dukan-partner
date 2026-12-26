@@ -3,10 +3,9 @@ import { missingSteps, useSession } from '../../store/session'
 import { useMyShop } from '../../api/shop'
 import { useChatState } from '../../api/chat'
 import { Button, Card, Loading, Page } from '../../components/ui'
-import { ContactUs } from '../../components/ContactUs'
 import { LineIcon } from '../../components/LineIcon'
 import { ProHelpCard } from '../pro/ProHelp'
-import { kiranaOn, SUPPORT_EMAIL } from '../../lib/config'
+import { kiranaOn } from '../../lib/config'
 import { loadRegisterKind } from '../../lib/registerDraft'
 import { nextAfterSignIn, rememberReturn } from '../auth/flow'
 import { useT } from '../../i18n'
@@ -19,11 +18,11 @@ const SUBJECT_MAX = 100
 
 /**
  * /help: "Help". The chat with Clozest support is the one big choice (its new reply, when there is one), then Pro's
- * Call me back, Call us and WhatsApp us, and the how-to answers for this person's role, searchable, each with "Take me
- * there". A link that says what to write (`about`, `text` or `write=1`: an error's "Write to us", a screen's "Ask us")
+ * Call me back, the how-to answers for this person's role, searchable, each with "Take me there", and a small link to
+ * Contact. A link that says what to write (`about`, `text` or `write=1`: an error's "Write to us", a screen's "Ask us")
  * opens the chat with those words. See links.ts for everything /help takes.
  *
- * Anyone can open it, signed in or not: Call us and WhatsApp us are for everyone. The chat is for someone signed in and
+ * Anyone can open it, signed in or not. The chat is for someone signed in and
  * set up (the reply comes in the chat and as a notification); otherwise one tap to sign in or finish (and back here).
  */
 export function NeedHelp() {
@@ -48,14 +47,13 @@ function chatFrom(params: URLSearchParams): string {
   return chatLink({ text, from: safeFrom(params.get('from')) })
 }
 
-/** Call us / WhatsApp us at the top, with the screen they came about and the shop code (when known) typed in. */
-function TalkToUs({ about, shopCode }: { about: string | null; shopCode?: number | null }) {
+/** Our number and email are on Contact, as text: for whoever can't use the chat. */
+function ContactLink() {
   const t = useT()
   return (
-    <div className="flex flex-col gap-2">
-      <ContactUs screen={about ?? t('help.title')} shopCode={shopCode} heading={t('help.talkToUs')} />
-      {shopCode != null && <p className="text-center text-sm">{t('help.tellShopCode', { code: String(shopCode) })}</p>}
-    </div>
+    <Link to="/contact" className="inline-flex min-h-12 items-center self-center px-2 font-semibold text-link underline underline-offset-4">
+      {t('help.contact')}
+    </Link>
   )
 }
 
@@ -95,7 +93,7 @@ function NeedsEmail() {
   )
 }
 
-/** The help page: the chat first, then the other ways to reach us, then the answers. */
+/** The help page: the chat first, then the answers, and Contact. */
 function HelpHome() {
   const t = useT()
   const navigate = useNavigate()
@@ -106,7 +104,6 @@ function HelpHome() {
   const ready = canChat
   const shop = useMyShop(ready)
   const from = safeFrom(params.get('from'))
-  const topic = params.get('topic')?.slice(0, SUBJECT_MAX) || null
   // No shop yet, but "What do you run?" was answered with a kirana: the early answers are a salon's
   const kiranaRegistering = (!ready || shop.data === null) && kiranaOn() && loadRegisterKind(user?.id) === 'KIRANA'
   const toChat = chatLink({ from })
@@ -115,18 +112,12 @@ function HelpHome() {
       {canChat && user ? <ChatCard userId={user.id} to={toChat} /> : <NeedsEmail />}
       {/* Pro: "We reply to Pro salons first" and Call me back, the owner only (P01–P04) */}
       {ready && <ProHelpCard shop={shop.data} myPhone={user?.phone} />}
-      <TalkToUs about={topic ?? from} shopCode={shop.data?.shopCode} />
       {/* Without a verified email (or signed out) too: no shop is read then, so the answers about registering and
           joining (they need no email). A question not answered there goes into the chat, as its first words */}
       {(ready ? shop.isSuccess : true) && !kiranaRegistering && (
         <HowToAnswers shop={ready ? (shop.data ?? null) : null} from={from} onAsk={(q) => navigate(chatLink({ text: q.slice(0, SUBJECT_MAX), from }))} />
       )}
-      <p className="text-center text-sm text-muted">
-        {t('help.orEmailUsAt')}{' '}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center text-link underline [overflow-wrap:anywhere]">
-          {SUPPORT_EMAIL}
-        </a>
-      </p>
+      <ContactLink />
     </Page>
   )
 }
@@ -141,8 +132,8 @@ function ChatCard({ userId, to }: { userId: string; to: string }) {
   const reply = state && state.unread > 0 ? state.lastReply : null
   const started = Boolean(state?.request || state?.lastReply)
   return (
-    <section className={`overflow-hidden rounded-3xl border bg-surface ${reply ? 'border-l-4 border-accent/45 border-l-accent' : 'border-brand/45'}`}>
-      <div className="flex flex-col gap-4 bg-[radial-gradient(120%_110%_at_100%_0,rgb(61_155_255/0.26),transparent_62%)] p-5">
+    <section className={`overflow-hidden rounded-3xl ${reply ? 'border border-l-4 border-accent/45 border-l-accent bg-surface' : 'ticket'}`}>
+      <div className="flex flex-col gap-4 p-5">
         {reply ? (
           <>
             <div className="flex items-center gap-3">
@@ -158,15 +149,15 @@ function ChatCard({ userId, to }: { userId: string; to: string }) {
         ) : (
           <>
             <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-ink">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-bg">
                 <LineIcon name="chat" size={30} />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-xl leading-snug font-semibold">{t('chat.cardTitle')}</h2>
-                <p className="mt-1 text-sm text-muted">{t('chat.cardBody')}</p>
+                <h2 className="font-display text-xl leading-snug font-bold">{t('chat.cardTitle')}</h2>
+                <p className="mt-1 text-sm leading-snug">{t('chat.cardBody')}</p>
               </div>
             </div>
-            <p className="-mt-1 text-sm text-muted">
+            <p className="-mt-1 text-sm text-ink">
               {t('chat.person')} · {t('chat.hours')}
             </p>
           </>
@@ -181,24 +172,17 @@ function ChatCard({ userId, to }: { userId: string; to: string }) {
 
 /**
  * "Write to us", opened from Help or straight from a link: the chat, with the words the link brought in its box (never
- * over what they typed there); signed out, one tap to sign in, with Call us / WhatsApp us above.
+ * over what they typed there); signed out, one tap to sign in, with Contact under it.
  */
 function WriteToUs() {
   const t = useT()
   const canChat = useCanChat()
   const [params] = useSearchParams()
   if (canChat) return <Navigate to={chatFrom(params)} replace />
-  const about = params.get('about')?.slice(0, SUBJECT_MAX) || params.get('topic')?.slice(0, SUBJECT_MAX) || null
   return (
     <Page title={t('help.title')} back language>
-      <TalkToUs about={about ?? safeFrom(params.get('from'))} />
       <NeedsEmail />
-      <p className="text-center text-sm text-muted">
-        {t('help.orEmailUsAt')}{' '}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center text-link underline [overflow-wrap:anywhere]">
-          {SUPPORT_EMAIL}
-        </a>
-      </p>
+      <ContactLink />
     </Page>
   )
 }

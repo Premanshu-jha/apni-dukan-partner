@@ -2,8 +2,9 @@ import { App as CapApp } from '@capacitor/app'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { onOpenRequest, takePendingOpen } from '../lib/appEvents'
-import { leaveQuestion } from '../lib/leaveGuard'
+import { mayLeave } from '../lib/leaveGuard'
 import { isApp } from '../lib/platform'
+import { RingBar } from './RingBar'
 
 /**
  * The Play Store app's parts that need the router (nothing on the website): the screen a tapped notification or an
@@ -33,8 +34,7 @@ export function NativeBridge() {
         return
       }
       // Something typed and not saved: ask, as the website's browser does when leaving
-      const question = leaveQuestion()
-      if (question && !window.confirm(question)) return
+      if (!mayLeave()) return
       if (canGoBack) window.history.back()
       else void CapApp.minimizeApp()
     })
@@ -43,5 +43,5 @@ export function NativeBridge() {
     }
   }, [])
 
-  return null
+  return isApp() ? <RingBar /> : null
 }

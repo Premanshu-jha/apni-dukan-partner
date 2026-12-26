@@ -10,7 +10,7 @@ import { useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
 import { changeInPlay, inAppErrorCode } from '../../lib/playBilling'
 import { EnglishNext, PlanChoice, Problem } from './PlanParts'
-import { above, inTrial, nextPlan, planName, priceOf, quote, timeIst } from './plans'
+import { above, inTrial, nextPlan, planName, priceOf, quote, timeIst, grouped } from './plans'
 import { droppedText, type PlanOutcome, refusalText, type Shown, usePlanChange } from './planChange'
 import { dayIst, playRetrying } from './text'
 
@@ -37,7 +37,7 @@ export function ChangePlanPage() {
   const opened = useRef<boolean | null>(null)
   if (opened.current === null && sub.data) opened.current = changeable(sub.data)
   return (
-    <Page title={t('plans.changePlan')} back="/subscription" backReplace>
+    <Page title={t('plans.changePlan')} back="/subscription">
       {sub.isPending ? (
         <Loading />
       ) : sub.isError ? (
@@ -75,32 +75,36 @@ function Change({ s, shopId, onWatch }: { s: SubscriptionView; shopId: string; o
   const change = usePlanChange(s, shopId, onWatch)
   const next = nextPlan(p)
   const [picked, setPicked] = useState<PlanName>(next)
+  // "Choose Clozest Pro": what is paid now and from when comes under it, with the button that starts it; nothing is paid by it
+  const [chosen, setChosen] = useState<PlanName | null>(null)
   const summary = useRef<HTMLDivElement>(null)
   const picks = useRef(0)
-  // After a pick the summary under the cards is read out (the polite region below, always there) and scrolled into view
+  // After "Choose" the summary under the cards is read out (the polite region below, always there) and scrolled into view
   useEffect(() => {
-    if (picks.current === 0) return
+    if (picks.current === 0 || !chosen) return
+    summary.current?.focus({ preventScroll: true })
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     summary.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
-  }, [picked])
+  }, [chosen])
   const pick = (k: PlanName) => {
-    picks.current++
     setPicked(k)
+    setChosen(null)
   }
 
   const w = p.change
   // Step 2 of a UPI upgrade: the new AutoPay (step 1, the difference, was paid here just now or on another phone)
   if (w && w.status === 'PAID' && !w.card) {
     const served = change.served?.plan === w.plan ? change.served : null
-    const price = served ? String(served.priceRupees) : priceOf(p, w.plan)
+    const priceNow = served ? served.priceRupees : (p.prices[w.plan] ?? 0)
+    const price = grouped(priceNow)
     const here = change.paidHere != null
     return (
       <div className="flex flex-col gap-4">
         {here ? (
-          <Banner tone="good">{t('plans.fallbackPaid', { amount: w.amountRupees, plan: planName(w.plan), day: dayIst(w.from) })}</Banner>
+          <Banner tone="good">{t('plans.fallbackPaid', { amount: grouped(w.amountRupees), plan: planName(w.plan), day: dayIst(w.from) })}</Banner>
         ) : (
           <Banner tone="info" live={false}>
-            {t('plans.paidOtherPhone', { amount: w.amountRupees, plan: planName(w.plan), time: timeIst(w.startedAt ?? w.from) })}
+            {t('plans.paidOtherPhone', { amount: grouped(w.amountRupees), plan: planName(w.plan), time: timeIst(w.startedAt ?? w.from) })}
           </Banner>
         )}
         <div className="flex flex-col gap-2">
@@ -109,7 +113,7 @@ function Change({ s, shopId, onWatch }: { s: SubscriptionView; shopId: string; o
           <EnglishNext />
           {/* The new AutoPay starts on a later day: Razorpay's ₹5 check, said before the approve button (Pooja's H1) */}
           <p className="text-sm">{t('subscription.approveOnce', { price, day: dayIst(w.from) })}</p>
-          <Button busy={change.busy} onClick={() => void change.start(w.plan, { amount: 0, price: Number(price) })}>
+          <Button busy={change.busy} onClick={() => void change.start(w.plan, { amount: 0, price: priceNow })}>
             {t('plans.fallbackStep2', { price })}
           </Button>
           <p className="text-center text-sm font-medium">{t('plans.approveBy', { time: timeIst(w.approveBy), day: dayIst(w.approveBy) })}</p>
@@ -134,13 +138,28 @@ function Change({ s, shopId, onWatch }: { s: SubscriptionView; shopId: string; o
   ]
   return (
     <div className="flex flex-col gap-4">
-      <PlanChoice p={p} picked={picked} onPick={pick} pills={pills} intro={false} above={picked === next && !tooClose ? t('plans.pickOther') : undefined} />
+      <PlanChoice
+        p={p}
+        picked={picked}
+        onPick={pick}
+        pills={pills}
+        intro={false}
+        above={picked === next && !tooClose ? t('plans.pickOther') : undefined}
+        choose={
+          picked === next || chosen === picked || tooClose || upTooClose || (s.googlePlay && (!isApp() || !p.inAppProducts[picked]))
+            ? undefined
+            : () => {
+                picks.current++
+                setChosen(picked)
+              }
+        }
+      />
       {change.note && <Note text={change.note} />}
       {/* One polite region, always there, so each pick's summary is read out */}
-      <div aria-live="polite" ref={summary} className="flex flex-col gap-4">
+      <div aria-live="polite" ref={summary} tabIndex={-1} className="flex flex-col gap-4">
         {tooClose || upTooClose ? (
           <TooClose s={s} upgradeOnly={!tooClose} />
-        ) : picked === next ? null : s.googlePlay ? (
+        ) : chosen !== picked ? null : s.googlePlay ? (
           <PlayChange s={s} shopId={shopId} picked={picked} />
         ) : (
           <Summary s={s} picked={picked} change={change} />
@@ -202,11 +221,12 @@ function Summary({ s, picked, change }: { s: SubscriptionView; picked: PlanName;
   const name = planName(picked)
   // The backend's figures when it gave others for this pick than were shown (past midnight, a new price)
   const served = change.served?.plan === picked ? change.served : null
-  const price = served ? String(served.priceRupees) : priceOf(p, picked)
+  const priceNow = served ? served.priceRupees : (p.prices[picked] ?? 0)
+  const price = grouped(priceNow)
   const card = byCard(s)
   let body: React.ReactNode
   let button: string
-  let shown: Shown = { amount: 0, price: Number(price) }
+  let shown: Shown = { amount: 0, price: priceNow }
   if (inTrial(s)) {
     body = (
       <>
@@ -220,21 +240,12 @@ function Summary({ s, picked, change }: { s: SubscriptionView; picked: PlanName;
     const q = served
       ? { amount: served.amountRupees, diff: served.diffRupees, daysLeft: served.daysLeft, cycle: served.cycleDays, exact: served.exact }
       : quote(p.prices[p.plan] ?? 0, p.prices[picked] ?? 0, s.accessUntil!)
-    shown = { amount: q.amount, price: Number(price) }
+    shown = { amount: q.amount, price: priceNow }
     body = (
       <>
         <p className="font-medium">{t('plans.upTitle', { plan: name })}</p>
-        {picked === 'PRO' && (
-          <div className="flex flex-col gap-1.5 rounded-xl bg-raised px-3 py-2.5 text-sm">
-            <p>
-              <span className="font-semibold">{t('plans.aboutFeatured')}</span> {t('cards.fewPeople')} {t('plans.turnOnFeatured', { salon: t('app.tabSalon'), cards: t('cards.title') })}
-            </p>
-            {/* Turns, and "first or second": he reads it before he pays, without a tap */}
-            <p className="text-muted">{t('cards.newPeopleTurns')}</p>
-          </div>
-        )}
-        <p className="text-sm">{t('plans.upNow', { amount: q.amount, count: q.daysLeft, day })}</p>
-        <p className="text-xs text-muted">{t('plans.upMath', { diff: q.diff, count: q.daysLeft, cycle: q.cycle, exact: q.exact })}</p>
+        <p className="text-sm">{t('plans.upNow', { amount: grouped(q.amount), count: q.daysLeft, day })}</p>
+        <p className="text-xs text-muted">{t('plans.upMath', { diff: grouped(q.diff), count: q.daysLeft, cycle: q.cycle, exact: q.exact })}</p>
         <p className="text-sm">{t('plans.upThen', { day, price })}</p>
         {p.scheduledPlan && p.scheduledPlan !== p.plan && !above(p.scheduledPlan, p.plan) && (
           <p className="text-sm">{t('plans.cancelsScheduled', { plan: planName(p.scheduledPlan), day })}</p>
@@ -242,7 +253,7 @@ function Summary({ s, picked, change }: { s: SubscriptionView; picked: PlanName;
         <p className="text-sm text-muted">{t(card ? 'plans.cardUpgrade' : 'plans.fallbackNote')}</p>
       </>
     )
-    button = card ? t('plans.upButton', { amount: q.amount }) : t('plans.fallbackStep1', { amount: q.amount })
+    button = card ? t('plans.upButton', { amount: grouped(q.amount) }) : t('plans.fallbackStep1', { amount: grouped(q.amount) })
   } else {
     body = (
       <>

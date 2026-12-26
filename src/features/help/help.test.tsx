@@ -137,6 +137,12 @@ describe('the how-to answers', () => {
 
   it('shows each role only the screens it can open (the routes in App.tsx)', () => {
     const ids = (role: ShopRole) => howToFor(shop(role)).map((h) => h.id)
+    // What owners ask about the number, the price group and a hidden photo; everybody: why a missed booking isn't counted
+    expect(ids('OWNER')).toEqual(expect.arrayContaining(['numberSeen', 'priceGroup', 'workHidden', 'notMissed']))
+    for (const role of ['HELPER', 'BARBER'] as const) {
+      expect(ids(role)).toContain('notMissed')
+      expect(ids(role).filter((id) => ['numberSeen', 'priceGroup', 'workHidden'].includes(id))).toEqual([])
+    }
     expect(ids('OWNER')).toEqual(expect.arrayContaining(['services', 'closedDays', 'inviteHelper', 'leave', 'handover', 'close']))
     expect(ids('OWNER')).not.toContain('leaveSalon')
     expect(ids('HELPER')).toEqual(expect.arrayContaining(['services', 'hours', 'pause', 'offers', 'leaveSalon']))
@@ -202,7 +208,7 @@ describe('the how-to answers', () => {
 })
 
 describe('the Help button in every screen', () => {
-  it('signed out: the help page too (Call us and WhatsApp us are there for everyone), and no call for requests', async () => {
+  it('signed out: the help page too (Contact is there for everyone), and no call for requests', async () => {
     renderAt('/signin/code', <Page title="Enter the code" back="/signin"><p>code</p></Page>)
     expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help?from=%2Fsignin%2Fcode')
     expect(state.mine).not.toHaveBeenCalled()
@@ -293,7 +299,7 @@ describe('every error offers support', () => {
     expect(q.get('from')).toBe('/setup/services')
   })
 
-  it('signed out: the help page too (it says why writing needs an email, and offers Call us)', () => {
+  it('signed out: the help page too (it says why writing needs an email, and leads to Contact)', () => {
     renderAt('/signin', <ErrorState message="No internet" />)
     const q = new URLSearchParams(screen.getByRole('link', { name: 'Write to us' }).getAttribute('href')!.split('?')[1])
     expect(q.get('write')).toBe('1')

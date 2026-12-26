@@ -5,7 +5,7 @@ import type { SalonHours, ServiceItem as Service, ShopRole, ShopStatus, Staff } 
  * ones). Needed: customers can't book without them, so they can't be skipped. Good to do: each can be skipped, and a
  * skip is remembered for this account in this salon.
  */
-export type StepId = 'services' | 'barbers' | 'barberSetup' | 'hours' | 'allBarbers' | 'notifications' | 'team' | 'share' | 'offer'
+export type StepId = 'services' | 'barbers' | 'barberSetup' | 'hours' | 'allBarbers' | 'notifications' | 'page' | 'team' | 'share' | 'offer'
 export const NEEDED: readonly StepId[] = ['services', 'barbers', 'barberSetup', 'hours']
 
 export interface Step {
@@ -30,9 +30,11 @@ export interface StepFacts {
   pushOn: boolean | null
   /** Someone else can sign in (a barber's sign-in, a helper) or is invited; null: not known (the step waits) */
   teamInvited: boolean | null
+  /** Something is on "Your salon's page"; null: not known, or a backend without it (the step isn't shown) */
+  pageStarted: boolean | null
   /** The salon made an offer before; null: not known */
   anyOffer: boolean | null
-  /** The salon's share page was opened from this card */
+  /** The salon's QR code was shown on this phone ("Show my QR") */
   shared: boolean
   skips: readonly string[]
 }
@@ -85,9 +87,14 @@ export function setupSteps(f: StepFacts): Step[] {
           barbersLeft: waiting.length,
         }
       : null,
-    f.pushOn === null ? null : { id: 'notifications', needed: false, done: f.pushOn },
+    // While the salon waits for our team, the booking alerts have a card of their own on Today
+    f.pushOn === null || f.status === 'PENDING_VISIT' ? null : { id: 'notifications', needed: false, done: f.pushOn },
+    // "Tell customers about your salon": worth doing while the salon waits, too. Skipped once, it stays away; the page itself is
+    // always first in the Salon tab
+    owner && f.pageStarted !== null ? { id: 'page', needed: false, done: f.pageStarted } : null,
     owner && f.teamInvited !== null ? { id: 'team', needed: false, done: f.teamInvited } : null,
-    owner && live ? { id: 'share', needed: false, done: f.shared } : null,
+    // Her QR code: off the list for good once it was shown (from here, or from "Share your salon")
+    owner && live && !f.shared ? { id: 'share', needed: false, done: false } : null,
     owner && live && f.anyOffer !== null ? { id: 'offer', needed: false, done: f.anyOffer } : null,
   ]
   for (const s of extra) if (s && !f.skips.includes(s.id)) steps.push(s)

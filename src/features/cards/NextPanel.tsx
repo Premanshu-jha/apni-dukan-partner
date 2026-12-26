@@ -32,7 +32,6 @@ export function NextPanel({ card, next, live, refused, newPhoto, main, onAnswere
   const [error, setError] = useState<unknown>(null)
   const { kind } = card
   const birthday = kind === 'BIRTHDAY'
-  const ad = kind === 'NEW_PEOPLE'
   const words = next.refused?.part === 'WORDS'
   // Not this picture or these words by themselves: a card with the same was taken off
   const whole = next.refused?.part === 'CARD'
@@ -75,7 +74,7 @@ export function NextPanel({ card, next, live, refused, newPhoto, main, onAnswere
             </span>
           )}
           <p className="min-w-0">
-            {t(!next.goesOn ? 'cards.wontGo' : live ? 'cards.earlierStays' : birthday ? 'cards.untilThenWish' : ad ? 'cards.untilThenAd' : 'cards.untilThen')}
+            {t(!next.goesOn ? 'cards.wontGo' : live ? 'cards.earlierStays' : birthday ? 'cards.untilThenWish' : 'cards.untilThen')}
           </p>
         </div>
       ) : whole ? (
@@ -101,7 +100,7 @@ export function NextPanel({ card, next, live, refused, newPhoto, main, onAnswere
           <p className="min-w-0">
             {t(words ? 'cards.refusedWords' : live ? 'cards.refusedNewPhoto' : 'cards.refusedPhoto')}{' '}
             <span className="font-semibold">{t(reasonKey(part, next.refused?.reason))}</span>
-            {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : ad ? 'cards.nobodyYet' : 'cards.thenWords')}</span>}
+            {!live && !card.card && <span> {t(birthday ? 'cards.thenWish' : 'cards.thenWords')}</span>}
           </p>
           </div>
           {next.refused?.reason === 'PRICE' && (

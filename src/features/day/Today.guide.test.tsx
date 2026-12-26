@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import type { DayView, SalonHours, ServiceItem, Shop, Staff, User } from '../../api/types'
 import { todayIst } from '../../lib/ist'
@@ -10,7 +10,7 @@ import { useSession } from '../../store/session'
  * the setup lists are stubbed; the card and the tips are real.
  */
 const state = vi.hoisted(() => ({
-  shop: { id: 'shop1', name: 'Kumar Salon', myRole: 'OWNER', status: 'APPROVED', statusReason: null } as Partial<Shop>,
+  shop: { id: 'shop1', name: 'Kumar Salon', type: 'SALON', myRole: 'OWNER', status: 'APPROVED', statusReason: null } as Partial<Shop>,
   services: [] as ServiceItem[],
   staff: [] as Staff[],
   hours: { version: null, days: [] } as SalonHours,
@@ -23,6 +23,9 @@ const state = vi.hoisted(() => ({
   turnOn: vi.fn(),
   servicesFail: false,
   refetch: vi.fn(),
+  paying: false,
+  page: null as unknown,
+  number: null as unknown,
 }))
 
 vi.mock('../../api/salon', async (orig) => {
@@ -59,13 +62,15 @@ vi.mock('../profile/Notifications', async (orig) => {
     NotificationsPrompt: () => <p>Notifications prompt</p>,
   }
 })
+vi.mock('../../api/salonPage', async (orig) => ({ ...(await orig<typeof import('../../api/salonPage')>()), useSalonPage: () => ({ data: state.page, isPending: false, isError: false }) }))
+vi.mock('../../api/publicNumber', async (orig) => ({ ...(await orig<typeof import('../../api/publicNumber')>()), usePublicNumber: () => ({ data: state.number, isPending: false }) }))
 vi.mock('../notifications/Bell', () => ({ Bell: () => null }))
 vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
 vi.mock('../shop/RecheckWaiting', () => ({ RecheckWaiting: () => null }))
-vi.mock('../shop/Home', () => ({ WaitingForVisit: () => <p>Waiting for visit</p> }))
+vi.mock('../shop/Home', () => ({ WaitingForVisit: ({ steps }: { steps?: unknown }) => <><p>Waiting for visit</p>{steps as never}</>, WaitingFoot: () => null }))
 vi.mock('./Pause', () => ({ PauseControl: ({ offer = true }: { offer?: boolean }) => <p>{offer ? 'Pause offered' : 'Pause not offered'}</p> }))
-vi.mock('../subscription/SubscriptionBanner', () => ({ SubscriptionBanner: () => null }))
+vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => (state.paying ? <p>Pay by Friday</p> : null) }))
 
 const { Today } = await import('./Today')
 const { useLanguageOffer } = await import('../guide/languageOffer')
@@ -111,7 +116,7 @@ const skipTips = () => {
 
 beforeEach(() => {
   localStorage.clear()
-  state.shop = { id: 'shop1', name: 'Kumar Salon', myRole: 'OWNER', status: 'APPROVED', statusReason: null }
+  state.shop = { id: 'shop1', name: 'Kumar Salon', type: 'SALON', myRole: 'OWNER', status: 'APPROVED', statusReason: null }
   state.services = []
   state.staff = []
   state.hours = { version: null, days: [] }
@@ -124,9 +129,51 @@ beforeEach(() => {
   state.turnOn.mockReset()
   state.servicesFail = false
   state.refetch.mockReset()
+  state.paying = false
+  state.page = null
+  state.number = null
   useLanguageOffer.setState({ open: false })
   useSession.setState({ status: 'signedIn', user: { id: 'u1', phone: '9000000001', name: 'Kumar' } as unknown as User })
 })
+
+describe('one piece of news above the bookings', () => {
+  it('a payment warning: the tips wait for a day without news, the booking alerts don\'t', async () => {
+    readySalon()
+    state.paying = true
+    show()
+    expect(await screen.findByText('Pay by Friday')).toBeInTheDocument()
+    expect(screen.getByText('Booking alerts are off. You may miss bookings.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Get your salon ready' })).toBeNull()
+  })
+  it('the day it is approved, nobody to do a service yet: that step is the button, the QR code the quiet one, and Later closes it', async () => {
+    localStorage.setItem('adp.guide.waited.shop1.u1', '1')
+    state.services = [service('v1')]
+    state.hours = OPEN
+    show()
+    const card = await screen.findByRole('region', { name: 'Kumar Salon is on Clozest.' })
+    await waitFor(() => expect(card).toHaveTextContent('2 steps left before customers can book.'))
+    expect(within(card).getByRole('link', { name: 'Add staff' })).toHaveClass('bg-action')
+    expect(within(card).getByRole('button', { name: 'Add me too' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Show my QR' })).not.toHaveClass('bg-action')
+    // The checklist isn't a second card meanwhile; it is there again once this one is closed
+    expect(screen.queryByRole('heading', { name: 'Get your salon ready' })).toBeNull()
+    fireEvent.click(within(card).getByRole('button', { name: 'Later' }))
+    expect(screen.getByRole('heading', { name: 'Get your salon ready' })).toBeInTheDocument()
+  })
+  it('approved and ready to be booked: "Show my QR" is the button', async () => {
+    localStorage.setItem('adp.guide.waited.shop1.u1', '1')
+    readySalon()
+    show()
+    const card = await screen.findByRole('region', { name: 'Kumar Salon is on Clozest.' })
+    expect(await within(card).findByRole('button', { name: 'Show my QR' })).toHaveClass('bg-action')
+    expect(within(card).queryByRole('link')).toBeNull()
+  })
+})
+
+/** The card shows only the next step: the others are a tap away. */
+const allSteps = () => fireEvent.click(screen.getByRole('button', { name: 'See all steps' }))
+const opened = async () => fireEvent.click(await screen.findByRole('button', { name: 'See all steps' }))
 
 describe('Get your salon ready', () => {
   it('a new owner: the card with progress and the first needed step; the tips wait', async () => {
@@ -139,8 +186,8 @@ describe('Get your salon ready', () => {
     // Needed steps can't be skipped
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
-    // The card asks about notifications itself: no second line for it
-    expect(screen.queryByText(/Booking alerts are/)).toBeNull()
+    // Beside it only the booking alerts, off on this phone
+    expect(screen.getByText('Booking alerts are off. You may miss bookings.')).toBeInTheDocument()
   })
 
   it('no staff yet: Add staff, and Add me too right there', async () => {
@@ -175,6 +222,7 @@ describe('Get your salon ready', () => {
     expect(next).toHaveTextContent('Give Salim services and weekly hours')
     expect(screen.getByText('2 people still need them')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open Salim' })).toHaveAttribute('href', '/setup/staff/b2')
+    allSteps()
     expect(screen.getByText('Needed before customers can book').nextElementSibling).not.toHaveTextContent('Salim')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(await screen.findByRole('region', { name: 'Next step' })).toHaveTextContent('Get a notification on this phone')
@@ -211,7 +259,7 @@ describe('Get your salon ready', () => {
     expect(screen.getByRole('link', { name: 'Staff sign-in' })).toHaveAttribute('href', '/setup/staff')
     expect(screen.getByRole('link', { name: 'Add a helper' })).toHaveAttribute('href', '/team')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-    expect(screen.getByRole('link', { name: 'Share your salon' })).toHaveAttribute('href', '/salon/share')
+    expect(screen.getByRole('link', { name: 'Show my QR' })).toHaveAttribute('href', '/salon/share?qr=1')
     unmount()
     // Back later: the tips and the two skips are remembered
     show()
@@ -219,13 +267,14 @@ describe('Get your salon ready', () => {
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
   })
 
-  it('tapping Share your salon counts it done; then the first offer', async () => {
+  it('her QR code shown (from here or from Share your salon) leaves the list; then the first offer', async () => {
     readySalon()
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['notifications', 'team']))
+    localStorage.setItem('adp.guide.shared.shop1.u1', '1')
     show()
-    fireEvent.click(await screen.findByRole('link', { name: 'Share your salon' }))
     expect(await screen.findByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
+    expect(screen.queryByText('Show my QR')).toBeNull()
   })
 
   it('all done: "Your salon is ready" once, then the card is gone for good', async () => {
@@ -249,7 +298,7 @@ describe('Get your salon ready', () => {
     state.members = [{ role: 'OWNER' }, { role: 'HELPER' }]
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     show()
-    expect(await screen.findByRole('link', { name: 'Share your salon' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Show my QR' })).toBeInTheDocument()
     expect(screen.getByText('6 of 8 done')).toBeInTheDocument()
   })
 
@@ -274,11 +323,25 @@ describe('Get your salon ready', () => {
     state.shop = { ...state.shop, status: 'PENDING_VISIT' }
     readySalon()
     show()
-    expect(await screen.findByRole('heading', { name: 'Get your salon ready' })).toBeInTheDocument()
-    expect(screen.getByText(/once Kumar Salon is approved, customers can book straight away/)).toBeInTheDocument()
-    expect(screen.getByText('After approval: share your salon and make your first offer.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Share your salon' })).toBeNull()
+    // One list, and of it only the next step, skippable; no progress, no second "Add staff", nothing about the alerts (they have their own card)
+    const next = await screen.findByRole('region', { name: 'Next step' })
+    expect(screen.getByRole('heading', { name: 'While you wait' })).toBeInTheDocument()
+    expect(next).toHaveTextContent('Give your staff and helper their own sign-in')
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument()
+    expect(screen.queryByText(/ done$/)).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Show my QR' })).toBeNull()
+    expect(screen.queryByText('Turn on notifications')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
+  })
+
+  it('waiting, nobody added yet: Add staff and Add me too in that one box; the empty board says nothing more', async () => {
+    state.shop = { ...state.shop, status: 'PENDING_VISIT' }
+    state.services = [service('v1')]
+    state.hours = OPEN
+    show()
+    expect(await screen.findByRole('button', { name: 'Add me too' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Add staff' })).toHaveLength(1)
+    expect(screen.queryByText('No staff added yet')).toBeNull()
   })
 
   it('a helper: the tips first, then what is left, with "Only the owner can do this"', async () => {
@@ -291,17 +354,16 @@ describe('Get your salon ready', () => {
     expect(screen.queryByRole('link', { name: 'Add your services and prices' })).toBeNull()
   })
 
-  it('a barber: no card, the tips, then whether booking alerts are on (with Turn on)', async () => {
+  it('a barber: no card, the tips, and that booking alerts are off (with Turn on)', async () => {
     state.shop = { ...state.shop, myRole: 'BARBER' }
     show()
     await screen.findByRole('region', { name: 'Tips for using the app' })
     // Folded to one line: open it
     fireEvent.click(screen.getByRole('button', { expanded: false }))
     expect(screen.getByRole('region', { name: 'Tips for using the app' })).toHaveTextContent('your column')
-    // One card at a time: the alerts line waits for the tips
-    expect(screen.queryByText(/Booking alerts are off/)).toBeNull()
-    skipTips()
+    // The tip never takes the place of the alerts
     expect(screen.getByText('Booking alerts are off. You may miss bookings.')).toBeInTheDocument()
+    skipTips()
     expect(screen.getByRole('button', { name: 'Turn on booking alerts' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Get your salon ready' })).toBeNull()
   })
@@ -313,6 +375,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['team', 'share']))
     show()
+    await opened()
     expect(await screen.findByText(/2 steps skipped/)).toBeInTheDocument()
     expect(screen.getByText('4 of 6 done')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show them' }))
@@ -327,6 +390,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['offer', 'share']))
     show()
+    await opened()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
   })
 
@@ -335,6 +399,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.pushPromptDismissed', '1')
     show()
+    await opened()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Next step' })).not.toHaveTextContent('notification')
     fireEvent.click(screen.getByRole('button', { name: 'Show them' }))
@@ -463,6 +528,8 @@ describe('one next step at a time', () => {
     state.turnOn.mockResolvedValue('on')
     show()
     expect(await screen.findByText(/Only the owner can do this/)).toBeInTheDocument()
+    expect(screen.queryByText('Good to do')).toBeNull()   // only the next step, until asked for
+    allSteps()
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }))
     await waitFor(() => expect(state.turnOn).toHaveBeenCalledTimes(1))
   })
@@ -473,6 +540,7 @@ describe('one next step at a time', () => {
     show()
     expect(await screen.findByRole('button', { name: 'Turn on' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    allSteps()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
     expect(localStorage.getItem('adp.pushPromptDismissed')).toBeNull()
     expect(JSON.parse(localStorage.getItem('adp.guide.skips.u1.shop1')!)).toEqual(['notifications'])

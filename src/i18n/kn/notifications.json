@@ -60,5 +60,15 @@
   "typeSALON_LEAVE_LAPSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಉತ್ತರ ಬಂದಿಲ್ಲ",
   "typeSUBSCRIPTION_NEW_PLANS": "ಹೊಸ ಪ್ಲಾನ್‌ಗಳು",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ನಿಮ್ಮ AutoPay ನಿಲ್ಲಿಸಿದೆ",
-  "typeSHOP_LEVEL_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಬದಲಾಗಿದೆ"
+  "typeSHOP_LEVEL_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಬದಲಾಗಿದೆ",
+  "typeSALON_CANT_FIND": "ಒಬ್ಬ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಸಲೂನ್ ಸಿಗುತ್ತಿಲ್ಲ",
+  "typeSALON_PRICE_ASKED": "ಈ ಬೆಲೆ ಸರಿಯೇ?",
+  "typeSALON_PRICE_SETTLED": "ನಿಮ್ಮ ಬೆಲೆಗಳನ್ನು ನೋಡಿದೆವು",
+  "typeSALON_PRICE_GROUP_MOVED": "ನಿಮ್ಮ ಬೆಲೆ ಗ್ರೂಪ್ ಬದಲಾಗಿದೆ",
+  "typeSALON_NUMBER_OFF": "ನಿಮ್ಮ ನಂಬರ್ ಸಲೂನ್ ಪುಟದಿಂದ ತೆಗೆಯಲಾಗಿದೆ",
+  "typeSHOP_BRAND_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಬ್ರ್ಯಾಂಡ್",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "ನೀವು ತೆಗೆದುಹಾಕಿದ ಒಂದು ಫೋಟೋ",
+  "typeSALON_LANDMARK_OFF": "“ನಮ್ಮಲ್ಲಿಗೆ ಹೇಗೆ ಬರುವುದು” ಎಂಬುದನ್ನು ನಿಮ್ಮ ಪೇಜ್‌ನಿಂದ ತೆಗೆದಿದ್ದೇವೆ",
+  "typeSALON_SHOWN_AS_WOMAN": "ನಿಮ್ಮ ಹೆಸರಿನ ಕೆಳಗೆ ಗ್ರಾಹಕರಿಗೆ “ಮಹಿಳೆ” ಎಂದು ಕಾಣುತ್ತದೆ",
+  "typeSALON_PHOTO_TAKEN_OFF": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಒಂದು ಫೋಟೋವನ್ನು ತೆಗೆದುಹಾಕಿದ್ದೇವೆ"
 }

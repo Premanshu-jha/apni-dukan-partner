@@ -60,5 +60,15 @@
   "typeSALON_LEAVE_LAPSED": "छुट्टी की रिक्वेस्ट का जवाब नहीं मिला",
   "typeSUBSCRIPTION_NEW_PLANS": "नए प्लान",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ने आपका AutoPay बंद किया",
-  "typeSHOP_LEVEL_CHANGED": "आपके सैलून का लेवल बदल गया"
+  "typeSHOP_LEVEL_CHANGED": "आपके सैलून का लेवल बदल गया",
+  "typeSALON_CANT_FIND": "एक ग्राहक को आपका सैलून नहीं मिल रहा",
+  "typeSALON_PRICE_ASKED": "क्या यह दाम सही है?",
+  "typeSALON_PRICE_SETTLED": "हमने आपके दाम देखे",
+  "typeSALON_PRICE_GROUP_MOVED": "आपका दाम का ग्रुप बदल गया",
+  "typeSALON_NUMBER_OFF": "आपका नंबर सैलून के पेज से हट गया है",
+  "typeSHOP_BRAND_CHANGED": "आपके सैलून का ब्रांड",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "आपकी हटाई हुई एक फ़ोटो",
+  "typeSALON_LANDMARK_OFF": "हमने “हम तक कैसे पहुँचें” आपके पेज से हटा दिया",
+  "typeSALON_SHOWN_AS_WOMAN": "ग्राहकों को आपके नाम के नीचे “महिला” दिखता है",
+  "typeSALON_PHOTO_TAKEN_OFF": "हमने आपके सैलून की एक फ़ोटो हटा दी"
 }

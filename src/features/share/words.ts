@@ -1,5 +1,5 @@
 import { t } from '../../i18n'
-import { CUSTOMER_APP_ON_PLAY } from '../../lib/business'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 
 /**
  * The words that go out with the salon's link. While customers can't book from it (CUSTOMER_APP_ON_PLAY is false) they
@@ -13,12 +13,8 @@ export function shareWords(canBook: boolean = CUSTOMER_APP_ON_PLAY) {
     freeAsk: () => (canBook ? '' : t('dash.freeAsk')),
     /** Today's "Few bookings today?" */
     slowDay: () => t(canBook ? 'day.slowDayBody' : 'day.slowDayBodyLook'),
-    intro: () => t(canBook ? 'share.intro' : 'share.introLook'),
     customersSee: () => t(canBook ? 'share.customersSee' : 'share.customersSeeLook'),
-    poster: () => ({
-      scan: t(canBook ? 'share.posterScan' : 'share.posterScanLook'),
-      steps: [t('share.posterStep1'), t(canBook ? 'share.posterStep2' : 'share.posterStep2Look'), t(canBook ? 'share.posterStep3' : 'share.posterStep3Look')] as [string, string, string],
-    }),
-    posterAlt: (salon: string) => t(canBook ? 'share.posterAlt' : 'share.posterAltLook', { salon }),
+    /** On the poster: where to book; nothing while the app isn't there */
+    posterBook: () => (canBook ? t('share.posterBook') : null),
   }
 }

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useSubscription } from '../../api/subscription'
 import { summary as subscriptionSummary } from '../subscription/text'
 import { Link, useNavigate } from 'react-router'
@@ -7,24 +7,23 @@ import { authApi } from '../../api/auth'
 import { useAddressRequest, useShop } from '../../api/shop'
 import { can } from '../../lib/roles'
 import { fieldError, messageOf } from '../../api/errors'
-import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Page, Sheet } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
-import { MapBoundary } from '../../components/MapBoundary'
+import { SalonMap } from '../../components/SalonMap'
 import { formatPhone } from '../../lib/phone'
 import { takePhoneChanged } from '../../lib/phoneMoved'
-import { SUPPORT_EMAIL } from '../../lib/config'
+import { GOOGLE_MAPS_KEY, SUPPORT_EMAIL } from '../../lib/config'
 import { LegalLinks } from '../legal/LegalPage'
 import { useSession } from '../../store/session'
 import { NotificationsRow, SummariesRow } from './Notifications'
 import { signOutHere } from './signOut'
+import { ShownAsWomanRow } from '../page/ShownAsWoman'
 import { LeaveShop } from './LeaveShop'
 import { helpHref, topicFor } from '../help/links'
 import { lastScreen } from '../help/lastScreen'
 import { useT } from '../../i18n'
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 
-/** The map library is big: loaded only when the owner opens the pin. */
-const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
 
 /** More: the person's profile, the shop's other screens (a salon's or a kirana's), help and signing out. */
 export function Profile() {
@@ -101,19 +100,17 @@ export function Profile() {
         {t(kirana ? 'profile.needHelpBodyKirana' : 'profile.needHelpBody')}
       </p>
       <div className="flex flex-wrap gap-x-4">
-        <Link to={helpHref({ from: '/more', write: true, about: aboutBefore })} className="inline-flex min-h-11 items-center text-sm text-link underline">
+        <Link to={helpHref({ from: '/more', write: true, about: aboutBefore })} className="inline-flex min-h-12 items-center text-sm text-link underline">
           {t('profile.writeToSupport')}
         </Link>
         {/* The how-to answers: a salon's, and a kirana's */}
-        <Link to={helpHref({ from: '/more' })} className="inline-flex min-h-11 items-center text-sm text-link underline">
+        <Link to={helpHref({ from: '/more' })} className="inline-flex min-h-12 items-center text-sm text-link underline">
           {t('profile.howToAnswers')}
         </Link>
       </div>
       <p className="text-sm text-muted">
         {t('profile.orEmailBefore')}{' '}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="text-link underline [overflow-wrap:anywhere]">
-          {SUPPORT_EMAIL}
-        </a>
+        <span className="text-ink select-all [overflow-wrap:anywhere]">{SUPPORT_EMAIL}</span>
       </p>
     </Card>
   )
@@ -131,7 +128,7 @@ export function Profile() {
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 font-semibold break-words">{shop.name}</p>
           {owner && (
-            <Link to="/setup/details" state={{ from: '/more', edit: true }} className="shrink-0 text-sm text-link" aria-label={t(kirana ? 'profile.editShopAriaKirana' : 'profile.editSalonAria')}>
+            <Link to="/setup/details" state={{ from: '/more', edit: true }} className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-end text-sm text-link" aria-label={t(kirana ? 'profile.editShopAriaKirana' : 'profile.editSalonAria')}>
               {t('common.edit')}
             </Link>
           )}
@@ -146,7 +143,7 @@ export function Profile() {
                 {t('profile.addressWaiting', { addressLine: addressAsked.data.addressLine, area: addressAsked.data.area })}{' '}
               </span>
             )}
-            <Link to="/setup/address" state={{ from: '/more' }} className="text-link underline">
+            <Link to="/setup/address" state={{ from: '/more' }} className="inline-flex min-h-12 items-center text-link underline">
               {addressAsked.data?.status === 'PENDING' ? t('profile.seeAddressRequest') : t('profile.requestAddressChange')}
             </Link>
           </p>
@@ -155,7 +152,7 @@ export function Profile() {
         {/* No trade licence is asked for any more: only one stored from before, to remove it */}
         {owner && !kirana && shop.registrationDocFileId && (
           <p className="text-sm break-words">
-            <Link to="/setup/document" state={{ from: '/more' }} className="text-link underline">
+            <Link to="/setup/document" state={{ from: '/more' }} className="inline-flex min-h-12 items-center text-link underline">
               {t('shop.licenceRemove')}
             </Link>
           </p>
@@ -170,20 +167,19 @@ export function Profile() {
         )}
         {owner && (
           <p className="flex flex-wrap gap-x-4 text-sm">
-            <Link to="/setup/photos" state={{ from: '/more' }} className="text-link underline">
+            <Link to="/setup/photos" state={{ from: '/more' }} className="inline-flex min-h-12 items-center text-link underline">
               {t('profile.photosAndVideo')}
             </Link>
           </p>
         )}
-        <button type="button" className="self-start text-sm text-link underline" aria-expanded={showPin} onClick={() => setShowPin((v) => !v)}>
-          {showPin ? t('profile.hideMap') : t('profile.seePin')}
-        </button>
+        {/* No map in this build: nothing to look at */}
+        {GOOGLE_MAPS_KEY && (
+          <button type="button" className="min-h-12 self-start text-sm text-link underline" aria-expanded={showPin} onClick={() => setShowPin((v) => !v)}>
+            {showPin ? t('profile.hideMap') : t('profile.seePin')}
+          </button>
+        )}
         {showPin && (
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('profile.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         )}
       </Card>
 
@@ -199,6 +195,7 @@ export function Profile() {
             </LinkRow>
           </li>
         ))}
+        {!kirana && shop.status === 'APPROVED' && <ShownAsWomanRow />}
       </ul>
 
       <Card className="flex flex-col gap-4">
@@ -207,7 +204,7 @@ export function Profile() {
             <Field id="profile-name" label={t('profile.yourName')} hint={t(kirana ? 'profile.yourNameHintKirana' : 'profile.yourNameHint')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
             {error && <Banner tone="bad">{error}</Banner>}
             <div className="flex gap-2">
-              <Button busy={busy} disabled={name.trim().length < 2} onClick={saveName} className="flex-1">
+              <Button busy={busy} missing={name.trim().length < 2 ? 'profile-name' : null} onClick={saveName} className="flex-1">
                 {t('common.save')}
               </Button>
               <Button
@@ -223,13 +220,13 @@ export function Profile() {
             </div>
           </div>
         ) : (
-          <Row label={t('profile.yourName')} value={user.name ?? ''} action={<button type="button" className="text-link" aria-label={t('profile.editNameAria')} onClick={() => setEditing(true)}>{t('common.edit')}</button>} />
+          <Row label={t('profile.yourName')} value={user.name ?? ''} action={<button type="button" className="inline-flex min-h-12 min-w-12 items-center justify-end text-link" aria-label={t('profile.editNameAria')} onClick={() => setEditing(true)}>{t('common.edit')}</button>} />
         )}
         <Row
           label={t('profile.mobile')}
           value={`+91 ${formatPhone(user.phone)}`}
           action={
-            <Link to="/profile/phone" className="text-link" aria-label={t('profile.changeMobileAria')}>
+            <Link to="/profile/phone" className="inline-flex min-h-12 min-w-12 items-center justify-end text-link" aria-label={t('profile.changeMobileAria')}>
               {t('common.change')}
             </Link>
           }
@@ -238,7 +235,7 @@ export function Profile() {
           label={t('profile.email')}
           value={user.email ?? ''}
           action={
-            <Link to="/profile/email" className="text-link">
+            <Link to="/profile/email" className="inline-flex min-h-12 min-w-12 items-center justify-end text-link">
               {t('common.change')}
             </Link>
           }
@@ -270,16 +267,16 @@ export function Profile() {
         <LeaveShop />
         {shop.myRole === 'OWNER' && (
           <>
-            <Link to="/shop/handover" className="py-3 text-center text-sm text-link underline">
+            <Link to="/shop/handover" className="flex min-h-12 items-center justify-center text-center text-sm text-link underline">
               {t('profile.handOverShop', { name: shop.name })}
             </Link>
-            <Link to="/shop/close" className="py-3 text-center text-sm text-bad underline">
+            <Link to="/shop/close" className="flex min-h-12 items-center justify-center text-center text-sm text-bad underline">
               {t('profile.closeShop', { name: shop.name })}
             </Link>
           </>
         )}
         {rights.deleteAccount ? (
-          <Link to="/profile/delete" className="py-3 text-center text-sm text-bad underline">
+          <Link to="/profile/delete" className="flex min-h-12 items-center justify-center text-center text-sm text-bad underline">
             {t('profile.deleteMyAccount')}
           </Link>
         ) : (

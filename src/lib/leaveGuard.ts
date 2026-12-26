@@ -5,21 +5,26 @@ import { useEffect } from 'react'
  * Back button in the Play Store app asks before leaving, as the browser's own warning (beforeunload) does on the
  * website, where that warning covers closing the tab. The newest screen's question is asked.
  */
-const questions: string[] = []
+const questions: { question: string; left?: () => void }[] = []
 
-/** While {@code active}, Back in the app asks {@code question} first. */
-export function useLeaveGuard(active: boolean, question: string): void {
+/** While {@code active}, Back in the app asks {@code question} first. {@code left}: she leaves all the same, so what was typed is thrown away. */
+export function useLeaveGuard(active: boolean, question: string, left?: () => void): void {
   useEffect(() => {
     if (!active) return
-    questions.push(question)
+    const mine = { question, left }
+    questions.push(mine)
     return () => {
-      const i = questions.lastIndexOf(question)
+      const i = questions.lastIndexOf(mine)
       if (i >= 0) questions.splice(i, 1)
     }
-  }, [active, question])
+  }, [active, question, left])
 }
 
-/** The question to ask before leaving, if a screen has something unsaved. */
-export function leaveQuestion(): string | null {
-  return questions.length ? questions[questions.length - 1] : null
+/** Asks before leaving, if a screen has something unsaved: whether she goes. */
+export function mayLeave(): boolean {
+  const newest = questions[questions.length - 1]
+  if (!newest) return true
+  if (!window.confirm(newest.question)) return false
+  newest.left?.()
+  return true
 }

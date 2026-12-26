@@ -1,5 +1,5 @@
 import { addDays, minutesFromNow, todayIst } from './mockApi'
-import { atSalon, expect, languageKept, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, languageKept, signedIn, test } from './helpers'
 
 test('the owner adds a service, edits its price and switches one off', async ({ page, context, api }) => {
   await atSalon(page, context, api)
@@ -15,7 +15,7 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
   await page.getByLabel('Minutes').fill('20')
   await page.getByLabel('Price (₹)').fill('149.50')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('20 min · ₹149.50')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Head massage' })).toContainText('₹149.50')
   expect(api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/salon/services')!.body).toEqual({
     name: 'Head massage',
     durationMinutes: 20,
@@ -31,7 +31,7 @@ test('the owner adds a service, edits its price and switches one off', async ({ 
   await page.getByRole('button', { name: /Haircut/ }).click()
   await page.getByLabel('Price (₹)').fill('250')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('30 min · ₹250')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Haircut' }).filter({ hasText: '₹250' })).toBeVisible()
 
   await page.getByRole('switch', { name: 'Hair colour on offer' }).click()
   await expect(page.getByRole('switch', { name: 'Hair colour on offer' })).toHaveAttribute('aria-checked', 'false')
@@ -45,7 +45,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   api.staff = []
   await page.goto('/salon/day')
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
-  await page.getByRole('link', { name: 'Add your staff' }).click()
+  await page.getByRole('region', { name: 'Next step' }).getByRole('link', { name: 'Add staff' }).click()
   await page.getByRole('button', { name: '+ Add staff' }).click()
   await page.getByLabel('Name').fill('Ravi')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
@@ -61,7 +61,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await page.locator('#h-1-0-e').fill('14:00')
   await page.locator('#h-1-1-s').fill('13:00')
   await expect(page.getByText('Mon: two shifts overlap.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save hours' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save hours' }))
   await page.locator('#h-1-1-s').fill('15:00')
   await page.getByRole('button', { name: 'Copy Monday to Tue–Sat' }).click()
   await page.getByRole('button', { name: 'Save hours' }).click()
@@ -82,6 +82,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await page.getByRole('region', { name: 'Tips for using the app' }).getByRole('button', { expanded: false }).click()
   await page.getByRole('button', { name: 'Skip tips' }).click()
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Needed before customers can book')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Next step' })).not.toContainText(/Add your|Give .* his services|opening hours/)
 })
@@ -185,18 +186,13 @@ test('pause online bookings for the rest of today, then resume', async ({ page, 
   await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toBeVisible()
 })
 
-test('the new service pictures are said once; a picture this app doesn’t know still opens and saves the one that fits', async ({ page, context, api }) => {
+test('no note above the services; a picture this app doesn’t know still opens and saves the one that fits', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.services.find((v) => v.id === 'v1')!.icon = 'SOMETHING_NEWER'   // saved by a newer app
   await page.goto('/setup/services')
-  const note = page.getByText('The service pictures are new: each service comes with the one that shows it. Tap a service to see or change it.')
-  await expect(note).toBeVisible()
-  await expect(page.locator('li', { hasText: 'Haircut' }).locator('svg[data-icon="HAIRCUT"]')).toBeVisible()   // drawn from the name
-  await page.getByRole('button', { name: 'Got it' }).click()
-  await expect(note).toHaveCount(0)
-  await page.reload()
   await expect(page.getByRole('button', { name: /^Haircut/ })).toBeVisible()
-  await expect(note).toHaveCount(0)   // once per phone
+  await expect(page.getByText(/service pictures are new/)).toHaveCount(0)
+  await expect(page.locator('li', { hasText: 'Haircut' }).locator('svg[data-icon="HAIRCUT"]')).toBeVisible()   // drawn from the name
 
   await page.getByRole('button', { name: /^Haircut/ }).click()
   await expect(page.getByText(/^Picture:/)).toHaveText('Picture: Haircut')

@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { explain, isApiError, serverText } from '../../api/errors'
 import { salonKeys, setupApi, useCatalog, useServices } from '../../api/salon'
 import type { CatalogService, ServiceItem } from '../../api/types'
 import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { t, useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { duration, rupees } from '../../lib/money'
 import { checkService, comeBackText, IconPicker, pickedIcon, serviceIn, ServiceSheet, type ServiceForm } from '../setup/Services'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
@@ -14,6 +15,10 @@ import { SentBack, Steps } from './Register'
 import { shopAsk } from './TeamReasons'
 import { serviceName } from '../../lib/serviceName'
 import { PriceRight, underHalfOf, type UnderHalf } from '../setup/PriceRight'
+import { LineIcon } from '../../components/LineIcon'
+import { priceGroupKey } from '../../api/priceGroup'
+import { isBridalTrial } from '../setup/BridalTrial'
+import { keepTyped, loadTyped } from '../../lib/drafts'
 
 /** One line of the list: a service from the catalog (ticked or not) or one the owner typed in. */
 export interface Row {
@@ -67,7 +72,22 @@ export function checkRows(rows: Row[], have: ServiceItem[]): string | null {
   return null
 }
 
-let customCount = 0
+/** What of the list is his: ticked, typed in, or changed. The rest comes from the catalog again. */
+export function typedRows(rows: Row[], fresh: Row[]): Row[] {
+  return rows.filter((r) => r.custom || r.ticked || JSON.stringify(r.form) !== JSON.stringify(fresh.find((f) => f.key === r.key)?.form))
+}
+
+/**
+ * The list with what he had typed before: his rows in the catalog's places, his own services after them. One that is saved by
+ * now (its answer was lost, or another phone added it) isn't asked for twice.
+ */
+export function withTyped(kept: Row[], fresh: Row[], have: ServiceItem[]): Row[] {
+  const names = new Set(have.filter((s) => s.active).map((s) => nameKey(s.name)))
+  const own = kept.filter((r) => r.custom && !names.has(nameKey(r.form.name)))
+  return [...fresh.map((f) => kept.find((r) => !r.custom && r.key === f.key) ?? f), ...own]
+}
+
+const DRAFT = 'services'
 
 /**
  * The words for a refused batch save: a field error is about one of the ticked services ("services[2].name"), so
@@ -100,7 +120,9 @@ export function RegisterServices() {
   const shop = useShop()
   const services = useServices()
   const catalog = useCatalog()
-  const [rows, setRows] = useState<Row[] | null>(null)
+  const [rows, setRowsHere] = useState<Row[] | null>(null)
+  // Fifteen prices can stand here before the first is saved: they stay on the phone until then, as step 1 does
+  const [kept, setKept] = useState(() => loadTyped<Row[]>(DRAFT, shop.id))
   const [editing, setEditing] = useState<ServiceItem | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -108,6 +130,23 @@ export function RegisterServices() {
   // Prices under half he has said are right (row key → price as typed), and the one being asked about
   const [confirmed, setConfirmed] = useState<Record<string, string>>({})
   const [ask, setAsk] = useState<(UnderHalf & { key: string; rupees: string }) | null>(null)
+
+  /** The services as saved, and the price group they give (shown on the last step). */
+  const readAgain = () => Promise.all([qc.invalidateQueries({ queryKey: salonKeys.services }), qc.invalidateQueries({ queryKey: priceGroupKey })])
+
+  // ?edit=<service>: from "Give Haircut one fixed price" on Check and send; once, then out of the address
+  const [params, setParams] = useSearchParams()
+  // From "Change" on Check and send: saved, she is there again, not led through the hours
+  const fromReview = params.get('from') === 'review'
+  const goOn = () => (fromReview ? backTo(navigate, '/register/review') : navigate('/register/hours'))
+  const { state } = useLocation()
+  const asked = params.get('edit')
+  const saved = services.data
+  useEffect(() => {
+    if (!asked || !saved) return
+    setEditing(saved.find((x) => x.id === asked) ?? null)
+    setParams((p) => { p.delete('edit'); return p }, { replace: true, state })
+  }, [asked, saved, setParams, state])
 
   if (services.isPending || catalog.isPending) return <Loading />
   // Only when nothing was read: a failed background refresh keeps the page (and what was typed)
@@ -122,7 +161,13 @@ export function RegisterServices() {
   const have = services.data.filter((s) => s.active)
   const fresh = catalogRows(catalog.data, services.data)
   // The rows as edited, plus any catalog service free again (one just removed above comes back to tick)
-  const list = rows ? [...rows, ...fresh.filter((f) => !rows.some((r) => r.key === f.key))] : fresh
+  const setRows = (next: Row[] | null) => {
+    setRowsHere(next)
+    setKept(null)
+    const mine = next && typedRows(next, fresh)
+    keepTyped(DRAFT, shop.id, mine?.length ? mine : null)
+  }
+  const list = kept ? withTyped(kept, fresh, services.data) : rows ? [...rows, ...fresh.filter((f) => !rows.some((r) => r.key === f.key))] : fresh
   const ticked = list.filter((r) => r.ticked)
   const problem = checkRows(list, services.data)
 
@@ -134,7 +179,7 @@ export function RegisterServices() {
     setTouched(true)
     setError(null)
     if (ticked.length === 0) {
-      if (have.length > 0) navigate('/register/hours')
+      if (have.length > 0) goOn()
       else setError(t('register.tickAtLeastOne'))
       return
     }
@@ -145,8 +190,8 @@ export function RegisterServices() {
       setAsk(null)
       setRows(null)
       setTouched(false)
-      await qc.invalidateQueries({ queryKey: salonKeys.services })
-      navigate('/register/hours')
+      await readAgain()
+      goOn()
     } catch (e) {
       const under = underHalfOf(e, '')
       const row = under ? ticked[under.index] : undefined
@@ -160,7 +205,7 @@ export function RegisterServices() {
         // Saved already (a retry after a lost reply) or on another phone: start the list again from what is saved,
         // so the ticked rows don't then read as "in the list twice"
         setRows(null)
-        await qc.invalidateQueries({ queryKey: salonKeys.services })
+        await readAgain()
       }
     } finally {
       setBusy(false)
@@ -176,7 +221,7 @@ export function RegisterServices() {
     } catch (e) {
       setError(explain(e))
     } finally {
-      await qc.invalidateQueries({ queryKey: salonKeys.services })
+      await readAgain()
       setBusy(false)
     }
   }
@@ -216,11 +261,11 @@ export function RegisterServices() {
               <div className="flex items-end gap-2">
                 <Field id={`${r.key}-name`} label={t('register.serviceName')} value={r.form.name} maxLength={60} onChange={(e) => setField(r.key, 'name', e.target.value)} />
                 <Button variant="ghost" aria-label={r.form.name.trim() ? t('register.removeNamed', { name: r.form.name.trim() }) : t('register.removeThisService')} onClick={() => setRows(list.filter((x) => x.key !== r.key))}>
-                  ✕
+                  <LineIcon name="x" size={20} />
                 </Button>
               </div>
             ) : (
-              <label className="flex min-h-9 items-center gap-3">
+              <label className="flex min-h-12 items-center gap-3">
                 <input
                   type="checkbox"
                   className="tick"
@@ -246,11 +291,12 @@ export function RegisterServices() {
               </div>
             )}
             {(r.ticked || r.custom) && (
-              <label className="mt-2 flex min-h-11 items-center gap-3 text-sm">
+              <label className="mt-2 flex min-h-12 items-center gap-3 text-sm">
                 <input type="checkbox" className="tick" checked={r.form.from} onChange={(e) => setField(r.key, 'from', e.target.checked)} />
                 {t('setup.priceFrom')}
               </label>
             )}
+            {r.ticked && isBridalTrial(r.form.name) && <p className="mt-1 text-sm leading-snug text-muted">{t('group.trialTip')}</p>}
           </li>
         ))}
       </ul>
@@ -260,7 +306,7 @@ export function RegisterServices() {
           setRows([
             ...list,
             {
-              key: `own-${++customCount}`,
+              key: `own-${1 + Math.max(0, ...list.filter((r) => r.custom).map((r) => Number(r.key.slice(4))))}`,
               ticked: true,
               custom: true,
               form: { name: '', minutes: '30', rupees: '', from: false, returnDays: '14' },
@@ -288,7 +334,7 @@ export function RegisterServices() {
         />
       ) : (
       <Button busy={busy} onClick={() => save()}>
-        {ticked.length ? t('register.saveServices', { count: ticked.length }) : t('common.continue')}
+        {ticked.length ? t('register.saveServices', { count: ticked.length }) : t(fromReview ? 'register.backToReview' : 'common.continue')}
       </Button>
       )}
       {editing && <ServiceSheet service={services.data.find((x) => x.id === editing.id) ?? editing} onClose={() => setEditing(null)} />}

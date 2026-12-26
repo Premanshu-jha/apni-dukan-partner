@@ -85,7 +85,7 @@ function RulesForm({ settings, onDirty }: { settings: Settings; onDirty: (part: 
       {error && <ErrorBanner message={error} />}
       {saved && <Banner tone="good">{t('setup.saved')}</Banner>}
       {edit && (
-        <Button busy={busy} disabled={leadBad || aheadBad} onClick={save}>
+        <Button busy={busy} missing={leadBad ? 'min-lead' : aheadBad ? 'max-ahead' : null} onClick={save}>
           {t('common.save')}
         </Button>
       )}

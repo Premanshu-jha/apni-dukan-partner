@@ -111,7 +111,7 @@ export function Customers() {
         ))}
         {/* Not a button (it has no chip to tap): a label saying what this list is; another chip leaves it */}
         {filter === 'DUE' && (
-          <span data-due-label className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-brand bg-brand-deep px-4 text-sm font-semibold text-brand-deep-ink">
+          <span data-due-label className="inline-flex min-h-12 shrink-0 items-center rounded-xl border border-brand bg-brand-deep px-4 text-sm font-semibold text-brand-deep-ink">
             {t(DUE.label)}
           </span>
         )}

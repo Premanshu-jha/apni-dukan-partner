@@ -1,14 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
+import { priceGroupKey } from '../../api/priceGroup'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
-import { BRAND_LEVELS, SALON_CATEGORIES, SALON_LEVELS, STAFF_COUNTS, type SalonCategory, type SalonLevel, type Shop, type StaffCount } from '../../api/types'
-import { Banner, Button, ErrorBanner, Field, Page, Sheet } from '../../components/ui'
+import { SALON_CATEGORIES, STAFF_COUNTS, type SalonCategory, type Shop, type StaffCount } from '../../api/types'
+import { LineIcon } from '../../components/LineIcon'
+import { Banner, Button, ErrorBanner, Field, Loading, Note, Page, Sheet, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
+import { useMessageNews } from '../../lib/useMessageNews'
+import { helpHref } from '../help/links'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { cameFrom, Steps } from './Register'
 
-/** The words of each value (kind.json, level.json); the staff numbers are digits, the same in every language. */
+/** The words of each kind (kind.json); the staff numbers are digits, the same in every language. */
 export const CATEGORY_WORD: Record<SalonCategory, string> = {
   MENS_SALON: 'kind.mens',
   BEAUTY_PARLOUR: 'kind.beauty',
@@ -16,139 +22,160 @@ export const CATEGORY_WORD: Record<SalonCategory, string> = {
   SPA_WELLNESS: 'kind.spa',
   OTHER: 'kind.other',
 }
-export const LEVEL_WORD: Record<SalonLevel, string> = {
-  NEIGHBOURHOOD: 'level.local',
-  PREMIUM: 'level.premium',
-  CITY_BRAND: 'level.city',
-  BIG_BRAND: 'level.big',
-}
 export const STAFF_TEXT: Record<StaffCount, string> = { FROM_1_TO_2: '1–2', FROM_3_TO_5: '3–5', FROM_6_TO_10: '6–10', OVER_10: '10+' }
 
-/** The level the owner sees as his: a brand level waiting for our team, else the one he has. */
-export function levelShown(shop: Pick<Shop, 'level' | 'levelRequested'>): SalonLevel | null {
-  return shop.levelRequested ?? shop.level ?? null
+/** Whether the kind and the staff number are given (4.22: an older salon's row asks until they are). */
+export function kindDone(shop: Pick<Shop, 'category' | 'staffCount'>): boolean {
+  return Boolean(shop.category && shop.staffCount)
 }
-
-/** Whether the kind, staff number and level are all given (4.22: an older salon's row asks until they are). */
-export function kindDone(shop: Pick<Shop, 'category' | 'staffCount' | 'level' | 'levelRequested'>): boolean {
-  return Boolean(shop.category && shop.staffCount && levelShown(shop))
-}
-
-function KindIcon({ kind }: { kind: SalonCategory }) {
-  const head = (x: number, hair: ReactNode) => (
-    <g>
-      <circle cx={x} cy="20" r="9" fill="#e2a982" />
-      {hair}
-      <path d={`M${x - 15} 52c1-14 7-21 15-21s14 7 15 21z`} fill="#3d5a8c" />
-    </g>
-  )
-  const man = (x: number) => head(x, <path d={`M${x - 9} 18c1-7 5-10 9-10s8 3 9 10c-3-3-6-4-9-4s-6 1-9 4z`} fill="#2b2420" />)
-  const woman = (x: number) => head(x, <path d={`M${x - 10} 30c-2-14 3-22 10-22s12 8 10 22c-2-6-5-10-10-10s-8 4-10 10z`} fill="#2b2420" />)
-  return (
-    <svg viewBox="0 0 80 56" aria-hidden className="h-16 w-full">
-      {kind === 'MENS_SALON' && man(40)}
-      {kind === 'BEAUTY_PARLOUR' && woman(40)}
-      {kind === 'UNISEX_SALON' && (
-        <>
-          {man(26)}
-          {woman(54)}
-        </>
-      )}
-      {kind === 'SPA_WELLNESS' && (
-        <>
-          <ellipse cx="40" cy="48" rx="22" ry="5" fill="#8a8f9c" />
-          <ellipse cx="40" cy="40" rx="16" ry="5" fill="#a9aeb8" />
-          <path d="M40 34c-10-6-10-20 0-26 10 6 10 20 0 26z" fill="#3fa76b" />
-        </>
-      )}
-      {kind === 'OTHER' && (
-        <g fill="none" stroke="#3d9bff" strokeWidth="3">
-          <circle cx="30" cy="40" r="7" />
-          <circle cx="50" cy="40" r="7" />
-          <path d="M35 35 54 10M45 35 26 10" />
-        </g>
-      )}
-    </svg>
-  )
-}
-
-/** How many branches each level has, drawn: one shop, one with a star, three, many. */
-function LevelIcon({ level }: { level: SalonLevel }) {
-  const shop = (x: number, y: number, s = 1) => (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <rect width="22" height="18" rx="2" fill="#f2efe8" />
-      <rect x="2" y="2" width="18" height="5" fill="#1d3a6b" />
-      <rect x="8" y="9" width="6" height="9" fill="#5c6b84" />
-    </g>
-  )
-  return (
-    <svg viewBox="0 0 80 64" aria-hidden className="h-full w-full bg-raised">
-      {level === 'NEIGHBOURHOOD' && shop(22, 16, 1.6)}
-      {level === 'PREMIUM' && (
-        <>
-          {shop(22, 20, 1.6)}
-          <path d="M58 10l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#f58a07" />
-        </>
-      )}
-      {level === 'CITY_BRAND' && (
-        <>
-          {shop(6, 24)}
-          {shop(29, 14)}
-          {shop(52, 24)}
-        </>
-      )}
-      {level === 'BIG_BRAND' &&
-        [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => <g key={`${r}${c}`}>{shop(4 + c * 25, 4 + r * 20, 0.8)}</g>))}
-    </svg>
-  )
-}
-
-const tick = (
-  <span aria-hidden className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-brand-ink">
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3">
-      <path d="m5 12 5 5 9-10" />
-    </svg>
-  </span>
-)
 
 /**
- * Step 1's second part, for a salon: what kind it is and how many work there (4.02, 4.02b), then its level (4.03), with
- * the brand's and branch's names for a brand level (4.04). Pictures to tap, nothing chosen beforehand. With `edit`,
- * the same from the Salon tab or the Today row of an older salon (4.22b); it comes back where it was opened from.
+ * "Part of a brand?" as answered before: yes with a brand's name; no once the kind and staff are given without one (they are
+ * saved together with this answer); not answered yet (null) otherwise.
+ */
+export function brandAnswer(shop: Pick<Shop, 'category' | 'staffCount' | 'brandName'>): boolean | null {
+  return shop.brandName ? true : kindDone(shop) ? false : null
+}
+
+/** A person of the kinds' pictures: a man, or (`woman`) a woman, in the app's own light blue and light orange. */
+function Person({ x, woman = false }: { x: number; woman?: boolean }) {
+  return (
+    <g>
+      {woman && <path d={`M${x - 11} 37c-3-18 2-27 11-27s14 9 11 27z`} fill="#241a16" />}
+      <path d={`M${x - 15} 52c1-13 7-19 15-19s14 6 15 19z`} fill={woman ? '#ffbe7b' : '#6fb2ff'} />
+      <path d={`M${x - 3.5} 27h7v6q-3.5 3.5-7 0z`} fill="#c98a63" />
+      <circle cx={x} cy="21" r="8.5" fill="#e2a982" />
+      {woman ? (
+        <path d={`M${x - 9.2} 22c-1-8 3-11.5 9.2-11.5s10.2 3.5 9.2 11.5c-2-4.5-5-7-9.2-7.5-4.2.5-7.2 3-9.2 7.5z`} fill="#241a16" />
+      ) : (
+        <path d={`M${x - 9} 20c0-8 4-10.5 9-10.5s9 2.5 9 10.5c-1.5-3-3-4.5-4-5-3 1.2-7 1.2-10 0-1 .5-2.5 2-4 5z`} fill="#241a16" />
+      )}
+    </g>
+  )
+}
+
+const KIND_ART: Record<SalonCategory, ReactNode> = {
+  MENS_SALON: <Person x={40} />,
+  BEAUTY_PARLOUR: <Person x={40} woman />,
+  UNISEX_SALON: (
+    <>
+      <Person x={24} />
+      <Person x={56} woman />
+    </>
+  ),
+  SPA_WELLNESS: (
+    <>
+      <ellipse cx="40" cy="48" rx="22" ry="5" fill="#c9d3e6" />
+      <ellipse cx="40" cy="41" rx="16" ry="4.5" fill="#eef3ff" />
+      <path d="M40 35c-10-6-10-19 0-25 10 6 10 19 0 25z" fill="#3ddc97" />
+      <path d="M40 35V17" stroke="#0f5a3c" strokeWidth="1.5" />
+    </>
+  ),
+  OTHER: (
+    <>
+      <circle cx="40" cy="30" r="21" fill="#ffe2c2" />
+      <g fill="none" stroke="#0a1f44" strokeWidth="2.6" strokeLinecap="round">
+        <circle cx="33.5" cy="39" r="4.5" />
+        <circle cx="46.5" cy="39" r="4.5" />
+        <path d="M36 35.3 48 18M44 35.3 32 18" />
+      </g>
+    </>
+  ),
+}
+
+const Question = ({ children, sub, ref }: { children: ReactNode; sub?: string; ref?: React.Ref<HTMLHeadingElement> }) => (
+  <div>
+    <h2 ref={ref} tabIndex={-1} className="font-display text-[1.375rem] leading-snug font-bold break-words outline-none">
+      {children}
+    </h2>
+    {sub && <p className="mt-1 leading-snug text-muted">{sub}</p>}
+  </div>
+)
+
+type Asked = 'kind' | 'staff' | 'brand'
+interface Answers {
+  category: SalonCategory | null
+  staff: StaffCount | null
+  branded: boolean | null
+  brand: string
+  branch: string
+}
+
+/**
+ * Step 1's second part, for a salon: what kind it is, how many work there, and whether it is part of a brand with other
+ * branches (then the brand's and this branch's names; our team checks them). One page, nothing chosen beforehand. Tapped
+ * too early, Save marks the first question still open. The salon's price group isn't asked: its own prices say it. With
+ * `edit`, the same from the Salon tab or the Today row of an older salon (4.22b); it comes back where it was opened from.
  */
 export function SalonKindPage({ edit = false }: { edit?: boolean }) {
+  const t = useT()
+  const qc = useQueryClient()
+  // From "Your salon's brand" (taken off, or not taken): the questions as they are answered now, and what customers see
+  const readShop = useCallback(() => qc.invalidateQueries({ queryKey: shopKeys.mine }), [qc])
+  const { asked, read } = useMessageNews('brand', readShop)
+  return read ? <TheKind edit={edit} brandOff={asked} /> : <Page back="/setup" title={t('sign.kindRow')}><Loading /></Page>
+}
+
+function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
   const shop = useShop()
-  const params = new URLSearchParams(location.search)
-  const fromReview = params.get('from') === 'review'
-  const part = params.get('part') === 'level' ? 'level' : 'kind'
-  const [category, setCategory] = useState<SalonCategory | null>(shop.category ?? null)
-  const [staff, setStaff] = useState<StaffCount | null>(shop.staffCount ?? null)
-  const [level, setLevel] = useState<SalonLevel | null>(levelShown(shop))
-  const [brand, setBrand] = useState(shop.brandName ?? '')
-  const [branch, setBranch] = useState(shop.branchName ?? '')
-  const [asking, setAsking] = useState(false)
+  const fromReview = new URLSearchParams(location.search).get('from') === 'review'
+  // As saved; while her answers differ from it they stay on the phone, so the arrow, Back or a phone call loses none
+  const saved: Answers = { category: shop.category ?? null, staff: shop.staffCount ?? null, branded: brandAnswer(shop), brand: shop.brandName ?? '', branch: shop.branchName ?? '' }
+  const [start] = useState(() => loadTyped<Answers>('kind', shop.id, saved) ?? saved)
+  const [category, setCategory] = useState(start.category)
+  const [staff, setStaff] = useState(start.staff)
+  const [branded, setBranded] = useState(start.branded)
+  const [brand, setBrand] = useState(start.brand)
+  const [branch, setBranch] = useState(start.branch)
+  // Answered "No": a brand typed before isn't part of it
+  const answers: Answers = { category, staff, branded, brand: branded ? brand : '', branch: branded ? branch : '' }
+  const forget = useKeepTyped('kind', shop.id, JSON.stringify(answers) === JSON.stringify(saved) ? null : answers, saved)
+  const [naming, setNaming] = useState(false)
+  const [asked, setAsked] = useState<Asked | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const groups = useRef<Partial<Record<Asked, HTMLDivElement | null>>>({})
   const back = edit ? cameFrom(location, '/setup') : fromReview ? '/register/review' : '/register'
-  const query = (p: string) => `${edit ? '/setup/kind' : '/register/salon'}?part=${p}${fromReview ? '&from=review' : ''}`
 
-  useEffect(() => {
-    heading.current?.focus()
-    setError(null)
-  }, [part])
+  useEffect(() => heading.current?.focus(), [])
 
-  async function save(body: Parameters<typeof shopApi.update>[1], then: () => void) {
+  const open: Asked | null = !category ? 'kind' : !staff ? 'staff' : branded === null ? 'brand' : null
+  const named = brand.trim().length >= 2 && branch.trim().length >= 2
+
+  /** Marks the first question still open, there, and moves the focus to its first answer. */
+  function show(q: Asked) {
+    setAsked(q)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    groups.current[q]?.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+    groups.current[q]?.querySelector('button')?.focus({ preventScroll: true })
+  }
+
+  async function save() {
+    if (open) {
+      setNaming(false)
+      return show(open)
+    }
+    if (branded && !named) return setNaming(true)
     setBusy(true)
     setError(null)
     try {
       const latest = qc.getQueryData<Shop>(shopKeys.mine) ?? shop
-      qc.setQueryData(shopKeys.mine, await shopApi.update(latest.version, body))
-      then()
+      // The brand only when it changes: its names ask for it, a blank one says there is none (any more)
+      const names = brand.trim() !== (latest.brandName ?? '') || branch.trim() !== (latest.branchName ?? '')
+      const about = branded ? (names ? { brandName: brand.trim(), branchName: branch.trim() } : {}) : latest.brandName || latest.levelRequested ? { brandName: '' } : {}
+      qc.setQueryData(shopKeys.mine, await shopApi.update(latest.version, { category: category!, staffCount: staff!, ...about }))
+      // The kind says which services count
+      void qc.invalidateQueries({ queryKey: priceGroupKey })
+      setNaming(false)
+      forget()
+      if (fromReview) backTo(navigate, '/register/review')
+      else if (edit) backTo(navigate, cameFrom(location, '/setup'))
+      else navigate('/register/photos')
     } catch (e) {
       if (isApiError(e, 'SHOP_CHANGED')) await qc.invalidateQueries({ queryKey: shopKeys.mine })
       setError(e)
@@ -157,115 +184,116 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
     }
   }
 
-  function afterLevel() {
-    setAsking(false)
-    if (fromReview) navigate('/register/review')
-    else if (edit) navigate(cameFrom(location, '/setup'))
-    else navigate('/register/photos')
-  }
-
-  function pickLevel() {
-    if (!level) return
-    if (BRAND_LEVELS.includes(level)) setAsking(true)
-    else void save({ level }, afterLevel)
-  }
-
   const general = error && !fieldError(error, 'brandName') && !fieldError(error, 'branchName') ? messageOf(error) : null
-  const choice = (on: boolean) => `relative flex min-w-0 flex-col overflow-hidden rounded-2xl bg-surface text-left ${on ? 'ring-[3px] ring-brand' : 'ring-1 ring-line'}`
+  const group = (q: Asked, label: string) => ({
+    ref: (el: HTMLDivElement | null) => {
+      groups.current[q] = el
+    },
+    role: 'radiogroup',
+    'aria-label': label,
+    'data-asked': asked === q && open === q ? '' : undefined,
+  })
+  const answerThis = (q: Asked) =>
+    asked === q &&
+    open === q && (
+      <p role="alert" className="flex items-center gap-2 font-semibold text-warn">
+        <LineIcon name="warn" size={20} />
+        {t('sign.answerThis')}
+      </p>
+    )
+  const option = (on: boolean) => `rounded-2xl border-2 ${on ? 'border-brand bg-brand-deep text-brand-deep-ink' : 'border-edge bg-surface'}`
   return (
-    <Page back={part === 'level' ? query('kind') : back} title={edit ? t('sign.kindRow') : t('register.registerTitle')}>
+    <Page back={back} title={edit ? t('sign.kindRow') : t('sign.yourSalon')}>
       {!edit && <Steps at={1} />}
-      {part === 'kind' ? (
-        <>
-          <h2 ref={heading} tabIndex={-1} className="font-display text-xl leading-snug font-semibold outline-none">
-            {t('sign.kindQ')}
-          </h2>
-          <div role="radiogroup" aria-label={t('sign.kindQ')} className="grid grid-cols-2 gap-3">
-            {SALON_CATEGORIES.map((c, i) => (
-              <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className={`${choice(category === c)} ${i === 4 ? 'col-span-2' : ''}`}>
-                <span className="block bg-raised pt-2">
-                  <KindIcon kind={c} />
-                </span>
-                {category === c && tick}
-                <span className="flex min-h-12 flex-1 items-center px-3 py-2 font-semibold leading-snug">{t(CATEGORY_WORD[c])}</span>
-              </button>
-            ))}
-          </div>
-          <div>
-            <h2 className="font-display text-xl leading-snug font-semibold">{t('sign.staffQ')}</h2>
-            <p className="mt-1 text-sm text-muted">{t('sign.staffHint')}</p>
-          </div>
-          <div role="radiogroup" aria-label={t('sign.staffQ')} className="grid grid-cols-4 gap-2">
-            {STAFF_COUNTS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={staff === s}
-                onClick={() => setStaff(s)}
-                className={`flex min-h-14 items-center justify-center rounded-2xl border-2 font-display text-lg font-semibold ${staff === s ? 'border-brand bg-brand-deep text-brand-deep-ink' : 'border-line bg-surface'}`}
-              >
-                {STAFF_TEXT[s]}
-              </button>
-            ))}
-          </div>
-          {general && <ErrorBanner message={general} />}
-          {category && staff ? (
-            <Button busy={busy} onClick={() => void save({ category, staffCount: staff }, () => navigate(query('level'), { state: location.state }))}>
-              {t('register.saveAndContinue')}
-            </Button>
-          ) : (
-            <Button waiting>{t('sign.pickKind')}</Button>
-          )}
-        </>
-      ) : (
-        <>
-          <div>
-            <h2 ref={heading} tabIndex={-1} className="font-display text-xl leading-snug font-semibold outline-none">
-              {t('sign.levelQ')}
-            </h2>
-            <p className="mt-1 text-sm text-muted">{t('sign.levelHint')}</p>
-          </div>
-          <div role="radiogroup" aria-label={t('sign.levelQ')} className="flex flex-col gap-3">
-            {SALON_LEVELS.map((l) => (
-              <button key={l} type="button" role="radio" aria-checked={level === l} onClick={() => setLevel(l)} className={`${choice(level === l)} min-h-[104px] flex-row`}>
-                <span className="block w-28 shrink-0">
-                  <LevelIcon level={l} />
-                </span>
-                <span className={`flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-3 ${level === l ? 'pr-11' : ''}`}>
-                  <span className="font-display text-lg leading-snug font-semibold break-words">{t(LEVEL_WORD[l])}</span>
-                  <span className="text-sm text-muted">{t(`${LEVEL_WORD[l]}Sub`)}</span>
-                </span>
-                {level === l && tick}
-              </button>
-            ))}
-          </div>
-          {shop.levelRequested && <Banner tone="info">{t('sign.brandCheck')}</Banner>}
-          {general && !asking && <ErrorBanner message={general} />}
-          {level ? (
-            <Button busy={busy && !asking} onClick={pickLevel}>
-              {t('register.saveAndContinue')}
-            </Button>
-          ) : (
-            <Button waiting>{t('register.saveAndContinue')}</Button>
-          )}
-          <Sheet open={asking} title={t('sign.brandTitle')} onClose={() => !busy && setAsking(false)}>
-            <div className="flex flex-col gap-4">
-              <Field id="brand-name" label={t('sign.brandName')} value={brand} maxLength={60} onChange={(e) => setBrand(e.target.value)} error={fieldError(error, 'brandName')} />
-              <Field id="branch-name" label={t('sign.brandBranch')} value={branch} maxLength={60} onChange={(e) => setBranch(e.target.value)} error={fieldError(error, 'branchName')} />
-              <p className="text-sm text-muted">{t('sign.brandEach')}</p>
-              <p className="text-sm text-muted">{t('sign.brandCheck')}</p>
-              {general && <ErrorBanner message={general} />}
-              <Button busy={busy} onClick={() => level && void save({ level, brandName: brand.trim(), branchName: branch.trim() }, afterLevel)}>
-                {t('register.saveAndContinue')}
-              </Button>
-              <Button variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
-                {t('common.cancel')}
-              </Button>
-            </div>
-          </Sheet>
-        </>
+      {brandOff && !shop.brandName && (
+        <Note icon="salon">
+          {t('sign.brandOff', { name: shop.name })}{' '}
+          <Link to={helpHref({ from: '/setup/kind', about: t('sign.kindRow'), text: t('sign.brandOffText'), write: true })} className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap text-link underline underline-offset-4">
+            {t('help.writeToUs')}
+          </Link>
+        </Note>
       )}
+      <Question ref={heading}>{t('sign.kindQ')}</Question>
+      <div {...group('kind', t('sign.kindQ'))} className="flex flex-wrap gap-2.5 rounded-2xl">
+        {SALON_CATEGORIES.map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className={`kind-tile relative flex flex-col overflow-hidden text-left ${option(category === c)}`}>
+            <span className="band block w-full pt-2.5">
+              <svg viewBox="0 6 80 46" aria-hidden className="mx-auto h-[3.3125rem] w-full">
+                {KIND_ART[c]}
+              </svg>
+            </span>
+            <span className={`flex min-h-12 w-full flex-1 items-center py-1.5 pl-2.5 leading-tight font-semibold ${category === c ? 'pr-9' : 'pr-2.5'}`}>{t(CATEGORY_WORD[c])}</span>
+            {category === c && (
+              <span aria-hidden className="absolute right-2 bottom-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-bg">
+                <LineIcon name="check" size={16} />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      {answerThis('kind')}
+      <Question sub={t('sign.staffHint')}>{t('sign.staffQ')}</Question>
+      <div {...group('staff', t('sign.staffQ'))} className="grid grid-cols-4 gap-2.5 rounded-2xl">
+        {STAFF_COUNTS.map((s) => (
+          <button key={s} type="button" role="radio" aria-checked={staff === s} onClick={() => setStaff(s)} className={`min-h-14 font-display text-lg font-bold ${option(staff === s)}`}>
+            {STAFF_TEXT[s]}
+          </button>
+        ))}
+      </div>
+      {answerThis('staff')}
+      <Question>{t('sign.brandQ')}</Question>
+      <div {...group('brand', t('sign.brandQ'))} className="grid grid-cols-2 gap-2.5 rounded-2xl">
+        {[false, true].map((yes) => (
+          <button
+            key={String(yes)}
+            type="button"
+            role="radio"
+            aria-checked={branded === yes}
+            onClick={() => {
+              setBranded(yes)
+              setError(null)
+              setNaming(yes)
+            }}
+            className={`min-h-14 text-lg font-semibold ${option(branded === yes)}`}
+          >
+            {t(yes ? 'sign.yes' : 'sign.no')}
+          </button>
+        ))}
+      </div>
+      {answerThis('brand')}
+      {branded && named && (
+        <div className="-mt-2 flex items-center gap-3">
+          <p className="min-w-0 flex-1 break-words">{`${brand.trim()}, ${branch.trim()}`}</p>
+          <TextButton onClick={() => setNaming(true)}>{t('common.change')}</TextButton>
+        </div>
+      )}
+      {branded && shop.levelRequested && <Banner tone="info">{t('sign.brandCheck')}</Banner>}
+      <p className="flex gap-3 text-[0.9375rem] leading-snug text-muted">
+        <span aria-hidden className="font-display font-bold text-link">
+          ₹
+        </span>
+        {t('sign.priceGroupLater')}
+      </p>
+      {general && !naming && <ErrorBanner message={general} />}
+      <Button busy={busy && !naming} onClick={() => void save()}>
+        {t(edit ? 'common.save' : 'register.saveAndContinue')}
+      </Button>
+      <Sheet open={naming} title={t('sign.brandTitle')} help={false} onClose={() => !busy && setNaming(false)}>
+        <div className="flex flex-col gap-4">
+          <Field id="brand-name" label={t('sign.brandName')} value={brand} maxLength={60} onChange={(e) => setBrand(e.target.value)} error={fieldError(error, 'brandName')} />
+          <Field id="branch-name" label={t('sign.brandBranch')} value={branch} maxLength={60} onChange={(e) => setBranch(e.target.value)} error={fieldError(error, 'branchName')} />
+          <p className="text-[0.9375rem] leading-snug text-muted">
+            {t('sign.brandEach')} {t('sign.brandCheck')}
+          </p>
+          {general && <ErrorBanner message={general} />}
+          <Button busy={busy} missing={brand.trim().length < 2 ? 'brand-name' : branch.trim().length < 2 ? 'branch-name' : null} onClick={() => void save()}>
+            {t(edit ? 'common.save' : 'register.saveAndContinue')}
+          </Button>
+          <Button variant="secondary" className="font-semibold" disabled={busy} onClick={() => setNaming(false)}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      </Sheet>
     </Page>
   )
 }

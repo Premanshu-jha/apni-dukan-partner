@@ -7,8 +7,6 @@ import type { MockApi } from './mockApi'
 const next = (page: Page) => page.getByRole('region', { name: 'For their next visit' })
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'My own photo' })
 const words = (page: Page) => page.getByLabel('Your words')
-const number = (page: Page) => page.getByRole('switch', { name: 'Show my number' })
-const link = { site: 'INSTAGRAM' as const, page: 'PAGE' as const, url: 'https://www.instagram.com/newlook/' }
 
 async function open(page: Page, api: MockApi, path = '/salon/cards/next-visit/choose') {
   await signedIn(page.context(), api)
@@ -39,12 +37,6 @@ test('refused words: written again with everything else still chosen', async ({ 
   // L2: the box has the focus and is above the button bar
   await expect(words(page)).toBeFocused()
   await words(page).fill('Better than Style Point')
-  await number(page).click()
-  await page.getByRole('button', { name: /Add your video or page link/ }).click()
-  await page.getByLabel('Your link or Instagram name').fill('@newlook')
-  await page.getByRole('button', { name: 'Use this link' }).click()
-  // M7: after the link sheet the link's row has the focus
-  await expect(page.getByRole('heading', { name: 'Under the card' })).toBeFocused()
   await page.getByRole('button', { name: 'Use this', exact: true }).click()
   await expect(next(page)).toContainText('Checking your words')
   api.cards.decide('NEXT_VISIT', { part: 'WORDS', reason: 'OTHER_SALON' })
@@ -53,11 +45,9 @@ test('refused words: written again with everything else still chosen', async ({ 
   await expect(words(page)).toHaveValue('Better than Style Point')
   await expect(words(page)).toBeFocused()
   await expect(page.getByRole('button', { name: /, 4 of/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(number(page)).toBeChecked()
-  await expect(page.getByText('instagram.com/newlook')).toBeVisible()
 })
 
-test('a refused photo: My own stays picked with its words and switches, and the sheet with both drawings is open', async ({ page, api }) => {
+test('a refused photo: My own stays picked with its words, and the sheet with both drawings is open', async ({ page, api }) => {
   await open(page, api)
   await page.getByRole('button', { name: 'My own', exact: true }).click()
   // M11: the good and the bad drawing, with their words
@@ -66,7 +56,6 @@ test('a refused photo: My own stays picked with its words and switches, and the 
   await pick(page)
   await page.getByRole('button', { name: 'Write my own' }).click()
   await words(page).fill('Come and see the new chairs')
-  await number(page).click()
   await page.getByRole('button', { name: 'Use this', exact: true }).click()
   // M5: his words are under his photo on the list too
   await expect(next(page)).toContainText('Come and see the new chairs')
@@ -77,7 +66,6 @@ test('a refused photo: My own stays picked with its words and switches, and the 
   await sheet(page).getByRole('button', { name: 'Close' }).last().click()
   await expect(page.getByRole('button', { name: 'My own', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(words(page)).toHaveValue('Come and see the new chairs')
-  await expect(number(page)).toBeChecked()
 })
 
 test('today’s limit is said before a photo is taken or a word typed; a no at the end stands above the button', async ({ page, api }) => {
@@ -106,14 +94,12 @@ test('Make an offer and back: nothing he chose is lost; left closed halfway, the
   await open(page, api)
   await page.getByRole('button', { name: 'Write my own' }).click()
   await words(page).fill('Haircut only ₹99 for my dear friends')
-  await number(page).click()
   await page.getByRole('button', { name: 'Use this', exact: true }).click()
   await expect(words(page)).toBeFocused()
   await page.getByRole('button', { name: 'Make an offer' }).click()
   await expect(page).toHaveURL(/offers\/new/)
   await page.goBack()
   await expect(words(page)).toHaveValue('Haircut only ₹99 for my dear friends')
-  await expect(number(page)).toBeChecked()
   // L9: without a photo too
   await page.goto('/salon/cards')
   await expect(next(page)).toContainText('You started a new card.')
@@ -157,19 +143,6 @@ test('with our team: no wheel; answered, the focus goes to the card’s name', a
   await expect(next(page).getByText('For their next visit', { exact: true })).toBeFocused()
 })
 
-test('stopping a card with his number on it says so, with the switch there', async ({ page, api }) => {
-  api.cards.has('NEXT_VISIT', { showPhone: true })
-  await open(page, api, '/salon/cards/next-visit')
-  await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  const stop = page.getByRole('dialog')
-  await expect(stop).toContainText('Cards already sent keep your number.')
-  await stop.getByRole('switch', { name: 'Show my number' }).click()
-  await expect(stop).toContainText('Your number is off, on old cards too.')
-  // Only the number is changed, by its own call: nothing is saved again
-  expect(api.cards.kept.NEXT_VISIT.card).toMatchObject({ showPhone: false })
-  expect(api.cards.saved).toEqual([])
-})
-
 test('a stopped card can be changed first, and does not say when it is sent', async ({ page, api }) => {
   api.cards.has('NEXT_VISIT', {}, false)
   await open(page, api, '/salon/cards')
@@ -177,13 +150,11 @@ test('a stopped card can be changed first, and does not say when it is sent', as
   await expect(next(page)).not.toContainText('We send it when')
 })
 
-test('the preview: a page is called a page, and the phone’s Back returns to the salon page', async ({ page, api }) => {
-  api.cards.has('NEXT_VISIT', { link })
+test('the preview: the phone’s Back returns to the salon page', async ({ page, api }) => {
+  api.cards.has('NEXT_VISIT')
   await open(page, api, '/salon/cards/next-visit/look')
-  await expect(page.locator('main')).toContainText('Page')
-  await expect(page.locator('main')).not.toContainText('Video')
   await page.getByRole('button', { name: /When they tap the card/ }).click()
-  await expect(page.getByText('See their page')).toBeVisible()
+  await expect(page.getByText('From the salon')).toHaveCount(0)
   await page.goBack()
   await expect(page.getByText('From the salon')).toBeVisible()
 })
@@ -209,17 +180,8 @@ test('a card with the same was taken off while this one was checked: said, with 
 
 /* The second look and the test review of 24 Dec. */
 
-test('taken off for its link: the link is left out and said, so another card goes on', async ({ page, api }) => {
-  api.cards.has('NEXT_VISIT', { link })
-  api.cards.kept.NEXT_VISIT.takenOff = { at: new Date().toISOString(), reason: 'LINK' } as never
-  await open(page, api)
-  await expect(page.getByText("The link you had can't be used.")).toBeVisible()
-  await page.getByRole('button', { name: 'Use this' }).click()
-  await expect.poll(() => api.cards.saved.at(-1)?.link).toBeNull()
-})
-
 test('taken off as against our rules: nothing of it is filled in', async ({ page, api }) => {
-  api.cards.has('NEXT_VISIT', { design: 3, line: null, words: 'Old words', link })
+  api.cards.has('NEXT_VISIT', { design: 3, line: null, words: 'Old words' })
   api.cards.kept.NEXT_VISIT.takenOff = { at: new Date().toISOString(), reason: 'RULES' } as never
   await open(page, api)
   await expect(page.getByLabel('Your words')).toHaveCount(0)

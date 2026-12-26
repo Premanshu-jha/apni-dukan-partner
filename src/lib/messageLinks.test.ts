@@ -1,5 +1,5 @@
-import { CALL_US, whatsappTo, whatsappUs } from './business'
-import { messageScreen, noScreenTarget } from './messageLinks'
+import { whatsappTo } from './business'
+import { MESSAGE_NEWS, messageScreen, noScreenTarget } from './messageLinks'
 
 describe('the screens a message opens (one list for Messages, web push and the app)', () => {
   it('pay, a fix asked for, the licence, the address, photos: each its own screen, with its query', () => {
@@ -11,8 +11,22 @@ describe('the screens a message opens (one list for Messages, web push and the a
     expect(messageScreen('/setup/document')).toBe('/setup/document')
     expect(messageScreen('/setup/address')).toBe('/setup/address')
     expect(messageScreen('/register/photos')).toBe('/register/photos')
+    // SALON_PHOTO_TAKEN_OFF: a photo of the salon our team took down
+    expect(messageScreen('/setup/photos', 'SALON_PHOTO_TAKEN_OFF')).toBe('/setup/photos')
     expect(messageScreen('/subscription?x=1')).toBe('/subscription?x=1')
     expect(messageScreen('/salon/day?date=2026-11-27#top')).toBe('/salon/day?date=2026-11-27#top')
+  })
+
+  it('"can\'t find your salon" is marked, so Today shows its card or says that it is over', () => {
+    expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_CANT_FIND')).toBe('/salon/day?date=2026-12-23&lost=1')
+    expect(messageScreen('/salon/day', 'SALON_CANT_FIND')).toBe('/salon/day?lost=1')
+    expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_NEW_BOOKING')).toBe('/salon/day?date=2026-12-23')
+  })
+
+  it('prices, the number and the brand: each its screen, marked so that it says what the message was about', () => {
+    for (const [type, [path, news]] of Object.entries(MESSAGE_NEWS)) expect(messageScreen(path, type)).toBe(`${path}?news=${news}`)
+    expect(messageScreen('/setup/services')).toBe('/setup/services')
+    expect(messageScreen('/setup/services', 'SALON_NUMBER_OFF')).toBe('/setup/services')
   })
 
   it('shop news opens More; anything else, another site or a trick path is no screen', () => {
@@ -47,13 +61,7 @@ describe('a kirana\'s messages (kirana switch on only)', () => {
   })
 })
 
-describe('Call us and WhatsApp us (one number, lib/business.ts)', () => {
-  it('dials and chats with our number, the message typed in', () => {
-    expect(CALL_US).toBe('tel:+916301647629')
-    expect(whatsappUs()).toBe('https://wa.me/916301647629')
-    expect(whatsappUs('Screen: Today & more')).toBe('https://wa.me/916301647629?text=Screen%3A%20Today%20%26%20more')
-  })
-
+describe('a WhatsApp chat with a number', () => {
   it('an invited helper\'s 10-digit number gets India\'s code in front', () => {
     expect(whatsappTo('98480 12345', 'Hi')).toBe('https://wa.me/919848012345?text=Hi')
     expect(whatsappTo('919848012345')).toBe('https://wa.me/919848012345')

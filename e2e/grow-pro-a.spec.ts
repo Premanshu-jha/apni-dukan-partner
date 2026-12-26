@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { WA_WORDS } from './growPro/walkInsMock'
 import { MockApi } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 // Grow and Pro stream A (Sana): the walk-in WhatsApp tick from the number's state, birthdays, the Customer page's rows,
 // the WhatsApp cap and own-gap lines (backend feat/grow-pro docs/grow-pro/api.md §1-2; design design/plan-features
@@ -163,7 +163,7 @@ for (const lang of ['te', 'hi'] as const) {
     expect((await page.locator('main a[href*="#walk-in"]').boundingBox())!.height).toBeGreaterThanOrEqual(48)
     await page.goto('/salon/customers/c4')
     await expect(page.locator('dl')).toBeVisible()
-    await expect(page.getByRole('button').filter({ hasText: /\S/ }).last()).toBeVisible()
+    await expect(page.getByRole('heading').first()).toBeVisible()
     expect(await past()).toEqual([])
   })
 }
@@ -411,7 +411,7 @@ test("the salon's own line (Grow, the owner): the whole message live, a link or 
   await expect(comeBack.getByText(/Book your next visit in a few taps\.$/)).toBeVisible()
   await box.fill('Call 98480 12345 for offers')
   await expect(comeBack.getByText("Take out the phone number (or the 6 or more digits): messages can't carry one.")).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save the lines' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save the lines' }))
   // A price is the backend's to spot: said under that line, with the way to Offers, and the words kept
   await box.fill('Head massage 50% off')
   await page.getByRole('button', { name: 'Save the lines' }).click()

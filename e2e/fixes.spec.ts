@@ -216,7 +216,9 @@ test('new salon messages show with their own marks', async ({ page, context, api
   ]
   await page.goto('/notifications')
   await expect(page.getByText('Booking moved to Imran, 4:30 PM')).toBeVisible()
-  await expect(page.getByText('⇄')).toBeVisible()
+  // Each kind has its own drawn mark
+  const mark = (title: string) => page.getByRole('listitem').filter({ hasText: title }).locator('svg').first().innerHTML()
+  expect(await mark('Booking moved to Imran')).not.toBe(await mark('Booking cancelled by the salon'))
 })
 
 test('Start shows only in its window, and undo only within 24 hours', async ({ page, context, api }) => {

@@ -1,9 +1,9 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import { MockApi } from './mockApi'
-import { expect, languageKept, signedIn, takePhoto, test } from './helpers'
+import { asksFirst, expect, languageKept, signedIn, takePhoto, test } from './helpers'
 
-/** A salon that said its kind, staff number and level (this round's step 1). */
-const KIND = { category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' }
+/** A salon that said its kind and staff number (step 1). */
+const KIND = { category: 'BEAUTY_PARLOUR', staffCount: 'FROM_3_TO_5' }
 
 /** Inside photos the salon has (uploaded as SHOP_PHOTO), in order. */
 function inside(api: MockApi, ids: string[]) {
@@ -52,7 +52,7 @@ test('sent back photo by photo (4.19): only the wrong ones, each with its reason
   await expect(page.getByText("This one shows a customer's face. Take it when the chair is empty.")).toBeVisible()
   await expect(page.getByText('Too dark to see your salon. Switch on all lights, or take it in daylight.')).toBeVisible()
   await expect(page.getByText("The salon's name board can't be seen in the photo")).toHaveCount(0)   // the general code
-  await expect(page.getByRole('button', { name: 'Fix 2 more to send' })).toHaveAttribute('aria-disabled', 'true')
+  await asksFirst(page, page.getByRole('button', { name: 'Fix 2 more to send' }))
 
   // The front: its reason and the camera, one tap away; the owner's photo is fine and isn't asked for
   await page.getByRole('link', { name: 'Take it again' }).first().click()
@@ -259,74 +259,122 @@ test('the camera refused: what to do, "Do it later" keeps what is done', async (
   expect(api.shop!.ownerPhotoFileId).toBe('f-owner')
 })
 
-test('a brand level waits for our team: brand and branch asked, customers see it only once approved', async ({ page, context, api }) => {
+test('part of a brand: its name and this branch\'s, checked by our team; customers see it only once approved', async ({ page, context, api }) => {
   await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'OVER_10' })
-  await page.goto('/register/salon?part=level')
-  await expect(page.getByText('One name, 10 or more branches')).toBeVisible()
-  await page.getByRole('radio', { name: /Big Brand/ }).click()
+  api.shop = MockApi.shopOf({ status: 'DRAFT', category: null, staffCount: null })
+  await page.goto('/register/salon')
+  await page.getByRole('radio', { name: 'Unisex Salon' }).click()
+  await page.getByRole('radio', { name: '10+' }).click()
+  // Tapped with one question open: that one is marked
   await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Answer this one too.')
+  await expect(page.getByRole('radio', { name: 'No', exact: true })).toBeFocused()
+  await page.getByRole('radio', { name: 'Yes' }).click()
   const sheet = page.getByRole('dialog', { name: 'Tell us about the brand' })
   await expect(sheet.getByText('We check the brand first. Customers see it once our team has approved it.')).toBeVisible()
   await sheet.getByLabel('Brand name on the board').fill('Silver Comb')
+  // No internet: what she typed stays
   await sheet.getByLabel('Which branch is this?').fill('Yapral')
+  api.offline = true
+  await sheet.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(sheet.getByRole('alert')).toBeVisible()
+  await expect(sheet.getByLabel('Which branch is this?')).toHaveValue('Yapral')
+  api.offline = false
   await sheet.getByRole('button', { name: 'Save and continue' }).click()
   // The owner's photo and the front are there already: the first part not done
-  await expect(page).toHaveURL(/\/register\/photos\?part=inside$/)
-  expect(api.calls.filter((c) => c.method === 'PATCH').at(-1)!.body).toEqual({ version: 3, level: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
-  expect(api.shop).toMatchObject({ level: null, levelRequested: 'BIG_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
-  // Coming back: the waiting brand level is the one picked, and it says it waits
-  await page.goto('/register/salon?part=level')
-  await expect(page.getByRole('radio', { name: /Big Brand/ })).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByText('We check the brand first.', { exact: false })).toBeVisible()
+  await expect(page).toHaveURL(/\/register\/photos/)
+  expect(api.calls.filter((c) => c.method === 'PATCH').at(-1)!.body).toEqual({ version: 3, category: 'UNISEX_SALON', staffCount: 'OVER_10', brandName: 'Silver Comb', branchName: 'Yapral' })
+  expect(api.shop).toMatchObject({ level: null, levelRequested: 'CITY_BRAND', brandName: 'Silver Comb', branchName: 'Yapral' })
+  // Coming back: her answer is there; not a brand after all: the names go
   await page.goto('/register/review')
-  await expect(page.getByText('Big Brand · Unisex Salon')).toBeVisible()
   await expect(page.getByText('Silver Comb, Yapral')).toBeVisible()
+  await page.goto('/register/salon?from=review')
+  await expect(page.getByRole('radio', { name: 'Yes' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: 'No', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page).toHaveURL(/\/register\/review$/)
+  expect(api.shop).toMatchObject({ levelRequested: null, brandName: null, branchName: null })
 })
 
-test('inside photos (4.11, 4.12): tap one to show it first or remove it; the add boxes go at 6', async ({ page, context, api }) => {
+test('inside photos (4.11, 4.12): 1 to 3; tap one to show it first or remove it; no add box at 3, and the last one can go only while signing up', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
-  inside(api, ['f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5'])
+  inside(api, [])
   await page.goto('/register/photos?part=inside')
-  await expect(page.getByText('5 of 6')).toBeVisible()
+  await expect(page.getByText('Take 1 to 3. Good photos bring more bookings.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'None yet, take at least 1' })).toBeVisible()
   const group = page.getByRole('group', { name: 'Inside your salon' })
+  const boxes = group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })
+  await expect(boxes).toHaveCount(3)
+  inside(api, ['f-in1', 'f-in2'])
+  await page.reload()
+  await expect(page.getByText('2 of 3')).toBeVisible()
   await expect(group.getByText('Shown first')).toHaveCount(1)
-  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(2).click()
+  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(1).click()
   await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Show it first' }).click()
-  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in3', 'f-in1', 'f-in2', 'f-in4', 'f-in5'])
+  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in2', 'f-in1'])
   // Another order needs no re-check: nothing new to look at
-  expect(api.photoStates['f-in3']).toBeUndefined()
-  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(4).click()
+  expect(api.photoStates['f-in2']).toBeUndefined()
+  // The third fills the last place, and no empty box is left
+  await takePhoto(page, boxes.first())
+  await expect(page.getByText('3 of 3')).toBeVisible()
+  await expect(boxes).toHaveCount(0)
+  await expect.poll(() => api.insidePhotoIds.length).toBe(3)   // the screen counts one still on its way
+  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(1).click()
   await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Remove it' }).click()
-  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in3', 'f-in1', 'f-in2', 'f-in4'])
-  await expect(page.getByText('4 of 6')).toBeVisible()
-  // Two more: the sixth fills the last place, and no empty box is left
-  await takePhoto(page, group.getByRole('button', { name: 'Chairs and mirrors' }))
-  await takePhoto(page, group.getByRole('button', { name: /Hair wash|Waiting place|Another room|Chairs and mirrors/ }).first())
-  await expect(page.getByText('6 of 6')).toBeVisible()
-  await expect(group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })).toHaveCount(0)
-  await expect.poll(() => api.insidePhotoIds.length).toBe(6)   // the screen counts one still on its way
+  await expect.poll(() => api.insidePhotoIds.length).toBe(2)
+  await expect(page.getByText('2 of 3')).toBeVisible()
 })
 
-test('a salon already on Clozest (4.22): one slim row on Today for the owner opens kind, level and inside photos; gone when done', async ({ page, context, api }) => {
+test('a salon with 6 inside photos from before keeps them all: another order, one taken again with no internet, one removed; none can be added', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  Object.assign(api.shop!, KIND)
+  const six = ['f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5', 'f-in6']
+  inside(api, six)
+  await page.goto('/setup/photos')
+  const group = page.getByRole('group', { name: 'Inside your salon' })
+  await expect(page.getByText('6 photos', { exact: true })).toBeVisible()
+  await expect(page.getByText('Customers see your first 3.')).toBeVisible()
+  await expect(group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })).toHaveCount(0)
+  const photo = (n: number) => group.getByRole('button', { name: new RegExp(`^Photo ${n} of`) })
+  await photo(6).click()
+  await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Show it first' }).click()
+  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in6', 'f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5'])
+  await expect(page.getByRole('dialog', { name: 'This photo' })).toBeHidden()   // the screen has the new order too
+  // The fifth taken again while there is no internet: it waits on the phone, then takes its place, and no other goes
+  api.offlineUploads = true
+  await photo(5).click()
+  await takePhoto(page, page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Take it again' }))
+  await expect(group.getByRole('button', { name: 'Photo 5 of 6. Saved on this phone' })).toBeVisible()
+  expect(api.insidePhotoIds).toHaveLength(6)
+  api.offlineUploads = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => api.insidePhotoIds.includes('f-in4')).toBe(false)
+  expect(api.insidePhotoIds).toEqual(['f-in6', 'f-in1', 'f-in2', 'f-in3', expect.any(String), 'f-in5'])
+  await photo(2).click()
+  await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Remove it' }).click()
+  await expect(page.getByText('5 photos', { exact: true })).toBeVisible()
+  expect(api.insidePhotoIds).toEqual(['f-in6', 'f-in2', 'f-in3', expect.any(String), 'f-in5'])
+})
+
+test('a salon already on Clozest (4.22): one slim row on Today for the owner opens the kind and the inside photos; gone when done', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon('OWNER')
   await page.goto('/salon/day')
   const row = page.getByRole('link', { name: /Complete your salon page/ })
   await expect(row).toBeVisible()
-  await expect(row).toContainText('Kind, level and inside photos')
+  await expect(row).toContainText('Kind of salon and inside photos')
   await row.click()
   await expect(page.getByText('Customers can now search by these. Your salon stays open for bookings meanwhile.')).toBeVisible()
   await page.getByRole('link', { name: /Kind of salon and people/ }).click()
   await page.getByRole('radio', { name: "Men's Salon" }).click()
   await page.getByRole('radio', { name: '1–2' }).click()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('radio', { name: /Neighbourhood/ }).click()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  // Back where it was opened from; the kind and level need no code and leave the salon live
+  await page.getByRole('radio', { name: 'No', exact: true }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  // Back where it was opened from; the kind needs no code and leave the salon live
   await expect(page).toHaveURL(/\/setup\/complete$/)
-  expect(api.shop).toMatchObject({ status: 'APPROVED', category: 'MENS_SALON', staffCount: 'FROM_1_TO_2', level: 'NEIGHBOURHOOD' })
+  expect(api.shop).toMatchObject({ status: 'APPROVED', category: 'MENS_SALON', staffCount: 'FROM_1_TO_2', brandName: null })
   await expect(page.getByText("Men's Salon · 1–2")).toBeVisible()
   // With two inside photos too, the row is gone from Today
   inside(api, ['f-in1', 'f-in2'])
@@ -342,7 +390,7 @@ test('a salon already on Clozest (4.22): one slim row on Today for the owner ope
 })
 
 for (const lang of ['en', 'te', 'hi'] as const) {
-  test(`${lang} at 360 px with 130% text and long names: kind, level and Check and send run past no edge`, async ({ page, context, api }) => {
+  test(`${lang} at 360 px with 130% text and long names: the kind and Check and send run past no edge`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await signedIn(context, api)
     await context.addInitScript((l) => {
@@ -354,7 +402,7 @@ for (const lang of ['en', 'te', 'hi'] as const) {
     const name = lang === 'te' ? 'శ్రీ వెంకటేశ్వర యూనిసెక్స్ సెలూన్ అండ్ బ్యూటీ పార్లర్' : lang === 'hi' ? 'श्री गणेश यूनिसेक्स सैलून एंड ब्यूटी पार्लर' : 'Sri Venkateswara Unisex Salon and Beauty Parlour'
     api.shop = MockApi.shopOf({ status: 'DRAFT', name, ownerName: lang === 'te' ? 'వెంకట సుబ్రహ్మణ్యం' : 'Venkata Subrahmanyam', ...KIND, levelRequested: 'CITY_BRAND', brandName: 'Silver Comb Hair and Beauty', branchName: 'Yapral Main Road' })
     inside(api, ['f-in1', 'f-in2', 'f-in3'])
-    for (const path of ['/register/salon', '/register/salon?part=level', '/register/photos?part=inside', '/register/review']) {
+    for (const path of ['/register/salon', '/register/photos?part=inside', '/register/review']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
       expect(await at360(page), `${lang} ${path}`).toEqual([])

@@ -4,19 +4,23 @@ import { Link, useLocation } from 'react-router'
 import { turnOnPush } from '../../api/push'
 import { addOwnerAsBarber, ownProfile } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { Banner, Button, Card } from '../../components/ui'
+import { Banner, Button, Card, TextButton } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { PushProblem, pushErrorText, resultText } from '../profile/Notifications'
 import type { Step, StepId } from './setupSteps'
 import { useSeen } from './storage'
 import { useSetupState } from './useSetupState'
+import { LineIcon } from '../../components/LineIcon'
+import { MY_QR } from '../share/link'
+import { stepLink } from './stepLinks'
 
-/** The salon's share page (its link and QR for customers): built on its own screen; this card only links to it. */
-export const SHARE_PATH = '/salon/share'
+/** The salon's QR code, as large as the phone, on its share page (share/SharePage.tsx); this card only links to it. */
+export const SHARE_PATH = MY_QR
 
 /**
  * "Get your salon ready" on Today, for the owner and helpers (barbers don't see it): how far along the salon is
- * ("3 of 7 done"), the one step to do next with its button, and the rest as a short list.
+ * ("3 of 7 done") and the one step to do next with its button. The rest is a tap away ("See all steps"): the day's bookings are what
+ * Today is for, and "+ Walk-in" stays in sight.
  *
  * Needed steps (customers can't book without them: services, barbers, each barber's services and weekly hours,
  * opening hours) stay until done. Good-to-do steps (notifications on this phone, the team's sign-ins, sharing the
@@ -30,13 +34,14 @@ export type ChecklistState = 'loading' | 'needed' | 'good' | 'none'
 
 /**
  * @param hidden worked out but not drawn (Today shows the first-time tips in its place: one guide card at a time)
+ * @param brief only the "Next step" box: while the salon waits for our team, after she thought she was done
  * @param onState told what the card holds, so Today can choose what to show first
  */
-export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; onState?: (state: ChecklistState) => void }) {
+export function SetupChecklist({ hidden = false, brief = false, onState }: { hidden?: boolean; brief?: boolean; onState?: (state: ChecklistState) => void }) {
   const t = useT()
   const qc = useQueryClient()
   const shop = useShop()
-  const { waiting, failed, retry, steps, next, skipped, skip, showSkipped, markShared, setPushOn, live, extras, owner, myPhone, staff } = useSetupState()
+  const { waiting, failed, retry, steps, next, skipped, skip, showSkipped, setPushOn, live, extras, owner, myPhone, staff } = useSetupState()
   // Each step's screen comes back here with its back arrow (not to the Salon tab)
   const location = useLocation()
   const from = location.pathname + location.search
@@ -44,13 +49,14 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
   const [busy, setBusy] = useState<StepId | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [readyNow, setReadyNow] = useState(false)
+  const [all, setAll] = useState(false)
 
   const allDone = !waiting && steps.length > 0 && next === null
   // Taken off the app by our team: nothing is "ready" (customers can't book, approval isn't what it waits for)
   const suspended = shop.status === 'SUSPENDED'
   // The moment it is ready: said once (on this phone, for this account), and kept on screen for this visit
   // (not while hidden: the moment would pass unseen; not while suspended: it isn't true then)
-  if (allDone && owner && !hidden && !suspended && !readySeen && !readyNow) setReadyNow(true)
+  if (allDone && owner && !hidden && !brief && !suspended && !readySeen && !readyNow) setReadyNow(true)
   useEffect(() => {
     if (readyNow) markReady()
   }, [readyNow, markReady])
@@ -63,12 +69,13 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
     return (
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted" role="status">
         {t('day.setupCheckFailed')}
-        <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={retry}>
+        <button type="button" className="min-h-12 px-1 font-medium text-link underline" onClick={retry}>
           {t('common.retry')}
         </button>
       </p>
     )
   }
+  if (brief && next === null) return null
   if (readyNow && !suspended) {
     return (
       <Banner tone="good">
@@ -102,8 +109,54 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
     }
   }
 
+  // The one thing to do now, with its button
+  const box = (
+    <section aria-label={t('day.setupNext')} className="flex flex-col gap-2 rounded-xl border border-brand/40 bg-brand/10 p-3">
+      <p className="text-xs font-medium tracking-wide text-link uppercase">{t(next.needed && !brief ? 'day.setupNeeded' : 'day.setupNext')}</p>
+      <p className="font-semibold">{stepText(next)}</p>
+      {next.id === 'allBarbers' && (next.barbersLeft ?? 0) > 1 && (
+        <p className="text-sm text-muted">{t('day.setupBarbersLeft', { count: next.barbersLeft ?? 0 })}</p>
+      )}
+      {next.id === 'team' && <p className="text-sm text-muted">{t('day.setupTeamBody')}</p>}
+      {error && <PushProblem text={error} />}
+      {next.needed && !owner ? (
+        <p className="text-sm text-muted">{t('day.setupOwnerOnly')}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <NextButtons
+            step={next}
+            from={from}
+            busy={busy}
+            ownerAddsMe={ownerAddsMe}
+            onAddMe={() => run('barbers', () => addOwnerAsBarber(qc))}
+            onPush={turnOn}
+          />
+          {!next.needed && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setError(null)
+                skip(next.id)
+              }}
+            >
+              {t('day.setupSkip')}
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+  if (brief) {
+    return (
+      <>
+        <h2 className="-mb-1.5 font-display text-lg font-bold">{t('sign.meanwhile')}</h2>
+        {box}
+      </>
+    )
+  }
+
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">{t('day.setupTitle')}</h2>
         <span className="shrink-0 text-sm text-muted">{t('day.setupProgress', { done, total: steps.length })}</span>
@@ -119,70 +172,40 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
       >
         <div className="h-full rounded-full bg-brand" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
-      <p className="text-sm text-muted">
-        {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
-      </p>
+      {box}
 
-      {/* The one thing to do now, with its button */}
-      <section aria-label={t('day.setupNext')} className="flex flex-col gap-2 rounded-xl border border-brand/40 bg-brand/10 p-3">
-        <p className="text-xs font-medium tracking-wide text-link uppercase">{t('day.setupNext')}</p>
-        <p className="font-semibold">{stepText(next)}</p>
-        {next.id === 'allBarbers' && (next.barbersLeft ?? 0) > 1 && (
-          <p className="text-sm text-muted">{t('day.setupBarbersLeft', { count: next.barbersLeft ?? 0 })}</p>
-        )}
-        {next.id === 'team' && <p className="text-sm text-muted">{t('day.setupTeamBody')}</p>}
-        {error && <PushProblem text={error} />}
-        {next.needed && !owner ? (
-          <p className="text-sm text-muted">{t('day.setupOwnerOnly')}</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <NextButtons
-              step={next}
+      {all && (
+        <>
+          <p className="text-sm leading-snug text-muted">
+            {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
+          </p>
+          <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
+          {good.length > 0 && (
+            <StepList
+              title={t('day.setupGood')}
+              steps={good}
+              next={next}
+              owner={owner}
               from={from}
-              busy={busy}
-              ownerAddsMe={ownerAddsMe}
-              onAddMe={() => run('barbers', () => addOwnerAsBarber(qc))}
-              onPush={turnOn}
-              onShare={markShared}
+              // A helper's own step, notifications, can be done from its row too (his next step is the owner's then)
+              push={!owner ? { busy: busy === 'notifications', onPush: turnOn } : undefined}
             />
-            {!next.needed && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setError(null)
-                  skip(next.id)
-                }}
-              >
-                {t('day.setupSkip')}
-              </Button>
-            )}
-          </div>
-        )}
-      </section>
-
-      <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} onShare={markShared} />
-      {good.length > 0 && (
-        <StepList
-          title={t('day.setupGood')}
-          steps={good}
-          next={next}
-          owner={owner}
-          from={from}
-          onShare={markShared}
-          // A helper's own step, notifications, can be done from its row too (his next step is the owner's then)
-          push={!owner ? { busy: busy === 'notifications', onPush: turnOn } : undefined}
-        />
+          )}
+          {owner && !live && extras && <p className="text-xs text-muted">{t('day.setupLaterWaiting')}</p>}
+          {/* A skip is never a dead end: the skipped steps can come back from here (and from the Salon tab once the card is gone) */}
+          {skipped.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
+              {t('day.setupSkippedCount', { count: skipped.length })} ·
+              <button type="button" className="min-h-12 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
+                {t('day.setupShowSkipped')}
+              </button>
+            </p>
+          )}
+        </>
       )}
-      {owner && !live && extras && <p className="text-xs text-muted">{t('day.setupLaterWaiting')}</p>}
-      {/* A skip is never a dead end: the skipped steps can come back from here (and from the Salon tab once the card is gone) */}
-      {skipped.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
-          {t('day.setupSkippedCount', { count: skipped.length })} ·
-          <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
-            {t('day.setupShowSkipped')}
-          </button>
-        </p>
-      )}
+      <TextButton className="-my-3 self-start" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+        {t(all ? 'day.setupOnlyNext' : 'day.setupAll')}
+      </TextButton>
     </Card>
   )
 }
@@ -202,40 +225,19 @@ function stepText(s: Step): string {
       return s.barber && !s.done ? t('day.setupBarberHoursNamed', { name: s.barber.name }) : t('day.setupBarberHours')
     case 'notifications':
       return t('day.setupNotifications')
+    case 'page':
+      return t('sign.tellCustomers')
     case 'team':
       return t('day.setupTeam')
     case 'share':
-      return t('day.setupShare')
+      return t('share.showQr')
     case 'offer':
       return t('day.setupOffer')
   }
 }
 
-/** Where a step's row goes (the exact barber still missing his services or hours). Null: done on the card itself. */
-function stepLink(s: Step): string | null {
-  switch (s.id) {
-    case 'services':
-      return '/setup/services'
-    case 'barbers':
-      return '/setup/staff'
-    case 'barberSetup':
-    case 'allBarbers':
-      return s.barber ? `/setup/staff/${s.barber.id}` : '/setup/staff'
-    case 'hours':
-      return '/setup/hours'
-    case 'notifications':
-      return null
-    case 'team':
-      return '/setup/staff'
-    case 'share':
-      return SHARE_PATH
-    case 'offer':
-      return '/salon/offers/new'
-  }
-}
-
 /** The button words: what tapping does. */
-const linkClass = 'inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold'
+const linkClass = 'inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold'
 // Secondary like the rest: they sit beside Today's one main button (+ Walk-in)
 const primary = `${linkClass} border border-line bg-raised text-ink`
 const secondary = `${linkClass} border border-line bg-raised text-ink`
@@ -247,7 +249,6 @@ function NextButtons({
   ownerAddsMe,
   onAddMe,
   onPush,
-  onShare,
 }: {
   step: Step
   /** This screen (Today): where the step's screen goes back to */
@@ -256,7 +257,6 @@ function NextButtons({
   ownerAddsMe: boolean
   onAddMe: () => void
   onPush: () => void
-  onShare: () => void
 }) {
   const t = useT()
   const state = { from }
@@ -269,7 +269,7 @@ function NextButtons({
           <Link to="/setup/staff" state={state} className={primary}>{t('day.setupGoBarbers')}</Link>
           {/* The owner who cuts hair too: one tap, without leaving Today */}
           {ownerAddsMe && (
-            <Button variant="secondary" className="min-h-11" busy={busy === 'barbers'} onClick={onAddMe}>
+            <Button variant="secondary" className="min-h-12" busy={busy === 'barbers'} onClick={onAddMe}>
               {t('setup.addMe')}
             </Button>
           )}
@@ -286,10 +286,12 @@ function NextButtons({
       return <Link to="/setup/hours" state={state} className={primary}>{t('day.setupGoHours')}</Link>
     case 'notifications':
       return (
-        <Button className="min-h-11" busy={busy === 'notifications'} onClick={onPush}>
+        <Button variant="secondary" busy={busy === 'notifications'} onClick={onPush}>
           {t('profile.turnOn')}
         </Button>
       )
+    case 'page':
+      return <Link to="/setup/page" state={state} className={primary}>{t('page.open')}</Link>
     case 'team':
       return (
         <>
@@ -299,8 +301,8 @@ function NextButtons({
       )
     case 'share':
       return (
-        <Link to={SHARE_PATH} state={state} className={primary} onClick={onShare}>
-          {t('day.setupGoShare')}
+        <Link to={SHARE_PATH} state={state} className={primary}>
+          {t('share.showQr')}
         </Link>
       )
     case 'offer':
@@ -315,7 +317,6 @@ function StepList({
   next,
   owner,
   from,
-  onShare,
   push,
 }: {
   title: string
@@ -323,7 +324,6 @@ function StepList({
   next: Step
   owner: boolean
   from: string
-  onShare: () => void
   /** The notifications row gets its own Turn on (a helper's, whose next step is the owner's) */
   push?: { busy: boolean; onPush: () => void }
 }) {
@@ -338,8 +338,8 @@ function StepList({
           const linked = to !== null && (owner || !s.needed)
           const inner = (
             <>
-              <span aria-hidden className={`w-4 shrink-0 text-center ${s.done ? 'text-good' : 'text-muted'}`}>
-                {s.done ? '✓' : '○'}
+              <span className={`shrink-0 ${s.done ? 'text-good' : 'text-link'}`}>
+                <LineIcon name={s.done ? 'check' : 'chevron'} size={20} />
               </span>
               <span className={s.done ? 'text-muted line-through' : s === next ? 'font-semibold text-ink' : linked ? 'text-link underline' : ''}>
                 {stepText(s)}
@@ -350,18 +350,18 @@ function StepList({
           return (
             <li key={s.id}>
               {linked ? (
-                <Link to={to} state={{ from }} onClick={s.id === 'share' ? onShare : undefined} className="flex min-h-11 items-center gap-2 text-sm">
+                <Link to={to} state={{ from }} className="flex min-h-12 items-center gap-2 text-sm">
                   {inner}
                 </Link>
               ) : push && s.id === 'notifications' && !s.done && s !== next ? (
-                <span className="flex min-h-11 flex-wrap items-center gap-2 text-sm">
+                <span className="flex min-h-12 flex-wrap items-center gap-2 text-sm">
                   {inner}
-                  <Button variant="secondary" className="ml-auto min-h-11" busy={push.busy} onClick={push.onPush}>
+                  <Button variant="secondary" className="ml-auto min-h-12" busy={push.busy} onClick={push.onPush}>
                     {t('profile.turnOn')}
                   </Button>
                 </span>
               ) : (
-                <span className="flex min-h-11 items-center gap-2 text-sm">{inner}</span>
+                <span className="flex min-h-12 items-center gap-2 text-sm">{inner}</span>
               )}
             </li>
           )

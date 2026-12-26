@@ -7,6 +7,7 @@ import { dateTimeIst, minutesUntil } from '../../lib/ist'
 import { messageScreen } from '../../lib/messageLinks'
 import { cameFrom } from '../shop/Register'
 import { NeedOlder } from '../help/NeedOlder'
+import { LineIcon, type LineIconName } from '../../components/LineIcon'
 
 /** "Just now", "12 min ago", "3 h ago", else the date and time. */
 function when(sentAt: string): string {
@@ -32,50 +33,59 @@ function englishOnly(text: string): boolean {
   return /[A-Za-z]/.test(text) && /^[\x20-\x7E’‘“”–—…₹]*$/.test(text)
 }
 
-const icons: Record<string, string> = {
-  SALON_NEW_BOOKING: '＋',
-  SALON_BOOKING_MOVED: '↻',
-  SALON_BOOKING_CANCELLED: '✕',
-  SALON_BOOKING_REASSIGNED: '⇄',
-  SALON_CANCELLED_BY_SALON: '✕',
-  SALON_WALK_IN_CANCELLED: '✕',
+const icons: Record<string, LineIconName> = {
+  SALON_NEW_BOOKING: 'plus',
+  SALON_BOOKING_MOVED: 'clock',
+  SALON_BOOKING_CANCELLED: 'x',
+  SALON_CANT_FIND: 'pin',
+  SALON_BOOKING_REASSIGNED: 'swap',
+  SALON_CANCELLED_BY_SALON: 'x',
+  SALON_WALK_IN_CANCELLED: 'x',
   // Grow: leave requests (the owner is asked; the barber is answered) and Pro's Monday summary
-  SALON_LEAVE_REQUESTED: '?',
-  SALON_LEAVE_APPROVED: '✓',
-  SALON_LEAVE_DECLINED: '✕',
-  SALON_LEAVE_CLOSED: '!',
-  SALON_LEAVE_LAPSED: '!',
-  SALON_WEEK_SUMMARY: '↗',
-  SHOP_APPROVED: '✓',
-  SHOP_RECHECKED: '✓',
-  SHOP_FIX_ASKED: '!',
-  SHOP_ADDRESS_CHANGED: '✓',
-  SHOP_ADDRESS_DECLINED: '!',
-  SHOP_NOT_APPROVED: '!',
-  SHOP_SUSPENDED: '!',
-  SHOP_DOCUMENT_REMOVED: '!',
-  SHOP_LICENCE_PASSED: '✓',
-  SHOP_LICENCE_FAILED: '!',
-  SHOP_LICENCE_EXPIRING: '!',
-  SHOP_LICENCE_EXPIRED: '!',
-  SHOP_REINSTATED: '✓',
-  SHOP_HANDOVER_REQUEST: '⇄',
-  SHOP_HANDOVER_ACCEPTED: '⇄',
-  SHOP_HANDOVER_DECLINED: '✕',
-  SHOP_HANDOVER_DONE: '✓',
-  SHOP_INVITE: '＋',
-  PARTNERHELP_REPLIED: '✉',
-  SHOP_INVITE_ACCEPTED: '✓',
-  SHOP_INVITE_DECLINED: '✕',
-  SUBSCRIPTION_AUTOPAY: '✓',
-  SUBSCRIPTION_PAID: '✓',
-  SUBSCRIPTION_FAILED: '!',
-  SUBSCRIPTION_STOPPED: '!',
-  SUBSCRIPTION_STOPPED_CLOZEST: '!',
-  SUBSCRIPTION_ENDING: '!',
-  SUBSCRIPTION_ENDED: '!',
-  SUBSCRIPTION_HIDDEN: '!',
-  SUBSCRIPTION_NEW_PLANS: '✦',
+  SALON_LEAVE_REQUESTED: 'help',
+  SALON_LEAVE_APPROVED: 'check',
+  SALON_LEAVE_DECLINED: 'x',
+  SALON_LEAVE_CLOSED: 'warn',
+  SALON_LEAVE_LAPSED: 'warn',
+  SALON_WEEK_SUMMARY: 'chart',
+  SALON_PRICE_ASKED: 'help',
+  SALON_PRICE_SETTLED: 'check',
+  SALON_PRICE_GROUP_MOVED: 'chart',
+  SALON_NUMBER_OFF: 'phone',
+  SALON_WORK_PHOTO_GONE_BAD: 'warn',
+  SALON_LANDMARK_OFF: 'pin',
+  SALON_SHOWN_AS_WOMAN: 'you',
+  SHOP_BRAND_CHANGED: 'salon',
+  SHOP_APPROVED: 'check',
+  SHOP_RECHECKED: 'check',
+  SHOP_FIX_ASKED: 'warn',
+  SHOP_ADDRESS_CHANGED: 'check',
+  SHOP_ADDRESS_DECLINED: 'warn',
+  SHOP_NOT_APPROVED: 'warn',
+  SHOP_SUSPENDED: 'warn',
+  SHOP_DOCUMENT_REMOVED: 'warn',
+  SHOP_LICENCE_PASSED: 'check',
+  SHOP_LICENCE_FAILED: 'warn',
+  SHOP_LICENCE_EXPIRING: 'warn',
+  SHOP_LICENCE_EXPIRED: 'warn',
+  SHOP_REINSTATED: 'check',
+  SHOP_HANDOVER_REQUEST: 'swap',
+  SHOP_HANDOVER_ACCEPTED: 'swap',
+  SHOP_HANDOVER_DECLINED: 'x',
+  SHOP_HANDOVER_DONE: 'check',
+  SHOP_INVITE: 'plus',
+  PARTNERHELP_REPLIED: 'mail',
+  SHOP_INVITE_ACCEPTED: 'check',
+  SHOP_INVITE_DECLINED: 'x',
+  SUBSCRIPTION_AUTOPAY: 'check',
+  SUBSCRIPTION_PAID: 'check',
+  SUBSCRIPTION_FAILED: 'warn',
+  SUBSCRIPTION_STOPPED: 'warn',
+  SUBSCRIPTION_STOPPED_CLOZEST: 'warn',
+  SUBSCRIPTION_ENDING: 'warn',
+  SUBSCRIPTION_ENDED: 'warn',
+  SUBSCRIPTION_HIDDEN: 'warn',
+  SUBSCRIPTION_NEW_PLANS: 'plus',
 }
 
 const alarming = new Set([
@@ -162,7 +172,7 @@ export function Inbox() {
                   aria-hidden
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-bold ${alarming.has(m.type) ? 'bg-bad/15 text-bad' : 'bg-brand/15 text-link'}`}
                 >
-                  {icons[m.type] ?? '•'}
+                  <LineIcon name={icons[m.type] ?? 'bell'} size={20} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-start justify-between gap-2">

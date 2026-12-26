@@ -52,7 +52,10 @@ describe('AgreeStep', () => {
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy')
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
     const go = screen.getByRole('button', { name: 'Agree and continue' })
-    expect(go).toBeDisabled()
+    // Tapped before the tick: nothing is agreed to, the tick is shown
+    await userEvent.click(go)
+    expect(agree).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /I am 18 or older/ })).toHaveFocus()
     await userEvent.click(screen.getByRole('checkbox', { name: /I am 18 or older/ }))
     await userEvent.click(go)
     expect(agree).toHaveBeenCalledWith('2026-12-03')

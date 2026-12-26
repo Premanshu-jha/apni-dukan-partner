@@ -6,6 +6,7 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
 import { Banner, Button, Page, TextArea } from '../../components/ui'
 import { useT } from '../../i18n'
+import { goBack } from '../../lib/nav'
 import { rememberClosed, rememberStartNote, shopChanged } from './ownership'
 
 /** The backend's limits for the reason (ShopOwnershipService.CLOSE_REASON): optional, 2 to 200 characters. */
@@ -91,7 +92,7 @@ export function CloseShop() {
         hint={t('shop.closeReasonHint')}
         error={reasonProblem ?? fieldError(error, 'reason')}
       />
-      <label className="flex min-h-11 items-start gap-3">
+      <label className="flex min-h-12 items-start gap-3">
         <input type="checkbox" className="tick" checked={sure} onChange={(e) => setSure(e.target.checked)} />
         <span>{t('shop.closeUnderstand', { name: shop.name })}</span>
       </label>
@@ -99,7 +100,7 @@ export function CloseShop() {
       <Button variant="danger" busy={busy} disabled={!sure || Boolean(reasonProblem)} onClick={close}>
         {t('shop.closeForGoodButton', { name: shop.name })}
       </Button>
-      <Button variant="secondary" onClick={() => navigate(shop.status === 'DRAFT' ? '/register' : '/more')}>
+      <Button variant="secondary" onClick={() => goBack(navigate, shop.status === 'DRAFT' ? '/register' : '/more')}>
         {t('shop.closeKeepShop')}
       </Button>
     </Page>

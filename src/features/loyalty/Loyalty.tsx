@@ -141,7 +141,7 @@ function LoyaltyBody({
           <div className="flex flex-col gap-2">
             {/* A refusal says why next to the button, not under the list */}
             {error && <ErrorBanner message={error} />}
-            <Button className="w-full" busy={busy} disabled={everyN === null || percentN === null} onClick={() => void save()}>
+            <Button className="w-full" busy={busy} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
               {t('loyalty.save')}
             </Button>
           </div>

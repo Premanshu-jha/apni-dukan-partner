@@ -150,7 +150,7 @@ describe('Loyalty', () => {
     expect(screen.getByLabelText('Which visit gets the reward')).toHaveValue('5')
   })
 
-  it('Y04: 3, 12 and 120 are refused in the field before saving; the terms keep the saved rule; Save is disabled', async () => {
+  it('Y04: 3, 12 and 120 are refused in the field before saving; the terms keep the saved rule; Save leads to the field', async () => {
     wrap(<Loyalty />, '/salon/loyalty')
     const every = await screen.findByLabelText('Which visit gets the reward')
     for (const v of ['3', '12']) {
@@ -158,7 +158,8 @@ describe('Loyalty', () => {
       expect(screen.getByText('Pick a number from 4 to 10.')).toBeInTheDocument()
     }
     expect(screen.getByText(/^Every 6th visit 50% off at this salon\./)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(every).toHaveFocus()
     fireEvent.change(every, { target: { value: '6' } })
     fireEvent.change(screen.getByLabelText('Discount on that visit (%)'), { target: { value: '120' } })
     expect(screen.getByText('Pick a discount from 10 to 100.')).toBeInTheDocument()

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
@@ -37,6 +37,15 @@ import { SalonDocumentPage } from '../features/shop/SalonDocument'
 import { RegistrationPage } from '../features/shop/RegistrationPage'
 import { SalonKindPage } from '../features/shop/SalonKind'
 import { OwnLinePage } from '../features/setup/OwnLine'
+import { AsCustomerPage } from '../features/page/AsCustomer'
+import { FindUsPage } from '../features/page/FindUs'
+import { GoodToKnowPage } from '../features/page/GoodToKnow'
+import { KnownForPage } from '../features/page/KnownFor'
+import { PageHub } from '../features/page/PageHub'
+import { StandForPage } from '../features/page/StandFor'
+import { ShownAsWomanPage } from '../features/page/ShownAsWoman'
+import { WorkPage } from '../features/page/Work'
+import { NumberPage } from '../features/number/NumberPage'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
@@ -62,6 +71,7 @@ import { Team } from '../features/team/Team'
 import { SubscriptionPage } from '../features/subscription/SubscriptionPage'
 import { ChangePlanPage } from '../features/subscription/ChangePlanPage'
 import { NeedHelp } from '../features/help/NeedHelp'
+import { GooglePage } from '../features/share/GooglePage'
 import { SharePage } from '../features/share/SharePage'
 import { ChatScreen } from '../features/chat/ChatScreen'
 import { helpHref } from '../features/help/links'
@@ -69,6 +79,7 @@ import { EmptyState, Page } from '../components/ui'
 import { useT } from '../i18n'
 import { LanguageFirst, LanguageFirstGate } from '../i18n/LanguageFirst'
 import { kiranaOn } from '../lib/config'
+import { noteScreen } from '../lib/nav'
 import { FinishingProfile, KindOnly, PastRegistration, PlanOnly, RoleOnly, SignedIn, SignedOutOnly } from './guards'
 import { AskLeave } from '../features/roster/AskLeave'
 import { BarbersWeek } from '../features/roster/BarbersWeek'
@@ -87,13 +98,13 @@ function NotFound() {
         title={t('app.notFoundTitle')}
         action={
           <div className="flex flex-col items-center gap-3">
-            <Link to="/" className="inline-flex min-h-11 items-center text-link underline">
+            <Link to="/" className="inline-flex min-h-12 items-center text-link underline">
               {/* Off: the salon app's words ("Go to today"); on, "/" may be the counter */}
               {t(kiranaOn() ? 'app.notFoundStartLink' : 'app.notFoundLink')}
             </Link>
             <Link
               to={helpHref({ write: true, about: t('help.topicNotFound'), text: t('help.notFoundText', { path }) })}
-              className="inline-flex min-h-11 items-center text-sm text-link underline"
+              className="inline-flex min-h-12 items-center text-sm text-link underline"
             >
               {t('help.notFoundLink')}
             </Link>
@@ -108,6 +119,9 @@ function NotFound() {
 const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy(() => import('../cards/TestPage')) : null
 
 export function App() {
+  const { pathname, key } = useLocation()
+  // Before any effect of the screen itself asks what is behind it
+  useLayoutEffect(() => noteScreen(pathname), [pathname, key])
   return (
     <Routes>
       {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
@@ -146,7 +160,7 @@ export function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/delivery" element={<Delivery />} />
-        {/* Help: for everyone, signed in or not (Call us and WhatsApp us; the chat needs sign-in, see NeedHelp) */}
+        {/* Help: for everyone, signed in or not (the answers and Contact; the chat needs sign-in, see NeedHelp) */}
         <Route path="/help" element={<NeedHelp />} />
       </Route>
 
@@ -222,12 +236,28 @@ export function App() {
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}
                 <Route path="/setup/details" element={<EditGate><RegisterDetails edit /></EditGate>} />
                 <Route path="/setup/photos" element={<EditGate><RegisterPhotos edit /></EditGate>} />
-                {/* The kind, staff number and level: no code needed (api.md 5), a salon's only */}
+                {/* The kind, staff number and brand: no code needed (api.md 5), a salon's only */}
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
                   <Route path="/setup/complete" element={<CompleteSalonPage />} />
+                  {/* "Your salon's page" and the number customers can call: from sign-up on, no code needed */}
+                  <Route path="/setup/number" element={<NumberPage />} />
+                  <Route path="/setup/page" element={<PageHub />} />
+                  <Route path="/setup/page/stand-for" element={<StandForPage />} />
+                  <Route path="/setup/page/known-for" element={<KnownForPage />} />
+                  <Route path="/setup/page/good-to-know" element={<GoodToKnowPage />} />
+                  <Route path="/setup/page/work" element={<WorkPage />} />
+                  <Route path="/setup/page/find-us" element={<FindUsPage />} />
                   {/* The business registration: no code needed */}
                   <Route path="/setup/registration" element={<RegistrationPage />} />
+                </Route>
+              </Route>
+            </Route>
+            {/* The salon's page as a customer sees it: a frame of its own, nothing of ours above it */}
+            <Route element={<Bare />}>
+              <Route element={<RoleOnly roles={['OWNER']} />}>
+                <Route element={<KindOnly kind="SALON" />}>
+                  <Route path="/setup/page/as-customer" element={<AsCustomerPage />} />
                 </Route>
               </Route>
             </Route>
@@ -237,11 +267,14 @@ export function App() {
               <Route path="/salon/time-off" element={<TimeOff />} />
               {/* Anyone in the salon: hours, services, offers (a barber's only view of them) */}
               <Route path="/salon/info" element={<SalonInfo />} />
+              {/* Anyone in the salon, about themselves */}
+              <Route path="/salon/shown-as-woman" element={<ShownAsWomanPage />} />
               {/* Anyone in the salon sees the subscription; only the owner pays */}
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/plan" element={<ChangePlanPage />} />
               {/* Anyone in the salon: its link and counter poster for customers (a barber shares with his regulars too) */}
               <Route path="/salon/share" element={<SharePage />} />
+              <Route path="/salon/google" element={<GooglePage />} />
               {/* Grow: a barber asks for leave (L02, L03), from Today's "Ask for leave" */}
               <Route element={<PlanOnly feature="ASK_LEAVE" />}>
                 <Route path="/salon/leave" element={<AskLeave />} />

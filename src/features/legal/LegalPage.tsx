@@ -20,14 +20,14 @@ const LEGAL_LINKS = [
 export function LegalLinks({ current }: { current?: string }) {
   const t = useT()
   return (
-    <nav aria-label={t('misc.legalNavAria')} className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+    <nav aria-label={t('misc.legalNavAria')} className="flex flex-wrap justify-center gap-x-2 text-sm">
       {LEGAL_LINKS.map((l) =>
         l.to === current ? (
-          <span key={l.to} aria-current="page" className="text-muted">
+          <span key={l.to} aria-current="page" className="inline-flex min-h-12 min-w-12 items-center justify-center text-muted">
             {t(l.label)}
           </span>
         ) : (
-          <Link key={l.to} to={l.to} className="text-link underline">
+          <Link key={l.to} to={l.to} className="inline-flex min-h-12 min-w-12 items-center justify-center text-link underline">
             {t(l.label)}
           </Link>
         ),
@@ -77,7 +77,7 @@ export function LegalPage({
   const signedOut = useSession((s) => s.status === 'signedOut')
   const back = screensBehind() > 0 ? true : !signedOut ? '/' : path === '/about' ? undefined : '/about'
   return (
-    <Page title={title} back={back} backReplace>
+    <Page title={title} back={back}>
       <article className="flex flex-col gap-5">
         {englishOnly && inEnglish && (
           <p role="note" className="rounded-xl border border-line bg-raised p-3 text-sm text-ink">

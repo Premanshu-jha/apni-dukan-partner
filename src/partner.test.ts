@@ -204,7 +204,7 @@ describe('messages', () => {
     expect(safePath('/shops/me')).toBe('/more')
     // Pay your subscription / trial ending (SubscriptionService.PAY_URL): the pay screen, never a dead tap
     expect(safePath('/subscription')).toBe('/subscription')
-    expect(safePath('/setup/photos')).toBeNull()   // nothing sends it
+    expect(safePath('/setup/team')).toBeNull()   // nothing sends it
     expect(safePath('/register/photos')).toBe('/register/photos')   // a licence message while registering
     // "A shop for you" (SHOP_HANDOVER_REQUEST): the hand-over requests, with or without a shop
     expect(safePath('/handover')).toBe('/handover')

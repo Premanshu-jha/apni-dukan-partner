@@ -6,8 +6,11 @@ import { api } from './client'
 import { isApiError } from './errors'
 import { loadDay } from './dayBoard'
 import { applyUpcoming, pageOf, type UpcomingChanges, type UpcomingPage } from './upcomingList'
+import { priceGroupKey } from './priceGroup'
 import { cursorQuery, type AfterCursor } from './pages'
 import type {
+  CantFindAnswer,
+  CantFindCard,
   IncomeYearView,
   Appointment,
   CatalogService,
@@ -350,9 +353,17 @@ export const dayApi = {
   /** Done before the planned end: the rest of the barber's time is free. */
   finish: (id: string) => api<Appointment>('POST', `${S}/appointments/${id}/finish`),
   undoNoShow: (id: string) => api<Appointment>('POST', `${S}/appointments/${id}/undo-no-show`),
-  reassign: (id: string, staffId: string) =>
-    api<Appointment>('POST', `${S}/appointments/${id}/reassign`, { body: { staffId } }),
+  /**
+   * `customerSaidYes`: the salon asked, and the customer agreed. Needed when the customer chose a woman and this person isn't shown as
+   * one (409 ASK_CUSTOMER_FIRST); sent only then, as an older backend refuses the field.
+   */
+  reassign: (id: string, staffId: string, customerSaidYes = false) =>
+    api<Appointment>('POST', `${S}/appointments/${id}/reassign`, { body: { staffId, ...(customerSaidYes && { customerSaidYes }) } }),
   cancel: (id: string, reason: string) => api<Appointment>('POST', `${S}/appointments/${id}/cancel`, { body: { reason } }),
+  /** The card "can't find your salon" is on the screen: the customer reads "Seen". */
+  sawCantFind: (id: string) => api<void>('POST', `${S}/appointments/${id}/cant-find/seen`),
+  /** The first answer counts: 409 ALREADY_ANSWERED {answer, answeredBy?}; the same one again by the same person is fine. */
+  answerCantFind: (id: string, answer: CantFindAnswer) => api<CantFindCard>('POST', `${S}/appointments/${id}/cant-find/answer`, { body: { answer } }),
 
   /** Every active service's price for a walk-in starting now, with the salon's offer where one applies now. */
   /** Prices now, or at a time kept for later today (an offer may start or end in between). */
@@ -478,8 +489,9 @@ export function useUpcoming() {
     },
     getNextPageParam: (last: UpcomingPage, all: UpcomingPage[]) =>
       all.length >= UPCOMING_MAX_PAGES ? undefined : (last.next ?? undefined),
-    // Kept fresh by the deltas below, not by reloading every page
+    // Kept fresh by the deltas below, not by reloading every page; the internet back: only when it was never read
     refetchOnWindowFocus: false,
+    refetchOnReconnect: (q) => q.state.data === undefined,
   })
   // The load's pages all came (TanStack updates the data once, after the last page): its seq is the one to go on from
   useEffect(() => {
@@ -541,6 +553,7 @@ export function useUpcomingPoll(enabled: boolean) {
     staleTime: 60_000,
     refetchInterval: 60_000,
     refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
     retry: false,
   })
 }
@@ -597,8 +610,8 @@ export async function addOwnerAsBarber(qc: QueryClient) {
   await qc.refetchQueries({ queryKey: salonKeys.staff })
 }
 
-/** The setup's queries (barbers, services, booking rules, who may add walk-ins): a setup change reads them again. */
-export const SETUP_KEYS: QueryKey[] = [salonKeys.services, salonKeys.staff, salonKeys.settings, salonKeys.members, salonKeys.hours, salonKeys.walkInPrices]
+/** The setup's queries (barbers, services, the price group they give, booking rules, who may add walk-ins): a setup change reads them again. */
+export const SETUP_KEYS: QueryKey[] = [salonKeys.services, salonKeys.staff, salonKeys.settings, salonKeys.members, salonKeys.hours, salonKeys.walkInPrices, priceGroupKey]
 
 /**
  * Whether anything comes after the capped coming-up list: the page after the last loaded booking, asked once (not

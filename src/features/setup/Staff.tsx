@@ -138,7 +138,7 @@ function AddStaff({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-3">
         <Field id="staff-name" label={t('setup.barberName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} error={fieldError(error, 'name')} />
         {error != null && !fieldError(error, 'name') && <Banner tone="bad">{messageOf(error)}</Banner>}
-        <Button busy={busy} disabled={!ok} onClick={add}>
+        <Button busy={busy} missing={ok ? null : 'staff-name'} onClick={add}>
           {t('common.add')}
         </Button>
         <Button variant="ghost" onClick={onClose}>

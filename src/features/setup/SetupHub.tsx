@@ -1,10 +1,16 @@
+import { Link } from 'react-router'
 import { useClosures, useRegistration, useSalonHours, useServices, useSettings, useStaff } from '../../api/salon'
 import { useSalonCards } from '../../api/cards'
-import { useShop } from '../../api/shop'
+import { useMyPhotos, useShop } from '../../api/shop'
+import { usePublicNumber } from '../../api/publicNumber'
+import { useSalonPage } from '../../api/salonPage'
+import { FaceOf } from '../../components/Face'
+import { LineIcon } from '../../components/LineIcon'
+import { numberText } from '../number/words'
 import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
-import { CATEGORY_WORD, LEVEL_WORD, levelShown } from '../shop/SalonKind'
+import { CATEGORY_WORD } from '../shop/SalonKind'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SkippedStepsRow } from '../guide/SkippedStepsRow'
 import { useBarbersWeekRow } from '../roster/rows'
@@ -44,15 +50,28 @@ export function SetupHub() {
   const lineRow = features.sees('OWN_LINE') && !cards.isLoading && (!hasCards || (!cardsAllOn && Boolean(oldLines.data?.comeBack || oldLines.data?.birthday)))
   const registration = useRegistration(owner && shop.type === 'SALON')
   // What the owner gave at registration: his to change any time (helpers don't see these)
+  const page = useSalonPage(owner && shop.type === 'SALON')
+  const number = usePublicNumber(owner && shop.type === 'SALON')
   const salonRows = owner
     ? [
+        // Which number customers can call (a backend that asks it)
+        ...(number.data
+          ? [
+              {
+                to: '/setup/number',
+                title: t('number.title'),
+                sub: number.data.number ? numberText(number.data.number) : number.data.waiting?.landline ? t('number.weCall', { phone: numberText(number.data.waiting.number) }) : t('sign.notPicked'),
+                warn: number.data.needsAnswer && !number.data.waiting?.landline && !(number.data.takenBack && number.data.bookings === 'ON'),
+              },
+            ]
+          : []),
         { to: '/setup/details', title: t('setup.rowDetails'), sub: `${shop.name} · ${shop.area}` },
         { to: '/setup/photos', title: t('setup.rowPhotos'), sub: t('setup.rowPhotosSub') },
-        // What kind of salon, how many work there, its level (customers search by kind and level)
+        // What kind of salon, how many work there, its brand (customers search by kind)
         {
           to: '/setup/kind',
           title: t('sign.kindRow'),
-          sub: shop.category ? `${t(CATEGORY_WORD[shop.category])}${levelShown(shop) ? ` · ${t(LEVEL_WORD[levelShown(shop)!])}` : ''}` : t('sign.notPicked'),
+          sub: shop.category ? [t(CATEGORY_WORD[shop.category]), shop.brandName].filter(Boolean).join(' · ') : t('sign.notPicked'),
         },
         // No trade licence is asked for any more: the row stays only while one from before is stored, to remove it
         ...(shop.registrationDocFileId
@@ -116,6 +135,7 @@ export function SetupHub() {
       {/* The setup steps skipped on Today, to bring back once that card is gone */}
       <SkippedStepsRow />
       {!edit && <p className="text-sm text-muted">{t('setup.ownerOnlyChange')}</p>}
+      {page.data && <PageRow />}
       <ul className="flex flex-col gap-2">
         {rows.map((r) => (
           <li key={r.to}>
@@ -131,5 +151,22 @@ export function SetupHub() {
       </ul>
       <SalonLockedCard />
     </Page>
+  )
+}
+
+/** First of all: the salon's page, as the photo customers meet it with. */
+function PageRow() {
+  const t = useT()
+  const shop = useShop()
+  const front = useMyPhotos().data?.photos.find((p) => p.kind === 'FRONT')?.url ?? null
+  return (
+    <Link to="/setup/page" state={{ from: '/setup' }} className="ticket flex w-full items-center gap-3.5 rounded-2xl border border-edge p-3 text-white">
+      <FaceOf name={shop.name} url={front} className="h-16 w-20 rounded-xl text-2xl" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg leading-snug font-bold">{t('page.title')}</span>
+        <span className="mt-0.5 block text-sm leading-snug">{t('page.rowSub')}</span>
+      </span>
+      <LineIcon name="chevron" />
+    </Link>
   )
 }

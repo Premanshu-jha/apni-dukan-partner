@@ -1,0 +1,54 @@
+{
+  "lead": "Show your best work.",
+  "leadSub": "Up to 12 photos. Customers look at these before they choose.",
+  "tip": "Hair, hands or the back of the head work well. A face only if the person agreed. Nobody under 18.",
+  "add": "Add photos",
+  "take": "Take a photo",
+  "choose": "Choose from this phone",
+  "chooseSub": "You can pick several",
+  "which": "Which service is this?",
+  "nOf": "Photo {n} of {count}",
+  "readyToSend": {
+    "one": "{count} photo ready",
+    "other": "{count} photos ready"
+  },
+  "tick": "All my own work. Everyone in these photos is 18 or older and agreed to them on Clozest.",
+  "send": {
+    "one": "Send {count} photo",
+    "other": "Send {count} photos"
+  },
+  "sending": "Sending {n} of {count}",
+  "canLeave": "You can leave. They keep going up.",
+  "checking": "Checking",
+  "checkingNote": "New photos show on your page once we've checked them.",
+  "savedPhone": "Saved on this phone. They go up when you're online.",
+  "countOf": "{count} of 12",
+  "full": "12 photos is the most. Remove one to add another.",
+  "notUsed": "Not used",
+  "whyCopied": "This looks copied.",
+  "whyWhose": "We can't tell whose work this is.",
+  "whyYoung": "Someone looks under 18.",
+  "whyAi": "This looks made with AI.",
+  "hiddenMe": "Hidden. We were told the person in this photo may not want it shown. We'll look within one working day.",
+  "hiddenYoung": "Hidden. We were told someone in this photo may be under 18. We'll look within one working day.",
+  "hiddenNotRight": "Hidden. We were told this photo may not be right to show. We'll look within one working day.",
+  "backOn": "Back on your page. We looked, and it's fine.",
+  "changeService": "Change service",
+  "showFirst": "Show first",
+  "remove": "Remove",
+  "removeAsk": "Remove this photo from your page?",
+  "keep": "Keep it",
+  "shownFirst": "Shown first",
+  "failed": "Not sent. Your photo is still here.",
+  "tapToChange": "Tap a photo to change it.",
+  "takeOut": "Take it out",
+  "onlySome": {
+    "one": "There is room for {count} more photo. The others weren't added.",
+    "other": "There is room for {count} more photos. The others weren't added."
+  },
+  "chosen": {
+    "one": "{count} photo chosen, not sent yet",
+    "other": "{count} photos chosen, not sent yet"
+  },
+  "noKids": "“{service}” isn't here: photos of anyone under 18 can't be shown."
+}

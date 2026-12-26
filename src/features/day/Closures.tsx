@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, salonKeys, refreshSalonWork } from '../../api/salon'
 import type { InTheWay } from '../../api/types'
-import { AHEAD_DAYS } from './Today'
+import { AHEAD_DAYS, dayLink } from './Today'
 import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, dateOfIst, dateTimeIst, dayLabel, timeIst, todayIst } from '../../lib/ist'
+import { addDays, dateTimeIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { cameFrom } from '../shop/Register'
 
 /** Close the whole salon for a day (a festival, a family function). Owner only. */
@@ -31,7 +31,8 @@ export function ClosedDaysEditor({ optional = false }: { optional?: boolean }) {
   const qc = useQueryClient()
   const list = useQuery({ queryKey: salonKeys.closures, queryFn: dayApi.closures })
   const today = todayIst()
-  const [date, setDate] = useState('')   // picked on purpose: one tap mustn't close tomorrow
+  const asked = useSearchParams()[0].get('date')
+  const [date, setDate] = useState(() => (isDate(asked) && asked >= today ? asked : ''))   // picked on purpose: one tap mustn't close tomorrow; or back from a booking in the way
   const Heading = optional ? 'h3' : 'h2'
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +66,7 @@ export function ClosedDaysEditor({ optional = false }: { optional?: boolean }) {
         <Button
           variant={optional ? 'secondary' : 'primary'}
           busy={busy === 'add'}
-          disabled={!date || date < today}
+          missing={date && date >= today ? null : 'closed-date'}
           onClick={() => act('add', () => dayApi.addClosure(date).then(() => setDate('')))}
         >
           {date ? t('day.closeDay', { day: dayLabel(date) }) : t('day.pickDayToClose')}
@@ -78,7 +79,7 @@ export function ClosedDaysEditor({ optional = false }: { optional?: boolean }) {
           <ul className="flex flex-col gap-1 text-sm">
             {inTheWay.map((a) => (
               <li key={a.id}>
-                <Link className="text-link underline" to={`/salon/day?date=${dateOfIst(a.startsAt)}`}>
+                <Link className="text-link underline" to={dayLink(a)} state={{ from: `/salon/closures?date=${date}` }}>
                   {t(a.kind === 'BLOCK' ? 'day.inWayBreak' : a.kind === 'WALK_IN' ? 'day.inWayWalkIn' : 'day.inWayBooking', { from: dateTimeIst(a.startsAt), to: timeIst(a.endsAt) })}
                 </Link>
               </li>

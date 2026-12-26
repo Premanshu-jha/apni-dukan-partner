@@ -16,6 +16,7 @@ import { messageWhen, previewMessageText } from './messageText'
 import { groupedHours } from './groupedHours'
 import { cameFrom } from '../shop/Register'
 import { longDate, shortClock } from '../dashboard/dashText'
+import { LineIcon } from '../../components/LineIcon'
 
 /** The offer in the list is this very one (a lost answer, then a second tap). */
 function sameOffer(o: OfferView, b: NewOfferBody): boolean {
@@ -207,7 +208,11 @@ export function NewOffer() {
                   <input type="checkbox" className="tick" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} />
                   <span className="flex-1">{serviceName(s.name)}</span>
                   <span className="text-sm text-muted">
-                    {rupees(s.pricePaise, s.priceIsFrom)} → <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
+                    {rupees(s.pricePaise, s.priceIsFrom)}{' '}
+                    <span className="inline-block align-middle">
+                      <LineIcon name="arrow" size={14} />
+                    </span>{' '}
+                    <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
                   </span>
                 </label>
               </li>
@@ -324,8 +329,12 @@ export function NewOffer() {
         </Card>
       ) : (
         <>
-          {problem && <p className="text-sm text-muted">{problem}</p>}
-          <Button variant={closedToday ? 'secondary' : undefined} busy={busy} disabled={problem !== null} onClick={() => run(false)}>
+          {problem && (
+            <p id="offer-problem" tabIndex={-1} className="rounded-lg text-sm text-muted">
+              {problem}
+            </p>
+          )}
+          <Button variant={closedToday ? 'secondary' : undefined} busy={busy} missing={problem === null ? null : 'offer-problem'} onClick={() => run(false)}>
             {t('offers.seePreview')}
           </Button>
         </>

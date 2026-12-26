@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useShop } from '../api/shop'
 import { useDashboardOn } from '../api/salon'
 import { AppHeader } from '../components/AppHeader'
@@ -45,13 +45,15 @@ export function Shell() {
   // Drawn again when the language changes, so tabsFor's words are in it
   const t = useT()
   const shop = useShop()
+  const { pathname } = useLocation()
   const dashboard = useDashboardOn(shop.type === 'SALON' && shop.myRole === 'OWNER')
   const tabs = tabsFor(shop.myRole, shop.type, dashboard)
   useNoteScreen()
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
       <AppHeader />
-      <ApprovalBar />
+      {/* Not on Today: its blue card says it */}
+      {pathname !== '/salon/day' && <ApprovalBar />}
       <LanguageOffer />
       <div className="flex flex-1 flex-col">
         <InTabShell value={true}>
@@ -93,25 +95,20 @@ export function Shell() {
 }
 
 /**
- * A salon submitted but not yet approved by the field team: said at the top of every tab and every salon screen past
- * registration, so the board, the walk-in button and the setup screens never look like a live salon's. Gone the
- * moment it is approved. Helpers and barbers of such a salon don't reach these screens (Home's "Waiting for approval").
+ * A salon sent but not yet approved: one quiet line at the top of every tab and every salon screen past registration,
+ * so the walk-in button and the setup screens never look like a live salon's. Not on a salon's Today, where the blue card
+ * says it (day/Today.tsx); a kirana's says what waits. Gone the moment it is approved. Helpers and barbers of such a
+ * salon don't reach these screens (Home's "Waiting for approval").
  */
 export function ApprovalBar() {
   const t = useT()
   const shop = useShop()
   if (shop.status !== 'PENDING_VISIT') return null
   return (
-    <section
-      aria-label={t('app.approvalWaiting')}
-      className="border-b-2 border-warn bg-warn/20 px-4 py-3 text-center"
-    >
-      <p className="font-display text-lg font-bold text-warn">
-        <span aria-hidden>⏳ </span>{t('app.approvalWaiting')}
-      </p>
-      <p className="text-sm text-ink">
-        {t(shop.type === 'KIRANA' ? 'app.approvalBodyKirana' : 'app.approvalBody', { name: shop.name })}
-      </p>
+    <section aria-label={t('app.approvalWaiting')} className="flex min-h-12 flex-wrap items-center justify-center gap-x-2 border-b border-warn/60 bg-warn/15 px-4 py-1 text-center text-[0.9375rem] font-semibold text-warn">
+      <LineIcon name="clock" size={20} />
+      <p>{t('app.approvalWaiting')}</p>
+      {shop.type === 'KIRANA' && <p className="w-full text-sm font-normal text-ink">{t('app.approvalBodyKirana', { name: shop.name })}</p>}
     </section>
   )
 }
@@ -161,7 +158,7 @@ function LanguageOffer() {
         <p className="text-xs text-muted">{t('language.hint')}</p>
         <button
           type="button"
-          className="min-h-11 shrink-0 px-2 text-sm text-link underline"
+          className="min-h-12 shrink-0 px-2 text-sm text-link underline"
           onClick={() => {
             void setLanguage(shown).then((ok) => ok && announceLanguageChosen())
             setOpen(false)

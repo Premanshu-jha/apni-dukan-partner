@@ -1,19 +1,29 @@
 import { CLOCK_OFFSET_MS, pinClock } from './clock'   // the fixed clock first, before anything reads the time
 import { test as base, expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import { FakeMap } from './fakeMap'
 import { MockApi, type Role } from './mockApi'
 
 /**
  * Every test gets its own fake backend, attached to the browser context, and fails if the page's
  * Content-Security-Policy blocked anything (`vite preview` sends the production headers, so the tests run under it).
  */
-export const test = base.extend<{ api: MockApi; cspClean: void; orangePlacement: void }>({
+export const test = base.extend<{ api: MockApi; map: FakeMap; cspClean: void; orangePlacement: void }>({
   api: async ({ context }, use) => {
-    // The page's clock is the test's: 11 am India time today (clock.ts)
+    // The page's clock is the test's: 11 am India time on the fixed day (clock.ts)
     await context.addInitScript(pinClock, CLOCK_OFFSET_MS)
     const api = new MockApi()
     await api.attach(context)
     await use(api)
   },
+  // Google's map, answered here on every test: nothing of it is fetched, and no key is needed
+  map: [
+    async ({ context }, use) => {
+      const map = new FakeMap()
+      await map.attach(context)
+      await use(map)
+    },
+    { auto: true },
+  ],
   cspClean: [
     async ({ context }, use) => {
       const blocked: string[] = []
@@ -45,7 +55,9 @@ export { expect }
 export async function expectOrangePlacement(page: Page, { soft = false }: { soft?: boolean } = {}) {
   if (page.isClosed() || !page.url().startsWith('http')) return
   const found = await page
-    .evaluate(() => {
+    .evaluate(async () => {
+      // A button on its way from orange to outlined (150 ms) counts as what it becomes
+      await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})))
       const onTop = (el: Element) => {
         const r = el.getBoundingClientRect()
         if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false
@@ -122,6 +134,12 @@ export async function atSalon(page: Page, context: BrowserContext, api: MockApi,
   api.approvedSalon(role)
   await page.goto('/salon/day')
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+}
+
+/** A button tapped too early isn't grey: what it still needs is marked and gets the focus, and a line says so. */
+export async function asksFirst(page: Page, button: Locator) {
+  await button.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Do this first.' })).toBeVisible()
 }
 
 /** A tiny real JPEG, for the photo pickers. */
@@ -261,3 +279,6 @@ export async function recordVideo(page: Page, seconds = 30, { opened = false } =
   await recorder.getByRole('button', { name: 'Keep this video' }).click()
   await expect(recorder).toBeHidden()
 }
+
+/** After the pin is placed: "Is this your door?", asked every time before it can be saved. */
+export const myDoor = (page: Page) => page.getByRole('button', { name: 'Yes, this is my door' }).click()

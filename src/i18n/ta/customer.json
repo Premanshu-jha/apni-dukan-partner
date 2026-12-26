@@ -1,0 +1,21 @@
+{
+  "directions": "வழி",
+  "share": "பகிர்",
+  "customersLine": "கஸ்டமர்கள் சொல்வது: {tags}",
+  "seeAllServices": "எல்லா {count} சர்வீஸ்களையும் பாருங்கள்",
+  "addressPhone": "முகவரி, ஃபோன்",
+  "phone": "சலூன் நம்பர்",
+  "salonSays": "சலூன் சொல்வது",
+  "whoWorks": "இங்கே வேலை செய்பவர்கள்",
+  "woman": "பெண்",
+  "seeWork": "எல்லா {count} ஃபோட்டோக்களையும் பாருங்கள்",
+  "save": "சேமி",
+  "openTill": "{time} வரை திறந்திருக்கும்",
+  "branchOf": "{count} கிளைகள்",
+  "services": "சர்வீஸ்கள்",
+  "openingHours": "திறந்திருக்கும் நேரம்",
+  "closed": "மூடியிருக்கும்",
+  "photosOf": "{salon} ஃபோட்டோக்கள்",
+  "photoOutside": "{total} ஃபோட்டோக்களில் {n}, வெளியே",
+  "photoInside": "{total} ஃபோட்டோக்களில் {n}, உள்ளே"
+}

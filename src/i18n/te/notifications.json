@@ -60,5 +60,15 @@
   "typeSALON_LEAVE_LAPSED": "సెలవు రిక్వెస్ట్‌కి జవాబు రాలేదు",
   "typeSUBSCRIPTION_NEW_PLANS": "కొత్త ప్లాన్లు",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest మీ AutoPay ఆపింది",
-  "typeSHOP_LEVEL_CHANGED": "మీ సెలూన్ లెవెల్ మారింది"
+  "typeSHOP_LEVEL_CHANGED": "మీ సెలూన్ లెవెల్ మారింది",
+  "typeSALON_CANT_FIND": "ఒక కస్టమర్‌కి మీ సెలూన్ కనిపించడం లేదు",
+  "typeSALON_PRICE_ASKED": "ఈ ధర సరైనదేనా?",
+  "typeSALON_PRICE_SETTLED": "మీ ధరలను చూశాం",
+  "typeSALON_PRICE_GROUP_MOVED": "మీ ధరల గ్రూప్ మారింది",
+  "typeSALON_NUMBER_OFF": "మీ నంబర్ మీ సెలూన్ పేజీ నుంచి తీసేశాం",
+  "typeSHOP_BRAND_CHANGED": "మీ సెలూన్ బ్రాండ్",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "మీరు తీసేసిన ఒక ఫోటో",
+  "typeSALON_LANDMARK_OFF": "“మా దగ్గరికి ఎలా రావాలి”ని మీ పేజీ నుండి తీసేశాం",
+  "typeSALON_SHOWN_AS_WOMAN": "మీ పేరు కింద కస్టమర్లకు “మహిళ” అని కనిపిస్తుంది",
+  "typeSALON_PHOTO_TAKEN_OFF": "మీ సెలూన్ ఫోటో ఒకటి తీసేశాం"
 }

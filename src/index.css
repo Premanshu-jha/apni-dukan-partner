@@ -78,6 +78,77 @@ body {
   outline-offset: 2px;
 }
 
+/* A title that takes the focus (a sheet's, a screen's) is read out, not ringed */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* Sunlight: everything that can be tapped has the strong edge (3:1), whatever line its screen gave it */
+:is(button, a, label).border-line {
+  border-color: var(--color-edge);
+}
+
+/* A button was tapped too early: this is what it still needs (components/ui.tsx, Button's `missing`) */
+[data-asked] {
+  outline: 2px solid var(--color-warn);
+  outline-offset: 3px;
+}
+
+/* The busy sign on the orange button: navy, so it is seen */
+.bg-action .animate-spin {
+  border-color: rgb(10 31 68 / 0.25);
+  border-top-color: var(--color-action-ink);
+}
+
+/* Telugu's and Devanagari's letters need more room: nothing under 13 px, small text 15 px, the tabs' words a little bolder */
+:is(:lang(te), :lang(hi), :lang(mr)) :is(.text-xs, .text-\[11px\], .text-\[13px\]) {
+  font-size: 0.8125rem;
+}
+:is(:lang(te), :lang(hi), :lang(mr)) .text-sm {
+  font-size: 0.9375rem;
+}
+:is(:lang(te), :lang(hi), :lang(mr)) nav .text-xs {
+  font-weight: 500;
+}
+
+@layer components {
+  /* A screen's title: whole; with large text or a long language it takes a second line, cut only after that */
+  .page-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: 1.3;
+  }
+  :is(:lang(ta), :lang(kn), :lang(mr)) .page-title {
+    font-size: 1.0625rem;
+  }
+  /* The kinds of salon: three across; Tamil's "Unisex Salon" needs two across */
+  .kind-tile {
+    flex: 1 1 6.2rem;
+  }
+  :lang(ta) .kind-tile {
+    flex-basis: 9rem;
+  }
+  /* The one blue card of a screen, for what matters most (as the customer's booking ticket). On it only white or ink. */
+  .ticket {
+    border: 1px solid rgb(90 123 181 / 0.6);
+    background: linear-gradient(165deg, var(--color-brand-deep), #15305f 62%, #0f2752);
+    color: #ffffff;
+  }
+  /* Where a photo is missing: the first letter stands on this, never a grey box */
+  .band {
+    background: linear-gradient(180deg, var(--color-brand-deep), #15305f);
+    color: #ffffff;
+  }
+  /* A row's picture (components/ui.tsx RowIcon) */
+  .row-icon {
+    background: var(--color-brand-deep);
+    color: #ffffff;
+  }
+}
+
 /* Every tick box in the app: the real checkbox (keyboard and screen readers as always), drawn in our colours, 24 px. Navy
    with a clear edge when empty; the brand's blue with a navy tick when ticked. In forced colours the phone draws its own. */
 @layer components {

@@ -5,6 +5,8 @@ import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
 import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
+import { SalonPageMock } from './pageMock'
+import { PriceGroups } from './priceGroupMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -159,9 +161,14 @@ export const CATALOG = [
   { name: 'Clean shave', durationMinutes: 20, returnAfterDays: 7 },
   { name: 'Hair wash', durationMinutes: 15, returnAfterDays: 0 },
   { name: 'Facial', durationMinutes: 45, returnAfterDays: 30 },
+  // Those a price group counts and the list has since price groups ("Women's haircut" is in it too)
+  { name: 'Eyebrow threading', durationMinutes: 15, returnAfterDays: 14 },
+  { name: 'Face clean-up', durationMinutes: 30, returnAfterDays: 21 },
+  { name: 'Body massage, 60 minutes', durationMinutes: 60, returnAfterDays: 30 },
   // Part B's four (priceIsFrom); the backend orders the list by the salon's kind
   { name: 'Make-up', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
   { name: 'Bridal make-up', durationMinutes: 180, returnAfterDays: 0, priceIsFrom: true },
+  { name: 'Bridal trial', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: false },
   { name: 'Mehendi', durationMinutes: 60, returnAfterDays: 0, priceIsFrom: true },
   { name: 'Saree draping', durationMinutes: 30, returnAfterDays: 0, priceIsFrom: false },
 ]
@@ -601,7 +608,7 @@ export class MockApi {
   /** GET /salon/day answers 503 this many times. */
   dayDown = 0
   /** Each seq given out by GET /salon/day, with the board that answer showed (see the day board). */
-  daySeqs = new Map<string, { date: string; setupVersion: number; who: string; board: Map<string, string> }>()
+  daySeqs = new Map<string, { date: string; setupVersion: number; who: string; board: Map<string, string>; lost?: string }>()
   private seqN = 0
   /** Each `since` answer: the ids changed and removed, or full (the whole day came back). */
   deltas: { since: string; changed?: string[]; removed?: string[]; full?: boolean }[] = []
@@ -740,19 +747,28 @@ export class MockApi {
   }
 
   /**
-   * ShopService.pickLevel on create and PATCH: an ordinary level is the salon's at once (a waiting ask is taken back,
-   * the names cleared); a brand level waits for our team with both names (400 naming the one missing). A kirana's: ignored.
+   * ShopService.pickLevel on create and PATCH. Without a level (the app since price groups): the brand's and the branch's
+   * names ask for a brand, kept inside as the level CITY_BRAND; a blank brandName says the salon is of none. 400 naming the
+   * name that is missing. A level still works, for older apps. A kirana's: ignored.
    */
   private levelChange(body: Json): Json | { error: Json } {
-    if (body.level === undefined) return {}
-    const brand = body.level === 'CITY_BRAND' || body.level === 'BIG_BRAND'
-    if (!['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND'].includes(String(body.level))) return { error: { level: 'must be one of NEIGHBOURHOOD, PREMIUM, CITY_BRAND, BIG_BRAND' } }
-    if (!brand) return { level: body.level, levelRequested: null, brandName: null, branchName: null }
-    const name = typeof body.brandName === 'string' ? body.brandName.trim() : ''
-    const branch = typeof body.branchName === 'string' ? body.branchName.trim() : ''
+    const now: Json = this.shop ?? {}
+    const isBrand = (l: unknown) => l === 'CITY_BRAND' || l === 'BIG_BRAND'
+    if (body.level != null && !['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND'].includes(String(body.level))) return { error: { level: 'must be one of NEIGHBOURHOOD, PREMIUM, CITY_BRAND, BIG_BRAND' } }
+    if (body.level == null && typeof body.brandName === 'string' && !body.brandName.trim()) {
+      return { ...(isBrand(now.level) ? { level: null } : {}), levelRequested: null, brandName: null, branchName: null }
+    }
+    const asksBrand = body.level == null && body.brandName != null && !isBrand(now.level) && !now.levelRequested
+    const wanted = body.level ?? (asksBrand ? 'CITY_BRAND' : null)
+    const level = wanted ?? now.levelRequested ?? now.level ?? null
+    if (level === null || (body.level == null && body.brandName == null && body.branchName == null)) return {}
+    if (!isBrand(level)) return wanted ? { level, levelRequested: null, brandName: null, branchName: null } : {}
+    const text = (typed: unknown, had: unknown) => String(typed ?? had ?? '').trim()
+    const name = text(body.brandName, now.brandName)
+    const branch = text(body.branchName, now.branchName)
     if (name.length < 2 || name.length > 60) return { error: { brandName: 'needed with a brand level' } }
     if (branch.length < 2 || branch.length > 60) return { error: { branchName: 'needed with a brand level' } }
-    return { levelRequested: body.level, brandName: name, branchName: branch }
+    return { levelRequested: level === now.level ? null : level, brandName: name, branchName: branch }
   }
 
   private editLocked(): boolean {
@@ -1350,6 +1366,9 @@ export class MockApi {
       whatsAppReminderAt:
         a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
+    // The customer chose somebody shown as "Woman" (AppointmentView.choseWoman)
+    if (!this.beforeWomanChosen) out.choseWoman = a.choseWoman === true
+    else delete out.choseWoman
     delete out.code
     delete out.createdBy
     delete out.reassignedFrom
@@ -1357,6 +1376,11 @@ export class MockApi {
     delete out.key
     return out
   }
+
+  /** A backend from before a woman could be chosen: no such fields */
+  beforeWomanChosen = false
+  /** What was sent to give a booking to somebody else */
+  given: Json[] = []
 
   /** What holds a barber's time (the backend's HOLDING): CONFIRMED, IN_SERVICE, BLOCKED. */
   holdsBetween(staffId: unknown, from: number, to: number, except?: Json): Json[] {
@@ -1487,6 +1511,53 @@ export class MockApi {
     return { oldPricePaise: old, newPricePaise: body.pricePaise, ...details }
   }
 
+  // ---------- "I can't find the salon" (backend CantFind, CantFindMessage) ----------
+  /** What customers sent, by booking: for the time it had then. `free`: this customer's one miss in 90 days is still unused. */
+  lost = new Map<string, { startsAt: string; first: number; last: number; seenAt: number | null; answer: 'COMING_OUT' | 'WILL_CALL' | null; by: { id: string; name: string | null } | null; free: boolean }>()
+  /** Each "seen" that got through. */
+  sawLost: string[] = []
+
+  /** The customer taps it (again: `last` moves on, and it isn't seen any more). */
+  sendLost(id: string, over: { at?: number; free?: boolean } = {}) {
+    const a = this.appointments.find((x) => x.id === id)!
+    const at = over.at ?? Date.now()
+    const before = this.lost.get(id)
+    if (before && before.startsAt === a.startsAt) Object.assign(before, { last: at, seenAt: null })
+    else this.lost.set(id, { startsAt: a.startsAt as string, first: at, last: at, seenAt: null, answer: null, by: null, free: over.free ?? true })
+  }
+  /** Somebody else at the salon answers. */
+  answerLost(id: string, answer: 'COMING_OUT' | 'WILL_CALL', name: string | null = 'Suresh') {
+    Object.assign(this.lost.get(id)!, { answer, by: { id: 'another', name }, seenAt: Date.now() })
+  }
+  private keptUntil = (a: Json) => Date.parse(a.startsAt as string) + 10 * 60_000
+  private lostFor(a: Json) {
+    const m = this.lost.get(a.id as string)
+    return m && m.startsAt === a.startsAt ? m : null
+  }
+  private lostCard(a: Json): Json {
+    const m = this.lostFor(a)!
+    const ownerOrHelper = this.role !== 'BARBER'
+    const waits = a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a)
+    return {
+      appointmentId: a.id, customerName: a.customerName ?? 'Customer', customerPhone: ownerOrHelper ? a.customerPhone : null,
+      services: (a.services as Json[]).map((x) => x.name), startsAt: a.startsAt, keptUntil: new Date(this.keptUntil(a)).toISOString(), sentAt: new Date(m.last).toISOString(),
+      state: m.answer ?? (waits ? 'WAITING' : 'NOBODY_ANSWERED'), answeredBy: m.by?.name ?? null, answeredByMe: m.by?.id === this.user.id,
+      canCall: ownerOrHelper, countsAsMissed: !(m.answer === null && m.first + 3 * 60_000 <= this.keptUntil(a) && m.free),
+    }
+  }
+  /** On today only: waiting or missed bookings at the time it was sent for; an answered one until the kept time ends; a barber his own. */
+  private lostCards(date: string): Json[] {
+    if (date !== todayIst()) return []
+    return this.appointments
+      .filter((a) => {
+        const m = this.lostFor(a)
+        if (!m || !['CONFIRMED', 'NO_SHOW'].includes(a.status as string) || (this.role === 'BARBER' && a.staffId !== this.myStaffId)) return false
+        return m.answer === null || (a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a))
+      })
+      .sort((x, y) => this.lostFor(x)!.first - this.lostFor(y)!.first)
+      .map((a) => this.lostCard(a))
+  }
+
   private seesAll() {
     return this.role !== 'BARBER' || this.walkIns
   }
@@ -1529,7 +1600,6 @@ export class MockApi {
     }
     const fail = (status: number, code: string, message: string, details: Json = {}) => ok(status, { code, message, details })
 
-    if (p.startsWith('/tiles/')) return route.fulfill({ status: 404, body: '' })
     // The saved salon video's (fake R2) link: a real little video, or 404 when it "ran out"
     if (p === '/video.mp4') {
       if (this.videoBroken) return route.fulfill({ status: 404, headers: this.cors(), body: '' })
@@ -2005,6 +2075,7 @@ export class MockApi {
       const lv = salonNew ? this.levelChange(body) : {}
       if ('error' in lv) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', lv.error as Json)
       const { level: _l, brandName: _b, branchName: _br, category: _c, staffCount: _s, ...plain } = body
+      this.page.number = null   // nobody has said yet which number customers can call
       this.insidePhotoIds = []
       this.photoStates = {}
       this.shop = MockApi.shopOf({ ...plain, ...(salonNew ? { category: body.category ?? null, staffCount: body.staffCount ?? null, ...lv } : {}), status: 'DRAFT', myRole: 'OWNER', type: body.type ?? 'KIRANA', ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null, registrationDocType: null, registrationDocFileId: null, registrationDocCheckedAt: null, licenceCheck: null, licenceCheckReason: null, licenceValidUntil: null, gstin: body.type === 'SALON' || !body.gstin ? null : String(body.gstin).toUpperCase(), udyamNumber: null, version: 0 })
@@ -2066,7 +2137,7 @@ export class MockApi {
       ]
       const photos = rows.map((r) => {
         const st = this.photoStateOf(r.id)
-        return { ...r, url: `${API}/blob.png`, state: st.state, reasons: st.state === 'SENT_BACK' ? st.reasons : [] }
+        return { ...r, url: this.page.pictures.get(r.id) ?? `${API}/blob.png`, state: st.state, reasons: st.state === 'SENT_BACK' ? st.reasons : [] }
       })
       return ok(200, { photos, waiting: photos.some((x) => x.state === 'CHECKING'), sentBack: photos.filter((x) => x.state === 'SENT_BACK').length })
     }
@@ -2084,7 +2155,10 @@ export class MockApi {
         if (!salon) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'only a salon has inside photos' })
         const ids = body.insidePhotoFileIds as string[]
         const everApproved = this.shop.addressLocked === true
-        if (ids.length > 6 || (everApproved && ids.length < 2)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: everApproved ? '2 to 6 photos' : 'at most 6 photos' })
+        // ShopService.insidePhotos: 1 to 3; one from before that limit keeps what it has (as many as now, never more)
+        const field = (words: string) => fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: words })
+        if (everApproved && ids.length < 1) return field('at least 1 photo of the inside')
+        if (ids.length > 3 && ids.length > this.insidePhotoIds.length) return field('at most 3 photos of the inside')
         const front = body.shopPhotoFileId ?? this.shop.shopPhotoFileId
         if (new Set(ids).size !== ids.length || ids.includes(front)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each photo once, and not the front photo again' })
         if (ids.some((id) => !this.files.find((f) => f.id === id && f.purpose === 'SHOP_PHOTO'))) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each must be a photo uploaded with purpose SHOP_PHOTO' })
@@ -2249,8 +2323,8 @@ export class MockApi {
       if (salon) {
         const again = this.allPhotoIds().filter((id) => this.photoStateOf(id).state === 'SENT_BACK')
         if (again.length) return fail(409, 'PHOTOS_REQUIRED', 'Take the photos we sent back again first.', { photoIds: again })
-        if (this.shop.category && this.insidePhotoIds.length < 2) {
-          return fail(409, 'PHOTOS_REQUIRED', 'Add 2 photos of the inside of your salon first.', { insidePhotoFileIds: `add ${2 - this.insidePhotoIds.length} more` })
+        if (this.shop.category && this.insidePhotoIds.length < 1) {
+          return fail(409, 'PHOTOS_REQUIRED', 'Add a photo of the inside of your salon first.', { insidePhotoFileIds: 'add 1 more' })
         }
       }
       if (!salon) {
@@ -2270,9 +2344,8 @@ export class MockApi {
         const missing: Json = {}
         if (!this.services.some((s) => s.active)) missing.services = 'add the services the salon offers'
         if (!this.hours.length) missing.hours = "set the salon's opening hours"
-        if (this.shop.category && !this.shop.level && !this.shop.levelRequested) missing.level = "pick the salon's level"
         if (Object.keys(missing).length) {
-          return fail(409, 'REGISTRATION_INCOMPLETE', missing.services || missing.hours ? "Add the salon's services and its opening hours first." : "Pick your salon's level first.", missing)
+          return fail(409, 'REGISTRATION_INCOMPLETE', "Add the salon's services and its opening hours first.", missing)
         }
       }
       this.shop = { ...this.shop, status: 'PENDING_VISIT', statusReason: null, statusReasonCodes: [], version: (this.shop.version as number) + 1 }
@@ -2507,6 +2580,7 @@ export class MockApi {
     if (p === '/files' && method === 'POST') {
       if (!contentType?.startsWith('multipart/form-data')) return fail(400, 'VALIDATION_FAILED', 'Send a file.')
       // The salon's registration document is the owner's (FileService.requireOwnerFor)
+      if (url.searchParams.get('purpose') === 'WORK_PHOTO' && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can add these photos.')
       if (url.searchParams.get('purpose') === 'REG_DOC' && this.role !== 'OWNER') {
         return fail(403, 'OWNER_ONLY', 'Only the shop owner can add or open the registration document.')
       }
@@ -2517,7 +2591,7 @@ export class MockApi {
     if (/^\/files\/[^/]+\/link$/.test(p)) {
       // A video plays from its own (fake R2) link; photos show the same little image
       const video = p.split('/')[2].startsWith('fv')
-      return ok(200, { url: video ? `${API}/video.mp4` : `${API}/blob.png`, expiresAt: minutesFromNow(5) })
+      return ok(200, { url: video ? `${API}/video.mp4` : (this.page.pictures.get(p.split('/')[2]) ?? `${API}/blob.png`), expiresAt: minutesFromNow(5) })
     }
 
     // ---------- the salon: every call needs a salon ----------
@@ -2531,6 +2605,10 @@ export class MockApi {
     const notAllowed = () => fail(403, 'NOT_ALLOWED', "You can't do this.")
 
     if (p === '/salon/services' && method === 'GET') return ok(200, this.services)
+    const price = this.priceGroups.call(method, p, body as Json | undefined, this.role)
+    if (price) return price.error ? fail(price.status, ...price.error) : ok(price.status, price.body)
+    const page = this.page.call(method, p, body as Json | undefined, this.role)
+    if (page) return page.error ? ok(page.status, { code: page.error[0], message: page.error[1], details: page.error[2] ?? {} }, page.headers) : ok(page.status, page.body)
     if (p === '/salon/service-catalog' && method === 'GET') return ok(200, CATALOG)
     if (p === '/salon/services/batch' && method === 'POST') {
       if (!owner) return ownerOnly()
@@ -2562,6 +2640,7 @@ export class MockApi {
       const next = Math.max(-1, ...this.services.map((s) => s.sortOrder as number)) + 1
       const added = list.map((s, i) => ({ id: `v${++this.n}`, active: true, sortOrder: next + i, version: 0, priceIsFrom: false, returnAfterDays: 14, ...s }))
       this.services.push(...added)
+      this.priceGroups.changed()
       return ok(201, added)
     }
     if (p === '/salon/hours' && method === 'GET') return ok(200, { version: hoursVersion(this.hours), days: this.hours })
@@ -2836,6 +2915,7 @@ export class MockApi {
       const { priceChecked: _c, ...fields } = body
       const s = { id: `v${++this.n}`, active: true, sortOrder: 0, version: 0, priceIsFrom: false, returnAfterDays: 14, ...fields }
       this.services.push(s)
+      this.priceGroups.changed()
       return ok(201, s)
     }
     const svc = p.match(/^\/salon\/services\/([^/]+)$/)
@@ -2847,6 +2927,7 @@ export class MockApi {
       if (asked) return fail(409, 'PRICE_UNDER_HALF', 'This price is under half of the earlier one.', asked)
       const { version: _v, priceChecked: _c, ...change } = body
       Object.assign(s, change, { version: (s.version as number) + 1 })
+      this.priceGroups.changed()
       return ok(200, s)
     }
     // Barbers' sign-in phones are for the owner only (SalonSetupService)
@@ -3032,6 +3113,8 @@ export class MockApi {
         .map((s) => ({
           staffId: s.id,
           name: s.name,
+          // SalonSetups: customers see "Woman" under this name now
+          ...(!this.beforeWomanChosen && { woman: this.page.isWoman(s.id) }),
           hours: [{ start: '10:00', end: '20:00' }],
           appointments: this.appointments.filter((a) => a.staffId === s.id && onDay(a)).sort(byStart).map((a) => this.view(a)),
         }))
@@ -3041,7 +3124,8 @@ export class MockApi {
       const seq = `q${++this.seqN}-${date}`
       // The cursor carries its date, the setup, who asked and what that answer showed (the real one: transaction
       // numbers and the time; the outcome is the same: what changed on this board since)
-      const cursor = { date, setupVersion, who: this.who(), board }
+      const cantFind = this.lostCards(date)
+      const cursor = { date, setupVersion, who: this.who(), board, lost: JSON.stringify(cantFind) }
       this.daySeqs.set(seq, cursor)
       const since = url.searchParams.get('since')
       if (since !== null) {
@@ -3054,15 +3138,15 @@ export class MockApi {
             .filter((a) => before.board.get(a.id as string) !== JSON.stringify(a))
           const removed = [...before.board.keys()].filter((id) => !board.has(id))
           this.deltas.push({ since, changed: changed.map((a) => a.id as string), removed })
-          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, ...this.walkInRight(), full: false, seq, setupVersion, changed, removed })
+          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, ...this.walkInRight(), full: false, seq, setupVersion, changed, removed, cantFind: changed.length + removed.length === 0 && before.lost === cursor.lost ? null : cantFind })
         }
         this.wholeDayNext = false
         this.deltas.push({ since, full: true })
-        return ok(200, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null })
+        return ok(200, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null, cantFind })
       }
-      const view = { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null }
+      const view = { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null, cantFind }
       // The tag is about the board, not the seq (the same board answers 304 while nothing changed)
-      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight() }))
+      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), cantFind }))
     }
     if (p === '/salon/upcoming' && url.searchParams.has('since')) {
       // SalonDayService.upcomingChanges: the whole list (all its pages) as this caller sees it, compared with what the
@@ -3156,6 +3240,33 @@ export class MockApi {
       return ok(200, { from, to, counts: first ? counts : null, completedPaise: first ? completedPaise : null, appointments: shown.map((a) => this.view(a)), truncated: next !== null, next })
     }
 
+    const lost = p.match(/^\/salon\/appointments\/([^/]+)\/cant-find\/(seen|answer)$/)
+    if (lost) {
+      if (lost[2] === 'answer' && !['COMING_OUT', 'WILL_CALL'].includes(body?.answer)) return fail(400, 'MALFORMED_JSON', "The request body can't be read.")
+      if (lost[2] === 'answer' && body.answer === 'WILL_CALL' && this.role === 'BARBER') return notAllowed()
+      const a = this.appointments.find((x) => x.id === lost[1])
+      if (!a || a.kind === 'BLOCK') return fail(404, 'NOT_FOUND', 'No such appointment.')
+      if (this.role === 'BARBER' && a.staffId !== this.myStaffId) {
+        return a.reassignedFrom === this.myStaffId ? fail(409, 'WRONG_STATUS', 'It was given to someone else. Reload.', { reason: 'REASSIGNED' }) : fail(404, 'NOT_FOUND', 'No such appointment.')
+      }
+      const m = this.lostFor(a)
+      const open = a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a)
+      if (lost[2] === 'seen') {
+        this.sawLost.push(lost[1])
+        if (m && open && m.seenAt === null) m.seenAt = Date.now()
+        return ok(204)
+      }
+      if (m?.answer) {
+        if (m.answer !== body.answer || m.by?.id !== this.user.id) return fail(409, 'ALREADY_ANSWERED', 'Somebody else has answered.', { answer: m.answer, ...(m.by?.name ? { answeredBy: m.by.name } : {}) })
+        return ok(200, this.lostCard(a))
+      }
+      if (a.status !== 'CONFIRMED') return fail(409, 'WRONG_STATUS', `It is ${a.status} now. Reload.`, { reason: 'CHANGED', status: a.status })
+      if (!open) return fail(409, 'WRONG_STATUS', 'The time was kept until then.', { reason: 'HELD_OVER', heldUntil: new Date(this.keptUntil(a)).toISOString() })
+      if (!m) return fail(409, 'WRONG_STATUS', 'Nothing was sent for this time.', { reason: 'NOT_ASKED' })
+      Object.assign(m, { answer: body.answer, by: { id: this.user.id, name: this.user.name }, seenAt: m.seenAt ?? Date.now() })
+      return ok(200, this.lostCard(a))
+    }
+
     const act = p.match(/^\/salon\/appointments\/([^/]+)\/(start|finish|no-show|undo-no-show|reassign|cancel)$/)
     if (act) {
       const a = this.appointments.find((x) => x.id === act[1])
@@ -3230,9 +3341,18 @@ export class MockApi {
         if (a.status !== 'CONFIRMED' && !inChairWalkIn) return changed()
         const target = this.staff.find((s) => s.id === body.staffId)
         if (!target || !target.active) return fail(404, 'STAFF_NOT_FOUND', 'No such barber.')
+        const known = this.beforeWomanChosen ? ['staffId'] : ['staffId', 'customerSaidYes']
+        const extra = Object.keys(body).find((k) => !known.includes(k))
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra })
+        this.given.push(body)
+        if (a.staffId === body.staffId) return ok(200, this.view(a))
         const needs = (a.services as { serviceId: string }[]).map((s) => s.serviceId)
         if (!needs.every((id) => (target.serviceIds as string[]).includes(id))) {
           return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { staffId: "this barber doesn't do all of its services" })
+        }
+        // SalonDayService.reassign: looked at as it is now, before whether he is free
+        if (!this.beforeWomanChosen && a.choseWoman === true && !this.page.isWoman(target.id) && target.id !== a.requestedStaffId && body.customerSaidYes !== true) {
+          return fail(409, 'ASK_CUSTOMER_FIRST', `This customer chose a woman. Ask them before you give the booking to ${target.name}. If your app doesn't ask you about it, update it first.`)
         }
         let from = start
         let to = Date.parse(a.endsAt as string)
@@ -3554,7 +3674,7 @@ export class MockApi {
    */
   /** The salon's setup counter: barbers, their hours and services, services, settings, who works there or may add walk-ins. */
   private setupVersion(): number {
-    const now = JSON.stringify([this.staff, this.services, this.settings, this.members])
+    const now = JSON.stringify([this.page.women.hidden ? [] : this.page.women.ids, this.staff, this.services, this.settings, this.members])
     if (this.setups[this.setups.length - 1] !== now) this.setups.push(now)
     return this.setups.length
   }
@@ -3563,6 +3683,20 @@ export class MockApi {
   markNoShows() {
     for (const a of this.appointments) if (a.kind !== 'BLOCK' && a.status === 'CONFIRMED' && Date.now() >= Date.parse(a.startsAt as string) + 10 * 60_000) a.status = 'NO_SHOW'
   }
+
+  /** What the salon's prices say (e2e/priceGroupMock.ts). */
+  readonly priceGroups: PriceGroups = new PriceGroups(() => this.services as never, () => this.shop)
+  /** The salon's page, its work photos and the number customers can call. */
+  readonly page: SalonPageMock = new SalonPageMock({
+    shop: () => this.shop,
+    services: () => this.services as never,
+    staff: () => this.staff as never,
+    phone: () => this.user.phone,
+    files: () => this.files,
+    inside: () => this.insidePhotoIds,
+    hours: () => this.hours as never,
+    group: () => this.priceGroups.view().now,
+  })
 
   /** A server from before "Came late": it refuses `lateBookingId`. */
   beforeCameLate = false

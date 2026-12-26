@@ -21,83 +21,98 @@ export interface StoredPhoto {
   upAt: number | null
 }
 
-const DB = 'clozest-partner-photos'
+/** What the shelf needs to know of a photo; the rest is its owner's business. */
+interface Kept {
+  key: string
+  userId: string
+  shopId: string | null
+  blob: Blob
+}
+
+/** A shelf of photos on this phone, in a database of its own. */
+export function photoShelf<T extends Kept>(name: string) {
+  const memory = new Map<string, T>()
+  let line: Promise<unknown> = Promise.resolve()
+  let opening: Promise<IDBDatabase | null> | null = null
+
+  function open(): Promise<IDBDatabase | null> {
+    opening ??= new Promise((resolve) => {
+      try {
+        const request = indexedDB.open(name, 1)
+        request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'key' })
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => resolve(null)
+        request.onblocked = () => resolve(null)
+      } catch {
+        resolve(null)
+      }
+    })
+    return opening
+  }
+
+  async function run<R>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<R>): Promise<R | undefined> {
+    const db = await open()
+    if (!db) return undefined
+    return new Promise((resolve) => {
+      try {
+        const request = work(db.transaction(STORE, mode).objectStore(STORE))
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => resolve(undefined)
+      } catch {
+        resolve(undefined)
+      }
+    })
+  }
+
+  function queue<R>(work: () => Promise<R>): Promise<R> {
+    const next = line.catch(() => undefined).then(work)
+    line = next
+    return next
+  }
+
+  return {
+    /** Keeps (or updates) one photo. */
+    keep(photo: T): Promise<void> {
+      memory.set(photo.key, photo)
+      return queue(async () => {
+        await run('readwrite', (s) => s.put(photo))
+      })
+    },
+    /** Everything kept for this person and this salon; what belongs to someone else, or to another salon, is deleted on the way. */
+    load(userId: string, shopId: string): Promise<T[]> {
+      return queue(async () => {
+        const stored = (await run<T[]>('readonly', (s) => s.getAll())) ?? []
+        const all = new Map<string, T>()
+        for (const p of stored) if (p && typeof p.key === 'string' && p.blob instanceof Blob) all.set(p.key, p)
+        for (const p of memory.values()) all.set(p.key, p)
+        for (const p of all.values()) {
+          if (p.userId === userId && p.shopId === shopId) continue
+          memory.delete(p.key)
+          await run('readwrite', (s) => s.delete(p.key))
+          all.delete(p.key)
+        }
+        return [...all.values()]
+      })
+    },
+    drop(key: string): Promise<void> {
+      memory.delete(key)
+      return queue(async () => {
+        await run('readwrite', (s) => s.delete(key))
+      })
+    },
+    /** Signed out: nothing of theirs stays on a shared phone. */
+    dropAll(): Promise<void> {
+      memory.clear()
+      return queue(async () => {
+        await run('readwrite', (s) => s.clear())
+      })
+    },
+  }
+}
+
 const STORE = 'photos'
-const memory = new Map<string, StoredPhoto>()
-let line: Promise<unknown> = Promise.resolve()
-let opening: Promise<IDBDatabase | null> | null = null
-
-function open(): Promise<IDBDatabase | null> {
-  opening ??= new Promise((resolve) => {
-    try {
-      const request = indexedDB.open(DB, 1)
-      request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'key' })
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => resolve(null)
-      request.onblocked = () => resolve(null)
-    } catch {
-      resolve(null)
-    }
-  })
-  return opening
-}
-
-async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T | undefined> {
-  const db = await open()
-  if (!db) return undefined
-  return new Promise((resolve) => {
-    try {
-      const request = work(db.transaction(STORE, mode).objectStore(STORE))
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => resolve(undefined)
-    } catch {
-      resolve(undefined)
-    }
-  })
-}
-
-function queue<T>(work: () => Promise<T>): Promise<T> {
-  const next = line.catch(() => undefined).then(work)
-  line = next
-  return next
-}
-
-/** Keeps (or updates) one photo. */
-export function keepPhoto(photo: StoredPhoto): Promise<void> {
-  memory.set(photo.key, photo)
-  return queue(async () => {
-    await run('readwrite', (s) => s.put(photo))
-  })
-}
-
-/** Everything kept for this person and this salon; what belongs to someone else, or to another salon, is deleted on the way. */
-export function loadPhotos(userId: string, shopId: string): Promise<StoredPhoto[]> {
-  return queue(async () => {
-    const stored = (await run<StoredPhoto[]>('readonly', (s) => s.getAll())) ?? []
-    const all = new Map<string, StoredPhoto>()
-    for (const p of stored) if (p && typeof p.key === 'string' && p.blob instanceof Blob) all.set(p.key, p)
-    for (const p of memory.values()) all.set(p.key, p)
-    for (const p of all.values()) {
-      if (p.userId === userId && p.shopId === shopId) continue
-      memory.delete(p.key)
-      await run('readwrite', (s) => s.delete(p.key))
-      all.delete(p.key)
-    }
-    return [...all.values()]
-  })
-}
-
-export function dropPhoto(key: string): Promise<void> {
-  memory.delete(key)
-  return queue(async () => {
-    await run('readwrite', (s) => s.delete(key))
-  })
-}
-
-/** Signed out: nothing of theirs stays on a shared phone. */
-export function dropAllPhotos(): Promise<void> {
-  memory.clear()
-  return queue(async () => {
-    await run('readwrite', (s) => s.clear())
-  })
-}
+const signUp = photoShelf<StoredPhoto>('clozest-partner-photos')
+export const keepPhoto = signUp.keep
+export const loadPhotos = signUp.load
+export const dropPhoto = signUp.drop
+export const dropAllPhotos = signUp.dropAll

@@ -137,7 +137,7 @@ export const shopApi = {
     api<Shop>('PATCH', `${S}/me`, { body: { version, ...details } }),
   /**
    * Set the owner's photo, the front and a salon's inside photos (owner): a field left out stays. insidePhotoFileIds is
-   * the whole list in order (at most 6; a live salon keeps 2 to 6). fromCamera: the ids among these taken with the app's
+   * the whole list in order (1 to 3; a salon that had more keeps them, but adds none: features/shop/insidePhotos). fromCamera: the ids among these taken with the app's
    * own camera (what the app says; nothing depends on it).
    */
   setPhotos: (

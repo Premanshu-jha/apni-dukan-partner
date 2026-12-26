@@ -115,8 +115,5 @@
   "fAllGrowAbove": "All of Grow (see above), plus:",
   "errPlanNeeded": "Update the app to pick your plan.",
   "fEveryPlanWa": "In every plan: offers, walk-ins, ratings and closed days, and a WhatsApp thank-you to new walk-ins who say yes, with a link to your salon's page.",
-  "fFeatured": "Featured nearby",
-  "fFeaturedHow": "An ad for your salon in the Clozest app, in turn with other salons, for people within 2 km who haven't booked or saved you on Clozest. It says \"Ad\". If you are already first or second in someone's list, they get it on Home only when no other ad is near.",
-  "aboutFeatured": "About Featured nearby:",
-  "turnOnFeatured": "You turn it on in {salon} › {cards}."
+  "choosePlan": "Choose {plan}"
 }

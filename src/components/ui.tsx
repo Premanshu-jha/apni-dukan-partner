@@ -9,6 +9,8 @@ import { GlobeIcon, LanguagePicker } from '../i18n/LanguagePicker'
 import { useSession } from '../store/session'
 import { SheetContext, type SheetState } from './sheetState'
 import { DateInput } from './DateInput'
+import { LineIcon, type LineIconName } from './LineIcon'
+import { goBack } from '../lib/nav'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
@@ -16,7 +18,7 @@ const variants: Record<Variant, string> = {
   // Disabled: grey, not a faded orange (navy on half-faded orange reads as brown); busy stays orange (see Button)
   primary:
     'bg-action text-action-ink font-semibold active:bg-action-deep disabled:opacity-60 disabled:bg-raised disabled:text-muted disabled:border disabled:border-line',
-  secondary: 'bg-raised text-ink border border-line hover:bg-line',
+  secondary: 'bg-raised text-ink border border-edge hover:bg-line',
   danger: 'bg-bad/15 text-bad border border-bad/40 hover:bg-bad/20',
   ghost: 'text-ink hover:bg-raised',
 }
@@ -29,36 +31,82 @@ export function Button({
   disabled,
   ref,
   keepFocus = false,
-  waiting = false,
+  missing,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant
   busy?: boolean
   ref?: Ref<HTMLButtonElement>
   keepFocus?: boolean
-  /** Waits for a step first (a plan to pick): looks off at full contrast (no fading), stays focusable (aria-disabled), a tap does nothing */
-  waiting?: boolean
+  /**
+   * The id of what is still to be filled in or picked first; null or left out: nothing. Never a dead grey button: it stays
+   * orange, and a tap marks that very place, moves the focus to it and says so (useMissing).
+   */
+  missing?: string | null
 }) {
+  const ask = useMissing(missing)
   // The main button stays orange while busy (with the spinner): the tap, and Enter in a form (it clicks the default
   // button), are only blocked. Other buttons are disabled while busy, as before, unless they keep focus (keepFocus:
   // aria-disabled instead, so focus stays on the button when the call fails)
   const held = busy && (variant === 'primary' || keepFocus)
-  const blocked = held || waiting
-  return (
+  const button = (
     <button
       ref={ref}
       type="button"
       {...rest}
       disabled={disabled || (busy && !held)}
       aria-busy={busy || rest['aria-busy'] || undefined}
-      aria-disabled={blocked || rest['aria-disabled'] || undefined}
-      onClick={blocked ? (e) => e.preventDefault() : rest.onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 ${waiting ? 'cursor-not-allowed border border-line bg-raised font-semibold text-muted' : `aria-disabled:cursor-progress ${variants[variant]}`} ${className}`}
+      aria-disabled={held || rest['aria-disabled'] || undefined}
+      onClick={held ? (e) => e.preventDefault() : missing ? ask.show : rest.onClick}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
     >
       {busy && <Spinner small />}
       {children}
     </button>
   )
+  if (missing === undefined) return button
+  return (
+    <>
+      {ask.asked && (
+        <p role="alert" className="flex items-center gap-2 text-sm font-semibold text-warn">
+          <LineIcon name="warn" size={18} />
+          {ask.text}
+        </p>
+      )}
+      {button}
+    </>
+  )
+}
+
+/**
+ * A button tapped too early: what it still needs is outlined, scrolled to and focused, and a line says so, until it is
+ * filled in. `missing`: that field's id (or the id of a group of choices).
+ */
+function useMissing(missing: string | null | undefined) {
+  const t = useT()
+  const [asked, setAsked] = useState<string | null>(null)
+  if (asked !== null && asked !== missing) setAsked(null)
+  useEffect(() => {
+    if (!asked) return
+    const place = document.getElementById(asked)
+    place?.setAttribute('data-asked', '')
+    return () => place?.removeAttribute('data-asked')
+  }, [asked])
+  return {
+    asked: asked !== null,
+    text: t('ui.firstThis'),
+    show: (e: { preventDefault: () => void }) => {
+      e.preventDefault()
+      if (!missing) return
+      setAsked(missing)
+      const place = document.getElementById(missing)
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      place?.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      // A group of choices isn't focusable itself: its first one
+      const to = place?.matches('input, textarea, select, button, [tabindex]') ? place : place?.querySelector<HTMLElement>('input, button, textarea')
+      to?.focus({ preventScroll: true })
+    },
+  }
 }
 
 /** A date field's props for DateInput (it is a text box underneath, so not type="date"). */
@@ -110,17 +158,59 @@ export function Field({
   )
 }
 
+/** The drawn chevron at the end of whatever opens another screen (never a typed "›"). */
+export function Chevron({ size = 20 }: { size?: number }) {
+  return (
+    <span aria-hidden className="shrink-0 text-link">
+      <LineIcon name="chevron" size={size} />
+    </span>
+  )
+}
+
+/**
+ * A row's picture: a white icon on the deep blue circle, so it is found in sunlight. `done`: what it stands for is done.
+ */
+export function RowIcon({ name, done = false }: { name: LineIconName; done?: boolean }) {
+  return (
+    <span aria-hidden className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${done ? 'bg-good/15 text-good' : 'row-icon'}`}>
+      <LineIcon name={done ? 'check' : name} />
+    </span>
+  )
+}
+
+/** Two buttons side by side while both fit on their own width; else one under the other (Telugu, large text). */
+export function Pair({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap gap-2.5 [&>*]:flex-[1_1_max-content]">{children}</div>
+}
+
+/** Words that are a button: 48 px to tap, underlined. */
+export function TextButton({ className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" {...rest} className={`inline-flex min-h-12 min-w-12 items-center justify-center font-semibold text-link underline underline-offset-4 disabled:opacity-60 ${className}`} />
+}
+
+/** One line about this screen, with its picture. */
+export function Note({ icon, tone = 'info', children }: { icon?: LineIconName; tone?: Tone; children: ReactNode }) {
+  return (
+    <div role={tone === 'bad' ? 'alert' : 'status'} className={`flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2 text-[0.9375rem] font-medium ${tones[tone]}`}>
+      {icon && (
+        <span className="shrink-0">
+          <LineIcon name={icon} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1 break-words">{children}</div>
+    </div>
+  )
+}
+
 /**
  * A row that opens another screen: its words on the left (wrapping, however long the language makes them) and a
- * "›" on the right that keeps its own room, with a gap, so the words never run into it.
+ * chevron on the right that keeps its own room, with a gap, so the words never run into it.
  */
 export function LinkRow({ to, state, children }: { to: string; state?: unknown; children: ReactNode }) {
   return (
-    <Link to={to} state={state} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 hover:bg-raised">
+    <Link to={to} state={state} className="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-surface p-4 hover:bg-raised">
       <span className="min-w-0 flex-1 break-words">{children}</span>
-      <span aria-hidden className="shrink-0 text-muted">
-        ›
-      </span>
+      <Chevron />
     </Link>
   )
 }
@@ -170,9 +260,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   const t = useT()
   return (
     <div className="flex flex-col items-center gap-4 py-10 text-center">
-      <p className="text-muted">{message}</p>
+      <span className="text-warn">
+        <LineIcon name="warn" size={48} />
+      </span>
+      <h2 className="font-display text-xl leading-snug font-bold break-words">{message}</h2>
       {onRetry && (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" className="min-w-40" onClick={onRetry}>
           {t('common.retry')}
         </Button>
       )}
@@ -184,7 +277,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 /**
  * Under every shared error: support, one tap away, with the error already in the message (and the screen as the
  * subject), so nobody has to describe it. Signed out or without a verified email, the help page still opens: it
- * offers Call us and WhatsApp us, and says why writing needs an email.
+ * says why writing needs an email, and leads to Contact.
  */
 export function ErrorSupportLink({ message, about }: { message: string; about?: string }) {
   const t = useT()
@@ -201,7 +294,7 @@ export function ErrorSupportLink({ message, about }: { message: string; about?: 
   return (
     <p className="text-sm text-muted">
       {t('help.stillNotWorking')}{' '}
-      <Link to={to} className="inline-flex min-h-11 items-center text-link underline">
+      <Link to={to} className="inline-flex min-h-12 items-center text-link underline">
         {t('help.writeToUs')}
       </Link>
     </p>
@@ -252,11 +345,11 @@ export function LanguageButton({ className = '', stacked = false, compact = fals
         onClick={() => setOpen(true)}
         className={
           compact
-            ? `inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
+            ? `inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
             : stacked
               ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
-                `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
-              : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
+                `inline-flex min-h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
+              : `inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
         }
       >
         <GlobeIcon size={compact ? 14 : stacked ? 18 : undefined} />
@@ -312,7 +405,6 @@ function usePageHeading() {
 export function Page({
   title,
   back,
-  backReplace,
   onBack,
   children,
   footer,
@@ -322,9 +414,8 @@ export function Page({
   language = false,
 }: {
   title?: string
+  /** The arrow does what the phone's Back does: to the screen before. A string: where to when there is none (opened by a link) */
   back?: boolean | string
-  /** With a string `back`: go there in place of this screen (no history entry), so Back can't loop */
-  backReplace?: boolean
   /** The screen asks in its own words before leaving: the arrow calls this and goes nowhere by itself */
   onBack?: () => void
   children: ReactNode
@@ -378,20 +469,20 @@ export function Page({
               onClick={() => {
                 if (onBack) return onBack()
                 if (leaveWarning && !window.confirm(leaveWarning)) return
-                if (typeof back === 'string') navigate(back, { replace: backReplace })
+                if (typeof back === 'string') goBack(navigate, back)
                 else navigate(-1)
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-xl hover:bg-raised"
+              className="flex h-12 w-12 items-center justify-center rounded-full hover:bg-raised"
             >
-              ←
+              <LineIcon name="back" size={24} />
             </button>
           )}
-          {/* Takes the room left beside Help and wraps (a long salon name on a 360px phone) instead of pushing it off */}
+          {/* Two lines at most (index.css): a longer name stands in full below, on the screen itself */}
           {title && (
             <h1
               ref={heading}
               tabIndex={-1}
-              className={`min-w-0 flex-1 font-display text-lg font-semibold break-words focus:outline-none ${back ? '' : 'px-2'}`}
+              className={`page-title min-w-0 flex-1 font-display text-lg font-semibold focus:outline-none ${back ? '' : 'px-2'}`}
             >
               {title}
             </h1>
@@ -453,6 +544,7 @@ export function Sheet({
   busy?: boolean
 }) {
   const panel = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   // What each field held when the sheet opened: Help asks first when any differs (typing is never lost unasked)
   const initial = useRef(new WeakMap<Element, string>())
   const sheetState = useRef<SheetState>({
@@ -470,10 +562,8 @@ export function Sheet({
     const before = document.activeElement as HTMLElement | null
     const focusable = () =>
       Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, textarea, [tabindex="0"]') ?? [])
-    // The first action, not the Help in the header
-    const first = focusable().find((el) => !el.closest('[data-sheet-help]')) ?? focusable()[0]
-    // Without scrolling: the sheet scrolls now, and the title must stay in view when it opens
-    first?.focus({ preventScroll: true })
+    // The title: a screen reader says what opened, and nothing is one stray tap on Enter away
+    heading.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current()
       if (e.key !== 'Tab') return
@@ -485,7 +575,7 @@ export function Sheet({
       }
       const first = list[0]
       const last = list[list.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === heading.current)) {
         e.preventDefault()
         last.focus()
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -501,18 +591,21 @@ export function Sheet({
   }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-scrim/60" onClick={onClose}>
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-scrim/70" onClick={onClose}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-edge bg-surface px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       >
         <SheetContext.Provider value={sheetState.current}>
-        <div className="mb-3 flex items-start justify-between gap-2">
-          <h2 className="min-w-0 font-display text-lg font-semibold break-words">{title}</h2>
+        <span aria-hidden className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-edge" />
+        <div className="mb-4 flex items-start justify-between gap-2">
+          <h2 ref={heading} tabIndex={-1} className="min-w-0 font-display text-[1.375rem] leading-snug font-bold break-words focus:outline-none">
+            {title}
+          </h2>
           {help !== false && !busy && <span data-sheet-help className="max-w-[55%] shrink-0">{help ?? <SheetHelpLink dirty={false} />}</span>}
         </div>
         {children}
@@ -539,7 +632,7 @@ export function Chip({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-line bg-surface text-ink hover:bg-raised'}`}
+      className={`min-h-12 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-edge bg-surface text-ink hover:bg-raised'}`}
     >
       {children}
     </button>
@@ -614,9 +707,12 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition ${checked ? 'border border-brand bg-brand' : 'border border-edge bg-raised'} disabled:opacity-50`}
+      className="-my-2 flex h-12 w-14 shrink-0 items-center rounded-full disabled:opacity-50"
     >
-      <span className={`absolute top-1 h-6 w-6 rounded-full transition ${checked ? 'left-7 bg-brand-ink' : 'left-1 bg-ink'}`} />
+      {/* The switch is 32 px tall; a tap counts a little above and below it too */}
+      <span className={`relative block h-8 w-14 rounded-full border transition ${checked ? 'border-brand bg-brand' : 'border-edge bg-raised'}`}>
+        <span className={`absolute top-[3px] h-6 w-6 rounded-full transition ${checked ? 'left-[27px] bg-brand-ink' : 'left-[3px] bg-ink'}`} />
+      </span>
     </button>
   )
 }

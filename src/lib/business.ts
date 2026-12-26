@@ -47,13 +47,6 @@ export const BUSINESS = {
   policiesUpdated: '2026-12-25',
 } as const
 
-/**
- * Whether customers can get the Clozest app on Google Play. Until then nobody who opens a salon's link can book, so what
- * the partner app shares (messages, the poster) invites them to look, not to book. Turn it on the day the app is there:
- * all the booking words come back.
- */
-export const CUSTOMER_APP_ON_PLAY: boolean = false
-
 /** A plan's monthly price as the policies show it, with en-IN grouping: "499", "1,999" (never "1999"). */
 export function planPrice(plan: keyof typeof BUSINESS.plans): string {
   return BUSINESS.plans[plan].toLocaleString('en-IN')
@@ -61,20 +54,6 @@ export function planPrice(plan: keyof typeof BUSINESS.plans): string {
 
 /** "Clozest is operated by Clozest Network Private Limited." — the line every public page carries. */
 export const OPERATED_BY = `${BUSINESS.brand} is operated by ${BUSINESS.operator}.`
-
-/** The phone number as a dialler and WhatsApp take it: digits only, with the country code (916301647629). */
-const PHONE_DIGITS = BUSINESS.phone.replace(/\D/g, '')
-
-/** "Call us": opens the phone's dialler with our number (a plain link: it works outside the app's screens too). */
-export const CALL_US = `tel:+${PHONE_DIGITS}`
-
-/**
- * "WhatsApp us": a chat with our number, the message already typed (the screen they were on, the shop code), so
- * someone who can't type much only taps Send. WhatsApp opens on the phone; on a computer, WhatsApp Web.
- */
-export function whatsappUs(text?: string): string {
-  return whatsappTo(PHONE_DIGITS, text)
-}
 
 /** A WhatsApp chat with any Indian number (10 digits, or with 91 in front), the message already typed. */
 export function whatsappTo(phone: string, text?: string): string {

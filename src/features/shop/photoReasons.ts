@@ -19,6 +19,8 @@ export function photoReasonText(kind: PhotoKind, reason: PhotoReason | string): 
       return { title: null, fix: t('sign.fixInside') }
     case 'NOT_THIS_SALON':
       return { title: null, fix: t('sign.whyNotThisSalon') }
+    case 'NOT_ALLOWED':
+      return { title: null, fix: t('sign.whyNotAllowed') }
     default:
       return { title: null, fix: t('sign.msgBack') }
   }

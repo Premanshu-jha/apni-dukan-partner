@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { pushSupported, turnOnPush } from '../../api/push'
 import { dayApi, salonKeys } from '../../api/salon'
@@ -14,6 +14,7 @@ import { storage } from '../../lib/storage'
 import { isApp } from '../../lib/platform'
 import { shareWords } from '../share/words'
 import { PushProblem, pushErrorText, resultText, useSubscribed } from '../profile/Notifications'
+import { LineIcon } from '../../components/LineIcon'
 
 /** How long a booking is kept after its start (the backend's late allowance), when it doesn't say itself. */
 const KEPT_MS = 10 * 60_000
@@ -102,7 +103,7 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
             </span>
             {tomorrowList[0] && <span className="text-muted"> · {t('day.glanceFirst', { time: timeIst(tomorrowList[0].startsAt) })}</span>}
           </span>
-          <button type="button" onClick={onTomorrow} className="inline-flex min-h-11 items-center font-medium text-link underline">
+          <button type="button" onClick={onTomorrow} className="inline-flex min-h-12 items-center font-medium text-link underline">
             {t('day.glanceSeeTomorrow')}
           </button>
         </p>
@@ -114,12 +115,16 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
 /**
  * "Booking alerts: on" or "off, you may miss bookings · Turn on", always on Today (where they'd wonder why no booking
  * came), so a phone that can't ring for a booking is never a surprise. Not shown where this phone can't have them.
+ * `main`: while the salon waits for our team, where the news of its approval would be missed: the screen's one orange button
+ * (`onOff` tells Today, whose "+ Walk-in" is then outlined).
  */
-export function AlertsLine() {
+export function AlertsLine({ main = false, onOff }: { main?: boolean; onOff?: (off: boolean) => void }) {
   const t = useT()
   const [on, setOn] = useSubscribed()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const off = pushSupported() && on === false
+  useEffect(() => onOff?.(off), [off, onOff])
   if (!pushSupported() || on === null) return null
   if (on) {
     return (
@@ -129,34 +134,48 @@ export function AlertsLine() {
       </p>
     )
   }
+  const turnOn = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await turnOnPush()
+      if (r === 'on') setOn(true)
+      else setError(resultText(r))
+    } catch (e) {
+      setError(pushErrorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const words = (
+    <p className={`flex min-w-0 items-center gap-3 leading-snug font-semibold ${main ? '' : 'flex-[1_1_9rem] text-sm'}`}>
+      <span className="shrink-0 text-warn">
+        <LineIcon name="bell" />
+      </span>
+      <span className="min-w-0 break-words">{t('day.alertsOff')}</span>
+    </p>
+  )
+  if (main) {
+    return (
+      <div className="flex flex-col gap-3 rounded-2xl border border-warn/50 bg-warn/10 p-4">
+        {words}
+        {error && <PushProblem text={error} />}
+        <Button busy={busy} onClick={() => void turnOn()}>
+          {t('day.alertsTurnOn')}
+        </Button>
+      </div>
+    )
+  }
+  // One line, "Turn on" at its right (under it only when both don't fit): the bookings are what Today is for
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-warn/40 bg-warn/10 px-4 py-2">
-      <p className="flex items-center gap-2 text-sm font-semibold">
-        <BellIcon />
-        {t('day.alertsOff')}
-      </p>
+    <div className="flex flex-col gap-2 rounded-xl border border-warn/50 bg-warn/10 py-1 pr-1 pl-3">
+      <div className="flex flex-wrap items-center justify-end gap-x-2">
+        {words}
+        <Button variant="secondary" className="px-4! font-semibold" aria-label={t('day.alertsTurnOn')} busy={busy} onClick={() => void turnOn()}>
+          {t('profile.turnOn')}
+        </Button>
+      </div>
       {error && <PushProblem text={error} />}
-      {/* Secondary: the screen's one orange button is the next step (or + Walk-in) */}
-      <Button
-        variant="secondary"
-        busy={busy}
-        className="min-h-11"
-        onClick={async () => {
-          setBusy(true)
-          setError(null)
-          try {
-            const r = await turnOnPush()
-            if (r === 'on') setOn(true)
-            else setError(resultText(r))
-          } catch (e) {
-            setError(pushErrorText(e))
-          } finally {
-            setBusy(false)
-          }
-        }}
-      >
-        {t('day.alertsTurnOn')}
-      </Button>
     </div>
   )
 }
@@ -247,6 +266,24 @@ export function GoogleListingCard({ name, address, city, pincode }: { name: stri
   return (
     <Card className="flex flex-col gap-3">
       <p className="font-semibold">{t('day.googleTitle')}</p>
+      <GoogleSteps name={name} address={address} city={city} pincode={pincode} addUrl={card.data.addUrl} />
+      <div className="flex gap-2">
+        <Button variant="secondary" className="flex-1" busy={busy === 'ADDED'} disabled={busy !== null} onClick={() => void answer('ADDED')}>
+          {t('day.googleDone')}
+        </Button>
+        <Button variant="ghost" className="flex-1" busy={busy === 'NOT_NOW'} disabled={busy !== null} onClick={() => void answer('NOT_NOW')}>
+          {t('day.googleNotNow')}
+        </Button>
+      </div>
+    </Card>
+  )
+}
+
+/** How a salon gets on Google Maps: three steps, its name and address to copy there, and Google's own free page. */
+export function GoogleSteps({ name, address, city, pincode, addUrl }: { name: string; address: string; city: string; pincode: string; addUrl: string | null }) {
+  const t = useT()
+  return (
+    <>
       <p className="text-sm">{t('day.googleBody')}</p>
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
         <li>{t('day.googleStep1')}</li>
@@ -274,21 +311,15 @@ export function GoogleListingCard({ name, address, city, pincode }: { name: stri
         <p className="text-sm">{t('day.googleCityPin', { city, pincode })}</p>
       </div>
       {/* Google's own page, in the phone's browser (the app opens outside links there) */}
+      {addUrl && (
       <a
-        href={card.data.addUrl}
+        href={addUrl}
         {...(isApp() ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
         className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-raised px-5 font-semibold text-ink hover:bg-line"
       >
         {t('day.googleAdd')}
       </a>
-      <div className="flex gap-2">
-        <Button variant="secondary" className="flex-1" busy={busy === 'ADDED'} disabled={busy !== null} onClick={() => void answer('ADDED')}>
-          {t('day.googleDone')}
-        </Button>
-        <Button variant="ghost" className="flex-1" busy={busy === 'NOT_NOW'} disabled={busy !== null} onClick={() => void answer('NOT_NOW')}>
-          {t('day.googleNotNow')}
-        </Button>
-      </div>
-    </Card>
+      )}
+    </>
   )
 }

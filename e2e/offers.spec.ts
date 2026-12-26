@@ -1,5 +1,5 @@
 import { addDays, todayIst } from './mockApi'
-import { atSalon, expect, test } from './helpers'
+import { asksFirst, atSalon, expect, test } from './helpers'
 
 test('the owner makes an offer for some services and hours, sees both prices and who is told, and publishes it', async ({ page, context, api }) => {
   await atSalon(page, context, api)
@@ -90,14 +90,14 @@ test('the form checks itself before asking: a last day before the first, missing
   const preview = page.getByRole('button', { name: 'See preview' })
   await page.getByLabel('Last day').fill(addDays(todayIst(), -1))
   await expect(page.getByText('The last day must be on or after the first day.')).toBeVisible()
-  await expect(preview).toBeDisabled()
+  await asksFirst(page, preview)
   await page.getByLabel('Last day').fill(todayIst())
   await page.getByRole('switch', { name: 'Only some hours' }).click()
   await expect(page.getByText('Pick both times, or turn off "Only some hours".')).toBeVisible()
   await page.getByRole('switch', { name: 'Only some hours' }).click()
   await page.getByRole('switch', { name: 'All services' }).click()
   await expect(page.getByText('Pick at least one service, or choose all services.')).toBeVisible()
-  await expect(preview).toBeDisabled()
+  await asksFirst(page, preview)
   // (Today's setup card reads the offers list: GET, not the form asking)
   expect(api.calls.some((c) => c.path.startsWith('/api/v1/salon/offers') && !(c.method === 'GET' && c.path === '/api/v1/salon/offers'))).toBe(false)
 })
@@ -171,7 +171,7 @@ test('the booking window, the 90 days, midnight, and a salon without opening hou
   await page.getByLabel('First day').fill(addDays(todayIst(), 8))
   await page.getByLabel('Last day').fill(addDays(todayIst(), 8))
   await expect(page.getByText(/Customers can book only so far ahead: start the offer by \d+ \w{3}\./)).toBeVisible()
-  await expect(preview).toBeDisabled()
+  await asksFirst(page, preview)
   await page.getByLabel('First day').fill(todayIst())
   await page.getByLabel('Last day').fill(addDays(todayIst(), 91))
   await expect(page.getByText('The last day can be at most 90 days from today.')).toBeVisible()

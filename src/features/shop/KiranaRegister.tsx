@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Suspense, lazy, useContext, useRef, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { kiranaApi, kiranaKeys, useKiranaSettings, useOnline, type FssaiStatus } from '../../api/kirana'
 import { ShopContext, shopApi, shopKeys, useShop } from '../../api/shop'
 import type { Shop, ShopType } from '../../api/types'
-import { MapBoundary } from '../../components/MapBoundary'
+import { SalonMap } from '../../components/SalonMap'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { cleanUpiId, upiIdLooksRight } from '../../lib/kirana'
@@ -16,7 +16,6 @@ import { licencesGap, licencesReady } from './KiranaLicences'
 import { DraftExits, Line, SentBack, Steps, Thumb } from './Register'
 import { shopAsk } from './TeamReasons'
 
-const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
 
 /** The kinds, with the language keys of their title and description. */
 const KINDS: { kind: ShopType; title: string; body: string }[] = [
@@ -280,11 +279,7 @@ export function KiranaReview() {
         <Line label="GSTIN" value={shop.gstin ?? t('kiranaRegister.reviewGstinNone')} />
         <div className="flex flex-col gap-1">
           <p className="text-sm text-muted">{t('kiranaRegister.reviewPin')}</p>
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('kiranaRegister.reviewLoadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         </div>
         <Link to="/register?from=review" className="text-sm text-link underline">
           {t('kiranaRegister.reviewEditDetails')}
