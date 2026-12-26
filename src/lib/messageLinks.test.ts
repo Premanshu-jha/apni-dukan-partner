@@ -11,6 +11,8 @@ describe('the screens a message opens (one list for Messages, web push and the a
     expect(messageScreen('/setup/document')).toBe('/setup/document')
     expect(messageScreen('/setup/address')).toBe('/setup/address')
     expect(messageScreen('/register/photos')).toBe('/register/photos')
+    // SALON_PHOTO_TAKEN_OFF: a photo of the salon our team took down
+    expect(messageScreen('/setup/photos', 'SALON_PHOTO_TAKEN_OFF')).toBe('/setup/photos')
     expect(messageScreen('/subscription?x=1')).toBe('/subscription?x=1')
     expect(messageScreen('/salon/day?date=2026-11-27#top')).toBe('/salon/day?date=2026-11-27#top')
   })

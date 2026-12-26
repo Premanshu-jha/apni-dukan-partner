@@ -26,6 +26,8 @@ export const MESSAGE_SCREENS: readonly string[] = [
   '/setup/services',
   '/setup/number',
   '/setup/kind',
+  // A photo of the salon our team took down
+  '/setup/photos',
   '/register/photos',
   '/handover',
   '/invites',

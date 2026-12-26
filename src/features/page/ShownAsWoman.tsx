@@ -3,12 +3,26 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { isApiError, messageOf } from '../../api/errors'
 import { pageApi, pageKey } from '../../api/salonPage'
-import { Button, ErrorState, Loading, Note, Page } from '../../components/ui'
+import { Button, ErrorState, LinkRow, Loading, Note, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { cameFrom } from '../shop/Register'
 import { NotSaved } from './parts'
 
 const KEY = ['salon', 'shown-as-woman'] as const
+
+/** The way to it from You, only while "Woman" stands under her name: a deleted message isn't the only way to take it off. */
+export function ShownAsWomanRow() {
+  const t = useT()
+  const mine = useQuery({ queryKey: KEY, queryFn: pageApi.shownAsWoman, staleTime: 60_000, retry: false })
+  if (!mine.data?.shown) return null
+  return (
+    <li>
+      <LinkRow to="/salon/shown-as-woman" state={{ from: '/more' }}>
+        {t('notifications.typeSALON_SHOWN_AS_WOMAN')}
+      </LinkRow>
+    </li>
+  )
+}
 
 /** From "Customers see “Woman” under your name" (/salon/shown-as-woman), for anybody who works here: what is shown, and "Take it off", by herself and at once. */
 export function ShownAsWomanPage() {

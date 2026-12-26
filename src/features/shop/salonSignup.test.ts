@@ -70,7 +70,7 @@ describe('kind, people and brand', () => {
 
 describe('a photo sent back says why and how to fix it', () => {
   it('each of the backend reasons has its own words; an unknown one still says to take it again', () => {
-    for (const r of ['BOARD_NOT_VISIBLE', 'OWNER_PHOTO_UNCLEAR', 'TOO_DARK', 'SHAKY', 'SHOWS_A_FACE', 'NOT_THIS_SALON']) {
+    for (const r of ['BOARD_NOT_VISIBLE', 'OWNER_PHOTO_UNCLEAR', 'TOO_DARK', 'SHAKY', 'SHOWS_A_FACE', 'NOT_THIS_SALON', 'NOT_ALLOWED']) {
       expect(photoReasonText('FRONT', r).fix).not.toBe(photoReasonText('FRONT', 'SOMETHING_NEW').fix)
     }
     expect(photoReasonText('OWNER', 'TOO_DARK').fix).toContain('face')

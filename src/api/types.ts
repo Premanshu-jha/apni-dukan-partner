@@ -169,7 +169,7 @@ export type PhotoKind = 'OWNER' | 'FRONT' | 'INSIDE'
 /** CHECKING: our team hasn't looked yet; SENT_BACK: take it again (reasons say why). */
 export type PhotoState = 'CHECKING' | 'OK' | 'SENT_BACK'
 /** Why our team sent one photo back (PhotoReason): the app has the words and the fix for each. */
-export type PhotoReason = 'BOARD_NOT_VISIBLE' | 'OWNER_PHOTO_UNCLEAR' | 'TOO_DARK' | 'SHAKY' | 'SHOWS_A_FACE' | 'NOT_THIS_SALON'
+export type PhotoReason = 'BOARD_NOT_VISIBLE' | 'OWNER_PHOTO_UNCLEAR' | 'TOO_DARK' | 'SHAKY' | 'SHOWS_A_FACE' | 'NOT_THIS_SALON' | 'NOT_ALLOWED'
 export interface ShopPhoto {
   /** The uploaded file's id. */
   id: string

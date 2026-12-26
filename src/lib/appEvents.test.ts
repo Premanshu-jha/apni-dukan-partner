@@ -27,8 +27,8 @@ describe('the screen a tapped notification opens in the app (the service workerâ
     // No url at all: the day board, as before
     expect(notificationTarget(null)).toBe('/salon/day')
     expect(notificationTarget('/help/requests/../../x')).toBe('/')
-    // /setup/photos: nothing sends it any more, so it is no screen
-    expect(notificationTarget('/setup/photos')).toBe('/')
+    // /setup/team: nothing sends it, so it is no screen
+    expect(notificationTarget('/setup/team')).toBe('/')
   })
 })
 
