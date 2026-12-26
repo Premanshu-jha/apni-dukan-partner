@@ -41,7 +41,8 @@ test('"Somebody else": what happens is said before the tap; then that customers 
   api.page.women.ids = ['st1']
   await page.goto('/setup/staff/st1')
   await rename(page, 'Meena')
-  await expect(sheet(page)).toContainText("Customers don't see “Woman” any more, and customers who chose her are told and can cancel free.")
+  await expect(sheet(page).getByRole('listitem')).toHaveText(['Customers who chose Priya are told and can cancel free.', "Customers don't see “Woman” any more.", 'Priya\'s photo and “Best at” go.'])
+  await expect(sheet(page)).toContainText("This can't be undone.")
   await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
   const said = page.getByText("Customers don't see “Woman” for Meena any more. A woman? Ask her, then tick it again.")
   await expect(said).toBeVisible()
@@ -54,7 +55,56 @@ test('"Somebody else": what happens is said before the tap; then that customers 
   await expect(page).toHaveURL(/\/setup\/staff\/st1$/)
 })
 
-test('not asked: only capitals changed, nobody shown as "Woman", or an older backend; and then the answer isn\'t sent', async ({ page, context, api }) => {
+test('a man a customer asked for by name: asked too, never a word of "Woman" or "her"; his photo, "Best at" and sign-in go, and the new person can be invited', async ({ page, context, api }) => {
+  await live(context, api)
+  Object.assign(api.staff[0], { name: 'Imran', loginPhone: '9900011223', photoFileId: 'f1', bestAt: ['v1'] })
+  api.members.push({ userId: 'u7', name: 'Imran', phone: '9900011223', role: 'BARBER' })
+  const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+  api.addBooking({ startsAt: at(90), endsAt: at(120), staffId: 'st1', requestedStaffId: 'st1' })
+  await page.goto('/setup/staff/st1')
+  await rename(page, 'Salman')
+  await expect(sheet(page)).toContainText('Imran → Salman')
+  await expect(sheet(page).getByRole('listitem')).toHaveText([
+    'Customers who chose Imran are told and can cancel free.',
+    "Imran's photo and “Best at” go.",
+    "Imran can't open the salon in the app any more (99000 11223).",
+  ])
+  await expect(sheet(page)).toContainText("This can't be undone.")
+  await expect(sheet(page)).not.toContainText(/Woman|\bher\b/)
+  // Read with the button itself
+  await expect(sheet(page).getByRole('button', { name: 'Somebody else' })).toHaveAccessibleDescription(/Imran's photo.*can't be undone/)
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await expect(page.getByText('+91 99000 11223')).toHaveCount(0)
+  expect(api.staff[0]).toMatchObject({ name: 'Salman', loginPhone: null, photoFileId: null, bestAt: [] })
+  await page.getByRole('button', { name: 'Invite Salman' }).click()
+  await expect(page.locator('#staff-phone')).toBeFocused()
+})
+
+test('"Somebody else": a waiting invitation is cancelled; his own profile: he stays the owner; he became the owner meanwhile: nothing saved', async ({ page, context, api }) => {
+  await live(context, api)
+  api.page.women.ids = ['st1']
+  Object.assign(api.staff[0], { invitedPhone: '9900011223' })
+  await page.goto('/setup/staff/st1')
+  await rename(page, 'Meena')
+  await expect(sheet(page)).toContainText('The invitation to 99000 11223 is cancelled.')
+  await expect(sheet(page)).not.toContainText("can't open the salon")
+  api.handedOverMeanwhile = true
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Priya has just become the owner of this salon. Nothing was saved.')
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Meena')
+  api.handedOverMeanwhile = false
+  Object.assign(api.staff[0], { invitedPhone: null, loginPhone: api.user.phone })
+  await page.reload()
+  await rename(page, 'Meena')
+  await expect(sheet(page)).toContainText("You stay the owner. This profile isn't yours any more.")
+  await expect(sheet(page)).not.toContainText("can't open the salon")
+  await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Invite Meena' })).toBeVisible()
+})
+
+test('not asked: only capitals or spaces changed, nobody shown as "Woman", or an older backend; and then the answer isn\'t sent', async ({ page, context, api }) => {
   await live(context, api)
   await page.goto('/setup/staff/st1')
   await rename(page, 'Priya S')
@@ -64,12 +114,15 @@ test('not asked: only capitals changed, nobody shown as "Woman", or an older bac
   await rename(page, 'PRIYA S')
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
   expect(api.page.women.ids).toEqual(['st1'])
+  await rename(page, 'Priyas')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Save name' })).toHaveCount(0)
   // An older backend doesn't ask, but it ends the tick all the same: that is said
   api.beforeSamePerson = true
   await page.reload()
   await rename(page, 'Priya Sharma')
   await expect(page.getByText("Customers don't see “Woman” for Priya Sharma any more.")).toBeVisible()
-  expect(sent(api)).toEqual([{ version: 0, name: 'Priya S' }, { version: 1, name: 'PRIYA S' }, { version: 2, name: 'Priya Sharma' }])
+  expect(sent(api)).toEqual([{ version: 0, name: 'Priya S' }, { version: 1, name: 'PRIYA S' }, { version: 2, name: 'Priyas' }, { version: 3, name: 'Priya Sharma' }])
 })
 
 test('a customer who chose a woman comes to her, the tick is off: asked too; no internet, and changed on another phone: nothing is lost, and it asks again', async ({ page, context, api }) => {
@@ -104,6 +157,7 @@ for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const)
     await signedIn(context, api)
     api.approvedSalon('OWNER', { category: 'UNISEX_SALON' })
     api.page.women.ids = ['st1']
+    Object.assign(api.staff[0], { loginPhone: '9900011223' })
     const past = () => page.evaluate(() => [...document.querySelectorAll('main *, [role=dialog] *')].filter((e) => !e.closest('[data-scroll-x], .sr-only') && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > 360.5).map((e) => e.outerHTML.slice(0, 110)))
     await page.goto('/setup/staff/st1')
     await page.locator('#staff-edit-name').fill('Venkatalakshmi Narasimhamurthy')

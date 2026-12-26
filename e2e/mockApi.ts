@@ -94,6 +94,11 @@ export interface Call {
 
 type Json = Record<string, unknown>
 
+/** A name as SalonSetupService compares it: without spaces, small and capital letters alike */
+function letters(name: unknown): string {
+  return String(name).replace(/[\s\p{Z}]+/gu, '').toLowerCase()
+}
+
 /** A customer as the backend sends them with app.customers.show-phones off: only a walk-in's number. */
 function hidePhone(c: Json): Json {
   return c.kind === 'WALK_IN' ? c : { ...c, phone: null }
@@ -1377,6 +1382,8 @@ export class MockApi {
     return out
   }
 
+  /** The person became the salon's owner a moment ago (409 SHOP_OWNER on "Somebody else") */
+  handedOverMeanwhile = false
   /** A backend from before "Is this still the same person?": no askSamePerson, and samePerson is refused */
   beforeSamePerson = false
   /** A backend from before a woman could be chosen: no such fields */
@@ -1396,9 +1403,9 @@ export class MockApi {
     )
   }
 
-  /** Coming bookings of customers who chose a woman, with this person */
-  private womansBookings(staffId: unknown) {
-    return this.appointments.filter((a) => a.staffId === staffId && a.choseWoman === true && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) > Date.now())
+  /** AppointmentStore.askedByName: coming bookings whose customer chose this person by name, or a woman */
+  private askedByName(staffId: unknown) {
+    return this.appointments.filter((a) => a.staffId === staffId && (a.requestedStaffId === staffId || a.choseWoman === true) && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) > Date.now())
   }
   /** SalonSetupService.requireRoomForStaff: at most 50 active barbers. */
   private noRoomForStaff() {
@@ -2937,8 +2944,8 @@ export class MockApi {
       return ok(200, { ...s, photosTakenOff: change.name === undefined ? 0 : this.page.nowForChildren(s.id as string) })
     }
     // Barbers' sign-in phones are for the owner only (SalonSetupService)
-    // StaffResponse.askSamePerson: ticked as "Woman", or a customer who chose a woman comes to them
-    const staffView = (s: Json) => (this.beforeSamePerson ? s : { ...s, askSamePerson: this.page.women.ids.includes(s.id as string) || this.womansBookings(s.id).length > 0 })
+    // StaffResponse.askSamePerson: ticked as "Woman", or somebody with a coming booking asked for this one by name
+    const staffView = (s: Json) => (this.beforeSamePerson ? s : { ...s, woman: this.page.women.ids.includes(s.id as string), askSamePerson: this.page.women.ids.includes(s.id as string) || this.askedByName(s.id).length > 0 })
     if (p === '/salon/staff' && method === 'GET') return ok(200, this.staff.map((s) => ({ ...staffView(s), ...(!owner && { loginPhone: null, invitedPhone: null }) })))
     if (p === '/salon/staff/me' && method === 'POST') {
       // SalonSetupService.addOwnerAsBarber: linked to his own sign-in, every active service, the salon's hours
@@ -3067,11 +3074,22 @@ export class MockApi {
           return fail(409, 'STAFF_HAS_BOOKINGS', 'He has bookings coming up. Move or cancel them first.')
         }
         if (body.active === true && !s.active && this.noRoomForStaff()) return fail(409, 'TOO_MANY_STAFF', 'A salon can have up to 50 active barbers. Switch off ones who have left.')
-        // Another name (not only small and capital letters): somebody else, unless he says it is the same person (samePerson)
+        if (this.handedOverMeanwhile && body.samePerson === false) return fail(409, 'SHOP_OWNER', 'This person is the owner of the salon now.')
+        // Another name (not only spaces, small and capital letters): somebody else, unless he says it is the same person (samePerson)
         if (this.beforeSamePerson && body.samePerson !== undefined) return fail(400, 'UNKNOWN_FIELD', "'samePerson' is not a field of this request", { field: 'samePerson' })
-        const another = body.name !== undefined && String(body.name).toLowerCase() !== String(s.name).toLowerCase() && body.samePerson !== true
+        const another = body.name !== undefined && letters(body.name) !== letters(s.name) && body.samePerson !== true
+        const theirs = another ? this.askedByName(s.id) : []
         womanTickEnded = another && this.page.renamed(s.id as string)
-        if (another) for (const a of this.womansBookings(s.id)) Object.assign(a, { requestedStaffId: null })
+        // Said, or (an older app) ticked or asked for by name: the profile is another person's now, and the sign-in or the
+        // waiting invitation of the one before ends (addition 2). The owner's own: only the link to the profile
+        if (another && (body.samePerson === false || womanTickEnded || theirs.length > 0)) {
+          const phone = s.loginPhone
+          if (phone && phone !== this.user.phone) this.members = this.members.filter((m) => m.phone !== phone)
+          Object.assign(s, { loginPhone: null, invitedPhone: null })
+          this.shopInvites = this.shopInvites.filter((v) => v.staffId !== s.id)
+        }
+        if (another && body.samePerson === false) Object.assign(s, { photoFileId: null, bestAt: [] })
+        for (const a of theirs) Object.assign(a, { requestedStaffId: null })
         if (body.name !== undefined) s.name = body.name
         // Switched off, a barber's sign-in, membership and waiting invitation go (not the owner's own:
         // SalonSetupService.unlink)
