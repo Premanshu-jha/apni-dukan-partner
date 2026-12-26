@@ -10,6 +10,9 @@ const CATALOG = [
 /** Capitals and extra spaces ignored, as the backend compares names ("hair  WASH" is "Hair wash"). */
 const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
 
+/** "Kids haircut" of the service list: no photo can be of it, as nobody under 18 is shown. */
+export const isKidsHaircut = (name: string) => nameKey(name) === nameKey(inEnglish('service.kidsHaircut'))
+
 let byName: Map<string, string> | undefined
 
 /**

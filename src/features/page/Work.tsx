@@ -11,7 +11,7 @@ import { photoFormatText } from '../../components/PhotoPicker'
 import { Button, ErrorState, Loading, Note, Page, Pair, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
-import { serviceName } from '../../lib/serviceName'
+import { isKidsHaircut, serviceName } from '../../lib/serviceName'
 import { useOnline } from '../../lib/useOnline'
 import { WriteToTeam } from './GoodToKnow'
 import { HUB, Lead, NotSaved, ServiceTiles, Tick } from './parts'
@@ -51,13 +51,15 @@ export function WorkPage() {
       </Page>
     )
   }
-  const active = services.data.filter((s) => s.active)
+  // Nobody under 18 is shown, so no photo can be of a kids' haircut
+  const active = services.data.filter((s) => s.active && !isKidsHaircut(s.name))
+  const noKids = services.data.some((s) => s.active && isKidsHaircut(s.name))
   // An address without its photos (a reload, sent meanwhile): the page itself
   if (step === 'ready' && draft.length > 0 && draft.every((d) => d.serviceId)) return <Ready services={services.data} />
-  if (Number.isInteger(at) && at >= 1 && at <= draft.length) return <WhichService key={at} at={at - 1} services={active} />
+  if (Number.isInteger(at) && at >= 1 && at <= draft.length) return <WhichService key={at} at={at - 1} services={active} noKids={noKids} />
   const open = work.data.photos.find((p) => p.id === params.get('photo'))
-  if (open?.url && (open.state === 'ON' || open.state === 'CHECKING')) return <Large photo={open} services={services.data} active={active} first={firstOn(work.data) === open.id} />
-  return <WorkList work={work.data} services={services.data} active={active} stale={work.isError} />
+  if (open?.url && (open.state === 'ON' || open.state === 'CHECKING')) return <Large photo={open} services={services.data} active={active} noKids={noKids} first={firstOn(work.data) === open.id} />
+  return <WorkList work={work.data} services={services.data} active={active} noKids={noKids} stale={work.isError} />
 }
 
 /** The one customers see first. */
@@ -97,7 +99,7 @@ function Tile({ url, service, mark, dim = false, label, onTap }: { url: string; 
   )
 }
 
-function WorkList({ work, services, active, stale }: { work: WorkPhotos; services: ServiceItem[]; active: ServiceItem[]; stale: boolean }) {
+function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos; services: ServiceItem[]; active: ServiceItem[]; noKids: boolean; stale: boolean }) {
   const t = useT()
   const navigate = useNavigate()
   const shop = useShop()
@@ -201,6 +203,7 @@ function WorkList({ work, services, active, stale }: { work: WorkPhotos; service
             ))}
           </div>
           {!active.length && <Note icon="best">{t('page.servicesFirst')}</Note>}
+          {!active.length && noKids && <NoKids />}
           <Tip />
         </>
       ) : (
@@ -306,6 +309,12 @@ function WorkList({ work, services, active, stale }: { work: WorkPhotos; service
   )
 }
 
+/** Why "Kids haircut" isn't among the services. */
+function NoKids() {
+  const t = useT()
+  return <p className="mt-3 text-sm leading-snug text-muted">{t('work.noKids', { service: serviceName('Kids haircut') })}</p>
+}
+
 function Tip() {
   const t = useT()
   return (
@@ -319,7 +328,7 @@ function Tip() {
 }
 
 /** One photo at a time, big; a tap on its service brings the next one. */
-function WhichService({ at, services }: { at: number; services: ServiceItem[] }) {
+function WhichService({ at, services, noKids }: { at: number; services: ServiceItem[]; noKids: boolean }) {
   const t = useT()
   const steps = useSteps()
   const draft = useWorkDraft()
@@ -360,6 +369,7 @@ function WhichService({ at, services }: { at: number; services: ServiceItem[] })
         {t('work.which')}
       </h2>
       <ServiceTiles list={services} picked={d.serviceId ? [d.serviceId] : []} label={t('work.which')} onTap={pick} />
+      {noKids && <NoKids />}
     </Page>
   )
 }
@@ -481,7 +491,7 @@ function useWorkCall() {
 }
 
 /** One photo, as large as the phone: show it first, change its service, or take it off the page (asked once). */
-function Large({ photo: p, services, active, first }: { photo: WorkPhoto; services: ServiceItem[]; active: ServiceItem[]; first: boolean }) {
+function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto; services: ServiceItem[]; active: ServiceItem[]; noKids: boolean; first: boolean }) {
   const t = useT()
   const steps = useSteps()
   const call = useWorkCall()
@@ -529,6 +539,7 @@ function Large({ photo: p, services, active, first }: { photo: WorkPhoto; servic
               if (id === p.serviceId || (await call.run('service', () => workApi.service(p.id, id)))) setSheet(null)
             }}
           />
+          {noKids && <NoKids />}
         </Sheet>
       )}
       {sheet === 'remove' && <RemoveSheet busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) steps.back() }} />}
