@@ -4,6 +4,8 @@ import type { MockApi, Role } from './mockApi'
 
 /** "I can't find the salon" (P8): a customer stands outside; the card on Today, one tap, and everything that can happen meanwhile. */
 const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString()
+/** "11:05 AM" in India, that many minutes from now (the tests' clock runs on: never a fixed time). */
+const time = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })
 const book = (api: MockApi, name = 'Kiran', inMinutes = 5, over: Record<string, unknown> = {}) =>
   api.addBooking({ startsAt: at(inMinutes), customerName: name, customerPhone: '9811122233', serviceIds: ['v1', 'v2'], ...over }).id as string
 const card = (page: Page, name = 'Kiran') => page.getByRole('region', { name: `${name} can't find your salon.` })
@@ -17,6 +19,8 @@ async function live(page: Page, context: BrowserContext, api: MockApi, role: Rol
   await languageKept(context)
   await noDialler(context)
   await atSalon(page, context, api, role)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous day' })).toBeEnabled()
 }
 
 test('the message arrives while Today is open: the card is first, "Seen" goes once, "I\'m coming out" in one tap, then the customer knows', async ({ page, context, api }) => {
@@ -25,8 +29,9 @@ test('the message arrives while Today is open: the card is first, "Seen" goes on
   await expect(card(page)).toHaveCount(0)
   api.sendLost(id)
   await pushed(page)
-  await expect(card(page)).toContainText('The time is kept until 11:15 AM.')
-  await expect(card(page)).toContainText('11:05 AM · Haircut, Beard trim')
+  const starts = api.appointments.find((a) => a.id === id)!.startsAt as string
+  await expect(card(page)).toContainText(`The time is kept until ${time(new Date(Date.parse(starts) + 10 * 60_000).toISOString())}.`)
+  await expect(card(page)).toContainText(`${time(starts)} · Haircut, Beard trim`)
   await expect(page.getByRole('main').locator('section').first()).toHaveAccessibleName("Kiran can't find your salon.")
   await expectOrangePlacement(page)   // + Walk-in is outlined meanwhile
   await expect.poll(() => api.lost.get(id)!.seenAt).not.toBeNull()
@@ -137,10 +142,11 @@ for (const [what, change] of [
 test('the kept time ends while it is open: nobody answered, whether it counts, one call; the no-show says the same; put away for good', async ({ page, context, api }) => {
   await live(page, context, api)
   const id = book(api, 'Kiran', -9.9)   // kept for 6 seconds more
-  api.sendLost(id, { at: Date.now() - 8 * 60_000 })
+  const sent = Date.now() - 8 * 60_000
+  api.sendLost(id, { at: sent })
   await pushed(page)
   await expect(card(page)).toBeVisible()
-  const nobody = page.getByRole('region', { name: 'Kiran sent a message at 10:52 AM and nobody answered.' })
+  const nobody = page.getByRole('region', { name: `Kiran sent a message at ${time(new Date(sent).toISOString())} and nobody answered.` })
   await expect(nobody).toContainText("We didn't count this as missed for Kiran.", { timeout: 15_000 })
   await expect(nobody.getByRole('link', { name: 'Call Kiran' })).toBeVisible()
   await expect(page.getByRole('button', { name: "I'm coming out" })).toHaveCount(0)

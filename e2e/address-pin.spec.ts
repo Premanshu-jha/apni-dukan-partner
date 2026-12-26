@@ -69,6 +69,7 @@ test('the owner finds the salon from its address; Google\'s point isn\'t kept as
   await moveThePinByHand(page)
   // Moved, not yet said to be the door: that is asked, with the screen's one orange
   await expect(page.getByRole('group', { name: 'Is this your door?' })).toBeVisible()
+  await expect(save(page)).not.toHaveCSS('background-color', 'rgb(245, 138, 7)')   // its colour fades
   await expectOrangePlacement(page)
   await asksFirst(page, save(page))
   await myDoor(page)
