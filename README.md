@@ -948,6 +948,19 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the brand reviewer's last look (27 December 2026; only the app, no server change)
+
+- A time is one word to the line: a no-break space before AM and PM in every text (`keepTimes` in `src/i18n/index.ts`, used by `t`, the
+  times of `lib/ist.ts`, messages and the server's own sentences), and a booking card's time column grows with its times.
+- Today: "+ Walk-in" and "Add break" are 56 px with their words in the middle; our calendar when nothing is booked; Today and Dashboard have their headings in Poppins.
+- The kind of salon: the tick stands in the picture, not on the word. Check and send ends with two links and one line.
+- You: the salon's card and "Need help?" are rows with a line icon and an arrow (`CardRow` in `components/ui.tsx`).
+- Plans before one is chosen have the chosen card's letters and green ticks; none is picked, prices and features are as before.
+- The Salon tab: four headings, and a picture on every row. About: the prices as three rows of one card.
+- Back tapped the moment a message or link opens a screen no longer leaves that screen written over the one before (`leftAlready` in
+  `lib/nav.ts`, now also right on the first screen of a visit): `lost`, `news`, `tips`, `edit` and the chat's first words.
+- Two tabs send a waiting sign-up photo once, as they do a work photo.
+
 ### Unreleased — the last fixes before everything is joined (26 December 2026; the backend goes live first)
 
 - A customer who can't find the salon is said on every screen and day where the card isn't in sight, not only off Today.

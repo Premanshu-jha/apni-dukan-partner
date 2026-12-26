@@ -20,6 +20,23 @@ Written after her third read of 26 December (`words-partner-round3`), in all fiv
 | `work.leftPage` (one, other) | {count} photos left your page: photos of anyone under 18 can't be shown. |
 | `number.tooManyLandlines` | You changed your landline a few times today. Try again at {time}, or use the number you sign in with for now. |
 
+Written for the brand reviewer's last look (27 December), in all five languages:
+
+| Key | English |
+|---|---|
+| `register.draftExitsClose` | Close it (was “close it” inside a sentence; now a link of its own beside “Hand it over”) |
+| `register.draftExitsDelete` | To delete your account, close the salon first. |
+| `register.draftExitsDeleteKirana` | To delete your account, close the shop first. |
+| `setup.groupBring` | Bring customers |
+| `setup.groupCustomers` | Your customers |
+| `setup.groupSalon` | Your salon |
+| `setup.groupDays` | Days and people |
+| `about.priceFree` | Free for {days} days, with everything in Pro |
+| `about.priceThen` | Then, for one salon: (the three prices follow) |
+| `sign.whyNotAllowed` | Our team took this photo off. Take another one. |
+
+`about.priceFree` and `about.priceThen` take the place of `about.priceLine`, with the same facts in a card: Pooja should see them. In Kannada “ಇದನ್ನು” left the end of `register.draftExitsBefore`. `profile.youAreHelper` and `profile.youAreBarber` only lost their dot; `profile.youAreOwner` is gone.
+
 `setup.womanEnded` is said after “Somebody else” too, who may be a man: so it asks “A woman?” first.
 
 ## Read by her in the third round, put in by script
