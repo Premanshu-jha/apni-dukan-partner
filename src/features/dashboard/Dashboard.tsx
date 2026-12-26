@@ -79,7 +79,7 @@ export function Dashboard() {
   const head = (
     <div className="min-w-0">
       <p className="truncate text-sm text-muted">{shop.name}</p>
-      <h1 className="text-xl font-bold">{t('dash.title')}</h1>
+      <h1 className="font-display text-xl font-bold">{t('dash.title')}</h1>
       {data && <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p>}
     </div>
   )

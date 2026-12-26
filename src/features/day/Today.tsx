@@ -339,7 +339,7 @@ export function Today() {
       {/* While our team checks the salon, the blue card says it: the day's name is only read out */}
       <div className={waiting && date === today ? 'sr-only' : 'min-w-0'}>
         <p className="truncate text-sm text-muted">{shop.name}</p>
-        <h1 id="the-day" tabIndex={-1} className="text-xl font-bold outline-none">{dayLabel(date)}</h1>
+        <h1 id="the-day" tabIndex={-1} className="font-display text-xl font-bold outline-none">{dayLabel(date)}</h1>
       </div>
 
       {given && (
@@ -495,7 +495,12 @@ export function Today() {
           {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
           {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {ahead.length === 0 ? (
-            <p className="py-6 text-center text-muted">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-raised">
+                <LineIcon name="bookings" size={28} />
+              </span>
+              <p className="font-semibold">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
+            </div>
           ) : (
             <ul className="flex flex-col gap-2">
               {ahead.map(({ a, barber: name }) => (
@@ -588,7 +593,7 @@ function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: Barb
         <Button
           data-walk-in
           variant={quiet ? 'secondary' : 'primary'}
-          className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"
+          className="min-h-14 min-w-[11rem] flex-[2] flex-col gap-0! py-2 text-center leading-tight"
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}
         >
@@ -599,7 +604,7 @@ function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: Barb
       {showBreak && (
         <Button
           variant="secondary"
-          className="min-w-[7rem] flex-1 px-3"
+          className="min-h-14 min-w-[7rem] flex-1 px-3 py-2 leading-tight"
           onClick={() => navigate(`/salon/time-off?${breakFor ? `staff=${breakFor}&` : ''}date=${date}`)}
         >
           {t('day.addBreak')}
@@ -661,7 +666,8 @@ export const AppointmentCard = memo(function AppointmentCard({
       onClick={() => onOpen(a)}
       className={`flex w-full gap-3 rounded-2xl border p-3 text-left transition hover:bg-raised ${a.notStarted ? 'border-warn/60' : 'border-line'} ${block ? 'bg-raised/60' : 'bg-surface'} ${isLive(a) ? '' : 'opacity-70'}`}
     >
-      <span className="flex w-16 shrink-0 flex-col text-sm">
+      {/* As wide as its times: neither ever breaks. Several days are words, which may */}
+      <span className={`flex shrink-0 flex-col text-sm ${times.firstDay === null || times.lastDay === null ? 'min-w-[4.5rem] whitespace-nowrap' : 'w-[4.5rem]'}`}>
         {times.firstDay === null || times.lastDay === null ? (
           <>
             <span className="font-semibold">{times.start}</span>
