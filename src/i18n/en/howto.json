@@ -119,5 +119,20 @@
   "workHiddenQ": "Why is a photo of my work hidden, and who told you?",
   "workHiddenA": "Somebody told us that something may be wrong with it, so customers don't see it until we have looked, within one working day. We never say who it was. Tell us your side: {salon} tab › “{page}” › “{work}”, and tap “{reply}” under the photo.",
   "notMissedQ": "A customer didn't come, and it isn't counted as missed. Why?",
-  "notMissedA": "They told you they couldn't find your salon, and nobody answered. When that message comes, it stands first on {today}: tap “{coming}”, or call. Turn on booking notifications so that you hear it. The time is free again either way."
+  "notMissedA": "They told you they couldn't find your salon, and nobody answered. When that message comes, it stands first on {today}: tap “{coming}”, or call. Turn on booking notifications so that you hear it. The time is free again either way.",
+  "whenApprovedQ": "When will my salon be approved?",
+  "whenApprovedA": "A person looks at your photos and video. We can't promise a time; you get a notification here when it's done. Your {days} free days start only then.",
+  "whyHalfQ": "Why did a customer pay half, or less than my price?",
+  "whyHalfA": "It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. After that, rewards already earned count for 30 more days.",
+  "replaceStaffQ": "Someone left and a new person came: what do I do?",
+  "replaceStaffA": "{salon} tab › “{barbers}”: tap the name of the one who left, then “{remove}”. Then tap “{add}” for the new person. Coming bookings must first be given to someone else or cancelled.",
+  "noBookingsQ": "No bookings yet. Is something wrong?",
+  "noBookingsA": "The first bookings can take a few days. Send your link to your regular customers and put up your poster: {salon} tab › “{share}”. If something stops bookings, {today} says so.",
+  "noBookingsSoonA": "Customers can't book yet: that opens with our Android app. They can already see your prices and free times. Send them your link: {salon} tab › “{share}”.",
+  "whoPaysMeQ": "Do I get my money from Clozest?",
+  "whoPaysMeA": "No. Customers pay you, at the salon. They book on Clozest for free and pay nothing to Clozest.",
+  "notPayingQ": "What if I don't pay when the free days are over?",
+  "notPayingA": "You have 3 more days to pay. After that, customers can't find your salon and it takes no new online bookings until you pay. Bookings already made stay, and nothing is deleted.",
+  "mustProQ": "Must I pay for Clozest Pro?",
+  "mustProA": "No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings."
 }

@@ -244,7 +244,15 @@
   "sameTitle": "Is this still the same person?",
   "sameYes": "Same person, I corrected the name",
   "sameNo": "Somebody else",
-  "sameNoSub": "Customers don't see “Woman” any more, and customers who chose her are told and can cancel free.",
   "womanEnded": "Customers don't see “Woman” for {name} any more. A woman? Ask her, then tick it again.",
-  "priceRightAsked": "{name} was {old}. You typed {price}. Look once more, then save it."
+  "priceRightAsked": "{name} was {old}. You typed {price}. Look once more, then save it.",
+  "sameNoTold": "Customers who chose {name} are told and can cancel free.",
+  "sameNoWoman": "Customers don't see “Woman” any more.",
+  "sameNoFace": "{name}'s photo and “{bestAt}” go.",
+  "sameNoSignIn": "{name} can't open the salon in the app any more ({phone}).",
+  "sameNoInvite": "The invitation to {phone} is cancelled.",
+  "sameNoOwn": "You stay the owner. This profile isn't yours any more.",
+  "sameNoUndo": "This can't be undone.",
+  "inviteNew": "Invite {name}",
+  "ownerNow": "{name} has just become the owner of this salon. Nothing was saved."
 }
