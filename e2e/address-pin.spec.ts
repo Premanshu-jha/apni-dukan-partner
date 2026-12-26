@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import { expect, signedIn, test } from './helpers'
+import { mapsMade } from './fakeMap'
+import { asksFirst, expect, expectOrangePlacement, myDoor, signedIn, test } from './helpers'
 
 /** Registration step 1 with the details typed (the GPS isn't used). */
 async function typeDetails(page: Page) {
@@ -37,8 +38,11 @@ function savedPoint(api: { calls: { method: string; path: string; body: unknown 
 const find = (page: Page) => page.getByRole('button', { name: 'Find my salon on the map' })
 const gps = (page: Page) => page.getByRole('button', { name: /Use my location|Take my location again/ })
 const map = (page: Page) => page.getByRole('application', { name: /drag the pin/ })
+const pinOn = (page: Page) => page.locator('[data-marker]')
+const save = (page: Page) => page.getByRole('button', { name: 'Save and continue' })
+const created = (api: { calls: { method: string; path: string }[] }) => api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/shops')
 
-test('the owner finds the salon from its address and the pin from the address is saved', async ({ page, context, api }) => {
+test('the owner finds the salon from its address; Google\'s point isn\'t kept as it is: he puts the pin on his door and says so', async ({ page, context, api }) => {
   await signedIn(context, api)
   await page.goto('/register')
   // Reachable before the address is filled in: a tap says what's missing, and nothing is sent
@@ -53,14 +57,28 @@ test('the owner finds the salon from its address and the pin from the address is
   await find(page).click()
 
   await expect(map(page)).toBeVisible()
-  await expect(page.getByText("This is only close by. Drag the pin onto your salon's door.")).toBeVisible()
+  await expect(page.getByText("This is only close by. Tap your own door on the map, or drag the pin onto it.")).toBeVisible()
   await expect(page.getByText(/GPS was accurate/)).toBeHidden()
   const search = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/shops/geocode')!
   expect(search.body).toEqual({ addressLine: 'Shop 12, Ithum Tower', area: 'Sector 62', city: 'Noida', pincode: '201309' })
 
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  // As Google put it, it isn't saved: the map is what is asked for
+  await asksFirst(page, save(page))
+  await expect(map(page)).toBeFocused()
+  expect(created(api)).toBe(false)
+  await moveThePinByHand(page)
+  // Moved, not yet said to be the door: that is asked, with the screen's one orange
+  await expect(page.getByRole('group', { name: 'Is this your door?' })).toBeVisible()
+  await expectOrangePlacement(page)
+  await asksFirst(page, save(page))
+  await myDoor(page)
+  await expect(page.getByText('The pin is on your door.')).toBeVisible()
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
-  expect(savedPoint(api)).toMatchObject({ latitude: 28.6215, longitude: 77.3652 })
+  const saved = savedPoint(api)
+  expect([saved.latitude, saved.longitude]).not.toEqual([28.6215, 77.3652])
+  // One dark map for all of it, whose shops can't be tapped
+  expect((await mapsMade(page)).made).toEqual([{ colorScheme: 'DARK', clickableIcons: false, zoomControl: true }])
 })
 
 test('address, then GPS: the GPS point is saved and the address hint goes', async ({ page, context, api }) => {
@@ -69,17 +87,20 @@ test('address, then GPS: the GPS point is saved and the address hint goes', asyn
   await page.goto('/register')
   await typeDetails(page)
   await find(page).click()
-  await expect(page.getByText('Check the pin is on your door.')).toBeVisible()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeVisible()
 
   await gps(page).click()
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
-  await expect(page.getByText('Check the pin is on your door.')).toBeHidden()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeHidden()
+  // 900 m from the address found: whether he is there is asked first
+  await page.getByRole('button', { name: "Yes, I'm inside. Keep it" }).click()
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   expect(savedPoint(api)).toMatchObject({ latitude: 28.627, longitude: 77.372 })
 })
 
-test('GPS, then address: the address point is saved', async ({ page, context, api }) => {
+test('GPS, then address: the pin goes to the address, and again he puts it on his door', async ({ page, context, api }) => {
   await signedIn(context, api)
   await page.goto('/register')
   await typeDetails(page)
@@ -89,11 +110,15 @@ test('GPS, then address: the address point is saved', async ({ page, context, ap
   await page.waitForTimeout(300)
   expect(reverseCalls(api)).toHaveLength(0)
   await find(page).click()
-  await expect(page.getByText("This is only close by. Drag the pin onto your salon's door.")).toBeVisible()
+  await expect(page.getByText("This is only close by. Tap your own door on the map, or drag the pin onto it.")).toBeVisible()
   await expect(page.getByText(/GPS was accurate/)).toBeHidden()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await moveThePinByHand(page)
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
-  expect(savedPoint(api)).toMatchObject({ latitude: 28.6215, longitude: 77.3652 })
+  const p = savedPoint(api)
+  expect([p.latitude, p.longitude]).not.toEqual([28.6215, 77.3652])
+  expect([p.latitude, p.longitude]).not.toEqual([28.627, 77.372])
 })
 
 test('a slow GPS fix that arrives after the owner moved the pin doesn’t move it back', async ({ page, context, api }) => {
@@ -110,7 +135,8 @@ test('a slow GPS fix that arrives after the owner moved the pin doesn’t move i
   await expect(page.getByText("This is only close by.")).toBeHidden()   // the hint goes once the owner moves it
   await page.waitForTimeout(2000)   // the fix has come and been dropped
   await expect(page.getByText(/GPS was accurate/)).toBeHidden()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   const p = savedPoint(api)
   expect([p.latitude, p.longitude]).not.toEqual([28.627, 77.372])
@@ -123,10 +149,10 @@ test('editing the address after finding it says to search again or drag; a new s
   await page.goto('/register')
   await typeDetails(page)
   await find(page).click()
-  await expect(page.getByText('Check the pin is on your door.')).toBeVisible()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeVisible()
 
   await page.getByLabel('Area').fill('Sector 63')
-  await expect(page.getByText('Check the pin is on your door.')).toBeHidden()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeHidden()
   await expect(page.getByText('You changed the address — tap Find my salon on the map again or drag the pin.')).toBeVisible()
   await expect(map(page)).toBeVisible()
 
@@ -134,7 +160,7 @@ test('editing the address after finding it says to search again or drag; a new s
   await find(page).click()
   await expect(page.getByText("Couldn't find that address. Check the pincode and area, or use your location.")).toBeVisible()
   await expect(page.getByText('You changed the address')).toBeHidden()
-  await expect(page.getByText('Check the pin is on your door.')).toBeHidden()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeHidden()
   await expect(map(page)).toBeVisible()
 
   // Moving the pin by hand clears the rest
@@ -226,7 +252,8 @@ test('after Use my location, the empty address fields are filled from the GPS po
   await expect(page.getByLabel('Pincode')).toHaveValue('201309')
   expect(reverseCalls(api)[0].body).toEqual({ latitude: 28.627, longitude: 77.372 })
   await page.getByText('The one you sign in with', { exact: true }).click()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   const create = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/shops')!
   expect(create.body).toMatchObject({ addressLine: 'Ithum Tower, Sector 62 Road', area: 'Sector 62', city: 'Noida', pincode: '201309' })
@@ -309,7 +336,7 @@ test('editing the address while the search runs places the pin but says the addr
   await page.getByLabel('Area').fill('Sector 63')   // while the search is on its way
   await expect(map(page)).toBeVisible({ timeout: 5000 })
   await expect(page.getByText('You changed the address — tap Find my salon on the map again or drag the pin.')).toBeVisible()
-  await expect(page.getByText('Check the pin is on your door.')).toBeHidden()
+  await expect(page.getByText('Google found your address. Now tap your own door on the map, or drag the pin onto it.')).toBeHidden()
 })
 
 test('search turned off while the guide to turn location on shows: focus goes to the location heading', async ({ page, context, api }) => {
@@ -337,12 +364,13 @@ test("the day's searches used up say so (not \"1437 minutes\"); the pin moves wi
   api.geocode = { latitude: 28.6215, longitude: 77.3652, precision: 'STREET', formattedAddress: 'Ithum Tower, Noida' }
   await find(page).click()
   await expect(map(page)).toBeVisible()
-  await page.locator('.leaflet-marker-icon').focus()
+  await map(page).focus()
   await page.keyboard.press('Shift+ArrowRight')
   await page.keyboard.press('ArrowUp')
   // Screen readers hear where it went
   await expect(page.locator('[aria-live="polite"].sr-only')).toHaveText('Pin moved north.')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   const saved = savedPoint(api)
   expect(saved.longitude).toBeGreaterThan(77.3652)
@@ -354,8 +382,8 @@ test('arrow keys far from the middle: the map follows, so the pin stays in sight
   await page.goto('/register')
   await typeDetails(page)
   await find(page).click()
-  const pin = page.locator('.leaflet-marker-icon')
-  await pin.focus()
+  const pin = pinOn(page)
+  await map(page).focus()
   for (let i = 0; i < 7; i++) await page.keyboard.press('Shift+ArrowDown')
   await expect(pin).toBeInViewport()
   const box = (await map(page).boundingBox())!
@@ -379,12 +407,105 @@ test('an arrow-key move while a search is on its way wins: the late answer is dr
   // The second search really went out and is still on its way
   await expect.poll(searches).toBe(before + 1)
   await expect(find(page)).toBeDisabled()   // busy while it runs
-  await page.locator('.leaflet-marker-icon').focus()
+  await map(page).focus()
   await page.keyboard.press('Shift+ArrowLeft')
   await page.waitForTimeout(2000)
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await myDoor(page)
+  await save(page).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   const saved = savedPoint(api)
   expect(saved.latitude).toBeLessThan(28.7)   // not the late answer's point
   expect(saved.longitude).toBeLessThan(77.3652)
 })
+
+test('moved again after "Yes": asked again', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await page.goto('/register')
+  await typeDetails(page)
+  await gps(page).click()
+  await myDoor(page)
+  await expect(page.getByText('The pin is on your door.')).toBeVisible()
+  await moveThePinByHand(page)
+  await expect(page.getByRole('group', { name: 'Is this your door?' })).toBeVisible()
+  await expect(page.getByText('The pin is on your door.')).toHaveCount(0)
+})
+
+test.describe('no map', () => {
+  test('it can\'t be reached: the location at the door is enough, with one question; the search is away; Try again brings the map', async ({ page, context, api, map: google }) => {
+    google.mode = 'down'
+    await signedIn(context, api)
+    await page.goto('/register')
+    await typeDetails(page)
+    await gps(page).click()
+    await expect(page.getByText("The map couldn't load.")).toBeVisible()
+    await expect(find(page)).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Are you at your door now?' })).toBeVisible()
+    await expectOrangePlacement(page)
+    google.mode = 'ok'
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(map(page)).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Is this your door?' })).toBeVisible()
+    await expect(find(page)).toBeVisible()
+  })
+
+  test('saved without it: standing at the door', async ({ page, context, api, map: google }) => {
+    google.mode = 'down'
+    await signedIn(context, api)
+    await page.goto('/register')
+    await typeDetails(page)
+    await gps(page).click()
+    await expect(page.getByText("The map couldn't load.")).toBeVisible()
+    await asksFirst(page, save(page))
+    await page.getByRole('button', { name: "Yes, I'm at my door" }).click()
+    await expect(page.getByText('Your place is set.', { exact: false })).toBeVisible()
+    await save(page).click()
+    await expect(page).toHaveURL(/\/register\/salon$/)
+    expect(savedPoint(api)).toMatchObject({ latitude: 28.627, longitude: 77.372 })
+  })
+
+  test('Google\'s point with no map to move it on: not saved, and what to do instead', async ({ page, context, api, map: google }) => {
+    google.mode = 'down'
+    await signedIn(context, api)
+    await page.goto('/register')
+    await typeDetails(page)
+    await find(page).click()
+    await expect(page.getByText("Without the map the pin can't be put on your door. Stand at your door and tap “Use my location”.")).toBeVisible()
+    await asksFirst(page, save(page))
+    await expect(page.getByRole('button', { name: 'Use my location' })).toBeFocused()
+    expect(created(api)).toBe(false)
+  })
+
+  test('Google refuses the key (as without one): no Try again that can\'t help; the address it filled says whose it is', async ({ page, context, api, map: google }) => {
+    google.mode = 'refused'
+    await signedIn(context, api)
+    await page.goto('/register')
+    await gps(page).click()
+    await expect(page.getByText('Stand at your door and tap the button.', { exact: false })).toBeVisible()
+    await expect(map(page)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+    await expect(page.getByText('Google Maps', { exact: true })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Are you at your door now?' })).toBeVisible()
+  })
+})
+
+for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr'] as const) {
+  test(`${lang} at 360 px with 130% text: the map, the question and no map run past no edge`, async ({ page, context, api, map: google }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    await signedIn(context, api)
+    const past = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => !e.closest('[data-scroll-x], .sr-only, [role=application]') && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 110)))
+    await page.goto('/register')
+    await page.locator('#use-my-location').click()
+    await expect(page.locator('#the-door')).toBeVisible()
+    await expect(page.locator('#the-map')).toBeVisible()
+    expect(await past(), lang).toEqual([])
+    google.mode = 'down'
+    await page.reload()
+    await page.locator('#use-my-location').click()
+    await expect(page.locator('#the-door')).toBeVisible()
+    expect(await past(), `${lang} without a map`).toEqual([])
+  })
+}

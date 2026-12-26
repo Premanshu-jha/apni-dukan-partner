@@ -1,5 +1,5 @@
 import { addDays, MockApi, todayIst } from './mockApi'
-import { asksFirst, expect, recordVideo, signedIn, takePhoto, test } from './helpers'
+import { asksFirst, expect, recordVideo, signedIn, takePhoto, test, myDoor } from './helpers'
 
 /** A salon that said what kind it is and how many work there (sign-up, step 1). */
 const KIND = { category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' }
@@ -55,6 +55,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await page.getByLabel('City').fill('Noida')
   await page.getByLabel('Pincode').fill('201309')
   await page.getByRole('button', { name: 'Use my location' }).click()
+  await myDoor(page)
   await expect(page.getByRole('application', { name: /drag the pin/ })).toBeVisible()
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
   // Nothing is picked for her: which number customers can call is hers to say

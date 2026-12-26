@@ -1,4 +1,4 @@
-import { expect, fakeMp4, JPEG, signedIn, stubVideoLength, test } from './helpers'
+import { expect, fakeMp4, JPEG, signedIn, stubVideoLength, test, myDoor } from './helpers'
 
 test('a kirana owner answers "What do you run?", registers in five steps and submits', async ({ page, context, api }) => {
   await signedIn(context, api, null)
@@ -32,6 +32,7 @@ test('a kirana owner answers "What do you run?", registers in five steps and sub
   await page.getByLabel('Pincode').fill('500084')
   await page.getByLabel('GSTIN (optional)').fill('27aapfu0939f1zv')
   await page.getByRole('button', { name: 'Use my location' }).click()
+  await myDoor(page)
   await expect(page.getByRole('application', { name: /drag the pin/ })).toBeVisible()
   await page.getByRole('button', { name: 'Save and continue' }).click()
 

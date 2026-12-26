@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import { MockApi } from './mockApi'
-import { expect, languageKept, signedIn, test } from './helpers'
+import { expect, languageKept, signedIn, test, myDoor } from './helpers'
 
 /** "Which number can customers call?" (P3): in sign-up's first step, later under Salon, and on Today while something has to be done. */
 async function live(context: BrowserContext, api: MockApi, over: Record<string, unknown> = {}, role: 'OWNER' | 'HELPER' = 'OWNER') {
@@ -182,6 +182,7 @@ test.describe('sign-up', () => {
     await page.getByLabel('City').fill('Noida')
     await page.getByLabel('Pincode').fill('201309')
     await page.getByRole('button', { name: 'Use my location' }).click()
+    await myDoor(page)
     await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
   }
 
@@ -194,6 +195,7 @@ test.describe('sign-up', () => {
     await page.reload()
     await expect(page.getByLabel('The number customers can call')).toHaveValue('90000 11111')
     await page.getByRole('button', { name: 'Use my location' }).click()
+    await myDoor(page)
     await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
     await page.getByRole('button', { name: 'Save and continue' }).click()
     await expect(page.getByText('We sent a code to +91 90000 11111.')).toBeVisible()

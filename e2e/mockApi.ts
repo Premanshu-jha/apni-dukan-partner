@@ -1592,7 +1592,6 @@ export class MockApi {
     }
     const fail = (status: number, code: string, message: string, details: Json = {}) => ok(status, { code, message, details })
 
-    if (p.startsWith('/tiles/')) return route.fulfill({ status: 404, body: '' })
     // The saved salon video's (fake R2) link: a real little video, or 404 when it "ran out"
     if (p === '/video.mp4') {
       if (this.videoBroken) return route.fulfill({ status: 404, headers: this.cors(), body: '' })
