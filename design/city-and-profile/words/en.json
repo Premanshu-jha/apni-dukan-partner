@@ -3,7 +3,6 @@
     "title": "Your salon's page",
     "rowSub": "What customers read about you, your work photos",
     "intro": "Tell customers about your salon. Add what you like, any time.",
-    "hint": "Start with Known for. Three taps and it's done.",
     "standFor": "What we stand for",
     "knownFor": "Known for",
     "goodToKnow": "Good to know",
@@ -60,7 +59,7 @@
     "saidYes": "Each of them said yes: customers will see 'Woman' under her name and can choose her.",
     "tickFirst": "Tick this first.",
     "staffFirst": "Add her under Staff first.",
-    "offBecause": "Women staff is off now, because {name} is off.",
+    "offBecause": "Women staff is off now, because {name} is switched off under Staff. Tap Women staff to choose someone else.",
     "womenHidden": "Hidden while we check.",
     "womenHiddenWhy": "A customer told us no woman could serve her.",
     "reply": "Reply",
@@ -70,7 +69,8 @@
     "nearExample": "Opposite the water tank, above the medical shop.",
     "example": "For example:",
     "withDirections": "Customers see it with the directions",
-    "pickReady": "Pick a ready line instead"
+    "pickReady": "Pick a ready line instead",
+    "leaveBody": "What you changed here isn't saved yet."
   },
   "work": {
     "lead": "Show your best work.",
@@ -113,14 +113,16 @@
     "removeAsk": "Remove this photo from your page?",
     "keep": "Keep it",
     "shownFirst": "Shown first",
-    "failed": "Not sent. Your photo is still here."
+    "failed": "Not sent. Your photo is still here.",
+    "tapToChange": "Tap a photo to change it.",
+    "takeOut": "Take it out"
   },
   "lost": {
     "push": "{name} can't find your salon.",
-    "pushSub": "{time}, {service}. Tap to answer.",
+    "pushSub": "Time kept until {time}. Tap to answer.",
     "title": "{name} can't find your salon.",
     "kept": "The time is kept until {time}.",
-    "comingOut": "Coming out",
+    "comingOut": "I'm coming out",
     "willCall": "I'll call {name}",
     "seeBooking": "See booking",
     "knows": "{name} knows.",
@@ -155,13 +157,12 @@
     "how": "How?",
     "wrong": "Is this wrong? Tell us",
     "none": "No price group yet",
-    "noneDo": "If you do Haircut or Beard trim, add it, and customers can find you by price too.",
     "bridal": "Customers find you by searching Bridal.",
     "howTitle": "How we work it out",
     "upTo": "up to {price} is {group}",
     "between": "{from} to {to} is {group}",
     "from": "{price} or more is {group}",
-    "middle": "We take the middle one. Offers don't count. Nobody can pay to change it.",
+    "middle": "We take the middle one. If two are in the middle, the lower one. Offers don't count. Nobody can pay to change it.",
     "whatWrong": "What's wrong?",
     "typedWrong": "A price is typed wrong",
     "typedWrongSub": "Opens your services and prices",
@@ -185,7 +186,12 @@
     "addBreak": "Add a break",
     "bridalTrial": "Bridal trial",
     "massage60": "Body massage, 60 minutes",
-    "browThreading": "Eyebrow threading"
+    "browThreading": "Eyebrow threading",
+    "noneHaircut": "Add Haircut with its price, and customers can find you by price too.",
+    "noneTwo": "Add two of these if you do them:",
+    "noneThen": "Then customers can find you by price too.",
+    "mensHaircut": "Haircut (men's)",
+    "levelsFix": "Wrong price? Correct it within 7 days and your group changes at once."
   },
   "number": {
     "question": "Which number can customers call?",
@@ -197,7 +203,7 @@
     "codeSent": "We sent a code to {phone}.",
     "confirmed": "Confirmed",
     "wrongCode": "That code isn't right. Check the SMS and try again.",
-    "tooMany": "Too many codes. Try again at {time}.",
+    "tooMany": "Too many codes. Try again at {time}, or use the number you sign in with for now. You can change it later.",
     "offline": "You're offline. Your number is still here: try again when you're online.",
     "need": "Customers need a number to call.",
     "landline": "We'll call this number once to check it. You can still send your salon.",
@@ -230,7 +236,9 @@
     "qrWhenApproved": "Your QR code is ready the day you're approved.",
     "nowOn": "{salon} is on Clozest.",
     "qrReady": "Your QR code is ready.",
-    "laterButton": "Later"
+    "laterButton": "Later",
+    "yourSalon": "Your salon",
+    "waitCant": "Customers can't book you yet."
   },
   "share": {
     "showQr": "Show my QR",
@@ -241,9 +249,11 @@
     "where": "Put it on the mirror or by the waiting chairs, not beside your payment QR.",
     "iphoneWho": "iPhone customers",
     "iphone": "can see your prices and free times, but can't book yet.",
-    "posterBook": "Book in the Android app.",
+    "posterBook": "Book in the Clozest app on Android",
     "google": "Put your link on Google",
-    "googleSub": "Free. People who search for you can see your free times."
+    "googleSub": "Free. People who search for you can see your free times.",
+    "posterTitle": "Poster for your salon",
+    "print": "To print: send it to a print shop on WhatsApp. Black and white, A4 or A5."
   },
   "google": {
     "title": "Put your link on Google",
@@ -282,5 +292,8 @@
   "auth": {
     "agreePoint1": "We use your details only to run your shop and your work on Clozest. We never sell them. An AI service in the USA checks the pictures and words you add to your cards and your salon's page.",
     "agreePoint2": "Your salon's page on clozest.in is open to anyone. It shows your salon's full address, photos, prices, rating and all free times, and what you add to it. Customers see your GST, Udyam or company number in the app if you give one. They never see your email or documents. You see the number of a customer who books you, or of a walk-in who gives it to you."
+  },
+  "plans": {
+    "choosePlan": "Choose {plan}"
   }
 }

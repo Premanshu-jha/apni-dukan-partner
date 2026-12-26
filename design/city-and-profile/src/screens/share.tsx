@@ -1,5 +1,6 @@
 import qrcode from 'qrcode'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Logo } from '../../../../src/components/Logo'
 import { Banner, Page } from '../../../../src/components/ui'
 import { useLanguage } from '../../../../src/i18n'
 import { salonLink } from '../../../../src/features/share/link'
@@ -23,7 +24,7 @@ function QrFull() {
   const [t, w] = useWords()
   return (
     <div className="flex min-h-dvh flex-col bg-scrim px-4 pb-6">
-      <div className="flex justify-end pt-2"><button type="button" aria-label={t('common.close')} className="-mr-2 flex h-14 w-14 items-center justify-center rounded-full text-ink"><Icon name="x" size={30} /></button></div>
+      <div className="flex items-center justify-between pt-2"><Logo name="Clozest" className="h-8" /><button type="button" aria-label={t('common.close')} className="-mr-2 flex h-14 w-14 items-center justify-center rounded-full text-ink"><Icon name="x" size={30} /></button></div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <div><h1 className="font-display text-[1.75rem] leading-tight font-bold break-words">{SHOP.name}</h1><p className="mt-1 flex items-center justify-center gap-1.5 text-lg"><Icon name="pin" size={20} />{SHOP.area}</p></div>
         <Code className="w-full max-w-md rounded-3xl" />
@@ -38,7 +39,7 @@ function Poster({ big, name = SHOP.name }: { big?: boolean; name?: string }) {
   const [src, setSrc] = useState('')
   useEffect(() => {
     const c = document.createElement('canvas')
-    void drawPoster(c, LINK, { salon: name, area: SHOP.area, scan: w('share.seePrices'), book: w('share.posterBook'), pay: w('share.notPayment'), link: SHORT }).then(() => setSrc(c.toDataURL('image/png')))
+    void drawPoster(c, LINK, { salon: name, area: SHOP.area, scan: t('share.posterScanLook'), book: w('share.posterBook'), pay: w('share.notPayment'), link: SHORT }).then(() => setSrc(c.toDataURL('image/png')))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, name])
   return src ? <img src={src} alt={t('share.posterAltLook', { salon: name })} className={big ? 'w-full' : 'w-32 rounded-lg'} data-poster /> : <span className="h-44 w-32 rounded-lg bg-white" />
@@ -57,7 +58,8 @@ function Share({ note, hidden }: { note?: ReactNode; hidden?: boolean }) {
       <button type="button" className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl border border-edge bg-raised px-4 text-lg font-semibold"><WhatsApp />{w('share.sendWhatsApp')}</button>
       <Pair><Quiet icon="share">{t('share.share')}</Quiet><Quiet icon="copy">{t('share.copy')}</Quiet></Pair>
       <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-        <div className="flex gap-4"><Poster /><div className="min-w-0 flex-1"><h2 className="font-display text-lg leading-snug font-bold">{t('share.posterTitle')}</h2><p className="mt-1.5 text-[0.9375rem] leading-snug">{w('share.where')}</p></div></div>
+        <div className="flex gap-4"><Poster /><div className="min-w-0 flex-1"><h2 className="font-display text-lg leading-snug font-bold">{w('share.posterTitle')}</h2><p className="mt-1.5 text-[0.9375rem] leading-snug">{w('share.where')}</p></div></div>
+        <p className="flex gap-3 text-[0.9375rem] leading-snug"><span className="text-link"><Icon name="whatsapp" /></span>{w('share.print')}</p>
         <Pair><Quiet className="px-2!">{t('share.savePoster')}</Quiet><Quiet className="px-2!">{t('share.sharePoster')}</Quiet></Pair>
       </section>
       {!hidden && <p className="flex gap-3 leading-snug"><span className="mt-0.5 text-link"><Icon name="help" /></span><span><b>{w('share.iphoneWho')}</b> {w('share.iphone')}</span></p>}
@@ -81,6 +83,7 @@ export const shareScenes: Scene[] = [
   { id: 'p11-02-my-qr', at: P, bare: true, el: <QrFull />, langs: L },
   { id: 'p11-03-poster', at: P, bare: true, el: <PosterPage />, langs: L },
   { id: 'p11-04-poster-long-name', at: P, bare: true, el: <PosterPage name="Sri Venkateswara Unisex Salon and Beauty Parlour" /> },
+  { id: 'p11-09-poster-long-telugu-name', at: P, bare: true, el: <PosterPage name="శ్రీ వెంకటేశ్వర యూనిసెక్స్ సెలూన్ అండ్ బ్యూటీ పార్లర్" />, langs: ['te'] },
   { id: 'p11-05-not-approved-yet', at: P, shop: { status: 'PENDING_VISIT' }, el: <NotLive />, langs: L },
   { id: 'p11-06-off-the-app', at: P, shop: { status: 'SUSPENDED' }, el: <Suspended /> },
   { id: 'p11-07-paused', at: P, el: <Share note={<Paused />} /> },

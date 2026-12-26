@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { ServiceCircle } from '../../../../src/components/ServiceRow'
-import { ErrorState, Page, TextArea } from '../../../../src/components/ui'
+import { Page, TextArea } from '../../../../src/components/ui'
 import { useLanguage } from '../../../../src/i18n'
-import { serviceName } from '../../../../src/lib/serviceName'
+import { serviceName } from '../serviceName'
 import { front, MANY, PEOPLE, SERVICES, SHOP, WORK } from '../data'
 import type { Scene } from '../main'
-import { BigBox, Choice, Face, Grey, HintNote, Icon, Lead, Loader, Main, Note, PinIcon, Quiet, Round, ServiceTiles, Sheet, SwitchMark, TextButton, Tick, useWords, type IconName } from '../parts'
+import { BigBox, Choice, ErrorPage, Face, Grey, Icon, Lead, Loader, Main, Note, PinIcon, Quiet, Round, ServiceTiles, Sheet, SwitchMark, TextButton, Tick, useWords, type IconName } from '../parts'
 import fullEn from '../pics/page-full.en.webp'
 import fullHi from '../pics/page-full.hi.webp'
 import fullTe from '../pics/page-full.te.webp'
@@ -18,15 +18,15 @@ const LONG = 'మీ ఇంటి దగ్గర 20 ఏళ్లుగా న�
 function Row({ icon, title, children, add, start, warn }: { icon: IconName; title: string; children?: ReactNode; add?: string; start?: boolean; warn?: boolean }) {
   return (
     <button type="button" className={`flex min-h-[4.75rem] w-full items-center gap-3.5 rounded-2xl border bg-surface p-3 text-left active:bg-raised ${warn ? 'border-warn' : 'border-edge'}`}>
-      <Round icon={icon} tone={start ? 'bg-brand text-brand-ink' : 'bg-raised text-link'} />
+      <Round icon={icon} />
       <span className="min-w-0 flex-1"><span className="block text-[1.0625rem] leading-snug font-semibold">{title}</span>{children && <span className={`mt-1 block text-[0.9375rem] leading-snug break-words ${warn ? 'text-warn' : 'text-muted'}`}>{children}</span>}</span>
       {add ? <span className={`shrink-0 rounded-xl px-4 py-2.5 font-semibold ${start ? 'bg-action text-action-ink' : 'text-link'}`}>{add}</span> : <span className="text-link"><Icon name="chevron" /></span>}
     </button>
   )
 }
-type Hub = { fill?: 'none' | 'half' | 'full' | 'long'; note?: ReactNode; trouble?: boolean; first?: boolean; back?: boolean }
+type Hub = { fill?: 'none' | 'half' | 'full' | 'long'; note?: ReactNode; trouble?: boolean }
 /** P6. The owner's page: on top, what a customer reads first; under it, the five things to add. */
-function PageHub({ fill = 'full', note, trouble, first }: Hub) {
+function PageHub({ fill = 'full', note, trouble }: Hub) {
   const [t, w] = useWords()
   const some = fill !== 'none', full = fill === 'full' || fill === 'long'
   const known = fill === 'long' ? [MANY[12], MANY[11], MANY[13]] : fill === 'half' ? SERVICES.slice(1, 3) : [SERVICES[1], SERVICES[2], SERVICES[4]]
@@ -38,14 +38,13 @@ function PageHub({ fill = 'full', note, trouble, first }: Hub) {
         <img src={front} alt="" className="h-[7.5rem] w-full object-cover object-[50%_24%]" />
         <div className="flex flex-col gap-3 p-4">
           <p className="-mb-2 font-semibold text-white">{SHOP.name}</p>
-          {full ? <p className="font-display text-[1.375rem] leading-snug font-bold break-words text-white">{line}</p> : <p className="font-display text-lg leading-snug font-semibold text-white">{w('page.intro')}</p>}
+          {full ? <p className="font-display text-[1.375rem] leading-snug font-bold break-words text-white">{line}</p> : <p className="font-display text-lg leading-snug font-semibold text-balance text-white">{w('page.intro')}</p>}
           <button type="button" className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border-2 border-white/80 px-4 py-1.5 leading-tight font-semibold text-white active:bg-white/10"><Icon name="people" />{t('sign.seeAsCustomer')}</button>
         </div>
       </section>
-      {first && <HintNote>{w('page.hint')}</HintNote>}
       <ul className="flex flex-col gap-2.5">
-        <li><Row icon="chat" title={w('page.standFor')} add={full ? undefined : t('common.add')}>{full && (fill === 'long' ? line : w('page.ready2'))}</Row></li>
         <li><Row icon="best" title={w('page.knownFor')} start={!some} add={some ? undefined : t('common.add')}>{some && <span className="flex flex-col gap-1.5">{<span className="flex gap-1.5">{known.map((s) => <ServiceCircle key={s.id} service={s} small />)}</span>}<span>{known.map((s) => serviceName(s.name)).join(' · ')}</span></span>}</Row></li>
+        <li><Row icon="chat" title={w('page.standFor')} add={full ? undefined : t('common.add')}>{full && (fill === 'long' ? line : w('page.ready2'))}</Row></li>
         <li><Row icon="check" warn={trouble} title={w('page.goodToKnow')} add={full ? undefined : t('common.add')}>{trouble ? `${w('page.womenStaff')}: ${w('page.womenHidden')}` : full && ['womenStaff', 'ac', 'parking', 'children'].map((k) => w(`page.${k}`)).join(' · ')}</Row></li>
         <li><Row icon="image" warn={trouble} title={w('page.ourWork')} add={full ? undefined : t('common.add')}>{full && <span className="flex flex-col gap-1.5"><span className="flex gap-1.5">{WORK.slice(0, 4).map((p) => <img key={p.id} src={p.url} alt="" className="h-12 w-12 rounded-lg object-cover" />)}</span><span>{trouble ? w('page.photosHidden', { count: 1 }) : w('page.photos', { count: fill === 'long' ? 12 : 8 })}</span></span>}</Row></li>
         <li><Row icon="pin" title={w('page.findUs')} add={full ? undefined : t('common.add')}>{full && LANDMARK}</Row></li>
@@ -112,8 +111,8 @@ function KnownFor({ picked = [], many, full, none }: { picked?: string[]; many?:
   )
 }
 /** A switch with its words: the whole row is the target. */
-function SwitchRow({ label, on, children }: { label: string; on?: boolean; children?: ReactNode }) {
-  return <li className="border-b border-line last:border-b-0"><button type="button" role="switch" aria-checked={Boolean(on)} className="flex min-h-[3.75rem] w-full items-center gap-3 text-left"><span className={`min-w-0 flex-1 text-[1.0625rem] leading-snug break-words ${on ? 'font-semibold' : ''}`}>{label}</span><SwitchMark on={on} /></button>{children && <div className="pb-3.5">{children}</div>}</li>
+function SwitchRow({ label, on, dim, children }: { label: string; on?: boolean; /** Hidden by us: customers don't see it now */ dim?: boolean; children?: ReactNode }) {
+  return <li className="border-b border-line last:border-b-0"><button type="button" role="switch" aria-checked={Boolean(on)} className="flex min-h-[3.75rem] w-full items-center gap-3 text-left"><span className={`min-w-0 flex-1 text-[1.0625rem] leading-snug break-words ${on ? 'font-semibold' : ''}`}>{label}</span><span className={`flex shrink-0 ${dim ? 'opacity-45' : ''}`}><SwitchMark on={on} /></span></button>{children && <div className="pb-3.5">{children}</div>}</li>
 }
 const People = ({ names }: { names: string[] }) => <span className="flex flex-wrap gap-x-4 gap-y-2">{PEOPLE.filter((p) => names.includes(p.name)).map((p) => <span key={p.id} className="flex items-center gap-2"><Face p={p} className="h-10 w-10 rounded-full text-lg!" /><span className="font-semibold">{p.name}</span></span>)}</span>
 /** P7c. */
@@ -124,7 +123,7 @@ function GoodToKnow({ on = [], women = [], mens, state, sheet, save }: { on?: st
       <p className="leading-snug text-muted">{w('page.trueOnly')}</p>
       {state === 'off' && <Note tone="warn" icon="warn">{w('page.offBecause', { name: 'Lakshmi' })}</Note>}
       <ul className="rounded-2xl border border-edge bg-surface px-4">
-        <SwitchRow label={w('page.womenStaff')} on={women.length > 0}>
+        <SwitchRow label={w('page.womenStaff')} on={women.length > 0} dim={state === 'hidden' || state === 'replied'}>
           {(women.length > 0 || state === 'hidden' || state === 'replied') && <div className="flex flex-col gap-3">
             {women.length > 0 && <div className="flex flex-wrap items-center justify-between gap-x-2"><People names={women} />{!state && <TextButton>{t('chat.change')}</TextButton>}</div>}
             {(state === 'hidden' || state === 'replied') && <div className="flex flex-col gap-3 rounded-2xl border border-warn/60 bg-warn/10 p-3.5"><div className="flex gap-3"><span className="text-warn"><Icon name="warn" /></span><div><p className="font-semibold text-warn">{w('page.womenHidden')}</p><p className="mt-0.5 leading-snug">{w('page.womenHiddenWhy')}</p></div></div>{state === 'hidden' ? <Quiet icon="chat">{w('page.reply')}</Quiet> : <p role="status" className="flex items-center gap-2.5 font-semibold text-good"><Icon name="check" />{w('page.replySent')}</p>}</div>}
@@ -149,6 +148,8 @@ function WhoSheet({ picked = [], tick, ask, none }: { picked?: string[]; tick?: 
   )
 }
 function ReplySheet() { const [t, w] = useWords(); return <Sheet title={w('page.reply')} small={w('page.womenHiddenWhy')}><TextArea id="reply" label={w('page.yourAnswer')} defaultValue="Lakshmi was on leave that day. She is back from Monday." /><Main icon="send">{t('common.send')}</Main></Sheet> }
+/** Leaving with changes: asked once, as on the cards' page. */
+function LeaveSheet() { const [t, w] = useWords(); return <Sheet title={t('cards.leaveTitle')}><p className="leading-snug">{w('page.leaveBody')}</p><Main>{t('cards.stay')}</Main><Quiet>{t('cards.leave')}</Quiet></Sheet> }
 /** P7e. The box, and right under it how a customer reads it. */
 function FindUs({ text = '', problem, saved, offline }: { text?: string; problem?: string; saved?: boolean; offline?: boolean }) {
   const [t, w] = useWords()
@@ -165,7 +166,7 @@ function FindUs({ text = '', problem, saved, offline }: { text?: string; problem
 }
 const Saved = ({ later }: { later?: boolean }) => { const [, w] = useWords(); return <Note tone="good" icon="check">{w(later ? 'page.savedLater' : 'page.savedNow')}</Note> }
 const Off = () => { const [, w] = useWords(); return <Note tone="warn" icon="wifi">{w('page.offline')}</Note> }
-const HubError = () => { const [, w] = useWords(); return <Page back="/setup" title={w('page.title')}><ErrorState message={w('page.loadFailed')} onRetry={() => undefined} /></Page> }
+const HubError = () => { const [, w] = useWords(); return <Page back="/setup" title={w('page.title')}><ErrorPage title={w('page.loadFailed')} /></Page> }
 /** The Salon tab, with the new row first (setup/SetupHub.tsx). */
 function Hub() {
   const [t, w] = useWords()
@@ -180,7 +181,7 @@ function Hub() {
 const P = '/setup/page', L = ['te', 'hi']
 export const pageScenes: Scene[] = [
   { id: 'p6-00-salon-tab', at: '/setup', tab: true, el: <Hub /> },
-  { id: 'p6-01-first-time', at: P, el: <PageHub fill="none" first />, langs: L, tall: true },
+  { id: 'p6-01-first-time', at: P, el: <PageHub fill="none" />, langs: L, tall: true },
   { id: 'p6-02-half-done', at: P, el: <PageHub fill="half" note={<Saved />} />, tall: true },
   { id: 'p6-03-everything', at: P, el: <PageHub />, langs: L, tall: true },
   { id: 'p6-04-long', at: P, el: <PageHub fill="long" />, tall: true },
@@ -216,6 +217,7 @@ export const pageScenes: Scene[] = [
   { id: 'p7c-09-replied', at: P, el: <GoodToKnow women={['Lakshmi']} on={['ac', 'parking']} state="replied" /> },
   { id: 'p7c-10-she-is-off', at: P, el: <GoodToKnow on={['ac', 'parking']} state="off" /> },
   { id: 'p7c-11-mens-salon', at: P, shop: { category: 'MENS_SALON' }, el: <GoodToKnow mens on={['ac']} /> },
+  { id: 'p7c-12-leaving', at: P, el: <GoodToKnow women={['Lakshmi', 'Fatima']} on={['ac', 'parking', 'children']} save sheet={<LeaveSheet />} /> },
   { id: 'p7e-01-nothing-yet', at: P, el: <FindUs /> },
   { id: 'p7e-02-typed', at: P, el: <FindUs text={LANDMARK} /> },
   { id: 'p7e-03-phone-number', at: P, el: <FindUs text="Near water tank, call 98480 12345" problem="noPhone" /> },

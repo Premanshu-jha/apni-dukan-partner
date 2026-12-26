@@ -9,6 +9,7 @@ import { VIDEO_MAX_SECONDS } from '../../../../src/lib/salonVideo'
 import { dateTimeIst } from '../../../../src/lib/ist'
 import { SHOP, PHONE_TEXT } from '../data'
 import type { Scene } from '../main'
+import { DayControls } from './lost'
 import { Icon, Lead, Main, Note, Quiet, Round, Sheet, TextButton, useWords, type IconName } from '../parts'
 
 /** P1. Said before anyone starts: a parlour in a home waits, a shop of its own comes in. */
@@ -43,17 +44,17 @@ function Ready() {
   const row = (icon: IconName, a: string, b: string) => <li className="flex gap-3.5"><Round icon={icon} /><span className="min-w-0"><span className="block font-semibold">{a}</span><span className="block text-[0.9375rem] leading-snug text-muted">{b}</span></span></li>
   return <Page language back="/start" title={t('register.readyTitle')}><Lead>{t('sign.readyIntro')}</Lead><ul className="flex flex-col gap-4">{row('pin', t('register.readyBeThere'), t('register.readyBeThereBody'))}{row('camera', t('sign.readyPhotos'), t('sign.readyPhotosBody', { min: VIDEO_KEEP_FROM, max: VIDEO_MAX_SECONDS }))}{row('file', t('sign.readyNoVisit'), t('sign.readyNoVisitBody'))}</ul><HomeParlour /><Main tall>{t('register.readyStart')}</Main><Quiet>{t('register.readyNotThere')}</Quiet></Page>
 }
-/** The people of shop/SalonKind.tsx's KindIcon, as it draws them. */
-const Head = ({ x, w }: { x: number; w?: boolean }) => <g><circle cx={x} cy="20" r="9" fill="#e2a982" />{w ? <path d={`M${x - 10} 30c-2-14 3-22 10-22s12 8 10 22c-2-6-5-10-10-10s-8 4-10 10z`} fill="#2b2420" /> : <path d={`M${x - 9} 18c1-7 5-10 9-10s8 3 9 10c-3-3-6-4-9-4s-6 1-9 4z`} fill="#2b2420" />}<path d={`M${x - 15} 52c1-14 7-21 15-21s14 7 15 21z`} fill="#3d5a8c" /></g>
-const KINDS: [string, ReactNode][] = [['kind.mens', <Head x={40} />], ['kind.beauty', <Head x={40} w />], ['kind.unisex', <><Head x={26} /><Head x={54} w /></>], ['kind.spa', <><ellipse cx="40" cy="48" rx="22" ry="5" fill="#8a8f9c" /><ellipse cx="40" cy="40" rx="16" ry="5" fill="#a9aeb8" /><path d="M40 34c-10-6-10-20 0-26 10 6 10 20 0 26z" fill="#3fa76b" /></>], ['kind.other', <g fill="none" stroke="#3d9bff" strokeWidth="3"><circle cx="30" cy="40" r="7" /><circle cx="50" cy="40" r="7" /><path d="M35 35 54 10M45 35 26 10" /></g>]]
+/** The kinds' pictures, redrawn: 48 px people in the app's own light blue and light orange, on the blue ground. (shop/SalonKind.tsx's KindIcon.) */
+const Head = ({ x, w }: { x: number; w?: boolean }) => <g>{w && <path d={`M${x - 11} 37c-3-18 2-27 11-27s14 9 11 27z`} fill="#241a16" />}<path d={`M${x - 15} 52c1-13 7-19 15-19s14 6 15 19z`} fill={w ? '#ffbe7b' : '#6fb2ff'} /><path d={`M${x - 3.500} 27h7v6q-3.500 3.500-7 0z`} fill="#c98a63" /><circle cx={x} cy="21" r="8.500" fill="#e2a982" />{w ? <path d={`M${x - 9.200} 22c-1-8 3-11.500 9.200-11.500s10.200 3.500 9.200 11.500c-2-4.500-5-7-9.200-7.500-4.200.5-7.200 3-9.200 7.500z`} fill="#241a16" /> : <path d={`M${x - 9} 20c0-8 4-10.500 9-10.500s9 2.500 9 10.500c-1.500-3-3-4.500-4-5-3 1.200-7 1.200-10 0-1 .5-2.500 2-4 5z`} fill="#241a16" />}</g>
+const KINDS: [string, ReactNode][] = [['kind.mens', <Head x={40} />], ['kind.beauty', <Head x={40} w />], ['kind.unisex', <><Head x={24} /><Head x={56} w /></>], ['kind.spa', <><ellipse cx="40" cy="48" rx="22" ry="5" fill="#c9d3e6" /><ellipse cx="40" cy="41" rx="16" ry="4.500" fill="#eef3ff" /><path d="M40 35c-10-6-10-19 0-25 10 6 10 19 0 25z" fill="#3ddc97" /><path d="M40 35V17" stroke="#0f5a3c" strokeWidth="1.500" /></>], ['kind.other', <><circle cx="40" cy="30" r="21" fill="#ffe2c2" /><g fill="none" stroke="#0a1f44" strokeWidth="2.600" strokeLinecap="round"><circle cx="33.500" cy="39" r="4.500" /><circle cx="46.500" cy="39" r="4.500" /><path d="M36 35.300 48 18M44 35.300 32 18" /></g></>]]
 /** P2. Three questions, one after the other; the third brings the brand's sheet. */
 function Kind({ kind, staff, brand, ask, sheet, edit }: { kind?: number; staff?: number; brand?: boolean; ask?: boolean; sheet?: ReactNode; edit?: boolean }) {
   const [t, w] = useWords()
   return (
-    <Page language={!edit} back={edit ? '/setup' : '/register'} title={t(edit ? 'sign.kindRow' : 'register.registerTitle')}>
+    <Page language={!edit} back={edit ? '/setup' : '/register'} title={edit ? t('sign.kindRow') : w('sign.yourSalon')}>
       {!edit && <Steps at={1} />}
       <Lead>{t('sign.kindQ')}</Lead>
-      <div role="radiogroup" className="flex flex-wrap gap-2.5">{KINDS.map(([k, art], i) => <button key={k} type="button" role="radio" aria-checked={kind === i} className={`relative flex flex-col overflow-hidden rounded-2xl border-2 text-left flex-[1_1_6.2rem] ${kind === i ? 'border-brand bg-brand-deep text-white' : 'border-edge bg-surface'}`}><span className="block bg-raised pt-2"><svg viewBox="0 0 80 56" aria-hidden className="h-14 w-full">{art}</svg></span><span className="flex min-h-12 flex-1 items-center px-2.5 py-1.5 leading-tight font-semibold">{t(k)}</span>{kind === i && <span aria-hidden className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-brand-ink"><Icon name="check" size={18} /></span>}</button>)}</div>
+      <div role="radiogroup" className="flex flex-wrap gap-2.5">{KINDS.map(([k, art], i) => <button key={k} type="button" role="radio" aria-checked={kind === i} className={`relative flex flex-col overflow-hidden rounded-2xl border-2 text-left flex-[1_1_6.2rem] ${kind === i ? 'border-brand bg-brand-deep text-white' : 'border-edge bg-surface'}`}><span className="block bg-linear-to-b from-brand-deep to-raised pt-2.5"><svg viewBox="0 6 80 46" aria-hidden className="mx-auto h-[3.3125rem] w-full">{art}</svg></span><span className="flex min-h-12 flex-1 items-center px-2.5 py-1.5 leading-tight font-semibold">{t(k)}</span>{kind === i && <span aria-hidden className="absolute right-2 bottom-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-deep"><Icon name="check" size={16} /></span>}</button>)}</div>
       <Lead sub={t('sign.staffHint')}>{t('sign.staffQ')}</Lead>
       <div role="radiogroup" className="grid grid-cols-4 gap-2.5">{STAFF_COUNTS.map((s, i) => <button key={s} type="button" role="radio" aria-checked={staff === i} className={`min-h-14 rounded-2xl border-2 font-display text-lg font-bold ${staff === i ? 'border-brand bg-brand-deep text-white' : 'border-edge bg-surface'}`}>{STAFF_TEXT[s]}</button>)}</div>
       <Lead>{w('sign.brandQ')}</Lead>
@@ -67,16 +68,21 @@ function Kind({ kind, staff, brand, ask, sheet, edit }: { kind?: number; staff?:
 }
 function BrandSheet() { const [t] = useWords(); return <Sheet title={t('sign.brandTitle')}><Field id="b" label={t('sign.brandName')} defaultValue="Mint & Rose" /><Field id="c" label={t('sign.brandBranch')} defaultValue="AS Rao Nagar" /><p className="text-[0.9375rem] leading-snug text-muted">{t('sign.brandEach')} {t('sign.brandCheck')}</p><Main>{t('register.saveAndContinue')}</Main><Quiet>{t('common.cancel')}</Quiet></Sheet> }
 /** P5. While our team looks: what is going on in one line of steps, then two things worth doing, staff first. */
-function Waiting({ staffDone }: { staffDone?: boolean }) {
+function Waiting({ staffDone, alertsOff }: { staffDone?: boolean; alertsOff?: boolean }) {
   const [t, w] = useWords()
   const steps = [t('sign.sentDone', { when: dateTimeIst(SHOP.updatedAt) }), t('sign.nowChecking'), t('sign.thenLive')]
-  const row = (icon: IconName, a: string, on: boolean, done?: boolean) => <li><button type="button" className={`flex min-h-16 w-full items-center gap-3.5 rounded-2xl border p-3 text-left ${done ? 'border-line bg-surface' : 'border-edge bg-surface'}`}><Round icon={done ? 'check' : icon} tone={done ? 'bg-good/15 text-good' : on ? 'bg-brand text-brand-ink' : undefined} /><span className={`min-w-0 flex-1 text-[1.0625rem] leading-snug font-semibold ${done ? 'text-muted' : ''}`}>{a}</span><span className="text-link"><Icon name="chevron" /></span></button></li>
+  const row = (icon: IconName, a: string, done?: boolean) => <li><button type="button" className={`flex min-h-16 w-full items-center gap-3.5 rounded-2xl border p-3 text-left ${done ? 'border-line bg-surface' : 'border-edge bg-surface'}`}><Round icon={done ? 'check' : icon} tone={done ? 'bg-good/15 text-good' : undefined} /><span className={`min-w-0 flex-1 text-[1.0625rem] leading-snug font-semibold ${done ? 'text-muted' : ''}`}>{a}</span><span className="text-link"><Icon name="chevron" /></span></button></li>
   return (
     <Page ownHelp>
-      <section className="ticket flex flex-col gap-4 rounded-3xl border border-edge/60 p-4"><div><h1 className="font-display text-[1.625rem] leading-tight font-bold text-white">{t('sign.waitTitle')}</h1><p className="mt-1.5 leading-snug text-white">{t('sign.waitBody')}</p></div><ol className="flex flex-col">{steps.map((x, i) => <li key={x} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-start gap-3.5 pb-4 last:pb-0">{i < 2 && <span aria-hidden className={`absolute top-8 left-[15px] h-[calc(100%-32px)] w-0.5 ${i < 1 ? 'bg-white' : 'bg-white/40'}`} />}<span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold ${i < 1 ? 'bg-white text-brand-deep' : i === 1 ? 'border-[3px] border-white text-white' : 'border-2 border-white/50 text-white'}`}>{i < 1 ? <Icon name="check" size={18} /> : i + 1}</span><span className={`pt-1 text-white ${i === 1 ? 'font-bold' : ''}`}>{x}</span></li>)}</ol></section>
+      <section className="ticket flex flex-col gap-4 rounded-3xl border border-edge/60 p-4"><div><h1 className="font-display text-[1.625rem] leading-tight font-bold text-balance text-white">{t('sign.waitTitle')}</h1><p className="mt-1.5 leading-snug text-white"><b className="font-semibold">{w('sign.waitCant')}</b> {t('sign.waitBody')}</p></div><ol className="flex flex-col">{steps.map((x, i) => <li key={x} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-start gap-3.5 pb-4 last:pb-0">{i < 2 && <span aria-hidden className={`absolute top-8 left-[15px] h-[calc(100%-32px)] w-0.5 ${i < 1 ? 'bg-white' : 'bg-white/40'}`} />}<span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold ${i < 1 ? 'bg-white text-brand-deep' : i === 1 ? 'border-[3px] border-white text-white' : 'border-2 border-white/50 text-white'}`}>{i < 1 ? <Icon name="check" size={18} /> : i + 1}</span><span className={`pt-1 text-white ${i === 1 ? 'font-bold' : ''}`}>{x}</span></li>)}</ol></section>
+      {/* Without alerts she misses the very news she waits for: right under it, and the one orange on the screen */}
+      {alertsOff && <section className="flex flex-col gap-3 rounded-2xl border border-warn/50 bg-warn/10 p-4"><p className="flex items-center gap-3 leading-snug font-semibold"><span className="text-warn"><Icon name="bell" /></span>{t('day.alertsOff')}</p><Main>{t('day.alertsTurnOn')}</Main></section>}
       <h2 className="-mb-1.5 font-display text-lg font-bold">{t('sign.meanwhile')}</h2>
-      <ul className="flex flex-col gap-2.5">{row('people', t('sign.meanBarbers'), true, staffDone)}{row('chat', w('sign.tellCustomers'), Boolean(staffDone))}</ul>
+      <ul className="flex flex-col gap-2.5">{row('people', t('sign.meanBarbers'), staffDone)}{row('chat', w('sign.tellCustomers'))}</ul>
       <p className="flex items-center gap-3 rounded-2xl bg-raised p-3.5 leading-snug font-medium"><span className="text-link"><Icon name="qr" size={26} /></span>{w('sign.qrWhenApproved')}</p>
+      {/* The rest of Today, as today */}
+      <DayControls quiet={alertsOff} />
+      <p className="py-2 text-center text-muted">{t('day.nothingToday')}</p>
       <p className="text-[0.9375rem]">{t('shop.yourShopCode')} <b className="tracking-wide">{SHOP.shopCode}</b></p>
       <Quiet icon="chat">{t('help.writeToUs')}</Quiet>
     </Page>
@@ -102,7 +108,8 @@ export const signScenes: Scene[] = [
   { id: 'p2-03-tapped-too-early', ...S, at: '/register/salon', el: <Kind kind={2} staff={3} ask />, tall: true },
   { id: 'p2-04-brand', ...S, at: '/register/salon', el: <Kind kind={2} staff={3} brand sheet={<BrandSheet />} /> },
   { id: 'p2-05-later-in-setup', at: '/setup/kind', el: <Kind edit kind={2} staff={3} brand={false} />, tall: true },
-  { id: 'p5-01-waiting', ...W, el: <Waiting />, tall: true },
+  { id: 'p5-01-waiting', ...W, el: <Waiting />, tall: true, langs: ['te', 'hi'] },
+  { id: 'p5-06-waiting-alerts-off', ...W, el: <Waiting alertsOff />, tall: true, langs: ['te', 'hi'] },
   { id: 'p5-02-waiting-staff-added', ...W, el: <Waiting staffDone />, tall: true },
   { id: 'p5-04-checklist', at: '/salon/day', tab: true, el: <Checklist /> },
   { id: 'p5-05-checklist-qr-shown', at: '/salon/day', tab: true, el: <Checklist qrDone /> },

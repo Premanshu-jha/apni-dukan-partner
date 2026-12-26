@@ -10,7 +10,7 @@ export const SHOP: Shop = {
   category: 'UNISEX_SALON', staffCount: 'FIVE_PLUS', level: null, version: 3, createdAt: '2026-11-20T06:00:00Z', updatedAt: '2026-12-26T04:42:00Z',
 } as unknown as Shop
 const s = (id: string, name: string, min: number, paise: number, from = false) => ({ id, name, durationMinutes: min, pricePaise: paise, priceIsFrom: from, active: true, sortOrder: 0, returnAfterDays: 21, version: 0, icon: null }) as unknown as ServiceItem
-export const SERVICES = [s('v1', 'Haircut', 30, 25000), s('v2', 'Beard trim', 20, 15000), s('v3', 'Facial', 45, 90000), s('v4', 'Threading', 15, 5000), s('v5', 'Hair colour', 90, 120000, true), s('v6', 'Head massage', 20, 20000)]
+export const SERVICES = [s('v1', 'Haircut', 30, 25000), s('v2', 'Beard trim', 20, 15000), s('v3', 'Facial', 45, 90000), s('v4', 'Eyebrow threading', 15, 5000), s('v5', 'Hair colour', 90, 120000, true), s('v6', 'Head massage', 20, 20000)]
 export const MANY = [...SERVICES, s('v7', 'Hair spa', 45, 80000), s('v8', 'Waxing', 40, 40000), s('v9', 'Manicure', 30, 35000), s('v10', 'Pedicure', 40, 45000), s('v11', 'Mehendi', 60, 50000, true), s('v12', 'Bridal make-up', 180, 1200000, true), s('v13', 'Hair straightening', 120, 350000, true), s('v14', 'Face clean-up', 30, 60000), s('v15', 'Clean shave', 20, 10000)]
 export interface Person { id: string; name: string; photo: string | null; woman?: boolean }
 export const PEOPLE: Person[] = [

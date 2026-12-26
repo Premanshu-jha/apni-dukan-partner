@@ -1,12 +1,13 @@
 /**
- * DESIGN COPY of src/features/share/poster.ts with this round's changes (marked NEW): the area under the name, the new
- * words, "Not for payment" in a box right under the code. The three steps go, so the
- * code can be 81 mm wide on A5 (59 before) and be scanned from the waiting chairs. Everything else is today's.
+ * DESIGN COPY of src/features/share/poster.ts with this round's look (direction-changes-3.md, Z1). New against today's:
+ * a rounded frame with the real logo on a navy band, navy ink instead of black, the area under the name, the new words,
+ * "Not for payment" in a pill under the code, and no three steps, so the code can be 1184 of 1748 px wide (on A5 100 mm
+ * with its white margin, 78 mm the code itself; at most 59 before) and be scanned from the waiting chairs.
  *
  * The counter poster: drawn on a canvas on this phone, the same picture shown on screen, downloaded as a PNG and
- * printed. Black on white only (a cheap ink-jet or a photocopy keeps it readable, and no ink goes on big coloured
- * areas), at 1748 × 2480 pixels: A5 at 300 dpi, A4 at about 210 dpi, both the same shape (1 : √2), so it fills either
- * sheet without cropping.
+ * printed. Navy on white: a black-and-white printer or a photocopy makes it near-black (checked: README, part 3), and
+ * the only large dark area is the band, 9% of the sheet. 1748 × 2480 pixels: A5 at 300 dpi, A4 at about 210 dpi, both the
+ * same shape (1 : √2), so it fills either sheet without cropping.
  */
 
 export const POSTER_WIDTH = 1748
@@ -80,18 +81,36 @@ export function fitLines(text: string, maxWidth: number, sizes: number[], maxLin
   return { size, lines }
 }
 
+/** Lines of about the same length ("Scan to see our / prices and free times", never one word alone below): the narrowest width that still needs no more lines. */
+function balanced(text: string, size: number, maxWidth: number, measure: Measure): string[] {
+  const best = wrap(text, size, maxWidth, measure)
+  if (best.length < 2) return best
+  let lines = best
+  for (let width = maxWidth - 20; width > maxWidth / 2; width -= 20) {
+    const tried = wrap(text, size, width, measure)
+    if (tried.length > best.length || tried.some((l) => measure(l, size) > width)) break
+    lines = tried
+  }
+  return lines
+}
+
 const FONT = "Poppins, system-ui, 'Noto Sans', sans-serif"
 const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`
-const INK = '#000000'
+const INK = '#0a1f44'
 const PAPER = '#ffffff'
 
 /** The quiet zone around the code, in modules: the 4 the QR standard asks for, so any phone camera finds it. */
 export const QUIET_MODULES = 4
 
-/** Where the link line's baseline sits: near the bottom frame, the same on every poster. */
-export const LINK_BASELINE = POSTER_HEIGHT - 110
-/** The room kept between "Pay at the salon" and the link line under it. */
-const GAP_ABOVE_LINK = 40
+/** The frame: 10 px, corners 72, 60 px from the paper's edge; the logo's band is its top. */
+const FRAME = { x: 60, y: 60, line: 10, radius: 72 }
+const BAND = 232
+/** The logo's file (public/brand/logo-on-dark.svg, 5566 × 1434), 140 px high on the band. */
+const LOGO = { src: '/brand/logo-on-dark.svg', height: 140, ratio: 5566 / 1434 }
+/** Where the link line's baseline sits: near the bottom of the frame, the same on every poster. */
+export const LINK_BASELINE = POSTER_HEIGHT - 124
+/** The room kept between "Book in the Clozest app" and the link line under it. */
+const GAP_ABOVE_LINK = 16
 
 /** One block of centred lines: its font size, its lines and each line's baseline. */
 export interface PosterLines {
@@ -109,22 +128,23 @@ export interface PosterLayout {
   pay: PosterLines
   book: PosterLines
   link: PosterLines
-  /** The lowest point "Pay at the salon" can reach, and the highest the link line can (Indian scripts' marks too) */
+  /** The pill behind "Not for payment" */
+  pill: { y: number; height: number }
+  /** The lowest point "Book in the Clozest app" can reach, and the highest the link line can (Indian scripts' marks too) */
   bottomOfPay: number
   topOfLink: number
 }
 
 /**
  * From roomy to tight: the first that ends above the link line is used. A long salon name (two lines) or a long scan
- * line (Tamil, Telugu, Kannada) takes height; the code and the steps' spacing give it back, never below a code a
- * phone reads easily from a counter (660 px: 56 mm on A5, 78 mm on A4).
+ * line (Tamil, Telugu, Kannada) takes height; the letters give it back first, then the code, never below 900 px with its
+ * margin (59 mm of code on A5: today's best).
  */
 const LEVELS = [
-  { name: [150, 135, 120, 105, 90, 80], scan: [96, 84, 72, 64], qr: 1230 },
-  { name: [150, 135, 120, 105, 90, 80], scan: [96, 84, 72, 64], qr: 1120 },
-  { name: [120, 105, 90, 80], scan: [84, 72, 64], qr: 1020 },
-  { name: [105, 90, 80], scan: [72, 64], qr: 900 },
-  { name: [90, 80], scan: [64], qr: 760 },
+  { name: [148, 132, 118], scan: [88], qr: 1180 },
+  { name: [118, 104, 92], scan: [88, 76, 66], qr: 1100 },
+  { name: [104, 92, 80], scan: [76, 66], qr: 1000 },
+  { name: [92, 80], scan: [66], qr: 900 },
 ] as const
 
 /** A letter's reach above its baseline and below it, as a share of the font size (generous for Indian scripts). */
@@ -133,39 +153,59 @@ const DESCENT = 0.4
 
 /**
  * Lays the poster out for this text and a code of {@code modules} × {@code modules}: the salon's name (up to two
- * lines), "Scan to book your time" (up to two), the code, the three steps, "Pay at the salon", and the link written
- * out at the bottom. The heights are added up first, so "Pay at the salon" always ends above the link line however
- * long the name or the language's words are.
+ * lines), its area, "Scan to see our prices and free times" (up to two), the code, "Not for payment", where to book, and
+ * the link written out at the bottom. The heights are added up first; what is left over is shared between the parts, so
+ * a short name doesn't leave a hole at the bottom.
  */
 export function layoutPoster(texts: PosterTexts, modules: number, measure: Measure): PosterLayout {
   const W = POSTER_WIDTH
-  const inner = W - 2 * 150
-  const link: PosterLines = { ...fitLines(texts.link, inner, [40, 34, 30, 26], 1, measure), baselines: [LINK_BASELINE] }
-  const topOfLink = LINK_BASELINE - Math.round(link.size * ASCENT)
+  const inner = W - 2 * 130
+  const link: PosterLines = { ...fitLines(texts.link, inner, [54, 48, 42, 36, 30], 1, measure), baselines: [LINK_BASELINE] }
+  const topOfLink = LINK_BASELINE - Math.round(link.size * 0.85)
   let layout: PosterLayout | null = null
   for (const level of LEVELS) {
-    let y = 260
-    const block = (text: string, sizes: readonly number[], lines: number, gap: number): PosterLines => {
-      const fit = fitLines(text, inner, [...sizes], lines, measure)
-      const baselines = fit.lines.map((_, i) => y + gap + Math.round(fit.size * (ASCENT + i * 1.2)))
-      y = baselines[baselines.length - 1] + Math.round(fit.size * 0.25)
-      return { ...fit, baselines }
+    // First with no spare room, then with what is left shared out over the four gaps
+    for (const spare of [0, 1]) {
+      const extra: number = spare && layout ? Math.min(36, Math.floor((topOfLink - GAP_ABOVE_LINK - layout.bottomOfPay - 4) / 4)) : 0
+      let y = FRAME.y + BAND + 26 + extra
+      const block = (text: string, sizes: readonly number[], lines: number, gap: number, width = inner): PosterLines => {
+        const fit = fitLines(text, width, [...sizes], lines, measure)
+        if (fit.lines.length > 1 && !fit.lines[fit.lines.length - 1].endsWith('…')) fit.lines = balanced(text, fit.size, width, measure)
+        const baselines = fit.lines.map((_, i) => y + gap + Math.round(fit.size * (ASCENT + i * 1.22)))
+        y = baselines[baselines.length - 1] + Math.round(fit.size * 0.28)
+        return { ...fit, baselines }
+      }
+      const name = block(texts.salon, level.name, 2, 0)
+      const area = block(texts.area, [68, 60, 52, 44], 1, 14)
+      const scan = block(texts.scan, level.scan, 2, 26 + extra, inner - 240)
+      // The code: whole pixels per module (sharp in print), its white margin inside it
+      const cell = Math.round(level.qr / (modules + 2 * QUIET_MODULES))
+      const side = cell * (modules + 2 * QUIET_MODULES)
+      // Its white margin may lie under the line above and over the pill below: that air is part of the 4 modules
+      const qr = { x: Math.round((W - side) / 2), y: y - cell + Math.round(extra / 2), cell, side }
+      y = qr.y + side - cell + Math.round(extra / 2)
+      const pill = { y, height: 0 }
+      const pay = block(texts.pay, [72, 64, 56], 1, 14)
+      pill.height = Math.round(pay.size * 1.25) + 48
+      y = pill.y + pill.height
+      const book = block(texts.book, [64, 58, 52, 46, 40], 1, 14 + extra)
+      const bottomOfPay = book.baselines[0] + Math.ceil(book.size * DESCENT)
+      layout = { name, area, scan, qr, pay, pill, book, link, bottomOfPay, topOfLink }
+      if (!spare && bottomOfPay + GAP_ABOVE_LINK > topOfLink) break
     }
-    const name = block(texts.salon, level.name, 2, 10)
-    const area = block(texts.area, [72, 64, 56, 48], 1, 24)
-    const scan = block(texts.scan, level.scan, 2, 56)
-    // The code: whole pixels per module, its white margin inside it
-    const cell = Math.floor(level.qr / (modules + 2 * QUIET_MODULES))
-    const side = cell * (modules + 2 * QUIET_MODULES)
-    const qr = { x: Math.round((W - side) / 2), y: y + 4, cell, side }
-    y = qr.y + side
-    const pay = block(texts.pay, [72, 62, 54], 1, 14)
-    const book = block(texts.book, [68, 60, 52, 44], 1, 62)
-    const bottomOfPay = book.baselines[0] + Math.ceil(book.size * DESCENT)
-    layout = { name, area, scan, qr, pay, book, link, bottomOfPay, topOfLink }
-    if (bottomOfPay + GAP_ABOVE_LINK <= topOfLink) break
+    if (layout!.bottomOfPay + GAP_ABOVE_LINK <= topOfLink) break
   }
   return layout!
+}
+
+/** The logo as a picture, or null (offline before it was ever loaded): the band then says "Clozest" in words. */
+function loadLogo(): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const i = new Image()
+    i.onload = () => resolve(i)
+    i.onerror = () => resolve(null)
+    i.src = LOGO.src
+  })
 }
 
 /**
@@ -182,42 +222,53 @@ export async function drawPoster(canvas: HTMLCanvasElement, link: string, texts:
   } catch {
     // The phone's own font then: still readable
   }
+  const logo = await loadLogo()
   canvas.width = POSTER_WIDTH
   canvas.height = POSTER_HEIGHT
   const g = canvas.getContext('2d')
   if (!g) throw new Error('No canvas')
   const W = POSTER_WIDTH
-  // Bold for the lines, semi-bold for the steps (as drawn)
+  // Measured at the bold weight for every line: a semi-bold line is never wider
   const measure: Measure = (text, size) => {
     g.font = font(700, size)
     return g.measureText(text).width
   }
   const n = qr.modules.size
   const at = layoutPoster(texts, n, measure)
-
-  g.fillStyle = PAPER
-  g.fillRect(0, 0, W, POSTER_HEIGHT)
-  // A thin frame: the cutting line, and what makes it look like a sign
-  g.strokeStyle = INK
-  g.lineWidth = 8
-  g.strokeRect(60, 60, W - 120, POSTER_HEIGHT - 120)
-  g.fillStyle = INK
-  g.textAlign = 'center'
-  g.textBaseline = 'alphabetic'
-
-  // The brand, small, so the customer knows which app this is
-  g.font = font(700, 72)
-  g.fillText('Clozest', W / 2, 220)
-
-  // The salon's name, then "Scan to book your time"
-  for (const block of [at.name, at.area, at.scan]) {
-    g.font = font(700, block.size)
+  const write = (block: PosterLines, weight: number, colour = INK) => {
+    g.font = font(weight, block.size)
+    g.fillStyle = colour
     block.lines.forEach((line, i) => g.fillText(line, W / 2, block.baselines[i]))
   }
 
-  // The code
   g.fillStyle = PAPER
-  g.fillRect(at.qr.x, at.qr.y, at.qr.side, at.qr.side)
+  g.fillRect(0, 0, W, POSTER_HEIGHT)
+  g.textAlign = 'center'
+  g.textBaseline = 'alphabetic'
+
+  // The frame (the cutting line, and what makes it look like a sign) and, inside its rounded top, the logo's band
+  const half = FRAME.line / 2
+  g.save()
+  g.beginPath()
+  g.roundRect(FRAME.x + half, FRAME.y + half, W - 2 * FRAME.x - FRAME.line, POSTER_HEIGHT - 2 * FRAME.y - FRAME.line, FRAME.radius)
+  g.clip()
+  g.fillStyle = INK
+  g.fillRect(FRAME.x, FRAME.y, W - 2 * FRAME.x, BAND)
+  g.restore()
+  g.beginPath()
+  g.roundRect(FRAME.x + half, FRAME.y + half, W - 2 * FRAME.x - FRAME.line, POSTER_HEIGHT - 2 * FRAME.y - FRAME.line, FRAME.radius)
+  g.strokeStyle = INK
+  g.lineWidth = FRAME.line
+  g.stroke()
+  const wide = LOGO.height * LOGO.ratio
+  if (logo) g.drawImage(logo, (W - wide) / 2, FRAME.y + (BAND - LOGO.height) / 2, wide, LOGO.height)
+  else write({ size: 110, lines: ['Clozest'], baselines: [FRAME.y + BAND / 2 + 38] }, 700, PAPER)
+
+  write(at.name, 700)
+  write(at.area, 600)
+  write(at.scan, 700)
+
+  // The code, on the white that is there already (its margin holds nothing)
   g.fillStyle = INK
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
@@ -225,20 +276,20 @@ export async function drawPoster(canvas: HTMLCanvasElement, link: string, texts:
     }
   }
 
-  // NEW: "Not for payment", white on black in one small box (little ink), so nobody opens a payment app for it
+  // "Not for payment", white in a navy pill, so nobody opens a payment app for it
   g.font = font(700, at.pay.size)
-  const wide = g.measureText(at.pay.lines[0]).width + 90
-  g.fillRect((W - wide) / 2, at.pay.baselines[0] - at.pay.size - 14, wide, at.pay.size * 1.5 + 20)
+  const pill = g.measureText(at.pay.lines[0]).width + 140
+  g.beginPath()
+  g.roundRect((W - pill) / 2, at.pill.y, pill, at.pill.height, at.pill.height / 2)
+  g.fill()
   g.fillStyle = PAPER
-  g.fillText(at.pay.lines[0], W / 2, at.pay.baselines[0])
-  g.fillStyle = INK
-  // NEW: "Book in the Android app."
-  g.font = font(700, at.book.size)
-  g.fillText(at.book.lines[0], W / 2, at.book.baselines[0])
+  // Centred by the words' real ink: Telugu and Hindi letters reach higher and lower than Latin ones
+  const ink = g.measureText(at.pay.lines[0])
+  g.fillText(at.pay.lines[0], W / 2, at.pill.y + at.pill.height / 2 + (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2)
 
-  // The link in words, last: small, for typing it in
-  g.font = font(600, at.link.size)
-  g.fillText(at.link.lines[0], W / 2, at.link.baselines[0])
+  write(at.book, 600)
+  // The link in words, last, for typing it in
+  write(at.link, 600)
 }
 
 /** The drawn poster as a PNG file. */

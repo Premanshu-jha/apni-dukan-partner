@@ -5,6 +5,9 @@ import { Mine, Ours } from '../../../../src/features/chat/Bubbles'
 import { Stars } from '../../../../src/features/ratings/Ratings'
 import { LegalLinks } from '../../../../src/features/legal/LegalPage'
 import { salonLink } from '../../../../src/features/share/link'
+import { PLAN_TEXT, planName } from '../../../../src/features/subscription/plans'
+import type { PlanName } from '../../../../src/api/types'
+import { rupees } from '../../../../src/lib/money'
 import { BUSINESS } from '../../../../src/lib/business'
 import { SHOP } from '../data'
 import type { Scene } from '../main'
@@ -42,13 +45,35 @@ function Help() {
     </Page>
   )
 }
-function Broken() { const [t, w] = useWords(); return <div className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-6 text-center"><Logo name="Clozest Partner" className="h-9" /><h1 className="mt-3 font-display text-[1.375rem] leading-snug font-bold">{t('ui.errorTitle')}</h1><p className="text-muted">{t('ui.errorBody')}</p><Main>{t('ui.errorStartAgain')}</Main><div className="mt-4 w-full rounded-2xl border border-line bg-surface p-4"><p className="text-sm text-muted">{t('help.stillNotWorking')} {w('help.customerCare')}</p><p className="mt-1 text-xl font-semibold select-all">{BUSINESS.phone}</p><p className="text-sm text-muted">{w('help.hours')}</p><p className="mt-2 break-words select-all">{BUSINESS.email}</p></div></div> }
+function Broken() { const [t, w] = useWords(); return <div className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-6 text-center"><Logo name="Clozest Partner" className="h-9" /><span className="mt-3 text-warn"><Icon name="warn" size={48} /></span><h1 className="font-display text-xl leading-snug font-bold">{t('ui.errorTitle')}</h1><p className="text-muted">{t('ui.errorBody')}</p><Main>{t('ui.errorStartAgain')}</Main><div className="mt-4 w-full rounded-2xl border border-line bg-surface p-4"><p className="text-sm text-muted">{t('help.stillNotWorking')} {w('help.customerCare')}</p><p className="mt-1 text-xl font-semibold select-all">{BUSINESS.phone}</p><p className="text-sm text-muted">{w('help.hours')}</p><p className="mt-2 break-words select-all">{BUSINESS.email}</p></div></div> }
 function Ratings() {
   const [t, w] = useWords()
-  const row = (stars: number, name: string, what: string, comment: string | null, when: string) => <li className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4"><div className="flex items-center justify-between"><span className="text-xl"><Stars stars={stars} /></span><span className="text-xs text-muted">{when}</span></div><p className="text-sm text-muted">{name} · {what}</p>{comment && <><p className="mt-1 leading-snug">“{comment}”</p><p className="mt-1 border-t border-line pt-1 text-sm text-muted">{w('ratings.notRight')} <TextButton>{w('ratings.tellChat')}</TextButton></p></>}</li>
+  const row = (stars: number, name: string, what: string, comment: string | null, when: string) => <li className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4"><div className="flex items-center justify-between"><span className="text-xl"><Stars stars={stars} /></span><span className="text-xs text-muted">{when}</span></div><p className="text-sm text-muted">{name} · {what}</p>{comment && <><p className="mt-1 leading-snug">“{comment}”</p>{stars <= 3 && <p className="mt-1 border-t border-line pt-1 text-sm text-muted">{w('ratings.notRight')} <TextButton>{w('ratings.tellChat')}</TextButton></p>}</>}</li>
   return <Page back="/setup" title={t('ratings.title')}><div className="ticket flex items-center gap-4 rounded-3xl border border-edge/60 p-4 text-white"><p className="font-display text-5xl font-bold">4.6 <span aria-hidden className="text-3xl text-accent">★</span></p><p>{t('ratings.count', { count: 120 })}</p></div><ul className="flex flex-col gap-2.5">{row(2, 'Mahesh', 'Haircut', 'I waited 40 minutes and paid more than the app said.', '24 Dec')}{row(5, 'Deepa', 'Facial', 'Very gentle. Lakshmi explained everything first.', '23 Dec')}{row(4, 'Kiran', 'Beard trim', null, '22 Dec')}</ul></Page>
 }
-function Plans() { const [t] = useWords(); return <Page back="/subscription" title={t('plans.changePlan')}><section className="flex flex-col gap-2 rounded-2xl border-2 border-edge bg-surface p-4"><p className="font-semibold">{t('plans.pro')}</p><p className="font-display text-2xl font-bold">{t('subscription.priceAMonth', { price: 1999 })}</p><p className="text-sm text-muted">{t('plans.forPro')}</p><p className="text-sm text-muted">{t('plans.fAllGrow')}</p><ul className="flex flex-col gap-3">{['fInsights', 'fLoyalty', 'fSupport'].map((f) => <li key={f} className="flex gap-3"><span className="text-good"><Icon name="check" size={20} /></span><span><span className="block leading-snug font-medium">{t(`plans.${f}`)}</span><span className="block text-sm leading-snug text-muted">{t(`plans.${f}How`)}</span></span></li>)}</ul></section></Page> }
+/** The prices the fake backend sells at (e2e/mockApi.ts), as he gave them (plans.ts): Start ₹499, Grow ₹999, Pro ₹1,999. */
+const PRICE: Record<PlanName, number> = { START: 499, GROW: 999, PRO: 1999 }
+/** The plan opened on Change plan: name, lines and features from the app's own plans.ts, without the ad (it goes this round). */
+function Plans({ plan, yours }: { plan: PlanName; yours?: boolean }) {
+  const [t, w] = useWords(), p = PLAN_TEXT[plan]
+  // The app's own line, "₹{price} a month", in two sizes: the amount first, the rest beside it
+  const [, month] = t('subscription.priceAMonth', { price: '|' }).split('|')
+  return (
+    <Page back="/subscription" title={t('plans.changePlan')}>
+      <section className="ticket flex flex-col rounded-3xl border border-edge/60 p-5">
+        <div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-semibold text-white">{planName(plan)}</h2>{yours && <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-deep">{t('plans.yourPlan')}</span>}</div>
+        <p className="mt-1 text-white"><span className="font-display text-[2.125rem] leading-tight font-bold">{rupees(PRICE[plan] * 100)}</span> <span className="font-medium">{month.trim()}</span></p>
+        <p className="mt-1 text-[0.9375rem] leading-snug text-white">{t(p.for)}</p>
+        <div className="mt-4 border-t border-white/35 pt-4">
+          {p.lead && <p className="mb-3 font-semibold text-white">{t(p.lead)}</p>}
+          <ul className="flex flex-col gap-4">{p.features.filter((f) => f !== 'plans.fFeatured').map((f) => <li key={f} className="flex gap-3"><span className="mt-0.5 text-good"><Icon name="check" size={20} /></span><span className="min-w-0"><span className="block text-[1.0625rem] leading-snug font-semibold text-white">{t(f)}</span><span className="mt-0.5 block text-[0.9375rem] leading-snug text-ink">{t(`${f}How`)}</span></span></li>)}</ul>
+        </div>
+      </section>
+      {!yours && <Main tall>{w('plans.choosePlan', { plan: planName(plan) })}</Main>}
+      <p className="text-[0.9375rem] text-muted">{t('plans.noGst')}</p>
+    </Page>
+  )
+}
 function Agree() { const [t, w] = useWords(); return <Page title={t('auth.agreeChangedTitle')}><p className="leading-snug">{t('auth.agreeChangedIntro', { date: '26 December 2026' })}</p><ul className="flex flex-col gap-3"><li className="flex gap-3.5 rounded-2xl border border-brand/60 bg-brand/10 p-3.5"><span className="text-link"><Icon name="phone" size={26} /></span><span className="leading-snug font-semibold">{w('number.agreePoint')}</span></li>{['agreePoint2', 'agreePoint1', 'agreePoint3'].map((k) => <li key={k} className="flex gap-3.5 px-3.5 text-[0.9375rem] leading-snug"><span className="text-link"><Icon name="check" size={20} /></span>{k === 'agreePoint3' ? t(`auth.${k}`) : w(`auth.${k}`)}</li>)}</ul><p className="text-[0.9375rem] text-muted">{t('auth.agreeReadBefore')} <TextButton>{t('auth.agreePrivacyLink')}</TextButton> {t('auth.agreeAnd')} <TextButton>{t('auth.agreeTermsLink')}</TextButton></p><Tick>{t('auth.agreeTick')}<span className="mt-1 block text-sm font-normal text-muted">{t('auth.agreeTickHint')}</span></Tick><Main>{t('auth.agreeButton')}</Main><TextButton className="self-center">{t('auth.agreeNotNow')}</TextButton><TextButton className="self-center">{w('help.contactUs')}</TextButton></Page> }
 function Chat() { const [t, w] = useWords(); return <Page back="/help" title={t('chat.title')}><div className="flex flex-1 flex-col justify-end gap-3"><Ours name="Meera">{w('chat.paidMore')}</Ours><Mine foot={<span className="text-xs text-muted">11:20 AM</span>}>Long hair takes more colour. I will write “from” before that price.</Mine></div></Page> }
 export const restScenes: Scene[] = [
@@ -59,7 +84,8 @@ export const restScenes: Scene[] = [
   { id: 'p13-04-help', at: '/help', el: <Help /> },
   { id: 'p13-05-something-broke', at: '/', bare: true, el: <Broken /> },
   { id: 'p13-06-ratings', at: '/salon/ratings', el: <Ratings /> },
-  { id: 'p13-07-pro-plan', at: '/subscription/plan', el: <Plans /> },
+  { id: 'p13-07-pro-plan', at: '/subscription/plan', el: <Plans plan="PRO" />, tall: true },
+  { id: 'p13-10-your-plan', at: '/subscription/plan', el: <Plans plan="GROW" yours />, tall: true },
   { id: 'p13-08-agree-again', at: '/agree', shop: null, el: <Agree />, tall: true },
   { id: 'p13-09-price-question', at: '/chat', el: <Chat /> },
 ]

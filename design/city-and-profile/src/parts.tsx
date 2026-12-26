@@ -5,7 +5,7 @@ import { ServiceCircle } from '../../../src/components/ServiceRow'
 import { Button, Spinner } from '../../../src/components/ui'
 import { useT } from '../../../src/i18n'
 import { useWholeWords } from '../../../src/features/setup/useWholeWords'
-import { serviceName } from '../../../src/lib/serviceName'
+import { serviceName } from './serviceName'
 import type { ServiceItem } from '../../../src/api/types'
 import type { Person } from './data'
 import { useW } from './words'
@@ -22,7 +22,7 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   if (!p) return <LineIcon name={name as LineIconName} size={size} />
   return <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{p}</svg>
 }
-export const Round = ({ icon, tone = 'bg-raised text-link', size = 44 }: { icon: IconName; tone?: string; size?: number }) => <span aria-hidden style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} className={`flex shrink-0 items-center justify-center rounded-full ${tone}`}><Icon name={icon} size={size > 44 ? 28 : 22} /></span>
+export const Round = ({ icon, tone = 'bg-brand-deep text-white', size = 44 }: { icon: IconName; tone?: string; size?: number }) => <span aria-hidden style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} className={`flex shrink-0 items-center justify-center rounded-full ${tone}`}><Icon name={icon} size={size > 44 ? 28 : 22} /></span>
 
 /** ui.tsx's Sheet with the brand review's two changes: a grab bar, and the first focus on its title (not on the first choice). */
 export function Sheet({ title, children, onClose, small }: { title: string; children: ReactNode; onClose?: () => void; small?: ReactNode }) {
@@ -39,10 +39,15 @@ export function Sheet({ title, children, onClose, small }: { title: string; chil
     </div>
   )
 }
-/** guide/FirstTimeHint.tsx's look. */
-export function HintNote({ children }: { children: ReactNode }) {
+/** A screen that couldn't load (ui.tsx's ErrorState): a 48 px sign, one bold line, Try again, and a person to ask. */
+export function ErrorPage({ title }: { title: string }) {
   const t = useT()
-  return <aside aria-label={t('guide.hintLabel')} className="flex flex-wrap items-center gap-x-3 rounded-xl border border-brand/40 bg-brand/10 py-1 pr-1 pl-3 text-sm"><span className="text-link"><Icon name="help" size={20} /></span><p className="min-w-0 flex-[1_1_60%] py-1.5 break-words">{children}</p><button type="button" className="ml-auto min-h-11 shrink-0 rounded-lg px-3 font-semibold text-link underline underline-offset-4">{t('guide.gotIt')}</button></aside>
+  return <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-4 pb-24 text-center"><span className="text-warn"><Icon name="warn" size={48} /></span><h2 className="font-display text-xl leading-snug font-bold">{title}</h2><Quiet className="min-w-40">{t('common.retry')}</Quiet><p className="text-sm text-muted">{t('help.stillNotWorking')} <TextButton>{t('help.writeToUs')}</TextButton></p></div>
+}
+/** The app's approval bar (Shell.tsx) as one quiet line with a drawn clock. Not on Today while the blue card says it. */
+export function WaitingBar() {
+  const t = useT()
+  return <p role="status" className="flex min-h-10 items-center justify-center gap-2 border-b border-warn/60 bg-warn/15 px-4 text-[0.9375rem] font-semibold text-warn"><Icon name="clock" size={20} />{t('app.approvalWaiting')}</p>
 }
 /** One line about this screen, with an optional action. */
 export function Note({ icon, children, tone = 'info', act }: { icon?: IconName; children: ReactNode; tone?: 'info' | 'warn' | 'good' | 'bad'; act?: ReactNode }) {

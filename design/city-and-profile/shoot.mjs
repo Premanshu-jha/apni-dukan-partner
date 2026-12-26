@@ -1,8 +1,9 @@
-/** Photographs the drawings: node shoot.mjs [id prefix…]. DESIGN_OUT: the built page; SHOTS: where the pictures go. One browser, one page. */
+/** Photographs the drawings: node shoot.mjs [id prefix…]. DESIGN_OUT: the built page; SHOTS: where the pictures go. One browser, one page. Stops when Chrome uses Unifont (fonts.mjs). */
 import { createServer } from 'node:http'
 import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { chromium } from '@playwright/test'
+import { checkFonts, noUnifont } from './fonts.mjs'
 const dir = process.env.DESIGN_OUT ?? '/tmp/clozest-partner-design', out = process.env.SHOTS ?? '/tmp/clozest-partner-shots'
 const want = process.argv.slice(2)
 const type = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' }
@@ -10,6 +11,8 @@ const server = createServer((q, r) => { const p = join(dir, new URL(q.url, 'http
 await new Promise((ok) => server.once('listening', ok))
 const base = `http://localhost:${server.address().port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM })
+const stop = async (e) => { console.error(e.message); await b.close(); process.exit(1) }
+{ const p = await b.newPage(); await checkFonts(p).then((f) => console.log('fonts:', [...f].join(', ')), stop); await p.close() }
 mkdirSync(out, { recursive: true })
 const problems = []
 for (const width of (process.env.WIDTHS ?? '360,390').split(',').map(Number)) {
@@ -18,6 +21,7 @@ for (const width of (process.env.WIDTHS ?? '360,390').split(',').map(Number)) {
   await cx.clock.setFixedTime(new Date('2026-12-26T16:48:00+05:30'))
   const p = await cx.newPage()
   p.on('pageerror', (e) => problems.push(`${p.url()} ${e.message}`))
+  const cdp = await cx.newCDPSession(p)
   await p.goto(base)
   await p.waitForFunction(() => window.SCENES)
   const scenes = (await p.evaluate(() => window.SCENES)).filter((s) => !want.length || want.some((x) => s.id.startsWith(x)))
@@ -29,6 +33,8 @@ for (const width of (process.env.WIDTHS ?? '360,390').split(',').map(Number)) {
     await p.evaluate(() => document.fonts.ready)
     if (process.env.BIG) await p.addStyleTag({ content: 'html{font-size:130%}' })
     await p.waitForTimeout(120)
+    if (s.id.startsWith('p11')) await p.waitForFunction(() => [...document.querySelectorAll('[data-poster]')].every((i) => i.complete)).catch(() => undefined)
+    await noUnifont(cdp, `${s.id} (${lang})`).catch(stop)
     const name = `${s.id}.${lang}.${width}${process.env.BIG ? '.large' : ''}`
     // Checks on the real page: nothing wider than the phone, touch areas, one orange
     const bad = await p.evaluate(() => {

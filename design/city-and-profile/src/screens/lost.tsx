@@ -3,7 +3,7 @@ import { LineIcon } from '../../../../src/components/LineIcon'
 import { Page, Button, Banner } from '../../../../src/components/ui'
 import { AppointmentCard } from '../../../../src/features/day/Today'
 import { DaySummary } from '../../../../src/features/day/DayGlance'
-import { serviceName } from '../../../../src/lib/serviceName'
+import { serviceName } from '../serviceName'
 import { clock12 } from '../../../../src/lib/ist'
 import { COLUMNS, DAY, PEOPLE, SHOP } from '../data'
 import type { Scene } from '../main'
@@ -42,6 +42,16 @@ export function LostCard({ state = 'waiting', name = 'Kiran', at = '17:00', unti
     </section>
   )
 }
+/** Today's own controls: the day, a walk-in, a break. */
+export function DayControls({ quiet }: { quiet?: boolean }) {
+  const [t] = useWords()
+  return (
+    <>
+      <div className="flex items-center gap-2"><Button variant="secondary" aria-label={t('day.previousDay')}><span className="rotate-180"><Icon name="chevron" size={20} /></span></Button><Button variant="secondary" className="flex-1">{t('day.todayButton')}</Button><Button variant="secondary" aria-label={t('day.nextDay')}><Icon name="chevron" size={20} /></Button></div>
+      <div className="flex flex-wrap gap-2"><Button variant={quiet ? 'secondary' : 'primary'} className="min-w-[11rem] flex-[2] flex-col gap-0! py-1 text-center leading-tight"><span className="font-semibold whitespace-nowrap">{t('day.addWalkIn')}</span><span className="text-xs font-normal">{t('day.addWalkInSub')}</span></Button><Button variant="secondary" className="min-w-[7rem] flex-1 px-3!">{t('day.addBreak')}</Button></div>
+    </>
+  )
+}
 /** Today (day/Today.tsx) with a card on top. While it waits, "+ Walk-in" is outlined: one orange on the screen. */
 export function TodayWith({ children, quiet, top }: { children?: ReactNode; quiet?: boolean; top?: ReactNode }) {
   const [t] = useWords()
@@ -50,8 +60,7 @@ export function TodayWith({ children, quiet, top }: { children?: ReactNode; quie
       <div className="min-w-0"><p className="truncate text-sm text-muted">{SHOP.name}</p><h1 className="text-xl font-bold">{t('day.todayButton')}</h1></div>
       {top}{children}
       <DaySummary columns={COLUMNS} own={false} onTomorrow={() => undefined} />
-      <div className="flex items-center gap-2"><Button variant="secondary" aria-label={t('day.previousDay')}><span className="rotate-180"><Icon name="chevron" size={20} /></span></Button><Button variant="secondary" className="flex-1">{t('day.todayButton')}</Button><Button variant="secondary" aria-label={t('day.nextDay')}><Icon name="chevron" size={20} /></Button></div>
-      <div className="flex flex-wrap gap-2"><Button variant={quiet ? 'secondary' : 'primary'} className="min-w-[11rem] flex-[2] flex-col gap-0! py-1 text-center leading-tight"><span className="font-semibold whitespace-nowrap">{t('day.addWalkIn')}</span><span className="text-xs font-normal">{t('day.addWalkInSub')}</span></Button><Button variant="secondary" className="min-w-[7rem] flex-1 px-3!">{t('day.addBreak')}</Button></div>
+      <DayControls quiet={quiet} />
       <ul className="flex flex-col gap-2">{DAY.map((a) => <li key={a.id}><AppointmentCard a={a} barber={COLUMNS.find((c) => c.staffId === a.staffId)!.name} onOpen={() => undefined} /></li>)}</ul>
     </Page>
   )
@@ -59,26 +68,26 @@ export function TodayWith({ children, quiet, top }: { children?: ReactNode; quie
 /** The alert as the phone shows it with the screen off: Android's own lock screen, not ours. */
 function Lock({ two }: { two?: boolean }) {
   const [, w] = useWords()
-  const one = (name: string, time: string, service: string, ago: string) => (
-    <div key={name} className="rounded-[1.75rem] bg-[#232b3a]/95 p-4 text-left"><p className="flex items-center gap-2 text-[0.8125rem] text-[#c3cbdb]"><img src="/icon.svg" alt="" className="h-5 w-5 rounded-full" />Clozest Partner · {ago}</p><p className="mt-2 text-[1.0625rem] leading-snug font-bold text-white">{w('lost.push', { name })}</p><p className="mt-0.5 leading-snug text-[#e4e9f3]">{w('lost.pushSub', { time: clock12(time), service: names(service) })}</p></div>
+  const one = (name: string, until: string, ago: string) => (
+    <div key={name} className="rounded-[1.75rem] bg-[#232b3a]/95 p-4 text-left"><p className="flex items-center gap-2 text-[0.8125rem] text-[#c3cbdb]"><img src="/icon.svg" alt="" className="h-5 w-5 rounded-full" />Clozest Partner · {ago}</p><p className="mt-2 text-[1.0625rem] leading-snug font-bold text-white">{w('lost.push', { name })}</p><p className="mt-0.5 leading-snug text-[#e4e9f3]">{w('lost.pushSub', { time: clock12(until) })}</p></div>
   )
   return (
     <button type="button" aria-label={w('lost.push', { name: 'Kiran' })} className="flex min-h-dvh w-full flex-col bg-[radial-gradient(130%_70%_at_80%_8%,#5c4a86,transparent_60%),radial-gradient(120%_80%_at_0_100%,#0f5a6b,transparent_55%),linear-gradient(#141a34,#0a0f20)] px-3.5 pt-3 pb-6 text-white">
       <span className="flex w-full items-center justify-between px-2 text-xs font-semibold"><span>4G</span><span className="flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden><path d="M12 19.500 2.500 8.500a14.500 14.500 0 0 1 19 0z" /></svg><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden><path d="M21 3v18H3z" /></svg><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><rect x="7" y="4" width="10" height="17" rx="2" /><rect x="10" y="2" width="4" height="3" /></svg>62%</span></span>
       <span className="mt-12 block w-full text-center"><span className="block text-[5rem] leading-none font-light tracking-tight">{two ? '5:02' : '4:58'}</span><span className="mt-2 block text-lg">Sat, 26 December</span></span>
-      <span className="mt-9 flex w-full flex-col gap-2.5">{two && one('Arjun', '17:05', 'Beard trim', 'now')}{one('Kiran', '17:00', 'Haircut, Beard trim', two ? '4 min' : 'now')}</span>
+      <span className="mt-9 flex w-full flex-col gap-2.5">{two && one('Arjun', '17:15', 'now')}{one('Kiran', '17:10', two ? '4 min' : 'now')}</span>
       <span className="mt-auto flex w-full items-center justify-between px-3"><span className="flex h-13 w-13 items-center justify-center rounded-full bg-white/12 p-3.5"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden><path d="M7 3h10v4l-2.500 4v10h-5V11L7 7zM7 7h10M12 13v2.500" /></svg></span><span className="flex h-13 w-13 items-center justify-center rounded-full bg-white/12 p-3.5"><LineIcon name="camera" size={24} /></span></span>
     </button>
   )
 }
 function InboxRow() {
   const [t, w] = useWords()
-  const row = (name: string, read: boolean, when: string) => <li><button type="button" className={`flex w-full gap-3 rounded-2xl border p-4 text-left ${read ? 'border-edge bg-surface' : 'border-accent/45 border-l-4 border-l-accent bg-surface'}`}><span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/15 text-link"><Icon name="pin" size={20} /></span><span className="flex min-w-0 flex-1 flex-col gap-1"><span className={read ? 'font-medium' : 'font-semibold'}>{w('lost.push', { name })}</span><span className="text-sm text-muted">{read ? w('lost.otherGoing', { who: 'Suresh' }) : w('lost.pushSub', { time: clock12('17:00'), service: names('Haircut, Beard trim') })}</span><span className="text-xs text-muted">{when}</span></span></button></li>
+  const row = (name: string, read: boolean, when: string) => <li><button type="button" className={`flex w-full gap-3 rounded-2xl border p-4 text-left ${read ? 'border-edge bg-surface' : 'border-accent/45 border-l-4 border-l-accent bg-surface'}`}><span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-deep text-white"><Icon name="pin" size={20} /></span><span className="flex min-w-0 flex-1 flex-col gap-1"><span className={read ? 'font-medium' : 'font-semibold'}>{w('lost.push', { name })}</span><span className="text-sm text-muted">{read ? w('lost.otherGoing', { who: 'Suresh' }) : w('lost.pushSub', { time: clock12('17:10') })}</span><span className="text-xs text-muted">{when}</span></span></button></li>
   return <Page back="/salon/day" title={t('notifications.title')}><ul className="flex flex-col gap-2">{row('Kiran', false, clock12('16:58'))}{row('Mahesh', true, '24 Dec, 6:05 PM')}</ul></Page>
 }
 const CUSTOMER = 'Meena'
 /** The booking's sheet (day/AppointmentSheet.tsx), its head as today. */
-const Head = ({ no = 'P4T8RW', at = '5:15 PM – 5:30 PM', what = 'Threading', with: by = 'Lakshmi' }: { no?: string; at?: string; what?: string; with?: string }) => <p className="-mt-2 text-sm text-muted">{at} · {serviceName(what)} · {by} · {no}</p>
+const Head = ({ no = 'P4T8RW', at = '5:15 PM – 5:30 PM', what = 'Eyebrow threading', with: by = 'Lakshmi' }: { no?: string; at?: string; what?: string; with?: string }) => <p className="-mt-2 text-sm text-muted">{at} · {serviceName(what)} · {by} · {no}</p>
 /** Give to someone else, when the customer chose a woman: women who said yes first; a man only after asking. */
 function Give({ none }: { none?: boolean }) {
   const [t, w] = useWords()

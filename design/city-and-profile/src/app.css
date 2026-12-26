@@ -14,5 +14,7 @@ header > h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 4. The one blue moment (the customer's ticket): only white or ink on its top. */
 .ticket { background: linear-gradient(165deg, #1c63c4, #15305f 62%, #0f2752); }
 .band { background: linear-gradient(180deg, #1c63c4, #15305f); }
+/* The busy spinner on the orange button: navy, so it is seen (ui.tsx, Button). */
+.bg-action .animate-spin { border-color: rgb(10 31 68 / 0.25); border-top-color: #0a1f44; }
 /* 5. A title that takes the focus is read out, not ringed. */
 [tabindex='-1']:focus-visible { outline: none; }

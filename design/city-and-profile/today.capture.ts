@@ -2,6 +2,8 @@
 import { CLOCK_OFFSET_MS, pinClock } from '../../e2e/clock'
 import { mkdirSync } from 'node:fs'
 import { test, type Page } from '@playwright/test'
+import { front } from './src/data'
+import { noUnifont } from './fonts.mjs'
 import { MockApi, SERVICES, istInstant, todayIst } from '../../e2e/mockApi'
 
 const OUT = process.env.SHOTS!
@@ -13,6 +15,7 @@ for (const width of [360, 390]) {
     let api: MockApi
     const shot = async (page: Page, name: string, tall = false, tag = 'today.en') => {
       await page.waitForTimeout(700)
+      await noUnifont(await page.context().newCDPSession(page), name)
       await page.screenshot({ path: `${OUT}/${name}.${tag}.${width}.png`, animations: 'disabled' })
       if (!tall) return
       const h = await page.evaluate(() => document.documentElement.scrollHeight), was = page.viewportSize()!
@@ -31,6 +34,13 @@ for (const width of [360, 390]) {
         localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['allBarbers', 'notifications', 'team', 'share', 'offer'])); localStorage.setItem('adp.guide.ready.shop1.u1', '1'); localStorage.setItem('clozest.servicePictures2.noted', '1')
       }, [s] as const)
     })
+    /** The salon's photo in the cards: our drawn salon (the fake backend's is a red square). */
+    const drawnSalon = async (page: Page) => {
+      const p = await page.context().newPage(); await p.setViewportSize({ width: 800, height: 560 })
+      await p.setContent(`<body style="margin:0"><img src="${front}" style="display:block;width:800px">`); await p.waitForTimeout(200)
+      const body = await p.screenshot(); await p.close()
+      api.cards.photos = [{ fileId: 'f-shop', url: `data:image/png;base64,${body.toString('base64')}`, front: true }]
+    }
     const live = (over = {}) => { api.approvedSalon('OWNER', { ...SHOP, ...over }); api.onPlan('PRO'); api.hours = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, open: '09:00', close: '21:00' })); for (const x of api.staff) Object.assign(x, { hours: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '09:00', end: '21:00' })), serviceIds: ['v1', 'v2', 'v3'] }) }
     test('start, before you start', async ({ page }) => {
       await page.goto('/start'); await shot(page, 'p1-start')
@@ -45,7 +55,7 @@ for (const width of [360, 390]) {
     })
     test('waiting', async ({ page }) => { live({ status: 'PENDING_VISIT', updatedAt: new Date(Date.now() - 3_000_000).toISOString() }); await page.goto('/'); await shot(page, 'p5-waiting', true) })
     test('salon tab, prices, cards, share', async ({ page }) => {
-      live(); await page.goto('/setup'); await page.getByText('Share your salon').first().waitFor(); await shot(page, 'p6-salon-tab')
+      live(); await drawnSalon(page); await page.goto('/setup'); await page.getByText('Share your salon').first().waitFor(); await shot(page, 'p6-salon-tab')
       await page.goto('/setup/services'); await shot(page, 'p9-prices')
       await page.goto('/salon/cards'); await shot(page, 'p10-cards', true)
       await page.evaluate(() => {
@@ -65,7 +75,7 @@ for (const width of [360, 390]) {
       api.addBooking({ startsAt: at('11:05'), serviceIds: ['v1', 'v2'], staffId: 'st2', customerName: 'Kiran' })
       api.addBooking({ startsAt: at('12:15'), serviceIds: ['v2'], staffId: 'st1', customerName: 'Meena', requestedStaffId: 'st1', requestedStaffName: 'Lakshmi' })
       await page.goto('/salon/day'); await page.getByText('Meena').first().waitFor(); await shot(page, 'p8-today')
-      await page.getByRole('button', { name: /Meena/ }).click(); await page.getByRole('button', { name: 'Give to someone else' }).click(); await shot(page, 'p8-give')
+      await page.getByRole('button', { name: /Meena/ }).click(); await shot(page, 'p8-booking'); await page.getByRole('button', { name: 'Give to someone else' }).click(); await shot(page, 'p8-give')
     })
     test('help, plans, ratings, contact', async ({ page }) => {
       live(); api.ratings = [{ bookingId: 'b1', bookingNo: 'K7M2QX', customerName: 'Mahesh', services: ['Haircut'], stars: 2, tags: [], comment: 'I waited 40 minutes and paid more than the app said.', ratedAt: new Date(Date.now() - 2 * 864e5).toISOString(), visitAt: new Date(Date.now() - 2 * 864e5).toISOString() }]; api.ratingSummary = { count: 120, average: 4.6, tags: [] }

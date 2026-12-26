@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { ErrorState, Page, TextArea } from '../../../../src/components/ui'
-import { serviceName } from '../../../../src/lib/serviceName'
+import { Page, TextArea } from '../../../../src/components/ui'
+import { serviceName } from '../serviceName'
 import { MANY, SERVICES, WORK } from '../data'
 import type { Scene } from '../main'
-import { Grey, Icon, Lead, Loader, Main, Note, Pair, Quiet, ServiceTiles, Sheet, TextButton, Tick, useWords, type IconName } from '../parts'
+import { ErrorPage, Grey, Icon, Lead, Loader, Main, Note, Pair, Quiet, ServiceTiles, Sheet, TextButton, Tick, useWords, type IconName } from '../parts'
 
 type State = 'CHECKING' | 'ON' | 'GOING' | 'PHONE' | 'FAILED'
 interface Pic { id: string; service: string; url: string; state?: State }
@@ -42,11 +42,11 @@ function Empty({ sheet }: { sheet?: ReactNode }) {
 /** Take one, or pick several; the tip stands here again, where it counts. */
 function AddSheet() {
   const [, w] = useWords()
-  const row = (icon: IconName, a: string, b?: string) => <button type="button" className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-2xl border border-edge bg-raised px-4 py-3 text-left"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-ink"><Icon name={icon} size={26} /></span><span><span className="block text-lg leading-snug font-semibold">{a}</span>{b && <span className="block text-sm text-muted">{b}</span>}</span></button>
+  const row = (icon: IconName, a: string, b?: string) => <button type="button" className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-2xl border border-edge bg-raised px-4 py-3 text-left"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-deep text-white"><Icon name={icon} size={26} /></span><span><span className="block text-lg leading-snug font-semibold">{a}</span>{b && <span className="block text-sm text-muted">{b}</span>}</span></button>
   return <Sheet title={w('work.add')} small={w('work.tip')}>{row('image', w('work.choose'), w('work.chooseSub'))}{row('camera', w('work.take'))}</Sheet>
 }
 /** One photo at a time, big; the tap on its service brings the next. So 4 photos are 4 taps. */
-function Which({ at = 0, many, back }: { at?: number; many?: boolean; back?: boolean }) {
+function Which({ at = 0, many, back, picked }: { at?: number; many?: boolean; back?: boolean; /** Back at a photo she already answered: her answer still stands */ picked?: string }) {
   const [t, w] = useWords()
   const list = WORK.slice(0, 4)
   return (
@@ -54,15 +54,17 @@ function Which({ at = 0, many, back }: { at?: number; many?: boolean; back?: boo
       {!back && <ol aria-hidden className="grid grid-cols-4 gap-2">{list.map((p, i) => <li key={p.id} className={`relative h-14 overflow-hidden rounded-xl border-2 ${i === at ? 'border-brand' : 'border-transparent'}`}><img src={p.url} alt="" className={`h-full w-full object-cover ${i > at ? 'opacity-50' : ''}`} />{i < at && <span className="absolute inset-0 flex items-center justify-center bg-scrim/40"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-good text-brand-ink"><Icon name="check" size={17} /></span></span>}</li>)}</ol>}
       <img src={list[at].url} alt={w('work.nOf', { n: at + 1, count: 4 })} className="h-52 w-full rounded-2xl object-cover object-[50%_35%]" />
       <Lead>{w('work.which')}</Lead>
-      <ServiceTiles list={many ? MANY : SERVICES} picked={back ? ['v1'] : []} />
+      <ServiceTiles list={many ? MANY : SERVICES} picked={back ? ['v1'] : picked ? [picked] : []} />
       <span className="sr-only">{t('common.back')}</span>
     </Page>
   )
 }
-function Ready({ tick, ask }: { tick?: boolean; ask?: boolean }) {
+function Ready({ tick, ask, sheet }: { tick?: boolean; ask?: boolean; sheet?: ReactNode }) {
   const [, w] = useWords()
-  return <Page back="/setup/page" title={w('page.ourWork')} footer={<Main icon="send">{w('work.send', { count: 4 })}</Main>}><Lead>{w('work.readyToSend', { count: 4 })}</Lead><ul className="grid grid-cols-3 gap-2">{WORK.slice(0, 4).map((p) => <li key={p.id}><Tile p={p} /></li>)}</ul><Tick on={tick} ask={ask ? w('page.tickFirst') : undefined}>{w('work.tick')}</Tick></Page>
+  return <Page back="/setup/page" title={w('page.ourWork')} footer={<Main icon="send">{w('work.send', { count: 4 })}</Main>}><Lead sub={w('work.tapToChange')}>{w('work.readyToSend', { count: 4 })}</Lead><ul className="grid grid-cols-3 gap-2">{WORK.slice(0, 4).map((p) => <li key={p.id}><Tile p={p} /></li>)}</ul><Tick on={tick} ask={ask ? w('page.tickFirst') : undefined}>{w('work.tick')}</Tick>{sheet}</Page>
 }
+/** A photo tapped before it is sent: two things to do with it, nothing else. */
+function OneReady() { const [, w] = useWords(), p = WORK[2]; return <Sheet title={serviceName(p.service)}><img src={p.url} alt="" className="h-44 w-full rounded-2xl object-cover object-[50%_35%]" /><Quiet icon="salon">{w('work.changeService')}</Quiet><Quiet icon="x">{w('work.takeOut')}</Quiet></Sheet> }
 function Large({ sheet }: { sheet?: ReactNode }) {
   const [t, w] = useWords(), p = WORK[2]
   return (
@@ -92,7 +94,7 @@ const Hid = ({ why, sent, i = 10 }: { why: 'hiddenMe' | 'hiddenYoung' | 'hiddenN
 const Refused = ({ why, i = 9 }: { why: string; i?: number }) => { const [, w] = useWords(); return <Trouble p={WORK[i]} kind="refused" why={w(`work.${why}`)} /> }
 const Back = () => { const [, w] = useWords(); return <Trouble p={WORK[2]} kind="back" why={w('work.backOn')} /> }
 const Load = () => { const [t] = useWords(); return <Shell><Loader label={t('common.loading')} /><div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }, (_, i) => <Grey key={i} className="aspect-square" />)}</div></Shell> }
-const Err = () => { const [, w] = useWords(); return <Shell><ErrorState message={w('page.loadFailed')} onRetry={() => undefined} /></Shell> }
+const Err = () => { const [, w] = useWords(); return <Shell><ErrorPage title={w('page.loadFailed')} /></Shell> }
 const P = '/setup/page', L = ['te', 'hi']
 export const workScenes: Scene[] = [
   { id: 'p7d-01-first-time', at: P, el: <Empty />, langs: L },
@@ -101,6 +103,8 @@ export const workScenes: Scene[] = [
   { id: 'p7d-04-which-3', at: P, el: <Which at={2} many />, tall: true },
   { id: 'p7d-05-ready', at: P, el: <Ready />, langs: L },
   { id: 'p7d-06-too-early', at: P, el: <Ready ask /> },
+  { id: 'p7d-24-tap-a-photo', at: P, el: <Ready sheet={<OneReady />} />, langs: L },
+  { id: 'p7d-25-one-photo-back', at: P, el: <Which at={1} picked="v5" /> },
   { id: 'p7d-07-sending', at: P, el: <Sending />, langs: L },
   { id: 'p7d-08-checking', at: P, el: <Lots state="CHECKING" note />, langs: L },
   { id: 'p7d-09-on', at: P, el: <Lots /> },
