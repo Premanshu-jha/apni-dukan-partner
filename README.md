@@ -946,7 +946,7 @@ and keeps whatever was typed.
 
 ### Unreleased — can't find your salon, Google's map, the next step only (the backend goes live first)
 
-Needs the backend's `feat/city-and-profile-2026-12` (fb6601a2) live first; goes live with the two below. Against an older backend no card comes.
+Needs the backend's `feat/city-and-profile-2026-12` (9d3b7792) live first; goes live with the two below. Against an older backend no card comes, and a booking is given away as before.
 
 - **"Kiran can't find your salon"** on Today: "I'm coming out" or "I'll call Kiran" in one tap; somebody else first, no internet, a booking changed meanwhile, the time over, an old message.
 - **Google's map** in place of OpenStreetMap (`VITE_GOOGLE_MAPS_KEY`; `VITE_MAP_TILES` is gone). "Is this your door?" after every placing. Works without a key.
@@ -956,7 +956,10 @@ Needs the backend's `feat/city-and-profile-2026-12` (fb6601a2) live first; goes 
 - **One switch** for our customers' app on Google Play.
 - **A booking whose customer chose a woman, given to somebody else** (`day/GiveChosenWoman.tsx`, `day/giveAway.ts`): women who are free then first; anybody else only after calling the customer and ticking "I asked, and the answer was yes" (`customerSaidYes`). 409 `ASK_CUSTOMER_FIRST` opens that step. Only who is free on the board is offered. From the bookings in the way of a break, a leave or a closed day each one opens itself, and the way back keeps what was chosen.
 - **Five messages that explain themselves** (`MESSAGE_NEWS` in `lib/messageLinks.ts`, copied in `public/sw.js`; `lib/useMessageNews.ts`): price asked, price settled, group moved, number off, brand changed. The screen reads the server again and says what the message was about. `takenBack` on the number: not asked for again.
-- **"Kids haircut" can't be what a work photo is of:** not offered, with the reason.
+- **"From" prices don't count for the price group** (`fromPrices`, from the server): without a group, which service needs one fixed price and the way to it; with one, a sentence under "How?".
+- **"Woman" under her name** (`/salon/shown-as-woman`, everybody who works in a salon): what customers see, and "Take it off".
+- **"Kids haircut" can't be what a work photo is of:** not offered, with the reason (the server refuses it too).
+- **Changing the sign-in number** says when customers see it.
 - **The internet back:** what is on the screen is read again at once, each thing once (`refetchOnReconnect` is set by hand: with `networkMode: 'always'` the library leaves it off).
 
 ### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)

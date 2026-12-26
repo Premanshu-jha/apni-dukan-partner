@@ -1976,9 +1976,9 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | GM5 | Check and send, You, Salon details | Only to look at | — | A fixed map; without one, that the place is set | register, team-and-account, salon-details; unit PinMap, SalonMap | OK-tested |
 | GM6 | Every map | A real key, on a phone | Maps JavaScript API | — | — | OK-untested: the customer repo's `docs/map-phone-test.md`, with `https://partner-app.clozest.in/*` (the Play Store app) and `https://partner.clozest.in/*` (the website) |
 
-## A chosen woman given to somebody else, five messages, kids' haircut — 2026-12-26 (backend `feat/city-and-profile-2026-12` e7fc0c5f; design P8, changes 1 item 9)
+## A chosen woman given to somebody else, eight messages, “from” prices, kids' haircut — 2026-12-26 (backend `feat/city-and-profile-2026-12` 9d3b7792; design P8, changes 1 item 9)
 
-`e2e/give-away.spec.ts` ("give"), `e2e/message-news.spec.ts` ("news"), `e2e/salon-page.spec.ts` ("page").
+`e2e/give-away.spec.ts` ("give"), `e2e/message-news.spec.ts` ("news"), `e2e/salon-page.spec.ts` ("page"), `e2e/price-group.spec.ts` ("group").
 
 | # | Journey | Scenario | API | What the screen shows | Tests | Verdict |
 |---|---|---|---|---|---|---|
@@ -1998,5 +1998,12 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | NM4 | Messages, Today | Our team took the number off | SALON_NUMBER_OFF → /setup/number; `takenBack` | That it is off as she asked, what that costs, choose one any time; Today says only that bookings are off, and only while they are | news "our team took the number off" | OK-tested |
 | NM5 | Messages | The brand taken off, or not taken | SHOP_BRAND_CHANGED → /setup/kind | What customers see, no brand left in the form, Write to us | news "the brand is off" | OK-tested |
 | NM6 | Messages, push | INCONVENIENCE: what the phone kept is from before the message; no internet | `?news=` | Read again before it is shown; the number: Try again, never the old one | news "without internet", "a tap on the phone's own"; unit sw, messageLinks | OK-tested |
-| WP9 | Our work | A kids' haircut | — | Not among the services, and why | page "a kids haircut" | OK-tested; the server's own refusal waits for its code |
-| PG-F | Sign-up | "From" ticked beforehand | GET /salon/service-catalog `priceIsFrom` | Only as our service list says: Make-up, Bridal make-up and Mehendi, none of which counts for the price group | — | Read in ServiceCatalog.java; no test here |
+| NM7 | Messages | Any person here: "Woman" stands under her name | SALON_SHOWN_AS_WOMAN → /salon/shown-as-woman; GET, DELETE /salon/page/shown-as-woman | What customers see, "Take it off" at once, by herself; then "Customers don't see it."; no internet: said, tried again | news "Woman under her name" (barber, owner) | OK-tested |
+| NM8 | Messages | A photo he had removed wasn't allowed; words near the door taken off | SALON_WORK_PHOTO_GONE_BAD, SALON_LANDMARK_OFF → /setup/page | Your salon's page; the message itself says all there is | unit messageLinks (the page) | OK-tested as a link; the page doesn't repeat it |
+| WP9 | Our work | A kids' haircut, or a name with kid, kids, child or children | 409 NO_PHOTOS_OF_CHILDREN | Not among the services, and why; refused after all: why, and only "Take it out" | page "a kids haircut", "a service that turned out" | OK-tested |
+| SP11 | How to find us | Words our team took off, typed again | 409 LANDMARK_TAKEN_OFF | Said by the box; what she typed stays | news "words near the door" | OK-tested |
+| PN10 | Change my number | Customers see the sign-in number | `sameAsSignIn`, `shown` | "Customers will see your new number." | news "changing the sign-in number" | OK-tested |
+| PGF1 | Services, Check and send, Levels are gone | No group, as her price is a "from" price | `fromPrices` | That it doesn't count, which service needs one fixed price, and the button to it; not what to add | group "Services: said only then", "Check and send: the same" | OK-tested; Levels are gone by the same part |
+| PGF2 | How? | A group, and a "from" price left out | `fromPrices`, `now` | Only that such prices don't count | group "with a group" | OK-tested |
+| PGF3 | Services | A live salon loses its group by it | `next` {group: null, on} | The date | group "a live salon keeps its group" | OK-tested |
+| PGF4 | New service, sign-up | "From" ticked beforehand | GET /salon/service-catalog `priceIsFrom` | Never for a new service; in the list only as the server says: Make-up, Bridal make-up and Mehendi, none of which counts | group "a live salon…"; the list read in ServiceCatalog.java | OK-tested for a new service |

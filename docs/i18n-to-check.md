@@ -226,9 +226,9 @@ The same event has one word in the notification (the server's, `SALON_CANT_FIND.
 | Card on Today, `lost.title` | {name} కి మీ సెలూన్ **కనిపించడం లేదు**. |
 | Messages, `notifications.typeSALON_CANT_FIND` | ఒక కస్టమర్‌కి మీ సెలూన్ **కనిపించడం లేదు** |
 
-## Drafts still to check: a chosen woman given to somebody else, five messages, kids' haircut
+## Drafts still to check: a chosen woman given to somebody else, eight messages, “from” prices, kids' haircut
 
-In all five languages. Telugu and Hindi of `lost.choseWoman`, `womenFirst`, `askFirst`, `askBefore`, `askedYes`, `ifNo`, `sheGets` and `told` are from the design (drafts too); the rest is the developer's. `lost.told` is what the customer reads: the same words as the server's `BOOKING_WOMAN_CHANGED.body`, without the time. The five titles in `notifications.*` show only for a message that came in English. `group.noneNow` uses the customer app's word for "All" (`list.tabAll`).
+In all five languages. Telugu and Hindi of `lost.choseWoman`, `womenFirst`, `askFirst`, `askBefore`, `askedYes`, `ifNo`, `sheGets` and `told` are from the design (drafts too); the rest is the developer's. `lost.told` is what the customer reads: the same words as the server's `BOOKING_WOMAN_CHANGED.body`, without the time. The titles in `notifications.*` show only for a message that came in English. `group.noneNow` uses the customer app's word for "All" (`list.tabAll`).
 
 | Key | English |
 |---|---|
@@ -258,6 +258,20 @@ In all five languages. Telugu and Hindi of `lost.choseWoman`, `womenFirst`, `ask
 | `notifications.typeSALON_PRICE_GROUP_MOVED` | Your price group changed |
 | `notifications.typeSALON_NUMBER_OFF` | Your number is off your salon's page |
 | `notifications.typeSHOP_BRAND_CHANGED` | Your salon's brand |
+| `group.fromDont` | Prices with “from” don't count for your price group. |
+| `group.fromFix` | Give {service} one fixed price, and customers can find you by price too. |
+| `group.fromOpen` | Change {service} |
+| `error.NO_PHOTOS_OF_CHILDREN` | Photos of anyone under 18 can't be shown. Choose another service or photo. |
+| `error.LANDMARK_TAKEN_OFF` | Our team took these words off. Write what is near your door. |
+| `page.asWomanTitle` | Under your name |
+| `page.asWoman` | {salon} shows customers “Woman” under your name. |
+| `page.asWomanOff` | Customers don't see it. |
+| `profile.newNumberSeen` | Customers will see your new number. |
+| `notifications.typeSALON_WORK_PHOTO_GONE_BAD` | A photo you removed |
+| `notifications.typeSALON_LANDMARK_OFF` | We took “How to find us” off your page |
+| `notifications.typeSALON_SHOWN_AS_WOMAN` | Customers see “Woman” under your name |
+
+`group.fromDont` and `group.fromFix` stand one after the other as one text; the server's `SALON_GROUP_MOVED_FROM` says the same. The word in quotes is the one beside the price (`day.priceFrom`). The server's own drafts (`SALON_WORK_PHOTO_GONE_BAD`, `SALON_SHOWN_AS_WOMAN`, `SALON_LANDMARK_OFF`, `SALON_GROUP_MOVED_FROM`) wait in its `notices/*.properties`.
 
 ## The English is the same, the translation changed
 
