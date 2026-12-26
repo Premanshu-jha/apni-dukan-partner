@@ -14,6 +14,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { forgetThisPerson } from './features/profile/signOut'
 import { photoOutbox } from './features/shop/photoOutbox'
+import { workOutbox } from './features/page/workOutbox'
 import { refreshSalonWork } from './api/salon'
 import { shopKeys } from './api/shop'
 import { chatKeys } from './api/chat'
@@ -92,12 +93,16 @@ useSession.subscribe((now, before) => {
   // The salon's sign-up photos taken on a weak signal and left on the phone when the app was closed: shown and sent
   // again. At start the saved person is known before the first refresh makes it "signed in", so the change of status
   // counts too.
-  if (now.status === 'signedIn' && now.user && (before.status !== 'signedIn' || now.user.id !== before.user?.id)) void photoOutbox.resume(queryClient, now.user.id)
+  if (now.status === 'signedIn' && now.user && (before.status !== 'signedIn' || now.user.id !== before.user?.id)) {
+    void photoOutbox.resume(queryClient, now.user.id)
+    void workOutbox.resume(queryClient, now.user.id)
+  }
 })
 
 // The chat's waiting messages go again when the phone is back online or the app comes back
 followConnection()
 photoOutbox.followConnection(queryClient)
+workOutbox.followConnection(queryClient)
 
 followOtherTabs(() => forgetThisPerson(queryClient))
 
