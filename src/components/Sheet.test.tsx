@@ -59,8 +59,12 @@ describe('a sheet\'s own Help (every sheet, a salon\'s and a kirana\'s)', () => 
     expect(screen.queryByRole('link', { name: 'Help' })).not.toBeInTheDocument()
   })
 
-  it('focus starts on the sheet\'s first field, not its Help', () => {
+  it('focus starts on the sheet\'s title; Tab goes round inside it', () => {
     at(<Form />)
-    expect(screen.getByLabelText('Name')).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
+    // Backwards from the title: the last thing in the sheet, never the page behind it
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    expect(screen.getByRole('heading', { level: 2 })).not.toHaveFocus()
   })
 })

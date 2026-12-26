@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Page } from '../components/ui'
 import { Brand } from '../features/auth/Brand'
 import { LANGUAGES, browserLanguage, languageChosen, setLanguage, useLanguage, useT, type Lang } from './index'
+import { LineIcon } from '../components/LineIcon'
 
 /**
  * "Choose your language" in each language, in its own script: the first screen is read before any language is
@@ -128,7 +129,7 @@ export function LanguageFirst({ note }: { note?: React.ReactNode } = {}) {
               )}
             </span>
             <span aria-hidden="true" className="text-2xl text-muted">
-              {busy === l.code ? '…' : '›'}
+              {busy === l.code ? '…' : <LineIcon name="chevron" />}
             </span>
           </button>
         ))}
