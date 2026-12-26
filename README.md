@@ -954,6 +954,7 @@ Needs the backend's `feat/city-and-profile-2026-12` (fb6601a2) live first; goes 
 - **No number to call:** the whole cost is said (the list and online bookings), and how to have none.
 - **See it as a customer** has the customer app's block of all photos. **Women staff:** when we look at a complaint, and to take her off if she changes her mind.
 - **One switch** for our customers' app on Google Play.
+- **The internet back:** what is on the screen is read again at once, each thing once (`refetchOnReconnect` is set by hand: with `networkMode: 'always'` the library leaves it off).
 
 ### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)
 

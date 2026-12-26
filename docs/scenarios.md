@@ -1968,6 +1968,7 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | CF12 | Today | 360 px, 130% text, long names, six languages | — | Nothing past an edge | lost "… at 360 px" | OK-tested |
 | CF13 | Today | Older backend | no `cantFind` | No card | unit dayBoard | OK-tested |
 | NS1 | Today | INCONVENIENCE: the setup list pushed + Walk-in off the screen | — | Only the next step; "See all steps" opens the rest. Under any card + Walk-in comes before the day; it ends above the bottom bar at 360 x 720 in six languages | guide "under the setup card", number "with the number card" | OK-tested |
+| NS2 | Today, bookings | INCONVENIENCE: the internet was away and what is on the screen stays old | the same reads | Read again as soon as it is back, each once; the coming-up list only by what changed | e2e:back-online | OK-tested |
 | GM1 | Salon's place | Found from the address | POST /shops/geocode | Google's point isn't kept as it is: he taps his door or drags the pin, then "Is this your door?" | pin "the owner finds the salon…", "GPS, then address" | OK-tested |
 | GM2 | Salon's place | His own location; moved after "Yes" | — | "Is this your door?" after every placing; Save leads to it | pin "address, then GPS", "moved again" | OK-tested |
 | GM3 | Salon's place | The map can't be reached | — | "Are you at your door now?" is enough; no address search; Try again | pin "it can't be reached", "saved without it", "Google's point with no map" | OK-tested |
