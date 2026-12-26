@@ -1,4 +1,4 @@
-/** The overview pictures: node sheet.mjs. SHOTS: the photographs; OUT: where the overviews go. */
+/** The overview pictures: node sheet.mjs [name prefix]. SHOTS: the photographs; OUT: where the overviews go. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 const S = process.env.SHOTS, OUT = process.env.OUT
@@ -51,7 +51,7 @@ const groups = {
     ['P1. Parlours run from home', [['Today', 'p1-start.today.en.360'], ['New', e('p1-01-start')], ['Tell me', e('p1-03-tell-me')], ['Done', e('p1-04-done')], ['On the list', e('p1-05-on-the-list')], ['Not saved', e('p1-07-not-saved')]]],
     ['P1. Before you start · P2. Kind', [['Today', 'p1-ready.today.en.360.tall'], ['New', e('p1-02-before-you-start', T)], ['Today: kind', 'p2-kind.today.en.360.tall'], ['Today: level (goes)', 'p2-level.today.en.360.tall'], ['New: one page', e('p2-01-nothing-yet', T)], ['Answered', e('p2-02-all-answered', T)]]],
     ['P2. The rest', [['Tapped too early', e('p2-03-tapped-too-early', T)], ['Yes: the brand', e('p2-04-brand')], ['Later, from Setup', e('p2-05-later-in-setup', T)], ['Take me off (P1)', e('p1-06-take-me-off')]]],
-    ['P5. Waiting, and the day it is approved', [['Today', 'p5-waiting.today.en.360.tall'], ['New, alerts off', e('p5-06-waiting-alerts-off', T)], ['New, alerts on', e('p5-01-waiting', T)], ['Staff added', e('p5-02-waiting-staff-added', T)], ['Approved', e('p5-03-approved')], ['Checklist', e('p5-04-checklist')], ['Telugu (draft)', 'p5-06-waiting-alerts-off.te.360.tall'], ['After Show my QR', e('p5-05-checklist-qr-shown')]]]]],
+    ['P5. Waiting, and the day it is approved', [['Today', 'p5-waiting.today.en.360.tall'], ['New, alerts off', e('p5-06-waiting-alerts-off', T)], ['New, alerts on', e('p5-01-waiting', T)], ['Staff added', e('p5-02-waiting-staff-added', T)], ['Approved', e('p5-03-approved')], ['Checklist', e('p5-04-checklist')], ['After Show my QR', e('p5-05-checklist-qr-shown')], ['Telugu, alerts off (draft)', 'p5-06-waiting-alerts-off.te.360.tall']]]]],
   'p10-p13-cards-contact-and-the-rest': ['P10. Message cards · P13. Contact, plans, ratings', [
     ['P10. The ad goes', [['Today', 'p10-cards.today.en.360.tall'], ['New (the real screen, the ad taken out)', 'p10-01-cards.en.360.tall'], ['Pro plan today', 'p13-plans.today.en.360.tall'], ['Pro plan new', e('p13-07-pro-plan', T)], ['Her own plan', e('p13-10-your-plan', T)]]],
     ['P13. Help and contact', [['Help today', 'p13-help.today.en.360'], ['Help new', e('p13-04-help')], ['Contact today', 'p13-contact.today.en.360.tall'], ['Contact, signed out', e('p13-02-contact-signed-out', T)], ['Contact, signed in', e('p13-03-contact-signed-in', T)]]],
@@ -61,6 +61,7 @@ const groups = {
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM })
 const missing = []
 for (const [name, [title, rows]] of Object.entries(groups)) {
+  if (process.argv[2] && !name.startsWith(process.argv[2])) continue
   const n = Math.max(...rows.map((r) => r[1].length)), w = 264
   const html = `<style>body{margin:0;background:#060f24;color:#eef3ff;font:15px Roboto,system-ui;padding:36px;width:${n * (w + 24) - 24}px}h1{font:700 30px Poppins,system-ui;margin:0 0 4px}h2{font:600 19px Poppins,system-ui;margin:34px 0 14px;color:#6fb2ff}.r{display:flex;gap:24px;align-items:flex-start}figure{margin:0;width:${w}px}img{display:block;width:100%;border-radius:18px;border:1px solid #24467e}figcaption{min-height:38px;margin-bottom:6px;line-height:1.25;display:flex;align-items:end}.t{color:#ffbe7b}p{margin:0;color:#a9b9da}</style><h1>${title}</h1><p>Clozest Partner app, design of 26 Dec 2026. Orange captions: today's app. Made-up salon and people; drawn pictures stand for the owners' photos.</p>${rows.map(([h, f]) => `<h2>${h}</h2><div class="r">${f.map(([c, p]) => { const q = `${S}/${p}.png`; if (!existsSync(q)) { missing.push(p); return '' } return `<figure><figcaption class="${p.includes('.today') ? 't' : ''}">${c}</figcaption><img src="data:image/png;base64,${readFileSync(q).toString('base64')}"></figure>` }).join('')}</div>`).join('')}`
   const p = await b.newPage({ viewport: { width: n * (w + 24) + 48, height: 800 }, deviceScaleFactor: 1.5 }); await p.setContent(html); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/${name}.png`, fullPage: true }); await p.close()
