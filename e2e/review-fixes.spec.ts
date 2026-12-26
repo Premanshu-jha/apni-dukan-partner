@@ -50,19 +50,18 @@ test('M1: the salon video\'s review takes focus; Stop before 20 seconds says so 
   await expect(page.locator('p[tabindex="-1"]', { hasText: 'A short video for our team' })).toBeFocused()
 })
 
-test('M3 and M4: a photo refused is not counted toward the 2; each tile says which photo it is and what is going on; Check and send lists it with Try again and Remove', async ({ page, context, api }) => {
+test('M3 and M4: a photo refused is not counted; each tile says which photo it is and what is going on; Check and send lists it with Try again and Remove', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
-  inside(api, ['f-in1'])
+  inside(api, [])
   await page.goto('/register/photos?part=inside')
   const group = page.getByRole('group', { name: 'Inside your salon' })
-  await expect(group.getByRole('button', { name: 'Photo 1 of 1. Shown first' })).toBeVisible()
-  // The second is refused (not the network): it stays as a tile, and the owner can't go on
+  // The first is refused (not the network): it stays as a tile, and the owner can't go on
   api.failOnce.set('/files', { status: 400, code: 'VALIDATION_FAILED', message: 'That file is not a picture.' })
   await takePhoto(page, group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ }).first())
-  await expect(group.getByRole('img', { name: "Photo 2 of 2. This photo didn't go up. Your photo is still here: try again." })).toBeVisible()
-  await expect(page.getByText('1 of 6')).toBeVisible()
-  await expect(page.getByText('Add 1 more to continue')).toBeVisible()
+  await expect(group.getByRole('img', { name: "Photo 1 of 1. This photo didn't go up. Your photo is still here: try again." })).toBeVisible()
+  await expect(page.getByText(/ of 3$/)).toHaveCount(0)
+  await expect(page.getByText('None yet, take at least 1')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save and continue' })).toHaveCount(0)
   // Check and send names it, with Try again and Remove, and Send waits
   await page.evaluate(() => {
@@ -75,7 +74,7 @@ test('M3 and M4: a photo refused is not counted toward the 2; each tile says whi
   await asksFirst(page, page.getByRole('button', { name: 'Send to Clozest' }))
   await failed.getByRole('button', { name: 'Try again' }).click()
   await expect(failed).toHaveCount(0)
-  await expect.poll(() => api.insidePhotoIds.length).toBe(2)
+  await expect.poll(() => api.insidePhotoIds.length).toBe(1)
 })
 
 test('M3: a photo waiting for the network, and one going up, are read as "Photo n of m" with their state', async ({ page, context, api }) => {

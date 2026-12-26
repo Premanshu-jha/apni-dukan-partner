@@ -296,29 +296,66 @@ test('part of a brand: its name and this branch\'s, checked by our team; custome
   expect(api.shop).toMatchObject({ levelRequested: null, brandName: null, branchName: null })
 })
 
-test('inside photos (4.11, 4.12): tap one to show it first or remove it; the add boxes go at 6', async ({ page, context, api }) => {
+test('inside photos (4.11, 4.12): 1 to 3; tap one to show it first or remove it; no add box at 3, and the last one can go only while signing up', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND })
-  inside(api, ['f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5'])
+  inside(api, [])
   await page.goto('/register/photos?part=inside')
-  await expect(page.getByText('5 of 6')).toBeVisible()
+  await expect(page.getByText('Take 1 to 3. Good photos bring more bookings.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'None yet, take at least 1' })).toBeVisible()
   const group = page.getByRole('group', { name: 'Inside your salon' })
+  const boxes = group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })
+  await expect(boxes).toHaveCount(3)
+  inside(api, ['f-in1', 'f-in2'])
+  await page.reload()
+  await expect(page.getByText('2 of 3')).toBeVisible()
   await expect(group.getByText('Shown first')).toHaveCount(1)
-  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(2).click()
+  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(1).click()
   await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Show it first' }).click()
-  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in3', 'f-in1', 'f-in2', 'f-in4', 'f-in5'])
+  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in2', 'f-in1'])
   // Another order needs no re-check: nothing new to look at
-  expect(api.photoStates['f-in3']).toBeUndefined()
-  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(4).click()
+  expect(api.photoStates['f-in2']).toBeUndefined()
+  // The third fills the last place, and no empty box is left
+  await takePhoto(page, boxes.first())
+  await expect(page.getByText('3 of 3')).toBeVisible()
+  await expect(boxes).toHaveCount(0)
+  await expect.poll(() => api.insidePhotoIds.length).toBe(3)   // the screen counts one still on its way
+  await group.getByRole('button', { name: /^Photo \d of \d/ }).nth(1).click()
   await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Remove it' }).click()
-  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in3', 'f-in1', 'f-in2', 'f-in4'])
-  await expect(page.getByText('4 of 6')).toBeVisible()
-  // Two more: the sixth fills the last place, and no empty box is left
-  await takePhoto(page, group.getByRole('button', { name: 'Chairs and mirrors' }))
-  await takePhoto(page, group.getByRole('button', { name: /Hair wash|Waiting place|Another room|Chairs and mirrors/ }).first())
-  await expect(page.getByText('6 of 6')).toBeVisible()
+  await expect.poll(() => api.insidePhotoIds.length).toBe(2)
+  await expect(page.getByText('2 of 3')).toBeVisible()
+})
+
+test('a salon with 6 inside photos from before keeps them all: another order, one taken again with no internet, one removed; none can be added', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  Object.assign(api.shop!, KIND)
+  const six = ['f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5', 'f-in6']
+  inside(api, six)
+  await page.goto('/setup/photos')
+  const group = page.getByRole('group', { name: 'Inside your salon' })
+  await expect(page.getByText('6 photos', { exact: true })).toBeVisible()
+  await expect(page.getByText('Customers see your first 3.')).toBeVisible()
   await expect(group.getByRole('button', { name: /Chairs and mirrors|Hair wash|Waiting place|Another room/ })).toHaveCount(0)
-  await expect.poll(() => api.insidePhotoIds.length).toBe(6)   // the screen counts one still on its way
+  const photo = (n: number) => group.getByRole('button', { name: new RegExp(`^Photo ${n} of`) })
+  await photo(6).click()
+  await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Show it first' }).click()
+  await expect.poll(() => api.insidePhotoIds).toEqual(['f-in6', 'f-in1', 'f-in2', 'f-in3', 'f-in4', 'f-in5'])
+  await expect(page.getByRole('dialog', { name: 'This photo' })).toBeHidden()   // the screen has the new order too
+  // The fifth taken again while there is no internet: it waits on the phone, then takes its place, and no other goes
+  api.offlineUploads = true
+  await photo(5).click()
+  await takePhoto(page, page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Take it again' }))
+  await expect(group.getByRole('button', { name: 'Photo 5 of 6. Saved on this phone' })).toBeVisible()
+  expect(api.insidePhotoIds).toHaveLength(6)
+  api.offlineUploads = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => api.insidePhotoIds.includes('f-in4')).toBe(false)
+  expect(api.insidePhotoIds).toEqual(['f-in6', 'f-in1', 'f-in2', 'f-in3', expect.any(String), 'f-in5'])
+  await photo(2).click()
+  await page.getByRole('dialog', { name: 'This photo' }).getByRole('button', { name: 'Remove it' }).click()
+  await expect(page.getByText('5 photos', { exact: true })).toBeVisible()
+  expect(api.insidePhotoIds).toEqual(['f-in6', 'f-in2', 'f-in3', expect.any(String), 'f-in5'])
 })
 
 test('a salon already on Clozest (4.22): one slim row on Today for the owner opens the kind and the inside photos; gone when done', async ({ page, context, api }) => {

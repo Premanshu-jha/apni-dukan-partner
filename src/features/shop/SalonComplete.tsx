@@ -5,7 +5,7 @@ import { LinkRow, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { cameFrom } from './Register'
 import { CATEGORY_WORD, kindDone, STAFF_TEXT } from './SalonKind'
-import { INSIDE_MIN } from './SalonPhotos'
+import { INSIDE_MAX, INSIDE_MIN } from './insidePhotos'
 
 /** A live salon from before this round, whose owner hasn't given its kind or inside photos yet (4.22). */
 export function needsCompleting(shop: Shop): boolean {
@@ -52,7 +52,7 @@ export function CompleteSalonPage() {
     {
       to: '/setup/photos',
       title: t('sign.insideTitle'),
-      sub: !photos.data ? '…' : inside ? t('sign.insideCount', { count: inside }) : t('sign.atLeast2'),
+      sub: !photos.data ? '…' : inside > INSIDE_MAX ? t('page.photos', { count: inside }) : inside ? t('sign.insideCount', { count: inside }) : t('sign.atLeast1'),
       done: inside >= INSIDE_MIN,
     },
   ]

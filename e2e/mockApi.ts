@@ -2099,7 +2099,8 @@ export class MockApi {
         if (!salon) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'only a salon has inside photos' })
         const ids = body.insidePhotoFileIds as string[]
         const everApproved = this.shop.addressLocked === true
-        if (ids.length > 6 || (everApproved && ids.length < 2)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: everApproved ? '2 to 6 photos' : 'at most 6 photos' })
+        // 1 to 3; a salon from before that limit keeps what it has: the list may stay as long as it is, never grow
+        if (ids.length > Math.max(3, this.insidePhotoIds.length) || (everApproved && ids.length < 1)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: everApproved ? '1 to 3 photos' : 'at most 3 photos' })
         const front = body.shopPhotoFileId ?? this.shop.shopPhotoFileId
         if (new Set(ids).size !== ids.length || ids.includes(front)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each photo once, and not the front photo again' })
         if (ids.some((id) => !this.files.find((f) => f.id === id && f.purpose === 'SHOP_PHOTO'))) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each must be a photo uploaded with purpose SHOP_PHOTO' })
@@ -2264,8 +2265,8 @@ export class MockApi {
       if (salon) {
         const again = this.allPhotoIds().filter((id) => this.photoStateOf(id).state === 'SENT_BACK')
         if (again.length) return fail(409, 'PHOTOS_REQUIRED', 'Take the photos we sent back again first.', { photoIds: again })
-        if (this.shop.category && this.insidePhotoIds.length < 2) {
-          return fail(409, 'PHOTOS_REQUIRED', 'Add 2 photos of the inside of your salon first.', { insidePhotoFileIds: `add ${2 - this.insidePhotoIds.length} more` })
+        if (this.shop.category && this.insidePhotoIds.length < 1) {
+          return fail(409, 'PHOTOS_REQUIRED', 'Add 1 photo of the inside of your salon first.', { insidePhotoFileIds: 'add 1 more' })
         }
       }
       if (!salon) {

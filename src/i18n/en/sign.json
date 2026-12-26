@@ -1,6 +1,6 @@
 {
   "readyPhotos": "You'll take photos and a short video",
-  "readyPhotosBody": "You, the front, 2 to 6 photos inside, and a {min}–{max} second video. Lights on.",
+  "readyPhotosBody": "You, the front, 1 to 3 photos inside, and a {min}–{max} second video. Lights on.",
   "readyNoVisit": "Nobody has to visit you",
   "readyNoVisitBody": "Our team checks your photos and video. No papers needed.",
   "kindQ": "What kind of salon is it?",
@@ -33,13 +33,12 @@
   "goodTitle": "Clear and bright",
   "goodCheck": "Can you read the board? Is the whole front in?",
   "insideTitle": "Inside your salon",
-  "insideHint": "Take 2 to 6. Good photos bring more bookings.",
-  "insideCount": "{count} of 6",
+  "insideHint": "Take 1 to 3. Good photos bring more bookings.",
+  "insideCount": "{count} of 3",
   "ideaChairs": "Chairs and mirrors",
   "ideaWash": "Hair wash",
   "ideaWait": "Waiting place",
   "ideaRoom": "Another room",
-  "oneMore": "Add {count} more to continue",
   "addMore": "Add one more",
   "firstShown": "Shown first",
   "videoTitle": "A short video for our team",
@@ -108,7 +107,6 @@
   "oldIntro": "Customers can now search by these. Your salon stays open for bookings meanwhile.",
   "notPicked": "Not picked yet",
   "kindRow": "Kind of salon and people",
-  "atLeast2": "None yet, take at least 2",
   "shownAfter": "Customers see new photos only after our team has checked them.",
   "canStopNow": "You can stop now",
   "videoCheck": "Does it show the board and the chairs?",
@@ -144,5 +142,8 @@
   "qrReady": "Your QR code is ready.",
   "laterButton": "Later",
   "yourSalon": "Your salon",
-  "waitCant": "Customers can't book you yet."
+  "waitCant": "Customers can't book you yet.",
+  "atLeast1": "None yet, take at least 1",
+  "insideFirst3": "Customers see your first 3.",
+  "insideFull": "You already have 3 inside photos. Remove one, then tap {retry}."
 }

@@ -296,7 +296,7 @@ sequenceDiagram
   A->>B: POST /auth/refresh (the new token carries the shop)
   O->>A: Kind of salon, how many work there, and whether it is part of a brand (then the brand and the branch)
   A->>B: PATCH /shops/me {category, staffCount[, brandName, branchName]} (a blank brandName: of no brand)
-  O->>A: Your photo, the front, 2 to 6 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
+  O->>A: Your photo, the front, 1 to 3 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
   A->>B: POST /files?purpose=OWNER_PHOTO or SHOP_PHOTO, then PUT /shops/me/photos {version, ...FileId or insidePhotoFileIds, fromCamera} (one after another; a weak network keeps them on the phone)
   O->>A: The salon video, recorded in the app sideways (Stop from 20 s, 45 s at most; only our team sees it)
   A->>B: POST /files/video-uploads {sizeBytes, contentType, durationSeconds}
@@ -1089,7 +1089,7 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
 - **Salon sign-up:** kind of salon and how many work there; the level (Neighbourhood, Premium, City Brand, Big Brand; a
   brand level waits for our team with the brand's and branch's names); every photo and the video taken with the app's own
   camera (`src/components/LiveCamera.tsx`, `LiveVideo.tsx`; no gallery), after drawn good and bad examples, with the
-  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 2 to 6 inside photos (show first, take
+  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 1 to 3 inside photos (show first, take
   again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`; also in the phone's storage, `photoStore.ts`, until they are up); Check and send
   split by who sees it; "being checked" instead of a visit; sent back photo by photo, each with its reason and the camera.
 - **No trade licence for salons:** no step, row or "Licensed" wording; a licence stored from before can only be removed.

@@ -3,7 +3,9 @@ import { useSyncExternalStore } from 'react'
 import { explain, isApiError } from '../../api/errors'
 import { fetchMyShop, fileApi, shopApi, shopKeys } from '../../api/shop'
 import type { MyPhotos, PhotoKind, Shop } from '../../api/types'
+import { t } from '../../i18n'
 import { useSession } from '../../store/session'
+import { insideWith } from './insidePhotos'
 import { dropAllPhotos, dropPhoto, keepPhoto, loadPhotos, type StoredPhoto } from './photoStore'
 
 /**
@@ -58,6 +60,9 @@ function stored(j: PhotoJob, userId: string): StoredPhoto {
   return { key: j.key, userId, shopId: j.shopId, kind: j.kind, replaces: j.replaces, blob: j.blob, fileId: j.fileId, upAt: j.upAt }
 }
 
+/** Three inside photos are there already (another phone added one meanwhile): this one stays on the phone, and she decides. */
+class NoRoom extends Error {}
+
 function offline(e: unknown): boolean {
   return isApiError(e, 'NETWORK') || (isApiError(e) && e.status === 0)
 }
@@ -107,9 +112,9 @@ async function send(job: PhotoJob) {
     else if (job.kind === 'FRONT') await save(qc, { shopPhotoFileId: id, fromCamera: [id] })
     else {
       await save(qc, async (inside) => {
-        const at = job.replaces ? inside.indexOf(job.replaces) : -1
-        const list = at >= 0 ? inside.map((x, i) => (i === at ? id : x)) : [...inside.filter((x) => x !== id), id]
-        return { insidePhotoFileIds: list.slice(0, 6), fromCamera: [id] }
+        const list = insideWith(inside, id, job.replaces)
+        if (!list) throw new NoRoom()
+        return { insidePhotoFileIds: list, fromCamera: [id] }
       })
     }
     URL.revokeObjectURL(job.url)
@@ -120,7 +125,7 @@ async function send(job: PhotoJob) {
       patch(job.key, { state: 'waiting' })
       later()
     } else {
-      patch(job.key, { state: 'failed', error: explain(e) })
+      patch(job.key, { state: 'failed', error: e instanceof NoRoom ? t('sign.insideFull', { retry: t('common.retry') }) : explain(e) })
     }
   }
 }

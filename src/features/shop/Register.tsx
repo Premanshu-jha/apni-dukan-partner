@@ -18,7 +18,8 @@ import { licenceState } from './RegistrationDoc'
 import { PHOTO_GENERAL_CODES } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
 import { SalonVideo } from './SalonVideo'
-import { INSIDE_MIN, SalonRegisterPhotos } from './SalonPhotos'
+import { INSIDE_MIN } from './insidePhotos'
+import { SalonRegisterPhotos } from './SalonPhotos'
 import { CATEGORY_WORD, kindDone, STAFF_TEXT } from './SalonKind'
 import { photoOutbox, usePhotoJobs } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
@@ -1366,7 +1367,7 @@ function SalonReview() {
               <img key={p.id} src={p.url} alt="" className="h-24 w-32 shrink-0 rounded-2xl object-cover" />
             ))}
           </div>
-          {!insideOk && <p className="text-sm text-warn">{inside.length ? t('sign.oneMore', { count: INSIDE_MIN - inside.length }) : t('sign.atLeast2')}</p>}
+          {!insideOk && <p className="text-sm text-warn">{t('sign.atLeast1')}</p>}
         </div>
         {row(t('sign.rowAddress'), `${shop.addressLine}, ${shop.area}, ${shop.city} ${shop.pincode}`, '/register?from=review')}
         <div className="flex flex-col gap-1 border-b border-line py-1.5">

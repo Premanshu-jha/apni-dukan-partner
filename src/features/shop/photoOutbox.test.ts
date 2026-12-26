@@ -218,4 +218,60 @@ describe('the sign-up photos on their way up', () => {
     await settle()
     expect(renderHook(() => usePhotoJobs()).result.current.map((j) => j.error)).toEqual(['Inside photos: this photo is already added. Take a different one.'])
   })
+
+  describe('inside photos: 1 to 3, and a salon that has more keeps them all', () => {
+    const inside = (...ids: string[]) => photos.mockResolvedValue({ photos: ids.map((id) => ({ id, kind: 'INSIDE' })) } as unknown as Awaited<ReturnType<typeof shopApi.photos>>)
+    const saved = () => setPhotos.mock.lastCall?.[1].insidePhotoFileIds
+    it.each([
+      ['none yet', [], ['new']],
+      ['one', ['a'], ['a', 'new']],
+      ['two', ['a', 'b'], ['a', 'b', 'new']],
+    ])('%s: a new one goes to the end', async (_, had, then) => {
+      inside(...had)
+      upload.mockResolvedValue(stored('new'))
+      photoOutbox.add(qc, 'INSIDE', blob(), 'blob:1')
+      await settle()
+      expect(saved()).toEqual(then)
+      expect(states()).toEqual([])
+    })
+    it.each([[['a', 'b', 'c']], [['a', 'b', 'c', 'd', 'e', 'f']]])('%j there already (another phone): nothing is saved, the new one stays on the phone and says why', async (had) => {
+      inside(...had)
+      upload.mockResolvedValue(stored('new'))
+      photoOutbox.add(qc, 'INSIDE', blob(), 'blob:1')
+      await settle()
+      expect(setPhotos).not.toHaveBeenCalled()
+      expect(states()).toEqual(['INSIDE:failed'])
+      expect(renderHook(() => usePhotoJobs()).result.current[0].error).toBe('You already have 3 inside photos. Remove one, then tap Try again.')
+      expect(await loadPhotos('u1', 's1')).toHaveLength(1)
+      // One removed, then "Try again": it goes up without being sent as a file again
+      inside('a', 'b')
+      photoOutbox.retry(renderHook(() => usePhotoJobs()).result.current[0].key)
+      await settle()
+      expect(saved()).toEqual(['a', 'b', 'new'])
+      expect(upload).toHaveBeenCalledTimes(1)
+    })
+    it.each([
+      [['a'], 'a', ['new']],
+      [['a', 'b', 'c'], 'b', ['a', 'new', 'c']],
+      [['a', 'b', 'c', 'd', 'e', 'f'], 'f', ['a', 'b', 'c', 'd', 'e', 'new']],
+    ])('one of %j taken again with no internet: it goes up later, in its place, and the others all stay', async (had, again, then) => {
+      inside(...had)
+      upload.mockRejectedValueOnce(ApiError.network()).mockResolvedValue(stored('new'))
+      photoOutbox.add(qc, 'INSIDE', blob(), 'blob:1', again)
+      await settle()
+      expect(states()).toEqual(['INSIDE:waiting'])
+      expect(setPhotos).not.toHaveBeenCalled()
+      window.dispatchEvent(new Event('online'))
+      await settle()
+      expect(saved()).toEqual(then)
+      expect(states()).toEqual([])
+    })
+    it('six in another order, or one removed: the whole list as it then is', async () => {
+      inside('a', 'b', 'c', 'd', 'e', 'f')
+      await Promise.all([photoOutbox.arrange(qc, (ids) => ['f', ...ids.filter((x) => x !== 'f')]), settle()])
+      expect(saved()).toEqual(['f', 'a', 'b', 'c', 'd', 'e'])
+      await Promise.all([photoOutbox.arrange(qc, (ids) => ids.filter((x) => x !== 'c')), settle()])
+      expect(saved()).toEqual(['a', 'b', 'd', 'e', 'f'])
+    })
+  })
 })
