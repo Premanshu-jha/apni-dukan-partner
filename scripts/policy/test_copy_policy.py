@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """copy_policy.py's own checks (run: python3 scripts/policy/test_copy_policy.py)."""
 import importlib.util
+import json
 import os
 import unittest
 
@@ -51,6 +52,27 @@ class MdHas(unittest.TestCase):
         self.assertFalse(md.has('**"Cancelling"**, one line added'))
         self.assertEqual(cp.items(md.quote('**"Cancelling"** — Before', 0)), ['x'])
         self.assertEqual(cp.items(md.quote('**"Cancelling"** — Before', 1)), ['y'])
+
+
+class PartnerKeys(unittest.TestCase):
+    I18N = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'i18n')
+
+    def test_every_partner_key_and_its_anchor_is_in_the_app_in_six_languages(self):
+        for lang in cp.LANGS:
+            for file, key, _, anchor in cp.PARTNER_EDITS:
+                with open(os.path.join(self.I18N, lang, file), encoding='utf-8') as f:
+                    texts = json.load(f)
+                self.assertIn(key, texts, f'{lang}/{file}')
+                if anchor is not None:
+                    self.assertIn(anchor, texts, f'{lang}/{file}')
+
+    def test_abouts_price_is_its_two_texts_never_the_old_sentence(self):
+        about = [key for file, key, _, _ in cp.PARTNER_EDITS if file == 'about.json']
+        self.assertIn('priceFree', about)
+        self.assertIn('priceThen', about)
+        self.assertNotIn('priceLine', about)
+        with open(cp.__file__, encoding='utf-8') as f:
+            self.assertNotIn("'priceLine'", f.read())
 
 
 if __name__ == '__main__':

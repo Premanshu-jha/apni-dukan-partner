@@ -357,6 +357,23 @@ def check_pages(md, partner, check_only):
 
 # ---------------------------------------------------------------- main
 
+# The partner app's keys the drafts hold: (file, key, the draft's own key, the key a new one stands after).
+# About's price sentence (`priceLine`) is two texts since 27 Dec 2026: `priceFree` ("Free for {days} days…") and
+# `priceThen` ("Then, for one salon:"); the plans and their prices between them come from the app, not from a text.
+PARTNER_EDITS = [
+    ('about.json', 'priceFree', None, 'priceTitle'),
+    ('about.json', 'priceThen', None, 'priceFree'),
+    ('about.json', 'priceNoGst', None, None),
+    ('about.json', 'priceChange', None, 'priceCancel'),
+    ('privacy.json', 'customers', None, None),
+    ('privacy.json', 'keepClose', None, None),
+    ('privacy.json', 'ownerSees', None, 'collectSalon'),
+    ('privacy.json', 'shareWhatsApp', None, None),
+    ('privacy.json', 'keepLocked', None, None),
+    ('auth.json', 'agreePoint2', None, None),
+]
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     i18n_md, md_path, partner, customer = args[:4]
@@ -372,7 +389,8 @@ def main():
     # The English of every i18n draft is drafts.md's After (a stale drafts-i18n.md fails here)
     en = lambda app, f, k: get(t, app, f, k)['en'][1]
     want = {
-        ('Partner app', 'about.json', 'priceLine'): md.table_after('priceLine'),
+        ('Partner app', 'about.json', 'priceFree'): md.table_after('priceFree'),
+        ('Partner app', 'about.json', 'priceThen'): md.table_after('priceThen'),
         ('Partner app', 'about.json', 'priceNoGst'): md.table_after('priceNoGst'),
         ('Partner app', 'about.json', 'priceChange'): md.table_after('priceChange'),
         ('Partner app', 'privacy.json', 'customers'): md.text('**`privacy.json` `customers`**', 1),
@@ -408,17 +426,7 @@ def main():
     if stale:
         die('drafts-i18n.md English is not drafts.md\'s After:\n' + '\n'.join(stale))
 
-    changed = apply(t, partner, 'Partner app', [
-        ('about.json', 'priceLine', None, None),
-        ('about.json', 'priceNoGst', None, None),
-        ('about.json', 'priceChange', None, 'priceCancel'),
-        ('privacy.json', 'customers', None, None),
-        ('privacy.json', 'keepClose', None, None),
-        ('privacy.json', 'ownerSees', None, 'collectSalon'),
-        ('privacy.json', 'shareWhatsApp', None, None),
-        ('privacy.json', 'keepLocked', None, None),
-        ('auth.json', 'agreePoint2', None, None),
-    ], check)
+    changed = apply(t, partner, 'Partner app', PARTNER_EDITS, check)
     changed += apply(t, customer, 'Customer app', [
         ('privacy.json', 'why2', None, None),
         ('privacy.json', 'collectBirthday', None, 'collectBookings'),
