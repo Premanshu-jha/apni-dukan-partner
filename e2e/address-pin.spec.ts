@@ -9,6 +9,7 @@ async function typeDetails(page: Page) {
   await page.getByLabel('Area').fill('Sector 62')
   await page.getByLabel('City').fill('Noida')
   await page.getByLabel('Pincode').fill('201309')
+  await page.getByText('The one you sign in with', { exact: true }).click()
 }
 
 /** The GPS answers after window.__gpsDelay ms (0 by default): a slow fix. */
@@ -224,6 +225,7 @@ test('after Use my location, the empty address fields are filled from the GPS po
   await expect(page.getByLabel('City')).toHaveValue('Noida')
   await expect(page.getByLabel('Pincode')).toHaveValue('201309')
   expect(reverseCalls(api)[0].body).toEqual({ latitude: 28.627, longitude: 77.372 })
+  await page.getByText('The one you sign in with', { exact: true }).click()
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await expect(page).toHaveURL(/\/register\/salon$/)   // a salon says its kind next (still step 1)
   const create = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/shops')!

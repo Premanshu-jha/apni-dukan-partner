@@ -5,6 +5,7 @@ import { GrowProMock, type PlanName } from './growPro'
 import { walkInPhone } from './growPro/walkInsMock'
 import { calendar, dashboardView, incomeYearView, type DashboardState } from './dashboardMock'
 import { ChatMock, type ChatReply } from './chatMock'
+import { SalonPageMock } from './pageMock'
 import { PriceGroups } from './priceGroupMock'
 import { TicketFilesMock, type ShownFile } from './ticketFiles'
 import { createHash } from 'node:crypto'
@@ -2020,6 +2021,7 @@ export class MockApi {
       const lv = salonNew ? this.levelChange(body) : {}
       if ('error' in lv) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', lv.error as Json)
       const { level: _l, brandName: _b, branchName: _br, category: _c, staffCount: _s, ...plain } = body
+      this.page.number = null   // nobody has said yet which number customers can call
       this.insidePhotoIds = []
       this.photoStates = {}
       this.shop = MockApi.shopOf({ ...plain, ...(salonNew ? { category: body.category ?? null, staffCount: body.staffCount ?? null, ...lv } : {}), status: 'DRAFT', myRole: 'OWNER', type: body.type ?? 'KIRANA', ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null, registrationDocType: null, registrationDocFileId: null, registrationDocCheckedAt: null, licenceCheck: null, licenceCheckReason: null, licenceValidUntil: null, gstin: body.type === 'SALON' || !body.gstin ? null : String(body.gstin).toUpperCase(), udyamNumber: null, version: 0 })
@@ -2099,8 +2101,10 @@ export class MockApi {
         if (!salon) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'only a salon has inside photos' })
         const ids = body.insidePhotoFileIds as string[]
         const everApproved = this.shop.addressLocked === true
-        // 1 to 3; a salon from before that limit keeps what it has: the list may stay as long as it is, never grow
-        if (ids.length > Math.max(3, this.insidePhotoIds.length) || (everApproved && ids.length < 1)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: everApproved ? '1 to 3 photos' : 'at most 3 photos' })
+        // ShopService.insidePhotos: 1 to 3; one from before that limit keeps what it has (as many as now, never more)
+        const field = (words: string) => fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: words })
+        if (everApproved && ids.length < 1) return field('at least 1 photo of the inside')
+        if (ids.length > 3 && ids.length > this.insidePhotoIds.length) return field('at most 3 photos of the inside')
         const front = body.shopPhotoFileId ?? this.shop.shopPhotoFileId
         if (new Set(ids).size !== ids.length || ids.includes(front)) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each photo once, and not the front photo again' })
         if (ids.some((id) => !this.files.find((f) => f.id === id && f.purpose === 'SHOP_PHOTO'))) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { insidePhotoFileIds: 'each must be a photo uploaded with purpose SHOP_PHOTO' })
@@ -2266,7 +2270,7 @@ export class MockApi {
         const again = this.allPhotoIds().filter((id) => this.photoStateOf(id).state === 'SENT_BACK')
         if (again.length) return fail(409, 'PHOTOS_REQUIRED', 'Take the photos we sent back again first.', { photoIds: again })
         if (this.shop.category && this.insidePhotoIds.length < 1) {
-          return fail(409, 'PHOTOS_REQUIRED', 'Add 1 photo of the inside of your salon first.', { insidePhotoFileIds: 'add 1 more' })
+          return fail(409, 'PHOTOS_REQUIRED', 'Add a photo of the inside of your salon first.', { insidePhotoFileIds: 'add 1 more' })
         }
       }
       if (!salon) {
@@ -2522,6 +2526,7 @@ export class MockApi {
     if (p === '/files' && method === 'POST') {
       if (!contentType?.startsWith('multipart/form-data')) return fail(400, 'VALIDATION_FAILED', 'Send a file.')
       // The salon's registration document is the owner's (FileService.requireOwnerFor)
+      if (url.searchParams.get('purpose') === 'WORK_PHOTO' && this.role !== 'OWNER') return fail(403, 'OWNER_ONLY', 'Only the shop owner can add these photos.')
       if (url.searchParams.get('purpose') === 'REG_DOC' && this.role !== 'OWNER') {
         return fail(403, 'OWNER_ONLY', 'Only the shop owner can add or open the registration document.')
       }
@@ -2548,6 +2553,8 @@ export class MockApi {
     if (p === '/salon/services' && method === 'GET') return ok(200, this.services)
     const price = this.priceGroups.call(method, p, body as Json | undefined, this.role)
     if (price) return price.error ? fail(price.status, ...price.error) : ok(price.status, price.body)
+    const page = this.page.call(method, p, body as Json | undefined, this.role)
+    if (page) return page.error ? ok(page.status, { code: page.error[0], message: page.error[1], details: page.error[2] ?? {} }, page.headers) : ok(page.status, page.body)
     if (p === '/salon/service-catalog' && method === 'GET') return ok(200, CATALOG)
     if (p === '/salon/services/batch' && method === 'POST') {
       if (!owner) return ownerOnly()
@@ -3586,6 +3593,17 @@ export class MockApi {
 
   /** What the salon's prices say (e2e/priceGroupMock.ts). */
   readonly priceGroups: PriceGroups = new PriceGroups(() => this.services as never, () => this.shop)
+  /** The salon's page, its work photos and the number customers can call. */
+  readonly page: SalonPageMock = new SalonPageMock({
+    shop: () => this.shop,
+    services: () => this.services as never,
+    staff: () => this.staff as never,
+    phone: () => this.user.phone,
+    files: () => this.files,
+    inside: () => this.insidePhotoIds,
+    hours: () => this.hours as never,
+    group: () => this.priceGroups.view().now,
+  })
 
   /** A server from before "Came late": it refuses `lateBookingId`. */
   beforeCameLate = false

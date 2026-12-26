@@ -57,6 +57,11 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await page.getByRole('button', { name: 'Use my location' }).click()
   await expect(page.getByRole('application', { name: /drag the pin/ })).toBeVisible()
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
+  // Nothing is picked for her: which number customers can call is hers to say
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByText('Customers need a number to call.')).toBeVisible()
+  expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/shops')).toBe(false)
+  await page.getByText('The one you sign in with', { exact: true }).click()
   await page.getByRole('button', { name: 'Save and continue' }).click()
 
   // Still step 1: what kind of salon, how many work there and whether it is part of a brand, on one page
@@ -166,6 +171,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await expect(customers.getByText('Unisex Salon', { exact: true })).toBeVisible()
   await expect(customers.getByText('Shop 12, Ithum Tower, Sector 62, Noida 201309')).toBeVisible()
   await expect(customers.getByText('Services: 2 added')).toBeVisible()
+  await expect(customers.getByText('+91 98480 12345')).toBeVisible()
   await expect(customers.getByRole('link', { name: 'Change: Address' })).toBeVisible()
   const team = page.getByRole('region', { name: 'Only our team sees' })
   await expect(team.getByText('Ravi Kumar')).toBeVisible()
@@ -192,7 +198,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   // Being checked (4.18): no visit, no time promised, one useful thing to do meanwhile
   await expect(page.getByText("We're checking your salon")).toBeVisible()
   await expect(page.getByText('Our team is checking')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Add your staff and their photos' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Next step' }).getByRole('link', { name: 'Open your page' })).toBeVisible()
   await expect(page.getByText('10234')).toBeVisible()
 
 })
