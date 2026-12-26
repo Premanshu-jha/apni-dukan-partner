@@ -167,14 +167,51 @@ export function Chevron({ size = 20 }: { size?: number }) {
   )
 }
 
+/** A row's picture: one of our icons, or a sign everybody reads ("%"). */
+export type RowPicture = LineIconName | '%'
+
 /**
- * A row's picture: a white icon on the deep blue circle, so it is found in sunlight. `done`: what it stands for is done.
+ * A row's picture: a white icon on the deep blue circle, so it is found in sunlight. `done`: what it stands for is done. `small`:
+ * 40 px, in a list of many rows.
  */
-export function RowIcon({ name, done = false }: { name: LineIconName; done?: boolean }) {
+export function RowIcon({ name, done = false, small = false }: { name: RowPicture; done?: boolean; small?: boolean }) {
   return (
-    <span aria-hidden className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${done ? 'bg-good/15 text-good' : 'row-icon'}`}>
-      <LineIcon name={done ? 'check' : name} />
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full ${small ? 'h-10 w-10' : 'h-11 w-11'} ${done ? 'bg-good/15 text-good' : 'row-icon'}`}>
+      {done ? <LineIcon name="check" /> : name === '%' ? <span className="font-display text-lg leading-none font-semibold">%</span> : <LineIcon name={name} />}
     </span>
+  )
+}
+
+/** The rows of a card, one under the other with a thin line between them (each a {@link CardRow}, or 56 px of its own). */
+export function CardRows({ children }: { children: ReactNode }) {
+  return <ul className="-mb-2 flex flex-col divide-y divide-line">{children}</ul>
+}
+
+/**
+ * One thing to open from inside a card (You): a line icon, the words, and an arrow, 56 px high. `to`: another screen. `onClick`:
+ * something in this very card, with `open` (the arrow points down while it is).
+ */
+export function CardRow({ icon, to, state, onClick, open, children }: { icon: LineIconName; to?: string; state?: unknown; onClick?: () => void; open?: boolean; children: ReactNode }) {
+  const className = 'flex min-h-14 w-full items-center gap-4 py-2 text-left font-medium active:bg-raised'
+  const inside = (
+    <>
+      <span aria-hidden className="shrink-0 text-link">
+        <LineIcon name={icon} size={24} />
+      </span>
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+      <span aria-hidden className="shrink-0 text-link">
+        <LineIcon name={open ? 'down' : 'chevron'} size={20} />
+      </span>
+    </>
+  )
+  return to ? (
+    <Link to={to} state={state} className={className}>
+      {inside}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} aria-expanded={open} className={className}>
+      {inside}
+    </button>
   )
 }
 
@@ -204,11 +241,12 @@ export function Note({ icon, tone = 'info', children }: { icon?: LineIconName; t
 
 /**
  * A row that opens another screen: its words on the left (wrapping, however long the language makes them) and a
- * chevron on the right that keeps its own room, with a gap, so the words never run into it.
+ * chevron on the right that keeps its own room, with a gap, so the words never run into it. `icon`: its picture on the left.
  */
-export function LinkRow({ to, state, children }: { to: string; state?: unknown; children: ReactNode }) {
+export function LinkRow({ to, state, icon, children }: { to: string; state?: unknown; icon?: RowPicture; children: ReactNode }) {
   return (
-    <Link to={to} state={state} className="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-surface p-4 hover:bg-raised">
+    <Link to={to} state={state} className={`flex items-center justify-between rounded-2xl border border-edge bg-surface hover:bg-raised ${icon ? 'gap-3.5 p-3' : 'gap-3 p-4'}`}>
+      {icon && <RowIcon name={icon} small />}
       <span className="min-w-0 flex-1 break-words">{children}</span>
       <Chevron />
     </Link>

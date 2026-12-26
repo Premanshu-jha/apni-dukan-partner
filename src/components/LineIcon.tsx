@@ -55,6 +55,8 @@ const PATHS = {
       <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7M9.8 9.2l1.5 1.5 2.9-3" />
     </>
   ),
+  /* A star always means rating: as in the customer app */
+  star: <path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="none" />,
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   /* The bar's Back */
   back: <path d="M20 12H5M11 6l-6 6 6 6" />,
