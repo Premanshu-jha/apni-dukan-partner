@@ -73,8 +73,20 @@ export function StaffDetail() {
   )
 }
 
+/**
+ * 404 NO_SHOP: whoever sent it isn't in the salon any more (it was handed over a moment ago). The shop is read again, and the gate
+ * takes them where everybody without a salon goes.
+ */
+function useLeftSalon() {
+  const qc = useQueryClient()
+  return (e: unknown) => {
+    if (isApiError(e, 'NO_SHOP')) void qc.invalidateQueries({ queryKey: ['shop'] })
+  }
+}
+
 function useSaver() {
   const t = useT()
+  const leftSalon = useLeftSalon()
   const after = useAfterChange()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -91,6 +103,7 @@ function useSaver() {
       await call()
       setSaved(message)
     } catch (e) {
+      leftSalon(e)
       const own = refused?.(e) ?? null
       setError(own === false ? null : (own ?? (isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))))
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
@@ -134,6 +147,7 @@ function RemoveBarber({ s }: { s: Staff }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const leftSalon = useLeftSalon()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -145,6 +159,7 @@ function RemoveBarber({ s }: { s: Staff }) {
       navigate('/setup/staff', { replace: true })
       await refreshSalonWork(qc, SETUP_KEYS)
     } catch (e) {
+      leftSalon(e)
       setError(explain(e))
       setBusy(false)
     }
