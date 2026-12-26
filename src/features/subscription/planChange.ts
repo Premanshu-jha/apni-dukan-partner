@@ -16,7 +16,7 @@ import { t } from '../../i18n'
 import { CheckoutStopped, payOrderWithRazorpay, payWithRazorpay } from '../../lib/razorpay'
 import { isApp } from '../../lib/platform'
 import { changeExternal } from '../../lib/playBilling'
-import { planName, priceOf, timeIst } from './plans'
+import { planName, priceOf, timeIst, grouped } from './plans'
 import { dayIst } from './text'
 
 /** A change the owner made, for the words once it is through. */
@@ -104,29 +104,29 @@ export function droppedText(s: SubscriptionView): string | null {
   const d = p.dropped
   if (!d) return null
   const plan = planName(d.plan)
-  if (d.money === 'REFUNDING') return t('plans.droppedRefunding', { amount: d.paidRupees, plan, current: planName(p.plan) })
-  if (d.money === 'REFUNDED') return t('plans.droppedRefunded', { amount: d.paidRupees, plan, current: planName(p.plan) })
+  if (d.money === 'REFUNDING') return t('plans.droppedRefunding', { amount: grouped(d.paidRupees), plan, current: planName(p.plan) })
+  if (d.money === 'REFUNDED') return t('plans.droppedRefunded', { amount: grouped(d.paidRupees), plan, current: planName(p.plan) })
   if (s.state === 'AUTOPAY' && p.autoPayPlan) {
     // The day after the next charge (PlanRules.changesFrom) when the view doesn't say
     const after = p.changesFrom ?? new Date(Date.parse(d.until) + 86_400_000).toISOString()
-    return t('plans.step1PaidTooClose', { amount: d.paidRupees, plan, day: dayIst(d.until), oldPlan: planName(p.autoPayPlan), oldPrice: priceOf(p, p.autoPayPlan), after: dayIst(after) })
+    return t('plans.step1PaidTooClose', { amount: grouped(d.paidRupees), plan, day: dayIst(d.until), oldPlan: planName(p.autoPayPlan), oldPrice: priceOf(p, p.autoPayPlan), after: dayIst(after) })
   }
-  return t('plans.step1PaidTooCloseNoAutoPay', { amount: d.paidRupees, plan, day: dayIst(d.until) })
+  return t('plans.step1PaidTooCloseNoAutoPay', { amount: grouped(d.paidRupees), plan, day: dayIst(d.until) })
 }
 
 /** The words once a change is through (the result banner after the payment sheet closed). */
 export function doneText(c: MadeChange): string {
   const day = dayIst(c.from)
   const plan = planName(c.plan)
-  if (c.kind === 'TRIAL') return t('subscription.autoPayOnFirst', { price: c.price, day })
+  if (c.kind === 'TRIAL') return t('subscription.autoPayOnFirst', { price: grouped(c.price), day })
   if (c.kind === 'UPGRADE') {
     return c.card
-      ? t('plans.upDoneCard', { plan, amount: c.amount, price: c.price, day })
-      : t('plans.upDone', { plan, amount: c.amount, price: c.price, day })
+      ? t('plans.upDoneCard', { plan, amount: grouped(c.amount), price: grouped(c.price), day })
+      : t('plans.upDone', { plan, amount: grouped(c.amount), price: grouped(c.price), day })
   }
   return c.card
-    ? t('plans.downDoneCard', { plan, day, price: c.price, current: planName(c.current) })
-    : t('plans.downDone', { plan, day, price: c.price, current: planName(c.current) })
+    ? t('plans.downDoneCard', { plan, day, price: grouped(c.price), current: planName(c.current) })
+    : t('plans.downDone', { plan, day, price: grouped(c.price), current: planName(c.current) })
 }
 
 /**
