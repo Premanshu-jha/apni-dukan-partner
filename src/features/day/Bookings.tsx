@@ -28,6 +28,9 @@ export function byDate(list: Appointment[]): Array<{ date: string; items: Appoin
   return groups
 }
 
+/** The address as it is now: two dates changed quickly both count, though the screen was drawn with neither yet. */
+const addressNow = () => new URLSearchParams(window.location.search)
+
 /** Coming bookings across days, and (owner and helpers) the history with totals. */
 export function Bookings() {
   const t = useT()
@@ -36,8 +39,8 @@ export function Bookings() {
   const [params, setParams] = useSearchParams()
   const tab: 'upcoming' | 'history' = params.get('tab') === 'history' && can(shop.myRole).history ? 'history' : 'upcoming'
   const setTab = (next: 'upcoming' | 'history') =>
-    setParams((p) => {
-      const q = new URLSearchParams(p)
+    setParams(() => {
+      const q = addressNow()
       if (next === 'history') q.set('tab', 'history')
       else q.delete('tab')
       return q
@@ -142,8 +145,8 @@ function History() {
   const from = params.get('from') ?? addDays(today, -6)
   const to = params.get('to') ?? today
   const setRange = (key: 'from' | 'to', value: string) =>
-    setParams((p) => {
-      const q = new URLSearchParams(p)
+    setParams(() => {
+      const q = addressNow()
       q.set(key, value)
       return q
     }, { replace: true })

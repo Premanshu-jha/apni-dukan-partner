@@ -9,6 +9,7 @@ import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Note, Page, Pill
 import { useMessageNews } from '../../lib/useMessageNews'
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
+import { leftAlready } from '../../lib/nav'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
 import { helpHref } from '../help/links'
@@ -125,7 +126,7 @@ export function Today() {
     }
   }
   useEffect(() => {
-    if (!openParam) return
+    if (!openParam || leftAlready(location)) return
     setParams(
       (p) => {
         const next = new URLSearchParams(p)
@@ -134,7 +135,7 @@ export function Today() {
       },
       { replace: true, state: from },
     )
-  }, [openParam, setParams, from])
+  }, [openParam, setParams, from, location])
   const suspended = shop.status === 'SUSPENDED'
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
@@ -236,6 +237,11 @@ export function Today() {
   if (priceNews.asked && group.data?.suggestions.length && !priceHere) setPriceHere(true)
   const priceOver = priceNews.asked && priceNews.read && group.isSuccess && !priceHere
   const priceAsked = news === 'price'
+  // Opened from that message: the focus on what it was about, once
+  useEffect(() => {
+    if (priceNews.asked && priceHere) focusNext('price-question')
+    else if (priceOver) focusNext('price-over')
+  }, [priceNews.asked, priceHere, priceOver, focusNext])
   // The number and the subscription, both: neither is hidden behind the other
   const plan = useSubscription().data
   const both =
@@ -388,7 +394,11 @@ export function Today() {
           }
         />
       )}
-      {priceOver && <Note icon="check">{t('group.questionOver')}</Note>}
+      {priceOver && (
+        <div id="price-over" tabIndex={-1} className="scroll-mt-20 rounded-xl outline-none">
+          <Note icon="check">{t('group.questionOver')}</Note>
+        </div>
+      )}
       {/* The one piece of news */}
       {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
       {both?.map((what) => (what === 'number' ? <NumberCard key={what} view={number.data!} /> : <Fragment key={what}>{subscription}</Fragment>))}

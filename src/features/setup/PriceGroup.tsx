@@ -355,7 +355,7 @@ export function PriceQuestions({ view, hidden = false, onAnother }: { view: Pric
       )}
       {s && !hidden && (
         <section aria-labelledby="price-question" className="flex flex-col gap-3 rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-surface p-4">
-          <h2 id="price-question" className="font-display text-lg leading-snug font-bold break-words">
+          <h2 id="price-question" tabIndex={-1} className="scroll-mt-20 font-display text-lg leading-snug font-bold break-words outline-none">
             {t('group.teamAsks', { name: serviceName(s.serviceName), price: rupees(s.pricePaise), better: rupees(s.suggestedPaise) })}
           </h2>
           {error && (
