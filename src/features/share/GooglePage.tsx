@@ -27,9 +27,9 @@ export function GooglePage() {
   }, [adding])
   const list: [string, string | null][] = [
     [t('google.step1'), t('google.step1How')],
-    [t('google.step2'), null],
-    [t('google.step3'), null],
-    [t('google.step4'), t('google.later')],
+    // The Website field only: Google keeps its booking links for pages where the booking itself is finished
+    [t('google.step2'), t('google.ownSite')],
+    [t('google.step3'), t('google.later')],
   ]
   async function copy() {
     try {
@@ -57,6 +57,12 @@ export function GooglePage() {
           {copied === false && <p role="alert">{t('share.copyFailed')}</p>}
         </section>
       )}
+      <p className="flex items-center gap-3 leading-snug font-semibold">
+        <span className="shrink-0 text-link">
+          <LineIcon name="help" />
+        </span>
+        <span className="min-w-0 break-words">{t('google.verified')}</span>
+      </p>
       <ol className="flex flex-col gap-4">
         {list.map(([what, how], i) => (
           <li key={i} className="flex gap-3.5">
