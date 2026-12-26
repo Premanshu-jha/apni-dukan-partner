@@ -32,7 +32,7 @@ export interface StepFacts {
   teamInvited: boolean | null
   /** The salon made an offer before; null: not known */
   anyOffer: boolean | null
-  /** The salon's share page was opened from this card */
+  /** The salon's QR code was shown on this phone ("Show my QR") */
   shared: boolean
   skips: readonly string[]
 }
@@ -87,7 +87,8 @@ export function setupSteps(f: StepFacts): Step[] {
       : null,
     f.pushOn === null ? null : { id: 'notifications', needed: false, done: f.pushOn },
     owner && f.teamInvited !== null ? { id: 'team', needed: false, done: f.teamInvited } : null,
-    owner && live ? { id: 'share', needed: false, done: f.shared } : null,
+    // Her QR code: off the list for good once it was shown (from here, or from "Share your salon")
+    owner && live && !f.shared ? { id: 'share', needed: false, done: false } : null,
     owner && live && f.anyOffer !== null ? { id: 'offer', needed: false, done: f.anyOffer } : null,
   ]
   for (const s of extra) if (s && !f.skips.includes(s.id)) steps.push(s)

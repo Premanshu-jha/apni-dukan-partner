@@ -35,7 +35,7 @@ export function useSetupState() {
   const staff = useStaff()
   const hours = useSalonHours()
   const [savedSkips, skipStep, unskipSteps] = useSkips(shop.id)
-  const [shared, markShared] = useSeen(`shared.${shop.id}`)
+  const [shared] = useSeen(`shared.${shop.id}`)
   const [pushBack, setPushBack] = useMark('pushBack')
   const [pushOn, setPushOn] = useSubscribed()
   const live = shop.status === 'APPROVED'
@@ -117,7 +117,6 @@ export function useSetupState() {
     skipped,
     skip,
     showSkipped,
-    markShared,
     setPushOn,
     live,
     extras,

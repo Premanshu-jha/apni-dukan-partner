@@ -11,13 +11,15 @@ import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
 import { helpHref } from '../help/links'
-import { ContactUs } from '../../components/ContactUs'
 import { ArrivedNote } from '../../components/ArrivedNote'
 import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
 import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
-import { WaitingForVisit } from '../shop/Home'
+import { WaitingFoot, WaitingForVisit } from '../shop/Home'
+import { ApprovedCard, useApprovedNews } from '../share/ApprovedCard'
+import { LevelsGone, PriceQuestions } from '../setup/PriceGroup'
+import { usePriceGroup } from '../../api/priceGroup'
 import { CompleteSalonRow } from '../shop/SalonComplete'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
@@ -34,6 +36,7 @@ import { useLanguageOffer } from '../guide/languageOffer'
 import { PriceLine } from './PriceLine'
 import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
 import { LeaveRequestsCard } from '../roster/LeaveRequestsCard'
+import { LineIcon } from '../../components/LineIcon'
 
 /**
  * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
@@ -146,15 +149,24 @@ export function Today() {
   // visit or off the app: no booking can arrive yet); then the setup card's good-to-do steps. Helpers and barbers:
   // the tips first (using the board is their job). Tips asked for from Help come at once.
   const languageOffer = useLanguageOffer((s) => s.open)
+  // The owner's news about his salon, one at a time on top: our team's question about a price, then the day it was approved,
+  // then "Levels are gone". What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
+  const group = usePriceGroup(shop.myRole === 'OWNER' && shop.status === 'APPROVED')
+  const [approvedNews, approvedTold] = useApprovedNews()
+  const priceAsked = Boolean(group.data?.suggestions.length)
+  const approvedShows = approvedNews && !priceAsked && !languageOffer
+  const levelsGone = !priceAsked && !approvedShows && !languageOffer ? group.data : null
+  const [alertsOff, setAlertsOff] = useState(false)
+  const asks = priceAsked || approvedShows || (waiting && alertsOff)
   const [checklist, setChecklist] = useState<ChecklistState>('loading')
   const setupCard = shop.myRole !== 'BARBER'
   const tipsFirst = shop.myRole !== 'OWNER' || checklist === 'good' || checklist === 'none'
-  const showTips = tipsAsked || (!tipsSeen && !suspended && !waiting && !languageOffer && tipsFirst)
+  const showTips = tipsAsked || (!asks && !tipsSeen && !suspended && !waiting && !languageOffer && tipsFirst)
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
   const bookable = !setupCard || checklist === 'good' || checklist === 'none'
   // Nothing else asking first (the tips, the language, the setup card's steps): room for one growth card
-  const calm = !suspended && !waiting && !showTips && !languageOffer && (!setupCard || checklist === 'none')
+  const calm = !suspended && !waiting && !asks && !levelsGone?.levelsGone && !showTips && !languageOffer && (!setupCard || checklist === 'none')
   const google = useGoogleCard(calm && shop.myRole === 'OWNER')
   const googleShows = calm && shop.myRole === 'OWNER' && Boolean(google.data?.show)
   const closeTips = useCallback(() => {
@@ -217,7 +229,7 @@ export function Today() {
       {/* The language, Help and the bell are in the top bar (AppHeader) */}
       {dashboardFrom && (
         <Link to={dashboardFrom} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
-          <span aria-hidden="true">‹</span> {t('dash.title')}
+          <LineIcon name="before" size={18} /> {t('dash.title')}
         </Link>
       )}
       <div className="min-w-0">
@@ -245,10 +257,12 @@ export function Today() {
           >
             {t('help.writeToUs')}
           </Link>
-          <ContactUs screen={t('help.topicSuspended')} shopCode={shop.shopCode} />
         </div>
       )}
-      {waiting && <WaitingForVisit />}
+      {waiting && <WaitingForVisit onAlertsOff={setAlertsOff} />}
+      <PriceQuestions view={group.data} />
+      {approvedShows && <ApprovedCard onDone={approvedTold} />}
+      {levelsGone && <LevelsGone view={levelsGone} />}
       {/* The salon's subscription: paying soon, or ended (customers can't find it) */}
       {!suspended && !waiting && <SubscriptionBanner />}
       {/* A live salon's changes wait for the field team (the owner's only: the backend sends recheckSince to him) */}
@@ -267,9 +281,9 @@ export function Today() {
       {/* Grow: leave requests waiting for the owner's answer, one tap to Barbers' week */}
       <LeaveRequestsCard />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
-      {setupCard && <SetupChecklist hidden={showTips || languageOffer} onState={setChecklist} />}
+      {setupCard && <SetupChecklist hidden={showTips || languageOffer || priceAsked || approvedShows} onState={setChecklist} />}
       {/* Whether a booking will ring this phone, always said (the setup card asks it itself while it is up) */}
-      {!suspended && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
+      {!suspended && !waiting && !languageOffer && !showTips && (!setupCard || checklist !== 'needed') && <AlertsLine />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
@@ -290,13 +304,13 @@ export function Today() {
 
       <div className="flex items-center gap-2">
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
-          ‹
+          <LineIcon name="before" size={20} />
         </Button>
         <Button variant="secondary" className="flex-1" onClick={() => go(today)} disabled={date === today}>
           {date === today ? t('day.todayButton') : t('day.backToToday')}
         </Button>
         <Button variant="secondary" aria-label={t('day.nextDay')} onClick={() => go(addDays(date, 1))} disabled={date >= addDays(today, AHEAD_DAYS)}>
-          ›
+          <LineIcon name="chevron" size={20} />
         </Button>
       </div>
 
@@ -337,7 +351,7 @@ export function Today() {
               ))}
             </div>
           )}
-          {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} />}
+          {!suspended && date >= today && <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} quiet={asks} />}
           {/* Grow: the barber's leave request waiting for the owner (L04), under the action row */}
           {!suspended && date >= today && day.data?.myStaffId != null && <LeaveWaitingOnToday />}
           {live.length === 0 ? (
@@ -375,6 +389,7 @@ export function Today() {
       {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
       {!suspended && <LoyaltyOnCard />}
+      {waiting && <WaitingFoot />}
 
       {open && (
         <AppointmentSheet
@@ -405,8 +420,11 @@ function Hours({ columns }: { columns: BarberColumn[] }) {
   )
 }
 
-/** Walk-in (today only, and only for those who may add one) and a break for the barber shown, or for himself. */
-function DayActions({ columns, date, myStaffId, walkIn }: { columns: BarberColumn[]; date: string; myStaffId: string | null; walkIn: boolean }) {
+/**
+ * Walk-in (today only, and only for those who may add one) and a break for the barber shown, or for himself. `quiet`: a card
+ * above asks for something, with the one orange button.
+ */
+function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: BarberColumn[]; date: string; myStaffId: string | null; walkIn: boolean; quiet: boolean }) {
   const t = useT()
   const navigate = useNavigate()
   // A barber adds breaks for himself only (the backend tells the app which profile is his), today or tomorrow; the
@@ -423,6 +441,7 @@ function DayActions({ columns, date, myStaffId, walkIn }: { columns: BarberColum
       {today && walkIn && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
+          variant={quiet ? 'secondary' : 'primary'}
           className="min-w-[11rem] flex-[2] flex-col py-1 text-center leading-tight"
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}

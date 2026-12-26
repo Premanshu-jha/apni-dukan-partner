@@ -4,6 +4,7 @@ import type { ShopRole } from '../../api/types'
 import { Button, Card } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { AlertsLine } from '../day/DayGlance'
+import { LineIcon } from '../../components/LineIcon'
 
 /** The tips are remembered per account and role: a barber who later runs his own salon is shown the owner's once. */
 export const tipsKey = (role: ShopRole) => `tips.${role}`
@@ -143,7 +144,9 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
         >
           <span className="shrink-0 text-xs text-muted">{t('guide.tipCount', { n: at + 1, total: tips.length })}</span>
           <span className="min-w-0 flex-1 truncate font-semibold">{tip.title}</span>
-          <span aria-hidden className="shrink-0 text-link">▾</span>
+          <span className="shrink-0 text-link">
+            <LineIcon name="down" size={20} />
+          </span>
         </button>
       </section>
     )

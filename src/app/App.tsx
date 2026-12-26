@@ -62,6 +62,7 @@ import { Team } from '../features/team/Team'
 import { SubscriptionPage } from '../features/subscription/SubscriptionPage'
 import { ChangePlanPage } from '../features/subscription/ChangePlanPage'
 import { NeedHelp } from '../features/help/NeedHelp'
+import { GooglePage } from '../features/share/GooglePage'
 import { SharePage } from '../features/share/SharePage'
 import { ChatScreen } from '../features/chat/ChatScreen'
 import { helpHref } from '../features/help/links'
@@ -146,7 +147,7 @@ export function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/delivery" element={<Delivery />} />
-        {/* Help: for everyone, signed in or not (Call us and WhatsApp us; the chat needs sign-in, see NeedHelp) */}
+        {/* Help: for everyone, signed in or not (the answers and Contact; the chat needs sign-in, see NeedHelp) */}
         <Route path="/help" element={<NeedHelp />} />
       </Route>
 
@@ -222,7 +223,7 @@ export function App() {
                 {/* What the owner gave at registration, editable any time (once verified: after a phone code) */}
                 <Route path="/setup/details" element={<EditGate><RegisterDetails edit /></EditGate>} />
                 <Route path="/setup/photos" element={<EditGate><RegisterPhotos edit /></EditGate>} />
-                {/* The kind, staff number and level: no code needed (api.md 5), a salon's only */}
+                {/* The kind, staff number and brand: no code needed (api.md 5), a salon's only */}
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
                   <Route path="/setup/complete" element={<CompleteSalonPage />} />
@@ -242,6 +243,7 @@ export function App() {
               <Route path="/subscription/plan" element={<ChangePlanPage />} />
               {/* Anyone in the salon: its link and counter poster for customers (a barber shares with his regulars too) */}
               <Route path="/salon/share" element={<SharePage />} />
+              <Route path="/salon/google" element={<GooglePage />} />
               {/* Grow: a barber asks for leave (L02, L03), from Today's "Ask for leave" */}
               <Route element={<PlanOnly feature="ASK_LEAVE" />}>
                 <Route path="/salon/leave" element={<AskLeave />} />

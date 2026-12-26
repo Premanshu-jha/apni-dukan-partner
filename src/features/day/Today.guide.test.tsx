@@ -63,7 +63,7 @@ vi.mock('../notifications/Bell', () => ({ Bell: () => null }))
 vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
 vi.mock('../shop/RecheckWaiting', () => ({ RecheckWaiting: () => null }))
-vi.mock('../shop/Home', () => ({ WaitingForVisit: () => <p>Waiting for visit</p> }))
+vi.mock('../shop/Home', () => ({ WaitingForVisit: () => <p>Waiting for visit</p>, WaitingFoot: () => null }))
 vi.mock('./Pause', () => ({ PauseControl: ({ offer = true }: { offer?: boolean }) => <p>{offer ? 'Pause offered' : 'Pause not offered'}</p> }))
 vi.mock('../subscription/SubscriptionBanner', () => ({ SubscriptionBanner: () => null }))
 
@@ -211,7 +211,7 @@ describe('Get your salon ready', () => {
     expect(screen.getByRole('link', { name: 'Staff sign-in' })).toHaveAttribute('href', '/setup/staff')
     expect(screen.getByRole('link', { name: 'Add a helper' })).toHaveAttribute('href', '/team')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-    expect(screen.getByRole('link', { name: 'Share your salon' })).toHaveAttribute('href', '/salon/share')
+    expect(screen.getByRole('link', { name: 'Show my QR' })).toHaveAttribute('href', '/salon/share?qr=1')
     unmount()
     // Back later: the tips and the two skips are remembered
     show()
@@ -219,13 +219,14 @@ describe('Get your salon ready', () => {
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
   })
 
-  it('tapping Share your salon counts it done; then the first offer', async () => {
+  it('her QR code shown (from here or from Share your salon) leaves the list; then the first offer', async () => {
     readySalon()
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['notifications', 'team']))
+    localStorage.setItem('adp.guide.shared.shop1.u1', '1')
     show()
-    fireEvent.click(await screen.findByRole('link', { name: 'Share your salon' }))
     expect(await screen.findByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
+    expect(screen.queryByText('Show my QR')).toBeNull()
   })
 
   it('all done: "Your salon is ready" once, then the card is gone for good', async () => {
@@ -249,7 +250,7 @@ describe('Get your salon ready', () => {
     state.members = [{ role: 'OWNER' }, { role: 'HELPER' }]
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     show()
-    expect(await screen.findByRole('link', { name: 'Share your salon' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Show my QR' })).toBeInTheDocument()
     expect(screen.getByText('6 of 8 done')).toBeInTheDocument()
   })
 
@@ -277,7 +278,7 @@ describe('Get your salon ready', () => {
     expect(await screen.findByRole('heading', { name: 'Get your salon ready' })).toBeInTheDocument()
     expect(screen.getByText(/once Kumar Salon is approved, customers can book straight away/)).toBeInTheDocument()
     expect(screen.getByText('After approval: share your salon and make your first offer.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Share your salon' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Show my QR' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Tips for using the app' })).toBeNull()
   })
 

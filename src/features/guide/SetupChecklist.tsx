@@ -10,9 +10,11 @@ import { PushProblem, pushErrorText, resultText } from '../profile/Notifications
 import type { Step, StepId } from './setupSteps'
 import { useSeen } from './storage'
 import { useSetupState } from './useSetupState'
+import { LineIcon } from '../../components/LineIcon'
+import { MY_QR } from '../share/ApprovedCard'
 
-/** The salon's share page (its link and QR for customers): built on its own screen; this card only links to it. */
-export const SHARE_PATH = '/salon/share'
+/** The salon's QR code, as large as the phone, on its share page (share/SharePage.tsx); this card only links to it. */
+export const SHARE_PATH = MY_QR
 
 /**
  * "Get your salon ready" on Today, for the owner and helpers (barbers don't see it): how far along the salon is
@@ -36,7 +38,7 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
   const t = useT()
   const qc = useQueryClient()
   const shop = useShop()
-  const { waiting, failed, retry, steps, next, skipped, skip, showSkipped, markShared, setPushOn, live, extras, owner, myPhone, staff } = useSetupState()
+  const { waiting, failed, retry, steps, next, skipped, skip, showSkipped, setPushOn, live, extras, owner, myPhone, staff } = useSetupState()
   // Each step's screen comes back here with its back arrow (not to the Salon tab)
   const location = useLocation()
   const from = location.pathname + location.search
@@ -143,7 +145,6 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
               ownerAddsMe={ownerAddsMe}
               onAddMe={() => run('barbers', () => addOwnerAsBarber(qc))}
               onPush={turnOn}
-              onShare={markShared}
             />
             {!next.needed && (
               <Button
@@ -160,7 +161,7 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
         )}
       </section>
 
-      <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} onShare={markShared} />
+      <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
       {good.length > 0 && (
         <StepList
           title={t('day.setupGood')}
@@ -168,7 +169,6 @@ export function SetupChecklist({ hidden = false, onState }: { hidden?: boolean; 
           next={next}
           owner={owner}
           from={from}
-          onShare={markShared}
           // A helper's own step, notifications, can be done from its row too (his next step is the owner's then)
           push={!owner ? { busy: busy === 'notifications', onPush: turnOn } : undefined}
         />
@@ -205,7 +205,7 @@ function stepText(s: Step): string {
     case 'team':
       return t('day.setupTeam')
     case 'share':
-      return t('day.setupShare')
+      return t('share.showQr')
     case 'offer':
       return t('day.setupOffer')
   }
@@ -247,7 +247,6 @@ function NextButtons({
   ownerAddsMe,
   onAddMe,
   onPush,
-  onShare,
 }: {
   step: Step
   /** This screen (Today): where the step's screen goes back to */
@@ -256,7 +255,6 @@ function NextButtons({
   ownerAddsMe: boolean
   onAddMe: () => void
   onPush: () => void
-  onShare: () => void
 }) {
   const t = useT()
   const state = { from }
@@ -286,7 +284,7 @@ function NextButtons({
       return <Link to="/setup/hours" state={state} className={primary}>{t('day.setupGoHours')}</Link>
     case 'notifications':
       return (
-        <Button className="min-h-11" busy={busy === 'notifications'} onClick={onPush}>
+        <Button variant="secondary" busy={busy === 'notifications'} onClick={onPush}>
           {t('profile.turnOn')}
         </Button>
       )
@@ -299,8 +297,8 @@ function NextButtons({
       )
     case 'share':
       return (
-        <Link to={SHARE_PATH} state={state} className={primary} onClick={onShare}>
-          {t('day.setupGoShare')}
+        <Link to={SHARE_PATH} state={state} className={primary}>
+          {t('share.showQr')}
         </Link>
       )
     case 'offer':
@@ -315,7 +313,6 @@ function StepList({
   next,
   owner,
   from,
-  onShare,
   push,
 }: {
   title: string
@@ -323,7 +320,6 @@ function StepList({
   next: Step
   owner: boolean
   from: string
-  onShare: () => void
   /** The notifications row gets its own Turn on (a helper's, whose next step is the owner's) */
   push?: { busy: boolean; onPush: () => void }
 }) {
@@ -338,8 +334,8 @@ function StepList({
           const linked = to !== null && (owner || !s.needed)
           const inner = (
             <>
-              <span aria-hidden className={`w-4 shrink-0 text-center ${s.done ? 'text-good' : 'text-muted'}`}>
-                {s.done ? '✓' : '○'}
+              <span className={`shrink-0 ${s.done ? 'text-good' : 'text-link'}`}>
+                <LineIcon name={s.done ? 'check' : 'chevron'} size={20} />
               </span>
               <span className={s.done ? 'text-muted line-through' : s === next ? 'font-semibold text-ink' : linked ? 'text-link underline' : ''}>
                 {stepText(s)}
@@ -350,7 +346,7 @@ function StepList({
           return (
             <li key={s.id}>
               {linked ? (
-                <Link to={to} state={{ from }} onClick={s.id === 'share' ? onShare : undefined} className="flex min-h-11 items-center gap-2 text-sm">
+                <Link to={to} state={{ from }} className="flex min-h-11 items-center gap-2 text-sm">
                   {inner}
                 </Link>
               ) : push && s.id === 'notifications' && !s.done && s !== next ? (
