@@ -10,7 +10,8 @@ import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { ServiceIcon } from '../../components/ServiceIcon'
-import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
+import { ServiceCircle } from '../../components/ServiceRow'
+import { useGroupAfterSave, usePriceGroup } from '../../api/priceGroup'
 import { ICON_LABELS, iconsFor, SERVICE_ICONS, type ServiceIconName } from '../../lib/serviceIcons'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -19,6 +20,8 @@ import { cameFrom } from '../shop/Register'
 import { usePlanFeatures } from '../subscription/features'
 import { PriceRight, underHalfOf, type UnderHalf } from './PriceRight'
 import { WhoDoes } from './WhoDoes'
+import { BridalTrialSheet, isBridalTrial } from './BridalTrial'
+import { GroupOnServices, GroupPending, PriceQuestions } from './PriceGroup'
 
 export interface ServiceForm {
   name: string
@@ -114,6 +117,11 @@ export function Services() {
   const nobody = (s: ServiceItem) => s.active && staff.data !== undefined && !staff.data.some((x) => x.active && x.serviceIds.includes(s.id))
   const [asking, setAsking] = useState<ServiceItem | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  // The price group these prices give (the owner only): read again after each save, and what that did is said
+  const group = usePriceGroup(edit)
+  const { change, saved: groupAfterSave } = useGroupAfterSave(edit)
+  const teamAsks = Boolean(group.data?.suggestions.length)
+  const [trial, setTrial] = useState(false)
   const [picturesNoted, setPicturesNoted] = useState(picturesNoteSeen)
   const location = useLocation()
 
@@ -136,6 +144,7 @@ export function Services() {
         await setupApi.setServices(only.id, only.version, [...only.serviceIds.filter((x) => x !== s.id), s.id])
         refreshSalonWork(qc, SETUP_KEYS)
         setNote(t('setup.onlyOneDoes', { name: only.name, service: serviceName(s.name) }))
+        setTrial(isBridalTrial(s.name))
         return
       }
     } catch {
@@ -143,6 +152,8 @@ export function Services() {
       refreshSalonWork(qc, SETUP_KEYS)
     }
     setAsking(s)
+    // Shown once who does it is answered: one sheet at a time
+    setTrial(isBridalTrial(s.name))
   }
 
   async function toggle(s: ServiceItem, active: boolean) {
@@ -155,6 +166,7 @@ export function Services() {
     } finally {
       setBusyId(null)
       refreshSalonWork(qc, SETUP_KEYS)
+      void groupAfterSave()
     }
   }
 
@@ -183,32 +195,43 @@ export function Services() {
               </button>
             </Banner>
           )}
+          {edit && services.data.length > 0 && (
+            <>
+              <PriceQuestions view={group.data} />
+              {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+            </>
+          )}
           {services.data.length === 0 ? (
             <EmptyState title={t('setup.noServices')} body={edit ? t('setup.noServicesBody') : undefined} />
           ) : (
             <ul className="flex flex-col gap-2">
               {services.data.map((s) => (
-                <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
+                <li key={s.id} className={`flex flex-col rounded-2xl border bg-surface p-3 ${edit ? 'border-edge' : 'border-line'}`}>
                   <div className="flex items-center gap-3">
                   {/* The picture is part of the button: it looks like one, so it opens the service too */}
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
                     onClick={() => setEditing(s)}
                   >
                     <ServiceCircle service={s} quiet={!s.active} />
-                    <ServiceText
-                      name={
-                        <span className="flex items-center gap-2">
-                          <span className="min-w-0 break-words">{serviceName(s.name)}</span>
-                          {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
+                    <span className="min-w-0 flex-1">
+                      {/* The price at the right of the name; under it when both don't fit (a long word stays whole) */}
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span className={`flex-[1_1_0%] leading-tight font-semibold break-words ${/\S{17}/.test(serviceName(s.name)) ? 'min-w-0' : 'min-w-min'} ${s.active ? '' : 'text-muted'}`}>{serviceName(s.name)}</span>
+                        <RowPrice service={s} />
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-snug text-muted">
+                        {duration(s.durationMinutes)}
+                        {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
+                      </span>
+                      {!s.active && (
+                        <span className="mt-1 block">
+                          <Pill tone="muted">{t('setup.off')}</Pill>
                         </span>
-                      }
-                    >
-                      {duration(s.durationMinutes)} · <ServicePrice quiet={!s.active}>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
-                      {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
-                    </ServiceText>
+                      )}
+                    </span>
                   </button>
                   {edit && <Switch label={t('setup.serviceOnOffer', { name: serviceName(s.name) })} checked={s.active} disabled={busyId === s.id} onChange={(on) => toggle(s, on)} />}
                   </div>
@@ -224,8 +247,8 @@ export function Services() {
               ))}
             </ul>
           )}
-          {edit && <Button onClick={() => { setNote(null); setEditing('new') }}>{t('setup.addService')}</Button>}
-          <p className="text-xs text-muted">{t('setup.offServicesNote')}</p>
+          {edit && <Button variant={teamAsks ? 'secondary' : 'primary'} onClick={() => { setNote(null); setEditing('new') }}>{t('setup.addService')}</Button>}
+          <p className="text-sm text-muted">{t('setup.offServicesNote')}</p>
         </>
       )}
       {editing && (
@@ -234,8 +257,10 @@ export function Services() {
           service={editing === 'new' ? null : (services.data?.find((x) => x.id === editing.id) ?? editing)}
           onClose={() => setEditing(null)}
           onAdded={(s) => void added(s)}
+          onSaved={() => void groupAfterSave()}
         />
       )}
+      {trial && !asking && !editing && <BridalTrialSheet onClose={() => setTrial(false)} />}
       {asking && (
         <WhoDoes
           service={asking}
@@ -250,7 +275,31 @@ export function Services() {
   )
 }
 
-export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceItem | null; onClose: () => void; onAdded?: (s: ServiceItem) => void }) {
+/** A row's price at the right of the name: the number big, "from" small before or after it, as the language has it. */
+function RowPrice({ service: s }: { service: ServiceItem }) {
+  const t = useT()
+  const [before, after] = s.priceIsFrom ? t('day.priceFrom', { price: '|' }).split('|') : ['', '']
+  return (
+    <span className={`shrink-0 text-right whitespace-nowrap ${s.active ? '' : 'text-muted'}`}>
+      {before && <span className="text-sm font-medium">{before}</span>}
+      <span className="font-display text-[1.0625rem] font-bold">{rupees(s.pricePaise)}</span>
+      {after && <span className="text-sm font-medium">{after}</span>}
+    </span>
+  )
+}
+
+export function ServiceSheet({
+  service,
+  onClose,
+  onAdded,
+  onSaved,
+}: {
+  service: ServiceItem | null
+  onClose: () => void
+  onAdded?: (s: ServiceItem) => void
+  /** Saved, new or changed */
+  onSaved?: () => void
+}) {
   const t = useT()
   const qc = useQueryClient()
   const [start] = useState<Form>(() =>
@@ -289,6 +338,7 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
       const saved = isNew ? await setupApi.addService({ ...body, priceChecked }) : await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
+      onSaved?.()
       if (isNew) onAdded?.(saved)
     } catch (e) {
       const under = underHalfOf(e, body.name)
