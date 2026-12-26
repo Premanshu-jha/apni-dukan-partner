@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { QueryClient } from '@tanstack/react-query'
+import { forgetThisPerson } from '../features/profile/signOut'
 import { ring, stopRinging } from '../lib/ring'
+import { useSession } from '../store/session'
 import { RingBar } from './RingBar'
 
 const Where = () => <p data-testid="at">{useLocation().pathname + useLocation().search}</p>
@@ -14,6 +17,7 @@ const app = (at: string) =>
     </MemoryRouter>,
   )
 const KIRAN = { title: "Kiran can't find your salon", path: '/salon/day?date=2026-12-23&lost=1' }
+beforeEach(() => useSession.setState({ user: { id: 'u1' } as never }))
 afterEach(() => act(stopRinging))
 
 describe('a customer who can’t find the salon, while the app is open', () => {
@@ -39,5 +43,27 @@ describe('a customer who can’t find the salon, while the app is open', () => {
     act(() => ring(KIRAN))
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('signed out: the customer’s name goes and the sound stops; a message that still arrives (signed out offline) says and plays nothing', () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    const close = vi.fn(async () => {})
+    const node = () => ({ frequency: {}, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: () => node(), start() {}, stop() {} })
+    vi.stubGlobal('AudioContext', class { currentTime = 0; state = 'running'; destination = {}; close = close; createOscillator = node; createGain = node })
+    app('/more')
+    act(() => ring(KIRAN))
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    act(() => {
+      useSession.setState({ user: null })
+      forgetThisPerson(new QueryClient())
+    })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(close).toHaveBeenCalledTimes(1)
+    vibrate.mockClear()
+    act(() => ring(KIRAN))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(vibrate).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

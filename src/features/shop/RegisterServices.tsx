@@ -17,6 +17,7 @@ import { PriceRight, underHalfOf, type UnderHalf } from '../setup/PriceRight'
 import { LineIcon } from '../../components/LineIcon'
 import { priceGroupKey } from '../../api/priceGroup'
 import { isBridalTrial } from '../setup/BridalTrial'
+import { keepTyped, loadTyped } from '../../lib/drafts'
 
 /** One line of the list: a service from the catalog (ticked or not) or one the owner typed in. */
 export interface Row {
@@ -70,7 +71,22 @@ export function checkRows(rows: Row[], have: ServiceItem[]): string | null {
   return null
 }
 
-let customCount = 0
+/** What of the list is his: ticked, typed in, or changed. The rest comes from the catalog again. */
+export function typedRows(rows: Row[], fresh: Row[]): Row[] {
+  return rows.filter((r) => r.custom || r.ticked || JSON.stringify(r.form) !== JSON.stringify(fresh.find((f) => f.key === r.key)?.form))
+}
+
+/**
+ * The list with what he had typed before: his rows in the catalog's places, his own services after them. One that is saved by
+ * now (its answer was lost, or another phone added it) isn't asked for twice.
+ */
+export function withTyped(kept: Row[], fresh: Row[], have: ServiceItem[]): Row[] {
+  const names = new Set(have.filter((s) => s.active).map((s) => nameKey(s.name)))
+  const own = kept.filter((r) => r.custom && !names.has(nameKey(r.form.name)))
+  return [...fresh.map((f) => kept.find((r) => !r.custom && r.key === f.key) ?? f), ...own]
+}
+
+const DRAFT = 'services'
 
 /**
  * The words for a refused batch save: a field error is about one of the ticked services ("services[2].name"), so
@@ -103,7 +119,9 @@ export function RegisterServices() {
   const shop = useShop()
   const services = useServices()
   const catalog = useCatalog()
-  const [rows, setRows] = useState<Row[] | null>(null)
+  const [rows, setRowsHere] = useState<Row[] | null>(null)
+  // Fifteen prices can stand here before the first is saved: they stay on the phone until then, as step 1 does
+  const [kept, setKept] = useState(() => loadTyped<Row[]>(DRAFT, shop.id))
   const [editing, setEditing] = useState<ServiceItem | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -139,7 +157,13 @@ export function RegisterServices() {
   const have = services.data.filter((s) => s.active)
   const fresh = catalogRows(catalog.data, services.data)
   // The rows as edited, plus any catalog service free again (one just removed above comes back to tick)
-  const list = rows ? [...rows, ...fresh.filter((f) => !rows.some((r) => r.key === f.key))] : fresh
+  const setRows = (next: Row[] | null) => {
+    setRowsHere(next)
+    setKept(null)
+    const mine = next && typedRows(next, fresh)
+    keepTyped(DRAFT, shop.id, mine?.length ? mine : null)
+  }
+  const list = kept ? withTyped(kept, fresh, services.data) : rows ? [...rows, ...fresh.filter((f) => !rows.some((r) => r.key === f.key))] : fresh
   const ticked = list.filter((r) => r.ticked)
   const problem = checkRows(list, services.data)
 
@@ -278,7 +302,7 @@ export function RegisterServices() {
           setRows([
             ...list,
             {
-              key: `own-${++customCount}`,
+              key: `own-${1 + Math.max(0, ...list.filter((r) => r.custom).map((r) => Number(r.key.slice(4))))}`,
               ticked: true,
               custom: true,
               form: { name: '', minutes: '30', rupees: '', from: false, returnDays: '14' },

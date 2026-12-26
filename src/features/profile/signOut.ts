@@ -4,6 +4,8 @@ import { refreshSettled } from '../../api/client'
 import { closeShownNotifications, turnOffPush } from '../../api/push'
 import { forgetRegisterDraft, forgetRegisterKind, forgetRegisterReady } from '../../lib/registerDraft'
 import { kiranaOn } from '../../lib/config'
+import { forgetTyped } from '../../lib/drafts'
+import { silence } from '../../lib/ring'
 import { forgetReturn } from '../auth/flow'
 import { forgetHelpDrafts } from '../help/drafts'
 import { forgetChat } from '../chat/forget'
@@ -44,6 +46,8 @@ export function forgetThisPerson(qc: QueryClient) {
   forgetRegisterDraft()
   forgetRegisterKind()
   forgetRegisterReady()
+  // Prices, answers and words typed and not sent yet
+  forgetTyped()
   // A new kirana product's typing isn't kept per person: forgotten here at once, switch on or off (a tiny module, no
   // download). The counter's bill being made is kept per person and shop, so its own download may come a moment later.
   forgetProductDraft()
@@ -59,6 +63,8 @@ export function forgetThisPerson(qc: QueryClient) {
   // More's "Write to support" is about the screen before More: never the last person's
   forgetLastScreen()
   void closeShownNotifications()
+  // "Kiran can't find your salon" over the sign-in screen would name a customer to whoever stands there
+  silence()
   qc.clear()
 }
 
