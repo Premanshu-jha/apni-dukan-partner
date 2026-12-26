@@ -110,5 +110,82 @@ describe('our work, on its way up', () => {
     expect(upload).toHaveBeenCalledTimes(1)
     expect(jobs()).toEqual([])
     expect(workDraft.get()).toEqual([])
+    await workOutbox.resume(qc, 'u1')
+    expect(workDraft.get()).toEqual([])
+  })
+
+  it('signed out while one was going up, and somebody else signed in: it stops there, whatever the server answers', async () => {
+    let up = (_: unknown) => {}
+    upload.mockImplementationOnce(() => new Promise((r) => { up = r as typeof up }))
+    workOutbox.add(qc, [photo('a')])
+    await settle()
+    workOutbox.clear()
+    useSession.setState({ user: { id: 'u2' } as never })
+    up({ id: 'f1' })
+    await settle()
+    expect(add).not.toHaveBeenCalled()
+
+    // The same while the page itself was answering "gone": not sent up again as the next person's
+    useSession.setState({ user: { id: 'u1' } as never })
+    let no = (_: unknown) => {}
+    add.mockImplementationOnce(() => new Promise((_, r) => { no = r }))
+    workOutbox.add(qc, [photo('b')])
+    await settle()
+    expect(upload).toHaveBeenCalledTimes(2)
+    workOutbox.clear()
+    useSession.setState({ user: { id: 'u2' } as never })
+    no(refused(400, 'CARD_PICTURE_GONE'))
+    await settle()
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(add).toHaveBeenCalledTimes(1)
+    expect(qc.getQueryData(workKey)).toBeUndefined()
+  })
+
+  describe('chosen, not sent yet', () => {
+    const pick = (key: string, serviceId: string | null = null) => ({ key, blob: new Blob([key], { type: 'image/jpeg' }), url: `blob:${key}`, serviceId })
+    const closeTheApp = () => {
+      workOutbox.closeForTests()
+      workDraft.closeForTests()
+    }
+    const seen = () => workDraft.get().map((c) => [c.key, c.serviceId])
+    beforeEach(() => workOutbox.resume(qc, 'u1'))
+
+    it('the app is closed: they are there again, in order, each with its service, and nothing is sent by itself', async () => {
+      workDraft.set([pick('a'), pick('b'), pick('c')])
+      workDraft.set(workDraft.get().map((c) => (c.key === 'b' ? { ...c, serviceId: 's' } : c)))
+      closeTheApp()
+      await workOutbox.resume(qc, 'u1')
+      await settle()
+      expect(seen()).toEqual([['a', null], ['b', 's'], ['c', null]])
+      expect(jobs()).toEqual([])
+      expect(upload).not.toHaveBeenCalled()
+      // Back online with them on the screen: none twice
+      await workOutbox.resume(qc, 'u1')
+      expect(seen()).toHaveLength(3)
+    })
+
+    it('taken out, or sent: not chosen again after the app was closed', async () => {
+      workDraft.set([pick('a'), pick('b', 's')])
+      workDraft.set(workDraft.get().filter((c) => c.key !== 'a'))
+      upload.mockRejectedValue(ApiError.network())
+      workOutbox.add(qc, workDraft.get().map((c) => ({ ...c, serviceId: c.serviceId! })))
+      workDraft.set([])
+      await settle()
+      closeTheApp()
+      await workOutbox.resume(qc, 'u1')
+      expect(seen()).toEqual([])
+      expect(jobs().map((j) => [j.key, j.serviceId])).toEqual([['b', 's']])
+    })
+
+    it('another person on this phone never sees them, and they are gone', async () => {
+      workDraft.set([pick('a')])
+      closeTheApp()
+      useSession.setState({ user: { id: 'u2' } as never })
+      await workOutbox.resume(qc, 'u2')
+      expect(seen()).toEqual([])
+      useSession.setState({ user: { id: 'u1' } as never })
+      await workOutbox.resume(qc, 'u1')
+      expect(seen()).toEqual([])
+    })
   })
 })

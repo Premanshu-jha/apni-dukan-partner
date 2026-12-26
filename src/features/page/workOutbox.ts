@@ -35,6 +35,8 @@ interface Kept {
   blob: Blob
   fileId: string | null
   upAt: number | null
+  /** Chosen, not ticked and sent yet: shown again as chosen, and never sent by itself */
+  chosen?: { serviceId: string | null; at: number }
 }
 
 /** A file uploaded but not on the page is sent again after this long (the backend deletes it after a day). */
@@ -75,18 +77,25 @@ const later = (e: unknown) => isApiError(e, 'NETWORK') || (isApiError(e) && (e.s
 
 async function send(job: WorkJob) {
   const qc = client!
+  // Signed out, or somebody else signed in, while it was on its way: nothing more is sent, asked or shown in their name
+  const who = me()
+  const stillHis = () => who !== null && me() === who && jobs.some((j) => j.key === job.key)
   patch(job.key, { state: 'sending', error: null })
   try {
     let fileId = job.fileId && job.upAt !== null && Date.now() - job.upAt < UPLOAD_GOOD_FOR_MS ? job.fileId : null
     for (let tries = 0; ; tries++) {
       if (!fileId) {
         fileId = (await fileApi.upload(job.blob, 'work.jpg', 'WORK_PHOTO')).id
+        if (!stillHis()) return
         patch(job.key, { fileId, upAt: Date.now() })
       }
       try {
-        qc.setQueryData(workKey, await workApi.add([{ fileId, serviceId: job.serviceId }]))
+        const now = await workApi.add([{ fileId, serviceId: job.serviceId }])
+        if (!stillHis()) return
+        qc.setQueryData(workKey, now)
         break
       } catch (e) {
+        if (!stillHis()) return
         // The uploaded file is gone already: sent up once more
         if (!isApiError(e, 'CARD_PICTURE_GONE') || tries > 0) throw e
         fileId = null
@@ -94,7 +103,7 @@ async function send(job: WorkJob) {
     }
     forget(job.key)
   } catch (e) {
-    if (!jobs.some((j) => j.key === job.key)) return   // signed out meanwhile
+    if (!stillHis()) return
     if (later(e)) {
       patch(job.key, { state: 'waiting' })
       retryLater()
@@ -136,14 +145,14 @@ async function shopId(qc: QueryClient): Promise<string | null> {
 
 export const workOutbox = {
   /** The owner ticked that they may be shown and tapped Send. */
-  add(qc: QueryClient, photos: { blob: Blob; url: string; serviceId: string }[]) {
+  add(qc: QueryClient, photos: { key?: string; blob: Blob; url: string; serviceId: string }[]) {
     client = qc
     const shop = qc.getQueryData<Shop>(shopKeys.mine)?.id ?? null
-    const fresh = photos.map((p): WorkJob => ({ ...p, key: `w${crypto.randomUUID()}`, state: 'sending', error: null, final: false, fileId: null, upAt: null, shopId: shop }))
+    const fresh = photos.map((p): WorkJob => ({ ...p, key: p.key ?? `w${crypto.randomUUID()}`, state: 'sending', error: null, final: false, fileId: null, upAt: null, shopId: shop }))
     batch = jobs.filter((j) => j.state !== 'failed').length + fresh.length
     changed([...jobs, ...fresh])
     for (const j of fresh) {
-      keep(j)   // on the phone's storage before the first try
+      keep(j)   // on the phone's storage before the first try (over the chosen photo it was, so it is never both)
       enqueue(j.key)
     }
   },
@@ -152,7 +161,10 @@ export const workOutbox = {
     client = qc
     const shop = await shopId(qc).catch(() => null)
     if (!shop) return
-    const left = (await shelf.load(userId, shop)).filter((p) => !jobs.some((j) => j.key === p.key))
+    const all = await shelf.load(userId, shop)
+    if (me() !== userId) return
+    workDraft.found(all)
+    const left = all.filter((p) => !p.chosen && !jobs.some((j) => j.key === p.key))
     if (!left.length) return
     const back = left.map((p): WorkJob => ({ key: p.key, serviceId: p.serviceId, blob: p.blob, url: URL.createObjectURL(p.blob), state: 'waiting', error: null, final: false, fileId: p.fileId, upAt: p.upAt, shopId: p.shopId }))
     batch += back.length
@@ -185,8 +197,8 @@ export const workOutbox = {
   clear() {
     for (const j of jobs) URL.revokeObjectURL(j.url)
     changed([])
-    void shelf.dropAll()
     workDraft.set([])
+    void shelf.dropAll()
   },
 }
 
@@ -197,7 +209,11 @@ const subscribe = (l: () => void) => {
 export const useWorkJobs = () => useSyncExternalStore(subscribe, () => jobs)
 export const useWorkBatch = () => useSyncExternalStore(subscribe, () => batch)
 
-/** Photos chosen but not sent: kept while she goes back and forth in the app, until they are sent or taken out. */
+/**
+ * Photos chosen but not sent: kept until they are sent or taken out, on the phone too (the same shelf as those on their way, with
+ * the same rules: hers and this salon's only, none of it after a sign-out, in memory only where the phone has no room). A cheap
+ * phone often closes the app while the camera is open.
+ */
 export interface Chosen {
   key: string
   blob: Blob
@@ -210,10 +226,36 @@ export const workDraft = {
   get: () => chosen,
   set(next: Chosen[]) {
     for (const c of chosen) if (!next.some((n) => n.url === c.url) && !jobs.some((j) => j.url === c.url)) URL.revokeObjectURL(c.url)
+    for (const c of chosen) if (!next.some((n) => n.key === c.key) && !jobs.some((j) => j.key === c.key)) {
+      out.add(c.key)
+      void shelf.drop(c.key)
+    }
+    const userId = me()
+    const shop = client?.getQueryData<Shop>(shopKeys.mine)?.id ?? null
+    next.forEach((c, at) => {
+      out.delete(c.key)
+      const before = chosen.findIndex((x) => x.key === c.key)
+      if (before === at && chosen[before].serviceId === c.serviceId) return
+      if (userId && shop) void shelf.keep({ key: c.key, userId, shopId: shop, serviceId: c.serviceId ?? '', blob: c.blob, fileId: null, upAt: null, chosen: { serviceId: c.serviceId, at } })
+    })
     chosen = next
     for (const l of draftListeners) l()
   },
+  /** Left on the phone when the app was closed: in the order she chose them, before any chosen since. */
+  found(kept: Kept[]) {
+    const back = kept
+      .filter((p) => p.chosen && !out.has(p.key) && !chosen.some((c) => c.key === p.key) && !jobs.some((j) => j.key === p.key))
+      .sort((a, b) => a.chosen!.at - b.chosen!.at)
+      .map((p): Chosen => ({ key: p.key, blob: p.blob, url: URL.createObjectURL(p.blob), serviceId: p.chosen!.serviceId }))
+    if (back.length) workDraft.set([...back, ...chosen])
+  },
+  /** For tests: the app is closed; what the phone keeps stays. */
+  closeForTests() {
+    chosen = []
+  },
 }
+/** Taken out while the phone's storage was being read: not brought back by it. */
+const out = new Set<string>()
 export const useWorkDraft = () =>
   useSyncExternalStore(
     (l) => {

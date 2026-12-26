@@ -62,6 +62,8 @@ function stored(j: PhotoJob, userId: string): StoredPhoto {
 
 /** Three inside photos are there already (another phone added one meanwhile): this one stays on the phone, and she decides. */
 class NoRoom extends Error {}
+/** Signed out, or somebody else signed in, while it was on its way: nothing more is sent or shown in their name. */
+class Gone extends Error {}
 
 function offline(e: unknown): boolean {
   return isApiError(e, 'NETWORK') || (isApiError(e) && e.status === 0)
@@ -83,14 +85,20 @@ async function insideNow(qc: QueryClient): Promise<string[]> {
 }
 
 /** One save with the latest version; someone else saved meanwhile (409 SHOP_CHANGED): the shop is read again, once. */
-async function save(qc: QueryClient, body: Parameters<typeof shopApi.setPhotos>[1] | ((inside: string[]) => Promise<Parameters<typeof shopApi.setPhotos>[1]>)) {
+async function save(qc: QueryClient, stillHis: () => boolean, body: Parameters<typeof shopApi.setPhotos>[1] | ((inside: string[]) => Promise<Parameters<typeof shopApi.setPhotos>[1]>)) {
+  const go = <T>(v: T): T => {
+    if (!stillHis()) throw new Gone()
+    return v
+  }
   const attempt = async () => {
-    const b = typeof body === 'function' ? await body(await insideNow(qc)) : body
-    qc.setQueryData(shopKeys.mine, await shopApi.setPhotos((await shopNow(qc)).version, b))
+    const b = typeof body === 'function' ? await body(go(await insideNow(qc))) : body
+    const { version } = go(await shopNow(qc))
+    qc.setQueryData(shopKeys.mine, go(await shopApi.setPhotos(version, b)))
   }
   try {
     await attempt()
   } catch (e) {
+    if (!stillHis()) throw new Gone()
     if (!isApiError(e, 'SHOP_CHANGED')) throw e
     await qc.refetchQueries({ queryKey: shopKeys.mine, exact: true })
     await attempt()
@@ -100,18 +108,21 @@ async function save(qc: QueryClient, body: Parameters<typeof shopApi.setPhotos>[
 
 async function send(job: PhotoJob) {
   const qc = client!
+  const who = me()
+  const stillHis = () => who !== null && me() === who && jobs.some((j) => j.key === job.key)
   patch(job.key, { state: 'sending', error: null })
   try {
     let fileId = job.fileId && job.upAt !== null && Date.now() - job.upAt < UPLOAD_GOOD_FOR_MS ? job.fileId : null
     if (!fileId) {
       fileId = (await fileApi.upload(job.blob, job.kind === 'OWNER' ? 'owner.jpg' : 'shop.jpg', job.kind === 'OWNER' ? 'OWNER_PHOTO' : 'SHOP_PHOTO')).id
+      if (!stillHis()) return
       patch(job.key, { fileId, upAt: Date.now() })
     }
     const id = fileId
-    if (job.kind === 'OWNER') await save(qc, { ownerPhotoFileId: id, fromCamera: [id] })
-    else if (job.kind === 'FRONT') await save(qc, { shopPhotoFileId: id, fromCamera: [id] })
+    if (job.kind === 'OWNER') await save(qc, stillHis, { ownerPhotoFileId: id, fromCamera: [id] })
+    else if (job.kind === 'FRONT') await save(qc, stillHis, { shopPhotoFileId: id, fromCamera: [id] })
     else {
-      await save(qc, async (inside) => {
+      await save(qc, stillHis, async (inside) => {
         const list = insideWith(inside, id, job.replaces)
         if (!list) throw new NoRoom()
         return { insidePhotoFileIds: list, fromCamera: [id] }
@@ -121,6 +132,7 @@ async function send(job: PhotoJob) {
     changed(jobs.filter((j) => j.key !== job.key))
     void dropPhoto(job.key)
   } catch (e) {
+    if (e instanceof Gone || !stillHis()) return
     if (offline(e)) {
       patch(job.key, { state: 'waiting' })
       later()
@@ -218,7 +230,8 @@ export const photoOutbox = {
   /** Reorder or remove inside photos, in the same line as the uploads. Resolves when saved (rejects on failure). */
   arrange(qc: QueryClient, next: (inside: string[]) => string[]): Promise<void> {
     client = qc
-    const run = line.catch(() => undefined).then(() => save(qc, async (inside) => ({ insidePhotoFileIds: next(inside) })))
+    const who = me()
+    const run = line.catch(() => undefined).then(() => save(qc, () => who !== null && me() === who, async (inside) => ({ insidePhotoFileIds: next(inside) })))
     line = run
     return run
   },

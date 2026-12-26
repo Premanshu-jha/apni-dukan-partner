@@ -219,6 +219,19 @@ describe('the sign-up photos on their way up', () => {
     expect(renderHook(() => usePhotoJobs()).result.current.map((j) => j.error)).toEqual(['Inside photos: this photo is already added. Take a different one.'])
   })
 
+  it('signed out while one was going up, and somebody else signed in: it stops there', async () => {
+    let up = (_: unknown) => {}
+    upload.mockImplementationOnce(() => new Promise((r) => { up = r as typeof up }))
+    photoOutbox.add(qc, 'OWNER', blob(), 'blob:1')
+    await settle()
+    photoOutbox.clear()
+    useSession.setState({ user: { id: 'u2' } as never })
+    up(stored('f1'))
+    await settle()
+    expect(setPhotos).not.toHaveBeenCalled()
+    expect(states()).toEqual([])
+  })
+
   describe('inside photos: 1 to 3, and a salon that has more keeps them all', () => {
     const inside = (...ids: string[]) => photos.mockResolvedValue({ photos: ids.map((id) => ({ id, kind: 'INSIDE' })) } as unknown as Awaited<ReturnType<typeof shopApi.photos>>)
     const saved = () => setPhotos.mock.lastCall?.[1].insidePhotoFileIds

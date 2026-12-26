@@ -393,7 +393,7 @@ function Ready({ services }: { services: ServiceItem[] }) {
       document.getElementById('work-agreed')?.focus()
       return
     }
-    workOutbox.add(qc, draft.map((d) => ({ blob: d.blob, url: d.url, serviceId: d.serviceId! })))
+    workOutbox.add(qc, draft.map((d) => ({ key: d.key, blob: d.blob, url: d.url, serviceId: d.serviceId! })))
     workDraft.set([])
     steps.list()
   }
