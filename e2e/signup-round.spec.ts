@@ -131,6 +131,29 @@ test('the app is closed while a photo waits (R34, Ananya H2): after opening it a
   await expect(page.getByText('Saved on this phone')).toHaveCount(0)
 })
 
+test('the website open twice while sign-up photos wait: each goes up and is saved once, and neither tab goes on showing it as waiting', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND, ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null })
+  api.insidePhotoIds = []
+  await page.goto('/register/photos?part=inside')
+  api.offlineUploads = true
+  await takePhoto(page, page.getByRole('group', { name: 'Inside your salon' }).getByRole('button', { name: /Chairs and mirrors/ }))
+  const waiting = (p: Page) => p.getByRole('img', { name: 'Photo 1 of 1. Saved on this phone' })
+  await expect(waiting(page)).toBeVisible()
+  const other = await context.newPage()
+  await other.goto('/register/photos?part=inside')
+  await expect(waiting(other)).toBeVisible()
+  api.offlineUploads = false
+  await Promise.all([page, other].map((p) => p.evaluate(() => window.dispatchEvent(new Event('online')))))
+  for (const p of [page, other]) await expect(waiting(p)).toHaveCount(0)
+  await page.waitForTimeout(500)
+  expect(api.files.filter((f) => f.purpose === 'SHOP_PHOTO')).toHaveLength(1)
+  expect(api.insidePhotoIds).toHaveLength(1)
+  expect(api.fromCamera).toHaveLength(1)
+  // The tab that didn't send it shows it too
+  for (const p of [page, other]) await expect(p.getByRole('button', { name: /^Photo 1 of 1/ })).toHaveCount(1)
+})
+
 test('photos left on the phone are looked for again when the photos step opens, and when the phone is back online (Ananya R1)', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.shop = MockApi.shopOf({ status: 'DRAFT', ...KIND, ownerPhotoFileId: null, shopPhotoFileId: null, shopVideoFileId: null })

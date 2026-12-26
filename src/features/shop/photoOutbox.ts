@@ -6,7 +6,7 @@ import type { MyPhotos, PhotoKind, Shop } from '../../api/types'
 import { t } from '../../i18n'
 import { useSession } from '../../store/session'
 import { insideWith } from './insidePhotos'
-import { dropAllPhotos, dropPhoto, keepPhoto, loadPhotos, type StoredPhoto } from './photoStore'
+import { dropAllPhotos, dropPhoto, keepPhoto, loadPhotos, lookPhoto, type StoredPhoto } from './photoStore'
 
 /**
  * The sign-up photos on their way up (4.16): each one taken goes into this list and is sent one after another, each
@@ -106,13 +106,27 @@ async function save(qc: QueryClient, stillHis: () => boolean, body: Parameters<t
   await qc.invalidateQueries({ queryKey: shopKeys.photos })
 }
 
-async function send(job: PhotoJob) {
+/** One tab at a time for this photo: the website open twice has it on both lists. A browser without locks: as with one tab. */
+const send = (job: PhotoJob): Promise<void> => (navigator.locks ? navigator.locks.request(`clozest-photo-${job.key}`, () => sendAlone(job)) : sendAlone(job))
+
+async function sendAlone(job: PhotoJob) {
   const qc = client!
   const who = me()
   const stillHis = () => who !== null && me() === who && jobs.some((j) => j.key === job.key)
+  // What another tab did with it: saved (or taken out), so it is over here too; or only uploaded, and that very file is used
+  const kept = await lookPhoto(job.key)
+  if (!stillHis()) return
+  if (kept === null) {
+    URL.revokeObjectURL(job.url)
+    changed(jobs.filter((j) => j.key !== job.key))
+    void qc.invalidateQueries({ queryKey: shopKeys.mine })
+    void qc.invalidateQueries({ queryKey: shopKeys.photos })
+    return
+  }
+  const { fileId: up, upAt } = kept ?? job
   patch(job.key, { state: 'sending', error: null })
   try {
-    let fileId = job.fileId && job.upAt !== null && Date.now() - job.upAt < UPLOAD_GOOD_FOR_MS ? job.fileId : null
+    let fileId = up && upAt !== null && Date.now() - upAt < UPLOAD_GOOD_FOR_MS ? up : null
     if (!fileId) {
       fileId = (await fileApi.upload(job.blob, job.kind === 'OWNER' ? 'owner.jpg' : 'shop.jpg', job.kind === 'OWNER' ? 'OWNER_PHOTO' : 'SHOP_PHOTO')).id
       if (!stillHis()) return

@@ -126,5 +126,6 @@ const STORE = 'photos'
 const signUp = photoShelf<StoredPhoto>('clozest-partner-photos')
 export const keepPhoto = signUp.keep
 export const loadPhotos = signUp.load
+export const lookPhoto = signUp.look
 export const dropPhoto = signUp.drop
 export const dropAllPhotos = signUp.dropAll
