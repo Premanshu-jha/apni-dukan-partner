@@ -77,7 +77,7 @@ export function LegalPage({
   const signedOut = useSession((s) => s.status === 'signedOut')
   const back = screensBehind() > 0 ? true : !signedOut ? '/' : path === '/about' ? undefined : '/about'
   return (
-    <Page title={title} back={back} backReplace>
+    <Page title={title} back={back}>
       <article className="flex flex-col gap-5">
         {englishOnly && inEnglish && (
           <p role="note" className="rounded-xl border border-line bg-raised p-3 text-sm text-ink">

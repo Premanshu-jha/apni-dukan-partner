@@ -422,7 +422,7 @@ test.describe('a "from" price doesn\'t count', () => {
     await page.goto('/register/review')
     await expect(group(page)).toContainText(LINE)
     await group(page).getByRole('button', { name: 'Change Haircut' }).click()
-    await expect(page).toHaveURL(/\/register\/services$/)
+    await expect(page).toHaveURL(/\/register\/services\?from=review$/)
     await expect(page.locator('#svc-name')).toHaveValue('Haircut')
   })
 

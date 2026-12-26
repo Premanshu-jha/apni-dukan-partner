@@ -10,6 +10,7 @@ import { useSession } from '../store/session'
 import { SheetContext, type SheetState } from './sheetState'
 import { DateInput } from './DateInput'
 import { LineIcon, type LineIconName } from './LineIcon'
+import { goBack } from '../lib/nav'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
@@ -404,7 +405,6 @@ function usePageHeading() {
 export function Page({
   title,
   back,
-  backReplace,
   onBack,
   children,
   footer,
@@ -414,9 +414,8 @@ export function Page({
   language = false,
 }: {
   title?: string
+  /** The arrow does what the phone's Back does: to the screen before. A string: where to when there is none (opened by a link) */
   back?: boolean | string
-  /** With a string `back`: go there in place of this screen (no history entry), so Back can't loop */
-  backReplace?: boolean
   /** The screen asks in its own words before leaving: the arrow calls this and goes nowhere by itself */
   onBack?: () => void
   children: ReactNode
@@ -470,7 +469,7 @@ export function Page({
               onClick={() => {
                 if (onBack) return onBack()
                 if (leaveWarning && !window.confirm(leaveWarning)) return
-                if (typeof back === 'string') navigate(back, { replace: backReplace })
+                if (typeof back === 'string') goBack(navigate, back)
                 else navigate(-1)
               }}
               className="flex h-12 w-12 items-center justify-center rounded-full hover:bg-raised"

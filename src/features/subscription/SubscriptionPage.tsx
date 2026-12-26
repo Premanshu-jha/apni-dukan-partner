@@ -51,7 +51,7 @@ export function SubscriptionPage() {
     return () => clearTimeout(t)
   }, [watching, watchUntil, sub.data?.state, sub.data?.plans?.change])
   return (
-    <Page title={t('subscription.title')} back={screensBehind() > 0 ? true : '/more'} backReplace>
+    <Page title={t('subscription.title')} back={screensBehind() > 0 ? true : '/more'}>
       {sub.isPending ? (
         <Loading />
       ) : sub.isError ? (

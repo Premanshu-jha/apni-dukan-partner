@@ -37,7 +37,7 @@ export function ChangePlanPage() {
   const opened = useRef<boolean | null>(null)
   if (opened.current === null && sub.data) opened.current = changeable(sub.data)
   return (
-    <Page title={t('plans.changePlan')} back="/subscription" backReplace>
+    <Page title={t('plans.changePlan')} back="/subscription">
       {sub.isPending ? (
         <Loading />
       ) : sub.isError ? (

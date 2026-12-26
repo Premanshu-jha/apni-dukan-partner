@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
@@ -79,6 +79,7 @@ import { EmptyState, Page } from '../components/ui'
 import { useT } from '../i18n'
 import { LanguageFirst, LanguageFirstGate } from '../i18n/LanguageFirst'
 import { kiranaOn } from '../lib/config'
+import { noteScreen } from '../lib/nav'
 import { FinishingProfile, KindOnly, PastRegistration, PlanOnly, RoleOnly, SignedIn, SignedOutOnly } from './guards'
 import { AskLeave } from '../features/roster/AskLeave'
 import { BarbersWeek } from '../features/roster/BarbersWeek'
@@ -118,6 +119,9 @@ function NotFound() {
 const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy(() => import('../cards/TestPage')) : null
 
 export function App() {
+  const { pathname, key } = useLocation()
+  // Before any effect of the screen itself asks what is behind it
+  useLayoutEffect(() => noteScreen(pathname), [pathname, key])
   return (
     <Routes>
       {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}

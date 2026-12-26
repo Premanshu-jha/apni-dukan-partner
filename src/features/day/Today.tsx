@@ -29,6 +29,7 @@ import { shopAsk } from '../shop/TeamReasons'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
 import { LostCards } from './LostCards'
+import { useFocusNext } from '../../lib/focus'
 import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow } from './news'
 import { PauseControl } from './Pause'
@@ -198,6 +199,7 @@ export function Today() {
   const owner = shop.myRole === 'OWNER'
   const group = usePriceGroup(owner && shop.status === 'APPROVED')
   const [approvedNews, approvedTold] = useApprovedNews()
+  const focusNext = useFocusNext()
   const subscription = useSubscriptionNews()
   const leaveWaiting = useLeaveWaiting()
   const number = usePublicNumber(owner && shop.type === 'SALON' && !suspended)
@@ -324,7 +326,7 @@ export function Today() {
       {/* While our team checks the salon, the blue card says it: the day's name is only read out */}
       <div className={waiting && date === today ? 'sr-only' : 'min-w-0'}>
         <p className="truncate text-sm text-muted">{shop.name}</p>
-        <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
+        <h1 id="the-day" tabIndex={-1} className="text-xl font-bold outline-none">{dayLabel(date)}</h1>
       </div>
 
       {given && (
@@ -383,7 +385,7 @@ export function Today() {
       {/* The one piece of news */}
       {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
       {(news === 'numberOff' || news === 'number') && <NumberCard view={number.data!} />}
-      {news === 'approved' && <ApprovedCard onDone={approvedTold} />}
+      {news === 'approved' && <ApprovedCard onDone={approvedTold} onLater={() => { approvedTold(); focusNext('the-day') }} />}
       {news === 'levels' && group.data && <LevelsGone view={group.data} />}
       {news === 'subscription' && subscription}
       {(news === 'fix' || news === 'recheck') && <RecheckWaiting />}

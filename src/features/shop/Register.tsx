@@ -36,11 +36,13 @@ import {
   type LocateError,
 } from '../../lib/locate'
 import { t, useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { forgetRegisterDraft, forgetRegisterKind, forgetRegisterReady, loadRegisterDraft, loadRegisterKind, loadRegisterReady, saveRegisterDraft } from '../../lib/registerDraft'
 import { useGoogleMap } from '../../lib/googleMap'
 import { PinMap } from '../../components/PinMap'
 import { NoMap } from '../../components/SalonMap'
 import { useSession } from '../../store/session'
+import { useFocusNext } from '../../lib/focus'
 import {
   ADDRESS_FIELDS,
   addressSearchOff,
@@ -406,6 +408,7 @@ export function RegisterDetails({
   const [addressPoint, setAddressPoint] = useState<{ lat: number; lng: number; precision: GeocodePrecision } | null>(null)
   /** "Yes, I'm inside": the owner answered the far-from-address question (or placed the pin by hand) for this fix. */
   const [farAnswered, setFarAnswered] = useState(false)
+  const focusNext = useFocusNext()
 
   // Nothing is on the backend before the first save: keep the typing on this phone meanwhile.
   useEffect(() => {
@@ -641,7 +644,7 @@ export function RegisterDetails({
         return
       }
       if (fromReview) {
-        navigate('/register/review')
+        backTo(navigate, '/register/review')
       } else if (edit) {
         setSaved(true)
         setConfirmRecheck(false)
@@ -776,7 +779,7 @@ export function RegisterDetails({
       </Card>
       {showNumber && (
         <>
-          <NumberPart n={number} signIn={publicNumber.data?.signInNumber ?? signIn} sendHere={false} asked={numberAsked} onDone={() => navigate(fromReview ? '/register/review' : '/register/salon')} />
+          <NumberPart n={number} signIn={publicNumber.data?.signInNumber ?? signIn} sendHere={false} asked={numberAsked} onDone={() => (fromReview ? backTo(navigate, '/register/review') : navigate('/register/salon'))} />
           <Card className="flex flex-col gap-4">{address}</Card>
         </>
       )}
@@ -867,7 +870,7 @@ export function RegisterDetails({
               <PinMap id="the-map" maps={map.maps} lat={pin.lat} lng={pin.lng} zoom={pin.zoom} placement={pin.placement} onMove={moveByHand} />
             ) : map.failed ? (
               (pin.door || pin.googles || map.failed === 'retry') && (
-                <NoMap onRetry={map.failed === 'retry' ? map.retry : null}>
+                <NoMap id="door-done" onRetry={map.failed === 'retry' ? map.retry : null}>
                   {pin.googles ? t('register.noMapPin', { button: t('register.useMyLocation') }) : pin.door ? t('ui.placeSet') : null}
                 </NoMap>
               )
@@ -876,14 +879,14 @@ export function RegisterDetails({
             )}
             {/* The one thing to be sure of: customers walk to this pin. Asked again after every move */}
             {far === 0 && !pin.googles && (map.maps || map.failed) && !pin.door && (
-              <div id="the-door" role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-edge bg-raised p-3">
+              <div id="the-door" tabIndex={-1} role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-edge bg-raised p-3 outline-none">
                 <p id="door-q" className="text-lg leading-snug font-bold">{t(map.failed ? 'register.atDoorQ' : 'register.doorQ')}</p>
                 {!map.failed && <p className="text-sm text-muted">{t('register.doorNo')}</p>}
-                <Button onClick={() => setPin((p) => (p ? { ...p, door: true } : p))}>{t(map.failed ? 'register.atDoorYes' : 'register.doorYes')}</Button>
+                <Button onClick={() => { setPin((p) => (p ? { ...p, door: true } : p)); focusNext('door-done') }}>{t(map.failed ? 'register.atDoorYes' : 'register.doorYes')}</Button>
               </div>
             )}
             {pin.door && pin.placement > 0 && map.maps && (
-              <p role="status" className="flex items-center gap-2.5 font-semibold text-good">
+              <p id="door-done" tabIndex={-1} role="status" className="flex items-center gap-2.5 font-semibold text-good outline-none">
                 <LineIcon name="check" />
                 {t('register.doorDone')}
               </p>
@@ -909,6 +912,7 @@ export function RegisterDetails({
                     setFarAnswered(true)
                     // Without a map there is nothing more to look at
                     if (map.failed) setPin((p) => (p ? { ...p, door: true } : p))
+                    focusNext(map.failed ? 'door-done' : 'the-door')
                   }}
                 >
                   {t('register.locationFarYes')}
@@ -1127,7 +1131,7 @@ function KiranaPhotos({ edit = false }: { edit?: boolean }) {
         <>
           <Button
             disabled={!done || videoBusy || photosBusy > 0}
-            onClick={() => navigate(fromReview ? '/register/review' : kirana ? '/register/licences' : '/register/services')}
+            onClick={() => (fromReview ? backTo(navigate, '/register/review') : navigate(kirana ? '/register/licences' : '/register/services'))}
           >
             {fromReview ? t('register.backToReview') : t('common.continue')}
           </Button>
@@ -1154,6 +1158,9 @@ export function RegisterHours() {
   const navigate = useNavigate()
   const shop = useShop()
   const hours = useSalonHours()
+  // From "Change" on Check and send: back to it, not a second one after it
+  const fromReview = new URLSearchParams(useLocation().search).get('from') === 'review'
+  const toReview = () => (fromReview ? backTo(navigate, '/register/review') : void navigate('/register/review'))
   return (
     <Page back="/register/services" title={t('register.openingHours')}>
       <Steps at={4} />
@@ -1166,11 +1173,19 @@ export function RegisterHours() {
         <SalonHoursEditor
           hours={hours.data}
           saveLabel={t('register.saveAndContinue')}
-          onSaved={() => navigate('/register/review')}
+          onSaved={toReview}
         />
       )}
       {hours.data && hours.data.days.length > 0 && (
-        <Link to="/register/review" className="text-center text-sm text-link underline">
+        <Link
+          to="/register/review"
+          className="flex min-h-12 items-center justify-center text-center text-sm text-link underline"
+          onClick={(e) => {
+            if (!fromReview) return
+            e.preventDefault()
+            toReview()
+          }}
+        >
           {t('register.keepHours')}
         </Link>
       )}
@@ -1345,12 +1360,14 @@ function SalonReview() {
   const number = usePublicNumber()
   // A landline waits for our call, and she can still send; a mobile only needs its code. An older backend doesn't ask
   const numberOk = !number.data || !number.data.needsAnswer || number.data.waiting?.landline === true
-  const insideOk = !shop.category || inside.length >= INSIDE_MIN
+  // Not read is not "none": then nothing is said to be missing, and she can't send past it either
+  const insideOk = !shop.category || !photos.data || inside.length >= INSIDE_MIN
   // The first thing still to do, where it stands on this screen; null: it can be sent
   const missing =
     toFix.length > 0 ? 'to-fix-list' : failed.length > 0 ? 'not-up-list' : !insideOk || !readyForVisit(shop) ? 'review-photos' : services.data && offered === 0 ? 'review-services' : hours.data && open.length === 0 ? 'review-hours' : !numberOk ? 'review-number' : null
   // Lists still being read, or a photo on its way: nothing for her to do but wait
-  const notYet = !services.data || !hours.data || number.isPending || sending
+  const unread = [services, hours, photos, number].filter((q) => q.data === undefined)
+  const notYet = unread.length > 0 || sending
   const sentBackBefore = Boolean(shopAsk(shop)) || list.some((p) => p.state === 'SENT_BACK' || p.state === 'OK')
   const part = (p: string) => `/register/photos?part=${p}&from=review`
 
@@ -1468,7 +1485,7 @@ function SalonReview() {
         </div>
         <div className="mt-3">
           {group.data ? (
-            <GroupCard view={group.data} prices="/register/services" review />
+            <GroupCard view={group.data} prices="/register/services?from=review" review />
           ) : (
             group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />
           )}
@@ -1509,20 +1526,18 @@ function SalonReview() {
         {row(
           t('sign.rowServices'),
           !services.data ? (services.isError ? messageOf(services.error) : '…') : offered ? t('register.reviewServicesAdded', { count: offered }) : t('register.reviewServicesMissing'),
-          '/register/services',
+          '/register/services?from=review',
           'review-services',
         )}
         {row(
           t('sign.rowHours'),
           !hours.data ? (hours.isError ? messageOf(hours.error) : '…') : open.length ? weekLines(open, clock12).map((l) => <p key={l}>{l}</p>) : t('register.reviewHoursMissing'),
-          '/register/hours',
+          '/register/hours?from=review',
           'review-hours',
         )}
       </section>
-      {(services.isError || hours.isError) && !(services.data && hours.data) && (
-        <Button variant="secondary" onClick={() => void Promise.all([services.refetch(), hours.refetch()])}>
-          {t('common.retry')}
-        </Button>
+      {unread.some((q) => q.isError) && (
+        <ErrorState message={messageOf(unread.find((q) => q.isError)!.error)} onRetry={() => void Promise.all(unread.map((q) => q.refetch()))} />
       )}
       <section aria-label={t('sign.teamSees')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.teamSees')}</h3>

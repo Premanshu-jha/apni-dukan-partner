@@ -8,6 +8,7 @@ import { LINE_MAX, lineProblem, useMessageLines } from '../../api/whatsapp'
 import { Button, ErrorBanner, ErrorSupportLink, Page, Sheet, Spinner, TextArea, Chevron } from '../../components/ui'
 import { DESIGN, designName, lineText, linesFor, WITH_PHOTO, type DrawnName, type LineId } from '../../cards'
 import { useLanguage, useT } from '../../i18n'
+import { goBack } from '../../lib/nav'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { serviceName } from '../../lib/serviceName'
 import { useOnline } from '../../lib/useOnline'
@@ -519,7 +520,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
             onClick={() => {
               stop.current?.abort()
               dropDraft(shop.id, kind)
-              navigate('/salon/cards')
+              goBack(navigate, '/salon/cards')
             }}
           >
             <span className="text-link">{t('cards.leave')}</span>

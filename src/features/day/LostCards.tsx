@@ -9,6 +9,7 @@ import { useT } from '../../i18n'
 import { timeIst } from '../../lib/ist'
 import { serviceName } from '../../lib/serviceName'
 import { useNow } from '../../lib/useNow'
+import { useFocusNext } from '../../lib/focus'
 import { lostKey, wantsAnswer } from './lostKeys'
 
 /** What became of a tap here, until the server's own state says it. */
@@ -16,7 +17,8 @@ type Tried = { sending: CantFindAnswer } | { failed: true } | { first: CantFindA
 
 /**
  * "Kiran can't find your salon", at the top of Today: a customer stands outside, so one tap answers. The server decides every state;
- * the first answer counts, whoever gives it. Several at once: the one waiting longest first, and only its button is orange.
+ * the first answer counts, whoever gives it. Several at once: those still waiting first, the longest wait on top, and only its button
+ * is orange; what is answered stands under them.
  */
 export function LostCards({ cards, date, barberOf, onOpen, onPutAway }: { cards: CantFindCard[]; date: string; /** Who the booking is with */ barberOf: (id: string) => string | null; onOpen: (id: string) => void; onPutAway: (c: CantFindCard) => void }) {
   const t = useT()
@@ -24,7 +26,10 @@ export function LostCards({ cards, date, barberOf, onOpen, onPutAway }: { cards:
   const [tried, setTried] = useState<Record<string, Tried | undefined>>({})
   /** Tapped, but the booking wasn't as it was any more: the card is gone, so it is said in its place. */
   const [changed, setChanged] = useState<CantFindCard[]>([])
-  const oldest = cards.find((c) => wantsAnswer(c) && !(tried[lostKey(c)] && 'first' in tried[lostKey(c)]!))
+  const focusNext = useFocusNext()
+  const waits = (c: CantFindCard) => wantsAnswer(c) && !(tried[lostKey(c)] && 'first' in tried[lostKey(c)]!)
+  const inOrder = [...cards.filter(waits), ...cards.filter((c) => !waits(c))]
+  const oldest = inOrder.find(waits)
 
   // The kept time ends: what it is then is the server's to say
   const next = cards.map((c) => Date.parse(c.keptUntil)).filter((at) => at > Date.now()).sort((a, b) => a - b)[0]
@@ -39,6 +44,8 @@ export function LostCards({ cards, date, barberOf, onOpen, onPutAway }: { cards:
     const mine = tried[key]
     if (mine && 'sending' in mine) return
     setTried((m) => ({ ...m, [key]: { sending: a } }))
+    // Its buttons go: "Kiran knows." is where she goes on, or whatever else became of it
+    focusNext(`lost ${key}`)
     const put = (cards: (old: CantFindCard[]) => CantFindCard[]) =>
       qc.setQueryData<DayView>(salonKeys.day(date), (old) => (old ? { ...old, cantFind: cards(old.cantFind ?? []) } : old))
     try {
@@ -70,11 +77,13 @@ export function LostCards({ cards, date, barberOf, onOpen, onPutAway }: { cards:
   return (
     <>
       {changed.map((c) => (
-        <Note key={lostKey(c)} tone="warn" icon="warn">
-          {t('lost.changed', { name: c.customerName })}
-        </Note>
+        <div key={lostKey(c)} id={`lost ${lostKey(c)}`} tabIndex={-1} className="rounded-xl outline-none">
+          <Note tone="warn" icon="warn">
+            {t('lost.changed', { name: c.customerName })}
+          </Note>
+        </div>
       ))}
-      {cards.map((c) => (
+      {inOrder.map((c) => (
         <LostCard
           key={lostKey(c)}
           card={c}
@@ -94,6 +103,7 @@ function LostCard({ card: c, tried, main, barber, onAnswer, onOpen, onPutAway }:
   const t = useT()
   const name = c.customerName
   const phone = c.canCall ? c.customerPhone : null
+  const id = `lost ${lostKey(c)}`
   const see = <TextButton onClick={onOpen}>{t('lost.seeBooking')}</TextButton>
   /** `onClick`: it is an answer too, and as tall as the other one */
   const call = (words: string, onClick?: () => void) =>
@@ -106,7 +116,7 @@ function LostCard({ card: c, tried, main, barber, onAnswer, onOpen, onPutAway }:
 
   if (c.state === 'NOBODY_ANSWERED') {
     return (
-      <Box tone="warn" icon="clock" title={t('lost.nobody', { name, time: timeIst(c.sentAt) })} sub={c.countsAsMissed ? null : t('lost.notCounted', { name })}>
+      <Box id={id} tone="warn" icon="clock" title={t('lost.nobody', { name, time: timeIst(c.sentAt) })} sub={c.countsAsMissed ? null : t('lost.notCounted', { name })}>
         {call(t('lost.call', { name }))}
         <TextButton className="-my-2 self-start" onClick={onPutAway}>
           {t('common.close')}
@@ -122,14 +132,14 @@ function LostCard({ card: c, tried, main, barber, onAnswer, onOpen, onPutAway }:
     // Answered by the same person on another phone: his own answer, not somebody else's
     if (c.answeredByMe && !wantsAnswer(c)) {
       return (
-        <Box tone="good" icon="check" title={t('lost.knows', { name })} sub={t(calls ? 'lost.youCall' : 'lost.youGoing')}>
+        <Box id={id} tone="good" icon="check" title={t('lost.knows', { name })} sub={t(calls ? 'lost.youCall' : 'lost.youGoing')}>
           {calls && call(t('lost.call', { name }))}
           <div className="-my-2">{see}</div>
         </Box>
       )
     }
     return (
-      <Box tone="good" icon={calls && !first ? 'phone' : 'you'} title={first ? t('lost.firstAnswer', { who }) : other} sub={first ? other : t('lost.knows', { name })}>
+      <Box id={id} tone="good" icon={calls && !first ? 'phone' : 'you'} title={first ? t('lost.firstAnswer', { who }) : other} sub={first ? other : t('lost.knows', { name })}>
         <div className="-my-2">{see}</div>
       </Box>
     )
@@ -138,10 +148,10 @@ function LostCard({ card: c, tried, main, barber, onAnswer, onOpen, onPutAway }:
 }
 
 /** Answered, or nobody did: what it is, and what is left to do. */
-function Box({ tone, icon, title, sub, children }: { tone: 'good' | 'warn'; icon: LineIconName; title: string; sub: string | null; children: ReactNode }) {
+function Box({ id, tone, icon, title, sub, children }: { id: string; tone: 'good' | 'warn'; icon: LineIconName; title: string; sub: string | null; children: ReactNode }) {
   return (
     <section aria-label={title} className={`flex flex-col gap-3 rounded-3xl border p-4 ${tone === 'good' ? 'border-good/60 bg-good/10' : 'border-warn/70 bg-surface'}`}>
-      <div role="status" className={`flex gap-3.5 ${tone === 'good' ? 'items-center' : 'items-start'}`}>
+      <div id={id} tabIndex={-1} role="status" className={`flex gap-3.5 outline-none ${tone === 'good' ? 'items-center' : 'items-start'}`}>
         <span aria-hidden className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-brand-ink ${tone === 'good' ? 'bg-good' : 'bg-warn'}`}>
           <LineIcon name={icon} size={26} />
         </span>

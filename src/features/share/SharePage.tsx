@@ -94,6 +94,12 @@ function Live() {
     if (showing) markShown()
   }, [showing, markShown])
   const from = (location.state as { from?: unknown } | null)?.from
+  // Closed, however it was: back to the button it came from
+  const wasShowing = useRef(showing)
+  useEffect(() => {
+    if (wasShowing.current && !showing) document.getElementById('show-qr')?.focus({ preventScroll: true })
+    wasShowing.current = showing
+  }, [showing])
   return (
     <>
       <WhatCustomersSee />
@@ -109,7 +115,7 @@ function Live() {
           </div>
         </div>
         {/* Its own step in the history, so the phone's Back closes it */}
-        <Button className="min-h-14 text-lg!" onClick={() => navigate('/salon/share?qr=1', { state: { from, here: true } })}>
+        <Button id="show-qr" className="min-h-14 text-lg!" onClick={() => navigate('/salon/share?qr=1', { state: { from, here: true } })}>
           <LineIcon name="qr" />
           {t('share.showQr')}
         </Button>
@@ -329,6 +335,12 @@ function PosterCard({ link, salon, area }: { link: string; salon: string; area: 
   const [attempt, setAttempt] = useState(0)
   // Tapped: the whole poster, as wide as the phone; any tap or Escape closes it
   const [big, setBig] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
+  const wasBig = useRef(false)
+  useEffect(() => {
+    if (wasBig.current && !big) opener.current?.focus({ preventScroll: true })
+    wasBig.current = big
+  }, [big])
   useEffect(() => {
     if (!big) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setBig(false)
@@ -371,7 +383,7 @@ function PosterCard({ link, salon, area }: { link: string; salon: string; area: 
       {/* A word too long to stand beside the picture (Tamil, large text) takes them all under it: never past the edge */}
       <div className="flex flex-wrap gap-4">
         {typeof drawn === 'object' ? (
-          <button type="button" aria-label={alt} onClick={() => setBig(true)} className="shrink-0 self-start rounded-lg">
+          <button ref={opener} type="button" aria-label={alt} onClick={() => setBig(true)} className="shrink-0 self-start rounded-lg">
             <img src={drawn.url} alt={alt} className="w-32 rounded-lg" />
           </button>
         ) : (

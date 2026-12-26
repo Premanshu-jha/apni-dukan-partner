@@ -6,6 +6,7 @@ import { salonKeys, setupApi, useCatalog, useServices } from '../../api/salon'
 import type { CatalogService, ServiceItem } from '../../api/types'
 import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { t, useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { duration, rupees } from '../../lib/money'
 import { checkService, comeBackText, IconPicker, pickedIcon, serviceIn, ServiceSheet, type ServiceForm } from '../setup/Services'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
@@ -135,6 +136,9 @@ export function RegisterServices() {
 
   // ?edit=<service>: from "Give Haircut one fixed price" on Check and send; once, then out of the address
   const [params, setParams] = useSearchParams()
+  // From "Change" on Check and send: saved, she is there again, not led through the hours
+  const fromReview = params.get('from') === 'review'
+  const goOn = () => (fromReview ? backTo(navigate, '/register/review') : navigate('/register/hours'))
   const { state } = useLocation()
   const asked = params.get('edit')
   const saved = services.data
@@ -175,7 +179,7 @@ export function RegisterServices() {
     setTouched(true)
     setError(null)
     if (ticked.length === 0) {
-      if (have.length > 0) navigate('/register/hours')
+      if (have.length > 0) goOn()
       else setError(t('register.tickAtLeastOne'))
       return
     }
@@ -187,7 +191,7 @@ export function RegisterServices() {
       setRows(null)
       setTouched(false)
       await readAgain()
-      navigate('/register/hours')
+      goOn()
     } catch (e) {
       const under = underHalfOf(e, '')
       const row = under ? ticked[under.index] : undefined
@@ -330,7 +334,7 @@ export function RegisterServices() {
         />
       ) : (
       <Button busy={busy} onClick={() => save()}>
-        {ticked.length ? t('register.saveServices', { count: ticked.length }) : t('common.continue')}
+        {ticked.length ? t('register.saveServices', { count: ticked.length }) : t(fromReview ? 'register.backToReview' : 'common.continue')}
       </Button>
       )}
       {editing && <ServiceSheet service={services.data.find((x) => x.id === editing.id) ?? editing} onClose={() => setEditing(null)} />}

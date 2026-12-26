@@ -24,7 +24,7 @@ export function useApprovedNews(): [boolean, () => void] {
  * While nobody can book yet (no services, nobody to do them, no hours), the missing step is the button instead: a customer who
  * scans the code now could book nothing. That button doesn't close the card: once the step is done, the code is next.
  */
-export function ApprovedCard({ onDone }: { onDone: () => void }) {
+export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void; /** "Later": the card goes and she stays here */ onLater?: () => void }) {
   const t = useT()
   const shop = useShop()
   const navigate = useNavigate()
@@ -64,7 +64,7 @@ export function ApprovedCard({ onDone }: { onDone: () => void }) {
           </Button>
         </>
       )}
-      <TextButton className="-my-2 self-center" onClick={onDone}>
+      <TextButton className="-my-2 self-center" onClick={onLater}>
         {t('sign.laterButton')}
       </TextButton>
     </section>

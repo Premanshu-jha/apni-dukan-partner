@@ -11,6 +11,7 @@ import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
 import { useSession } from '../../store/session'
 import { signOutHere } from './signOut'
 import { useT } from '../../i18n'
+import { goBack } from '../../lib/nav'
 
 /**
  * Delete account, for helpers, barbers and anyone without a shop (e.g. after closing theirs): a code by SMS to their own phone, then delete. The backend refuses an
@@ -80,7 +81,7 @@ export function DeleteAccount() {
         <Link to="/shop/close" className="flex min-h-12 items-center justify-center rounded-xl border border-line text-bad">
           {t('profile.closeShop', { name: shop.name })}
         </Link>
-        <Button variant="secondary" onClick={() => navigate(back)}>
+        <Button variant="secondary" onClick={() => goBack(navigate, back)}>
           {t('common.back')}
         </Button>
       </Page>
@@ -105,7 +106,7 @@ export function DeleteAccount() {
         </div>
       )}
       {error && <Banner tone="bad">{error}</Banner>}
-      <Button variant="secondary" onClick={() => navigate(back)}>
+      <Button variant="secondary" onClick={() => goBack(navigate, back)}>
         {t('profile.keepMyAccount')}
       </Button>
     </Page>

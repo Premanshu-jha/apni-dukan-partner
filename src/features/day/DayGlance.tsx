@@ -148,7 +148,7 @@ export function AlertsLine({ main = false, onOff }: { main?: boolean; onOff?: (o
     }
   }
   const words = (
-    <p className={`flex min-w-0 flex-[1_1_9rem] items-center gap-3 leading-snug font-semibold ${main ? '' : 'text-sm'}`}>
+    <p className={`flex min-w-0 items-center gap-3 leading-snug font-semibold ${main ? '' : 'flex-[1_1_9rem] text-sm'}`}>
       <span className="shrink-0 text-warn">
         <LineIcon name="bell" />
       </span>

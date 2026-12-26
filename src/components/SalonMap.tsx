@@ -13,10 +13,10 @@ export function SalonMap({ lat, lng }: { lat: number; lng: number }) {
 }
 
 /** In the map's place: never an empty box. */
-export function NoMap({ onRetry, children }: { onRetry: (() => void) | null; children: React.ReactNode }) {
+export function NoMap({ id, onRetry, children }: { id?: string; onRetry: (() => void) | null; children: React.ReactNode }) {
   const t = useT()
   return (
-    <div role="status" className="rounded-xl border border-line bg-raised px-3 py-2.5 text-[0.9375rem] leading-snug">
+    <div id={id} tabIndex={id ? -1 : undefined} role="status" className="outline-none rounded-xl border border-line bg-raised px-3 py-2.5 text-[0.9375rem] leading-snug">
       {onRetry && <p>{t('ui.mapFailed')}</p>}
       <p>{children}</p>
       {onRetry && (

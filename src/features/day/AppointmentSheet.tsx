@@ -152,12 +152,17 @@ export function AppointmentSheet({
     }
   }
 
-  // Each step of the sheet replaces the button that had focus: put focus on the new step's first control.
+  // Each step of the sheet replaces the button that had focus: put focus on the new step's first control. Not when it opens: the
+  // customer's name has it then (as in every sheet), so a stray Enter neither calls nor starts anything.
   const body = useRef<HTMLDivElement>(null)
+  const at = `${mode} ${giving?.to.staffId ?? ''} ${giving?.ask ?? ''}`
+  const stepBefore = useRef(at)
   useEffect(() => {
-    const at = body.current
-    ;(at?.querySelector<HTMLElement>('[data-first]') ?? at?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]'))?.focus()
-  }, [mode, giving])
+    if (stepBefore.current === at) return
+    stepBefore.current = at
+    const step = body.current
+    ;(step?.querySelector<HTMLElement>('[data-first]') ?? step?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]'))?.focus()
+  }, [at])
 
   const total = totalPaise(a)
   const booking = a.kind === 'BOOKING'

@@ -7,6 +7,7 @@ import type { PhotoKind, Shop, ShopPhoto } from '../../api/types'
 import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../components/LiveCamera'
 import { Banner, Button, Card, ErrorState, Page, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { useSession } from '../../store/session'
 import { INSIDE_MAX, INSIDE_MIN } from './insidePhotos'
@@ -104,7 +105,7 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
   function go(p: Part | 'next') {
     const at = PARTS.indexOf(part)
     if (p === 'next') {
-      if (fromReview) return navigate('/register/review')
+      if (fromReview) return backTo(navigate, '/register/review')
       if (at === PARTS.length - 1) return navigate('/register/services')
       p = PARTS[at + 1]
     }
