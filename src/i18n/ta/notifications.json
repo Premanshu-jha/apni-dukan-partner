@@ -60,5 +60,6 @@
   "typeSALON_LEAVE_LAPSED": "லீவு கோரிக்கைக்குப் பதில் வரவில்லை",
   "typeSUBSCRIPTION_NEW_PLANS": "புதிய பிளான்கள்",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest உங்கள் AutoPay-ஐ நிறுத்தியது",
-  "typeSHOP_LEVEL_CHANGED": "உங்கள் சலூனின் லெவல் மாறியது"
+  "typeSHOP_LEVEL_CHANGED": "உங்கள் சலூனின் லெவல் மாறியது",
+  "typeSALON_CANT_FIND": "ஒரு கஸ்டமரால் உங்கள் சலூனைக் கண்டுபிடிக்க முடியவில்லை"
 }

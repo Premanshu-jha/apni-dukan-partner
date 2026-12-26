@@ -60,5 +60,6 @@
   "typeSALON_LEAVE_LAPSED": "ರಜೆ ರಿಕ್ವೆಸ್ಟ್‌ಗೆ ಉತ್ತರ ಬಂದಿಲ್ಲ",
   "typeSUBSCRIPTION_NEW_PLANS": "ಹೊಸ ಪ್ಲಾನ್‌ಗಳು",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "Clozest ನಿಮ್ಮ AutoPay ನಿಲ್ಲಿಸಿದೆ",
-  "typeSHOP_LEVEL_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಬದಲಾಗಿದೆ"
+  "typeSHOP_LEVEL_CHANGED": "ನಿಮ್ಮ ಸಲೂನ್‌ನ ಲೆವೆಲ್ ಬದಲಾಗಿದೆ",
+  "typeSALON_CANT_FIND": "ಒಬ್ಬ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಸಲೂನ್ ಸಿಗುತ್ತಿಲ್ಲ"
 }

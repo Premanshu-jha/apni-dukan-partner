@@ -1,0 +1,23 @@
+{
+  "title": "{name} can't find your salon.",
+  "kept": "The time is kept until {time}.",
+  "comingOut": "I'm coming out",
+  "willCall": "I'll call {name}",
+  "seeBooking": "See booking",
+  "knows": "{name} knows.",
+  "youGoing": "You're going out.",
+  "youCall": "You said you'll call.",
+  "otherGoing": "{who} is going out.",
+  "otherCalling": "{who} will call {name}.",
+  "firstAnswer": "{who} answered first.",
+  "nobody": "{name} sent a message at {time} and nobody answered.",
+  "notCounted": "We didn't count this as missed for {name}.",
+  "call": "Call {name}",
+  "notSent": "Not sent. Try again, or call {name}.",
+  "notSentBarber": "Not sent. Try again.",
+  "noShowFree": "Their time is freed. It isn't counted as missed, because nobody answered their message.",
+  "wasKept": "The time was kept until {time}.",
+  "someone": "Someone else",
+  "changed": "{name}'s booking has changed meanwhile, so your answer wasn't sent.",
+  "over": "That message is over. The visit started, was moved or cancelled, or its time has passed."
+}

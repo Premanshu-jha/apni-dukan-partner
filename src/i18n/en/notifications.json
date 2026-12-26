@@ -60,5 +60,6 @@
   "typeSALON_LEAVE_LAPSED": "Leave request not answered",
   "typeSUBSCRIPTION_NEW_PLANS": "New plans",
   "typeSUBSCRIPTION_STOPPED_CLOZEST": "AutoPay stopped by Clozest",
-  "typeSHOP_LEVEL_CHANGED": "Your salon's level changed"
+  "typeSHOP_LEVEL_CHANGED": "Your salon's level changed",
+  "typeSALON_CANT_FIND": "A customer can't find your salon"
 }
