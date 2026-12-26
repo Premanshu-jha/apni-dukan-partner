@@ -38,7 +38,7 @@ Written for the brand reviewer's last look (27 December), in all five languages:
 
 `setup.womanEnded` is said after “Somebody else” too, who may be a man: so it asks “A woman?” first.
 
-Written after Padma's last walk (27 December), in all five languages:
+Written after Padma's last walk (27 December), in all five languages. **Read by her in the fifth round, put in by script; a native speaker still to come:**
 
 | Key | English |
 |---|---|
@@ -59,16 +59,30 @@ Written after Padma's last walk (27 December), in all five languages:
 | `howto.replaceStaffQ` | Someone left and a new person came: what do I do? |
 | `howto.replaceStaffA` | {salon} tab › “{barbers}”: tap the name of the one who left, then “{remove}”. Then tap “{add}” for the new person. Coming bookings must first be given to someone else or cancelled. |
 | `howto.noBookingsQ` | No bookings yet. Is something wrong? |
-| `howto.noBookingsA` | The first bookings can take a few days. Send your link to your regular customers and put up your poster: {salon} tab › “{share}”. If something stops bookings, {today} says so. |
-| `howto.noBookingsSoonA` | Customers can't book yet: that opens with our Android app. They can already see your prices and free times. Send them your link: {salon} tab › “{share}”. (until our customers' app is on Google Play) |
+| `howto.noBookingsA` | The first bookings can take time. Send your link to your regular customers and put up your poster: {salon} tab › “{share}”. If something stops bookings, {today} says so. |
+| `howto.noBookingsSoonA` | Customers can book once our Android app is out. Once you are approved, they see your prices and free times. Send them your link: {salon} tab › “{share}”. (until our customers' app is on Google Play) |
 | `howto.whoPaysMeQ` | Do I get my money from Clozest? |
 | `howto.whoPaysMeA` | No. Customers pay you, at the salon. They book on Clozest for free and pay nothing to Clozest. |
 | `howto.notPayingQ` | What if I don't pay when the free days are over? |
-| `howto.notPayingA` | You have 3 more days to pay. After that, customers can't find your salon and it takes no new online bookings until you pay. Bookings already made stay, and nothing is deleted. |
+| `howto.notPayingA` | You have 3 more days to pay. After that, customers can't find your salon and it takes no new online bookings until you pay. Bookings already made and your data stay. |
 | `howto.mustProQ` | Must I pay for Clozest Pro? |
 | `howto.mustProA` | No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings. |
 
 The seven `setup.sameNo…` lines take the place of `setup.sameNoSub`: a list, only what holds for that person, and it must fit a man and a woman (no “her”). `{bestAt}` is `barber.bestAt`. `howto.whoPaysMeA`, `notPayingA`, `mustProA`, `whyHalfA` and `whenApprovedA` say only what Terms, Refunds, About and the loyalty terms say: Pooja should see them.
+
+## Cut by script from words she has read (27 December, last small round)
+
+No word is new: each is an answer or a line without the sentence that isn't true for that salon, or not yet. Hear once whether they stand well alone.
+
+| Key | What was cut |
+|---|---|
+| `howto.whenApprovedAgainA` | `whenApprovedA` without the free days: a salon that was approved before |
+| `howto.whyHalfLaterA` | the first half of `whyHalfA`, then `loyalty.afterPro`: a salon without Pro |
+| `howto.shareSoonA`, `howto.regAfterSoonA` | without “can book”: until our customers' app is on Google Play |
+| `day.setupIntroWaitingSoon`, `day.setupReadyWaitingSoon` | the same |
+| `offers.msgPublishedSoon`, `sign.sendHintSoon`, `register.ownSalonBodySoon` | the same |
+
+For a native speaker (her fifth round): ta “டேட்டா” in `notPayingA`, “கொஞ்ச காலம்” in `noBookingsA`; hi, kn (te, mr) the name the salon had for you in `profile.deleteWarningWithShop`; hi “मुफ़्त” in `setup.sameNoTold`.
 
 ## Read by her in the fourth round, put in by script
 

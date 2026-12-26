@@ -948,6 +948,15 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the last small round before everything is joined (27 December 2026; only the app, no server change)
+
+- **A sheet takes no tap in its first half second** (`Scrim` in `components/ui.tsx`, so every sheet). It opens under the finger, and the second half of a double tap on "Save name" answered "Is this still the same person?" by itself. A tap that comes too soon lights up the sheet's edge. The keyboard and screen readers count at once. In the browser tests the hand waits for it (`page` in `e2e/helpers.ts`).
+- **"This can't be undone"** stands right over "Somebody else", so whoever can tap it has read it.
+- **A save without internet** on a person's page: the name stays, with "Try again"; a list that can't be read again no longer takes the page away.
+- **Help answers for the salon that asks** (`forThisSalon` in `help/howto.ts`): waiting again after a suspension: no free days; without Pro: no Loyalty that isn't there; in the three days to pay or hidden: Subscription's own sentence. Help reads the subscription for this.
+- **Until our customers' app is on Google Play** (`VITE_CUSTOMER_APP_ON_PLAY`) nothing says that customers can book now or right after the approval: the first tip, "Your salon is ready", a published offer, sign-up, the third step while waiting, two answers.
+- **Titles in the top bar are whole** in Telugu, Kannada, Tamil, Hindi and Marathi (`.page-title` in `index.css`), and so is the folded tip. The bar is as high as before.
+
 ### Unreleased — Padma's last walk (27 December 2026; the backend goes live first, `9f7b3183` or later)
 
 - **The day of approval says what loyalty gives** (`share/ApprovedCard.tsx`): the server's rule in one line, with "Change". The rule itself is as it was.
