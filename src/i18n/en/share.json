@@ -50,7 +50,7 @@
   "iphone": "can see your prices and free times, but can't book yet.",
   "posterBook": "Book in the Clozest app on Android",
   "google": "Put your link on Google",
-  "googleSub": "Free. People who search for you can see your free times.",
+  "googleSub": "Free. Google checks it before it shows.",
   "qrLabel": "QR code of {salon}",
   "qrFailed": "Couldn't make the QR code on this phone. Send your link instead.",
   "notLiveTitle": "Your salon isn't live yet",
