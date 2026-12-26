@@ -1,0 +1,20 @@
+{
+  "question": "Which number can customers call?",
+  "explain": "Everyone can see it on your salon's page, before booking. It can be different from the one you sign in with.",
+  "same": "The one you sign in with",
+  "another": "Another number",
+  "anotherLabel": "The number customers can call",
+  "sendCode": "Send a code to this number",
+  "codeSent": "We sent a code to {phone}.",
+  "confirmed": "Confirmed",
+  "wrongCode": "That code isn't right. Check the SMS and try again.",
+  "tooMany": "We've sent too many codes. Try again at {time}, or use the number you sign in with for now. You can change it later.",
+  "offline": "You're offline. Your number is still here: try again when you're online.",
+  "need": "Customers need a number to call.",
+  "landline": "We'll call this number once to check it. You can still send your salon to us for checking.",
+  "oldShows": "Customers still see {phone} until the new number is confirmed.",
+  "changed": "Saved. Customers see {phone} now.",
+  "choose": "Choose the number",
+  "agreePoint": "Your salon's page shows a phone number customers can call. You choose which one, after you agree.",
+  "title": "Number to call"
+}

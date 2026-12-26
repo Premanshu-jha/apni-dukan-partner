@@ -25,6 +25,7 @@ const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',
  * Anything else the same as English is an English text left untranslated (Deepak's review: about 15 slipped through).
  */
 const SAME_AS_ENGLISH = new Set([
+  'page.ac', // AC: said and written so in every language
   'about.contactCin', // "CIN": the company's identity number's name
   'auth.brandName', 'auth.brandPartner', 'register.appName', // the app's name
   'plans.start', 'plans.grow', 'plans.pro', // the plans' names (Clozest Start, Grow, Pro)
@@ -140,7 +141,7 @@ describe('languages', () => {
           // with a Telugu-script name ("పార్లర్"+"లో" becomes ర్లో); with the ZWNJ it reads right after Latin and Telugu names (Lakshmi)
           if (lang === 'te' && m[0].endsWith('\u200c')) continue
           // An ordinal ending belongs to its number: "6वीं", "6ನೇ", "6వ", "6व्या", never "6 वीं"
-          if (/^\{(every|count)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
+          if (/^\{(every|count|n)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
           glued.push(`${lang}/${f}: ${m[0]}`)
         }
       }
