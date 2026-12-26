@@ -46,7 +46,8 @@ export function StaffDetail() {
   // A name, phone, services or hours changed and not saved: Back and Help ask first
   const [unsaved, report] = useUnsavedParts()
   if (staff.isPending) return <Loading />
-  if (staff.isError) return <ErrorState message={messageOf(staff.error)} onRetry={() => staff.refetch()} />
+  // Only without any list: one that can't be read again (no internet right after a save) never takes the page, and what was typed, away
+  if (!staff.data) return <ErrorState message={messageOf(staff.error)} onRetry={() => staff.refetch()} />
   const s = staff.data.find((x) => x.id === id)
   if (!s) {
     return (
@@ -90,6 +91,8 @@ function useSaver() {
   const after = useAfterChange()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The last change got no answer (no internet): the same again may well work */
+  const [noAnswer, setNoAnswer] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
@@ -104,6 +107,7 @@ function useSaver() {
       setSaved(message)
     } catch (e) {
       leftSalon(e)
+      setNoAnswer(isApiError(e, 'NETWORK'))
       const own = refused?.(e) ?? null
       setError(own === false ? null : (own ?? (isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))))
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
@@ -115,7 +119,7 @@ function useSaver() {
       await after()
     }
   }
-  return { busy, error, saved, inTheWay, run }
+  return { busy, error, noAnswer, saved, inTheWay, run }
 }
 
 /** The bookings a change would strand, each a link that opens it on its day's board (to give to another barber or cancel). */
@@ -198,7 +202,9 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const [name, setName] = useState(s.name)
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const { busy, error, saved, run } = useSaver()
+  const { busy, error, noAnswer, saved, run } = useSaver()
+  /** What the error below is about: the name, or "Working here" */
+  const [triedName, setTriedName] = useState(false)
   const changed = name.trim() !== s.name
   const [asking, setAsking] = useState(false)
   /** The name customers don't see "Woman" under any more */
@@ -222,6 +228,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const saveName = async (samePerson?: boolean) => {
     setEnded(null)
     setToInvite(null)
+    setTriedName(true)
     // The question became due since this screen was read (a booking by name came in): nothing was saved, and it is asked now.
     // Only for a save without an answer, so it can't go round
     const due = (e: unknown) => samePerson === undefined && isApiError(e, 'SAME_PERSON_NEEDED')
@@ -256,18 +263,25 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
       },
     )
     if (ask) setAsking(true)
+    return ask
   }
   const answer = async (samePerson: boolean) => {
     setAsking(false)
     await saveName(samePerson)
     setAnswered(true)
   }
+  const save = () => (s.askSamePerson && another ? setAsking(true) : void saveName())
+  /** "Try again" goes with its error: what comes of it has the focus, as after the question */
+  const again = async () => {
+    if (s.askSamePerson && another) return setAsking(true)
+    if (!(await saveName())) setAnswered(true)
+  }
   useReportUnsaved(onDirty, 'name', edit && changed)
   return (
     <Card className="flex flex-col gap-3">
       <Field id="staff-edit-name" label={t('setup.barberName')} value={name} maxLength={60} disabled={!edit} onChange={(e) => setName(e.target.value)} />
       {edit && changed && (
-        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={() => (s.askSamePerson && another ? setAsking(true) : void saveName())}>
+        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={save}>
           {t('setup.saveName')}
         </Button>
       )}
@@ -280,11 +294,11 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           label={t('setup.workingHere')}
           checked={s.active}
           disabled={!edit || busy}
-          onChange={(on) => { setEnded(null); setToInvite(null); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
+          onChange={(on) => { setEnded(null); setToInvite(null); setTriedName(false); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
         />
       </div>
       <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
-        {error && <ErrorBanner message={error} />}
+        {error && <ErrorBanner message={error} onRetry={noAnswer && triedName && changed && !busy ? () => void again() : undefined} />}
         {saved && !error && <Banner tone="good">{saved}</Banner>}
         {ended && !error && (
           <>
@@ -311,7 +325,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
  * Another name where the server says it matters who it is (`askSamePerson`, or 409 SAME_PERSON_NEEDED): corrected, or another
  * person? Asked before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
  * Under "Somebody else" stands everything that then happens, for this profile: a man's never speaks of "Woman", and the sign-in only
- * when there is one.
+ * when there is one. That it can't be undone stands right over the button: whatever the text size, whoever can tap it has it in sight.
  */
 function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolean; name: string; onAnswer: (same: boolean) => void; onClose: () => void }) {
   const t = useT()
@@ -332,16 +346,21 @@ function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolea
         <Button variant="secondary" className="font-semibold" onClick={() => onAnswer(true)}>
           {t('setup.sameYes')}
         </Button>
-        <Button variant="secondary" className="font-semibold" aria-describedby="same-no" onClick={() => onAnswer(false)}>
-          {t('setup.sameNo')}
-        </Button>
-        <div id="same-no" className="-mt-1 flex flex-col gap-2 leading-snug">
-          <ul className="ml-5 flex list-disc flex-col gap-1 break-words text-muted">
+        <div className="flex flex-col gap-2 rounded-2xl border border-edge p-3 leading-snug">
+          <p id="same-undo" className="flex items-center gap-2 font-semibold">
+            <span className="shrink-0 text-warn">
+              <LineIcon name="warn" size={20} />
+            </span>
+            <span className="min-w-0 break-words">{t('setup.sameNoUndo')}</span>
+          </p>
+          <Button variant="secondary" className="font-semibold" aria-describedby="same-undo same-no" onClick={() => onAnswer(false)}>
+            {t('setup.sameNo')}
+          </Button>
+          <ul id="same-no" className="ml-5 flex list-disc flex-col gap-1 break-words text-muted">
             {happens.map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ul>
-          <p className="font-semibold">{t('setup.sameNoUndo')}</p>
         </div>
       </div>
     </Sheet>
