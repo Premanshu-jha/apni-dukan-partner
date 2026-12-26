@@ -26,7 +26,7 @@ Drawn by Riya (product designer), 26 Dec 2026, on partner `191627f5`. For the de
 - **SVG only.** Still typed in today's app, please draw: `←` and `›` in `ui.tsx`, `‹ ›` on Today, `✓ ○` in the checklist.
 - **Sizes:** in rem. Buttons 48 high (the main one of a screen 56), radius 12; cards radius 16 to 24, padding 16; page margin 16; between parts 16. Titles in the top bar: one line with "…".
 - **Telugu and Hindi:** nothing under 13 px; small text 15 px. Two buttons side by side go under each other when either would wrap (`Pair`). Service tiles go to 2 across when a word doesn't fit (`useWholeWords`, as today).
-- **Text at 130%:** checked on 12 screens in English and Telugu, and after the review again on 13 (a price that doesn't fit beside its service's name goes under it; no word is cut). Today's step pills in sign-up ("Detail/s") break there: widen them or show only the open step's name.
+- **Text at 130%:** checked on 12 screens in English and Telugu, and after the review again on 11 (a price that doesn't fit beside its service's name goes under it; no word is cut). Today's step pills in sign-up ("Detail/s") break there: widen them or show only the open step's name.
 - **Motion:** today's 150 ms colour change on press. New: the switch's knob 150 ms; an answered card fades in over 150 ms where the question stood; the next photo in P7d fades in over 150 ms. Nothing slides or bounces; off with reduced motion.
 - **Contrast** (measured): white on #1c63c4 5.8, link on the blue card's end 5.9, muted on surface 7.4, navy on orange 6.6, edge on the page 3.8.
 - **New icons, need the icon check:** QR, share and copy (both from the customer app), chevron.
