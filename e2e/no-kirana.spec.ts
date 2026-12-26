@@ -34,7 +34,7 @@ test('registration has no kirana choice: Start is for salons, and Register goes 
   await expect(page.getByText(/kirana|FSSAI/i)).toHaveCount(0)
   await page.getByRole('button', { name: "I'm at my salon. Let's start" }).click()
   await expect(page).toHaveURL(/\/register$/)
-  await expect(page.getByRole('heading', { name: 'Register your salon' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your salon', exact: true })).toBeVisible()
   await expect(page.getByLabel('Salon name')).toBeVisible()
   await expect(page.getByText(/Registering a/)).toHaveCount(0)
   await expect(page.getByLabel('GSTIN (optional)')).toHaveCount(0)

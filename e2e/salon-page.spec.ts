@@ -156,7 +156,7 @@ test.describe('what we stand for', () => {
     await expect(savedNow(page)).toBeVisible()
     api.page.refuseWords('OTHER_SALON')
     await page.reload()
-    await expect(row(page, 'What we stand for')).toContainText("We can't show this line: they name another salon. Your old line stays.")
+    await expect(row(page, 'What we stand for')).toContainText("We can't show your words: they name another salon. Your old line stays.")
     await row(page, 'What we stand for').click()
     const box = page.getByRole('textbox', { name: 'Your own line' })
     await expect(box).toHaveValue('Better than Lotus next door!')

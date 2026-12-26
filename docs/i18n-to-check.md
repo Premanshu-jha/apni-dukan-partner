@@ -50,7 +50,7 @@ By the developer, in all five languages. The other words of `page.*`, `work.*` a
 
 | Key | English |
 |---|---|
-| `page.refusedNew` | We can't show this line: {reason} |
+| `page.refusedNew` | We can't show your words: {reason} |
 | `page.womenStopped` | We took “Women staff” off your page. If this is a mistake, write to us. |
 | `page.offShort` | Women staff is off now, because {name} is switched off. |
 | `page.photosRefused` | {count} photo isn't used. See why. / {count} photos aren't used. See why. |

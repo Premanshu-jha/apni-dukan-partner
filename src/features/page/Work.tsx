@@ -18,6 +18,9 @@ import { HUB, Lead, NotSaved, ServiceTiles, Tick } from './parts'
 import { backAgain, forgetTrouble, rememberTrouble } from './workTrouble'
 import { useWorkBatch, useWorkDraft, useWorkJobs, workDraft, workOutbox, type WorkJob } from './workOutbox'
 import { explainCheck, photoRefused } from './words'
+import bob from './examples/bob.svg'
+import bun from './examples/bun.svg'
+import mehendi from './examples/mehendi.svg'
 
 const WORK = `${HUB}/work`
 const USABLE = ['image/jpeg', 'image/png']
@@ -186,6 +189,17 @@ function WorkList({ work, services, active, stale }: { work: WorkPhotos; service
       {empty ? (
         <>
           <Lead sub={t('work.leadSub')}>{t('work.lead')}</Lead>
+          {/* Drawn, no real person: hair and hands, no face */}
+          <div aria-hidden className="grid grid-cols-3 gap-2">
+            {[bun, mehendi, bob].map((src) => (
+              <span key={src} className="relative">
+                <img src={src} alt="" className="aspect-[3/4] w-full rounded-2xl object-cover" />
+                <span className="absolute -right-1 -bottom-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-bg bg-good text-brand-ink">
+                  <LineIcon name="check" size={16} />
+                </span>
+              </span>
+            ))}
+          </div>
           {!active.length && <Note icon="best">{t('page.servicesFirst')}</Note>}
           <Tip />
         </>

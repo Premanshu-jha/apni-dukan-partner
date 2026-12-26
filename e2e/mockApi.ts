@@ -2537,7 +2537,7 @@ export class MockApi {
     if (/^\/files\/[^/]+\/link$/.test(p)) {
       // A video plays from its own (fake R2) link; photos show the same little image
       const video = p.split('/')[2].startsWith('fv')
-      return ok(200, { url: video ? `${API}/video.mp4` : `${API}/blob.png`, expiresAt: minutesFromNow(5) })
+      return ok(200, { url: video ? `${API}/video.mp4` : (this.page.pictures.get(p.split('/')[2]) ?? `${API}/blob.png`), expiresAt: minutesFromNow(5) })
     }
 
     // ---------- the salon: every call needs a salon ----------

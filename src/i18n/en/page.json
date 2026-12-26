@@ -40,7 +40,7 @@
   "noLink": "Take out the link.",
   "noPrice": "Take out the price. Customers see your prices on your page.",
   "checking": "We're checking your words. It takes a moment.",
-  "refused": "We can't show this line: {reason} Your old line stays.",
+  "refused": "We can't show your words: {reason} Your old line stays.",
   "takeOff": "Take it off",
   "tapUpTo3": "Tap up to 3.",
   "takeOneOff": "Take one off first.",
@@ -68,7 +68,7 @@
   "example": "For example:",
   "pickReady": "Pick a ready line instead",
   "leaveBody": "What you changed here isn't saved yet.",
-  "refusedNew": "We can't show this line: {reason}",
+  "refusedNew": "We can't show your words: {reason}",
   "womenStopped": "We took “Women staff” off your page. If this is a mistake, write to us.",
   "offShort": "Women staff is off now, because {name} is switched off.",
   "photosRefused": {

@@ -734,7 +734,7 @@ export function RegisterDetails({
           ? t('register.requestAddressChange')
           : edit
             ? t(kirana ? 'register.shopDetailsTitleKirana' : 'register.salonDetailsTitle')
-            : t(kirana ? 'register.registerTitleShop' : 'register.registerTitle')
+            : t(kirana ? 'register.registerTitleShop' : 'sign.yourSalon')
       }
       leaveWarning={dirty ? UNSAVED : null}
     >
