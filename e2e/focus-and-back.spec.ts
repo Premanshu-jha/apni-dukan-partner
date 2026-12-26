@@ -48,16 +48,61 @@ test('waiting, at 360 x 640: the alerts box has no empty space, and its button s
   expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
 })
 
-test('two customers can\'t find the salon: once the first is answered, the one still waiting is on top, and the focus is on "Kiran knows."', async ({ page, context, api }) => {
+test('two customers can\'t find the salon: once the first is answered, the one still waiting is on top, with the focus; the last one answered: on what became of it', async ({ page, context, api }) => {
   await live(context, api)
   lost(api, 'Kiran', 5)
   lost(api, 'Arjun', 6)
   await page.goto('/salon/day')
   await page.getByRole('region', { name: "Kiran can't find your salon." }).getByRole('button', { name: "I'm coming out" }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Kiran knows.' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: "Arjun can't find your salon." })).toBeFocused()
   const names = await page.getByRole('main').locator('section').evaluateAll((all) => all.map((s) => s.getAttribute('aria-label')).filter(Boolean))
   expect(names.slice(0, 2)).toEqual(["Arjun can't find your salon.", 'Kiran knows.'])
+  await page.waitForTimeout(900)   // past what still counts as a second tap
+  await page.getByRole('region', { name: "Arjun can't find your salon." }).getByRole('button', { name: "I'm coming out" }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Arjun knows.' })).toBeFocused()
 })
+
+for (const [lang, size] of [['en', '100%'], ['te', '130%']] as const)
+  test(`${lang} at ${size}, three can't find the salon: after each answer the next one is in sight with the focus, and a quick second tap answers nobody else`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await context.addInitScript(([l, s]) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = s })
+    }, [lang, size])
+    await signedIn(context, api)
+    api.approvedSalon('OWNER', { category: 'UNISEX_SALON' })
+    const ids = [lost(api, 'Kiran', 5), lost(api, 'Arjun', 6), lost(api, 'Meena', 7)]
+    ids.forEach((id, i) => api.sendLost(id, { at: Date.now() - (3 - i) * 60_000 }))
+    await page.goto('/salon/day')
+    const first = page.locator('#lost')
+    await expect(first).toContainText('Kiran')
+    // The second tap of an impatient finger: on both answers of the next card, the moment it stands in the first one's place
+    const tapAgain = () => page.evaluate(() => {
+      const card = () => document.querySelector<HTMLElement>('#lost')
+      const was = card()!.dataset.lostWaits
+      const w = window as unknown as { tapped?: number }
+      w.tapped = 0
+      new MutationObserver((_, o) => {
+        if (!card() || card()!.dataset.lostWaits === was) return
+        o.disconnect()
+        for (const e of card()!.querySelectorAll<HTMLElement>('button, a[href^="tel:"]')) if (!/booking|బుకింగ్/i.test(e.textContent!)) { e.click(); w.tapped!++ }
+      }).observe(document.body, { childList: true, subtree: true, attributes: true })
+    })
+    for (const [who, next, left] of [['Kiran', 'Arjun', 2], ['Arjun', 'Meena', 1]] as const) {
+      await expect(first).toContainText(who)
+      await page.waitForTimeout(900)
+      await tapAgain()
+      await first.locator('button').first().click()
+      await expect(first).toContainText(next)
+      expect(await page.evaluate(() => (window as unknown as { tapped: number }).tapped)).toBe(2)
+      await expect(first.locator('h2')).toBeFocused()
+      const title = (await first.locator('h2').boundingBox())!
+      expect(title.y).toBeGreaterThanOrEqual(48)
+      expect(title.y + title.height).toBeLessThanOrEqual(640 - 60)
+      await page.waitForTimeout(400)
+      expect(ids.filter((id) => !api.lost.get(id)!.answer)).toHaveLength(left)
+    }
+  })
 
 test('a booking opens on the customer\'s name: Enter neither calls nor starts it; its steps still take the focus', async ({ page, context, api }) => {
   await live(context, api)
@@ -112,6 +157,30 @@ test('Our work: a photo closed, and one removed: the focus is on it, and then on
   await expect(page.getByText('1 of 12')).toBeFocused()
 })
 
+test('Our work: a hidden photo removed: the focus is on the count', async ({ page, context, api }) => {
+  await live(context, api)
+  api.page.photos = [['w1', 'ON', null], ['w2', 'HIDDEN', 'PERSON']].map(([id, state, hiddenFor]) => ({ id, fileId: `f${id}`, serviceId: 'v1', state, reason: null, hiddenFor, reply: null, repliedAt: null })) as never
+  await page.goto('/setup/page/work')
+  await page.getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByText('1 of 12')).toBeFocused()
+})
+
+test('the number saved: the focus is on what is said about it', async ({ page, context, api }) => {
+  await live(context, api)
+  Object.assign(api.page, { number: null, who: 'EVERYBODY' })
+  await page.goto('/setup/number')
+  await page.getByText('The one you sign in with', { exact: true }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('#number-said')).toBeFocused()
+  await expect(page.locator('#number-said')).toHaveText('Saved. Customers see +91 98480 12345 now.')
+  // A landline: nothing is "saved" yet, so the question has it, with our call under it
+  await page.getByText('Another number', { exact: true }).click()
+  await page.getByLabel('The number customers can call').fill('40 2345 6789')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('#public-number-title')).toBeFocused()
+})
+
 test.describe('the arrow does what the phone\'s Back does', () => {
   test('Today, your page, Our work: two arrows lead back to Today, and so does Back', async ({ page, context, api }) => {
     await live(context, api, { status: 'PENDING_VISIT' })
@@ -149,6 +218,19 @@ test.describe('the arrow does what the phone\'s Back does', () => {
     await expect(page).toHaveURL(/\/register\/hours$/)
   })
 
+  test('Check and send: "Change" address or number opens a screen with an arrow, back to it; in sign-up itself it has none', async ({ page, context, api }) => {
+    await signedIn(context, api)
+    api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+    await page.goto('/register/review')
+    await page.getByRole('link', { name: 'Change: Number customers can call' }).click()
+    await expect(page).toHaveURL(/\/register\?from=review/)
+    await arrow(page).click()
+    await expect(page).toHaveURL(/\/register\/review$/)
+    await page.goto('/register')
+    await expect(page.getByLabel('Salon name')).toBeVisible()
+    await expect(arrow(page)).toHaveCount(0)
+  })
+
   test('Check and send without an answer for the photos or the number: nothing is called missing, it can\'t be sent, and Try again reads them', async ({ page, context, api }) => {
     await signedIn(context, api)
     api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
@@ -178,25 +260,23 @@ const small = (page: Page) =>
       .map((e) => `${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`),
   )
 
-test('48 px to tap: every button and link that stands alone, on the screens she uses most', async ({ page, context, api }) => {
-  await live(context, api)
-  await page.setViewportSize({ width: 360, height: 740 })
-  lost(api, 'Kiran', 5)
-  const found: Record<string, string[]> = {}
-  const look = async (path: string) => {
-    await page.goto(path)
-    await expect(page.getByRole('main')).toBeVisible()
-    await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toHaveCount(0)
-    await page.waitForTimeout(400)
-    const them = await small(page)
-    if (them.length) found[path] = them
+test.describe('48 px to tap: every button and link that stands alone', () => {
+  // One test a screen: all of them in one ran close to its time limit on a slow machine
+  const LIVE = ['/salon/day', '/salon/bookings', '/setup', '/more', '/setup/services', '/setup/staff', '/setup/page', '/setup/page/work', '/setup/page/good-to-know', '/setup/page/stand-for', '/setup/number', '/setup/kind', '/salon/share', '/salon/google', '/notifications', '/salon/walk-in', '/help']
+  const DRAFT = ['/register', '/register/salon', '/register/services', '/register/hours', '/register/review']
+  for (const [status, path] of [...LIVE.map((p) => ['APPROVED', p]), ['PENDING_VISIT', '/salon/day'], ...DRAFT.map((p) => ['DRAFT', p])]) {
+    test(`${path} (${status})`, async ({ page, context, api }) => {
+      await live(context, api)
+      await page.setViewportSize({ width: 360, height: 740 })
+      lost(api, 'Kiran', 5)
+      if (status !== 'APPROVED') api.shop = MockApi.shopOf({ status, category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+      await page.goto(path)
+      await expect(page.getByRole('main')).toBeVisible()
+      await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toHaveCount(0)
+      await page.waitForTimeout(400)
+      expect(await small(page)).toEqual([])
+    })
   }
-  for (const path of ['/salon/day', '/salon/bookings', '/setup', '/more', '/setup/services', '/setup/staff', '/setup/page', '/setup/page/work', '/setup/page/good-to-know', '/setup/page/stand-for', '/setup/number', '/setup/kind', '/salon/share', '/salon/google', '/notifications', '/salon/walk-in', '/help']) await look(path)
-  api.shop = MockApi.shopOf({ status: 'PENDING_VISIT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
-  await look('/salon/day')
-  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
-  for (const path of ['/register', '/register/salon', '/register/services', '/register/hours', '/register/review']) await look(path)
-  expect(found).toEqual({})
 })
 
 test('"Woman" under her name: the way to take it off stands in You, also without the message, and only while it is shown', async ({ page, context, api }) => {

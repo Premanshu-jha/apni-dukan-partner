@@ -141,6 +141,7 @@ test('Services: one switched off has a grey picture and price; tapping the pictu
   await atSalon(page, context, api)
   api.services[1].active = false
   await page.goto('/setup/services')
+  await expect(page.locator('li', { hasText: 'Hair colour' })).toContainText('from ₹800')   // never the bare number
   const off = page.locator('li', { hasText: 'Beard trim' })
   await expect(off.locator('span:has(> svg[data-icon])')).toHaveCSS('background-color', 'rgb(21, 48, 95)')
   await expect(off.getByText('₹100', { exact: true })).toHaveCSS('color', 'rgb(169, 185, 218)')

@@ -20,13 +20,14 @@ const question = (api: MockApi) => api.priceGroups.suggestions.push({ id: 's1', 
 test('"Is this price right?": the question on Today, before other news; answered already, that is said', async ({ page, context, api }) => {
   Object.assign(api.page, { number: null, who: 'EVERYBODY' })   // bookings are off: news too
   await message(page, context, api, 'SALON_PRICE_ASKED', 'Is this price right?', '/salon/day', () => question(api))
-  await expect(page.getByRole('heading', { name: /is typed wrong\. Change it to ₹20\?/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /is typed wrong\. Change it to ₹20\?/ })).toBeFocused()
   await page.getByRole('button', { name: "No, it's right" }).click()
   await expect(page.getByText(/^OK\. .* stays/)).toBeVisible()
   await expect(page.getByText('That question is over')).toHaveCount(0)
   await page.goto('/notifications')
   await page.getByRole('button', { name: /Is this price right/ }).click()
   await expect(page.getByText('That question is over: it is answered already, or the price has changed.')).toBeVisible()
+  await expect(page.locator('#price-over')).toBeFocused()
 })
 
 test('our team looked: its answer and its reason, also when that was closed before; a paid question has nothing more to do', async ({ page, context, api }) => {
@@ -57,6 +58,7 @@ test('our team took the number off: said there, no old number, and not asked for
   api.page.who = 'EVERYBODY'
   await message(page, context, api, 'SALON_NUMBER_OFF', "Your number is off your salon's page", '/setup/number', () => api.page.takeNumberOff())
   await expect(page.getByText("Your number is off your salon's page, as you asked us. Choose one below any time.")).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Number to call' })).toBeFocused()
   await expect(page.getByText('Want no number on your page?')).toHaveCount(0)
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
   await page.goto('/salon/day')

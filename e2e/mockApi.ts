@@ -1377,6 +1377,8 @@ export class MockApi {
     return out
   }
 
+  /** A backend from before "Is this still the same person?": no askSamePerson, and samePerson is refused */
+  beforeSamePerson = false
   /** A backend from before a woman could be chosen: no such fields */
   beforeWomanChosen = false
   /** What was sent to give a booking to somebody else */
@@ -1394,6 +1396,10 @@ export class MockApi {
     )
   }
 
+  /** Coming bookings of customers who chose a woman, with this person */
+  private womansBookings(staffId: unknown) {
+    return this.appointments.filter((a) => a.staffId === staffId && a.choseWoman === true && a.status === 'CONFIRMED' && Date.parse(a.startsAt as string) > Date.now())
+  }
   /** SalonSetupService.requireRoomForStaff: at most 50 active barbers. */
   private noRoomForStaff() {
     return this.staff.filter((s) => s.active).length >= 50
@@ -2928,10 +2934,12 @@ export class MockApi {
       const { version: _v, priceChecked: _c, ...change } = body
       Object.assign(s, change, { version: (s.version as number) + 1 })
       this.priceGroups.changed()
-      return ok(200, s)
+      return ok(200, { ...s, photosTakenOff: change.name === undefined ? 0 : this.page.nowForChildren(s.id as string) })
     }
     // Barbers' sign-in phones are for the owner only (SalonSetupService)
-    if (p === '/salon/staff' && method === 'GET') return ok(200, owner ? this.staff : this.staff.map((s) => ({ ...s, loginPhone: null, invitedPhone: null })))
+    // StaffResponse.askSamePerson: ticked as "Woman", or a customer who chose a woman comes to them
+    const staffView = (s: Json) => (this.beforeSamePerson ? s : { ...s, askSamePerson: this.page.women.ids.includes(s.id as string) || this.womansBookings(s.id).length > 0 })
+    if (p === '/salon/staff' && method === 'GET') return ok(200, this.staff.map((s) => ({ ...staffView(s), ...(!owner && { loginPhone: null, invitedPhone: null }) })))
     if (p === '/salon/staff/me' && method === 'POST') {
       // SalonSetupService.addOwnerAsBarber: linked to his own sign-in, every active service, the salon's hours
       if (!owner) return ownerOnly()
@@ -3047,6 +3055,7 @@ export class MockApi {
           })
         }
       }
+      let womanTickEnded = false
       if (st[2] === '/services') {
         s.serviceIds = body.serviceIds
         // A service taken from him leaves his "Best at" in the same change
@@ -3058,6 +3067,11 @@ export class MockApi {
           return fail(409, 'STAFF_HAS_BOOKINGS', 'He has bookings coming up. Move or cancel them first.')
         }
         if (body.active === true && !s.active && this.noRoomForStaff()) return fail(409, 'TOO_MANY_STAFF', 'A salon can have up to 50 active barbers. Switch off ones who have left.')
+        // Another name (not only small and capital letters): somebody else, unless he says it is the same person (samePerson)
+        if (this.beforeSamePerson && body.samePerson !== undefined) return fail(400, 'UNKNOWN_FIELD', "'samePerson' is not a field of this request", { field: 'samePerson' })
+        const another = body.name !== undefined && String(body.name).toLowerCase() !== String(s.name).toLowerCase() && body.samePerson !== true
+        womanTickEnded = another && this.page.renamed(s.id as string)
+        if (another) for (const a of this.womansBookings(s.id)) Object.assign(a, { requestedStaffId: null })
         if (body.name !== undefined) s.name = body.name
         // Switched off, a barber's sign-in, membership and waiting invitation go (not the owner's own:
         // SalonSetupService.unlink)
@@ -3082,7 +3096,7 @@ export class MockApi {
         if (body.active !== undefined) s.active = body.active
         if (switchedOn) this.joinClosures(s)
       }
-      return ok(200, bump())
+      return ok(200, { ...staffView(bump()), womanTickEnded })
     }
     if (p === '/salon/settings' && method === 'GET') return ok(200, this.settings)
     if (p === '/salon/settings') {

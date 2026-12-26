@@ -49,7 +49,7 @@ test('a man: call, tick, give; the message is shown first, and a yes for one is 
   await expect(sheet(page).getByText("No, or no answer? Leave it as it is, ask Meena to move it in the app, or cancel. It won't count against Meena.")).toBeVisible()
   await expectOrangePlacement(page)
   await tick(page).check()
-  await expect(sheet(page).getByText(/says you agreed that Ravi will serve you\. Not right\? Cancel free, or tell us in a chat\./)).toBeVisible()
+  await expect(sheet(page).getByText(/says you agreed that Ravi will serve you\. If you didn't agree, cancel free, or tell us in a chat\./)).toBeVisible()
   await expectOrangePlacement(page)
   await sheet(page).getByRole('button', { name: 'Back' }).click()
   await others(page).getByRole('button', { name: 'Imran' }).click()

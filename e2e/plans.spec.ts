@@ -366,6 +366,8 @@ test('the website never gets the Play Store app’s id and sends no Google token
   onGrow(api)
   // An AutoPay opened in the Play Store app: only ?app=play reads its id
   api.playOriginalId = 's-sub_LIVE'
+  // Today, still open, reads the subscription too; its answer would be taken for the plans screen's, and the browser throws it away with Today
+  await page.goto('about:blank')
   const view = page.waitForResponse((r) => r.url().endsWith('/api/v1/shops/me/subscription') && r.request().method() === 'GET')
   await page.goto('/subscription/plan')
   expect(((await (await view).json()) as { plans: { originalExternalTransactionId: unknown } }).plans.originalExternalTransactionId).toBeNull()

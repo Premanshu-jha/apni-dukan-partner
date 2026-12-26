@@ -153,6 +153,24 @@ test.describe('another number', () => {
     expect(api.page.number).toMatchObject({ same: true, next: null })
   })
 
+  for (const [lang, words] of [
+    ['en', /^You changed your landline a few times today\. Try again at .+, or use the number you sign in with for now\.$/],
+    ['te', /^ఈ రోజు మీరు ల్యాండ్‌లైన్‌ను చాలాసార్లు మార్చారు\. .+/],
+  ] as const)
+    test(`the fourth landline of a day, in ${lang}: our own words, until when, and what she typed stays`, async ({ page, context, api }) => {
+      await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+      await signedIn(context, api)
+      api.approvedSalon('OWNER')
+      api.page.who = 'EVERYBODY'
+      api.page.landlines = 3
+      await page.goto('/setup/number')
+      await page.getByRole('radio').last().check({ force: true })
+      await page.locator('#public-number').fill('40 2345 6789')
+      await page.locator('main ~ div button').click()
+      await expect(page.getByText(words)).toBeVisible()
+      await expect(page.locator('#public-number')).toHaveValue('40 2345 6789')
+    })
+
   test('typed and not saved: leaving asks; a helper can\'t open it; couldn\'t be loaded says so', async ({ page, context, api }) => {
     await live(context, api)
     await page.goto('/setup')

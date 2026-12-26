@@ -94,6 +94,8 @@ export class SalonPageMock {
   landmarksOff: string[] = []
   codesSent: string[] = []
   tooManyCodes: number | null = null
+  /** Landlines asked for today: the fourth is refused (LANDLINES_A_DAY) */
+  landlines = 0
   private n = 0
 
   constructor(private w: World) {}
@@ -134,6 +136,21 @@ export class SalonPageMock {
       this.women = { ...this.women, ids, offBecause: ids.length ? null : (this.w.staff().find((s) => s.id === off.at(-1))?.name ?? null) }
       this.version++
     }
+  }
+
+  /** SalonPages.notAWoman: her profile has another name; whether she was ticked */
+  renamed(id: string): boolean {
+    if (!this.women.ids.includes(id)) return false
+    this.women = { ...this.women, ids: this.women.ids.filter((x) => x !== id), offBecause: null }
+    this.version++
+    return true
+  }
+  /** A service with a new name: one for children takes its photos off the page; how many */
+  nowForChildren(service: string): number {
+    if (!this.forChildren(service)) return 0
+    const before = this.photos.length
+    this.photos = this.photos.filter((p) => p.serviceId !== service)
+    return before - this.photos.length
   }
 
   // ---------- views ----------
@@ -425,6 +442,8 @@ export class SalonPageMock {
       if (!landline) {
         if (this.tooManyCodes !== null) return err(429, 'TOO_MANY_CODES', 'Too many codes today. Try again later, or use the number you sign in with for now.', {}, { 'Retry-After': String(this.tooManyCodes) })
         this.codesSent.push(number)
+      } else if (this.number?.next !== number && ++this.landlines > 3) {
+        return err(429, 'TOO_MANY_REQUESTS', 'You changed your landline a few times today. Try again tomorrow, or use the number you sign in with for now.', {}, { 'Retry-After': '7200' })
       }
       this.number = { ...(this.number ?? { same: false, number: null, landline: false, refused: false }), next: number, nextLandline: landline, refused: false }
       return view()

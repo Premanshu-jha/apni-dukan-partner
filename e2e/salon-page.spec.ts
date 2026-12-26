@@ -376,6 +376,28 @@ test.describe('our work', () => {
     expect(api.page.photos).toHaveLength(1)
   })
 
+  test('the website open twice: a photo that waited goes up once, and neither tab goes on showing it as waiting', async ({ page, context, api }) => {
+    await live(context, api)
+    await page.goto(`${P}/work`)
+    api.offlineUploads = true
+    await choose(page, 1)
+    await page.getByRole('button', { name: 'Haircut' }).click()
+    await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: 'Send 1 photo' }).click()
+    const waiting = (p: Page) => p.getByText("Saved on this phone. They go up when you're online.")
+    await expect(waiting(page)).toBeVisible()
+    const other = await context.newPage()
+    await other.goto(`${P}/work`)
+    await expect(waiting(other)).toBeVisible()
+    api.offlineUploads = false
+    await Promise.all([page, other].map((p) => p.evaluate(() => window.dispatchEvent(new Event('online')))))
+    for (const p of [page, other]) await expect(p.getByRole('button', { name: 'Haircut. Checking' })).toHaveCount(1)
+    for (const p of [page, other]) await expect(waiting(p)).toHaveCount(0)
+    await page.waitForTimeout(500)
+    expect(api.page.photos).toHaveLength(1)
+    expect(api.files.filter((f) => f.purpose === 'WORK_PHOTO')).toHaveLength(1)
+  })
+
   test('signed out with photos waiting: the next person on this phone neither sees nor sends them', async ({ page, context, api }) => {
     await live(context, api)
     await page.goto(`${P}/work`)
@@ -538,6 +560,7 @@ test.describe('see it as a customer', () => {
     api.page.women.ids = ['st1']
     api.page.who = 'EVERYBODY'
     api.insidePhotoIds = ['i1', 'i2', 'i3']
+    Object.assign(api.services.find((s) => s.id === 'v3')!, { pricePaise: 80_000, priceIsFrom: true })
     api.page.photos = work(8, (i) => (i === 7 ? { state: 'HIDDEN', hiddenFor: 'PERSON' } : {}))
     await page.goto(P)
     await page.getByRole('link', { name: 'See it as a customer' }).click()
@@ -556,6 +579,7 @@ test.describe('see it as a customer', () => {
     await expect(main.getByText('See all 7 photos')).toBeVisible()   // the hidden one isn't among them
     const services = await main.getByRole('button', { name: /min/ }).allTextContents()
     expect(services[0]).toContain('Beard trim')   // what it is known for comes first
+    await expect(main.getByText('from ₹800', { exact: true })).toBeVisible()
     const before = api.calls.length
     await main.getByRole('button', { name: 'Directions' }).click()
     await expect(page.getByText("Only to look at: buttons don't work here.")).toBeVisible()
