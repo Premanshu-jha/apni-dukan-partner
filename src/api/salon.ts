@@ -101,7 +101,8 @@ export const setupApi = {
 
   staff: () => api<Staff[]>('GET', `${S}/staff`),
   addStaff: (name: string) => api<Staff>('POST', `${S}/staff`, { body: { name } }),
-  updateStaff: (id: string, version: number, change: { name?: string; active?: boolean }) =>
+  /** `samePerson` only with another name, and only where `askSamePerson` asked for it. */
+  updateStaff: (id: string, version: number, change: { name?: string; active?: boolean; samePerson?: boolean }) =>
     api<Staff>('PATCH', `${S}/staff/${id}`, { body: { version, ...change } }),
   /** The owner also cuts hair: a barber profile linked to his own sign-in (every service, the salon's hours). 201. */
   addMeAsBarber: () => api<Staff>('POST', `${S}/staff/me`),

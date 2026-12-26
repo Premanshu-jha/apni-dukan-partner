@@ -1,15 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { pageKey } from '../../api/salonPage'
 import { salonShifts } from '../../lib/salonHours'
 import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
-import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
+import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
@@ -177,14 +178,43 @@ type OnDirty = (part: string, dirty: boolean) => void
 function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirty }) {
   const t = useT()
   const [name, setName] = useState(s.name)
+  const qc = useQueryClient()
+  const navigate = useNavigate()
   const { busy, error, saved, run } = useSaver()
   const changed = name.trim() !== s.name
+  const [asking, setAsking] = useState(false)
+  /** The name customers don't see "Woman" under any more */
+  const [ended, setEnded] = useState<string | null>(null)
+  const said = useRef<HTMLDivElement>(null)
+  const [answered, setAnswered] = useState(false)
+  // After the question the button is gone: what came of it has the focus
+  useEffect(() => {
+    if (!answered || busy) return
+    setAnswered(false)
+    said.current?.focus()
+  }, [answered, busy])
+  const typed = name.trim().replace(/\s+/g, ' ')
+  // Only small and capital letters: the same person, whoever it is
+  const another = typed.toLowerCase() !== s.name.toLowerCase()
+  const saveName = (samePerson?: boolean) => {
+    setEnded(null)
+    return run(async () => {
+      const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) })
+      if (now.womanTickEnded) setEnded(now.name)
+      void qc.invalidateQueries({ queryKey: pageKey })
+    })
+  }
+  const answer = async (samePerson: boolean) => {
+    setAsking(false)
+    await saveName(samePerson)
+    setAnswered(true)
+  }
   useReportUnsaved(onDirty, 'name', edit && changed)
   return (
     <Card className="flex flex-col gap-3">
       <Field id="staff-edit-name" label={t('setup.barberName')} value={name} maxLength={60} disabled={!edit} onChange={(e) => setName(e.target.value)} />
       {edit && changed && (
-        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={() => run(() => setupApi.updateStaff(s.id, s.version, { name: name.trim() }))}>
+        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={() => (s.askSamePerson && another ? setAsking(true) : void saveName())}>
           {t('setup.saveName')}
         </Button>
       )}
@@ -197,12 +227,51 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           label={t('setup.workingHere')}
           checked={s.active}
           disabled={!edit || busy}
-          onChange={(on) => run(() => setupApi.updateStaff(s.id, s.version, { active: on }))}
+          onChange={(on) => { setEnded(null); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
         />
       </div>
-      {error && <ErrorBanner message={error} />}
-      {saved && !error && <Banner tone="good">{saved}</Banner>}
+      <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
+        {error && <ErrorBanner message={error} />}
+        {saved && !error && <Banner tone="good">{saved}</Banner>}
+        {ended && !error && (
+          <>
+            <Note tone="warn" icon="warn">
+              {t('setup.womanEnded', { name: ended })}
+            </Note>
+            <Button variant="secondary" className="font-semibold" onClick={() => navigate('/setup/page/good-to-know', { state: { from: `/setup/staff/${s.id}` } })}>
+              {t('page.womenStaff')}
+            </Button>
+          </>
+        )}
+      </div>
+      {asking && <SamePerson before={s.name} name={typed} onAnswer={(same) => void answer(same)} onClose={() => setAsking(false)} />}
     </Card>
+  )
+}
+
+/**
+ * Another name for somebody customers see as "Woman", or a customer who chose a woman comes to: corrected, or another person? Asked
+ * before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
+ */
+function SamePerson({ before, name, onAnswer, onClose }: { before: string; name: string; onAnswer: (same: boolean) => void; onClose: () => void }) {
+  const t = useT()
+  return (
+    <Sheet open title={t('setup.sameTitle')} onClose={onClose} help={false}>
+      <div className="flex flex-col gap-3">
+        <p className="-mt-2 text-lg leading-snug font-semibold break-words">
+          {before} → {name}
+        </p>
+        <Button variant="secondary" className="font-semibold" onClick={() => onAnswer(true)}>
+          {t('setup.sameYes')}
+        </Button>
+        <Button variant="secondary" className="font-semibold" aria-describedby="same-no" onClick={() => onAnswer(false)}>
+          {t('setup.sameNo')}
+        </Button>
+        <p id="same-no" className="-mt-1 leading-snug text-muted">
+          {t('setup.sameNoSub')}
+        </p>
+      </div>
+    </Sheet>
   )
 }
 

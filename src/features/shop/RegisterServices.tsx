@@ -142,6 +142,13 @@ export function RegisterServices() {
   const { state } = useLocation()
   const asked = params.get('edit')
   const saved = services.data
+  // Saved in the sheet that Check and send opened: nothing behind it had the focus
+  const [goTo, setGoTo] = useState<string | null>(null)
+  useEffect(() => {
+    if (!goTo || editing) return
+    if (document.activeElement === document.body) document.getElementById(goTo)?.focus()
+    setGoTo(null)
+  }, [goTo, editing])
   useEffect(() => {
     if (!asked || !saved) return
     setEditing(saved.find((x) => x.id === asked) ?? null)
@@ -232,7 +239,7 @@ export function RegisterServices() {
       {shopAsk(shop) && <SentBack ask={shopAsk(shop)!} shop={shop} />}
       {have.length > 0 && (
         <Card className="flex flex-col gap-2">
-          <p className="font-medium">{t('register.yourServices')}</p>
+          <p id="services-top" tabIndex={-1} className="scroll-mt-20 font-medium outline-none">{t('register.yourServices')}</p>
           <ul className="flex flex-col gap-1">
             {have.map((s) => (
               <li key={s.id} className="flex items-center gap-1">
@@ -337,7 +344,7 @@ export function RegisterServices() {
         {ticked.length ? t('register.saveServices', { count: ticked.length }) : t(fromReview ? 'register.backToReview' : 'common.continue')}
       </Button>
       )}
-      {editing && <ServiceSheet service={services.data.find((x) => x.id === editing.id) ?? editing} onClose={() => setEditing(null)} />}
+      {editing && <ServiceSheet service={services.data.find((x) => x.id === editing.id) ?? editing} onClose={() => setEditing(null)} onSaved={() => setGoTo('services-top')} />}
     </Page>
   )
 }

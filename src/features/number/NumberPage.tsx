@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { cardsApi, cardsKey, useSalonCards } from '../../api/cards'
@@ -40,6 +40,10 @@ function TheNumber({ view }: { view: PublicNumber }) {
   // Said once it is really so: customers see it now, or once the salon is live; a landline first gets our call
   const done = saved && n.settled && !view.waiting ? t(view.shown && live ? 'number.changed' : live ? 'register.saved' : 'page.savedLater', { phone: numberText(view.number ?? '') }) : null
   const stops = live ? bookingsText(view) : null
+  // Saved: its button is gone, so what is said about it takes the focus; nothing said: the question
+  useEffect(() => {
+    if (saved && n.settled) (document.getElementById('number-said') ?? document.getElementById('public-number-title'))?.focus()
+  }, [saved, n.settled])
   const canSave = (n.pick === 'same' && !n.settled) || (n.kind === 'landline' && !n.settled)
   return (
     <Page
@@ -62,9 +66,11 @@ function TheNumber({ view }: { view: PublicNumber }) {
       }
     >
       {done ? (
-        <Note tone="good" icon="check">
-          {done}
-        </Note>
+        <div id="number-said" tabIndex={-1} className="scroll-mt-20 rounded-xl outline-none">
+          <Note tone="good" icon="check">
+            {done}
+          </Note>
+        </div>
       ) : (
         <>
           {view.takenBack && <Note icon="phone">{t('number.takenBack')}</Note>}

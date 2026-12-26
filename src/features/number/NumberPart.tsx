@@ -70,6 +70,8 @@ export function useNumberChoice(view: PublicNumber | null, draft?: { pick: 'same
   const refused = (e: unknown): Problem =>
     isApiError(e, 'TOO_MANY_CODES')
       ? { at: 'card', tone: 'warn', text: t('number.tooMany', { time: againAt(e.retryAfterSeconds) }) }
+      : isApiError(e, 'TOO_MANY_REQUESTS')
+        ? { at: 'card', tone: 'warn', text: t('number.tooManyLandlines', { time: againAt(e.retryAfterSeconds) }) }
       : { at: isApiError(e, 'INVALID_PHONE') || isApiError(e, 'VALIDATION_FAILED') ? 'number' : 'card', tone: 'bad', text: isApiError(e, 'VALIDATION_FAILED') ? t('number.notANumber') : messageOf(e) }
 
   /** Saves what she picked. A mobile: the code is on its way, and `null` is the answer until it is confirmed. */

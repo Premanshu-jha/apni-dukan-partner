@@ -322,6 +322,8 @@ export interface ServiceItem {
   returnAfterDays: number
   /** Its picture (lib/serviceIcons); null for one saved before icons (the one its name fits is shown). */
   icon?: string | null
+  /** Of a save that made it a service for children: how many work photos left the salon's page (missing from an older backend) */
+  photosTakenOff?: number
   version: number
   createdAt: string
   updatedAt: string
@@ -595,6 +597,10 @@ export interface Staff {
   photoFileId: string | null
   /** "Best at": up to 3 of his active services, the owner's pick (missing from an older backend: none) */
   bestAt?: string[]
+  /** Customers see "Woman" under this name, or one who chose a woman has a coming booking here: ask before another name is saved (missing from an older backend, which refuses the answer) */
+  askSamePerson?: boolean
+  /** Of a save: customers saw "Woman" under this name and don't any more */
+  womanTickEnded?: boolean
   version: number
   createdAt: string
   updatedAt: string

@@ -13,6 +13,7 @@ import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
 import { forChildren, serviceName } from '../../lib/serviceName'
 import { goBack } from '../../lib/nav'
+import { useFocusNext } from '../../lib/focus'
 import { useOnline } from '../../lib/useOnline'
 import { useSaidOnce, WriteToTeam } from './GoodToKnow'
 import { HUB, Lead, NotSaved, ServiceTiles, Tick } from './parts'
@@ -120,6 +121,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
   const jobs = useWorkJobs()
   const batch = useWorkBatch()
   const draft = useWorkDraft()
+  const focusNext = useFocusNext()
   const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -256,7 +258,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
           <Back key={p.id} photo={p} service={name(p.serviceId)} onClose={() => { forgetTrouble(shop.id, p.id); setBack((b) => b.filter((x) => x !== p.id)) }} />
         ))}
       {trouble.map((p) => (
-        <Trouble key={p.id} photo={p} service={name(p.serviceId)} />
+        <Trouble key={p.id} photo={p} service={name(p.serviceId)} onRemoved={() => focusNext('work-top')} />
       ))}
       {fine.some((p) => p.state === 'CHECKING') && <Note icon="clock">{t(shop.status === 'APPROVED' ? 'work.checkingNote' : 'page.savedLater')}</Note>}
       {room === 0 && draft.length === 0 && <Note icon="image">{t('work.full')}</Note>}
@@ -588,7 +590,7 @@ const Thumb = ({ url, dim }: { url: string | null; dim?: boolean }) =>
   )
 
 /** A photo that needs her: big, on top, with why, and what she can do. Never who told us. */
-function Trouble({ photo: p, service }: { photo: WorkPhoto; service: string }) {
+function Trouble({ photo: p, service, onRemoved }: { photo: WorkPhoto; service: string; onRemoved: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   const call = useWorkCall()
@@ -641,7 +643,7 @@ function Trouble({ photo: p, service }: { photo: WorkPhoto; service: string }) {
           }}
         />
       )}
-      {sheet === 'remove' && <RemoveSheet busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={() => void call.run('remove', () => workApi.remove(p.id))} />}
+      {sheet === 'remove' && <RemoveSheet busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) onRemoved() }} />}
     </section>
   )
 }

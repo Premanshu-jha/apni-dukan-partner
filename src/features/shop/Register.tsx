@@ -742,9 +742,9 @@ export function RegisterDetails({
     </>
   )
   return (
-    // A saved draft has no screen before this one ("/" comes back here), so no back arrow then
+    // A saved draft has no screen before this one ("/" comes back here), so no back arrow then; opened by "Change" on Check and send it has
     <Page
-      back={request ? cameFrom(location, '/setup/details') : edit ? cameFrom(location, '/setup') : shop ? undefined : '/start'}
+      back={request ? cameFrom(location, '/setup/details') : edit ? cameFrom(location, '/setup') : fromReview && shop ? '/register/review' : shop ? undefined : '/start'}
       title={
         request
           ? t('register.requestAddressChange')

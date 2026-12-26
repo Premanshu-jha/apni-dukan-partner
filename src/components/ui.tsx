@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type Ref, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type Ref, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { HelpButton, SheetHelpLink } from '../features/help/HelpButton'
@@ -382,6 +382,8 @@ export const InTabShell = createContext(false)
  */
 /** The path the last page opened on: null until the first page (the app's first load gets no focus move). */
 let lastPagePath: string | null = null
+/** A page that went away with the focus on its heading ("Loading" gives way to the screen itself): the heading after it has it again. */
+let leftOnHeading: string | null = null
 
 /**
  * After a move to another screen, its heading gets the focus, so a screen reader says where they are now (as a page
@@ -391,10 +393,18 @@ let lastPagePath: string | null = null
 function usePageHeading() {
   const heading = useRef<HTMLHeadingElement>(null)
   const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const mine = heading.current
+    return () => {
+      leftOnHeading = mine !== null && document.activeElement === mine ? pathname : null
+    }
+  }, [pathname])
   useEffect(() => {
     const before = lastPagePath
     lastPagePath = pathname
-    if (before === null || before === pathname) return
+    const again = leftOnHeading === pathname && document.activeElement === document.body
+    leftOnHeading = null
+    if (before === null || (before === pathname && !again)) return
     // The screen focused something of its own (inside its <main>): left there. A tab bar's link keeps no claim.
     if (document.activeElement?.closest('main')) return
     heading.current?.focus({ preventScroll: true })

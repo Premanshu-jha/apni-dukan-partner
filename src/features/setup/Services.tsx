@@ -13,6 +13,7 @@ import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { ServiceIcon } from '../../components/ServiceIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
 import { useGroupAfterSave, usePriceGroup } from '../../api/priceGroup'
+import { workKey } from '../../api/salonPage'
 import { ICON_LABELS, iconsFor, SERVICE_ICONS, type ServiceIconName } from '../../lib/serviceIcons'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -108,6 +109,8 @@ export function Services() {
   const nobody = (s: ServiceItem) => s.active && staff.data !== undefined && !staff.data.some((x) => x.active && x.serviceIds.includes(s.id))
   const [asking, setAsking] = useState<ServiceItem | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  /** Renamed to one for children: how many work photos left the page */
+  const [left, setLeft] = useState(0)
   // The price group these prices give (the owner only): read again after each save, and what that did is said
   const group = usePriceGroup(edit)
   const { change, saved: groupAfterSave } = useGroupAfterSave(edit)
@@ -116,6 +119,19 @@ export function Services() {
   const moved = useMessageNews('moved', group.refetch)
   const teamAsks = Boolean(group.data?.suggestions.length)
   const [trial, setTrial] = useState(false)
+  // Opened from the price group or our team's question, whose button goes with the save: what they say now has the focus then
+  const viaGroup = useRef(false)
+  const [goTo, setGoTo] = useState<string | null>(null)
+  useEffect(() => {
+    if (!goTo || editing) return
+    document.getElementById(goTo)?.focus()
+    setGoTo(null)
+  }, [goTo, editing])
+  const open = (s: ServiceItem | 'new' | null, fromGroup = false) => {
+    viaGroup.current = fromGroup
+    setLeft(0)
+    setEditing(s)
+  }
   const location = useLocation()
 
   // ?edit=<service>: opened from our team's question about its price ("It's another price"); once, then out of the address
@@ -123,6 +139,7 @@ export function Services() {
   const asked = params.get('edit')
   useEffect(() => {
     if (!asked || !services.data) return
+    viaGroup.current = true
     setEditing(services.data.find((x) => x.id === asked) ?? null)
     setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
   }, [asked, services.data, setParams, location.state])
@@ -178,11 +195,18 @@ export function Services() {
         <>
           {error && <ErrorBanner message={error} />}
           {note && <Banner tone="good">{note}</Banner>}
-          {edit && services.data.length > 0 && (
-            <>
-              <PriceQuestions view={group.data} onAnother={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} />
-              {group.data ? <GroupOnServices view={group.data} change={change} onService={(id) => setEditing(services.data.find((x) => x.id === id) ?? null)} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
-            </>
+          {left > 0 && (
+            <div id="photos-left" tabIndex={-1} className="scroll-mt-20 rounded-xl outline-none">
+              <Note tone="warn" icon="image">
+                {t('work.leftPage', { count: left })}
+              </Note>
+            </div>
+          )}
+          {edit && services.data.length > 0 && group.data !== null && (
+            <div id="group-here" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-4 outline-none">
+              <PriceQuestions view={group.data} onAnother={(id) => open(services.data.find((x) => x.id === id) ?? null, true)} />
+              {group.data ? <GroupOnServices view={group.data} change={change} onService={(id) => open(services.data.find((x) => x.id === id) ?? null, true)} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+            </div>
           )}
           {services.data.length === 0 ? (
             <EmptyState title={t('setup.noServices')} body={edit ? t('setup.noServicesBody') : undefined} />
@@ -196,7 +220,7 @@ export function Services() {
                     type="button"
                     className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
-                    onClick={() => setEditing(s)}
+                    onClick={() => open(s)}
                   >
                     <ServiceCircle service={s} quiet={!s.active} />
                     <span className="min-w-0 flex-1">
@@ -230,7 +254,7 @@ export function Services() {
               ))}
             </ul>
           )}
-          {edit && <Button variant={teamAsks ? 'secondary' : 'primary'} onClick={() => { setNote(null); setEditing('new') }}>{t('setup.addService')}</Button>}
+          {edit && <Button variant={teamAsks ? 'secondary' : 'primary'} onClick={() => { setNote(null); open('new') }}>{t('setup.addService')}</Button>}
           <p className="text-sm text-muted">{t('setup.offServicesNote')}</p>
         </>
       )}
@@ -240,7 +264,15 @@ export function Services() {
           service={editing === 'new' ? null : (services.data?.find((x) => x.id === editing.id) ?? editing)}
           onClose={() => setEditing(null)}
           onAdded={(s) => void added(s)}
-          onSaved={() => void groupAfterSave()}
+          weAsked={editing !== 'new' && Boolean(group.data?.suggestions.some((q) => q.serviceId === editing.id))}
+          onSaved={(s) => {
+            void groupAfterSave()
+            if (s.photosTakenOff) {
+              setLeft(s.photosTakenOff)
+              void qc.invalidateQueries({ queryKey: workKey })
+            }
+            setGoTo(s.photosTakenOff ? 'photos-left' : viaGroup.current ? 'group-here' : null)
+          }}
         />
       )}
       {trial && !asking && !editing && <BridalTrialSheet onClose={() => setTrial(false)} />}
@@ -276,12 +308,15 @@ export function ServiceSheet({
   onClose,
   onAdded,
   onSaved,
+  weAsked,
 }: {
   service: ServiceItem | null
   onClose: () => void
   onAdded?: (s: ServiceItem) => void
   /** Saved, new or changed */
-  onSaved?: () => void
+  onSaved?: (s: ServiceItem) => void
+  /** Our team asked about its price */
+  weAsked?: boolean
 }) {
   const t = useT()
   const qc = useQueryClient()
@@ -327,7 +362,7 @@ export function ServiceSheet({
       forget()
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
-      onSaved?.()
+      onSaved?.(saved)
       if (isNew) onAdded?.(saved)
     } catch (e) {
       const under = underHalfOf(e, body.name)
@@ -376,7 +411,7 @@ export function ServiceSheet({
         )}
         {error != null && !['name', 'durationMinutes', 'pricePaise', 'returnAfterDays', 'icon'].some((k) => fieldError(error, k)) && <Banner tone="bad">{messageOf(error)}</Banner>}
         {ask && ask.rupees === form.rupees && ask.typedName === form.name ? (
-          <PriceRight ask={ask} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
+          <PriceRight ask={ask} weAsked={weAsked} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
         ) : (
           <Button busy={busy} onClick={() => save()}>
             {t('common.save')}
