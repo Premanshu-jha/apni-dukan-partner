@@ -75,7 +75,7 @@ export function Shell() {
             key={tab.to}
             to={tab.to}
             className={({ isActive }) =>
-              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? 'font-semibold text-link' : 'text-muted'}`
+              `flex min-h-14 min-w-12 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? 'font-semibold text-link' : 'text-muted'}`
             }
           >
             {({ isActive }) => (
