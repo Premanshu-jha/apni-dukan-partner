@@ -67,7 +67,8 @@
   "typeSALON_PRICE_GROUP_MOVED": "உங்கள் விலை குரூப் மாறிவிட்டது",
   "typeSALON_NUMBER_OFF": "உங்கள் நம்பர் சலூன் பக்கத்திலிருந்து எடுக்கப்பட்டது",
   "typeSHOP_BRAND_CHANGED": "உங்கள் சலூனின் பிராண்ட்",
-  "typeSALON_WORK_PHOTO_GONE_BAD": "நீங்கள் எடுத்த ஒரு போட்டோ",
+  "typeSALON_WORK_PHOTO_GONE_BAD": "நீங்கள் நீக்கிய ஒரு போட்டோ",
   "typeSALON_LANDMARK_OFF": "“எங்களிடம் வரும் வழி” என்பதை உங்கள் பக்கத்திலிருந்து எடுத்துவிட்டோம்",
-  "typeSALON_SHOWN_AS_WOMAN": "உங்கள் பெயருக்குக் கீழே கஸ்டமர்களுக்கு “பெண்” என்று தெரிகிறது"
+  "typeSALON_SHOWN_AS_WOMAN": "உங்கள் பெயருக்குக் கீழே கஸ்டமர்களுக்கு “பெண்” என்று தெரிகிறது",
+  "typeSALON_PHOTO_TAKEN_OFF": "உங்கள் சலூனின் ஒரு போட்டோவை நீக்கிவிட்டோம்"
 }

@@ -69,5 +69,6 @@
   "typeSHOP_BRAND_CHANGED": "Your salon's brand",
   "typeSALON_WORK_PHOTO_GONE_BAD": "A photo you removed",
   "typeSALON_LANDMARK_OFF": "We took “How to find us” off your page",
-  "typeSALON_SHOWN_AS_WOMAN": "Customers see “Woman” under your name"
+  "typeSALON_SHOWN_AS_WOMAN": "Customers see “Woman” under your name",
+  "typeSALON_PHOTO_TAKEN_OFF": "We took a photo of your salon down"
 }
