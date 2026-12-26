@@ -102,8 +102,9 @@ export const QUIET_MODULES = 4
 const FRAME = { x: 60, y: 60, line: 10, radius: 72 }
 const BAND = 232
 /**
- * The poster's logo, 140 px high on the band: its own file (public/brand/poster-logo.svg, 5566 × 1434; the colour logo today),
- * so that the poster alone can get another one, such as all white for black-and-white printers: replace that file.
+ * The poster's logo, 140 px high on the band: the same logo in all white, in its own file (public/brand/poster-logo.svg,
+ * 5566 × 1434), because a black-and-white printer or a photocopier loses its blue and orange on the navy. Only the poster uses
+ * it: everywhere else the logo keeps its colours.
  */
 export const POSTER_LOGO = '/brand/poster-logo.svg'
 const LOGO = { src: POSTER_LOGO, height: 140, ratio: 5566 / 1434 }
@@ -136,7 +137,8 @@ export interface PosterLayout {
 }
 
 /**
- * From roomy to tight: the first that ends above the link line is used. A long salon name (two lines) or a long scan
+ * From roomy to tight: the first that ends above the link line, with the name and the scan line whole, is used: a line cut with
+ * "…" is never printed while a smaller size can hold it. A long salon name (two lines) or a long scan
  * line (Tamil, Telugu, Kannada) takes height; the letters give it back first, then the code, never below 900 px with its
  * margin (59 mm of code on A5: today's best).
  */
@@ -144,8 +146,11 @@ const LEVELS = [
   { name: [148, 132, 118], scan: [88], qr: 1180 },
   { name: [118, 104, 92], scan: [88, 76, 66], qr: 1100 },
   { name: [104, 92, 80], scan: [76, 66], qr: 1000 },
-  { name: [92, 80], scan: [66], qr: 900 },
+  { name: [92, 80, 70], scan: [66, 58, 50], qr: 900 },
 ] as const
+
+/** A line that had to be shortened (fitLines). */
+const isCut = (block: PosterLines) => block.lines[block.lines.length - 1].endsWith('…')
 
 /** A letter's reach above its baseline and below it, as a share of the font size (generous for Indian scripts). */
 const ASCENT = 1.0
@@ -191,9 +196,9 @@ export function layoutPoster(texts: PosterTexts, modules: number, measure: Measu
       const book = texts.book ? block(texts.book, [64, 58, 52, 46, 40], 1, 14 + extra) : null
       const bottomOfPay = book ? book.baselines[0] + Math.ceil(book.size * DESCENT) : y
       layout = { name, area, scan, qr, pay, pill, book, link, bottomOfPay, topOfLink }
-      if (!spare && bottomOfPay + GAP_ABOVE_LINK > topOfLink) break
+      if (!spare && (isCut(name) || isCut(scan) || bottomOfPay + GAP_ABOVE_LINK > topOfLink)) break
     }
-    if (layout!.bottomOfPay + GAP_ABOVE_LINK <= topOfLink) break
+    if (!isCut(layout!.name) && !isCut(layout!.scan) && layout!.bottomOfPay + GAP_ABOVE_LINK <= topOfLink) break
   }
   return layout!
 }

@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { ServiceItem, ShopRole, ShopStatus, Staff, SubscriptionView } from '../../api/types'
 import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref } from './link'
-import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, QUIET_MODULES, type Measure, type PosterLayout } from './poster'
+import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, POSTER_LOGO, QUIET_MODULES, type Measure, type PosterLayout } from './poster'
 import QRCode from 'qrcode'
 import { SharePage } from './SharePage'
 import { shareWords } from './words'
@@ -120,6 +120,25 @@ describe('the salon link', () => {
   })
 })
 
+describe('the poster\'s logo', () => {
+  const file = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
+  it('is the real logo, line for line, in all white', () => {
+    const shapes = (svg: string) => [...svg.matchAll(/<path [^>]*>/g)].map((m) => m[0].replace(/ fill="[^"]*"/, ''))
+    const white = file('public/brand/poster-logo.svg')
+    const colour = file('public/brand/logo-on-dark.svg')
+    expect(shapes(white).length).toBeGreaterThan(10)
+    expect(shapes(white)).toEqual(shapes(colour))
+    expect(/viewBox="[^"]*"/.exec(white)?.[0]).toBe(/viewBox="[^"]*"/.exec(colour)?.[0])
+    expect(new Set([...white.matchAll(/(?:fill|stroke|stop-color)="([^"]*)"/g)].map((m) => m[1]))).toEqual(new Set(['#ffffff']))
+  })
+
+  it('is used by the poster, and by nothing else', () => {
+    expect(POSTER_LOGO).toBe('/brand/poster-logo.svg')
+    const files = ['index.html', 'public/offline.html', ...readdirSync(join(process.cwd(), 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.(tsx?|css)$/.test(f) && !/\.test\./.test(f)).map((f) => `src/${f}`)]
+    expect(files.filter((f) => /poster-logo|POSTER_LOGO/.test(file(f)))).toEqual(['src/features/share/poster.ts'])
+  })
+})
+
 describe('fitting words on the poster', () => {
   // Every character half the font size wide
   const measure: Measure = (text, size) => [...text].length * size * 0.5
@@ -196,6 +215,23 @@ describe('the poster\'s layout: everything ends above the link line', () => {
       }
     })
   }
+
+  it('a scan line too long for the biggest size goes on to a smaller one: never printed cut with "…" (all six languages; short, long and Telugu names)', () => {
+    for (const lang of ['en', 'hi', 'te', 'mr', 'ta', 'kn']) {
+      const w = area(lang)
+      for (const [how, measure] of measures) {
+        for (const salon of ['Ravi', LONG.en, LONG.te]) {
+          // Its own line, and one much longer than the biggest size can hold
+          for (const scan of how === 'wide' ? [w.posterScanLook] : [w.posterScanLook, `${w.posterScanLook} ${w.posterScanLook.split(' ').slice(0, 4).join(' ')}`]) {
+            const layout = layoutPoster({ salon, area: 'Yapral', scan, book: w.posterBook, pay: w.notPayment, link }, modules, measure)
+            expect(layout.scan.lines.join(' '), `${lang} ${how} "${salon}"`).toBe(scan)
+            expect(layout.name.lines.join(' '), `${lang} ${how}`).toBe(salon)
+            check(layout, `${lang} ${how} "${salon}"`)
+          }
+        }
+      }
+    }
+  })
 
   it('the worst case (name and scan line both on two lines at their biggest) still fits, with the code made smaller', () => {
     // Every text exactly too wide for one line at any size: two lines each, at the biggest size allowed
