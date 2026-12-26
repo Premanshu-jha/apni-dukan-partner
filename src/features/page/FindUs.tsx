@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { isApiError } from '../../api/errors'
 import { pageApi, type PageView } from '../../api/salonPage'
 import { useShop } from '../../api/shop'
 import { lineProblem } from '../../api/whatsapp'
@@ -39,7 +38,7 @@ function FindUs({ page: p }: { page: PageView }) {
       }
     >
       <Lead>{t('page.nearDoor')}</Lead>
-      <NotSaved failure={isApiError(part.error, 'PAGE_TEXT_REFUSED') ? null : part.failure} />
+      <NotSaved failure={textRefused(part.error) ? null : part.failure} />
       <BigBox
         id="landmark"
         label={t('page.nearDoor')}

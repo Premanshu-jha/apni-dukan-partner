@@ -100,7 +100,7 @@ async function send(job: WorkJob) {
       retryLater()
     } else {
       const refused = isApiError(e, 'CARD_REFUSED')
-      patch(job.key, { state: 'failed', final: refused, error: refused ? photoRefused(String(e.details.reason ?? '')) : isApiError(e, 'TOO_MANY_PHOTOS') ? t('work.full') : explainCheck(e) })
+      patch(job.key, { state: 'failed', final: refused || isApiError(e, 'NO_PHOTOS_OF_CHILDREN'), error: refused ? photoRefused(String(e.details.reason ?? '')) : isApiError(e, 'TOO_MANY_PHOTOS') ? t('work.full') : explainCheck(e) })
       if (isApiError(e, 'TOO_MANY_PHOTOS')) void qc.invalidateQueries({ queryKey: workKey })
     }
   }

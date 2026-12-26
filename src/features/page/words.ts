@@ -31,8 +31,9 @@ export function goodText(p: Pick<PageView, 'goodToKnow' | 'womenStaff'>): string
   return all.length ? all.map((g) => t(TICK_WORD[g])).join(' · ') : null
 }
 
-/** What has to come out of what she typed (400 PAGE_TEXT_REFUSED), in the words of this screen; null: something else is wrong. */
+/** What has to come out of what she typed (400 PAGE_TEXT_REFUSED; 409 LANDMARK_TAKEN_OFF: our team took these words off), in the words of this screen; null: something else is wrong. */
 export function textRefused(e: unknown): string | null {
+  if (isApiError(e, 'LANDMARK_TAKEN_OFF')) return explain(e)
   if (!isApiError(e, 'PAGE_TEXT_REFUSED')) return null
   const reason = e.details.reason
   return t(reason === 'PHONE' ? 'page.noPhone' : reason === 'LINK' ? 'page.noLink' : 'page.noPrice')
