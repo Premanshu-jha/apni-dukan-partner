@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router'
 import { authApi, type PhoneChangeSent } from '../../api/auth'
 import { refreshSession, replacingSession } from '../../api/client'
 import { isApiError, messageOf } from '../../api/errors'
+import { usePublicNumber } from '../../api/publicNumber'
 import { claimSubscription } from '../../api/push'
+import { useShop } from '../../api/shop'
 import { CodeInput } from '../../components/CodeInput'
-import { Banner, Button, Field, Page } from '../../components/ui'
+import { Banner, Button, Field, Note, Page } from '../../components/ui'
 import { dateTimeIst } from '../../lib/ist'
 import { goBack } from '../../lib/nav'
 import { formatPhone, normalizePhone } from '../../lib/phone'
@@ -23,6 +25,10 @@ export function ChangePhone() {
   const t = useT()
   const navigate = useNavigate()
   const user = useSession((s) => s.user)!
+  // The number on the salon's page is the one she signs in with: it changes with it, for everybody to see
+  const shop = useShop()
+  const page = usePublicNumber(shop.type === 'SALON' && shop.myRole === 'OWNER')
+  const seen = page.data?.sameAsSignIn === true && page.data.shown
   const [step, setStep] = useState<'number' | 'codes'>('number')
   const [input, setInput] = useState('')
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -156,6 +162,7 @@ export function ChangePhone() {
             error={same ? t('profile.alreadyYourNumber') : undefined}
             hint={t('profile.newMobileHint')}
           />
+          {seen && <Note icon="phone">{t('profile.newNumberSeen')}</Note>}
           {error && (
             <div ref={errorRef} tabIndex={-1} className="outline-none">
               <Banner tone="bad">

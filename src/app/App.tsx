@@ -43,6 +43,7 @@ import { GoodToKnowPage } from '../features/page/GoodToKnow'
 import { KnownForPage } from '../features/page/KnownFor'
 import { PageHub } from '../features/page/PageHub'
 import { StandForPage } from '../features/page/StandFor'
+import { ShownAsWomanPage } from '../features/page/ShownAsWoman'
 import { WorkPage } from '../features/page/Work'
 import { NumberPage } from '../features/number/NumberPage'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
@@ -262,6 +263,8 @@ export function App() {
               <Route path="/salon/time-off" element={<TimeOff />} />
               {/* Anyone in the salon: hours, services, offers (a barber's only view of them) */}
               <Route path="/salon/info" element={<SalonInfo />} />
+              {/* Anyone in the salon, about themselves */}
+              <Route path="/salon/shown-as-woman" element={<ShownAsWomanPage />} />
               {/* Anyone in the salon sees the subscription; only the owner pays */}
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/plan" element={<ChangePlanPage />} />

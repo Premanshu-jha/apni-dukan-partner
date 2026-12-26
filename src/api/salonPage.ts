@@ -86,6 +86,11 @@ export interface SalonAsCustomer {
   services: { id: string; name: string; durationMinutes: number; pricePaise: number; priceIsFrom: boolean; icon: string | null }[]
 }
 
+export interface ShownAsWoman {
+  shown: boolean
+  salonName: string
+}
+
 export const pageKey = ['salon', 'page'] as const
 export const workKey = ['salon', 'work-photos'] as const
 export const asCustomerKey = ['salon', 'page-as-customer'] as const
@@ -112,6 +117,10 @@ export const pageApi = {
     api<PageView>('PUT', `${P}/good-to-know`, { body: { version, goodToKnow, womenStaff } }),
   landmark: (version: number, landmark: string | null) => api<PageView>('PUT', `${P}/landmark`, { body: { version, landmark } }),
   replyAboutWomen: (words: string) => api<PageView>('POST', `${P}/women-staff/reply`, { body: { words } }),
+  /** For anybody who works in a salon, about themselves: customers see "Woman" under their name. */
+  shownAsWoman: () => api<ShownAsWoman>('GET', `${P}/shown-as-woman`),
+  /** Safe to repeat. */
+  notAsWoman: () => api<ShownAsWoman>('DELETE', `${P}/shown-as-woman`),
   asCustomer: () => api<SalonAsCustomer>('GET', `${P}/as-customer`),
 }
 
