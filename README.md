@@ -460,6 +460,10 @@ counts; the phone's clock only changes "is kept" to "was kept". Its message open
 `public/sw.js`): the card, or a line that it is over. While the Play Store app is open Android shows nothing, so the app rings itself (`lib/ring.ts`,
 `app/RingBar.tsx`). "Seen" goes when the card is really in sight.
 
+In the Play Store app the bar on top (`app/RingBar.tsx`) shows wherever that card can't be read: another screen, another day, scrolled
+away, under a sheet. After an answer the next customer waiting is in sight with the focus, and for 0.8 s a tap on a card that has just
+moved up answers nobody.
+
 ### The salon's place on Google's map (`components/PinMap.tsx`, `lib/googleMap.ts`)
 
 The loader, the setting, the dark look and the policy's hosts are the customer app's, file for file (`lib/googleMap.ts`, `e2e/fakeMap.ts`): a change
@@ -943,6 +947,16 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the last fixes before everything is joined (26 December 2026; the backend goes live first)
+
+- A customer who can't find the salon is said on every screen and day where the card isn't in sight, not only off Today.
+- "Is this still the same person?" before another name is saved for somebody shown as "Woman" (`askSamePerson`, `samePerson`), and
+  what left the salon's page with a save is said: "Woman" (`womanTickEnded`), work photos of a service now for children (`photosTakenOff`).
+- Two dates of History changed quickly both count; Back the moment a booking opens doesn't lose the list.
+- Two tabs of the website send a waiting work photo once (one lock a photo, and the phone's storage is asked first).
+- The salon's page is asked for every 15 seconds only on its own screens, never by Today.
+- The fourth landline of a day in our own words; a calm sentence when a price our team asked about is put right.
 
 ### Unreleased — can't find your salon, Google's map, the next step only (the backend goes live first)
 
