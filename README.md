@@ -948,6 +948,13 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — Padma's last walk (27 December 2026; the backend goes live first, `0cece25b` or later)
+
+- **The day of approval says what loyalty gives** (`share/ApprovedCard.tsx`): the server's rule in one line, with "Change". The rule itself is as it was.
+- **"Somebody else"** (`setup/StaffDetail.tsx`) says all that then happens, for a man and for a woman: who is told, the photo and "Best at", the sign-in or the waiting invitation, and that it can't be undone. Then "Invite {name}". Only spaces or capitals changed: not asked. 409 `SHOP_OWNER`: nothing was saved.
+- **Seven questions of the first week** in "How do I…?" and right where they come up (`AskedHere` in `help/HowTo.tsx`). Amounts and days come from `lib/business.ts` (`numbers` in `help/howto.ts`).
+- `scripts/policy/copy_policy.py` knows About's two price texts (`priceFree`, `priceThen`) instead of `priceLine`; the drafts it reads need rows with these names.
+
 ### Unreleased — the brand reviewer's last look (27 December 2026; only the app, no server change)
 
 - A time is one word to the line: a no-break space before AM and PM in every text (`keepTimes` in `src/i18n/index.ts`, used by `t`, the

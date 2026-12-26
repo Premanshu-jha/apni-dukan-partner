@@ -14,7 +14,6 @@ Written after her third read of 26 December (`words-partner-round3`), in all fiv
 | `setup.sameTitle` | Is this still the same person? |
 | `setup.sameYes` | Same person, I corrected the name |
 | `setup.sameNo` | Somebody else |
-| `setup.sameNoSub` | Customers don't see “Woman” any more, and customers who chose her are told and can cancel free. |
 | `setup.womanEnded` | Customers don't see “Woman” for {name} any more. A woman? Ask her, then tick it again. |
 | `setup.priceRightAsked` | {name} was {old}. You typed {price}. Look once more, then save it. |
 | `work.leftPage` (one, other) | {count} photos left your page: photos of anyone under 18 can't be shown. |
@@ -38,6 +37,42 @@ Written for the brand reviewer's last look (27 December), in all five languages:
 `about.priceFree` and `about.priceThen` take the place of `about.priceLine`, with the same facts in a card: Pooja should see them. In Kannada “ಇದನ್ನು” left the end of `register.draftExitsBefore`. `profile.youAreHelper` and `profile.youAreBarber` only lost their dot; `profile.youAreOwner` is gone.
 
 `setup.womanEnded` is said after “Somebody else” too, who may be a man: so it asks “A woman?” first.
+
+Written after Padma's last walk (27 December), in all five languages:
+
+| Key | English |
+|---|---|
+| `loyalty.approved` | From the start, every {nth} visit is {percent}% off for your customers. |
+| `setup.sameNoTold` | Customers who chose {name} are told and can cancel free. |
+| `setup.sameNoWoman` | Customers don't see “Woman” any more. |
+| `setup.sameNoFace` | {name}'s photo and “{bestAt}” go. |
+| `setup.sameNoSignIn` | {name} can't open the salon in the app any more ({phone}). |
+| `setup.sameNoInvite` | The invitation to {phone} is cancelled. |
+| `setup.sameNoOwn` | You stay the owner. This profile isn't yours any more. |
+| `setup.sameNoUndo` | This can't be undone. |
+| `setup.inviteNew` | Invite {name} |
+| `setup.ownerNow` | {name} has just become the owner of this salon. Nothing was saved. |
+| `howto.whenApprovedQ` | When will my salon be approved? |
+| `howto.whenApprovedA` | A person looks at your photos and video. We can't promise a time; you get a notification here when it's done. Your {days} free days start only then. |
+| `howto.whyHalfQ` | Why did a customer pay half, or less than my price? |
+| `howto.whyHalfA` | It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. After that, rewards already earned count for 30 more days. |
+| `howto.replaceStaffQ` | Someone left and a new person came: what do I do? |
+| `howto.replaceStaffA` | {salon} tab › “{barbers}”: tap the name of the one who left, then “{remove}”. Then tap “{add}” for the new person. Coming bookings must first be given to someone else or cancelled. |
+| `howto.noBookingsQ` | No bookings yet. Is something wrong? |
+| `howto.noBookingsA` | The first bookings can take a few days. Send your link to your regular customers and put up your poster: {salon} tab › “{share}”. If something stops bookings, {today} says so. |
+| `howto.noBookingsSoonA` | Customers can't book yet: that opens with our Android app. They can already see your prices and free times. Send them your link: {salon} tab › “{share}”. (until our customers' app is on Google Play) |
+| `howto.whoPaysMeQ` | Do I get my money from Clozest? |
+| `howto.whoPaysMeA` | No. Customers pay you, at the salon. They book on Clozest for free and pay nothing to Clozest. |
+| `howto.notPayingQ` | What if I don't pay when the free days are over? |
+| `howto.notPayingA` | You have 3 more days to pay. After that, customers can't find your salon and it takes no new online bookings until you pay. Bookings already made stay, and nothing is deleted. |
+| `howto.mustProQ` | Must I pay for Clozest Pro? |
+| `howto.mustProA` | No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings. |
+
+The seven `setup.sameNo…` lines take the place of `setup.sameNoSub`: a list, only what holds for that person, and it must fit a man and a woman (no “her”). `{bestAt}` is `barber.bestAt`. `howto.whoPaysMeA`, `notPayingA`, `mustProA`, `whyHalfA` and `whenApprovedA` say only what Terms, Refunds, About and the loyalty terms say: Pooja should see them.
+
+## Read by her in the fourth round, put in by script
+
+`about.priceFree` (hi, mr): “with every feature of Pro”. The other words of the brand reviewer's round she read and left. For a native speaker to hear once: `work.leftPage` (te), `register.draftExitsBefore` (kn), `setup.womanEnded` (hi).
 
 ## Read by her in the third round, put in by script
 
