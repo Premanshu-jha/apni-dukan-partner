@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { spaceBefore, useT } from '../../i18n'
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 import { BUSINESS, planPrice } from '../../lib/business'
+import { Card, RowIcon } from '../../components/ui'
 import { useSession } from '../../store/session'
 import { Brand } from '../auth/Brand'
 import { LegalPage, Section } from './LegalPage'
@@ -18,7 +19,6 @@ export function About() {
   const start = signedIn
     ? { to: '/', label: t('about.openSalon') }
     : { to: '/signin', label: t('about.signInOrUp') }
-  const prices = { start: planPrice('start'), grow: planPrice('grow'), pro: planPrice('pro') }
   return (
     <LegalPage path="/about" title={t('about.title')}>
       <Brand />
@@ -36,17 +36,29 @@ export function About() {
       )}
 
       <Section title={t('about.getTitle')}>
-        <ul>
-          <li>{t('about.getBookings')}</li>
-          <li>{t('about.getOneApp')}</li>
-          <li>{t('about.getVisit')}</li>
-        </ul>
+        <div role="list" className="flex flex-col gap-3 text-base leading-snug text-ink">
+          {([['bookings', 'getBookings'], ['people', 'getOneApp'], ['check', 'getVisit']] as const).map(([icon, line]) => (
+            <div key={line} role="listitem" className="flex items-center gap-3.5">
+              <RowIcon name={icon} small />
+              <span className="min-w-0 flex-1 break-words">{t(`about.${line}`)}</span>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <Section title={t('about.priceTitle')}>
-        <p>
-          <strong>{t('about.priceLine', { ...prices, days: BUSINESS.trialDays })}</strong>
-        </p>
+        <Card className="flex flex-col gap-1 text-base text-ink">
+          <h3 className="text-lg leading-snug font-semibold break-words">{t('about.priceFree', { days: BUSINESS.trialDays })}</h3>
+          <p className="text-sm text-muted">{t('about.priceThen')}</p>
+          <dl className="-mb-2 flex flex-col divide-y divide-line">
+            {(['start', 'grow', 'pro'] as const).map((plan) => (
+              <div key={plan} className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 py-2">
+                <dt className="font-medium">{t(`plans.${plan}`)}</dt>
+                <dd className="font-display text-[1.0625rem] font-bold">{t('subscription.priceAMonth', { price: planPrice(plan) })}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
         <ul>
           <li>{t('about.priceTrialStarts')}</li>
           <li>{t('about.pricePay')}</li>

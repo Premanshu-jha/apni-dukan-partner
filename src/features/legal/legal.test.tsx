@@ -48,7 +48,10 @@ describe('public pages', () => {
   it('About (the front page) shows the logo, the price, the trial and how salons pay, and that customers pay nothing', () => {
     at('/about', <About />)
     expect(screen.getByText('Clozest Partner', { selector: '.sr-only' })).toBeInTheDocument()
-    expect(screen.getByText('Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon, after a free trial of 30 days with everything in Pro.')).toBeInTheDocument()
+    // The three plans as rows of one card: name, then price, all for one salon after the free days
+    expect(screen.getByRole('heading', { level: 3, name: 'Free for 30 days, with everything in Pro' })).toBeInTheDocument()
+    expect(screen.getByText('Then, for one salon:')).toBeInTheDocument()
+    expect(screen.getAllByRole('term').map((x) => [x.textContent, x.nextElementSibling!.textContent])).toEqual([['Clozest Start', '₹499 a month'], ['Clozest Grow', '₹999 a month'], ['Clozest Pro', '₹1,999 a month']])
     expect(screen.getByText(/a bigger plan starts today, and you pay the difference for the days left/)).toBeInTheDocument()
     expect(screen.getByText('These are the full prices: no GST is added.')).toBeInTheDocument()
     // The single price is gone, and ₹1,999 always has its comma
@@ -189,10 +192,10 @@ describe('public pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: hi.title })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'हिन्दी' })).toHaveAttribute('aria-pressed', 'true')
     expect(window.localStorage.getItem('language')).toBe('hi')
-    // The price and the trial: the same figures, in the Hindi sentence
-    const price = hi.priceLine.replace('{start}', '499').replace('{grow}', '999').replace('{pro}', '1,999').replace('{days}', '30')
-    expect(price).toMatch(/₹499.*₹999.*₹1,999/)
-    expect(screen.getByText(price)).toBeInTheDocument()
+    // The price and the trial: the same figures, in Hindi words
+    expect(screen.getByRole('heading', { level: 3, name: hi.priceFree.replace('{days}', '30') })).toBeInTheDocument()
+    expect(screen.getByText(hi.priceThen)).toBeInTheDocument()
+    expect(screen.getAllByRole('definition').map((x) => x.textContent)).toEqual(['₹499 महीना', '₹999 महीना', '₹1,999 महीना'])
     expect(screen.getByText(hi.priceNoGst)).toBeInTheDocument()
     expect(screen.getByText(hi.priceChange)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: hi.priceTitle })).toBeInTheDocument()
