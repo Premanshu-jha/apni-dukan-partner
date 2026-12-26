@@ -32,8 +32,8 @@ npm run dev                    # http://localhost:5174 (5173 is the customer app
 | `VITE_API_URL` | The backend's address, no trailing slash | `http://localhost:8080` or `https://apni-dukan-backend-production.up.railway.app` |
 | `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site** key (public). Leave empty when the backend has no `TURNSTILE_SECRET_KEY` | `0x4AAAAAAA…` |
 | `VITE_SUPPORT_EMAIL` | The support address shown under "Need help" (More, the form). Default `support@clozest.in` | `support@clozest.in` |
-| `VITE_CUSTOMER_APP_ON_PLAY` | `true` once the customers' Android app is on Google Play: until then the Share page says that booking opens with it (for the Play Store app, the GitHub variable) | `false` |
-| `VITE_MAP_TILES` | Map tiles for the location pin. Default OpenStreetMap's, fine for low traffic (see its tile policy) | empty |
+| `VITE_CUSTOMER_APP_ON_PLAY` | `true` once the customers' Android app is on Google Play, the one switch for it: until then the Share page says that booking opens with it, and the messages and the poster don't say "book" (for the Play Store app, the GitHub variable) | `false` |
+| `VITE_GOOGLE_MAPS_KEY` | Google's key for the map (Maps JavaScript API; public, limited at Google to `https://partner-app.clozest.in/*` (the Play Store app) and `https://partner.clozest.in/*` (the website), this one API and a daily quota; for the Play Store app, the GitHub variable). Empty: no map anywhere, the CSP opens nothing for it, and the salon's place is set by standing at its door | empty |
 
 | `VITE_KIRANA_ENABLED` | The [kirana switch](#kirana-switch): `true` turns the kiranas' side on. Off when unset (anything but `true` is off) | `false` |
 
@@ -156,7 +156,7 @@ there, and reviews walk the list against the code.
   2,000-appointment day and counts card draws (a refresh with one change draws one card; nothing redraws on a timer).
 - **End-to-end tests** (`e2e/`): Playwright on a phone-sized Chromium, against `e2e/mockApi.ts`, a fake backend whose
   answers follow the backend's records, rules and error codes (who may do what, versions, the start window,
-  conflicts). `.env.e2e` points the app and the map tiles at it, so tests never reach the internet. Journeys:
+  conflicts). `.env.e2e` points the app at it and Google's map is answered by a stand-in (`e2e/fakeMap.ts`), so tests never reach the internet. Journeys:
   registration end to end, a sent-back draft, a blocked location, the gate for every shop state and role, starting
   with and without the code, no-show and undo, reassign, salon cancel, walk-ins (double tap, busy barber, no
   access), breaks with bookings in the way, leave, closed days, pause, setup with stale saves, Team, messages,
@@ -293,7 +293,7 @@ sequenceDiagram
   participant B as Backend
   participant R2 as Cloudflare R2
   O->>A: "Register my salon", then Before you start (be at the salon; "I'm at my salon. Let's start")
-  O->>A: Details, then "Use my location" (GPS; empty address fields filled from POST /shops/reverse-geocode) or "Find my salon on the map" (POST /shops/geocode), drag the pin
+  O->>A: Details, then "Use my location" (GPS; empty address fields filled from POST /shops/reverse-geocode) or "Find my salon on the map" (POST /shops/geocode), put the pin on his door (Google's own point is never kept), "Is this your door?"
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
@@ -396,7 +396,7 @@ src/
   api/        client (shared with the customer app), shop.ts (shop gate, registration, files), salon.ts (setup and
               the day), notifications, push, types matching the backend's records
   app/        routes, guards (signed in, past registration, role), the shell with the role's tabs
-  components/ ui kit, code input, Turnstile, photo picker, pin map (Leaflet, loaded only on registration),
+  components/ ui kit, code input, Turnstile, photo picker, Google's map for the pin (loaded when one is shown),
               location guide
   features/   auth, shop (gate, start, register, home), day (board, sheet, walk-in, time off, closed days,
               pause, bookings), setup (services, barbers, rules), team, notifications, profile (More)
@@ -451,6 +451,21 @@ would break find-in-page and the browser's own scrolling.
 
 Walk-ins carry an `Idempotency-Key`, one per walk-in: the same key on a retry gives back the same walk-in, and a
 new key is made when the services or the barber change.
+
+### "Can't find your salon" (`day/LostCards.tsx`)
+
+A customer who can't find the salon taps one button in their app; it rings on the owner's, the helpers' and that barber's phones (`SALON_CANT_FIND`)
+and stands first on Today (`cantFind` on the day; `null` in a delta means "as before"). The server decides every state and the first answer
+counts; the phone's clock only changes "is kept" to "was kept". Its message opens Today with `lost=1` (`lib/messageLinks.ts`, copied in
+`public/sw.js`): the card, or a line that it is over. While the Play Store app is open Android shows nothing, so the app rings itself (`lib/ring.ts`,
+`app/RingBar.tsx`). "Seen" goes when the card is really in sight.
+
+### The salon's place on Google's map (`components/PinMap.tsx`, `lib/googleMap.ts`)
+
+The loader, the setting, the dark look and the policy's hosts are the customer app's, file for file (`lib/googleMap.ts`, `e2e/fakeMap.ts`): a change
+goes into both. The script loads only when a map is shown. A point from Google's address search is never saved as it is: the owner puts the pin
+on his door himself, and says so. No map (no key, not reached, refused): he stands at his door and uses the phone's location. Salons
+saved before may still have such a point: nothing here finds them. The privacy page still names OpenStreetMap until its new words are agreed.
 
 ### Bookings: pages, refreshes and long lists
 
@@ -576,7 +591,7 @@ reminders about the next visit and one for birthday wishes. It is a row on the S
   [screen update](#app-updates-screen-updates-and-the-update-prompt), which phones pick up. A change to the app's native
   part needs a newer APK.
 
-Build settings (`VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`, `PHOTO_ORIGIN`,
+Build settings (`VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_MAPS_KEY`, `PHOTO_ORIGIN`,
 `VITE_KIRANA_ENABLED` and the others) are GitHub Actions variables and secrets, read at build time. The backend's `CORS_ALLOWED_ORIGINS` lists the app's address,
 `https://partner-app.clozest.in`.
 
@@ -590,7 +605,7 @@ job starts Caddy with it. `railway.json` is left over from the deleted service; 
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'`; scripts from the site (plus `https://challenges.cloudflare.com` when the Turnstile key is set, also its frame); API calls (and photo uploads) only to `VITE_API_URL`, and the salon video's upload to R2 (`PHOTO_ORIGIN`); video playback (`media-src`) from the site, `blob:` and `PHOTO_ORIGIN`; images from the site, `data:`, `blob:` (a photo just taken), `PHOTO_ORIGIN` and the map tiles' server; styles allow inline (the map pin, the Turnstile widget); no plugins; `frame-ancestors 'none'` |
+| `Content-Security-Policy` | `default-src 'self'`; scripts from the site (plus `https://challenges.cloudflare.com` when the Turnstile key is set, also its frame); API calls (and photo uploads) only to `VITE_API_URL`, and the salon video's upload to R2 (`PHOTO_ORIGIN`); video playback (`media-src`) from the site, `blob:` and `PHOTO_ORIGIN`; images from the site, `data:`, `blob:` (a photo just taken), `PHOTO_ORIGIN`; with `VITE_GOOGLE_MAPS_KEY` also Google's map (script `maps.googleapis.com`; pictures, calls and frames from its hosts; its fonts; workers from `blob:`), never inline or evaluated scripts; styles allow inline (the map, the Turnstile widget); no plugins; `frame-ancestors 'none'` |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Content-Type-Options` | `nosniff` |
@@ -650,7 +665,7 @@ manifest, and the Content-Security-Policy as a meta tag, since nothing sends hea
 `app-release.aab` for the Play Store) under the run's Artifacts.
 
 **CI's settings** (GitHub › Settings › Secrets and variables › Actions):
-- Variables, the build's values: `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`,
+- Variables, the build's values: `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_MAPS_KEY`,
   `VITE_SUPPORT_EMAIL`, `PHOTO_ORIGIN`. Without `VITE_API_URL` the app points at a placeholder and can't sign in.
 - Secret `GOOGLE_SERVICES_JSON`: the Firebase project's `google-services.json` for the Android app
   `com.clozest.partner`. With it the build turns notifications on (`VITE_APP_PUSH=true`); without it the app says
@@ -929,6 +944,17 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — can't find your salon, Google's map, the next step only (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` (fb6601a2) live first; goes live with the two below. Against an older backend no card comes.
+
+- **"Kiran can't find your salon"** on Today: "I'm coming out" or "I'll call Kiran" in one tap; somebody else first, no internet, a booking changed meanwhile, the time over, an old message.
+- **Google's map** in place of OpenStreetMap (`VITE_GOOGLE_MAPS_KEY`; `VITE_MAP_TILES` is gone). "Is this your door?" after every placing. Works without a key.
+- **Today** shows only the next setup step ("See all steps" for the rest), and + Walk-in before the day while a card stands above.
+- **No number to call:** the whole cost is said (the list and online bookings), and how to have none.
+- **See it as a customer** has the customer app's block of all photos. **Women staff:** when we look at a complaint, and to take her off if she changes her mind.
+- **One switch** for our customers' app on Google Play.
+
 ### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)
 
 Needs the backend's `feat/city-and-profile-2026-12` (ab08df94) live first. Goes live together with the price groups below. Against an older backend the page and the number are simply not there.
@@ -986,7 +1012,7 @@ Needs the backend's `feat/city-and-profile-2026-12` live first: it knows the pri
 - A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": the booking is marked missed (it frees the person) and New walk-in opens with the same services and person. The button stays on today's missed bookings. The day's line no longer says "next at" a time gone by.
 - A new service asks at once who does it (one person on the staff: ticked for them, and said). A service nobody does has the line "Nobody does this yet. Customers can't see it." in the list, which leads there.
 - "+ Walk-in" only for those who may add walk-ins (`mayAddWalkIns` on the day). The switch "Can add walk-ins" is at the invitation too, off by default: sent and kept with it (`walkIns`), changed while it waits, given when they accept, and read by the person invited. The invitation no longer promises walk-ins otherwise, and says beside the number whose bookings that person will see. Needs the backend with these fields live first; without them everything works as before.
-- Until the customer app is on Google Play nobody can book from a salon's link, so the shared messages, the poster and the lines around them say what can be seen there, not "book your time". One constant, `CUSTOMER_APP_ON_PLAY` in `lib/business.ts`, brings the booking words back.
+- Until the customer app is on Google Play nobody can book from a salon's link, so the shared messages, the poster and the lines around them say what can be seen there, not "book your time". One switch, `VITE_CUSTOMER_APP_ON_PLAY`, brings the booking words back.
 - Add a break asks "Who is the break for?" instead of a grey button; "Same times every open day", "Use the salon's hours" and "Copy Monday" say so when the times are the same already; the same photo twice says why it is refused; "Published…" goes once an offer is ended.
 
 ### Unreleased — salon cards: the second screen look and the test review

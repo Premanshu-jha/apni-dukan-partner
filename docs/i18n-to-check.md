@@ -62,10 +62,10 @@ By the developer, in all five languages. The other words of `page.*`, `work.*` a
 | `number.isLandline` | It's a landline |
 | `number.landlineLater` | We'll call this number once to check it. Customers see it after that. |
 | `number.offTitle` | New online bookings are off |
-| `number.stopped` | Customers need a number to call. Choose it, and new online bookings are on again at once. Bookings you already have stay, and walk-ins go on. |
-| `number.stoppedLandline` | We'll call {phone} once to check it. Then new online bookings are on again. To start at once, use the number you sign in with. |
-| `number.stopsOn` | From {date}, new online bookings stop if customers have no number to call. Bookings you already have stay, and walk-ins go on. |
-| `number.beforeLive` | Without it, customers can't book you online once your salon is approved. |
+| `number.stopped` | Customers can't find you in the list or book you online, because you have no number to call. Choose it, and both are on again at once. Bookings you already have stay, and walk-ins go on. |
+| `number.stoppedLandline` | We'll call {phone} once to check it. Until then, customers can't find you in the list or book you online. To start at once, use the number you sign in with. |
+| `number.stopsOn` | From {date}, customers can't find you in the list or book you online if you have no number to call. Bookings you already have stay, and walk-ins go on. |
+| `number.beforeLive` | Without it, customers can't find you in the list or book you online once your salon is approved. |
 | `number.refused` | We called your landline and didn't reach your salon. Choose the number again. |
 | `number.weCall` | We'll call {phone} once to check it |
 | `number.loadFailed` | Couldn't load your number. |
@@ -182,6 +182,42 @@ Only the count changed in hers, from 2 to 1 or from 6 to 3: `sign.readyPhotosBod
 | `sign.yourSalon` | Your salon |
 | `sign.waitCant` | Customers can't book you yet. |
 
+## Drafts still to check: no number, can't find your salon, the setup card, the map
+
+By the developer, in all five languages; `number.stopped`, `stoppedLandline`, `stopsOn` and `beforeLive` above are new sentences too. `page.lookSoon` is the last sentence of `work.hiddenMe`; `customer.photo*` are the customer app's words. The other `lost.*` are Lakshmi's of 26 December.
+
+| Key | English |
+|---|---|
+| `number.none` | Want no number on your page? {write}. New online bookings then stop. |
+| `number.noneText` | I want no number on my salon's page. I know that new online bookings then stop. |
+| `page.lookSoon` | We'll look within one working day. |
+| `page.changesMind` | If she changes her mind, take it off. |
+| `customer.photosOf` | Photos of {salon} |
+| `customer.photoOutside` | Photo {n} of {total}, outside |
+| `customer.photoInside` | Photo {n} of {total}, inside |
+| `lost.wasKept` | The time was kept until {time}. |
+| `lost.someone` | Someone else |
+| `lost.changed` | {name}'s booking has changed meanwhile, so your answer wasn't sent. |
+| `lost.over` | That message is over. The visit started, was moved or cancelled, or its time has passed. |
+| `notifications.typeSALON_CANT_FIND` | A customer can't find your salon |
+| `day.setupAll` | See all steps |
+| `day.setupOnlyNext` | Show only the next step |
+| `register.pinExactHint` | Google found your address. Now tap your own door on the map, or drag the pin onto it. |
+| `register.pinCloseHint` | This is only close by. Tap your own door on the map, or drag the pin onto it. |
+| `register.doorQ` | Is this your door? |
+| `register.doorNo` | If not, tap your door on the map, or drag the pin. |
+| `register.doorYes` | Yes, this is my door |
+| `register.doorDone` | The pin is on your door. |
+| `register.atDoorQ` | Are you at your door now? |
+| `register.atDoorYes` | Yes, I'm at my door |
+| `register.noMapIntro` | Stand at your door and tap the button. Customers nearby find you by this place. Check the address above too. |
+| `register.noMapPin` | Without the map the pin can't be put on your door. Stand at your door and tap “{button}”. |
+| `ui.mapFailed` | The map couldn't load. |
+| `ui.placeSet` | Your place is set. Customers find you there. |
+| `ui.mapMovableAria` | Map: drag the pin to your salon's door, or use the arrow keys |
+
+The same event has other words in the notification (the server's) than on the card, in Telugu for one: "దొరకడం లేదు" there, "కనిపించడం లేదు" here. One of the two should win.
+
 ## The English is the same, the translation changed
 
 | Key | Languages |
@@ -201,7 +237,7 @@ Only the count changed in hers, from 2 to 1 or from 6 to 3: `sign.readyPhotosBod
 
 ## Left for Pooja (legal)
 
-`auth.agreePoint1` and `auth.agreePoint2` (the agree screen) are as before: their new words wait for her. So do `number.explain`, `work.tick`, `work.hiddenMe`, `work.hiddenYoung`, `work.hiddenNotRight` and `page.saidYes`: they are in the app, translated from the English as it stands.
+`auth.agreePoint1` and `auth.agreePoint2` (the agree screen) are as before: their new words wait for her. So do `number.explain`, `number.none` (is writing to us enough to take the number back?), `work.tick`, `work.hiddenMe`, `work.hiddenYoung`, `work.hiddenNotRight` and `page.saidYes`: they are in the app, translated from the English as it stands.
 
 ## Hear once from a native speaker
 
