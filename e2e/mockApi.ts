@@ -608,7 +608,7 @@ export class MockApi {
   /** GET /salon/day answers 503 this many times. */
   dayDown = 0
   /** Each seq given out by GET /salon/day, with the board that answer showed (see the day board). */
-  daySeqs = new Map<string, { date: string; setupVersion: number; who: string; board: Map<string, string> }>()
+  daySeqs = new Map<string, { date: string; setupVersion: number; who: string; board: Map<string, string>; lost?: string }>()
   private seqN = 0
   /** Each `since` answer: the ids changed and removed, or full (the whole day came back). */
   deltas: { since: string; changed?: string[]; removed?: string[]; full?: boolean }[] = []
@@ -1501,6 +1501,53 @@ export class MockApi {
   private underHalf(body: Json, old: number | undefined, details: Json = {}) {
     if (body.priceChecked !== false || old === undefined || (body.pricePaise as number) * 2 >= old) return null
     return { oldPricePaise: old, newPricePaise: body.pricePaise, ...details }
+  }
+
+  // ---------- "I can't find the salon" (backend CantFind, CantFindMessage) ----------
+  /** What customers sent, by booking: for the time it had then. `free`: this customer's one miss in 90 days is still unused. */
+  lost = new Map<string, { startsAt: string; first: number; last: number; seenAt: number | null; answer: 'COMING_OUT' | 'WILL_CALL' | null; by: { id: string; name: string | null } | null; free: boolean }>()
+  /** Each "seen" that got through. */
+  sawLost: string[] = []
+
+  /** The customer taps it (again: `last` moves on, and it isn't seen any more). */
+  sendLost(id: string, over: { at?: number; free?: boolean } = {}) {
+    const a = this.appointments.find((x) => x.id === id)!
+    const at = over.at ?? Date.now()
+    const before = this.lost.get(id)
+    if (before && before.startsAt === a.startsAt) Object.assign(before, { last: at, seenAt: null })
+    else this.lost.set(id, { startsAt: a.startsAt as string, first: at, last: at, seenAt: null, answer: null, by: null, free: over.free ?? true })
+  }
+  /** Somebody else at the salon answers. */
+  answerLost(id: string, answer: 'COMING_OUT' | 'WILL_CALL', name: string | null = 'Suresh') {
+    Object.assign(this.lost.get(id)!, { answer, by: { id: 'another', name }, seenAt: Date.now() })
+  }
+  private keptUntil = (a: Json) => Date.parse(a.startsAt as string) + 10 * 60_000
+  private lostFor(a: Json) {
+    const m = this.lost.get(a.id as string)
+    return m && m.startsAt === a.startsAt ? m : null
+  }
+  private lostCard(a: Json): Json {
+    const m = this.lostFor(a)!
+    const ownerOrHelper = this.role !== 'BARBER'
+    const waits = a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a)
+    return {
+      appointmentId: a.id, customerName: a.customerName ?? 'Customer', customerPhone: ownerOrHelper ? a.customerPhone : null,
+      services: (a.services as Json[]).map((x) => x.name), startsAt: a.startsAt, keptUntil: new Date(this.keptUntil(a)).toISOString(), sentAt: new Date(m.last).toISOString(),
+      state: m.answer ?? (waits ? 'WAITING' : 'NOBODY_ANSWERED'), answeredBy: m.by?.name ?? null, answeredByMe: m.by?.id === this.user.id,
+      canCall: ownerOrHelper, countsAsMissed: !(m.answer === null && m.first + 3 * 60_000 <= this.keptUntil(a) && m.free),
+    }
+  }
+  /** On today only: waiting or missed bookings at the time it was sent for; an answered one until the kept time ends; a barber his own. */
+  private lostCards(date: string): Json[] {
+    if (date !== todayIst()) return []
+    return this.appointments
+      .filter((a) => {
+        const m = this.lostFor(a)
+        if (!m || !['CONFIRMED', 'NO_SHOW'].includes(a.status as string) || (this.role === 'BARBER' && a.staffId !== this.myStaffId)) return false
+        return m.answer === null || (a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a))
+      })
+      .sort((x, y) => this.lostFor(x)!.first - this.lostFor(y)!.first)
+      .map((a) => this.lostCard(a))
   }
 
   private seesAll() {
@@ -3068,7 +3115,8 @@ export class MockApi {
       const seq = `q${++this.seqN}-${date}`
       // The cursor carries its date, the setup, who asked and what that answer showed (the real one: transaction
       // numbers and the time; the outcome is the same: what changed on this board since)
-      const cursor = { date, setupVersion, who: this.who(), board }
+      const cantFind = this.lostCards(date)
+      const cursor = { date, setupVersion, who: this.who(), board, lost: JSON.stringify(cantFind) }
       this.daySeqs.set(seq, cursor)
       const since = url.searchParams.get('since')
       if (since !== null) {
@@ -3081,15 +3129,15 @@ export class MockApi {
             .filter((a) => before.board.get(a.id as string) !== JSON.stringify(a))
           const removed = [...before.board.keys()].filter((id) => !board.has(id))
           this.deltas.push({ since, changed: changed.map((a) => a.id as string), removed })
-          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, ...this.walkInRight(), full: false, seq, setupVersion, changed, removed })
+          return ok(200, { date, barbers: null, myStaffId: this.myStaffId, ...this.walkInRight(), full: false, seq, setupVersion, changed, removed, cantFind: changed.length + removed.length === 0 && before.lost === cursor.lost ? null : cantFind })
         }
         this.wholeDayNext = false
         this.deltas.push({ since, full: true })
-        return ok(200, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null })
+        return ok(200, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null, cantFind })
       }
-      const view = { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null }
+      const view = { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), full: true, seq, setupVersion, changed: null, removed: null, cantFind }
       // The tag is about the board, not the seq (the same board answers 304 while nothing changed)
-      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight() }))
+      return ok(200, view, {}, this.salonTag(`day ${url.searchParams.get('date') ?? ''}`, { date, barbers, myStaffId: this.myStaffId, ...this.walkInRight(), cantFind }))
     }
     if (p === '/salon/upcoming' && url.searchParams.has('since')) {
       // SalonDayService.upcomingChanges: the whole list (all its pages) as this caller sees it, compared with what the
@@ -3181,6 +3229,33 @@ export class MockApi {
       // The totals on the first page only (null on later pages)
       const first = afterId === null
       return ok(200, { from, to, counts: first ? counts : null, completedPaise: first ? completedPaise : null, appointments: shown.map((a) => this.view(a)), truncated: next !== null, next })
+    }
+
+    const lost = p.match(/^\/salon\/appointments\/([^/]+)\/cant-find\/(seen|answer)$/)
+    if (lost) {
+      if (lost[2] === 'answer' && !['COMING_OUT', 'WILL_CALL'].includes(body?.answer)) return fail(400, 'MALFORMED_JSON', "The request body can't be read.")
+      if (lost[2] === 'answer' && body.answer === 'WILL_CALL' && this.role === 'BARBER') return notAllowed()
+      const a = this.appointments.find((x) => x.id === lost[1])
+      if (!a || a.kind === 'BLOCK') return fail(404, 'NOT_FOUND', 'No such appointment.')
+      if (this.role === 'BARBER' && a.staffId !== this.myStaffId) {
+        return a.reassignedFrom === this.myStaffId ? fail(409, 'WRONG_STATUS', 'It was given to someone else. Reload.', { reason: 'REASSIGNED' }) : fail(404, 'NOT_FOUND', 'No such appointment.')
+      }
+      const m = this.lostFor(a)
+      const open = a.status === 'CONFIRMED' && Date.now() < this.keptUntil(a)
+      if (lost[2] === 'seen') {
+        this.sawLost.push(lost[1])
+        if (m && open && m.seenAt === null) m.seenAt = Date.now()
+        return ok(204)
+      }
+      if (m?.answer) {
+        if (m.answer !== body.answer || m.by?.id !== this.user.id) return fail(409, 'ALREADY_ANSWERED', 'Somebody else has answered.', { answer: m.answer, ...(m.by?.name ? { answeredBy: m.by.name } : {}) })
+        return ok(200, this.lostCard(a))
+      }
+      if (a.status !== 'CONFIRMED') return fail(409, 'WRONG_STATUS', `It is ${a.status} now. Reload.`, { reason: 'CHANGED', status: a.status })
+      if (!open) return fail(409, 'WRONG_STATUS', 'The time was kept until then.', { reason: 'HELD_OVER', heldUntil: new Date(this.keptUntil(a)).toISOString() })
+      if (!m) return fail(409, 'WRONG_STATUS', 'Nothing was sent for this time.', { reason: 'NOT_ASKED' })
+      Object.assign(m, { answer: body.answer, by: { id: this.user.id, name: this.user.name }, seenAt: m.seenAt ?? Date.now() })
+      return ok(200, this.lostCard(a))
     }
 
     const act = p.match(/^\/salon\/appointments\/([^/]+)\/(start|finish|no-show|undo-no-show|reassign|cancel)$/)
