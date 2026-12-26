@@ -390,7 +390,7 @@ export function KiranaReview() {
           </Button>
         </div>
       </Sheet>
-      <DraftExits name={shop.name} />
+      <DraftExits name={shop.name} kirana />
     </Page>
   )
 }

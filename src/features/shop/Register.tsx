@@ -987,20 +987,22 @@ export function RegisterDetails({
  * A registered draft's owner who isn't going ahead: hand it over or close it (after closing, Start offers deleting the
  * account). An owner can't delete their account while they own a shop.
  */
-export function DraftExits({ name }: { name: string }) {
+export function DraftExits({ name, kirana = false }: { name: string; kirana?: boolean }) {
   const t = useT()
+  const link = 'inline-flex min-h-12 min-w-12 items-center justify-center underline underline-offset-4'
   return (
-    <p className="text-center text-sm text-muted">
-      {t('register.draftExitsBefore', { name })}{' '}
-      <Link to="/shop/handover" className="inline-flex min-h-12 items-center px-1.5 text-link underline">
-        {t('register.draftExitsHandover')}
-      </Link>{' '}
-      {t('register.draftExitsOr')}{' '}
-      <Link to="/shop/close" className="inline-flex min-h-12 items-center px-1.5 text-bad underline">
-        {t('register.draftExitsClose')}
-      </Link>
-      {t('register.draftExitsAfter')}
-    </p>
+    <div className="text-center text-sm text-muted">
+      <p>{t('register.draftExitsBefore', { name })}</p>
+      <p className="flex flex-wrap justify-center gap-x-6">
+        <Link to="/shop/handover" className={`${link} text-link`}>
+          {t('register.draftExitsHandover')}
+        </Link>
+        <Link to="/shop/close" className={`${link} text-bad`}>
+          {t('register.draftExitsClose')}
+        </Link>
+      </p>
+      <p>{t(kirana ? 'register.draftExitsDeleteKirana' : 'register.draftExitsDelete')}</p>
+    </div>
   )
 }
 

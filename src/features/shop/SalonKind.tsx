@@ -218,13 +218,14 @@ function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
         {SALON_CATEGORIES.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className={`kind-tile relative flex flex-col overflow-hidden text-left ${option(category === c)}`}>
             <span className="band block w-full pt-2.5">
-              <svg viewBox="0 6 80 46" aria-hidden className="mx-auto h-[3.3125rem] w-full">
+              {/* Two people fill their picture: they step aside for the tick, so it never lies on a face */}
+              <svg viewBox="0 6 80 46" aria-hidden className={`mx-auto h-[3.3125rem] w-full transition-transform motion-reduce:transition-none ${category === c && c === 'UNISEX_SALON' ? '-translate-x-2.5' : ''}`}>
                 {KIND_ART[c]}
               </svg>
             </span>
-            <span className={`flex min-h-12 w-full flex-1 items-center py-1.5 pl-2.5 leading-tight font-semibold ${category === c ? 'pr-9' : 'pr-2.5'}`}>{t(CATEGORY_WORD[c])}</span>
+            <span className="flex min-h-12 w-full flex-1 items-center px-2.5 py-1.5 leading-tight font-semibold">{t(CATEGORY_WORD[c])}</span>
             {category === c && (
-              <span aria-hidden className="absolute right-2 bottom-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-bg">
+              <span aria-hidden className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-bg">
                 <LineIcon name="check" size={16} />
               </span>
             )}
