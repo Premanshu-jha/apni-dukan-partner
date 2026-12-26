@@ -17,6 +17,7 @@ import { formatPhone, normalizePhone } from '../../lib/phone'
 import { TellThem } from '../team/TellThem'
 import { WalkInAtInvite } from '../team/WalkInAtInvite'
 import { can } from '../../lib/roles'
+import { AskedHere } from '../help/HowTo'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
 import { useWholeWords } from './useWholeWords'
@@ -65,6 +66,7 @@ export function StaffDetail() {
         <BestAt s={s} edit={shop.myRole === 'OWNER'} />
         <Hours s={s} edit={edit} onDirty={report} />
         {shop.myRole === 'OWNER' && <RemoveBarber s={s} />}
+        <AskedHere ids={['replaceStaff']} />
       </Fragment>
     </Page>
   )
@@ -78,7 +80,8 @@ function useSaver() {
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
-  async function run(call: () => Promise<unknown>, message = t('setup.saved')) {
+  /** `refused`: this change's own words for a refusal, if it has any. */
+  async function run(call: () => Promise<unknown>, message = t('setup.saved'), refused?: (e: unknown) => string | null) {
     setBusy(true)
     setError(null)
     setSaved(null)
@@ -88,7 +91,7 @@ function useSaver() {
       setSaved(message)
     } catch (e) {
       setError(
-        isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e),
+        isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : (refused?.(e) ?? explain(e)),
       )
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
         const list = e.details.appointments
@@ -185,6 +188,8 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const [asking, setAsking] = useState(false)
   /** The name customers don't see "Woman" under any more */
   const [ended, setEnded] = useState<string | null>(null)
+  /** Somebody else has this profile now: they need an invitation of their own to sign in */
+  const [toInvite, setToInvite] = useState<string | null>(null)
   const said = useRef<HTMLDivElement>(null)
   const [answered, setAnswered] = useState(false)
   // After the question the button is gone: what came of it has the focus
@@ -194,15 +199,29 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
     said.current?.focus()
   }, [answered, busy])
   const typed = name.trim().replace(/\s+/g, ' ')
-  // Only small and capital letters: the same person, whoever it is
-  const another = typed.toLowerCase() !== s.name.toLowerCase()
+  // Only spaces, small and capital letters: the same person, whoever it is (as the server compares them)
+  const letters = (n: string) => n.replace(/[\s\p{Z}]+/gu, '').toLowerCase()
+  const another = letters(typed) !== letters(s.name)
+  const myPhone = useSession((x) => x.user?.phone ?? null)
+  const own = myPhone !== null && s.loginPhone === myPhone
   const saveName = (samePerson?: boolean) => {
     setEnded(null)
-    return run(async () => {
-      const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) })
-      if (now.womanTickEnded) setEnded(now.name)
-      void qc.invalidateQueries({ queryKey: pageKey })
-    })
+    setToInvite(null)
+    return run(
+      async () => {
+        const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) })
+        if (now.womanTickEnded) setEnded(now.name)
+        if (samePerson === false) {
+          if (!now.loginPhone && !now.invitedPhone) setToInvite(now.name)
+          // The sign-in or the invitation of the one before is gone: also from Team and the waiting invitations
+          void qc.invalidateQueries({ queryKey: shopKeys.invites })
+        }
+        void qc.invalidateQueries({ queryKey: pageKey })
+      },
+      undefined,
+      // A hand-over at the same moment
+      (e) => (isApiError(e, 'SHOP_OWNER') ? t('setup.ownerNow', { name: s.name }) : null),
+    )
   }
   const answer = async (samePerson: boolean) => {
     setAsking(false)
@@ -227,7 +246,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           label={t('setup.workingHere')}
           checked={s.active}
           disabled={!edit || busy}
-          onChange={(on) => { setEnded(null); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
+          onChange={(on) => { setEnded(null); setToInvite(null); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
         />
       </div>
       <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
@@ -243,18 +262,33 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
             </Button>
           </>
         )}
+        {toInvite && !error && !s.loginPhone && !s.invitedPhone && (
+          <Button variant="secondary" className="font-semibold" onClick={() => document.getElementById('staff-phone')?.focus()}>
+            {t('setup.inviteNew', { name: toInvite })}
+          </Button>
+        )}
       </div>
-      {asking && <SamePerson before={s.name} name={typed} onAnswer={(same) => void answer(same)} onClose={() => setAsking(false)} />}
+      {asking && <SamePerson s={s} own={own} name={typed} onAnswer={(same) => void answer(same)} onClose={() => setAsking(false)} />}
     </Card>
   )
 }
 
 /**
- * Another name for somebody customers see as "Woman", or a customer who chose a woman comes to: corrected, or another person? Asked
- * before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
+ * Another name for somebody customers see as "Woman", or whom a customer with a coming booking asked for by name: corrected, or another
+ * person? Asked before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
+ * Under "Somebody else" stands everything that then happens, for this profile: a man's never speaks of "Woman", and the sign-in only
+ * when there is one.
  */
-function SamePerson({ before, name, onAnswer, onClose }: { before: string; name: string; onAnswer: (same: boolean) => void; onClose: () => void }) {
+function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolean; name: string; onAnswer: (same: boolean) => void; onClose: () => void }) {
   const t = useT()
+  const before = s.name
+  const happens = [
+    t('setup.sameNoTold', { name: before }),
+    s.woman && t('setup.sameNoWoman'),
+    t('setup.sameNoFace', { name: before, bestAt: t('barber.bestAt') }),
+    own ? t('setup.sameNoOwn') : s.loginPhone && t('setup.sameNoSignIn', { name: before, phone: formatPhone(s.loginPhone) }),
+    s.invitedPhone && t('setup.sameNoInvite', { phone: formatPhone(s.invitedPhone) }),
+  ].filter((x): x is string => Boolean(x))
   return (
     <Sheet open title={t('setup.sameTitle')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
@@ -267,9 +301,14 @@ function SamePerson({ before, name, onAnswer, onClose }: { before: string; name:
         <Button variant="secondary" className="font-semibold" aria-describedby="same-no" onClick={() => onAnswer(false)}>
           {t('setup.sameNo')}
         </Button>
-        <p id="same-no" className="-mt-1 leading-snug text-muted">
-          {t('setup.sameNoSub')}
-        </p>
+        <div id="same-no" className="-mt-1 flex flex-col gap-2 leading-snug">
+          <ul className="ml-5 flex list-disc flex-col gap-1 break-words text-muted">
+            {happens.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <p className="font-semibold">{t('setup.sameNoUndo')}</p>
+        </div>
       </div>
     </Sheet>
   )
