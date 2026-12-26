@@ -15,6 +15,7 @@ async function readQr(png: Buffer, width: number): Promise<string> {
   reader.setHints(new Map<DecodeHintType, unknown>([[DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE]]]))
   return reader.decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(new Uint8ClampedArray(data), info.width, info.height)))).getText()
 }
+const words = (lang: string) => JSON.parse(readFileSync(new URL(`../src/i18n/${lang}/share.json`, import.meta.url), 'utf8')) as Record<string, string>
 const past = (page: Page) => page.evaluate(() => [...document.querySelectorAll('main *, [role=dialog] *')].filter((e) => !e.closest('[data-scroll-x], .leaflet-container, .sr-only') && e.getBoundingClientRect().right > window.innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 90)))
 /** A salon our team is checking, on this phone. */
 async function waiting(context: BrowserContext, api: MockApi) {
@@ -50,6 +51,44 @@ test.describe('"Show my QR"', () => {
     await qr.getByRole('button', { name: 'Close' }).click()
     await expect(qr).toHaveCount(0)
   })
+
+  // What stands on the page behind it can widen everything, the code too, and window.innerWidth grows with it: measured against the phone
+  for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr'])
+    test(`${lang}: whole on every phone, 320 to 390 px, with ordinary and large text, and read by a scanner; the page and the poster keep inside too`, async ({ page, context, api }) => {
+      await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+      await signedIn(context, api)
+      api.approvedSalon('OWNER')
+      await page.setViewportSize({ width: 390, height: 780 })
+      await page.goto('/salon/share')
+      await expect(page.locator('section img[src^="blob:"]')).toBeVisible({ timeout: 15_000 })   // drawing it takes a slow phone a while
+      for (const size of ['100%', '130%'])
+        for (const width of [320, 360, 390]) {
+          await page.setViewportSize({ width, height: 780 })
+          await page.evaluate((s) => { document.documentElement.style.fontSize = s }, size)
+          const at = `${width} px, ${size}`
+          expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBeLessThanOrEqual(width)
+          const runs = await page.evaluate((w) => [...document.querySelectorAll('main *')].filter((e) => !e.closest('.sr-only, [data-scroll-x]') && e.getBoundingClientRect().right > w + 0.5).map((e) => e.outerHTML.slice(0, 90)), width)
+          expect(runs, at).toEqual([])
+          await page.locator('button:has(svg)', { hasText: words(lang).showQr }).click()
+          const qr = page.getByRole('dialog')
+          for (const part of [qr.getByRole('img', { name: /QR/ }), qr.getByRole('button')]) {
+            const box = (await part.boundingBox())!
+            expect(box.x, at).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width, at).toBeLessThanOrEqual(width)
+          }
+          await qr.getByRole('img', { name: /QR/ }).scrollIntoViewIfNeeded()
+          expect(await readQr(await page.screenshot(), width), at).toBe(LINK)
+          await page.keyboard.press('Escape')
+          await expect(qr).toHaveCount(0)
+          await page.locator('section button:has(img[src^="blob:"])').click()
+          const poster = (await qr.getByRole('img').boundingBox())!
+          expect(poster.x + poster.width, at).toBeLessThanOrEqual(width)
+          await qr.getByRole('img').scrollIntoViewIfNeeded()
+          expect(await readQr(await page.screenshot({ scale: 'device' }), width * 2), `poster, ${at}`).toBe(LINK)
+          await page.keyboard.press('Escape')
+          await expect(qr).toHaveCount(0)
+        }
+    })
 
   test('no internet once the screen was open: the code still shows', async ({ page, context, api }) => {
     await atSalon(page, context, api)

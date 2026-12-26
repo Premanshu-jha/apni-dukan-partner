@@ -368,7 +368,8 @@ function PosterCard({ link, salon, area }: { link: string; salon: string; area: 
   const alt = t('share.posterAltLook', { salon })
   return (
     <section aria-labelledby="poster" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-      <div className="flex gap-4">
+      {/* A word too long to stand beside the picture (Tamil, large text) takes them all under it: never past the edge */}
+      <div className="flex flex-wrap gap-4">
         {typeof drawn === 'object' ? (
           <button type="button" aria-label={alt} onClick={() => setBig(true)} className="shrink-0 self-start rounded-lg">
             <img src={drawn.url} alt={alt} className="w-32 rounded-lg" />
@@ -378,7 +379,7 @@ function PosterCard({ link, salon, area }: { link: string; salon: string; area: 
             {drawn === 'failed' ? t('share.posterFailed') : t('share.posterDrawing')}
           </span>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="max-w-full min-w-min flex-[1_1_7rem] break-words">
           <h2 id="poster" className="font-display text-lg leading-snug font-bold break-words">
             {t('share.posterTitle')}
           </h2>
