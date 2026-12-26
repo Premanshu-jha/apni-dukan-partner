@@ -1,0 +1,19 @@
+{
+  "partner": {
+    "today": "Bookings and walk-ins, one screen",
+    "offer": "Send offers to past customers",
+    "walk-in": "Add a walk-in quickly",
+    "share": "Your salon's link and poster",
+    "busy-hours": "Know your busy hours",
+    "staff-week": "See who works which day",
+    "feature": "Your salon's day, in one app"
+  },
+  "customer": {
+    "home": "See available times before you go",
+    "time": "Pick your time and book",
+    "services": "See services and prices first",
+    "code": "Show your code, pay at salon",
+    "language": "In your own language",
+    "feature": "Book your salon time before you go"
+  }
+}
