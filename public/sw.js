@@ -94,7 +94,9 @@ self.addEventListener('notificationclick', (event) => {
   let path = null
   if (target.origin === self.location.origin) {
     const p = target.pathname
-    if (p.startsWith('/salon/')) path = p + target.search + target.hash
+    // Somebody stands outside: marked, so Today shows it first or says that it is over (LOST_TYPE in messageLinks.ts)
+    if (p === '/salon/day' && type === 'SALON_CANT_FIND') path = p + (target.search ? target.search + '&' : '?') + 'lost=1'
+    else if (p.startsWith('/salon/')) path = p + target.search + target.hash
     // A fix asked for: marked, so a kirana's opens More (FIX_SCREEN in messageLinks.ts)
     else if (p === '/setup' && !target.search) path = FIX_SCREEN
     else if (MESSAGE_SCREENS.includes(p) || KIRANA_SCREENS.includes(p)) path = p + target.search

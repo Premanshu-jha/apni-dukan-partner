@@ -703,6 +703,28 @@ export interface BarberColumn {
   appointments: Appointment[]
 }
 
+export type CantFindAnswer = 'COMING_OUT' | 'WILL_CALL'
+
+/** "I can't find the salon", sent by a customer for a booking today (backend CantFindViews.CantFindCard). */
+export interface CantFindCard {
+  appointmentId: string
+  customerName: string
+  /** For the owner and helpers only */
+  customerPhone: string | null
+  services: string[]
+  startsAt: string
+  keptUntil: string
+  /** The latest time it was sent */
+  sentAt: string
+  /** NOBODY_ANSWERED: the kept time is over; stays for the rest of the day */
+  state: 'WAITING' | CantFindAnswer | 'NOBODY_ANSWERED'
+  /** Null: nobody, or somebody without a name */
+  answeredBy: string | null
+  answeredByMe: boolean
+  canCall: boolean
+  countsAsMissed: boolean
+}
+
 export interface DayView {
   date: string
   barbers: BarberColumn[]
@@ -720,6 +742,8 @@ export interface DayView {
   changed?: Appointment[] | null
   /** A delta's ids no longer on this board (moved to another day or barber, a removed block): drop them if shown. */
   removed?: string[] | null
+  /** Customers who can't find the salon, the first sent first; always the whole list. Null: as in the answer before. Missing: an older backend. */
+  cantFind?: CantFindCard[] | null
 }
 
 export interface HistoryView {

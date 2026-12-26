@@ -55,6 +55,10 @@ export function noScreenTarget(title: string | null | undefined): string {
 /** Where "Fix this" (SHOP_FIX_ASKED, url /setup) opens: the Salon tab; a kirana's More (KindOnly reads `fix`). */
 export const FIX_SCREEN = '/setup?fix=1'
 
+/** "Kiran can't find your salon" (url: the day): the card on Today. */
+export const LOST_TYPE = 'SALON_CANT_FIND'
+const TODAY = '/salon/day'
+
 /** Where shop news opens. */
 export const SHOP_NEWS_SCREEN = '/more'
 
@@ -76,6 +80,8 @@ export function messageScreen(url: string | null | undefined, type?: string | nu
   const p = target.pathname
   // Read as the browser reads it: "/handover/../evil" is not /handover
   if (p !== url.split(/[?#]/)[0]) return null
+  // Somebody stands outside: Today shows it first, or says that it is over (day/LostCards.tsx)
+  if (p === TODAY && type === LOST_TYPE) return `${p}${target.search ? `${target.search}&` : '?'}lost=1`
   if (p.startsWith('/salon/')) return p + target.search + target.hash
   // A fix asked for: marked, so a kirana's (its /setup is the salon's tab) opens More instead (guards KindOnly)
   if (p === '/setup' && !target.search) return FIX_SCREEN

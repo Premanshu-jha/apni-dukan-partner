@@ -15,6 +15,12 @@ describe('the screens a message opens (one list for Messages, web push and the a
     expect(messageScreen('/salon/day?date=2026-11-27#top')).toBe('/salon/day?date=2026-11-27#top')
   })
 
+  it('"can\'t find your salon" is marked, so Today shows its card or says that it is over', () => {
+    expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_CANT_FIND')).toBe('/salon/day?date=2026-12-23&lost=1')
+    expect(messageScreen('/salon/day', 'SALON_CANT_FIND')).toBe('/salon/day?lost=1')
+    expect(messageScreen('/salon/day?date=2026-12-23', 'SALON_NEW_BOOKING')).toBe('/salon/day?date=2026-12-23')
+  })
+
   it('shop news opens More; anything else, another site or a trick path is no screen', () => {
     expect(messageScreen('/shops/me')).toBe('/more')
     expect(messageScreen('/setup/staff')).toBeNull()

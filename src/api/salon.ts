@@ -9,6 +9,8 @@ import { applyUpcoming, pageOf, type UpcomingChanges, type UpcomingPage } from '
 import { priceGroupKey } from './priceGroup'
 import { cursorQuery, type AfterCursor } from './pages'
 import type {
+  CantFindAnswer,
+  CantFindCard,
   IncomeYearView,
   Appointment,
   CatalogService,
@@ -354,6 +356,10 @@ export const dayApi = {
   reassign: (id: string, staffId: string) =>
     api<Appointment>('POST', `${S}/appointments/${id}/reassign`, { body: { staffId } }),
   cancel: (id: string, reason: string) => api<Appointment>('POST', `${S}/appointments/${id}/cancel`, { body: { reason } }),
+  /** The card "can't find your salon" is on the screen: the customer reads "Seen". */
+  sawCantFind: (id: string) => api<void>('POST', `${S}/appointments/${id}/cant-find/seen`),
+  /** The first answer counts: 409 ALREADY_ANSWERED {answer, answeredBy?}; the same one again by the same person is fine. */
+  answerCantFind: (id: string, answer: CantFindAnswer) => api<CantFindCard>('POST', `${S}/appointments/${id}/cant-find/answer`, { body: { answer } }),
 
   /** Every active service's price for a walk-in starting now, with the salon's offer where one applies now. */
   /** Prices now, or at a time kept for later today (an offer may start or end in between). */

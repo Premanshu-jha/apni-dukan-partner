@@ -66,6 +66,15 @@ describe('day board deltas', () => {
     expect(ids(next)[0]).toEqual(['a1', 'a0', 'a2'])
   })
 
+  it('customers who can\'t find the salon: always the whole list; null is "as before", [] is none; an older backend says nothing', () => {
+    const lost = [{ appointmentId: 'a1' }] as DayView['cantFind']
+    const before = { ...board(), cantFind: lost }
+    expect(applyDelta(before, delta({ cantFind: null }))!.cantFind).toBe(lost)
+    expect(applyDelta(before, delta({ cantFind: [] }))!.cantFind).toEqual([])
+    expect(applyDelta(board(), delta({ cantFind: lost }))!.cantFind).toBe(lost)
+    expect(applyDelta(board(), delta({}))!.cantFind).toBeUndefined()
+  })
+
   it("can't apply a delta for another date or a barber without a column (the whole day is read instead)", () => {
     expect(applyDelta(board(), delta({ date: '2026-11-08' }))).toBeNull()
     expect(applyDelta(board(), delta({ changed: [appt('a9', 'b9', '05:00')] }))).toBeNull()
