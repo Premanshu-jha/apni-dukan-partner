@@ -6,6 +6,7 @@ import { api } from './client'
 import { isApiError } from './errors'
 import { loadDay } from './dayBoard'
 import { applyUpcoming, pageOf, type UpcomingChanges, type UpcomingPage } from './upcomingList'
+import { priceGroupKey } from './priceGroup'
 import { cursorQuery, type AfterCursor } from './pages'
 import type {
   IncomeYearView,
@@ -597,8 +598,8 @@ export async function addOwnerAsBarber(qc: QueryClient) {
   await qc.refetchQueries({ queryKey: salonKeys.staff })
 }
 
-/** The setup's queries (barbers, services, booking rules, who may add walk-ins): a setup change reads them again. */
-export const SETUP_KEYS: QueryKey[] = [salonKeys.services, salonKeys.staff, salonKeys.settings, salonKeys.members, salonKeys.hours, salonKeys.walkInPrices]
+/** The setup's queries (barbers, services, the price group they give, booking rules, who may add walk-ins): a setup change reads them again. */
+export const SETUP_KEYS: QueryKey[] = [salonKeys.services, salonKeys.staff, salonKeys.settings, salonKeys.members, salonKeys.hours, salonKeys.walkInPrices, priceGroupKey]
 
 /**
  * Whether anything comes after the capped coming-up list: the page after the last loaded booking, asked once (not

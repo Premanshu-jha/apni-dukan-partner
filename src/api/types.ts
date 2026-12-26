@@ -143,11 +143,11 @@ export interface Shop {
   category?: SalonCategory | null
   /** How many work there, as the owner said; null as category, and for barbers. */
   staffCount?: StaffCount | null
-  /** The level customers see; null for none yet (a brand level waits for our team meanwhile). */
+  /** The old levels, still sent for installed apps (gone since the price groups): only `levelRequested` is read here. */
   level?: SalonLevel | null
-  /** A brand level that waits for our team; null for none, and for barbers (so are the names). */
+  /** Set while a brand waits for our team; null for none, and for barbers (so are the names). */
   levelRequested?: SalonLevel | null
-  /** The owner's words for his brand and this branch, with a brand level; null otherwise. */
+  /** The owner's words for his brand and this branch; null without one. */
   brandName?: string | null
   branchName?: string | null
   version: number
@@ -163,8 +163,6 @@ export type StaffCount = 'FROM_1_TO_2' | 'FROM_3_TO_5' | 'FROM_6_TO_10' | 'OVER_
 export const STAFF_COUNTS: readonly StaffCount[] = ['FROM_1_TO_2', 'FROM_3_TO_5', 'FROM_6_TO_10', 'OVER_10']
 /** The salon's level. The two brand levels wait for our team (levelRequested); the others are the salon's at once. */
 export type SalonLevel = 'NEIGHBOURHOOD' | 'PREMIUM' | 'CITY_BRAND' | 'BIG_BRAND'
-export const SALON_LEVELS: readonly SalonLevel[] = ['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND']
-export const BRAND_LEVELS: readonly SalonLevel[] = ['CITY_BRAND', 'BIG_BRAND']
 
 /** One photo of the salon (GET /shops/me/photos): the owner's (team only), the front, or one inside. */
 export type PhotoKind = 'OWNER' | 'FRONT' | 'INSIDE'
@@ -202,11 +200,10 @@ export interface ShopDetailsIn {
   longitude: number
   /** A kirana's GSTIN (optional; "" removes it on PATCH). A salon has none: the backend ignores it. */
   gstin?: string
-  /** A salon's kind, staff number and level (all optional; a kirana's are ignored). */
+  /** A salon's kind and staff number (both optional; a kirana's are ignored). */
   category?: SalonCategory
   staffCount?: StaffCount
-  level?: SalonLevel
-  /** Only with a brand level, 2 to 60 characters each (else 400 naming them); an ordinary level clears both. */
+  /** Together they ask for a brand, 2 to 60 characters each (else 400 naming the missing one); a blank brandName: of none. */
   brandName?: string
   branchName?: string
 }
