@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useShop } from '../../api/shop'
 import type { Shop } from '../../api/types'
 import { inEnglish, language, t, useT } from '../../i18n'
 import { GROUPS, howToFor, matches, targetOf, type HowTo } from './howto'
@@ -110,10 +111,21 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function answerOf(h: HowTo, salonName: string, english = false): string {
   const say = english ? inEnglish : t
   const words = Object.fromEntries(Object.entries(h.words ?? {}).map(([blank, key]) => [blank, say(key, { name: salonName })]))
-  return say(`howto.${h.id}A`, words)
+  return say(`howto.${h.answer ?? h.id}A`, { ...h.numbers, ...words })
 }
 
-function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop: Shop | null; open?: boolean }) {
+/**
+ * A question right where it comes up, its answer one tap away: the same texts as on the help page. Nothing for somebody the
+ * help page wouldn't show it to; no "Take me there" to the screen it stands on.
+ */
+export function AskedHere({ ids }: { ids: readonly string[] }) {
+  const shop = useShop()
+  const { pathname } = useLocation()
+  const items = howToFor(shop).filter((h) => ids.includes(h.id))
+  return items.length > 0 && <Answers items={items} shop={shop} here={pathname} />
+}
+
+function Answers({ items, shop, open = false, here }: { items: readonly HowTo[]; shop: Shop | null; open?: boolean; /** The screen they stand on */ here?: string }) {
   const t = useT()
   const role = shop?.myRole ?? 'OWNER'
   const name = shop?.name ?? ''
@@ -132,13 +144,15 @@ function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop:
             <div className="flex flex-col gap-3 px-4 pb-4">
               <p className="text-muted">{answerOf(h, name)}</p>
               {h.ownerChanges && role !== 'OWNER' && <p className="text-sm text-muted">{t('howto.ownerOnly')}</p>}
-              <Link
-                to={targetOf(h, role)}
-                aria-label={t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
-                className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
-              >
-                {t('help.takeMeThere')}
-              </Link>
+              {targetOf(h, role) !== here && (
+                <Link
+                  to={targetOf(h, role)}
+                  aria-label={t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
+                  className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
+                >
+                  {t('help.takeMeThere')}
+                </Link>
+              )}
             </div>
           </details>
         </li>

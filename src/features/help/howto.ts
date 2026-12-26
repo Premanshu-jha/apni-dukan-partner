@@ -1,5 +1,6 @@
 import type { Shop, ShopRole } from '../../api/types'
-import { kiranaOn } from '../../lib/config'
+import { BUSINESS, planPrice } from '../../lib/business'
+import { CUSTOMER_APP_ON_PLAY, kiranaOn } from '../../lib/config'
 import { isApp } from '../../lib/platform'
 
 /**
@@ -24,6 +25,10 @@ export interface HowTo {
    * exactly what the button says, in every language, even after a button is renamed. {name} in them is the salon's.
    */
   words?: Record<string, string>
+  /** The answer's amounts and days, from where the app has them (never typed in a text) */
+  numbers?: Record<string, string>
+  /** Another answer to the same question: its text's id (`<answer>A`) */
+  answer?: string
   /** Words people still search with that the answer no longer says (not shown) */
   find?: string
 }
@@ -38,6 +43,9 @@ const TAB_SALON = 'app.tabSalon'
 // The tab as named inside a sentence ("the “You” tab", "“प्रोफ़ाइल”")
 const TAB_MORE = 'app.tabMoreInText'
 
+const PLANS = { start: 'plans.start', grow: 'plans.grow', pro: 'plans.pro' }
+const FREE_DAYS = String(BUSINESS.trialDays)
+
 export const GROUPS: readonly HowToGroup[] = ['setup', 'day', 'customers', 'account', 'registering', 'joining', 'kiranaSetup', 'kiranaDay']
 
 export const HOWTOS: readonly HowTo[] = [
@@ -45,6 +53,9 @@ export const HOWTOS: readonly HowTo[] = [
     words: { salon: TAB_SALON, services: 'setup.servicesTitle', add: 'setup.addService', save: 'common.save' } },
   { id: 'hours', find: 'barber barbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/hours', ownerChanges: true,
     words: { salon: TAB_SALON, hours: 'setup.hoursTitle', save: 'setup.saveSalonHours' } },
+  // Remove, then add: a new name on the old profile is for a corrected spelling
+  { id: 'replaceStaff', find: 'barber left quit new replace', group: 'setup', roles: OWNER, to: '/setup/staff',
+    words: { salon: TAB_SALON, barbers: 'setup.barbersTitle', remove: 'setup.removeBarber', add: 'setup.addBarber' } },
   { id: 'closedDays', group: 'setup', roles: OWNER, to: '/salon/closures',
     words: { salon: TAB_SALON, closed: 'profile.linkClosures', closeOn: 'day.closeSalonOn', openAgain: 'day.openAgain' } },
   { id: 'addBarbers', find: 'barber barbers', group: 'setup', roles: OWNER_HELPER, to: '/setup/staff', ownerChanges: true,
@@ -61,6 +72,10 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'rules', group: 'setup', roles: OWNER_HELPER, to: '/setup/rules', ownerChanges: true,
     words: { salon: TAB_SALON, rules: 'setup.rulesTitle', notice: 'setup.noticeLabel', ahead: 'setup.aheadLabel', save: 'common.save' } },
 
+  // While the salon waits for our team only (howToFor)
+  { id: 'whenApproved', find: 'approval approve', group: 'day', roles: OWNER, to: '/salon/day', numbers: { days: FREE_DAYS } },
+  { id: 'noBookings', find: 'no booking customers', group: 'day', roles: OWNER, to: '/salon/share',
+    words: { salon: TAB_SALON, share: 'share.moreLink', today: TAB_TODAY } },
   { id: 'newBooking', group: 'day', roles: ALL, to: '/salon/bookings',
     words: { today: TAB_TODAY, bookings: TAB_BOOKINGS, comingUp: 'day.comingUp' } },
   { id: 'notifications', group: 'day', roles: ALL, to: '/more',
@@ -84,6 +99,9 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'otherSalons', group: 'customers', roles: ALL, to: '/salon/share' },
   { id: 'offers', group: 'customers', roles: OWNER_HELPER, to: '/salon/offers', ownerChanges: true,
     words: { salon: TAB_SALON, offers: 'profile.linkOffers', add: 'offers.newOffer', preview: 'offers.seePreview', publish: 'offers.publishAndSend' } },
+  // Both rows are on the Salon tab; Loyalty's own screen is there on Pro and in the trial only
+  { id: 'whyHalf', find: 'loyalty discount 50% reward', group: 'customers', roles: OWNER_HELPER, to: '/setup', ownerChanges: true,
+    words: { salon: TAB_SALON, pro: 'plans.pro' } },
   { id: 'ratings', group: 'customers', roles: OWNER_HELPER, to: '/salon/ratings',
     words: { salon: TAB_SALON, ratings: 'profile.linkRatings' } },
   // Where it is (More, and the Salon tab for the owner and helpers) and its buttons, in the screens' own words
@@ -102,6 +120,10 @@ export const HOWTOS: readonly HowTo[] = [
 
   { id: 'subscription', find: 'barber barbers', group: 'account', roles: ALL, to: '/subscription',
     words: { more: TAB_MORE, subscription: 'profile.subscription', autoPay: 'subscription.setUpAutoPay' } },
+  { id: 'whoPaysMe', find: 'money payment', group: 'account', roles: OWNER, to: '/subscription' },
+  { id: 'notPaying', find: 'unpaid trial', group: 'account', roles: OWNER, to: '/subscription' },
+  { id: 'mustPro', find: '1999 1,999 price plan', group: 'account', roles: OWNER, to: '/subscription',
+    words: PLANS, numbers: { days: FREE_DAYS, startPrice: planPrice('start'), growPrice: planPrice('grow'), proPrice: planPrice('pro') } },
   { id: 'details', group: 'account', roles: OWNER, to: '/setup/details',
     words: { salon: TAB_SALON, details: 'setup.rowDetails', edit: 'common.edit', more: TAB_MORE } },
   { id: 'photos', group: 'account', roles: OWNER, to: '/setup/photos', words: { salon: TAB_SALON, photos: 'setup.rowPhotos' } },
@@ -182,7 +204,14 @@ export function howToFor(shop: Shop | null | undefined): readonly HowTo[] {
   if (shop.type !== 'SALON') return []
   const past = shop.myRole === 'OWNER' ? shop.status !== 'DRAFT' : shop.status === 'APPROVED' || shop.status === 'SUSPENDED'
   if (!past) return EARLY_HOWTOS.filter((h) => h.group === (shop.myRole === 'OWNER' ? 'registering' : 'joining'))
-  return HOWTOS.filter((h) => h.roles.includes(shop.myRole)).map(inThisApp).map((h) => forRole(h, shop.myRole))
+  return HOWTOS.filter((h) => h.roles.includes(shop.myRole) && (h.id !== 'whenApproved' || shop.status === 'PENDING_VISIT'))
+    .map((h) => (h.id === 'noBookings' ? noBookings() : h)).map(inThisApp).map((h) => forRole(h, shop.myRole))
+}
+
+/** Until our customers' app is on Google Play nobody can book: said so, never "it can take a few days". */
+export function noBookings(canBook: boolean = CUSTOMER_APP_ON_PLAY): HowTo {
+  const h = HOWTOS.find((x) => x.id === 'noBookings')!
+  return canBook ? h : { ...h, answer: 'noBookingsSoon', words: { salon: TAB_SALON, share: 'share.moreLink' } }
 }
 
 /** A barber has no Salon tab: his salon's link to share is on his You tab. */

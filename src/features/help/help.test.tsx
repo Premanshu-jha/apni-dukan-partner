@@ -8,7 +8,9 @@ import type { Shop, ShopRole } from '../../api/types'
 import { ErrorBanner, ErrorState, Page } from '../../components/ui'
 import { ShopContext } from '../../api/shop'
 import { useSession } from '../../store/session'
-import { EARLY_HOWTOS, HOWTOS, KIRANA_HOWTOS, howToFor, matches } from './howto'
+import { EARLY_HOWTOS, HOWTOS, KIRANA_HOWTOS, howToFor, matches, noBookings } from './howto'
+import { AskedHere, HowToAnswers } from './HowTo'
+import { BUSINESS, planPrice } from '../../lib/business'
 import { isApp } from '../../lib/platform'
 import { helpHref, isHelpPage, safeFrom, topicFor } from './links'
 
@@ -122,12 +124,12 @@ describe('the how-to answers', () => {
   const shop = (myRole: ShopRole, status: Shop['status'] = 'APPROVED', type: Shop['type'] = 'SALON') => ({ myRole, status, type, name: 'Style Studio' }) as Shop
 
   it('every answer has its question and answer, and every button name it uses is a real text with a blank for it', () => {
-    for (const h of [...HOWTOS, ...EARLY_HOWTOS, ...KIRANA_HOWTOS]) {
+    for (const h of [...HOWTOS, ...EARLY_HOWTOS, ...KIRANA_HOWTOS, noBookings(false), noBookings(true)]) {
       expect(en[`${h.id}Q`], h.id).toBeTruthy()
-      const answer = en[`${h.id}A`]
+      const answer = en[`${h.answer ?? h.id}A`]
       expect(answer, h.id).toBeTruthy()
       const blanks = [...new Set([...answer.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort()
-      expect(blanks, h.id).toEqual(Object.keys(h.words ?? {}).sort())
+      expect(blanks, h.id).toEqual([...Object.keys(h.words ?? {}), ...Object.keys(h.numbers ?? {})].sort())
       for (const key of Object.values(h.words ?? {})) {
         const [area, k] = key.split('.')
         expect(enAll(area)[k], key).toBeTruthy()
@@ -152,6 +154,50 @@ describe('the how-to answers', () => {
     expect(ids('BARBER')).toEqual(expect.arrayContaining(['startCode', 'walkIn', 'breaks', 'customersSee', 'leaveSalon']))
     // A barber's break starts from his own column on Today
     expect(howToFor(shop('BARBER')).find((h) => h.id === 'breaks')!.to).toBeTypeOf('function')
+  })
+
+  const FIRST_WEEK = ['whyHalf', 'replaceStaff', 'noBookings', 'whoPaysMe', 'notPaying', 'mustPro']
+
+  it('what owners ask in their first week: the owner has every answer, approval only while waiting; a helper only the half price', () => {
+    const ids = (role: ShopRole, status?: Shop['status']) => howToFor(shop(role, status)).map((h) => h.id)
+    expect(ids('OWNER')).toEqual(expect.arrayContaining(FIRST_WEEK))
+    expect(ids('OWNER')).not.toContain('whenApproved')
+    expect(ids('OWNER', 'PENDING_VISIT')).toEqual(expect.arrayContaining(['whenApproved', ...FIRST_WEEK]))
+    expect(ids('HELPER').filter((id) => [...FIRST_WEEK, 'whenApproved'].includes(id))).toEqual(['whyHalf'])
+    expect(ids('BARBER').filter((id) => [...FIRST_WEEK, 'whenApproved'].includes(id))).toEqual([])
+  })
+
+  it('no bookings yet: until our customers\' app is on Google Play it says that nobody can book, never "a few days"', () => {
+    expect(en[`${noBookings(false).answer}A`]).toContain("Customers can't book yet: that opens with our Android app.")
+    expect(noBookings(true).answer).toBeUndefined()
+    expect(en.noBookingsA).toContain('can take a few days')
+  })
+
+  it('the plans and prices in "Must I pay for Clozest Pro?" are those of the plans, and the free days those of the policy', () => {
+    renderAt('/subscription', (
+      <ShopContext.Provider value={shop('OWNER')}>
+        <AskedHere ids={['mustPro', 'notPaying']} />
+      </ShopContext.Provider>
+    ))
+    expect(screen.getByText(`No. For ${BUSINESS.trialDays} days you have everything in Clozest Pro for free. Then you choose: Clozest Start ₹${planPrice('start')}, Clozest Grow ₹${planPrice('grow')} or Clozest Pro ₹${planPrice('pro')} a month. Every plan takes online bookings.`)).toBeInTheDocument()
+    expect(screen.getByText(/^You have 3 more days to pay\./)).toBeInTheDocument()
+    // Asked on the very screen it is about: no way to where they are
+    expect(screen.queryByRole('link', { name: /Take me there/ })).toBeNull()
+  })
+
+  it('a question where it comes up is nothing for somebody Help wouldn\'t show it to', () => {
+    renderAt('/salon/day', (
+      <ShopContext.Provider value={shop('BARBER')}>
+        <AskedHere ids={['whyHalf', 'whoPaysMe']} />
+      </ShopContext.Provider>
+    ))
+    expect(document.querySelector('details')).toBeNull()
+  })
+
+  it.each([['half', 'Why did a customer pay half, or less than my price?'], ['1,999', 'Must I pay for Clozest Pro?'], ['1999', 'Must I pay for Clozest Pro?'], ['new person', 'Someone left and a new person came: what do I do?']])('search "%s" finds "%s"', (typed, question) => {
+    renderAt('/help', <HowToAnswers shop={shop('OWNER')} from={null} onAsk={() => {}} />)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: typed } })
+    expect(screen.getByText(question)).toBeVisible()
   })
 
   it('in the Play Store app the poster is shared (it has no Download button there)', () => {
