@@ -19,11 +19,13 @@ import { refreshSalonWork } from './api/salon'
 import { shopKeys } from './api/shop'
 import { chatKeys } from './api/chat'
 import { followConnection, openOutbox } from './features/chat/outbox'
-import { restoreLanguage } from './i18n'
+import { restoreLanguage, t } from './i18n'
 import { startKiranaTexts } from './i18n/kirana'
 import { LanguageToast } from './i18n/LanguageToast'
 import { followAccountLanguage } from './lib/accountLanguage'
 import { linkTarget, notificationTarget, openInApp } from './lib/appEvents'
+import { LOST_TYPE } from './lib/messageLinks'
+import { ring } from './lib/ring'
 import { BUSINESS } from './lib/business'
 import { appShellWithoutBridge, isApp } from './lib/platform'
 import { UpdateWebView } from './app/UpdateWebView'
@@ -128,7 +130,11 @@ async function start() {
     void finishUnregister()
     // A tap on a notification opens its screen (by the service worker's rule); a link to the website opens in the app
     listenForAppMessages(
-      (m) => refreshForMessage(m.type),
+      (m) => {
+        refreshForMessage(m.type)
+        // Android shows nothing while the app is open: this one rings here (lib/ring.ts)
+        if (m.type === LOST_TYPE) ring({ title: m.title ?? t('notifications.typeSALON_CANT_FIND'), path: notificationTarget(m.url, m.type, m.title) })
+      },
       (m) => openInApp(notificationTarget(m.url, m.type, m.title)),
     )
     void CapApp.addListener('appUrlOpen', ({ url }) => {

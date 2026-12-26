@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { onOpenRequest, takePendingOpen } from '../lib/appEvents'
 import { leaveQuestion } from '../lib/leaveGuard'
 import { isApp } from '../lib/platform'
+import { RingBar } from './RingBar'
 
 /**
  * The Play Store app's parts that need the router (nothing on the website): the screen a tapped notification or an
@@ -43,5 +44,5 @@ export function NativeBridge() {
     }
   }, [])
 
-  return null
+  return isApp() ? <RingBar /> : null
 }
