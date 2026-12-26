@@ -1,6 +1,6 @@
 /**
  * A message that can't wait, arriving while the Play Store app is open: Android shows and plays nothing then, and the salon's phone often
- * stands open on the counter. So the app rings itself, and off Today a bar says what it is (app/RingBar.tsx). On the website the
+ * stands open on the counter. So the app rings itself, and where its card on Today isn't in sight a bar says what it is (app/RingBar.tsx). On the website the
  * browser's own notification does both.
  * Only while somebody is signed in: it names a customer, and a shared phone may stand at the sign-in screen.
  */

@@ -8,6 +8,28 @@ export const lostKey = (c: CantFindCard): string => `${c.appointmentId} ${c.sent
 /** Whether it still wants an answer. */
 export const wantsAnswer = (c: CantFindCard): boolean => c.state === 'WAITING'
 
+/** The waiting cards on the screen, each with its sending and its customer (LostCards puts both on it). */
+const waitingCards = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[data-lost-waits]')]
+export const waitingHere = (): string[] => waitingCards().map((e) => e.dataset.lostWaits!)
+
+/** The phone's bottom bar, and a little: a title behind it isn't seen. */
+const BOTTOM_BAR = 64
+
+/**
+ * Whether the card of the customer a message is about can be read now: its title on the screen and nothing over it. Several wait:
+ * his is the one the message names; a customer without a name: one that wasn't there (`before`) when the message came.
+ */
+export function cardInSight(title: string, before: readonly string[]): boolean {
+  if (document.querySelector('[role="dialog"][aria-modal="true"]')) return false
+  const cards = waitingCards()
+  const named = cards.filter((e) => e.dataset.lostName && title.includes(e.dataset.lostName)).sort((a, b) => b.dataset.lostName!.length - a.dataset.lostName!.length)
+  const his = named.length ? named.filter((e) => e.dataset.lostName === named[0].dataset.lostName) : cards.filter((e) => !before.includes(e.dataset.lostWaits!))
+  return his.some((e) => {
+    const r = (e.querySelector('h2') ?? e).getBoundingClientRect()
+    return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight - BOTTOM_BAR
+  })
+}
+
 const PUT_AWAY = 'adp.lostPutAway'
 const MOST = 20
 

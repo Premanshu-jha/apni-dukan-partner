@@ -34,11 +34,94 @@ describe('a customer who can’t find the salon, while the app is open', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('on Today only the sound: its card says it there; put away with Close elsewhere', () => {
-    const { unmount } = app('/salon/day')
-    act(() => ring(KIRAN))
-    expect(screen.queryByRole('alert')).toBeNull()
-    unmount()
+  /** His card as LostCards draws it, its title `top` px down the screen (640 px high). */
+  const card = (name: string, top: number, sending = `${name} 1`) => {
+    const box = document.createElement('section')
+    box.dataset.lostWaits = sending
+    box.dataset.lostName = name
+    const title = box.appendChild(document.createElement('h2'))
+    title.getBoundingClientRect = () => ({ top, bottom: top + 40, height: 40 }) as DOMRect
+    document.body.append(box)
+    return box
+  }
+  describe('on Today', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date('2026-12-26T05:30:00Z') })
+      window.innerHeight = 640
+    })
+    afterEach(() => {
+      document.body.innerHTML = ''
+      vi.useRealTimers()
+    })
+    const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+    const bar = () => screen.queryByRole('alert')
+
+    it.each(['/salon/day', '/salon/day?date=2026-12-26'])('%s: only the sound, as its card comes there; and none when that card scrolls away later', (at) => {
+      app(at)
+      act(() => ring(KIRAN))
+      expect(bar()).toBeNull()
+      const his = card('Kiran', 120)
+      pass(300)
+      his.remove()
+      pass(5_000)
+      expect(bar()).toBeNull()
+    })
+
+    it.each(['2026-12-24', '2026-12-27'])('another day is on the screen (%s): the bar says who, and stays until it is tapped', (date) => {
+      app(`/salon/day?date=${date}`)
+      act(() => ring(KIRAN))
+      expect(bar()).toHaveTextContent("Kiran can't find your salon")
+      pass(60_000)
+      fireEvent.click(screen.getByRole('button', { name: "Kiran can't find your salon" }))
+      expect(screen.getByTestId('at')).toHaveTextContent(KIRAN.path)
+      expect(bar()).toBeNull()
+    })
+
+    it('his card is scrolled away, behind the bottom bar, under a sheet, or never came: the bar, until the card is in sight', () => {
+      app('/salon/day')
+      act(() => ring(KIRAN))
+      pass(1_600)
+      expect(bar()).not.toBeNull()   // no card came
+      const up = card('Kiran', -300)
+      pass(300)
+      expect(bar()).not.toBeNull()
+      up.remove()
+      const down = card('Kiran', 590)
+      pass(300)
+      expect(bar()).not.toBeNull()
+      down.remove()
+      card('Kiran', 120)
+      const sheet = document.createElement('div')
+      sheet.setAttribute('role', 'dialog')
+      sheet.setAttribute('aria-modal', 'true')
+      document.body.append(sheet)
+      pass(300)
+      expect(bar()).not.toBeNull()
+      sheet.remove()
+      pass(300)
+      expect(bar()).toBeNull()
+    })
+
+    it('another customer’s card in sight is not his; a customer without a name: the card that came with the message', () => {
+      const arjun = card('Arjun', 120)
+      app('/salon/day')
+      act(() => ring(KIRAN))
+      const his = card('Kiran', 900)
+      pass(1_600)
+      expect(bar()).not.toBeNull()
+      act(stopRinging)
+      his.remove()
+      act(() => ring({ ...KIRAN, title: 'ఒక కస్టమర్‌కు మీ సెలూన్ కనిపించడం లేదు' }))
+      pass(1_600)
+      expect(bar()).not.toBeNull()   // only Arjun's is there, and it was before
+      card('A customer', 300)
+      pass(300)
+      expect(bar()).toBeNull()
+      arjun.remove()
+    })
+  })
+
+  it('put away with Close', () => {
     app('/more')
     act(() => ring(KIRAN))
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
