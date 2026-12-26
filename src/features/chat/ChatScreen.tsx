@@ -8,6 +8,7 @@ import { useMyShop } from '../../api/shop'
 import { LineIcon, type LineIconName } from '../../components/LineIcon'
 import { Banner, Button, ErrorState, Loading } from '../../components/ui'
 import { useT } from '../../i18n'
+import { leftAlready } from '../../lib/nav'
 import { dateOfIst, dayLabel, fullDate } from '../../lib/ist'
 import { useTightScreen } from '../../lib/textSize'
 import { useSession } from '../../store/session'
@@ -66,7 +67,7 @@ export function ChatScreen() {
   // What the link asked for, once; then the address is clean, so a reload or Back doesn't ask again
   const [params, setParams] = useSearchParams()
   useEffect(() => {
-    if ([...params.keys()].length === 0) return
+    if ([...params.keys()].length === 0 || leftAlready(location)) return
     const topic = params.get('topic')
     const text = params.get('text')
     const now = useChatDraft.getState().draft
@@ -76,7 +77,7 @@ export function ChatScreen() {
       about: validKey(params.get('from')),
     })
     setParams({}, { replace: true, state: null })
-  }, [params, setParams, change])
+  }, [params, setParams, change, location])
 
   // Where the "New reply" line stands: how far they had read when the chat opened (it stays while they are here)
   const [readSeq, setReadSeq] = useState<number | null>(null)

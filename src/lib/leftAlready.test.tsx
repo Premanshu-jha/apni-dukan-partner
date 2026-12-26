@@ -22,6 +22,9 @@ describe('leftAlready', () => {
     // The browser is back on the bookings; the router hasn't drawn it yet
     window.history.replaceState(bookings, '', '/bookings')
     expect(leftAlready(location)).toBe(true)
+    // Back on the very first screen, which has no key
+    window.history.replaceState({ idx: 0 }, '', '/')
+    expect(leftAlready(location)).toBe(true)
     unmount()
     window.history.replaceState(null, '', '/')
     render(<MemoryRouter initialEntries={['/day?open=a']}><Here /></MemoryRouter>)

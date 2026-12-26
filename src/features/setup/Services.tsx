@@ -7,6 +7,7 @@ import { useShop } from '../../api/shop'
 import type { ServiceItem, Staff } from '../../api/types'
 import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
+import { leftAlready } from '../../lib/nav'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { loadTyped, useKeepTyped } from '../../lib/drafts'
@@ -138,11 +139,11 @@ export function Services() {
   const [params, setParams] = useSearchParams()
   const asked = params.get('edit')
   useEffect(() => {
-    if (!asked || !services.data) return
+    if (!asked || !services.data || leftAlready(location)) return
     viaGroup.current = true
     setEditing(services.data.find((x) => x.id === asked) ?? null)
     setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
-  }, [asked, services.data, setParams, location.state])
+  }, [asked, services.data, setParams, location])
 
   /** A new service: who does it. One person here: they do, and it is said. Otherwise it is asked at once. */
   async function added(s: ServiceItem) {

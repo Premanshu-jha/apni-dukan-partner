@@ -20,8 +20,9 @@ export function goBack(navigate: NavigateFunction, fallback: string, steps = 1):
  * write over the screen she went to.
  */
 export function leftAlready(location: { key: string }): boolean {
-  const key = (window.history.state as { key?: string } | null)?.key
-  return key !== undefined && key !== location.key
+  const now = window.history.state as { key?: string; idx?: number } | null
+  // The screen the app was opened on has no key of its own in the history (react-router calls it "default")
+  return typeof now?.idx === 'number' && (now.key ?? 'default') !== location.key
 }
 
 /** The path of each screen in the tab's history, as far as this visit knows it. */

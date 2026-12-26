@@ -6,7 +6,7 @@ import { salonKeys, setupApi, useCatalog, useServices } from '../../api/salon'
 import type { CatalogService, ServiceItem } from '../../api/types'
 import { Banner, Button, Card, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { t, useT } from '../../i18n'
-import { backTo } from '../../lib/nav'
+import { backTo, leftAlready } from '../../lib/nav'
 import { duration, rupees } from '../../lib/money'
 import { checkService, comeBackText, IconPicker, pickedIcon, serviceIn, ServiceSheet, type ServiceForm } from '../setup/Services'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
@@ -139,7 +139,7 @@ export function RegisterServices() {
   // From "Change" on Check and send: saved, she is there again, not led through the hours
   const fromReview = params.get('from') === 'review'
   const goOn = () => (fromReview ? backTo(navigate, '/register/review') : navigate('/register/hours'))
-  const { state } = useLocation()
+  const location = useLocation()
   const asked = params.get('edit')
   const saved = services.data
   // Saved in the sheet that Check and send opened: nothing behind it had the focus
@@ -150,10 +150,10 @@ export function RegisterServices() {
     setGoTo(null)
   }, [goTo, editing])
   useEffect(() => {
-    if (!asked || !saved) return
+    if (!asked || !saved || leftAlready(location)) return
     setEditing(saved.find((x) => x.id === asked) ?? null)
-    setParams((p) => { p.delete('edit'); return p }, { replace: true, state })
-  }, [asked, saved, setParams, state])
+    setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
+  }, [asked, saved, setParams, location])
 
   if (services.isPending || catalog.isPending) return <Loading />
   // Only when nothing was read: a failed background refresh keeps the page (and what was typed)

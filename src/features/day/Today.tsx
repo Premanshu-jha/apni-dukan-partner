@@ -152,7 +152,7 @@ export function Today() {
   const tipsParam = params.get('tips') === '1'
   if (tipsParam && !tipsAsked) setTipsAsked(true)
   useEffect(() => {
-    if (!tipsParam) return
+    if (!tipsParam || leftAlready(location)) return
     setParams(
       (p) => {
         const next = new URLSearchParams(p)
@@ -161,13 +161,13 @@ export function Today() {
       },
       { replace: true },
     )
-  }, [tipsParam, setParams])
+  }, [tipsParam, setParams, location])
   // From "Kiran can't find your salon" (messageLinks.ts): its card first. Read afresh, and when there is none any more, that is said
   const lostParam = params.get('lost') === '1'
   const [lostAsked, setLostAsked] = useState<number | null>(null)
   const readAgain = day.refetch
   useEffect(() => {
-    if (!lostParam) return
+    if (!lostParam || leftAlready(location)) return
     setLostAsked(Date.now())
     void readAgain()
     setParams(
@@ -178,7 +178,7 @@ export function Today() {
       },
       { replace: true },
     )
-  }, [lostParam, setParams, readAgain])
+  }, [lostParam, setParams, readAgain, location])
   const [putAway, onPutAway] = usePutAway()
   const lost = (day.data?.date === date ? (day.data.cantFind ?? []) : []).filter((c) => !putAway.includes(lostKey(c)))
   const lostOver = lostAsked !== null && lost.length === 0 && day.data !== undefined && !day.isFetching && day.dataUpdatedAt > lostAsked

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
+import { leftAlready } from './nav'
 
 /**
  * Opened from a message that marks its screen (`?news=<name>`, messageLinks.ts MESSAGE_NEWS): `read` asks the server again, as what
@@ -8,12 +9,12 @@ import { useLocation, useSearchParams } from 'react-router'
  */
 export function useMessageNews(name: string, readAgain: () => Promise<unknown>): { asked: boolean; read: boolean } {
   const [params, setParams] = useSearchParams()
-  const { state } = useLocation()
+  const location = useLocation()
   const here = params.get('news') === name
   const [asked, setAsked] = useState(here)
   const [read, setRead] = useState(!here)
   useEffect(() => {
-    if (!here) return
+    if (!here || leftAlready(location)) return
     setAsked(true)
     setRead(false)
     const over = () => setRead(true)
@@ -24,8 +25,8 @@ export function useMessageNews(name: string, readAgain: () => Promise<unknown>):
         next.delete('news')
         return next
       },
-      { replace: true, state },
+      { replace: true, state: location.state },
     )
-  }, [here, readAgain, setParams, state])
+  }, [here, readAgain, setParams, location])
   return { asked, read }
 }
