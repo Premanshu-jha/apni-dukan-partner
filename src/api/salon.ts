@@ -353,8 +353,12 @@ export const dayApi = {
   /** Done before the planned end: the rest of the barber's time is free. */
   finish: (id: string) => api<Appointment>('POST', `${S}/appointments/${id}/finish`),
   undoNoShow: (id: string) => api<Appointment>('POST', `${S}/appointments/${id}/undo-no-show`),
-  reassign: (id: string, staffId: string) =>
-    api<Appointment>('POST', `${S}/appointments/${id}/reassign`, { body: { staffId } }),
+  /**
+   * `customerSaidYes`: the salon asked, and the customer agreed. Needed when the customer chose a woman and this person isn't shown as
+   * one (409 ASK_CUSTOMER_FIRST); sent only then, as an older backend refuses the field.
+   */
+  reassign: (id: string, staffId: string, customerSaidYes = false) =>
+    api<Appointment>('POST', `${S}/appointments/${id}/reassign`, { body: { staffId, ...(customerSaidYes && { customerSaidYes }) } }),
   cancel: (id: string, reason: string) => api<Appointment>('POST', `${S}/appointments/${id}/cancel`, { body: { reason } }),
   /** The card "can't find your salon" is on the screen: the customer reads "Seen". */
   sawCantFind: (id: string) => api<void>('POST', `${S}/appointments/${id}/cant-find/seen`),

@@ -689,6 +689,8 @@ export interface Appointment {
    *  when the salon gives the booking to another barber. */
   requestedStaffId?: string | null
   requestedStaffName?: string | null
+  /** The customer chose somebody shown as "Woman": given to anybody else only after asking (missing from an older backend). */
+  choseWoman?: boolean
 }
 
 export interface HoursBlock {
@@ -701,6 +703,8 @@ export interface BarberColumn {
   name: string
   hours: HoursBlock[]
   appointments: Appointment[]
+  /** Customers see "Woman" under this name now (missing from an older backend) */
+  woman?: boolean
 }
 
 export type CantFindAnswer = 'COMING_OUT' | 'WILL_CALL'
