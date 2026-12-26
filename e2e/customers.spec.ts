@@ -52,8 +52,10 @@ test('the owner finds Customers in the Salon tab, filters and searches, opens on
   const rows = page.getByRole('main').getByRole('listitem')
   await expect(rows.nth(0)).toContainText('Share your salon')
   await expect(rows.nth(1)).toContainText('My own card')
-  await expect(rows.nth(2)).toContainText('CustomersWho visits your salon, and when they last came')
-  await rows.nth(2).getByRole('link').click()
+  // Under its own heading, "Your customers", after what brings customers in
+  const customers = page.getByRole('region', { name: 'Your customers' }).getByRole('listitem').first()
+  await expect(customers).toContainText('CustomersWho visits your salon, and when they last came')
+  await customers.getByRole('link').click()
 
   await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
