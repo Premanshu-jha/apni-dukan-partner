@@ -357,5 +357,7 @@
   "walkInCameLate": "This customer came late. When you add the walk-in, the booking no longer counts as missed.",
   "whoseBreak": "Who is the break for?",
   "whoseLeave": "Who is the leave for?",
-  "slowDayBodyLook": "Share your salon's link with your customers on WhatsApp. They see your prices and free times."
+  "slowDayBodyLook": "Share your salon's link with your customers on WhatsApp. They see your prices and free times.",
+  "setupAll": "See all steps",
+  "setupOnlyNext": "Show only the next step"
 }

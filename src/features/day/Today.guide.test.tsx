@@ -171,6 +171,10 @@ describe('one piece of news above the bookings', () => {
   })
 })
 
+/** The card shows only the next step: the others are a tap away. */
+const allSteps = () => fireEvent.click(screen.getByRole('button', { name: 'See all steps' }))
+const opened = async () => fireEvent.click(await screen.findByRole('button', { name: 'See all steps' }))
+
 describe('Get your salon ready', () => {
   it('a new owner: the card with progress and the first needed step; the tips wait', async () => {
     show()
@@ -218,6 +222,7 @@ describe('Get your salon ready', () => {
     expect(next).toHaveTextContent('Give Salim services and weekly hours')
     expect(screen.getByText('2 people still need them')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open Salim' })).toHaveAttribute('href', '/setup/staff/b2')
+    allSteps()
     expect(screen.getByText('Needed before customers can book').nextElementSibling).not.toHaveTextContent('Salim')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(await screen.findByRole('region', { name: 'Next step' })).toHaveTextContent('Get a notification on this phone')
@@ -370,6 +375,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['team', 'share']))
     show()
+    await opened()
     expect(await screen.findByText(/2 steps skipped/)).toBeInTheDocument()
     expect(screen.getByText('4 of 6 done')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show them' }))
@@ -384,6 +390,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.skips.u1.shop1', JSON.stringify(['offer', 'share']))
     show()
+    await opened()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
   })
 
@@ -392,6 +399,7 @@ describe('skipped steps are never a dead end', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.pushPromptDismissed', '1')
     show()
+    await opened()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Next step' })).not.toHaveTextContent('notification')
     fireEvent.click(screen.getByRole('button', { name: 'Show them' }))
@@ -520,6 +528,8 @@ describe('one next step at a time', () => {
     state.turnOn.mockResolvedValue('on')
     show()
     expect(await screen.findByText(/Only the owner can do this/)).toBeInTheDocument()
+    expect(screen.queryByText('Good to do')).toBeNull()   // only the next step, until asked for
+    allSteps()
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }))
     await waitFor(() => expect(state.turnOn).toHaveBeenCalledTimes(1))
   })
@@ -530,6 +540,7 @@ describe('one next step at a time', () => {
     show()
     expect(await screen.findByRole('button', { name: 'Turn on' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    allSteps()
     expect(await screen.findByText(/1 step skipped/)).toBeInTheDocument()
     expect(localStorage.getItem('adp.pushPromptDismissed')).toBeNull()
     expect(JSON.parse(localStorage.getItem('adp.guide.skips.u1.shop1')!)).toEqual(['notifications'])

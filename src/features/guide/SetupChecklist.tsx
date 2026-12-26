@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { turnOnPush } from '../../api/push'
 import { addOwnerAsBarber, ownProfile } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { Banner, Button, Card } from '../../components/ui'
+import { Banner, Button, Card, TextButton } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { PushProblem, pushErrorText, resultText } from '../profile/Notifications'
 import type { Step, StepId } from './setupSteps'
@@ -19,7 +19,8 @@ export const SHARE_PATH = MY_QR
 
 /**
  * "Get your salon ready" on Today, for the owner and helpers (barbers don't see it): how far along the salon is
- * ("3 of 7 done"), the one step to do next with its button, and the rest as a short list.
+ * ("3 of 7 done") and the one step to do next with its button. The rest is a tap away ("See all steps"): the day's bookings are what
+ * Today is for, and "+ Walk-in" stays in sight.
  *
  * Needed steps (customers can't book without them: services, barbers, each barber's services and weekly hours,
  * opening hours) stay until done. Good-to-do steps (notifications on this phone, the team's sign-ins, sharing the
@@ -48,6 +49,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
   const [busy, setBusy] = useState<StepId | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [readyNow, setReadyNow] = useState(false)
+  const [all, setAll] = useState(false)
 
   const allDone = !waiting && steps.length > 0 && next === null
   // Taken off the app by our team: nothing is "ready" (customers can't book, approval isn't what it waits for)
@@ -154,7 +156,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">{t('day.setupTitle')}</h2>
         <span className="shrink-0 text-sm text-muted">{t('day.setupProgress', { done, total: steps.length })}</span>
@@ -170,34 +172,44 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
       >
         <div className="h-full rounded-full bg-brand" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
-      <p className="text-sm text-muted">
-        {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
-      </p>
+      {/* Why it matters, only while it does: customers can't book yet */}
+      {next.needed && (
+        <p className="text-sm leading-snug text-muted">
+          {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
+        </p>
+      )}
 
       {box}
 
-      <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
-      {good.length > 0 && (
-        <StepList
-          title={t('day.setupGood')}
-          steps={good}
-          next={next}
-          owner={owner}
-          from={from}
-          // A helper's own step, notifications, can be done from its row too (his next step is the owner's then)
-          push={!owner ? { busy: busy === 'notifications', onPush: turnOn } : undefined}
-        />
+      {all && (
+        <>
+          <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
+          {good.length > 0 && (
+            <StepList
+              title={t('day.setupGood')}
+              steps={good}
+              next={next}
+              owner={owner}
+              from={from}
+              // A helper's own step, notifications, can be done from its row too (his next step is the owner's then)
+              push={!owner ? { busy: busy === 'notifications', onPush: turnOn } : undefined}
+            />
+          )}
+          {owner && !live && extras && <p className="text-xs text-muted">{t('day.setupLaterWaiting')}</p>}
+          {/* A skip is never a dead end: the skipped steps can come back from here (and from the Salon tab once the card is gone) */}
+          {skipped.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
+              {t('day.setupSkippedCount', { count: skipped.length })} ·
+              <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
+                {t('day.setupShowSkipped')}
+              </button>
+            </p>
+          )}
+        </>
       )}
-      {owner && !live && extras && <p className="text-xs text-muted">{t('day.setupLaterWaiting')}</p>}
-      {/* A skip is never a dead end: the skipped steps can come back from here (and from the Salon tab once the card is gone) */}
-      {skipped.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
-          {t('day.setupSkippedCount', { count: skipped.length })} ·
-          <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
-            {t('day.setupShowSkipped')}
-          </button>
-        </p>
-      )}
+      <TextButton className="-my-3 self-start" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+        {t(all ? 'day.setupOnlyNext' : 'day.setupAll')}
+      </TextButton>
     </Card>
   )
 }

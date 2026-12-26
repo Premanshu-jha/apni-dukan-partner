@@ -45,7 +45,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   api.staff = []
   await page.goto('/salon/day')
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
-  await page.getByRole('link', { name: 'Add your staff' }).click()
+  await page.getByRole('region', { name: 'Next step' }).getByRole('link', { name: 'Add staff' }).click()
   await page.getByRole('button', { name: '+ Add staff' }).click()
   await page.getByLabel('Name').fill('Ravi')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
@@ -82,6 +82,7 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await page.getByRole('region', { name: 'Tips for using the app' }).getByRole('button', { expanded: false }).click()
   await page.getByRole('button', { name: 'Skip tips' }).click()
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Needed before customers can book')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Next step' })).not.toContainText(/Add your|Give .* his services|opening hours/)
 })

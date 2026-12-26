@@ -68,7 +68,11 @@ test('needed steps done: the tips first, then the good-to-do steps; skips and ti
 
   await expect(card(page)).toBeVisible()
   // The sample salon's barber Imran signs in already: the team step is done
+  await expect(page.getByText('Give your staff and helper their own sign-in')).toHaveCount(0)   // only the next step, until asked for
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Give your staff and helper their own sign-in')).toBeVisible()
+  await page.getByRole('button', { name: 'Show only the next step' }).click()
+  await expect(page.getByText('Give your staff and helper their own sign-in')).toHaveCount(0)
   const step = await next(page).textContent()
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page)).not.toHaveText(step!)
@@ -104,19 +108,38 @@ test('the share step links to the share page and the offer step to a new offer',
   await page.getByRole('button', { name: /^Steps you skipped \(\d\)/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(card(page)).toBeVisible()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Show my QR').first()).toBeVisible()
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Salon' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Steps you skipped/ })).toHaveCount(0)
 })
 
+for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr']) {
+  for (const needed of [true, false]) {
+    test(`${lang} at 360 px: under the setup card with a step ${needed ? 'needed' : 'good to do'}, + Walk-in ends above the bottom bar`, async ({ page, context, api }) => {
+      await page.setViewportSize({ width: 360, height: 720 })
+      await context.addInitScript((l) => { localStorage.setItem('language', l); localStorage.setItem('adp.guide.tips.OWNER.u1', '1') }, lang)
+      await signedIn(context, api)
+      api.approvedSalon()
+      if (needed) api.staff.forEach((s) => (s.hours = []))
+      await page.goto('/salon/day')
+      await expect(page.getByRole('progressbar')).toBeVisible()
+      const walkIn = await page.locator('[data-walk-in]').boundingBox()
+      expect(walkIn!.y + walkIn!.height).toBeLessThanOrEqual((await page.locator('nav').last().boundingBox())!.y)
+    })
+  }
+}
+
 test('skipped steps are counted on the card, and Show them brings them back', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await tipButton(page, 'Skip tips')
   const skipped = next(page).textContent()
   await next(page).getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('1 step skipped')).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('1 step skipped')).toBeVisible()
   await page.getByRole('button', { name: 'Show them' }).click()
   await expect(page.getByText(/steps? skipped/)).toHaveCount(0)
