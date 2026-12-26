@@ -114,7 +114,7 @@ test('someone without a shop is asked: the request on the start screen, Accept m
   const accept = api.calls.findIndex((c) => c.path.endsWith('/accept'))
   expect(api.calls.slice(accept).some((c) => c.path === '/api/v1/auth/refresh')).toBe(true)
   await page.getByRole('link', { name: 'You', exact: true }).click()
-  await expect(page.getByText(/You are the owner/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit salon details' })).toBeVisible()   // the owner's alone
 })
 
 test('decline, and a request gone meanwhile (cancelled, closed): it leaves the list with the reason', async ({ page, context, api }) => {
@@ -159,7 +159,7 @@ test('a helper asked to take over his own salon is promoted to owner', async ({ 
   await page.getByRole('button', { name: 'Accept and become the owner' }).click()
   await expect(page.getByText('Take over Shine Unisex Salon?')).toHaveCount(0)
   await page.getByRole('link', { name: 'You', exact: true }).click()
-  await expect(page.getByText(/You are the owner/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit salon details' })).toBeVisible()   // the owner's alone
   await expect(page.getByRole('link', { name: 'Close Shine Unisex Salon' })).toBeVisible()
 })
 
@@ -189,7 +189,7 @@ test('a draft\'s owner can hand it over or close it from registration; then dele
   await expect(page).toHaveURL(/\/shop\/handover$/)
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(/\/register(\/review)?$/)
-  await page.getByRole('link', { name: 'close it' }).click()
+  await page.getByRole('link', { name: 'Close it' }).click()
   await page.getByLabel(/I understand/).check()
   await page.getByRole('button', { name: /for good$/ }).click()
   await expect(page).toHaveURL(/\/start$/)

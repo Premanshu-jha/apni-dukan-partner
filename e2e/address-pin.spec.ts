@@ -360,7 +360,7 @@ test("the day's searches used up say so (not \"1437 minutes\"); the pin moves wi
   await typeDetails(page)
   api.geocode = 'used-up'
   await find(page).click()
-  await expect(page.getByText(/^You've used your searches for new addresses for now\. Try again after (tomorrow, )?\d{1,2}:\d{2} [AP]M, or use your location\.$/)).toBeVisible()
+  await expect(page.getByText(/^You've used your searches for new addresses for now\. Try again after (tomorrow, )?\d{1,2}:\d{2}\s[AP]M, or use your location\.$/)).toBeVisible()
 
   api.geocode = { latitude: 28.6215, longitude: 77.3652, precision: 'STREET', formattedAddress: 'Ithum Tower, Noida' }
   await find(page).click()

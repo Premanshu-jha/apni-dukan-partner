@@ -155,7 +155,7 @@ test('after 7 p.m. the page says when the team replies, and the confirmation say
   await expect(page.getByText('Our team replies 10 AM–7 PM')).toBeVisible()
   await box(page).fill('Late question')
   await sendButton(page).click()
-  await expect(page.getByText(/Our team replies 10 AM–7 PM, and you'll get a notification/)).toBeVisible()
+  await expect(page.getByText(/Our team replies 10\sAM–7\sPM, and you'll get a notification/)).toBeVisible()
 })
 
 test('My salon or plan: the choice goes with the message, and no visit is ever sent from this app', async ({ page, context, api }) => {

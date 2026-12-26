@@ -51,7 +51,7 @@ test('UPI upgrade Grow → Pro: the quote, step 1 pays the difference, step 2 th
   await expect(sheet).toContainText(`Upgrade to Clozest Pro: ₹${q.amount} for the rest of this month`)
   await sheet.getByRole('button', { name: 'Pay' }).click()
   await expect(page.getByText(`₹${q.amount} paid: you're on Clozest Pro from today. One more step: approve the new AutoPay to stay on Clozest Pro from ${day(next)}.`)).toBeVisible()
-  await expect(page.getByText(new RegExp(`^Approve by 9:00 AM on ${day(new Date(Date.parse(next) - 25 * HOUR).toISOString())}\\.$`))).toBeVisible()
+  await expect(page.getByText(new RegExp(`^Approve by 9:00\\sAM on ${day(new Date(Date.parse(next) - 25 * HOUR).toISOString())}\\.$`))).toBeVisible()
 
   // Step 2: the new AutoPay, first payment on the old next payment date
   await page.getByRole('button', { name: 'Step 2 of 2: set up AutoPay: ₹1,999 a month' }).click()
@@ -90,7 +90,7 @@ test('step 1 paid, then he left: Subscription offers step 2 with its deadline; a
   await page.goto('/salon/day')
   await page.goto('/subscription')
   await expect(page.getByText(/^₹\d+ paid\. One more step: approve the new AutoPay to stay on Clozest Pro from /)).toBeVisible()
-  await expect(page.getByText(/^Approve by 9:00 AM on /)).toBeVisible()
+  await expect(page.getByText(/^Approve by 9:00\sAM on /)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Change plan' })).toHaveCount(0)
   // Change plan from an old link: step 2 here, no second step 1
   await page.goto('/subscription/plan')

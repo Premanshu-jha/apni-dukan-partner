@@ -29,7 +29,7 @@ test('everyone busy: a barber’s next free time is kept for the walk-in custome
   await expect(page.getByText('For a customer at your door without a booking.')).toBeVisible()
   await page.getByLabel(/Haircut/).check()
   // Imran is busy now: his free time can be kept
-  await page.getByRole('button', { name: /Imran.*free at 4:30 PM.*Keep this time/ }).click()
+  await page.getByRole('button', { name: /Imran.*free at 4:30\sPM.*Keep this time/ }).click()
   await expect(page.getByText('Imran is free at 4:30 PM. Tell the customer to come back then: the time is kept for them, so nobody can book it online.')).toBeVisible()
   await page.getByLabel("Customer's name (optional)").fill('Amit')
   // The salon tells them the time; their number is optional (for Customers), and left empty nothing goes with it
@@ -46,7 +46,7 @@ test('everyone busy: a barber’s next free time is kept for the walk-in custome
   // Said once: not again after a reload
   await page.reload()
   await expect(page.getByText('Amit')).toBeVisible()
-  await expect(page.getByText(/^Kept 4:30 PM with Imran/)).toHaveCount(0)
+  await expect(page.getByText(/^Kept 4:30\sPM with Imran/)).toHaveCount(0)
 })
 
 test('Today says the day at a glance, whether bookings ring this phone, and on a slow day one tap to share the salon', async ({ page, context, api }) => {
@@ -69,7 +69,7 @@ test('Today says the day at a glance, whether bookings ring this phone, and on a
   api.addBooking({ startsAt: istInstant(todayIst(), '12:00'), serviceIds: ['v1'] })
   api.addBooking({ startsAt: istInstant(todayIst(), '13:00'), serviceIds: ['v1'] })
   await page.reload()
-  await expect(page.getByRole('status').filter({ hasText: /2 bookings still to come today · next at 12:00 PM with / })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: /2 bookings still to come today · next at 12:00\sPM with / })).toBeVisible()
 })
 
 test('the owner’s “Get found on Google Maps too” card: Google’s page one tap away, and put away for good', async ({ page, context, api }) => {

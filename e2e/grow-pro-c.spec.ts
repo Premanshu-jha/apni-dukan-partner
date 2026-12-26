@@ -253,14 +253,14 @@ test('Pro owner: Call me back once; the request shows with the time and their nu
   await expect(page.getByText("Asked today at 3:12 PM. We'll call you on 98480 12345. Our call hours are 10 AM–7 PM.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Call me back' })).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText(/^Asked today at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked today at 3:12\sPM\./)).toBeVisible()
   // The next morning the same request reads "yesterday"; days later, its date
   await page.clock.setFixedTime(new Date('2026-12-18T03:30:00Z'))
   await page.reload()
-  await expect(page.getByText(/^Asked yesterday at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked yesterday at 3:12\sPM\./)).toBeVisible()
   await page.clock.setFixedTime(new Date('2026-12-20T05:30:00Z'))
   await page.reload()
-  await expect(page.getByText(/^Asked on Thu 17 Dec at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked on Thu 17 Dec at 3:12\sPM\./)).toBeVisible()
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/help/callback'))).toHaveLength(1)
 })
 

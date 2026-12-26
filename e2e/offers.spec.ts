@@ -181,7 +181,7 @@ test('the booking window, the 90 days, midnight, and a salon without opening hou
   await page.getByLabel('From', { exact: true }).fill('20:00')
   await page.getByLabel('Until', { exact: true }).fill('00:00')
   await preview.click()
-  await expect(page.getByText(/8:00 PM–midnight/)).toBeVisible()
+  await expect(page.getByText(/8:00\sPM–midnight/)).toBeVisible()
   const sent = api.calls.find((c) => c.path === '/api/v1/salon/offers/preview')!
   expect((sent.body as { until: string }).until).toBe('24:00')
   // A salon without its own opening hours: told, with the way there
