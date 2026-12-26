@@ -37,6 +37,7 @@ const icons: Record<string, LineIconName> = {
   SALON_NEW_BOOKING: 'plus',
   SALON_BOOKING_MOVED: 'clock',
   SALON_BOOKING_CANCELLED: 'x',
+  SALON_CANT_FIND: 'pin',
   SALON_BOOKING_REASSIGNED: 'swap',
   SALON_CANCELLED_BY_SALON: 'x',
   SALON_WALK_IN_CANCELLED: 'x',

@@ -38,6 +38,7 @@ export function AppointmentSheet({
   gone = false,
   myStaffId = null,
   mayAddWalkIns = true,
+  unanswered = false,
   onClose,
 }: {
   a: Appointment
@@ -49,6 +50,8 @@ export function AppointmentSheet({
   mayAddWalkIns?: boolean
   /** No longer on this day's board (moved by the customer, or given to a barber this person can't see). */
   gone?: boolean
+  /** The customer couldn't find the salon and nobody answered: a miss doesn't count for them. */
+  unanswered?: boolean
   onClose: () => void
 }) {
   const t = useT()
@@ -322,7 +325,7 @@ export function AppointmentSheet({
           <Confirm
             text={
               booking
-                ? t('day.confirmNoShowBooking')
+                ? t(unanswered ? 'lost.noShowFree' : 'day.confirmNoShowBooking')
                 : t('day.confirmNoShowWalkIn')
             }
             action={t('day.markNoShow')}

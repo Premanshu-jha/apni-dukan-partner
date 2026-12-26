@@ -3,6 +3,8 @@
  * screen is for. Beside it only the booking alerts, while they are off (a missed booking costs money; missed news doesn't).
  */
 export const NEWS = [
+  /** A customer stands outside and can't find the salon: minutes count */
+  'lost',
   /** No number customers can call: new online bookings are off */
   'numberOff',
   /** Her salon can't be found or paid for: the subscription */

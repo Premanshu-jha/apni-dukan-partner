@@ -5,7 +5,7 @@ import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
-import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Page, Pill } from '../../components/ui'
+import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Note, Page, Pill } from '../../components/ui'
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
 import { can } from '../../lib/roles'
@@ -27,6 +27,8 @@ import { useSubscriptionNews } from '../subscription/SubscriptionBanner'
 import { shopAsk } from '../shop/TeamReasons'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
+import { LostCards } from './LostCards'
+import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow } from './news'
 import { PauseControl } from './Pause'
 import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
@@ -147,6 +149,36 @@ export function Today() {
       { replace: true },
     )
   }, [tipsParam, setParams])
+  // From "Kiran can't find your salon" (messageLinks.ts): its card first. Read afresh, and when there is none any more, that is said
+  const lostParam = params.get('lost') === '1'
+  const [lostAsked, setLostAsked] = useState<number | null>(null)
+  const readAgain = day.refetch
+  useEffect(() => {
+    if (!lostParam) return
+    setLostAsked(Date.now())
+    void readAgain()
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p)
+        next.delete('lost')
+        return next
+      },
+      { replace: true },
+    )
+  }, [lostParam, setParams, readAgain])
+  const [putAway, onPutAway] = usePutAway()
+  const lost = (day.data?.date === date ? (day.data.cantFind ?? []) : []).filter((c) => !putAway.includes(lostKey(c)))
+  const lostOver = lostAsked !== null && lost.length === 0 && day.data !== undefined && !day.isFetching && day.dataUpdatedAt > lostAsked
+  const lostWaits = lost.some(wantsAnswer)
+  const lostHere = lost.length > 0
+  // Opened for it: in sight, and read out from there, wherever the board was
+  useEffect(() => {
+    if (lostAsked === null || !lostHere) return
+    setLostAsked(null)
+    window.scrollTo(0, 0)
+    document.getElementById('lost')?.focus({ preventScroll: true })
+  }, [lostAsked, lostHere])
+
   // One piece of news at a time above the bookings (news.ts says which first), so a first open is calm and the day is what
   // shows. The language offer at the top (someone who never chose one) comes first: nothing else until it is answered. A needed
   // setup step waits for no tip (the board is empty until it is done); the tips wait for a day without news (not while waiting
@@ -170,6 +202,7 @@ export function Today() {
   // The language offer open: the guide's cards and what isn't pressing wait for its answer
   const guide = !languageOffer
   const news = newsNow({
+    lost: lost.length > 0,
     numberOff: live && numberSays === 'off',
     subscription: live && subscription !== null,
     price: Boolean(group.data?.suggestions.length),
@@ -185,7 +218,7 @@ export function Today() {
   })
   const priceAsked = news === 'price'
   // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
-  const asks = priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || (waiting && (alertsOff || numberSays === 'ask'))
+  const asks = lostWaits || priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || (waiting && (alertsOff || numberSays === 'ask'))
   const showTips = tipsAsked || news === 'tips'
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
@@ -269,6 +302,19 @@ export function Today() {
         <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
       </div>
 
+      <LostCards
+        cards={lost}
+        date={date}
+        barberOf={(id) => columns.find((c) => c.appointments.some((a) => a.id === id))?.name ?? null}
+        onOpen={(id) => {
+          setNotHere(!columns.some((c) => c.appointments.some((a) => a.id === id)))
+          setOpenId(id)
+        }}
+        onPutAway={onPutAway}
+      />
+      {lostOver && (
+        <Note icon="clock">{t('lost.over')}</Note>
+      )}
       <ArrivedNote helpFrom="/salon/day" />
       {suspended && (
         <div className="flex flex-col gap-3">
@@ -442,6 +488,7 @@ export function Today() {
           gone={gone}
           myStaffId={day.data?.myStaffId ?? null}
           mayAddWalkIns={mayAddWalkIns}
+          unanswered={day.data?.cantFind?.some((c) => c.appointmentId === open.id && c.state === 'NOBODY_ANSWERED' && !c.countsAsMissed)}
           onClose={() => setOpenId(null)}
         />
       )}
