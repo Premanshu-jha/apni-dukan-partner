@@ -380,9 +380,11 @@ export function ServiceSheet({
     }
   }
 
+  /** The question stands where Save was: "Yes" isn't tapped by the tap that asked for it */
+  const asked = ask && ask.rupees === form.rupees && ask.typedName === form.name ? ask : null
   return (
     // The sheet covers the screen's Help: its own, in its header (it asks first when something is typed)
-    <Sheet open title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
+    <Sheet open step={asked ? 'price' : undefined} title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
       <div className="flex flex-col gap-3">
         {kept && dirty && <Note icon="warn" tone="warn">{t('page.leaveBody')}</Note>}
         <Field id="svc-name" label={t('setup.serviceName')} value={form.name} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} error={problems.name ?? fieldError(error, 'name')} />
@@ -411,8 +413,8 @@ export function ServiceSheet({
           </>
         )}
         {error != null && !['name', 'durationMinutes', 'pricePaise', 'returnAfterDays', 'icon'].some((k) => fieldError(error, k)) && <Banner tone="bad">{messageOf(error)}</Banner>}
-        {ask && ask.rupees === form.rupees && ask.typedName === form.name ? (
-          <PriceRight ask={ask} weAsked={weAsked} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
+        {asked ? (
+          <PriceRight ask={asked} weAsked={weAsked} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
         ) : (
           <Button busy={busy} onClick={() => save()}>
             {t('common.save')}

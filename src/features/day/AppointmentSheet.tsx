@@ -179,6 +179,8 @@ export function AppointmentSheet({
   // Given, but the answer never came (no internet): the board has it now
   const given = woman && mode === 'reassign' && giving !== null && !busy && a.staffId === giving.to.staffId
   const givingNow = woman && mode === 'reassign' && !given && !readOnly
+  // One tap of these can't be taken back, or tells the customer, and their button comes where the one before was
+  const acts = mode === 'finish' || mode === 'noShow' || mode === 'removeBlock' ? mode : givingNow && giving && !giving.ask ? `give ${giving.to.staffId}` : undefined
   // Ticks, so "No-show from 4:45 PM" turns on by itself while the sheet is open.
   const now = useNow(15_000)
   const noShowOpen = a.noShowFrom ? now >= new Date(a.noShowFrom).getTime() : false
@@ -252,6 +254,7 @@ export function AppointmentSheet({
     <Sheet
       open
       busy={busy}
+      step={acts}
       title={block ? kindText(a) : givingNow ? (giving?.ask ? t('lost.askFirst', { customer: whoText(a) }) : giving ? t('day.giveTo', { name: giving.to.name }) : t('day.giveToAnother')) : whoText(a)}
       onClose={onClose} help={block ? undefined : bookingHelp}
     >

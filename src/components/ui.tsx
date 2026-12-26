@@ -576,7 +576,7 @@ function emptyValue(el: FormField): string {
   return el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? 'false' : ''
 }
 
-/** How long after a sheet opens a tap in it still belongs to the tap that opened it. */
+/** How long after a sheet opens (or changes to a step that acts) a tap in it still belongs to the tap that brought it there. */
 const OPENING_MS = 500
 
 /**
@@ -584,22 +584,31 @@ const OPENING_MS = 500
  * impatient tap while its question was on the way) would answer what nobody has read yet. So for the first half second no tap or
  * click in it counts, a finger put down in that time neither; the sheet's edge lights up instead, so a tap is never lost without a
  * sign. The keyboard and a screen reader (a click without a pointer: `detail` 0) count at once.
+ *
+ * `step`: inside an open sheet, a step whose one tap can't be taken back and that comes right under the finger ("No-show", then
+ * "Mark no-show"): the same half second for it. Left out for every other step.
  */
-function Scrim({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const [opening, setOpening] = useState(true)
+function Scrim({ onClose, step, children }: { onClose: () => void; step?: string; children: ReactNode }) {
+  /** The step whose half second is over ('': the sheet's own); null: none yet */
+  const [ready, setReady] = useState<string | null>(null)
+  const opening = ready === null || (step !== undefined && ready !== step)
   const [tooSoon, setTooSoon] = useState(false)
   const early = useRef(true)
   useEffect(() => {
+    if (!opening) {
+      if (step === undefined) setReady('')   // left the step: it counts anew the next time
+      return
+    }
     // From when it is on the screen, not from when it was made (a slow phone)
     let timer: ReturnType<typeof setTimeout> | undefined
     const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => setOpening(false), OPENING_MS)
+      timer = setTimeout(() => setReady(step ?? ''), OPENING_MS)
     })
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
-  }, [])
+  }, [opening, step])
   useEffect(() => {
     if (!tooSoon) return
     const timer = setTimeout(() => setTooSoon(false), 700)
@@ -640,6 +649,7 @@ export function Sheet({
   children,
   help,
   busy = false,
+  step,
 }: {
   open: boolean
   title: string
@@ -648,6 +658,8 @@ export function Sheet({
   help?: ReactNode | false
   /** Something on its way (a save, a leave): no Help then (leaving would cut it off) */
   busy?: boolean
+  /** The step it shows, only where one tap of it can't be taken back (see Scrim) */
+  step?: string
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -697,7 +709,7 @@ export function Sheet({
   }, [open])
   if (!open) return null
   return (
-    <Scrim onClose={onClose}>
+    <Scrim onClose={onClose} step={step}>
       <div
         ref={panel}
         role="dialog"

@@ -89,6 +89,31 @@ describe('a sheet\'s own Help (every sheet, a salon\'s and a kirana\'s)', () => 
     }
   })
 
+  it('a step that acts has its own half second, each time it comes; going back from it none', () => {
+    vi.useFakeTimers()
+    try {
+      const yes = vi.fn()
+      const show = (step?: string) => <MemoryRouter><Sheet open title="Kiran" onClose={() => {}} step={step} help={false}><Button onClick={yes}>Yes</Button></Sheet></MemoryRouter>
+      const { rerender } = render(show())
+      const tap = () => { const el = screen.getByRole('button', { name: 'Yes' }); fireEvent.pointerDown(el); fireEvent.click(el, { detail: 1 }) }
+      const wait = () => act(() => void vi.advanceTimersByTime(800))
+      wait()
+      for (const n of [1, 3]) {
+        rerender(show('noShow'))
+        tap()
+        expect(yes).toHaveBeenCalledTimes(n - 1)
+        wait()
+        tap()
+        expect(yes).toHaveBeenCalledTimes(n)
+        rerender(show())
+        tap()
+        expect(yes).toHaveBeenCalledTimes(n + 1)
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('the keyboard and a screen reader (a click without a pointer) count at once', () => {
     const save = vi.fn()
     at(<Sheet open title="Sure?" onClose={() => {}}><Button onClick={save}>Save</Button></Sheet>)

@@ -950,7 +950,7 @@ and keeps whatever was typed.
 
 ### Unreleased — the last small round before everything is joined (27 December 2026; only the app, no server change)
 
-- **A sheet takes no tap in its first half second** (`Scrim` in `components/ui.tsx`, so every sheet). It opens under the finger, and the second half of a double tap on "Save name" answered "Is this still the same person?" by itself. A tap that comes too soon lights up the sheet's edge. The keyboard and screen readers count at once. In the browser tests the hand waits for it (`page` in `e2e/helpers.ts`).
+- **A sheet takes no tap in its first half second** (`Scrim` in `components/ui.tsx`, so every sheet). It opens under the finger, and the second half of a double tap on "Save name" answered "Is this still the same person?" by itself. A tap that comes too soon lights up the sheet's edge. The keyboard and screen readers count at once. The same for five steps inside an open sheet that can't be taken back or tell the customer, where the second tap sent them (`step` of `Sheet`): a missed visit, "Done early", a break or leave taken away, a booking given to another woman, half the price. In the browser tests the hand waits for it (`page` in `e2e/helpers.ts`).
 - **"This can't be undone"** stands right over "Somebody else", so whoever can tap it has read it.
 - **A save without internet** on a person's page: the name stays, with "Try again"; a list that can't be read again no longer takes the page away.
 - **Help answers for the salon that asks** (`forThisSalon` in `help/howto.ts`): waiting again after a suspension: no free days; without Pro: no Loyalty that isn't there; in the three days to pay or hidden: Subscription's own sentence. Help reads the subscription for this.

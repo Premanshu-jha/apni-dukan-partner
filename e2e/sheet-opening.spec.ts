@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import type { Locator, Page } from '@playwright/test'
 import type { MockApi } from './mockApi'
 import { expect, languageKept, signedIn, test } from './helpers'
 
@@ -90,3 +91,72 @@ test('the keyboard counts at once: Tab and Enter answer, Escape closes', async (
   await expect.poll(() => api.staff[0].name).toBe('Meena')
   await expect(page.locator('[data-too-soon]')).toHaveCount(0)
 })
+
+/**
+ * Inside an open sheet the next step's button comes where the one before was: these can't be taken back, or tell the customer. The
+ * first tap brings the step, the second must do nothing; then one tap counts.
+ */
+const at = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
+const NO_SHOW_TA = (JSON.parse(readFileSync('src/i18n/ta/day.json', 'utf8')) as Record<string, string>).markNoShow
+const STEPS: { what: string; put: (api: MockApi) => void; path?: string; to?: (page: Page) => Promise<void>; tap: (page: Page) => Locator; yes: string | RegExp; sent: RegExp; gap?: number; first?: number; lang?: string }[] = [
+  {
+    // In Tamil, whose longer words put the button right under the finger
+    what: 'a missed visit', yes: NO_SHOW_TA, sent: /\/no-show$/, lang: 'ta',
+    put: (api) => api.addBooking({ id: 'x', startsAt: at(-12), endsAt: at(18), staffId: 'st1', customerName: 'Kiran' }),
+    tap: (page) => sheet(page).getByRole('button', { name: NO_SHOW_TA }),
+  },
+  {
+    what: '"Done early"', yes: 'Done early', sent: /\/finish$/,
+    // Nobody else there to give it to: the two buttons stand at the very same place
+    put: (api) => { api.staff = api.staff.slice(0, 1); api.onPlan('PRO'); api.addBooking({ id: 'x', startsAt: at(-12), endsAt: at(18), staffId: 'st1', customerName: 'Kiran', status: 'IN_SERVICE', startedAt: at(-12) }) },
+    tap: (page) => sheet(page).getByRole('button', { name: 'Done early' }),
+  },
+  {
+    what: 'a break taken away', yes: 'Remove break', sent: /\/blocks\/x$/,
+    put: (api) => Object.assign(api.addBooking({ id: 'x', startsAt: at(30), endsAt: at(60), staffId: 'st1' }), { kind: 'BLOCK', blockType: 'BREAK', status: 'BLOCKED', bookingNo: null, customerName: null, services: [] }),
+    tap: (page) => sheet(page).getByRole('button', { name: 'Remove break' }),
+  },
+  {
+    what: 'a booking given to another woman', yes: 'Give to Imran', sent: /\/reassign$/,
+    put: (api) => { api.page.women.ids = ['st1', 'st2']; api.addBooking({ id: 'x', startsAt: at(60), endsAt: at(90), staffId: 'st1', customerName: 'Meena', requestedStaffId: 'st1', requestedStaffName: 'Ravi', choseWoman: true }) },
+    to: (page) => sheet(page).getByRole('button', { name: 'Give to someone else' }).click(),
+    tap: (page) => sheet(page).getByRole('list').getByRole('button', { name: 'Imran' }),
+  },
+  {
+    // The question comes with the server's answer: an impatient second tap meets it
+    what: 'half the price', yes: /^Yes, ₹250/, sent: /\/services\/v1$/, gap: 450, first: 1, path: '/setup/services',
+    put: (api) => Object.assign(api.services[0], { pricePaise: 200_000 }),
+    to: async (page) => { await page.getByRole('button', { name: /^Haircut/ }).click(); await page.getByLabel('Price (₹)').fill('250') },
+    tap: (page) => sheet(page).getByRole('button', { name: 'Save', exact: true }),
+  },
+]
+for (const { what, put, path = '/salon/day?open=x', to, tap, yes, sent: calls, gap = 150, first = 0, lang = 'en' } of STEPS)
+  test(`a step inside an open sheet, ${what}: the second half of a double tap does nothing; then one tap counts`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await context.addInitScript((l) => {
+      localStorage.setItem('language', l)
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '130%' })
+    }, lang)
+    await signedIn(context, api)
+    api.approvedSalon('OWNER', { category: 'UNISEX_SALON' })
+    put(api)
+    const done = () => api.calls.filter((c) => c.method !== 'GET' && calls.test(c.path)).length
+    await page.goto(path)
+    await to?.(page)
+    const button = tap(page)
+    await expect(button).toBeVisible()
+    await expect(page.locator('[data-opening]')).toHaveCount(0)
+    await button.scrollIntoViewIfNeeded()
+    const b = (await button.boundingBox())!
+    const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(gap)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(700)
+    expect(done(), 'sent by the second tap').toBe(first)
+    const y2 = sheet(page).getByRole('button', { name: yes })
+    await expect(y2).toBeVisible()
+    const r = (await y2.boundingBox())!
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2)
+    await expect.poll(done).toBe(first + 1)
+  })
