@@ -32,6 +32,7 @@ npm run dev                    # http://localhost:5174 (5173 is the customer app
 | `VITE_API_URL` | The backend's address, no trailing slash | `http://localhost:8080` or `https://apni-dukan-backend-production.up.railway.app` |
 | `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site** key (public). Leave empty when the backend has no `TURNSTILE_SECRET_KEY` | `0x4AAAAAAA…` |
 | `VITE_SUPPORT_EMAIL` | The support address shown under "Need help" (More, the form). Default `support@clozest.in` | `support@clozest.in` |
+| `VITE_CUSTOMER_APP_ON_PLAY` | `true` once the customers' Android app is on Google Play: until then the Share page says that booking opens with it (for the Play Store app, the GitHub variable) | `false` |
 | `VITE_MAP_TILES` | Map tiles for the location pin. Default OpenStreetMap's, fine for low traffic (see its tile policy) | empty |
 
 | `VITE_KIRANA_ENABLED` | The [kirana switch](#kirana-switch): `true` turns the kiranas' side on. Off when unset (anything but `true` is off) | `false` |
@@ -185,6 +186,8 @@ there, and reviews walk the list against the code.
 | Add a break or leave | `/salon/time-off` | Breaks: everyone (a barber for himself); leave: owner |
 | Bookings: coming up, history | `/salon/bookings` | Everyone; history for owner and helper |
 | Salon: services, barbers, booking rules | `/setup`, `/setup/*` | Owner edits; helper looks |
+| Your salon's page: its parts, "See it as a customer" | `/setup/page`, `/setup/page/stand-for`, `/known-for`, `/good-to-know`, `/work` (`?photo=`, `?step=`), `/find-us`, `/as-customer` | Owner |
+| Number to call | `/setup/number` | Owner |
 | Team | `/team` | Owner |
 | Closed days | `/salon/closures` | Owner |
 | Offers: the list, a new offer | `/salon/offers`, `/salon/offers/new` | Owner makes and ends them; helper looks |
@@ -294,6 +297,8 @@ sequenceDiagram
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
+  O->>A: Which number customers can call: the sign-in number, or another one
+  A->>B: PUT /salon/public-number (another mobile: a code by SMS, POST /salon/public-number/confirm; a landline: our team calls)
   O->>A: Kind of salon, how many work there, and whether it is part of a brand (then the brand and the branch)
   A->>B: PATCH /shops/me {category, staffCount[, brandName, branchName]} (a blank brandName: of no brand)
   O->>A: Your photo, the front, 1 to 3 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
@@ -923,6 +928,19 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` (ab08df94) live first. Goes live together with the price groups below. Against an older backend the page and the number are simply not there.
+
+- **Your salon's page** (`/setup/page`, first in the Salon tab, the owner): what we stand for (a ready line, or her own words, checked first), known for (up to three services), good to know, our work, how to find us, and "See it as a customer". All optional, changed any time, never a reminder: one step of the setup list on Today, and skipped once it stays away. Code: `src/features/page/`.
+- **Women staff** is said only with a name under Staff and her yes. After a customer's complaint it is hidden at once; the owner sees what we were told, never by whom, and can answer once.
+- **Our work:** up to 12 photos, each with its service, one tick for all. They wait on the phone without internet and go up by themselves (`workOutbox.ts`); signing out deletes them. Refused and hidden ones say why.
+- **Number to call** (`/setup/number`, and in sign-up's first step): the sign-in number, another mobile with a code, or a landline that our team calls once. Without one, new online bookings stop: Today says from which day, then that they are off, with the fix one tap away. "Show my number" left on from an old card can be turned off there.
+- **Inside photos:** 1 to 3. A salon with more keeps them all and can't add until it is below 3.
+- **Today** has at most one piece of news and the booking alerts above the day.
+- **Check and send** is called that everywhere; closed days are one row. The note about new service pictures is gone.
+- **Customers' app not on Google Play yet:** the Share page says booking opens with it. Set `VITE_CUSTOMER_APP_ON_PLAY=true` the day it is there, and build again.
 
 ### Unreleased — price groups, "Show my QR" and the new look (the backend goes live first)
 

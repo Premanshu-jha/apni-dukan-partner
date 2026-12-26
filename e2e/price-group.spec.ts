@@ -60,6 +60,24 @@ test.describe('before the salon is sent (Check and send)', () => {
     await expect(sheet).toHaveCount(0)
   })
 
+  test('sent before the question was there: the number is what is missing, Send leads to it, and once chosen the salon goes', async ({ page, context, api }) => {
+    await draft(context, api)
+    api.page.number = null
+    await page.goto('/register/review')
+    const send = page.getByRole('button', { name: /Send to Clozest/ })
+    await expect(page.locator('#review-number')).toContainText('Customers need a number to call.')
+    await send.click()
+    await expect(page.locator('#review-number')).toBeFocused()
+    expect(api.shop!.status).toBe('DRAFT')
+    await page.getByRole('link', { name: 'Change: Number customers can call' }).click()
+    await page.getByText('The one you sign in with', { exact: true }).click()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await expect(page).toHaveURL(/\/register\/review$/)
+    await expect(page.locator('#review-number')).toContainText('+91 98480 12345')
+    await send.click()
+    await expect.poll(() => api.shop!.status).toBe('PENDING_VISIT')
+  })
+
   test('"A price is typed wrong" opens her services and prices', async ({ page, context, api }) => {
     await draft(context, api)
     await page.goto('/register/review')

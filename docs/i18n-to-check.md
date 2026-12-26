@@ -1,4 +1,4 @@
-# Words to check: price groups, QR, Google and Contact (26 December 2026)
+# Words to check: price groups, QR, Google, Contact, the salon's page and the number (26 December 2026)
 
 For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; change a value, never a key.
 
@@ -27,7 +27,6 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 | `group.weLooked` | We looked: your group is right. {reason} |
 | `group.weCorrected` | We corrected your group. {reason} |
 | `group.noneOne` | Add one of these if you do it: |
-| `group.noneMassage` | Add “{service}” with its price, and customers can find you by price too. |
 | `help.needEmailBody` | The app needs your email before you can write to us: add it first (we send it a code). We reply in the chat. |
 | `help.needSignInBody` | Sign in first, so we know which salon is writing. We reply in the chat. |
 | `help.needNameBody` | Tell us your name first, so our team knows who wrote. |
@@ -44,6 +43,60 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 | `shop.notCalledYet` | Not called yet? Write to us with your shop code. |
 | `sign.oldRowSub` | Kind of salon and inside photos |
 | `ui.firstThis` | Do this first. |
+
+## Drafts still to check: the salon's page, its photos, the number, Check and send
+
+By the developer, in all five languages. The other words of `page.*`, `work.*` and `number.*` are Lakshmi's of 26 December.
+
+| Key | English |
+|---|---|
+| `page.refusedNew` | We can't show this line: {reason} |
+| `page.womenStopped` | We took “Women staff” off your page. If this is a mistake, write to us. |
+| `page.offShort` | Women staff is off now, because {name} is switched off. |
+| `page.photosRefused` | {count} photo isn't used. See why. / {count} photos aren't used. See why. |
+| `page.withAddress` | Customers see it with your address |
+| `page.open` | Open your page |
+| `work.onlySome` | There is room for {count} more photo. The others weren't added. / There is room for {count} more photos. The others weren't added. |
+| `work.chosen` | {count} photo chosen, not sent yet / {count} photos chosen, not sent yet |
+| `number.notANumber` | Enter a 10-digit mobile number, or a landline with its area code. |
+| `number.isLandline` | It's a landline |
+| `number.landlineLater` | We'll call this number once to check it. Customers see it after that. |
+| `number.offTitle` | New online bookings are off |
+| `number.stopped` | Customers need a number to call. Choose it, and new online bookings are on again at once. Bookings you already have stay, and walk-ins go on. |
+| `number.stoppedLandline` | We'll call {phone} once to check it. Then new online bookings are on again. To start at once, use the number you sign in with. |
+| `number.stopsOn` | From {date}, new online bookings stop if customers have no number to call. Bookings you already have stay, and walk-ins go on. |
+| `number.beforeLive` | Without it, customers can't book you online once your salon is approved. |
+| `number.refused` | We called your landline and didn't reach your salon. Choose the number again. |
+| `number.weCall` | We'll call {phone} once to check it |
+| `number.loadFailed` | Couldn't load your number. |
+| `number.oldSwitch` | “Show my number” from your earlier card is still on, for the number you sign in with. |
+| `number.oldSwitchOff` | Stop showing it |
+| `sign.stepsLeft` | One step left before customers can book. / {count} steps left before customers can book. |
+| `group.anotherPrice` | It's another price |
+| `sign.insideFirst3` | Customers see your first 3. |
+| `sign.insideFull` | You already have 3 inside photos. Remove one, then tap {retry}. |
+| `register.homeParlour` | Parlours run from home can't join yet. |
+| `register.stepSubmit` | Send |
+| `register.holidaysTitle` | Closed days ahead (optional) |
+| `howto.regAfterQ` | What happens after I send it? |
+| `share.soon` | Customers can see your prices and free times. Booking opens with our Android app. |
+| `group.noneHaircut` | If you do it, add Haircut with its price, and customers can find you by price too. |
+| `group.noneMassage` | If you do it, add “{service}” with its price, and customers can find you by price too. |
+| `server.This changed meanwhile. Look at it again, then save.` | This changed meanwhile. Look at it again, then save. |
+| `server.This is hidden while our team looks at it. You can change it after that.` | This is hidden while our team looks at it. You can change it after that. |
+| `server.Our team took this off. Please write to us.` | Our team took this off. Please write to us. |
+| `server.This isn't hidden any more.` | This isn't hidden any more. |
+| `server.Your own photos and words can't be added right now. Try again later.` | Your own photos and words can't be added right now. Try again later. |
+| `server.This photo isn't there any more.` | This photo isn't there any more. |
+| `server.There is nothing to write to us about this photo now.` | There is nothing to write to us about this photo now. |
+| `server.This picture isn't here any more. Send it again.` | This picture isn't here any more. Send it again. |
+| `server.No number waits for a code. Choose it again.` | No number waits for a code. Choose it again. |
+| `server.Enter the landline with its area code, like 040 2345 6789.` | Enter the landline with its area code, like 040 2345 6789. |
+| `server.Add a photo of the inside of your salon first.` | Add a photo of the inside of your salon first. |
+| `server.at most 3 photos of the inside` | at most 3 photos of the inside |
+| `server.at least 1 photo of the inside` | at least 1 photo of the inside |
+
+Only the count changed in hers, from 2 to 1 or from 6 to 3: `sign.readyPhotosBody`, `sign.insideHint`, `sign.insideCount`, `sign.atLeast1`. `register.reviewTitle` is now her `sign.checkSend`, word for word. `customer.*` (See it as a customer) is copied from the customer app, so it is read there.
 
 ## Final words, new or changed
 
@@ -88,7 +141,6 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 | `group.levelsFix` | Wrong price? Correct it within 7 days and your group changes at once. |
 | `group.trialTip` | Customers book a trial to talk about their wedding date. You can call them after they book. For a wedding day, block the time with a Break, up to 90 days ahead. |
 | `group.addBreak` | Add a break |
-| `group.noneHaircut` | Add Haircut with its price, and customers can find you by price too. |
 | `group.noneTwo` | Add two of these if you do them: |
 | `group.noneThen` | Then customers can find you by price too. |
 | `group.mensHaircut` | Haircut (men's) |
@@ -149,7 +201,7 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Left for Pooja (legal)
 
-`auth.agreePoint1` and `auth.agreePoint2` (the agree screen) are as before: their new words wait for her.
+`auth.agreePoint1` and `auth.agreePoint2` (the agree screen) are as before: their new words wait for her. So do `number.explain`, `work.tick`, `work.hiddenMe`, `work.hiddenYoung`, `work.hiddenNotRight` and `page.saidYes`: they are in the app, translated from the English as it stands.
 
 ## Hear once from a native speaker
 
