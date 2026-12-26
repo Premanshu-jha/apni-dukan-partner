@@ -32,6 +32,8 @@ interface Kept {
 /** A shelf of photos on this phone, in a database of its own. */
 export function photoShelf<T extends Kept>(name: string) {
   const memory = new Map<string, T>()
+  /** Known to be in the phone's storage, not only in memory */
+  const stored = new Set<string>()
   let line: Promise<unknown> = Promise.resolve()
   let opening: Promise<IDBDatabase | null> | null = null
 
@@ -75,15 +77,18 @@ export function photoShelf<T extends Kept>(name: string) {
     keep(photo: T): Promise<void> {
       memory.set(photo.key, photo)
       return queue(async () => {
-        await run('readwrite', (s) => s.put(photo))
+        if ((await run('readwrite', (s) => s.put(photo))) !== undefined) stored.add(photo.key)
       })
     },
     /** Everything kept for this person and this salon; what belongs to someone else, or to another salon, is deleted on the way. */
     load(userId: string, shopId: string): Promise<T[]> {
       return queue(async () => {
-        const stored = (await run<T[]>('readonly', (s) => s.getAll())) ?? []
+        const found = (await run<T[]>('readonly', (s) => s.getAll())) ?? []
         const all = new Map<string, T>()
-        for (const p of stored) if (p && typeof p.key === 'string' && p.blob instanceof Blob) all.set(p.key, p)
+        for (const p of found) if (p && typeof p.key === 'string' && p.blob instanceof Blob) {
+          all.set(p.key, p)
+          stored.add(p.key)
+        }
         for (const p of memory.values()) all.set(p.key, p)
         for (const p of all.values()) {
           if (p.userId === userId && p.shopId === shopId) continue
@@ -92,6 +97,13 @@ export function photoShelf<T extends Kept>(name: string) {
           all.delete(p.key)
         }
         return [...all.values()]
+      })
+    },
+    /** One photo as the phone's storage has it now, whichever tab changed it last. null: it was there and is gone; undefined: only this tab knows it. */
+    look(key: string): Promise<T | null | undefined> {
+      return queue(async () => {
+        if (!stored.has(key) || (await run('readonly', (s) => s.count(key))) === undefined) return undefined
+        return (await run<T | undefined>('readonly', (s) => s.get(key))) ?? null
       })
     },
     drop(key: string): Promise<void> {

@@ -75,14 +75,26 @@ function forget(key: string) {
 /** No network, or a server too busy to answer: the photo is fine, it goes later. */
 const later = (e: unknown) => isApiError(e, 'NETWORK') || (isApiError(e) && (e.status === 0 || e.status === 502 || e.status === 503 || e.status === 504))
 
-async function send(job: WorkJob) {
+/** One tab at a time for this photo: the website open twice has it on both lists. A browser without locks: as with one tab. */
+const send = (job: WorkJob): Promise<void> => (navigator.locks ? navigator.locks.request(`clozest-work-${job.key}`, () => sendAlone(job)) : sendAlone(job))
+
+async function sendAlone(job: WorkJob) {
   const qc = client!
   // Signed out, or somebody else signed in, while it was on its way: nothing more is sent, asked or shown in their name
   const who = me()
   const stillHis = () => who !== null && me() === who && jobs.some((j) => j.key === job.key)
+  // What another tab did with it: sent (or taken out), so it is over here too; or only uploaded, and that very file is used
+  const kept = await shelf.look(job.key)
+  if (!stillHis()) return
+  if (kept === null) {
+    forget(job.key)
+    void qc.invalidateQueries({ queryKey: workKey })
+    return
+  }
+  const { fileId: up, upAt } = kept ?? job
   patch(job.key, { state: 'sending', error: null })
   try {
-    let fileId = job.fileId && job.upAt !== null && Date.now() - job.upAt < UPLOAD_GOOD_FOR_MS ? job.fileId : null
+    let fileId = up && upAt !== null && Date.now() - upAt < UPLOAD_GOOD_FOR_MS ? up : null
     for (let tries = 0; ; tries++) {
       if (!fileId) {
         fileId = (await fileApi.upload(job.blob, 'work.jpg', 'WORK_PHOTO')).id

@@ -43,7 +43,7 @@ export function PageHub() {
   const location = useLocation()
   const online = useOnline()
   const live = shop.status === 'APPROVED'
-  const page = useSalonPage()
+  const page = useSalonPage(true, true)
   const work = useWorkPhotos(true, live)
   const services = useServices()
   const photos = useMyPhotos()

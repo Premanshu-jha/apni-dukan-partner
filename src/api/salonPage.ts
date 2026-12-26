@@ -134,8 +134,12 @@ export const workApi = {
   reply: (id: string, words: string) => api<WorkPhotos>('POST', `${P}/photos/${id}/reply`, { body: { words } }),
 }
 
-/** The owner's only (403 OWNER_ONLY). While words are being checked and the screen is open: read again every 15 seconds. */
-export function useSalonPage(enabled = true) {
+/**
+ * The owner's only (403 OWNER_ONLY).
+ * @param watch the page's own screens: while words are being checked, read again every 15 seconds. Never where the page is only one
+ * thing among others (Today is open all day, and words can wait a day for a person)
+ */
+export function useSalonPage(enabled = true, watch = false) {
   return useQuery({
     queryKey: pageKey,
     queryFn: pageApi.get,
@@ -143,7 +147,7 @@ export function useSalonPage(enabled = true) {
     retry: retryBusy,
     retryDelay,
     staleTime: 60_000,
-    refetchInterval: (q) => (q.state.data?.newWords?.state === 'CHECKING' && !q.state.data.newWords.waitsForApproval ? 15_000 : false),
+    refetchInterval: (q) => (watch && q.state.data?.newWords?.state === 'CHECKING' && !q.state.data.newWords.waitsForApproval ? 15_000 : false),
   })
 }
 /** @param checked false: before the salon's first approval nobody checks them, so they aren't asked for again and again */

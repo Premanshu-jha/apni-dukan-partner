@@ -8,7 +8,7 @@ import { HUB } from './parts'
 /** A part of the page once the page is read; until then loading, or why not. */
 export function WithPage({ title, children }: { title: string; children: (page: PageView) => ReactNode }) {
   const t = useT()
-  const page = useSalonPage()
+  const page = useSalonPage(true, true)
   if (page.data) return children(page.data)
   return (
     <Page back={HUB} title={title}>
