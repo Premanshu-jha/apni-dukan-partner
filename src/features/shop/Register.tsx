@@ -6,7 +6,7 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { fileApi, ShopContext, shopApi, shopKeys, useMyPhotos, useMyShop, usePhotoLink, useShop } from '../../api/shop'
 import type { AddressIn, AddressRequest, GeocodePrecision, Shop, ShopDetailsIn, ShopPhoto, ShopType } from '../../api/types'
 import { LocationGuide } from '../../components/LocationGuide'
-import { MapBoundary } from '../../components/MapBoundary'
+import { SalonMap } from '../../components/SalonMap'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { readyForVisit } from '../../lib/salonVideo'
 import { clock12, dayLabel } from '../../lib/ist'
@@ -37,6 +37,9 @@ import {
 } from '../../lib/locate'
 import { t, useT } from '../../i18n'
 import { forgetRegisterDraft, forgetRegisterKind, forgetRegisterReady, loadRegisterDraft, loadRegisterKind, loadRegisterReady, saveRegisterDraft } from '../../lib/registerDraft'
+import { useGoogleMap } from '../../lib/googleMap'
+import { PinMap } from '../../components/PinMap'
+import { NoMap } from '../../components/SalonMap'
 import { useSession } from '../../store/session'
 import {
   ADDRESS_FIELDS,
@@ -69,8 +72,6 @@ const KiranaGuide = lazy(() =>
     .catch(() => ({ default: () => null })),
 )
 
-/** The map library is big and only registration needs it: loaded when this screen shows the map. */
-const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
 
 /**
  * Registration screens. Step 1 works with no shop yet (it creates one); steps 2 and 3 need the owner's draft.
@@ -261,6 +262,10 @@ interface Pin {
   lng: number
   /** Where GPS put it, to tell how far it was dragged. */
   gps: Fix | null
+  /** Where Google's search put it, not moved since: not to be kept (Google's terms), and rarely the door. His own location or his own hand: false */
+  googles: boolean
+  /** He said it is his door (or it is the one saved before) */
+  door: boolean
   /** The map's zoom when it was placed. */
   zoom: number
   /** Counts placements, so the map re-centres even on the same point. */
@@ -337,9 +342,9 @@ export function RegisterDetails({
   )
   const [pin, setPin] = useState<Pin | null>(() =>
     start
-      ? { lat: start.latitude, lng: start.longitude, gps: null, zoom: 18, placement: 0 }
+      ? { lat: start.latitude, lng: start.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 }
       : shop
-        ? { lat: shop.latitude, lng: shop.longitude, gps: null, zoom: 18, placement: 0 }
+        ? { lat: shop.latitude, lng: shop.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 }
         : null,
   )
   /**
@@ -354,6 +359,8 @@ export function RegisterDetails({
         : { form: formOf(shop), lat: shop.latitude, lng: shop.longitude }
       : null,
   )
+  // Loaded once there is a pin to show. Without a key, or when it doesn't load, he stands at his door instead
+  const map = useGoogleMap(pin !== null && !locked)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState<LocateError | null>(null)
   const [blocked, setBlocked] = useState(false)
@@ -440,13 +447,13 @@ export function RegisterDetails({
   }, [focusGps])
 
   function place(lat: number, lng: number, gps: Fix | null, zoom: number) {
-    setPin((p) => ({ lat, lng, gps, zoom, placement: (p?.placement ?? 0) + 1 }))
+    setPin((p) => ({ lat, lng, gps, googles: gps === null, door: false, zoom, placement: (p?.placement ?? 0) + 1 }))
   }
 
   /** The owner dragged the pin (or tapped the map): it stays there, whatever answer comes in later. */
   function moveByHand(lat: number, lng: number) {
     latest.current++
-    setPin((p) => (p ? { ...p, lat, lng } : p))
+    setPin((p) => (p ? { ...p, lat, lng, googles: false, door: false } : p))
     setFound(null)
     setAddressChanged(false)
     setFarAnswered(true)
@@ -651,7 +658,7 @@ export function RegisterDetails({
         if (edit && newest) {
           setForm(formOf(newest))
           setBaseline({ form: formOf(newest), lat: newest.latitude, lng: newest.longitude })
-          setPin({ lat: newest.latitude, lng: newest.longitude, gps: null, zoom: 18, placement: 0 })
+          setPin({ lat: newest.latitude, lng: newest.longitude, gps: null, googles: false, door: true, zoom: 18, placement: 0 })
           setConfirmRecheck(false)
         }
       }
@@ -661,6 +668,9 @@ export function RegisterDetails({
     }
   }
 
+  // A pin still to be put right before saving, once everything else is filled in: where it is asked
+  const pinAsks =
+    locked || !pin || pin.door || Object.keys(problems).length > 0 || !insideIndia(pin.lat, pin.lng) ? null : !pin.googles ? 'the-door' : map.failed ? 'use-my-location' : 'the-map'
   const moved = pin?.gps ? metresBetween(pin.gps, pin) : 0
   // The phone's location far from the address found: is the owner really at the shop?
   const far =
@@ -792,11 +802,7 @@ export function RegisterDetails({
       {locked && shop ? (
         <Card className="flex flex-col gap-2">
           <p className="font-semibold">{t(kirana ? 'register.shopLocationKirana' : 'register.salonLocation')}</p>
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         </Card>
       ) : (
       <Card className="flex flex-col gap-3">
@@ -805,12 +811,15 @@ export function RegisterDetails({
             {t(kirana ? 'register.shopLocationKirana' : 'register.salonLocation')}
           </p>
           <p className="text-sm text-muted">
-            {searchHidden
+            {map.failed
+              ? t('register.noMapIntro')
+              : searchHidden
               ? t(kirana ? 'register.locationIntroGpsOnlyKirana' : 'register.locationIntroGpsOnly')
               : t(kirana ? 'register.locationIntroKirana' : 'register.locationIntro')}
           </p>
         </div>
-        {!searchHidden && (
+        {/* Google's point can't be kept as it is, so without a map to move it on there is no search */}
+        {!searchHidden && !map.failed && (
           <Button
             variant="secondary"
             busy={searching}
@@ -830,10 +839,20 @@ export function RegisterDetails({
               {t('register.findNeedsFields')}
             </p>
           )}
-          {filled && <Banner tone="info" live={false}>{filledText()}</Banner>}
+          {filled && (
+            <Banner tone="info" live={false}>
+              {filledText()}
+              {/* The address is Google's: its name stands with it where its map doesn't */}
+              {map.failed && (
+                <span translate="no" lang="en" className="mt-1 block font-sans text-sm whitespace-nowrap text-white">
+                  Google Maps
+                </span>
+              )}
+            </Banner>
+          )}
           {searchError && <Banner tone="warn" live={false}>{searchError}</Banner>}
-          {found && <Banner tone={found === 'EXACT' ? 'info' : 'warn'} live={false}>{precisionHint(found)}</Banner>}
-          {addressChanged && (
+          {found && !map.failed && <Banner tone={found === 'EXACT' ? 'info' : 'warn'} live={false}>{precisionHint(found)}</Banner>}
+          {addressChanged && !map.failed && (
             <Banner tone="info" live={false}>
               {t(kirana ? 'register.addressChangedKirana' : 'register.addressChanged')}
             </Banner>
@@ -844,27 +863,54 @@ export function RegisterDetails({
         </div>
         {pin && (
           <>
-            <MapBoundary>
-              <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-                <PinMap lat={pin.lat} lng={pin.lng} zoom={pin.zoom} placement={pin.placement} onMove={moveByHand} />
-              </Suspense>
-            </MapBoundary>
-            <p className="text-sm text-muted">
-              {t('register.dragPin')}
-              {pin.gps && ` ${t('register.gpsAccuracy', { metres: String(pin.gps.accuracy) })}`}
-              {moved > 0 && ` ${t('register.pinMoved', { metres: String(moved) })}`}
-            </p>
+            {map.maps ? (
+              <PinMap id="the-map" maps={map.maps} lat={pin.lat} lng={pin.lng} zoom={pin.zoom} placement={pin.placement} onMove={moveByHand} />
+            ) : map.failed ? (
+              (pin.door || pin.googles || map.failed === 'retry') && (
+                <NoMap onRetry={map.failed === 'retry' ? map.retry : null}>
+                  {pin.googles ? t('register.noMapPin', { button: t('register.useMyLocation') }) : pin.door ? t('ui.placeSet') : null}
+                </NoMap>
+              )
+            ) : (
+              <Loading label={t('register.loadingMap')} />
+            )}
+            {/* The one thing to be sure of: customers walk to this pin. Asked again after every move */}
+            {far === 0 && !pin.googles && (map.maps || map.failed) && !pin.door && (
+              <div id="the-door" role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-edge bg-raised p-3">
+                <p id="door-q" className="text-lg leading-snug font-bold">{t(map.failed ? 'register.atDoorQ' : 'register.doorQ')}</p>
+                {!map.failed && <p className="text-sm text-muted">{t('register.doorNo')}</p>}
+                <Button onClick={() => setPin((p) => (p ? { ...p, door: true } : p))}>{t(map.failed ? 'register.atDoorYes' : 'register.doorYes')}</Button>
+              </div>
+            )}
+            {pin.door && pin.placement > 0 && map.maps && (
+              <p role="status" className="flex items-center gap-2.5 font-semibold text-good">
+                <LineIcon name="check" />
+                {t('register.doorDone')}
+              </p>
+            )}
+            {(pin.gps || moved > 0) && (
+              <p className="text-sm text-muted">
+                {pin.gps && t('register.gpsAccuracy', { metres: String(pin.gps.accuracy) })}
+                {moved > 0 && ` ${t('register.pinMoved', { metres: String(moved) })}`}
+              </p>
+            )}
             {pin.gps && pin.gps.accuracy > ROUGH_METRES && (
               <Banner tone="warn">{t('register.gpsRough')}</Banner>
             )}
             {!insideIndia(pin.lat, pin.lng) && <Banner tone="bad">{t('register.pinInIndia')}</Banner>}
             {/* Far from the address: one question with its two answers (not also "check the address") */}
             {far > 0 ? (
-              <div className="flex flex-col gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3">
-                <p className="text-sm font-semibold">
+              <div id="the-door" role="group" aria-labelledby="door-q" className="flex flex-col gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3">
+                <p id="door-q" className="text-sm font-semibold">
                   {t(kirana ? 'register.locationFarKirana' : 'register.locationFar', { distance: distanceText(far) })}
                 </p>
-                <Button variant="secondary" onClick={() => setFarAnswered(true)}>
+                <Button
+                  onClick={() => {
+                    setFarAnswered(true)
+                    // Without a map there is nothing more to look at
+                    if (map.failed) setPin((p) => (p ? { ...p, door: true } : p))
+                  }}
+                >
                   {t('register.locationFarYes')}
                 </Button>
                 <Button variant="ghost" busy={locating} onClick={locate}>
@@ -872,7 +918,7 @@ export function RegisterDetails({
                 </Button>
               </div>
             ) : (
-              checkAddress && <Banner tone="info">{t('register.checkAddressMatches')}</Banner>
+              checkAddress && !map.failed && <Banner tone="info">{t('register.checkAddressMatches')}</Banner>
             )}
           </>
         )}
@@ -881,7 +927,7 @@ export function RegisterDetails({
         ) : (
           <>
           {/* Said where it matters: the location is only right when taken inside the shop */}
-          {!edit && !pin?.gps && (
+          {!edit && !pin?.gps && map.failed !== 'never' && (
             <p className="flex items-start gap-2 rounded-xl bg-raised p-3 text-sm font-semibold">
               <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-link" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
                 <path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z" />
@@ -916,8 +962,8 @@ export function RegisterDetails({
           {request ? t(kirana ? 'register.sentToFieldTeamKirana' : 'register.sentToFieldTeam') : t('register.saved')}
         </Banner>
       )}
-      {/* One orange button at a time: Use my location until the salon has a pin, then this */}
-      <Button variant={pin ? 'primary' : 'secondary'} busy={busy || number.busy} missing={showNumber && number.asksCode && !number.settled ? 'public-code' : null} onClick={save}>
+      {/* One orange button at a time: Use my location until there is a pin, then "Yes, this is my door", then this */}
+      <Button variant={pin && (pin.door || pin.googles) ? 'primary' : 'secondary'} busy={busy || number.busy} missing={showNumber && number.asksCode && !number.settled ? 'public-code' : pinAsks} onClick={save}>
         {request ? (request.waiting ? t('register.sendChangedRequest') : t('register.sendToFieldTeam')) : edit ? (confirmRecheck ? t('register.saveAndRecheck') : t('common.save')) : t('register.saveAndContinue')}
       </Button>
       {!edit && !request && (
@@ -1458,11 +1504,7 @@ function SalonReview() {
             <p className="min-w-0 flex-1 text-sm text-muted">{t('sign.rowPin')}</p>
             {change('/register?from=review', t('sign.rowPin'))}
           </div>
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('register.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         </div>
         {row(
           t('sign.rowServices'),

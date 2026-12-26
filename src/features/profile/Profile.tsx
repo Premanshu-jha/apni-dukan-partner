@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useSubscription } from '../../api/subscription'
 import { summary as subscriptionSummary } from '../subscription/text'
 import { Link, useNavigate } from 'react-router'
@@ -7,12 +7,12 @@ import { authApi } from '../../api/auth'
 import { useAddressRequest, useShop } from '../../api/shop'
 import { can } from '../../lib/roles'
 import { fieldError, messageOf } from '../../api/errors'
-import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Loading, Page, Sheet } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, Field, LinkRow, Page, Sheet } from '../../components/ui'
 import { CopyCode } from '../../components/CopyCode'
-import { MapBoundary } from '../../components/MapBoundary'
+import { SalonMap } from '../../components/SalonMap'
 import { formatPhone } from '../../lib/phone'
 import { takePhoneChanged } from '../../lib/phoneMoved'
-import { SUPPORT_EMAIL } from '../../lib/config'
+import { GOOGLE_MAPS_KEY, SUPPORT_EMAIL } from '../../lib/config'
 import { LegalLinks } from '../legal/LegalPage'
 import { useSession } from '../../store/session'
 import { NotificationsRow, SummariesRow } from './Notifications'
@@ -23,8 +23,6 @@ import { lastScreen } from '../help/lastScreen'
 import { useT } from '../../i18n'
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 
-/** The map library is big: loaded only when the owner opens the pin. */
-const PinMap = lazy(() => import('../../components/PinMap').then((m) => ({ default: m.PinMap })))
 
 /** More: the person's profile, the shop's other screens (a salon's or a kirana's), help and signing out. */
 export function Profile() {
@@ -173,15 +171,14 @@ export function Profile() {
             </Link>
           </p>
         )}
-        <button type="button" className="self-start text-sm text-link underline" aria-expanded={showPin} onClick={() => setShowPin((v) => !v)}>
-          {showPin ? t('profile.hideMap') : t('profile.seePin')}
-        </button>
+        {/* No map in this build: nothing to look at */}
+        {GOOGLE_MAPS_KEY && (
+          <button type="button" className="self-start text-sm text-link underline" aria-expanded={showPin} onClick={() => setShowPin((v) => !v)}>
+            {showPin ? t('profile.hideMap') : t('profile.seePin')}
+          </button>
+        )}
         {showPin && (
-          <MapBoundary>
-            <Suspense fallback={<Loading label={t('profile.loadingMap')} />}>
-              <PinMap lat={shop.latitude} lng={shop.longitude} />
-            </Suspense>
-          </MapBoundary>
+          <SalonMap lat={shop.latitude} lng={shop.longitude} />
         )}
       </Card>
 

@@ -18,9 +18,9 @@ describe('Find my salon on the map', () => {
   })
 
   it('tells the owner to check an exact pin and to drag a rough one', () => {
-    expect(precisionHint('EXACT')).toBe('Check the pin is on your door.')
-    expect(precisionHint('STREET')).toBe("This is only close by. Drag the pin onto your salon's door.")
-    expect(precisionHint('AREA')).toBe("This is only close by. Drag the pin onto your salon's door.")
+    expect(precisionHint('EXACT')).toBe('Google found your address. Now tap your own door on the map, or drag the pin onto it.')
+    expect(precisionHint('STREET')).toBe('This is only close by. Tap your own door on the map, or drag the pin onto it.')
+    expect(precisionHint('AREA')).toBe('This is only close by. Tap your own door on the map, or drag the pin onto it.')
   })
 
   it('hides the button for the visit when the backend has it turned off', () => {
