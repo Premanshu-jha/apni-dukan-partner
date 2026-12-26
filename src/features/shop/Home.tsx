@@ -1,3 +1,4 @@
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { dateTimeIst } from '../../lib/ist'
 import { kindDone } from './SalonKind'
 import { useQueryClient } from '@tanstack/react-query'
@@ -150,7 +151,7 @@ function SalonBeingChecked({ onAlertsOff, steps: list }: { onAlertsOff?: (off: b
   // This phone saw it waiting: the day it is approved, Today says so (ApprovedCard)
   useEffect(markWaited, [markWaited])
   // When it was sent: the shop's last change (nothing else changes it while our team checks it)
-  const steps = [t('sign.sentDone', { when: dateTimeIst(shop.updatedAt) }), t('sign.nowChecking'), t('sign.thenLive')]
+  const steps = [t('sign.sentDone', { when: dateTimeIst(shop.updatedAt) }), t('sign.nowChecking'), CUSTOMER_APP_ON_PLAY ? t('sign.thenLive') : t('sign.liveTitle', { name: shop.name })]
   return (
     <>
       <section aria-labelledby="being-checked" className="ticket flex flex-col gap-4 rounded-3xl p-4">

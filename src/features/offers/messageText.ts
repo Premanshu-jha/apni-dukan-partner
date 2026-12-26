@@ -1,5 +1,6 @@
 import type { MessageCount, OfferMessage, PreviewMessage } from '../../api/offers'
 import type { t as translate } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { addDays, dateOfIst, hhmmIst, shortDay, todayIst } from '../../lib/ist'
 import { shortClock } from '../dashboard/dashText'
 
@@ -54,7 +55,7 @@ export function publishedText(t: typeof translate, m: OfferMessage, now: Date = 
       : waiting(m, now)
         ? counted(t, 'offers.msgLater', m.customers, { when: messageWhen(t, m.at!, now) })
         : counted(t, 'offers.msgNow', m.customers)
-  return [t('offers.msgPublished'), then].filter(Boolean).join(' ')
+  return [t(CUSTOMER_APP_ON_PLAY ? 'offers.msgPublished' : 'offers.msgPublishedSoon'), then].filter(Boolean).join(' ')
 }
 
 /** Before ending an offer: what happens to its message. */

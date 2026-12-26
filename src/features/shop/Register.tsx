@@ -55,7 +55,7 @@ import {
   zoomFor,
 } from './addressPin'
 import { signOutHere } from '../profile/signOut'
-import { kiranaOn, shopTypeOn } from '../../lib/config'
+import { CUSTOMER_APP_ON_PLAY, kiranaOn, shopTypeOn } from '../../lib/config'
 import { withKiranaTexts } from '../../i18n/kirana'
 import { usePriceGroup } from '../../api/priceGroup'
 import { LineIcon } from '../../components/LineIcon'
@@ -1474,7 +1474,7 @@ function SalonReview() {
       )}
       <div>
         <h2 className="font-display text-[1.375rem] leading-snug font-bold">{t('sign.checkSend')}</h2>
-        <p className="mt-1 leading-snug text-muted">{t('sign.sendHint')}</p>
+        <p className="mt-1 leading-snug text-muted">{t(CUSTOMER_APP_ON_PLAY ? 'sign.sendHint' : 'sign.sendHintSoon')}</p>
       </div>
       <section aria-label={t('sign.customersSee')} className="rounded-3xl border border-line bg-surface px-4 pt-4 pb-1">
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.customersSee')}</h3>

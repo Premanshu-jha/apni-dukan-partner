@@ -6,6 +6,7 @@ import { useSalonHours, useServices, useSettings } from '../../api/salon'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { Banner, Button, Card, Chip, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { useT } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { addDays, hhmmIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './offerText'
@@ -298,13 +299,13 @@ export function NewOffer() {
                       {message.customers.fewerThan5 || message.customers.count === null
                         ? t('offers.msgLateToFew')
                         : t('offers.msgLateTo', { count: message.customers.count })}{' '}
-                      {t('offers.msgBookNow')}
+                      {CUSTOMER_APP_ON_PLAY && t('offers.msgBookNow')}
                     </p>
                   )}
                 </>
               ) : (
                 <>
-                  {message.goes && !message.now && <p className="font-semibold">{t('offers.msgBookNow')}</p>}
+                  {CUSTOMER_APP_ON_PLAY && message.goes && !message.now && <p className="font-semibold">{t('offers.msgBookNow')}</p>}
                   {previewMessageText(t, message) && <p>{previewMessageText(t, message)}</p>}
                 </>
               )}

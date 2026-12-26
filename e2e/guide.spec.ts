@@ -58,11 +58,14 @@ test('a brand-new owner: the card leads step by step to the exact barber still m
 test('needed steps done: the tips first, then the good-to-do steps; skips and tips are remembered', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await expect(tips(page)).toBeVisible()
-  await expect(tips(page)).toContainText('Tip 1 of 6')
+  // Nobody can book before our customers' app is on Google Play (this build): the tip that says so isn't among them
+  await expect(tips(page)).toContainText('Tip 1 of 5')
+  await expect(page.getByText('Customers near you can now book you')).toHaveCount(0)
   await expect(card(page)).toHaveCount(0)
-  await tipButton(page, 'Next')
-  await expect(tips(page)).toContainText('Tip 2 of 6')
+  await tips(page).getByRole('button', { expanded: false }).click()
   await expect(tips(page)).toContainText('this phone rings')
+  await tipButton(page, 'Next')
+  await expect(tips(page)).toContainText('Tip 2 of 5')
   await tipButton(page, 'Skip tips')
   await expect(tips(page)).toHaveCount(0)
 
@@ -97,10 +100,10 @@ test('the share step links to the share page and the offer step to a new offer',
   await expect(next(page).getByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   // All done or skipped: said once, then gone
-  await expect(page.getByText('Your salon is ready. Customers can book now.')).toBeVisible()
+  await expect(page.getByText('Customers can see your prices and free times. Booking opens with our Android app.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
-  await expect(page.getByText('Your salon is ready. Customers can book now.')).toHaveCount(0)
+  await expect(page.getByText('Booking opens with our Android app.')).toHaveCount(0)
   await expect(card(page)).toHaveCount(0)
 
   // A skip is never a dead end: the Salon tab offers the skipped steps back, and Today shows them again
@@ -167,9 +170,9 @@ test('a helper: the tips, then what is left with "Only the owner can do this"', 
   api.staff[0].hours = []
   api.staff[1].hours = []
   await page.goto('/salon/day')
-  await expect(tips(page)).toContainText('Tip 1 of 6')
-  // The start tip (the 4th), with the button only owners and helpers have
-  for (let i = 0; i < 3; i++) await tipButton(page, 'Next')
+  await expect(tips(page)).toContainText('Tip 1 of 5')
+  // The start tip (the 3rd), with the button only owners and helpers have
+  for (let i = 0; i < 2; i++) await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('“Customer can\'t show the code: start anyway”')
   await tipButton(page, 'Skip tips')
   await expect(card(page)).toBeVisible()
@@ -184,7 +187,7 @@ test('a barber: no card, his own tips (own column, own breaks up to 4 hours)', a
   await page.goto('/salon/day')
   await tips(page).getByRole('button', { expanded: false }).click()
   await expect(tips(page)).toContainText('your column')
-  for (let i = 0; i < 5; i++) await tipButton(page, 'Next')
+  for (let i = 0; i < 4; i++) await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('today or tomorrow, up to 4 hours a day')
   await tipButton(page, 'Done')
   await expect(tips(page)).toHaveCount(0)
@@ -195,7 +198,7 @@ test('Help’s link opens the tips again (?tips=1), and the address loses it', a
   await atSalon(page, context, api)
   await tipButton(page, 'Skip tips')
   await page.goto('/salon/day?tips=1')
-  await expect(tips(page)).toContainText('Tip 1 of 6')
+  await expect(tips(page)).toContainText('Tip 1 of 5')
   await expect(page).toHaveURL(/\/salon\/day$/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
@@ -284,7 +287,6 @@ test('a helper\'s walk-in tip says "if the owner lets you" (helpers start withou
   await signedIn(context, api)
   api.approvedSalon('HELPER')
   await page.goto('/salon/day')
-  await tipButton(page, 'Next')
   await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('If the owner lets you: tap “+ Walk-in”')
 })

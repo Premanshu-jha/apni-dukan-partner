@@ -7,6 +7,15 @@ import { FirstTimeHint } from './FirstTimeHint'
 import { seenKey, skippedSteps, skipStep, skipsKey, unskipSteps } from './storage'
 import { Tips, tipsFor } from './Tips'
 
+/** Whether the customers' app is on Google Play (a build setting): from then on customers can book */
+const onPlay = vi.hoisted(() => ({ now: true }))
+vi.mock('../../lib/config', async (orig) => ({
+  ...(await orig<typeof import('../../lib/config')>()),
+  get CUSTOMER_APP_ON_PLAY() {
+    return onPlay.now
+  },
+}))
+
 const user = (id: string) => ({ id, phone: '9000000001', name: 'Ravi', email: 'r@x.in', emailVerified: true }) as unknown as User
 const signIn = (id: string) => act(() => useSession.setState({ status: 'signedIn', user: user(id) }))
 
@@ -123,6 +132,19 @@ describe('the first-time tips', () => {
     }
     expect(all).toContain('4-digit code')
     expect(all).toContain('“Customer can\'t show the code: start anyway”')
+  })
+
+  it('until our customers\' app is on Google Play no tip says that customers can book; the others are the same', () => {
+    onPlay.now = false
+    try {
+      for (const role of ['OWNER', 'HELPER', 'BARBER'] as const) {
+        const now = tipsFor(role)
+        expect(now.map((x) => `${x.title} ${x.body}`).join('\n')).not.toMatch(/can now book|first bookings/)
+        expect(now).toEqual(tipsFor(role, true).slice(1))
+      }
+    } finally {
+      onPlay.now = true
+    }
   })
 
   it('a barber: his own column, no pausing or giving away, his own breaks (today or tomorrow, up to 4 h)', () => {

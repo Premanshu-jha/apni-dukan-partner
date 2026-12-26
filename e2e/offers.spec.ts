@@ -40,7 +40,7 @@ test('the owner makes an offer for some services and hours, sees both prices and
   await page.getByRole('button', { name: 'Publish and send' }).click()
 
   await expect(page).toHaveURL(/\/salon\/offers$/)
-  await expect(page.getByText('Published. People can book the offer price now. The message went to 30 or more customers.')).toBeVisible()
+  await expect(page.getByText('Published. The message went to 30 or more customers.')).toBeVisible()
   const offers = page.getByRole('list', { name: 'Offers' })
   await expect(offers).toContainText('25% off')
   await expect(offers.getByText('25% off', { exact: true })).toHaveClass(/text-accent/)   // a coming-up deal is the logo's orange

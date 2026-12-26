@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { Link, useLocation } from 'react-router'
 import { turnOnPush } from '../../api/push'
 import { addOwnerAsBarber, ownProfile } from '../../api/salon'
@@ -79,7 +80,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
   if (readyNow && !suspended) {
     return (
       <Banner tone="good">
-        {live ? t('day.setupReady') : t('day.setupReadyWaiting', { name: shop.name })}
+        {live ? t(CUSTOMER_APP_ON_PLAY ? 'day.setupReady' : 'share.soon') : t(CUSTOMER_APP_ON_PLAY ? 'day.setupReadyWaiting' : 'day.setupReadyWaitingSoon', { name: shop.name })}
       </Banner>
     )
   }
@@ -177,7 +178,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
       {all && (
         <>
           <p className="text-sm leading-snug text-muted">
-            {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t('day.setupIntroWaiting', { name: shop.name })}
+            {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t(CUSTOMER_APP_ON_PLAY ? 'day.setupIntroWaiting' : 'day.setupIntroWaitingSoon', { name: shop.name })}
           </p>
           <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
           {good.length > 0 && (

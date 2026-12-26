@@ -24,7 +24,7 @@ test('approved while Today is open: it says so at once, with the QR code; "Later
   api.shop = { ...api.shop!, status: 'APPROVED' }
   await pushed(page, 'SHOP_APPROVED')
   await expect(page.getByRole('region', { name: /is on Clozest/ })).toBeVisible()
-  await expect(page.getByText('Tip 1 of 6')).toHaveCount(0)
+  await expect(page.getByText(/^Tip 1 of/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Later' }).click()
   await expect(page.getByRole('heading', { name: 'Today' })).toBeFocused()
 })

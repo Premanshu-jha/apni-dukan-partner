@@ -4,6 +4,7 @@ import type { ShopRole } from '../../api/types'
 import { Button, Card } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { LineIcon } from '../../components/LineIcon'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 
 /** The tips are remembered per account and role: a barber who later runs his own salon is shown the owner's once. */
 export const tipsKey = (role: ShopRole) => `tips.${role}`
@@ -26,9 +27,14 @@ export interface Tip {
  * take a few days: share the salon's link, one tap); how a booking reaches them (with booking alerts on or off, Turn
  * on right there; and the 8 am and 8 pm messages); a customer at the door without a booking (Walk-in: a barber free
  * now, or a time kept for later); the customer's code and Start; the booking's buttons; pausing and breaks. A barber:
- * the same about his own column and what the owner lets him do.
+ * the same about his own column and what the owner lets him do. Until our customers' app is on Google Play (`canBook` false) nobody can
+ * book yet, so the first tip is left out.
  */
-export function tipsFor(role: ShopRole): Tip[] {
+export function tipsFor(role: ShopRole, canBook: boolean = CUSTOMER_APP_ON_PLAY): Tip[] {
+  return allTips(role).filter((tip) => canBook || tip.pic !== 'live')
+}
+
+function allTips(role: ShopRole): Tip[] {
   const q = (key: string) => t('guide.quoted', { text: t(key) })
   if (role === 'BARBER') {
     return [
@@ -142,7 +148,7 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
           className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-brand/40 bg-surface px-4 text-left text-sm"
         >
           <span className="shrink-0 text-xs text-muted">{t('guide.tipCount', { n: at + 1, total: tips.length })}</span>
-          <span className="min-w-0 flex-1 truncate font-semibold">{tip.title}</span>
+          <span className="min-w-0 flex-1 truncate leading-[1.7] font-semibold">{tip.title}</span>
           <span className="shrink-0 text-link">
             <LineIcon name="down" size={20} />
           </span>

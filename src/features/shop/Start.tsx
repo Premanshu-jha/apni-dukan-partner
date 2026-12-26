@@ -6,7 +6,7 @@ import { messageOf } from '../../api/errors'
 import { fetchMyShop, shopApi, shopKeys, useMyShop, useOffersWaiting } from '../../api/shop'
 import { Banner, Button, Card, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
-import { kiranaOn } from '../../lib/config'
+import { CUSTOMER_APP_ON_PLAY, kiranaOn } from '../../lib/config'
 import { formatPhone } from '../../lib/phone'
 import { useSession } from '../../store/session'
 import { Brand } from '../auth/Brand'
@@ -29,7 +29,7 @@ export function startWords() {
       }
     : {
         welcome: 'register.welcome', closedNotice: 'register.closedNotice', ownTitle: 'register.ownSalonTitle',
-        ownBody: 'register.ownSalonBody', register: 'register.registerMySalon', registerPath: '/register/ready',
+        ownBody: CUSTOMER_APP_ON_PLAY ? 'register.ownSalonBody' : 'register.ownSalonBodySoon', register: 'register.registerMySalon', registerPath: '/register/ready',
         workTitle: 'register.workAtSalonTitle', workBody: 'register.workAtSalonBody', workButton: 'register.workAtSalonButton',
       }
 }

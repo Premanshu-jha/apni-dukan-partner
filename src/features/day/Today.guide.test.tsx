@@ -286,10 +286,10 @@ describe('Get your salon ready', () => {
     localStorage.setItem('adp.guide.tips.OWNER.u1', '1')
     localStorage.setItem('adp.guide.shared.shop1.u1', '1')
     const { unmount } = show()
-    expect(await screen.findByText('Your salon is ready. Customers can book now.')).toBeInTheDocument()
+    expect(await screen.findByText('Customers can see your prices and free times. Booking opens with our Android app.')).toBeInTheDocument()
     unmount()
     show()
-    await waitFor(() => expect(screen.queryByText('Your salon is ready. Customers can book now.')).toBeNull())
+    await waitFor(() => expect(screen.queryByText(/Booking opens with our Android app/)).toBeNull())
     expect(screen.queryByRole('heading', { name: 'Get your salon ready' })).toBeNull()
   })
 
@@ -460,7 +460,7 @@ describe('the tips', () => {
     readySalon()
     localStorage.setItem('adp.guide.tips.BARBER.u1', '1')
     show()
-    expect(await screen.findByRole('region', { name: 'Tips for using the app' })).toHaveTextContent('Tip 1 of 6')
+    expect(await screen.findByRole('region', { name: 'Tips for using the app' })).toHaveTextContent('Tip 1 of 5')
   })
 
   it('a second account on the same phone sees them once too', async () => {
