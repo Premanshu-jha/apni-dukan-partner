@@ -8,7 +8,7 @@ import { MockApi, type Role } from './mockApi'
  */
 export const test = base.extend<{ api: MockApi; cspClean: void; orangePlacement: void }>({
   api: async ({ context }, use) => {
-    // The page's clock is the test's: 11 am India time today (clock.ts)
+    // The page's clock is the test's: 11 am India time on the fixed day (clock.ts)
     await context.addInitScript(pinClock, CLOCK_OFFSET_MS)
     const api = new MockApi()
     await api.attach(context)

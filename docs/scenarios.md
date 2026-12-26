@@ -797,7 +797,7 @@ src/features/share/share.test.tsx, **H** = src/features/help/help.test.tsx, **PP
 
 The Play Store app only (`isApp()`); the website never asks (`UD` row 760). Backend rows: apni-dukan-backend
 `docs/scenarios.md` §10. Test letters: **UD** = src/lib/appUpdates.test.tsx, **AR** = the backend's
-`AppReleasesIntegrationTest`, **CI** = the `android` job (native level check, the release step), **RS** =
+`AppReleasesIntegrationTest`, **CI** = the `android` job (native level check) and `send-screens` (the release step), **RS** =
 `scripts/release-screens.mjs` run against a local fake backend (by hand).
 
 | # | Journey | Scenario | API behaviour (status + code) | App behaviour | Backend test | App test | Verdict |
@@ -819,8 +819,10 @@ The Play Store app only (`isApp()`); the website never asks (`UD` row 760). Back
 | 754 | Play update | The person says no to Google's download, or it fails or is cancelled | `startFlexibleUpdate` → `{code: 1…}` or a FAILED event | The banner offers Update again | — | UD "offers Update again when the person says no…" | OK-tested |
 | 755 | Test APK | A debug build | `debug=true` | Always the newest screens; never asked to update | AR | UD "never asks a test APK to update" | OK-tested |
 | 756 | CI | A PR changes the app's native files (Java, manifest, res, Gradle, capacitor.config.ts) or a native plugin's major/minor version (any package with Android code) without raising `android/native-level`, or lowers it | — | The `android` job fails, naming what changed | — | `check-native-level.mjs` run by hand on a throwaway branch (both failures, and the pass on this branch) | OK-untested |
-| 757 | CI | A merge to `main` | `POST /app-releases/partner`, PUT, publish → `LIVE` | The screens are signed and sent; phones get them at their next start | AR `ciSendsARelease…` | RS (local fake backend) | OK-tested |
+| 757 | CI | A merge to `main`, every other job passed | `POST /app-releases/partner`, PUT, publish → `LIVE` | The `send-screens` job signs and sends the screens the `android` job built; phones get them at their next start | AR `ciSendsARelease…` | RS (local fake backend); unit releaseGate | OK-tested |
 | 758 | CI | The secrets aren't set (token, signing key) | — | The step says so and sends nothing; the build stays green | — | RS (by reading) | OK-untested |
+| 758a | CI | A merge to `main` while a test, the lint, the headers, the secrets scan or the build fails, is cancelled or is skipped | Nothing is asked of the backend | `send-screens` is skipped: phones keep the screens they have. "Re-run failed jobs", once green, sends them | — | unit releaseGate "waits for every other job…" (reads ci.yml) | OK-tested |
+| 758b | CI | A pull request | — | The test APK as before, whether the tests pass or not; `send-screens` goes through all but its last step, once everything else passed | — | unit releaseGate "sends only after a push to main…"; the PR's own run | OK-tested |
 | 759 | CI | Signing would rewrite `capacitor.config.ts` | — | Signing runs in a work folder on a throwaway config; the repo's file is untouched | — | RS (checked by hand) | OK-untested |
 | 760 | Website | Any page on the website | never asked | Nothing changes (service worker and "New version — Reload" as before) | — | UD "does nothing on the website" | OK-tested |
 | 761 | Many at once | Every phone asks at every start | answered from memory, the zip from storage | One small request per start, at most every half hour while open | backend §10.25 (by reading) | UD "asks again when the app comes back after half an hour…" | OK-untested |
@@ -1045,6 +1047,7 @@ Checked against this app's `main` `d663e45` and backend `eb7e31e` before the rou
 | R.11 | Setup | A long service or helper name | — | In full (wraps), not cut | — | — | OK-untested |
 | R.12 | Offers | More than 100 offers | latest 100 (running and coming first) | "Showing the latest 100 offers. Need an older one? Write to us" | — | — | OK-untested |
 | R.13 | Setup | "{count} on offer" next to Offers | — | "{count} available" (en, te, kn), as hi, mr, ta already said | — | — | OK-untested |
+| R.13a | Setup | The switch on a service (its name for a screen reader): the salon offers the service | — | "{name} అందుబాటులో ఉంది" (te) and "{name} ಲಭ್ಯವಿದೆ" (kn), the word of R.13; they said the service has a discount. English, hi, mr, ta were right | — | e2e:setup "the owner adds a service…" (English) | OK-tested (en), words by reading |
 | R.14 | Help | More than 30 requests | latest 30 | "…Need an older one? Write to us" | — | — | OK-untested |
 
 ## Privacy (DPDP): agreeing to the policy, and what closing a salon removes — 2026-12-02
@@ -1593,7 +1596,7 @@ Checked against `src/lib/smsCode.ts`, `android/app/src/main/java/com/clozest/par
 
 ## Round 2026-12 — 2026-12-21 (backend `feat/round-2026-12` 7ef4c12, `docs/round-2026-12/api.md`; design `design/round-2026-12` b6daa03a)
 
-Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for this app); the backend's own rows are its `docs/scenarios.md` 34.x. Every e2e runs at 11:00 India time (`e2e/clock.ts`); the chat's 7 p.m. line sets its own time. Photos and the video in e2e come from Chromium's made-up camera (`playwright.config.ts`).
+Contract: backend `docs/round-2026-12/api.md` (sections 1, 2, 3, 5 and 8 for this app); the backend's own rows are its `docs/scenarios.md` 34.x. Every e2e runs at 11:00 India time on Wednesday 23 December 2026 (`e2e/clock.ts`); the chat's 7 p.m. line sets its own time. Photos and the video in e2e come from Chromium's made-up camera (`playwright.config.ts`).
 
 | # | Journey | Scenario | API behaviour (status + code) | App behaviour (screen) | App test | Verdict |
 |---|---|---|---|---|---|---|
