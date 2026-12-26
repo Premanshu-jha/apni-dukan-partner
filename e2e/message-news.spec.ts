@@ -105,3 +105,52 @@ test('a tap on the phone\'s own notification opens the same: the mark is read on
   await expect(page.getByText(/^Your price group is now/)).toBeVisible()
   await expect(page).toHaveURL(/\/setup\/services$/)
 })
+
+for (const role of ['BARBER', 'OWNER'] as const) {
+  test(`"Woman" under her name (${role.toLowerCase()}): what customers see, off with one tap, also after no internet`, async ({ page, context, api }) => {
+    await signedIn(context, api)
+    await languageKept(context)
+    api.approvedSalon(role, { name: 'New Look' })
+    api.page.women.ids = ['st2']
+    api.page.me = 'st2'
+    api.inbox.unshift({ id: 'w1', type: 'SALON_SHOWN_AS_WOMAN', title: 'Customers see "Woman" under your name', body: '', url: '/salon/shown-as-woman', sentAt: new Date().toISOString(), read: false })
+    await page.goto('/notifications')
+    await page.getByRole('button', { name: /under your name/ }).click()
+    await expect(page.getByText('New Look shows customers “Woman” under your name.')).toBeVisible()
+    api.offline = true
+    await page.getByRole('button', { name: 'Take it off' }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    api.offline = false
+    await page.getByRole('button', { name: 'Take it off' }).click()
+    await expect(page.getByText("Customers don't see it.")).toBeVisible()
+    expect(api.page.women.ids).toEqual([])
+    await page.reload()
+    await expect(page.getByText("Customers don't see it.")).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Take it off' })).toHaveCount(0)
+  })
+}
+
+test('words near the door that our team took off can\'t come back: said by the box, what she typed stays', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await languageKept(context)
+  api.approvedSalon('OWNER')
+  api.page.landmarksOff = ['Next to Raju, who cheats']
+  await page.goto('/setup/page/find-us')
+  await page.getByRole('textbox').fill('Next to Raju, who cheats')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('Our team took these words off. Write what is near your door.')).toHaveCount(1)
+  await expect(page.getByRole('textbox')).toHaveValue('Next to Raju, who cheats')
+})
+
+test('changing the sign-in number: said when it is the one customers see, and only then', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await languageKept(context)
+  api.approvedSalon('OWNER')
+  api.page.who = 'EVERYBODY'
+  await page.goto('/profile/phone')
+  await expect(page.getByText('Customers will see your new number.')).toBeVisible()
+  Object.assign(api.page.number!, { same: false, number: '9848099999' })
+  await page.goto('/profile/phone')
+  await expect(page.getByRole('button', { name: 'Send codes' })).toBeVisible()
+  await expect(page.getByText('Customers will see your new number.')).toHaveCount(0)
+})

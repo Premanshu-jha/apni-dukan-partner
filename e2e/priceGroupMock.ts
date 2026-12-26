@@ -1,7 +1,7 @@
 import './clock'   // the fixed clock first
 
 /**
- * The fake backend's price groups, as the real one works them out (backend feat/city-and-profile-2026-12, aac35baa:
+ * The fake backend's price groups, as the real one works them out (backend feat/city-and-profile-2026-12, 9d3b7792:
  * CommonService, PriceGroupRule, PriceGroupState, PriceGroupDesk, PriceSuggestions; the ranges are everywhere's of V298).
  */
 type Group = 'POCKET' | 'MID' | 'HIGHER'
@@ -82,16 +82,21 @@ export class PriceGroups {
     const its = this.services().filter((s) => s.active && s.pricePaise > 0)
     const counted: { service: Common; s: Service; group: Group }[] = []
     const missing: Common[] = []
+    // Those it has only with a "from" price, which doesn't count
+    const from: Service[] = []
     for (const c of COUNTS[kind ?? 'UNISEX_SALON'] ?? COUNTS.UNISEX_SALON) {
       const [name, mid, higher] = RANGES[c]
       let found = its.filter((s) => recognise(s, kind) === c).sort((a, b) => Number(plain(a.name) !== plain(name)) - Number(plain(b.name) !== plain(name)) || a.pricePaise - b.pricePaise)
-      if (!found.length) missing.push(c)
+      const all = found
+      found = all.filter((s) => !s.priceIsFrom)
+      if (!all.length) missing.push(c)
+      else if (!found.length) from.push(all[0])
       if (c === 'THREADING') found = found.slice(0, 1)
       for (const s of found) counted.push({ service: c, s, group: s.pricePaise < mid * 100 ? 'POCKET' : s.pricePaise < higher * 100 ? 'MID' : 'HIGHER' })
     }
     const enough = counted.length >= 2 || counted.some((c) => c.service === 'MENS_HAIRCUT' || c.service === 'MASSAGE')
     const groups = counted.map((c) => c.group).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
-    return { group: enough ? groups[Math.floor((groups.length - 1) / 2)] : null, counted, missing }
+    return { group: enough ? groups[Math.floor((groups.length - 1) / 2)] : null, counted, missing, from }
   }
 
   /** SalonPriceGroups.changed, after each saved change of a live salon (PriceGroupState.with) */
@@ -122,7 +127,8 @@ export class PriceGroups {
       })),
       next: moves === null ? null : { group: this.state!.next ?? null, on: new Date(moves + 5.5 * 3_600_000).toISOString().slice(0, 10) },
       missing: rule.missing.map((c) => RANGES[c][0]),
-      bridalOnly: group === null && rule.counted.length === 0 && this.services().some((s) => s.active && ((s as unknown as { icon?: string }).icon === 'BRIDAL' || /bridal/i.test(s.name))),
+      fromPrices: rule.from.map((s) => ({ serviceId: s.id, serviceName: s.name, pricePaise: s.pricePaise })),
+      bridalOnly: group === null && rule.counted.length === 0 && rule.from.length === 0 && this.services().some((s) => s.active && ((s as unknown as { icon?: string }).icon === 'BRIDAL' || /bridal/i.test(s.name))),
       correctsUntil: live && this.state && now < this.state.followsUntil ? new Date(this.state.followsUntil).toISOString() : null,
       levelsGone: live && Boolean(this.state?.levelCard),
       // Open while the price is still the one we asked about

@@ -439,6 +439,20 @@ test.describe('our work', () => {
     await expect(page.getByText(/under 18/)).toHaveCount(0)
   })
 
+  test('a service that turned out to be for children after all: the server\'s refusal, and only "Take it out"', async ({ page, context, api }) => {
+    await live(context, api)
+    await page.goto(`${P}/work`)
+    await choose(page, 1)
+    await page.getByRole('button', { name: 'Haircut', exact: true }).click()
+    api.services[0].name = 'Haircut for children'
+    await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: 'Send 1 photo' }).click()
+    await expect(page.getByText("Photos of anyone under 18 can't be shown. Choose another service or photo.")).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Take it out' }).click()
+    await expect(page.getByText('Show your best work.')).toBeVisible()
+  })
+
   test('one photo: show it first, another service, and removed only after a second yes', async ({ page, context, api }) => {
     await live(context, api)
     api.page.photos = work(3)

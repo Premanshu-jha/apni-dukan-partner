@@ -397,3 +397,57 @@ for (const lang of ['te', 'hi'] as const) {
     })
   }
 }
+
+test.describe('a "from" price doesn\'t count', () => {
+  const only = () => [service('v1', 'Haircut', 30, 99, true)]
+  const LINE = 'Prices with “from” don\'t count for your price group. Give Haircut one fixed price, and customers can find you by price too.'
+
+  test('Services: said only then, with the way to that service; one fixed price, and there is a group', async ({ page, context, api }) => {
+    await live(context, api, { services: only() })
+    api.priceGroups.state = { group: null, followsUntil: Date.now() }
+    await page.goto('/setup/services')
+    await expect(group(page)).toContainText(LINE)
+    await expect(group(page)).not.toContainText('add Haircut')   // she has it
+    await group(page).getByRole('button', { name: 'Change Haircut' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('checkbox').uncheck()
+    await sheet.getByRole('textbox', { name: /^Price/ }).fill('250')
+    await sheet.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByText(said('Price group: ₹₹ Mid-range'))).toBeVisible()
+    await expect(page.getByText('Prices with “from”')).toHaveCount(0)
+  })
+
+  test('Check and send: the same, and the button opens that service in the sign-up step', async ({ page, context, api }) => {
+    await draft(context, api, only())
+    await page.goto('/register/review')
+    await expect(group(page)).toContainText(LINE)
+    await group(page).getByRole('button', { name: 'Change Haircut' }).click()
+    await expect(page).toHaveURL(/\/register\/services$/)
+    await expect(page.locator('#svc-name')).toHaveValue('Haircut')
+  })
+
+  test('with a group: only the first sentence, under "How?"; none left out: nothing', async ({ page, context, api }) => {
+    await live(context, api, { services: [...LIST().slice(0, 3), service('v4', 'Eyebrow threading', 15, 50, true)] })
+    await page.goto('/setup/services')
+    await expect(page.getByText('Prices with “from”')).toHaveCount(0)
+    await page.getByRole('button', { name: 'How?' }).click()
+    const how = page.getByRole('dialog', { name: 'How we work it out' })
+    await expect(how).toContainText("Prices with “from” don't count for your price group.")
+    await expect(how).not.toContainText('one fixed price')
+    await expect(how.getByRole('listitem')).toHaveCount(3)
+    api.services[3].priceIsFrom = false
+    await page.goto('/setup/services')
+    await page.getByRole('button', { name: 'How?' }).click()
+    await expect(how.getByRole('listitem')).toHaveCount(4)
+    await expect(how).not.toContainText('Prices with “from”')
+  })
+
+  test('a live salon keeps its group until the date shown; a new service never comes with "from" ticked', async ({ page, context, api }) => {
+    await live(context, api, { services: only() })
+    api.priceGroups.state = { group: 'POCKET', followsUntil: 0, next: null, nextSince: Date.now() }
+    await page.goto('/setup/services')
+    await expect(page.getByText(/With these services you have no price group from 22 January\./)).toBeVisible()
+    await page.getByRole('button', { name: '+ Add a service' }).click()
+    await expect(page.getByRole('dialog').getByRole('checkbox')).not.toBeChecked()
+  })
+})

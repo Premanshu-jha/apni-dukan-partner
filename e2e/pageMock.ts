@@ -88,6 +88,10 @@ export class SalonPageMock {
   /** The salon was live before that policy (salon_number_grace) */
   liveBefore = false
   takenBack = false
+  /** Who is signed in, as somebody under Staff */
+  me: string | null = null
+  /** What our team took off (words near the door) */
+  landmarksOff: string[] = []
   codesSent: string[] = []
   tooManyCodes: number | null = null
   private n = 0
@@ -248,6 +252,11 @@ export class SalonPageMock {
       this.busy--
       return err(503, 'SERVICE_BUSY', "We're having a short problem. Try again in a few seconds.", {}, { 'Retry-After': '1' })
     }
+    // For anybody who works here, about themselves (`me`: her own name under Staff)
+    if (path === '/salon/page/shown-as-woman') {
+      if (method === 'DELETE') this.women = { ...this.women, ids: this.women.ids.filter((id) => id !== this.me), offBecause: null }
+      return { status: 200, body: { shown: this.me !== null && this.isWoman(this.me), salonName: this.w.shop()?.name } }
+    }
     if (role !== 'OWNER') return err(403, 'OWNER_ONLY', 'Only the salon owner can do this.')
     const key = `${method} ${path}`
     const fields: Record<string, string[]> = {
@@ -301,6 +310,7 @@ export class SalonPageMock {
       if (landmark !== null && typeof landmark === 'object') return landmark
       const old = stale()
       if (old) return old
+      if (landmark && this.landmarksOff.includes(landmark)) return err(409, 'LANDMARK_TAKEN_OFF', 'Our team took these words off. Write what is near your door.')
       this.landmark = landmark
       this.version++
       return saved()
@@ -334,6 +344,10 @@ export class SalonPageMock {
     return saved()
   }
 
+  /** WorkPhotos.FOR_CHILDREN */
+  private forChildren(id: string) {
+    return /\b(kids?|child|children)\b/i.test(this.w.services().find((s) => s.id === id)?.name ?? '')
+  }
   private photoCall(method: string, path: string, body: Json): Answer {
     const all = (): Answer => ({ status: 200, body: this.work() })
     if (path === '/salon/page/photos') {
@@ -347,6 +361,7 @@ export class SalonPageMock {
       if (no) return no
       for (const [index, p] of fresh.entries()) {
         if (!this.w.services().find((s) => s.id === p.serviceId)?.active) return invalid(`photos[${index}].serviceId`, "isn't an active service of this salon")
+        if (this.forChildren(p.serviceId)) return err(409, 'NO_PHOTOS_OF_CHILDREN', "Photos of anyone under 18 can't be shown. Choose another service or photo.", { index })
         if (!this.w.files().some((f) => f.id === p.fileId && f.purpose === 'WORK_PHOTO')) return err(400, 'CARD_PICTURE_GONE', "This picture isn't here any more. Send it again.", { index })
         if (this.refuseNextPhoto) {
           const reason = this.refuseNextPhoto
@@ -367,6 +382,7 @@ export class SalonPageMock {
     }
     if (m[2] === 'service' && method === 'PUT') {
       if (!this.w.services().find((s) => s.id === body.serviceId)?.active) return invalid('serviceId', "isn't an active service of this salon")
+      if (this.forChildren(String(body.serviceId))) return err(409, 'NO_PHOTOS_OF_CHILDREN', "Photos of anyone under 18 can't be shown. Choose another service or photo.", { index: 0 })
       p.serviceId = String(body.serviceId)
       return all()
     }
