@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi, chatKeys, loadOlder, refreshLinks, useChat, useChatState, type ChatState, type ChatTopic } from '../../api/chat'
 import { isApiError, messageOf } from '../../api/errors'
 import { pushSupported, turnOnPush } from '../../api/push'
@@ -210,7 +210,15 @@ export function ChatScreen() {
           </div>
         )}
         {!loaded && !offline && chat.isPending && <Loading />}
-        {!loaded && chat.isError && <ErrorState message={messageOf(chat.error)} onRetry={() => void chat.refetch()} />}
+        {!loaded && chat.isError && (
+          <>
+            <ErrorState message={messageOf(chat.error)} onRetry={() => void chat.refetch()} />
+            {/* The chat itself doesn't work: our number and email, as text */}
+            <Link to="/contact" className="inline-flex min-h-12 items-center self-center px-2 font-semibold text-link underline underline-offset-4">
+              {t('help.contactUs')}
+            </Link>
+          </>
+        )}
         {loaded && chat.isError && !offline && !isApiError(chat.error, 'TOO_MANY_REQUESTS') && <Banner tone="warn">{t('help.couldntRefresh', { reason: messageOf(chat.error) })}</Banner>}
 
         <div role="log" aria-label={t('chat.title')} className="flex flex-col gap-3 empty:hidden">

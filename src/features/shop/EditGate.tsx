@@ -211,11 +211,12 @@ function UnlockSheet({
           )}
         </p>
         {loadError !== null && <Banner tone="warn">{messageOf(loadError)}</Banner>}
-        <Button variant={sentAt === null ? 'primary' : 'secondary'} busy={busy && code.length !== 6} disabled={wait > 0} onClick={send}>
+        {/* One main button at a time: the code first, then what it opens */}
+        <Button variant={sentAt === null && code.length !== 6 ? 'primary' : 'secondary'} busy={busy && code.length !== 6} disabled={wait > 0} onClick={send}>
           {sentAt === null ? t('shop.editSendCode') : wait > 0 ? t('shop.editCodeSentWait') : t('shop.editSendCodeAgain')}
         </Button>
         <CodeInput id="edit-code" label={t('shop.editSmsCode')} value={code} onChange={setCode} autoFocus={sentAt !== null} />
-        <Button busy={busy && code.length === 6} missing={code.length === 6 ? null : 'edit-code'} onClick={check}>
+        <Button variant={sentAt === null && code.length !== 6 ? 'secondary' : 'primary'} busy={busy && code.length === 6} missing={code.length === 6 ? null : 'edit-code'} onClick={check}>
           {ending ? t('common.confirm') : t('shop.editStart')}
         </Button>
         {error && <Banner tone="bad">{error}</Banner>}

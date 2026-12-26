@@ -187,6 +187,12 @@ export function Services() {
         <>
           {error && <ErrorBanner message={error} />}
           {note && <Banner tone="good">{note}</Banner>}
+          {edit && services.data.length > 0 && (
+            <>
+              <PriceQuestions view={group.data} />
+              {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+            </>
+          )}
           {edit && services.data.length > 0 && !picturesNoted && (
             <Banner live={false}>
               <p>{t('setup.picturesNote')}</p>
@@ -194,12 +200,6 @@ export function Services() {
                 {t('setup.gotIt')}
               </button>
             </Banner>
-          )}
-          {edit && services.data.length > 0 && (
-            <>
-              <PriceQuestions view={group.data} />
-              {group.data ? <GroupOnServices view={group.data} change={change} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
-            </>
           )}
           {services.data.length === 0 ? (
             <EmptyState title={t('setup.noServices')} body={edit ? t('setup.noServicesBody') : undefined} />

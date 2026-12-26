@@ -179,7 +179,7 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
       <Question ref={heading}>{t('sign.kindQ')}</Question>
       <div {...group('kind', t('sign.kindQ'))} className="flex flex-wrap gap-2.5 rounded-2xl">
         {SALON_CATEGORIES.map((c) => (
-          <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className={`relative flex flex-[1_1_6.2rem] flex-col overflow-hidden text-left ${option(category === c)}`}>
+          <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className={`kind-tile relative flex flex-col overflow-hidden text-left ${option(category === c)}`}>
             <span className="band block w-full pt-2.5">
               <svg viewBox="0 6 80 46" aria-hidden className="mx-auto h-[3.3125rem] w-full">
                 {KIND_ART[c]}
@@ -241,7 +241,7 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
       <Button busy={busy && !naming} onClick={() => void save()}>
         {t(edit ? 'common.save' : 'register.saveAndContinue')}
       </Button>
-      <Sheet open={naming} title={t('sign.brandTitle')} onClose={() => !busy && setNaming(false)}>
+      <Sheet open={naming} title={t('sign.brandTitle')} help={false} onClose={() => !busy && setNaming(false)}>
         <div className="flex flex-col gap-4">
           <Field id="brand-name" label={t('sign.brandName')} value={brand} maxLength={60} onChange={(e) => setBrand(e.target.value)} error={fieldError(error, 'brandName')} />
           <Field id="branch-name" label={t('sign.brandBranch')} value={branch} maxLength={60} onChange={(e) => setBranch(e.target.value)} error={fieldError(error, 'branchName')} />
@@ -252,7 +252,7 @@ export function SalonKindPage({ edit = false }: { edit?: boolean }) {
           <Button busy={busy} missing={brand.trim().length < 2 ? 'brand-name' : branch.trim().length < 2 ? 'branch-name' : null} onClick={() => void save()}>
             {t(edit ? 'common.save' : 'register.saveAndContinue')}
           </Button>
-          <Button variant="secondary" disabled={busy} onClick={() => setNaming(false)}>
+          <Button variant="secondary" className="font-semibold" disabled={busy} onClick={() => setNaming(false)}>
             {t('common.cancel')}
           </Button>
         </div>

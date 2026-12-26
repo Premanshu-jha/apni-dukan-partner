@@ -330,6 +330,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
             <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={checkNumber} />
             <WalkInAtInvite name={s.name} checked={walkIns} onChange={setWalkIns} />
             <Button
+              variant="secondary"
               busy={busy}
               missing={normalized ? null : 'staff-phone'}
               onClick={() =>

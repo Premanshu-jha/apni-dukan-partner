@@ -7,7 +7,7 @@ import { useSeen } from '../guide/storage'
 import { usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
-import { Banner, Button, ErrorBanner, ErrorSupportLink, Note, Page, Pill, Chevron } from '../../components/ui'
+import { Banner, Button, ErrorBanner, ErrorSupportLink, Note, Page, Pill, Chevron, TextButton } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { dateTimeIst, timeIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
@@ -130,9 +130,7 @@ function AdsGone({ had }: { had: boolean }) {
     <Note icon="help">
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1 py-1 break-words">{t('cards.adsGone')}</span>
-        <button type="button" aria-label={t('common.close')} onClick={markSeen} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
-          <LineIcon name="x" size={20} />
-        </button>
+        <TextButton onClick={markSeen}>{t('setup.gotIt')}</TextButton>
       </span>
     </Note>
   )

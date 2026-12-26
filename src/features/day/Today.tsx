@@ -232,7 +232,8 @@ export function Today() {
           <LineIcon name="before" size={18} /> {t('dash.title')}
         </Link>
       )}
-      <div className="min-w-0">
+      {/* While our team checks the salon, the blue card says it: the day's name is only read out */}
+      <div className={waiting && date === today ? 'sr-only' : 'min-w-0'}>
         <p className="truncate text-sm text-muted">{shop.name}</p>
         <h1 className="text-xl font-bold">{dayLabel(date)}</h1>
       </div>
@@ -306,7 +307,7 @@ export function Today() {
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
           <LineIcon name="before" size={20} />
         </Button>
-        <Button variant="secondary" className="flex-1" onClick={() => go(today)} disabled={date === today}>
+        <Button variant="secondary" className="flex-1" aria-current={date === today ? 'date' : undefined} onClick={() => go(today)}>
           {date === today ? t('day.todayButton') : t('day.backToToday')}
         </Button>
         <Button variant="secondary" aria-label={t('day.nextDay')} onClick={() => go(addDays(date, 1))} disabled={date >= addDays(today, AHEAD_DAYS)}>

@@ -194,7 +194,7 @@ function HowSheet({ view, onClose, onWrong }: { view: PriceGroupView; onClose: (
             {t('group.wrong')}
           </TextButton>
         )}
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" className="font-semibold" onClick={onClose}>
           {t('common.close')}
         </Button>
       </div>
@@ -321,7 +321,7 @@ export function PriceQuestions({ view }: { view: PriceGroupView | null | undefin
           <Button busy={busy === 'yes'} disabled={busy === 'no'} onClick={() => void answer(s, true)}>
             {t('group.yesChange')}
           </Button>
-          <Button variant="secondary" busy={busy === 'no'} disabled={busy === 'yes'} keepFocus onClick={() => void answer(s, false)}>
+          <Button variant="secondary" className="font-semibold" busy={busy === 'no'} disabled={busy === 'yes'} keepFocus onClick={() => void answer(s, false)}>
             {t('group.noRight')}
           </Button>
         </section>
@@ -374,11 +374,11 @@ export function LevelsGone({ view }: { view: PriceGroupView }) {
         !view.bridalOnly && (
           <Pair>
             {view.now && (
-              <Button variant="secondary" onClick={() => setOpen('how')}>
+              <Button variant="secondary" className="font-semibold" onClick={() => setOpen('how')}>
                 {t('group.how')}
               </Button>
             )}
-            <Button variant="secondary" onClick={() => setOpen('wrong')}>
+            <Button variant="secondary" className="font-semibold" onClick={() => setOpen('wrong')}>
               {t('group.wrong')}
             </Button>
           </Pair>

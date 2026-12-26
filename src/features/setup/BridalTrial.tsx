@@ -18,7 +18,7 @@ export function BridalTrialSheet({ onClose }: { onClose: () => void }) {
           <LineIcon name="plus" />
           {t('group.addBreak')}
         </Button>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" className="font-semibold" onClick={onClose}>
           {t('common.close')}
         </Button>
       </div>

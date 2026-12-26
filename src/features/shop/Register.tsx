@@ -1267,7 +1267,7 @@ function SalonReview() {
   }
 
   const change = (to: string, what: string) => (
-    <Link to={to} aria-label={t('sign.changeThe', { what })} className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 text-sm font-semibold text-link">
+    <Link to={to} aria-label={t('sign.changeThe', { what })} className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center px-2 font-semibold text-link underline underline-offset-4">
       {t('chat.change')}
     </Link>
   )
@@ -1341,8 +1341,8 @@ function SalonReview() {
         <h3 className="mb-2 text-sm font-semibold text-link">{t('sign.customersSee')}</h3>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl leading-snug font-semibold break-words">{shop.name}</p>
-            <p className="mt-1 text-sm text-link">
+            <p className="font-display text-xl leading-snug font-bold break-words">{shop.name}</p>
+            <p className="mt-0.5 text-muted">
               {kindDone(shop) ? t(CATEGORY_WORD[shop.category!]) : t('sign.notPicked')}
             </p>
             {shop.brandName && <p className="text-sm text-muted break-words">{`${shop.brandName}, ${shop.branchName ?? ''}`}</p>}
