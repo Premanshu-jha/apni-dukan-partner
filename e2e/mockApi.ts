@@ -1366,6 +1366,9 @@ export class MockApi {
       whatsAppReminderAt:
         a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
+    // The customer chose somebody shown as "Woman" (AppointmentView.choseWoman)
+    if (!this.beforeWomanChosen) out.choseWoman = a.choseWoman === true
+    else delete out.choseWoman
     delete out.code
     delete out.createdBy
     delete out.reassignedFrom
@@ -1373,6 +1376,11 @@ export class MockApi {
     delete out.key
     return out
   }
+
+  /** A backend from before a woman could be chosen: no such fields */
+  beforeWomanChosen = false
+  /** What was sent to give a booking to somebody else */
+  given: Json[] = []
 
   /** What holds a barber's time (the backend's HOLDING): CONFIRMED, IN_SERVICE, BLOCKED. */
   holdsBetween(staffId: unknown, from: number, to: number, except?: Json): Json[] {
@@ -3105,6 +3113,8 @@ export class MockApi {
         .map((s) => ({
           staffId: s.id,
           name: s.name,
+          // SalonSetups: customers see "Woman" under this name now
+          ...(!this.beforeWomanChosen && { woman: this.page.isWoman(s.id) }),
           hours: [{ start: '10:00', end: '20:00' }],
           appointments: this.appointments.filter((a) => a.staffId === s.id && onDay(a)).sort(byStart).map((a) => this.view(a)),
         }))
@@ -3331,9 +3341,18 @@ export class MockApi {
         if (a.status !== 'CONFIRMED' && !inChairWalkIn) return changed()
         const target = this.staff.find((s) => s.id === body.staffId)
         if (!target || !target.active) return fail(404, 'STAFF_NOT_FOUND', 'No such barber.')
+        const known = this.beforeWomanChosen ? ['staffId'] : ['staffId', 'customerSaidYes']
+        const extra = Object.keys(body).find((k) => !known.includes(k))
+        if (extra) return fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra })
+        this.given.push(body)
+        if (a.staffId === body.staffId) return ok(200, this.view(a))
         const needs = (a.services as { serviceId: string }[]).map((s) => s.serviceId)
         if (!needs.every((id) => (target.serviceIds as string[]).includes(id))) {
           return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { staffId: "this barber doesn't do all of its services" })
+        }
+        // SalonDayService.reassign: looked at as it is now, before whether he is free
+        if (!this.beforeWomanChosen && a.choseWoman === true && !this.page.isWoman(target.id) && target.id !== a.requestedStaffId && body.customerSaidYes !== true) {
+          return fail(409, 'ASK_CUSTOMER_FIRST', `This customer chose a woman. Ask them before you give the booking to ${target.name}. If your app doesn't ask you about it, update it first.`)
         }
         let from = start
         let to = Date.parse(a.endsAt as string)
@@ -3655,7 +3674,7 @@ export class MockApi {
    */
   /** The salon's setup counter: barbers, their hours and services, services, settings, who works there or may add walk-ins. */
   private setupVersion(): number {
-    const now = JSON.stringify([this.staff, this.services, this.settings, this.members])
+    const now = JSON.stringify([this.page.women.hidden ? [] : this.page.women.ids, this.staff, this.services, this.settings, this.members])
     if (this.setups[this.setups.length - 1] !== now) this.setups.push(now)
     return this.setups.length
   }

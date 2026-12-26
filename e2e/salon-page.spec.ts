@@ -416,6 +416,29 @@ test.describe('our work', () => {
     await expect(page.getByRole('heading', { name: 'Photo 1 of 2' })).toBeVisible()
   })
 
+  test('a kids haircut can\'t be what a photo is of: not offered, and why, for a new photo and for one that is there', async ({ page, context, api }) => {
+    await live(context, api)
+    api.services.push({ ...api.services[0], id: 'v9', name: 'Kids  haircut' })
+    api.page.photos = work(1)
+    await page.goto(`${P}/work`)
+    await choose(page, 1)
+    await expect(page.getByRole('button', { name: 'Haircut', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Kids/ })).toHaveCount(0)
+    await expect(page.getByText("“Kids haircut” isn't here: photos of anyone under 18 can't be shown.")).toBeVisible()
+    await page.goto(`${P}/work`)
+    await page.getByRole('button', { name: /^Haircut/ }).click()
+    await page.getByRole('button', { name: 'Change service' }).click()
+    await expect(page.getByRole('dialog').getByRole('button', { name: /Kids/ })).toHaveCount(0)
+    await expect(page.getByRole('dialog').getByText(/isn't here: photos of anyone under 18/)).toBeVisible()
+    // Without one, nothing is said of it
+    api.services.pop()
+    await page.goto(`${P}/work`)
+    await page.getByRole('button', { name: /^Haircut/ }).click()
+    await page.getByRole('button', { name: 'Change service' }).click()
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Beard trim' })).toBeVisible()
+    await expect(page.getByText(/under 18/)).toHaveCount(0)
+  })
+
   test('one photo: show it first, another service, and removed only after a second yes', async ({ page, context, api }) => {
     await live(context, api)
     api.page.photos = work(3)

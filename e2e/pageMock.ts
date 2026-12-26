@@ -87,6 +87,7 @@ export class SalonPageMock {
   everybodyFrom: string | null = null
   /** The salon was live before that policy (salon_number_grace) */
   liveBefore = false
+  takenBack = false
   codesSent: string[] = []
   tooManyCodes: number | null = null
   private n = 0
@@ -159,6 +160,15 @@ export class SalonPageMock {
       })),
     }
   }
+  /** Shown as "Woman" to customers now */
+  isWoman(id: unknown) {
+    return !this.women.hidden && !this.women.stopped && this.women.ids.includes(id as string)
+  }
+  /** SalonChecksDesk.takeNumberOff: she wrote to us that she wants none */
+  takeNumberOff() {
+    this.number = null
+    this.takenBack = true
+  }
   private settled() {
     return this.number !== null && (this.number.same || this.number.number !== null)
   }
@@ -180,6 +190,7 @@ export class SalonPageMock {
       shown,
       bookings: stopped ? 'STOPPED' : stopsOn ? 'STOP_ON_A_DAY' : 'ON',
       stopsOn,
+      takenBack: this.takenBack && this.number === null,
     }
   }
   /** GET /salons/{id} and its services, as far as the partner app draws them, with fields it doesn't know left out. */
