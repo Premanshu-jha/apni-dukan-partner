@@ -1,0 +1,18 @@
+@import '../../../src/index.css';
+@source '../../../src';
+@source '.';
+
+/* The look rules of the brand review (direction-changes-2.md), in one place. In the app they belong in index.css and ui.tsx. */
+/* 1. Sunlight: everything you can tap has the strong edge (3:1). */
+button.border-line, a.border-line, label.border-line { border-color: var(--color-edge); }
+/* 2. A top bar's title stays on one line. */
+header > h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 3. Telugu and Hindi: nothing under 13 px; 15 px and medium on pills, chips and tabs. */
+:is(:lang(te), :lang(hi)) :is(.text-xs, .text-\[13px\]) { font-size: 0.8125rem; }
+:is(:lang(te), :lang(hi)) .text-sm { font-size: 0.9375rem; }
+:is(:lang(te), :lang(hi)) nav .text-xs { font-size: 0.8125rem; font-weight: 500; }
+/* 4. The one blue moment (the customer's ticket): only white or ink on its top. */
+.ticket { background: linear-gradient(165deg, #1c63c4, #15305f 62%, #0f2752); }
+.band { background: linear-gradient(180deg, #1c63c4, #15305f); }
+/* 5. A title that takes the focus is read out, not ringed. */
+[tabindex='-1']:focus-visible { outline: none; }
