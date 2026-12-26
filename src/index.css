@@ -119,10 +119,12 @@ body {
     -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: break-word;
+    /* It stops growing where it would need a third line */
+    font-size: min(1.125rem, 5.5vw);
     line-height: 1.3;
   }
   :is(:lang(ta), :lang(kn), :lang(mr)) .page-title {
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 5.2vw);
   }
   /* The kinds of salon: three across; Tamil's "Unisex Salon" needs two across */
   .kind-tile {

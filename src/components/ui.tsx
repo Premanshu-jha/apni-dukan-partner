@@ -482,7 +482,7 @@ export function Page({
             <h1
               ref={heading}
               tabIndex={-1}
-              className={`page-title min-w-0 flex-1 font-display text-lg font-semibold focus:outline-none ${back ? '' : 'px-2'}`}
+              className={`page-title min-w-0 flex-1 font-display font-semibold focus:outline-none ${back ? '' : 'px-2'}`}
             >
               {title}
             </h1>
