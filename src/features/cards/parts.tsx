@@ -1,11 +1,8 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useDashboard } from '../../api/salon'
-import type { CardLink } from '../../api/cards'
 import { DESIGN, lineText, type CardInput } from '../../cards'
 import { useT } from '../../i18n'
-import { PeopleIcon, PlayIcon } from './icons'
-import { SITE_NAME, shortUrl } from './model'
 
 // The drawing and its letters are a separate download: only the card screens need them
 const SalonCard = lazy(() => import('../../cards/SalonCard').then((m) => ({ default: m.SalonCard })))
@@ -80,24 +77,3 @@ export function Reach() {
     </section>
   )
 }
-
-/** A link as a row: a picture-sized tile with a mark, the site's name and the address. Nothing is fetched from the site. */
-export function VideoCard({ link }: { link: CardLink }) {
-  const t = useT()
-  const site = SITE_NAME[link.site] ?? link.site
-  const title = link.site === 'YOUTUBE' ? site : t(link.page === 'VIDEO' ? 'cards.yourVideo' : link.page === 'POST' ? 'cards.yourPost' : 'cards.yourPage', { site })
-  return (
-    <span className="flex items-center gap-3 text-left">
-      <span aria-hidden className="flex h-16 w-26 shrink-0 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#24467e,#15305f)]">
-        {link.page === 'PAGE' ? <PeopleIcon /> : <PlayIcon />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-snug font-semibold">{title}</span>
-        <span className="block truncate text-sm text-muted">{shortUrl(link.url)}</span>
-      </span>
-    </span>
-  )
-}
-
-/** Advice under a link: we never open it, so we say what to do, not what it is. */
-export const adviceKey = (link: CardLink) => (link.site === 'INSTAGRAM' ? 'cards.privateInstagram' : link.site === 'FACEBOOK' ? 'cards.publicFacebook' : 'cards.publicPage')

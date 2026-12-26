@@ -8,13 +8,14 @@ import bad from './examples/bad.webp'
 import good from './examples/good.webp'
 import { CameraIcon } from './icons'
 import { asDataUrl } from './ownDraft'
+import { LineIcon } from '../../components/LineIcon'
 
 /** What the backend takes; anything else the phone can't redraw as a JPEG is refused here. */
 const USABLE = ['image/jpeg', 'image/png']
 
 const EXAMPLES = [
-  { key: 'cards.ownGood', src: good, mark: 'bg-good', sign: '✓' },
-  { key: 'cards.ownBad', src: bad, mark: 'bg-bad', sign: '✕' },
+  { key: 'cards.ownGood', src: good, mark: 'bg-good', sign: 'check' as const },
+  { key: 'cards.ownBad', src: bad, mark: 'bg-bad', sign: 'x' as const },
 ]
 
 /** "My own photo": what makes a good one, the rules about faces, then the camera or a photo he has. */
@@ -66,7 +67,7 @@ export function OwnPhotoSheet({ open, onClose, onPhoto }: { open: boolean; onClo
               <figure key={x.key} className="relative">
                 <img src={x.src} alt="" className="h-28 w-full rounded-xl object-cover" />
                 <span aria-hidden className={`absolute top-2 left-2 flex h-7 w-7 items-center justify-center rounded-full font-bold text-bg ${x.mark}`}>
-                  {x.sign}
+                  <LineIcon name={x.sign} size={18} />
                 </span>
                 <figcaption className="mt-1 text-sm text-muted">{t(x.key)}</figcaption>
               </figure>
