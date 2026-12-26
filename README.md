@@ -171,7 +171,7 @@ there, and reviews walk the list against the code.
 | --- | --- | --- |
 | About ("Clozest for salons": what salons get, Clozest Start ₹499, Grow ₹999 or Pro ₹1,999 a month after a 30-day trial, Sign in or sign up) | `/about` (a first-time visitor at `/` lands here) | Public |
 | Choose your language (each language in its own script; first on a phone where none was chosen, and from Change on sign-in) | `/language` | Public |
-| Contact, Terms, Privacy, Refund policy, Delivery | `/contact`, `/terms`, `/privacy`, `/refunds`, `/delivery` | Public (Razorpay's website check) |
+| Contact (our number and email as text, each with Copy; signed in: the chat first), Terms, Privacy, Refund policy, Delivery | `/contact`, `/terms`, `/privacy`, `/refunds`, `/delivery` | Public (Razorpay's website check) |
 | Sign in, code, email, name | `/signin`, `/signin/code`, `/welcome/*` | Everyone (same as the customer app); links to the public pages at the bottom |
 | Start (no shop yet) | `/start` | New people |
 | What do you run? (Kirana or Salon; again from "Change" on any step until Submit) | `/register/kind` | New owners, owner of a draft (kirana switch on only) |
@@ -195,8 +195,9 @@ there, and reviews walk the list against the code.
 | Hand over the shop | `/shop/handover` | Owner (any status) |
 | Take over a shop (requests to my number) | `/handover`, and at the top of Start and the day board | Anyone signed in, shop or not |
 | Messages | `/notifications` | Everyone |
-| Help: Call us / WhatsApp us, Write to us, My requests, searchable answers (`?write=1` opens the form; `from`, `topic`, `about`, `text` fill it) | `/help`, `/help/requests` | `/help` everyone (writing: a verified email); My requests signed in. Answers only for the screens each role can open; before the salon is live, the registering and joining answers |
-| Share your salon: link (WhatsApp, share sheet, copy), QR poster (share, download, print) | `/salon/share` | Everyone in a salon |
+| Help: the chat with us, a link to Contact, My requests, searchable answers (`?write=1` opens the form; `from`, `topic`, `about`, `text` fill it) | `/help`, `/help/requests` | `/help` everyone (writing: a verified email); My requests signed in. Answers only for the screens each role can open; before the salon is live, the registering and joining answers |
+| Share your salon: "Show my QR" (as large as the phone; `?qr=1` opens it), link (WhatsApp, share sheet, copy), QR poster (share, download, print) | `/salon/share` | Everyone in a salon |
+| Put your link on Google (copy the link, then Google's Website field) | `/salon/google` | Owner and helpers (from Share) |
 
 ## Flows
 
@@ -293,8 +294,8 @@ sequenceDiagram
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
-  O->>A: Kind of salon and how many work there, then its level (a brand level: the brand and the branch)
-  A->>B: PATCH /shops/me {category, staffCount}, then {level[, brandName, branchName]}
+  O->>A: Kind of salon, how many work there, and whether it is part of a brand (then the brand and the branch)
+  A->>B: PATCH /shops/me {category, staffCount[, brandName, branchName]} (a blank brandName: of no brand)
   O->>A: Your photo, the front, 2 to 6 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
   A->>B: POST /files?purpose=OWNER_PHOTO or SHOP_PHOTO, then PUT /shops/me/photos {version, ...FileId or insidePhotoFileIds, fromCamera} (one after another; a weak network keeps them on the phone)
   O->>A: The salon video, recorded in the app sideways (Stop from 20 s, 45 s at most; only our team sees it)
@@ -302,12 +303,31 @@ sequenceDiagram
   B-->>A: 201 one-time R2 link (15 min)
   A->>R2: PUT the file straight to R2 (progress bar, Cancel, Try again on the same link)
   A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video {version, fileId, fromCamera: true}
-  O->>A: Check and send (split by who sees it), "Send to Clozest"
+  A->>B: GET /salon/price-group (the group its prices give, and what is missing for one)
+  O->>A: Check and send (split by who sees it; the price group with "How?" and "Is this wrong? Tell us"), "Send to Clozest"
   A->>B: POST /shops/me/submit (version)
   B-->>A: PENDING_VISIT (shown as "being checked": nobody visits)
   Note over A: Sent back: GET /shops/me/photos lists each photo's state and reasons; only those are taken again, then Send again
-  Note over A: Every tab shows "Waiting for approval" on top; Today also says what happens next, with the shop code
+  Note over A: Every tab but Today shows "Waiting for approval" on top; Today has one blue card with what happens next, then the shop code
 ```
+
+### The price group
+
+```mermaid
+flowchart LR
+  P["Services and prices"] -->|"GET /salon/price-group"| G["Pocket-friendly, Mid-range or Higher-priced"]
+  G --> R["Check and send: the group, or exactly what to add"]
+  G --> S["Services: one line with How?"]
+  G --> T["Today: Levels are gone (once), our question about a price"]
+  S -->|"price saved, first 7 days"| N["moves at once"]
+  S -->|"price saved, later"| L["moves after 30 days; the date is said"]
+```
+
+Nobody picks a group: the backend works it out from the salon's own prices (`backend/docs`), and the app only shows it
+(`api/priceGroup.ts`, `features/setup/PriceGroup.tsx`, its sentences in `priceGroupWords.ts`). Only the owner sees it, and a
+backend without it (404) leaves every screen as it was. After each saved price the group is read again and what that did is
+said. "Is this wrong? Tell us" sends her words to our team; the answer comes back on Services. When our team thinks a price is
+typed wrong, only her "Yes, change it" changes it.
 
 ### Registering a kirana, and changing the kind
 
@@ -514,8 +534,9 @@ builds.
 **"My own card"** (`/salon/cards`, `src/features/cards/`; the salon's owner only) is where he chooses one card for
 reminders about the next visit and one for birthday wishes. It is a row on the Salon tab, under "Share your salon".
 
-- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused), and for
-  the next-visit card "Show my number" and one social media link. The server reads the link's text and never opens it.
+- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused).
+  "Show my number" is gone too (the salon's number is on its page). There is no ad and no outside link any more: an owner who had one is told once, and
+  what an older backend still answers about them is left out (`known()` in `api/cards.ts`).
 - After "Use this": the next-visit card can go to his WhatsApp Status as a 9:16 picture, with the salon's link in the
   text, through the phone's share sheet. Where files can't be shared, the picture is saved instead.
 - Each card says what it is doing: on, stopped, not live yet, salon off the app, reminders off, on Clozest Start, or
@@ -902,6 +923,20 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — price groups, "Show my QR" and the new look (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` live first: it knows the price group, a brand without a level, and the new service names. Against an older backend the group is simply not shown, but a brand can't be asked for.
+
+- **Levels are gone.** Sign-up no longer asks for one. A salon's price group comes from its own prices: on Check and send, on Services and prices with "How?" and "Is this wrong? Tell us", with the date of a coming move, and once on Today for an owner who had picked a level. Our team's question about a price stands on Today and Services. Without a group the screen says exactly which services to add.
+- **What kind of salon** is one page: kind, people, and "part of a brand?". Tapped too early, it marks the question still open. No button is grey for something missing any more: it can be tapped, marks the place and says "Do this first." (`missing` on `Button`).
+- **Waiting and approved.** One blue card while our team checks the salon, the booking alerts right under it while they are off; the day it is approved, Today says so once, with "Show my QR".
+- **Share your salon** starts with the QR code, as large as the phone, "Not for payment", also without internet once the app is open. The poster has a navy band, a larger code and its own all-white logo (`public/brand/poster-logo.svg`: a black-and-white printer lost the colours); no line on it is ever cut with "…". New: "Put your link on Google", in the Website field of its Google profile.
+- **Contact.** The app no longer calls us or opens WhatsApp: signed in it opens the chat, otherwise Contact has our number and email as text to copy, also on the offline page and when the app breaks. Pro's "Call me back", calling a customer and sending the salon's own link on WhatsApp stay.
+- **My own card** has no ad for new people and no outside link; an owner who had one is told once.
+- **Plans** are chosen by opening one ("Choose Clozest Pro"), with prices written ₹1,999 and without the ad.
+- **The look:** clearer edges, round row pictures, one blue card a screen, sheets that read out their title, one-line titles (two in Tamil, Kannada and Marathi), larger small text in Telugu and Hindi, drawn icons instead of typed signs.
+- **Words** in six languages: `docs/i18n-to-check.md`.
 
 ### Unreleased — before the Google Play release: screens sent only when everything passed, and tests on any day (26 December 2026)
 
