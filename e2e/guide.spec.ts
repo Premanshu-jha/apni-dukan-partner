@@ -111,7 +111,7 @@ test('the share step links to the share page and the offer step to a new offer',
   await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Show my QR').first()).toBeVisible()
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Salon' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Salon' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Steps you skipped/ })).toHaveCount(0)
 })
 
