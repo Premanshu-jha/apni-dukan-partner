@@ -509,7 +509,7 @@ function SheetButton({ onClick, children }: { onClick: () => void; children: Rea
   return (
     <button
       type="button"
-      className="inline-flex min-h-11 min-w-11 items-center justify-end gap-1.5 px-1 text-right text-sm text-link underline"
+      className="inline-flex min-h-12 min-w-12 items-center justify-end gap-1.5 px-1 text-right text-sm text-link underline"
       onClick={() => {
         if (sheet?.busy()) return
         if (sheet?.typed() && !window.confirm(t('help.leaveUnsaved'))) return

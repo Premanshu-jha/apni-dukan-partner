@@ -212,7 +212,7 @@ function NewCard({ data }: { data: DashboardView }) {
         </>
       )}
       {fresh.lastMonth !== null ? (
-        <Link to="/salon/new-customers?month=last" className="inline-flex min-h-11 items-center self-start text-sm text-muted">
+        <Link to="/salon/new-customers?month=last" className="inline-flex min-h-12 items-center self-start text-sm text-muted">
           {t('dash.newLast', { count: fresh.lastMonth })}
         </Link>
       ) : fresh.since && <p className="text-sm text-muted">{t('dash.newFirstMonth', { date: dayMonthLong(fresh.since) })}</p>}

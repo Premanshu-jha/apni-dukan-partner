@@ -435,7 +435,7 @@ describe('paused', () => {
   it('"Start them again on Today" is a full-size tap target', () => {
     state.pausedUntil = new Date(Date.now() + 3_600_000).toISOString()
     show()
-    expect(screen.getByRole('link', { name: 'Start them again on Today' })).toHaveClass('min-h-11')
+    expect(screen.getByRole('link', { name: 'Start them again on Today' })).toHaveClass('min-h-12')
   })
 })
 

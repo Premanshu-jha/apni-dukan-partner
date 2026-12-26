@@ -265,7 +265,7 @@ export function RegisterServices() {
                 </Button>
               </div>
             ) : (
-              <label className="flex min-h-9 items-center gap-3">
+              <label className="flex min-h-12 items-center gap-3">
                 <input
                   type="checkbox"
                   className="tick"
@@ -291,7 +291,7 @@ export function RegisterServices() {
               </div>
             )}
             {(r.ticked || r.custom) && (
-              <label className="mt-2 flex min-h-11 items-center gap-3 text-sm">
+              <label className="mt-2 flex min-h-12 items-center gap-3 text-sm">
                 <input type="checkbox" className="tick" checked={r.form.from} onChange={(e) => setField(r.key, 'from', e.target.checked)} />
                 {t('setup.priceFrom')}
               </label>

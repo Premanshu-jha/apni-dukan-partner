@@ -100,7 +100,7 @@ export function SheetHelpLink({ dirty = false }: { dirty?: boolean }) {
         }
         if ((dirty || sheet?.typed()) && !window.confirm(t('help.leaveUnsaved'))) e.preventDefault()
       }}
-      className="inline-flex min-h-11 items-center gap-1.5 self-end px-1 text-sm text-link underline"
+      className="inline-flex min-h-12 items-center gap-1.5 self-end px-1 text-sm text-link underline"
     >
       <HelpIcon />
       {t('help.button')}

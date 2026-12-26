@@ -197,7 +197,7 @@ export function TimeOff() {
             {inTheWay.map((a) => (
               <li key={a.id}>
                 {/* The booking itself, and a way back here with all of this (Today) */}
-                <Link className="inline-flex min-h-11 items-center text-link underline" to={dayLink(a)} state={{ from: here }}>
+                <Link className="inline-flex min-h-12 items-center text-link underline" to={dayLink(a)} state={{ from: here }}>
                   {dateTimeIst(a.startsAt)}–{timeIst(a.endsAt)}
                   {'customerName' in a && a.customerName ? ` · ${a.customerName}` : ''}
                 </Link>

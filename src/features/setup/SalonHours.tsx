@@ -129,7 +129,7 @@ export function SalonHoursEditor({
       <div className="flex items-center justify-between gap-2">
         <p className="font-medium">{t('setup.hoursTitle')}</p>
         {firstOpen && (
-          <button type="button" className="text-sm text-link underline" onClick={copyFirst}>
+          <button type="button" className="-my-2 min-h-12 text-sm text-link underline" onClick={copyFirst}>
             {t('setup.sameTimes')}
           </button>
         )}
@@ -163,7 +163,7 @@ export function SalonHoursEditor({
                     )}
                   </div>
                   {/* A time box can't say 24:00, so midnight is its own choice */}
-                  <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
+                  <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
                     <input
                       type="checkbox"
                       className="tick"

@@ -112,20 +112,17 @@ body {
 }
 
 @layer components {
-  /* A screen's title: one line; Tamil, Kannada and Marathi words are longer, so there it may take two, a little smaller */
+  /* A screen's title: whole; with large text or a long language it takes a second line, cut only after that */
   .page-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :is(:lang(ta), :lang(kn), :lang(mr)) .page-title {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    font-size: 1.0625rem;
+    overflow: hidden;
+    overflow-wrap: break-word;
     line-height: 1.3;
+  }
+  :is(:lang(ta), :lang(kn), :lang(mr)) .page-title {
+    font-size: 1.0625rem;
   }
   /* The kinds of salon: three across; Tamil's "Unisex Salon" needs two across */
   .kind-tile {

@@ -168,7 +168,7 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
         </div>
         {/* The tip's one next step, right here */}
         {tip.action === 'share' && (
-          <Link to="/salon/share" state={{ from: '/salon/day' }} className="inline-flex min-h-11 items-center font-medium text-link underline">
+          <Link to="/salon/share" state={{ from: '/salon/day' }} className="inline-flex min-h-12 items-center font-medium text-link underline">
             {t('guide.tipLiveShare')}
           </Link>
         )}
@@ -181,14 +181,14 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
           {/* Wraps under the dots when the words are long (Telugu), staying at the right */}
           <span className="ml-auto flex flex-wrap justify-end gap-2">
             {!last && (
-              <Button variant="ghost" className="min-h-11" onClick={onClose}>
+              <Button variant="ghost" className="min-h-12" onClick={onClose}>
                 {t('guide.skipTips')}
               </Button>
             )}
             {/* Secondary: Today's one main button is + Walk-in */}
             <Button
               variant="secondary"
-              className="min-h-11"
+              className="min-h-12"
               onClick={() => {
                 if (last) onClose()
                 else setAt(at + 1)

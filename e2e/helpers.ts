@@ -55,7 +55,9 @@ export { expect }
 export async function expectOrangePlacement(page: Page, { soft = false }: { soft?: boolean } = {}) {
   if (page.isClosed() || !page.url().startsWith('http')) return
   const found = await page
-    .evaluate(() => {
+    .evaluate(async () => {
+      // A button on its way from orange to outlined (150 ms) counts as what it becomes
+      await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})))
       const onTop = (el: Element) => {
         const r = el.getBoundingClientRect()
         if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false

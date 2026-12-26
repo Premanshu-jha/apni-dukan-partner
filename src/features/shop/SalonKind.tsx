@@ -208,7 +208,7 @@ function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
       {brandOff && !shop.brandName && (
         <Note icon="salon">
           {t('sign.brandOff', { name: shop.name })}{' '}
-          <Link to={helpHref({ from: '/setup/kind', about: t('sign.kindRow'), text: t('sign.brandOffText'), write: true })} className="font-semibold whitespace-nowrap text-link underline underline-offset-4">
+          <Link to={helpHref({ from: '/setup/kind', about: t('sign.kindRow'), text: t('sign.brandOffText'), write: true })} className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap text-link underline underline-offset-4">
             {t('help.writeToUs')}
           </Link>
         </Note>

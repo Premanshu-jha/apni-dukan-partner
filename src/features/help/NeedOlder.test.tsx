@@ -15,6 +15,6 @@ describe('NeedOlder', () => {
     expect(href).toMatch(/^\/help/)
     expect(href).toContain('Offers')
     // A big enough tap target on a phone
-    expect(link.className).toContain('min-h-11')
+    expect(link.className).toContain('min-h-12')
   })
 })

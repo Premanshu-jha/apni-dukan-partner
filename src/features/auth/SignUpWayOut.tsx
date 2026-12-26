@@ -20,7 +20,7 @@ export function SignUpWayOut({ screen }: { screen: string }) {
       <button
         type="button"
         disabled={busy}
-        className="min-h-11 text-center text-sm text-link underline disabled:opacity-50"
+        className="min-h-12 text-center text-sm text-link underline disabled:opacity-50"
         onClick={() => {
           setBusy(true)
           // Never stuck disabled: a sign-out that failed (push couldn't be turned off) can be tapped again

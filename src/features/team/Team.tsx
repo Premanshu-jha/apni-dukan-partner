@@ -166,7 +166,7 @@ export function Team() {
         {sent && sentTo && <TellThem phone={sentTo} />}
       </Card>
       {/* Barbers are invited on their own page (with their hours and services): from here too */}
-      <Link to="/setup/staff" state={{ from: '/team' }} className="inline-flex min-h-11 items-center justify-center text-sm text-link underline">
+      <Link to="/setup/staff" state={{ from: '/team' }} className="inline-flex min-h-12 items-center justify-center text-sm text-link underline">
         {t('team.addBarberInstead')}
       </Link>
       <Sheet open={removing !== null} title={t('team.removeHelperTitle')} onClose={() => setRemoving(null)}>

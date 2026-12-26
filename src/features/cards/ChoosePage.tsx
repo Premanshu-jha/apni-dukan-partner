@@ -354,7 +354,7 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
     )
 
   const chip = (on: boolean) =>
-    `min-h-11 max-w-full rounded-xl border px-4 py-2 text-left text-sm ${on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : 'border-line bg-surface text-ink hover:bg-raised'}`
+    `min-h-12 max-w-full rounded-xl border px-4 py-2 text-left text-sm ${on ? 'border-brand bg-brand-deep font-semibold text-brand-deep-ink' : 'border-line bg-surface text-ink hover:bg-raised'}`
   const services = cards.services.map(serviceName)
   return (
     <Page back="/salon/cards" title={title} onBack={dirty ? () => setLeaving(true) : undefined} footer={footer}>

@@ -92,7 +92,7 @@ export function CloseShop() {
         hint={t('shop.closeReasonHint')}
         error={reasonProblem ?? fieldError(error, 'reason')}
       />
-      <label className="flex min-h-11 items-start gap-3">
+      <label className="flex min-h-12 items-start gap-3">
         <input type="checkbox" className="tick" checked={sure} onChange={(e) => setSure(e.target.checked)} />
         <span>{t('shop.closeUnderstand', { name: shop.name })}</span>
       </label>

@@ -20,7 +20,7 @@ export function NoMap({ id, onRetry, children }: { id?: string; onRetry: (() => 
       {onRetry && <p>{t('ui.mapFailed')}</p>}
       <p>{children}</p>
       {onRetry && (
-        <button type="button" className="min-h-11 font-semibold text-link underline underline-offset-4" onClick={onRetry}>
+        <button type="button" className="min-h-12 font-semibold text-link underline underline-offset-4" onClick={onRetry}>
           {t('common.retry')}
         </button>
       )}

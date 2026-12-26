@@ -103,7 +103,7 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
             </span>
             {tomorrowList[0] && <span className="text-muted"> · {t('day.glanceFirst', { time: timeIst(tomorrowList[0].startsAt) })}</span>}
           </span>
-          <button type="button" onClick={onTomorrow} className="inline-flex min-h-11 items-center font-medium text-link underline">
+          <button type="button" onClick={onTomorrow} className="inline-flex min-h-12 items-center font-medium text-link underline">
             {t('day.glanceSeeTomorrow')}
           </button>
         </p>

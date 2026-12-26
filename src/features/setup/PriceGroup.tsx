@@ -185,7 +185,7 @@ function TeamAnswer({ view, again }: { view: PriceGroupView; again: boolean }) {
     <Note icon="chat">
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1 py-1 break-words">{t(note.answer === 'RIGHT' ? 'group.weLooked' : 'group.weCorrected', { reason: note.reason ?? '' })}</span>
-        <button type="button" aria-label={t('common.close')} onClick={() => { markSeen(); setClosed(true) }} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+        <button type="button" aria-label={t('common.close')} onClick={() => { markSeen(); setClosed(true) }} className="-mr-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
           <LineIcon name="x" size={20} />
         </button>
       </span>
@@ -221,7 +221,7 @@ function HowSheet({ view, onClose, onWrong }: { view: PriceGroupView; onClose: (
               <span
                 key={i}
                 data-middle={i === at || undefined}
-                className={`flex h-11 min-w-14 items-center justify-center rounded-full px-3 font-display text-lg font-bold ${i === at ? 'bg-white text-bg ring-2 ring-brand' : 'text-muted'}`}
+                className={`flex h-12 min-w-14 items-center justify-center rounded-full px-3 font-display text-lg font-bold ${i === at ? 'bg-white text-bg ring-2 ring-brand' : 'text-muted'}`}
               >
                 {SIGN[g]}
               </span>

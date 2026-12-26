@@ -69,7 +69,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
     return (
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted" role="status">
         {t('day.setupCheckFailed')}
-        <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={retry}>
+        <button type="button" className="min-h-12 px-1 font-medium text-link underline" onClick={retry}>
           {t('common.retry')}
         </button>
       </p>
@@ -196,7 +196,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
           {skipped.length > 0 && (
             <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
               {t('day.setupSkippedCount', { count: skipped.length })} ·
-              <button type="button" className="min-h-11 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
+              <button type="button" className="min-h-12 px-1 font-medium text-link underline" onClick={() => showSkipped(skipped)}>
                 {t('day.setupShowSkipped')}
               </button>
             </p>
@@ -237,7 +237,7 @@ function stepText(s: Step): string {
 }
 
 /** The button words: what tapping does. */
-const linkClass = 'inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold'
+const linkClass = 'inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold'
 // Secondary like the rest: they sit beside Today's one main button (+ Walk-in)
 const primary = `${linkClass} border border-line bg-raised text-ink`
 const secondary = `${linkClass} border border-line bg-raised text-ink`
@@ -269,7 +269,7 @@ function NextButtons({
           <Link to="/setup/staff" state={state} className={primary}>{t('day.setupGoBarbers')}</Link>
           {/* The owner who cuts hair too: one tap, without leaving Today */}
           {ownerAddsMe && (
-            <Button variant="secondary" className="min-h-11" busy={busy === 'barbers'} onClick={onAddMe}>
+            <Button variant="secondary" className="min-h-12" busy={busy === 'barbers'} onClick={onAddMe}>
               {t('setup.addMe')}
             </Button>
           )}
@@ -350,18 +350,18 @@ function StepList({
           return (
             <li key={s.id}>
               {linked ? (
-                <Link to={to} state={{ from }} className="flex min-h-11 items-center gap-2 text-sm">
+                <Link to={to} state={{ from }} className="flex min-h-12 items-center gap-2 text-sm">
                   {inner}
                 </Link>
               ) : push && s.id === 'notifications' && !s.done && s !== next ? (
-                <span className="flex min-h-11 flex-wrap items-center gap-2 text-sm">
+                <span className="flex min-h-12 flex-wrap items-center gap-2 text-sm">
                   {inner}
-                  <Button variant="secondary" className="ml-auto min-h-11" busy={push.busy} onClick={push.onPush}>
+                  <Button variant="secondary" className="ml-auto min-h-12" busy={push.busy} onClick={push.onPush}>
                     {t('profile.turnOn')}
                   </Button>
                 </span>
               ) : (
-                <span className="flex min-h-11 items-center gap-2 text-sm">{inner}</span>
+                <span className="flex min-h-12 items-center gap-2 text-sm">{inner}</span>
               )}
             </li>
           )

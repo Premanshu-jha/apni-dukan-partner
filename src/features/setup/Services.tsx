@@ -194,7 +194,7 @@ export function Services() {
                   {/* The picture is part of the button: it looks like one, so it opens the service too */}
                   <button
                     type="button"
-                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
                     onClick={() => setEditing(s)}
                   >
@@ -220,7 +220,7 @@ export function Services() {
                   </div>
                   {nobody(s) &&
                     (edit ? (
-                      <button type="button" className="min-h-11 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
+                      <button type="button" className="min-h-12 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
                         {t('setup.nobodyYet')}
                       </button>
                     ) : (

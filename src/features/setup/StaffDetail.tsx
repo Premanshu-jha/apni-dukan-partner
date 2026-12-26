@@ -368,7 +368,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
         <ul className="flex flex-col gap-1">
           {list.map((v) => (
             <li key={v.id}>
-              <label className="flex min-h-11 items-center gap-3">
+              <label className="flex min-h-12 items-center gap-3">
                 <input
                   type="checkbox"
                   className="tick"
@@ -627,7 +627,7 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                     {/* Under the times, inside the card: the time boxes keep their whole width ("10:00 AM" in full) */}
                     <div className="flex items-center justify-between gap-2">
                       {/* A time box can't say 24:00, so midnight is its own choice */}
-                      <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
+                      <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
                         <input
                           type="checkbox"
                           className="tick"
@@ -636,7 +636,7 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                         />
                         {t('setup.tillMidnight')}
                       </label>
-                      <Button variant="ghost" className="min-h-11 w-11 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
+                      <Button variant="ghost" className="min-h-12 w-12 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
                         <LineIcon name="x" size={20} />
                       </Button>
                     </div>

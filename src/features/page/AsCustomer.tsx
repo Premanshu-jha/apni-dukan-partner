@@ -138,7 +138,7 @@ function Salon({ page: { salon: s, services }, onTap }: { page: SalonAsCustomer;
         ))}
       </div>
       {s.goodToKnow.includes('WOMEN_STAFF') && (
-        <button type="button" onClick={onTap} className="-my-2 inline-flex min-h-11 items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-link">
+        <button type="button" onClick={onTap} className="-my-2 inline-flex min-h-12 items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-link">
           <LineIcon name="check" size={18} />
           {t('page.womenStaff')}
           <LineIcon name="chevron" size={16} />

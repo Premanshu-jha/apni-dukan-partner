@@ -120,7 +120,7 @@ export function TeamReasons({ ask, fixes }: { ask: TeamAsk; fixes?: { shop: FixS
                         to={path}
                         state={{ from: here ?? window.location.pathname }}
                         aria-label={t('review.fixAria', { reason: reasonText(code) })}
-                        className="-my-2 inline-flex min-h-11 shrink-0 items-center px-1 font-semibold text-link underline"
+                        className="-my-2 inline-flex min-h-12 shrink-0 items-center px-1 font-semibold text-link underline"
                       >
                         {t('review.fixLink')}
                         <LineIcon name="chevron" size={18} />

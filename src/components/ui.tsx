@@ -294,7 +294,7 @@ export function ErrorSupportLink({ message, about }: { message: string; about?: 
   return (
     <p className="text-sm text-muted">
       {t('help.stillNotWorking')}{' '}
-      <Link to={to} className="inline-flex min-h-11 items-center text-link underline">
+      <Link to={to} className="inline-flex min-h-12 items-center text-link underline">
         {t('help.writeToUs')}
       </Link>
     </p>
@@ -345,11 +345,11 @@ export function LanguageButton({ className = '', stacked = false, compact = fals
         onClick={() => setOpen(true)}
         className={
           compact
-            ? `inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
+            ? `inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-1 rounded-full border border-line px-2.5 text-link hover:bg-raised ${className}`
             : stacked
               ? // The globe with the name under it, like a tab: narrow enough for a crowded header on a 360px phone
-                `inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
-              : `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
+                `inline-flex min-h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-link hover:bg-raised ${className}`
+              : `inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-link hover:bg-raised ${className}`
         }
       >
         <GlobeIcon size={compact ? 14 : stacked ? 18 : undefined} />
@@ -477,7 +477,7 @@ export function Page({
               <LineIcon name="back" size={24} />
             </button>
           )}
-          {/* One line, cut with "…": a long name stands in full below, on the screen itself */}
+          {/* Two lines at most (index.css): a longer name stands in full below, on the screen itself */}
           {title && (
             <h1
               ref={heading}
@@ -632,7 +632,7 @@ export function Chip({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-edge bg-surface text-ink hover:bg-raised'}`}
+      className={`min-h-12 shrink-0 rounded-xl border px-4 text-sm transition disabled:opacity-40 ${selected ? 'border-brand bg-brand-deep text-brand-deep-ink font-semibold' : 'border-edge bg-surface text-ink hover:bg-raised'}`}
     >
       {children}
     </button>
@@ -707,9 +707,12 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition ${checked ? 'border border-brand bg-brand' : 'border border-edge bg-raised'} disabled:opacity-50`}
+      className="-my-2 flex h-12 w-14 shrink-0 items-center rounded-full disabled:opacity-50"
     >
-      <span className={`absolute top-1 h-6 w-6 rounded-full transition ${checked ? 'left-7 bg-brand-ink' : 'left-1 bg-ink'}`} />
+      {/* The switch is 32 px tall; a tap counts a little above and below it too */}
+      <span className={`relative block h-8 w-14 rounded-full border transition ${checked ? 'border-brand bg-brand' : 'border-edge bg-raised'}`}>
+        <span className={`absolute top-[3px] h-6 w-6 rounded-full transition ${checked ? 'left-[27px] bg-brand-ink' : 'left-[3px] bg-ink'}`} />
+      </span>
     </button>
   )
 }

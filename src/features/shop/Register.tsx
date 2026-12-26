@@ -155,7 +155,7 @@ export function Steps({
     <ol className="flex gap-1.5" aria-label={t('register.stepsLabel')}>
       {names.map((n, i) => {
         // min-w-0 and a second line if ever needed: five pills fit a 360px phone in every language
-        const look = `block min-w-0 flex-1 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
+        const look = `block w-full min-w-0 rounded-full px-1 py-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${i + 1 <= at ? 'bg-brand text-brand-ink' : 'bg-raised text-muted'} ${i + 1 === at ? 'ring-2 ring-link ring-offset-2 ring-offset-bg' : ''}`
         const text = (
           <>
             <span className="sr-only">{i + 1}. </span>
@@ -167,15 +167,18 @@ export function Steps({
             {linked && i + 1 !== at ? (
               <Link
                 to={paths[i]}
-                className={`${look} underline-offset-2 hover:underline`}
+                // The pill is small; what can be tapped is as tall as a finger
+                className="-my-3 flex min-h-12 min-w-0 flex-1 items-center underline-offset-2 hover:underline"
                 onClick={(e) => {
                   if (leaveWarning && !window.confirm(leaveWarning)) e.preventDefault()
                 }}
               >
-                {text}
+                <span className={look}>{text}</span>
               </Link>
             ) : (
-              <span className={look}>{text}</span>
+              <span className="flex min-w-0 flex-1 items-center">
+                <span className={look}>{text}</span>
+              </span>
             )}
           </li>
         )
@@ -989,11 +992,11 @@ export function DraftExits({ name }: { name: string }) {
   return (
     <p className="text-center text-sm text-muted">
       {t('register.draftExitsBefore', { name })}{' '}
-      <Link to="/shop/handover" className="text-link underline">
+      <Link to="/shop/handover" className="inline-flex min-h-12 items-center px-1.5 text-link underline">
         {t('register.draftExitsHandover')}
       </Link>{' '}
       {t('register.draftExitsOr')}{' '}
-      <Link to="/shop/close" className="text-bad underline">
+      <Link to="/shop/close" className="inline-flex min-h-12 items-center px-1.5 text-bad underline">
         {t('register.draftExitsClose')}
       </Link>
       {t('register.draftExitsAfter')}

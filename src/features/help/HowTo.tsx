@@ -67,7 +67,7 @@ export function HowToAnswers({ shop, from, onAsk }: { shop: Shop | null; from: s
             {found.length ? t('help.matchCount', { count: found.length }) : t('help.noMatch', { query: query.trim() })}
           </p>
           {found.length === 0 ? (
-            <button type="button" className="min-h-11 self-start text-link underline" onClick={() => onAsk(query.trim())}>
+            <button type="button" className="min-h-12 self-start text-link underline" onClick={() => onAsk(query.trim())}>
               {t('help.askThisInstead')}
             </button>
           ) : (
@@ -135,7 +135,7 @@ function Answers({ items, shop, open = false }: { items: readonly HowTo[]; shop:
               <Link
                 to={targetOf(h, role)}
                 aria-label={t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
-                className="inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
+                className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
               >
                 {t('help.takeMeThere')}
               </Link>

@@ -51,10 +51,10 @@ export function SharePage() {
             <span className="font-semibold">{t('share.suspendedTitle')}</span>
             <span>{t('share.suspendedBody')}</span>
             <span className="flex flex-wrap gap-x-4">
-              <Link to="/" className="inline-flex min-h-11 items-center font-medium underline">
+              <Link to="/" className="inline-flex min-h-12 items-center font-medium underline">
                 {t('share.suspendedHome')}
               </Link>
-              <Link to={writeToUs} className="inline-flex min-h-11 items-center font-medium underline">
+              <Link to={writeToUs} className="inline-flex min-h-12 items-center font-medium underline">
                 {t('share.writeToUs')}
               </Link>
             </span>
@@ -184,7 +184,7 @@ function WhatCustomersSee() {
           {t('share.paused', { time: dateTimeIst(until!) })}{' '}
           {can(shop.myRole).pause && (
             // A full-size tap target (44 px), not a line of small text
-            <Link to="/salon/day" className="inline-flex min-h-11 items-center font-medium underline">
+            <Link to="/salon/day" className="inline-flex min-h-12 items-center font-medium underline">
               {t('share.resumeLink')}
             </Link>
           )}
@@ -222,7 +222,7 @@ function NotBookable() {
         {can(shop.myRole).editSetup ? (
           <>
             <span>{t('share.notReadyShareAnyway')}</span>
-            <Link to={fix.to} className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-warn/60 px-4 font-medium">
+            <Link to={fix.to} className="inline-flex min-h-12 items-center justify-center self-start rounded-xl border border-warn/60 px-4 font-medium">
               {t(fix.button)}
             </Link>
           </>

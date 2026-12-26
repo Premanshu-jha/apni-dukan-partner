@@ -105,7 +105,7 @@ export function ApprovalBar() {
   const shop = useShop()
   if (shop.status !== 'PENDING_VISIT') return null
   return (
-    <section aria-label={t('app.approvalWaiting')} className="flex min-h-10 flex-wrap items-center justify-center gap-x-2 border-b border-warn/60 bg-warn/15 px-4 py-1 text-center text-[0.9375rem] font-semibold text-warn">
+    <section aria-label={t('app.approvalWaiting')} className="flex min-h-12 flex-wrap items-center justify-center gap-x-2 border-b border-warn/60 bg-warn/15 px-4 py-1 text-center text-[0.9375rem] font-semibold text-warn">
       <LineIcon name="clock" size={20} />
       <p>{t('app.approvalWaiting')}</p>
       {shop.type === 'KIRANA' && <p className="w-full text-sm font-normal text-ink">{t('app.approvalBodyKirana', { name: shop.name })}</p>}
@@ -158,7 +158,7 @@ function LanguageOffer() {
         <p className="text-xs text-muted">{t('language.hint')}</p>
         <button
           type="button"
-          className="min-h-11 shrink-0 px-2 text-sm text-link underline"
+          className="min-h-12 shrink-0 px-2 text-sm text-link underline"
           onClick={() => {
             void setLanguage(shown).then((ok) => ok && announceLanguageChosen())
             setOpen(false)

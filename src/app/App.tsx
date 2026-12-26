@@ -98,13 +98,13 @@ function NotFound() {
         title={t('app.notFoundTitle')}
         action={
           <div className="flex flex-col items-center gap-3">
-            <Link to="/" className="inline-flex min-h-11 items-center text-link underline">
+            <Link to="/" className="inline-flex min-h-12 items-center text-link underline">
               {/* Off: the salon app's words ("Go to today"); on, "/" may be the counter */}
               {t(kiranaOn() ? 'app.notFoundStartLink' : 'app.notFoundLink')}
             </Link>
             <Link
               to={helpHref({ write: true, about: t('help.topicNotFound'), text: t('help.notFoundText', { path }) })}
-              className="inline-flex min-h-11 items-center text-sm text-link underline"
+              className="inline-flex min-h-12 items-center text-sm text-link underline"
             >
               {t('help.notFoundLink')}
             </Link>

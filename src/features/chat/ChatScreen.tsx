@@ -245,7 +245,7 @@ export function ChatScreen() {
         {draft.topic && (
           <Mine
             foot={
-              <button type="button" onClick={() => change({ topic: null })} className="min-h-11 px-2 text-sm font-semibold text-link">
+              <button type="button" onClick={() => change({ topic: null })} className="min-h-12 px-2 text-sm font-semibold text-link">
                 {t('chat.change')}
               </button>
             }
@@ -262,7 +262,7 @@ export function ChatScreen() {
               toBottom()
               setBelow(false)
             }}
-            className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full border border-brand bg-raised px-4 text-sm font-semibold text-link shadow-bar"
+            className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-full border border-brand bg-raised px-4 text-sm font-semibold text-link shadow-bar"
           >
             {t('chat.newReply')} ↓
           </button>
@@ -389,7 +389,7 @@ function RepliesLine() {
       <Button
         variant="secondary"
         busy={busy}
-        className="min-h-11"
+        className="min-h-12"
         onClick={async () => {
           setBusy(true)
           setError(null)

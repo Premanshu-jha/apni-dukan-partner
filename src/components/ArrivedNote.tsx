@@ -55,16 +55,16 @@ export function ArrivedNote({ helpFrom }: { helpFrom?: string } = {}) {
       </p>
       <div className="mt-1 flex flex-wrap gap-x-4">
         {note.plan && (
-          <Link to="/subscription" className="inline-flex min-h-11 items-center text-link underline">
+          <Link to="/subscription" className="inline-flex min-h-12 items-center text-link underline">
             {t('customers.seePlans')}
           </Link>
         )}
         {note.refused && (
-          <Link to={helpHref({ from: helpFrom ?? location.pathname + location.search })} className="inline-flex min-h-11 items-center text-link underline">
+          <Link to={helpHref({ from: helpFrom ?? location.pathname + location.search })} className="inline-flex min-h-12 items-center text-link underline">
             {t('help.button')}
           </Link>
         )}
-        <button type="button" className="min-h-11 text-link underline" onClick={() => setOpen(false)}>
+        <button type="button" className="min-h-12 text-link underline" onClick={() => setOpen(false)}>
           {t('common.close')}
         </button>
       </div>

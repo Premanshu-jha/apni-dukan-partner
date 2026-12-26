@@ -164,3 +164,56 @@ test.describe('the arrow does what the phone\'s Back does', () => {
     await expect(again).toHaveCount(0)
   })
 })
+
+/** Buttons and links that stand alone and are less than 48 px tall or wide; a link inside a sentence is part of its text. */
+const small = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button, a[href], summary')]
+      .filter((e) => {
+        const r = e.getBoundingClientRect()
+        if (r.width < 2 || r.height < 2 || e.closest('.sr-only, [aria-hidden=true], [role=application]') || getComputedStyle(e).visibility === 'hidden') return false
+        const inText = getComputedStyle(e).display === 'inline' && [...e.parentElement!.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim().length > 1)
+        return !inText && (r.height < 47.5 || r.width < 47.5)
+      })
+      .map((e) => `${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`),
+  )
+
+test('48 px to tap: every button and link that stands alone, on the screens she uses most', async ({ page, context, api }) => {
+  await live(context, api)
+  await page.setViewportSize({ width: 360, height: 740 })
+  lost(api, 'Kiran', 5)
+  const found: Record<string, string[]> = {}
+  const look = async (path: string) => {
+    await page.goto(path)
+    await expect(page.getByRole('main')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toHaveCount(0)
+    await page.waitForTimeout(400)
+    const them = await small(page)
+    if (them.length) found[path] = them
+  }
+  for (const path of ['/salon/day', '/salon/bookings', '/setup', '/more', '/setup/services', '/setup/staff', '/setup/page', '/setup/page/work', '/setup/page/good-to-know', '/setup/page/stand-for', '/setup/number', '/setup/kind', '/salon/share', '/salon/google', '/notifications', '/salon/walk-in', '/help']) await look(path)
+  api.shop = MockApi.shopOf({ status: 'PENDING_VISIT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+  await look('/salon/day')
+  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
+  for (const path of ['/register', '/register/salon', '/register/services', '/register/hours', '/register/review']) await look(path)
+  expect(found).toEqual({})
+})
+
+test('"Woman" under her name: the way to take it off stands in You, also without the message, and only while it is shown', async ({ page, context, api }) => {
+  await signedIn(context, api)
+  await languageKept(context)
+  api.approvedSalon('BARBER')
+  await page.goto('/more')
+  const row = page.getByRole('link', { name: 'Customers see “Woman” under your name' })
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(row).toHaveCount(0)
+  api.page.me = api.myStaffId
+  api.page.women.ids = [api.myStaffId!]
+  await page.reload()
+  await row.click()
+  await page.getByRole('button', { name: 'Take it off' }).click()
+  await expect(page.getByText("Customers don't see it.")).toBeVisible()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(row).toHaveCount(0)
+})

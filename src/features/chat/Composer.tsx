@@ -244,7 +244,7 @@ export function Composer({ userId, box, onSent }: {
           <span>{t('chat.voiceDeleted')}</span>
           <button
             type="button"
-            className="min-h-11 px-3 font-semibold text-link underline"
+            className="min-h-12 px-3 font-semibold text-link underline"
             onClick={() => {
               setVoice(undo)
               setUndo(null)

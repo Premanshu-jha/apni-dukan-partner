@@ -169,7 +169,7 @@ function SalonState({ cards }: { cards: SalonCards }) {
       {paused && (
         <Banner tone="warn" live={false}>
           {t('share.paused', { time: dateTimeIst(until!) })}{' '}
-          <Link to="/salon/day" className="inline-flex min-h-11 items-center font-medium underline">
+          <Link to="/salon/day" className="inline-flex min-h-12 items-center font-medium underline">
             {t('share.resumeLink')}
           </Link>
         </Banner>
