@@ -30,7 +30,6 @@ export function Button({
   disabled,
   ref,
   keepFocus = false,
-  waiting = false,
   missing,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -38,8 +37,6 @@ export function Button({
   busy?: boolean
   ref?: Ref<HTMLButtonElement>
   keepFocus?: boolean
-  /** Waits for a step first (a plan to pick): looks off at full contrast (no fading), stays focusable (aria-disabled), a tap does nothing */
-  waiting?: boolean
   /**
    * The id of what is still to be filled in or picked first; null or left out: nothing. Never a dead grey button: it stays
    * orange, and a tap marks that very place, moves the focus to it and says so (useMissing).
@@ -51,7 +48,6 @@ export function Button({
   // button), are only blocked. Other buttons are disabled while busy, as before, unless they keep focus (keepFocus:
   // aria-disabled instead, so focus stays on the button when the call fails)
   const held = busy && (variant === 'primary' || keepFocus)
-  const blocked = held || waiting
   const button = (
     <button
       ref={ref}
@@ -59,9 +55,9 @@ export function Button({
       {...rest}
       disabled={disabled || (busy && !held)}
       aria-busy={busy || rest['aria-busy'] || undefined}
-      aria-disabled={blocked || rest['aria-disabled'] || undefined}
-      onClick={blocked ? (e) => e.preventDefault() : missing ? ask.show : rest.onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 ${waiting ? 'cursor-not-allowed border border-line bg-raised font-semibold text-muted' : `aria-disabled:cursor-progress ${variants[variant]}`} ${className}`}
+      aria-disabled={held || rest['aria-disabled'] || undefined}
+      onClick={held ? (e) => e.preventDefault() : missing ? ask.show : rest.onClick}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
     >
       {busy && <Spinner small />}
       {children}
@@ -487,7 +483,7 @@ export function Page({
             <h1
               ref={heading}
               tabIndex={-1}
-              className={`min-w-0 flex-1 truncate font-display text-lg font-semibold focus:outline-none ${back ? '' : 'px-2'}`}
+              className={`page-title min-w-0 flex-1 font-display text-lg font-semibold focus:outline-none ${back ? '' : 'px-2'}`}
             >
               {title}
             </h1>
