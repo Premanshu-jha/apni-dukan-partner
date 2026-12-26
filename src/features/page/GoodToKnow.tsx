@@ -152,7 +152,9 @@ function Hidden({ page: p, onReply }: { page: PageView; onReply: () => void }) {
         </span>
         <div className="min-w-0">
           <p className="font-semibold text-warn">{t('page.womenHidden')}</p>
-          <p className="mt-0.5 leading-snug">{t('page.womenHiddenWhy')}</p>
+          <p className="mt-0.5 leading-snug">
+            {t('page.womenHiddenWhy')} {t('page.lookSoon')}
+          </p>
         </div>
       </div>
       {reply ? (
@@ -253,6 +255,7 @@ function WhoSheet({ start, known, onClose, onDone }: { start: string[]; known: s
             {t('page.saidYes')}
           </Tick>
         )}
+        {picked.length > 0 && <p className="text-[0.9375rem] leading-snug text-muted">{t('page.changesMind')}</p>}
         {(picked.length > 0 || start.length > 0) && (
           <Button
             onClick={() => {

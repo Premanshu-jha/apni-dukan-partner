@@ -14,5 +14,8 @@
   "branchOf": "{count} ब्रांच",
   "services": "सर्विस",
   "openingHours": "खुलने का समय",
-  "closed": "बंद"
+  "closed": "बंद",
+  "photosOf": "{salon} की फ़ोटो",
+  "photoOutside": "{total} में से फ़ोटो {n}, बाहर की",
+  "photoInside": "{total} में से फ़ोटो {n}, अंदर की"
 }

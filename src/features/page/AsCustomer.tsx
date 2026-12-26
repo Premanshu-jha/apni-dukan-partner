@@ -17,6 +17,7 @@ import { TAG_LABELS } from '../ratings/Ratings'
 import { groupText } from '../setup/priceGroupWords'
 import { CATEGORY_WORD } from '../shop/SalonKind'
 import { useToHub } from './parts'
+import { PhotoBlock, photosOf } from './PhotoBlock'
 import { saysText, TICK_WORD } from './words'
 
 /** As in the customer app: this many services and work photos, then "See all". */
@@ -73,7 +74,6 @@ const Title = ({ children }: { children: ReactNode }) => <h2 className="font-dis
 
 function Salon({ page: { salon: s, services }, onTap }: { page: SalonAsCustomer; onTap: () => void }) {
   const t = useT()
-  const photos = [s.photoUrl, ...s.insidePhotoUrls].filter((x): x is string => Boolean(x))
   const known = s.knownFor
   // What it is known for first, then its own order (as the customer app sorts them)
   const place = (id: string) => (known.some((k) => k.serviceId === id) ? known.findIndex((k) => k.serviceId === id) : known.length)
@@ -92,15 +92,8 @@ function Salon({ page: { salon: s, services }, onTap }: { page: SalonAsCustomer;
   )
   return (
     <>
-      <div className="relative -mx-4 h-52">
-        {photos[0] ? (
-          <button type="button" aria-label={s.name} onClick={onTap} className="block h-full w-full">
-            <img src={photos[0]} alt="" className="h-full w-full object-cover object-[50%_30%]" />
-          </button>
-        ) : (
-          <FaceOf name={s.name} url={null} className="h-full w-full text-5xl" />
-        )}
-        {photos.length > 1 && <span className="absolute right-3 bottom-3 rounded-full bg-scrim/80 px-2.5 py-1 text-sm font-semibold text-white">1 / {photos.length}</span>}
+      <div className="-mx-4">
+        <PhotoBlock photos={photosOf(s)} name={s.name} onOpen={onTap} />
       </div>
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-[1.375rem] leading-tight font-bold break-words">{s.name}</h2>

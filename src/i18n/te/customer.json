@@ -14,5 +14,8 @@
   "branchOf": "{count} బ్రాంచ్‌లు",
   "services": "సర్వీస్‌లు",
   "openingHours": "తెరిచి ఉండే టైమ్",
-  "closed": "మూసి ఉంటుంది"
+  "closed": "మూసి ఉంటుంది",
+  "photosOf": "{salon} ఫోటోలు",
+  "photoOutside": "{total} ఫోటోల్లో {n}వది, బయట",
+  "photoInside": "{total} ఫోటోల్లో {n}వది, లోపల"
 }

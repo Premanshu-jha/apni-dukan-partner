@@ -14,5 +14,8 @@
   "branchOf": "{count} ಬ್ರ್ಯಾಂಚ್‌ಗಳು",
   "services": "ಸೇವೆಗಳು",
   "openingHours": "ತೆರೆದಿರುವ ಸಮಯ",
-  "closed": "ಮುಚ್ಚಿದೆ"
+  "closed": "ಮುಚ್ಚಿದೆ",
+  "photosOf": "{salon} ಫೋಟೋಗಳು",
+  "photoOutside": "{total} ಫೋಟೋಗಳಲ್ಲಿ {n}ನೇದು, ಹೊರಗೆ",
+  "photoInside": "{total} ಫೋಟೋಗಳಲ್ಲಿ {n}ನೇದು, ಒಳಗೆ"
 }

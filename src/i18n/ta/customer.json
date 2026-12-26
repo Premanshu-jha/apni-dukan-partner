@@ -14,5 +14,8 @@
   "branchOf": "{count} கிளைகள்",
   "services": "சர்வீஸ்கள்",
   "openingHours": "திறந்திருக்கும் நேரம்",
-  "closed": "மூடியிருக்கும்"
+  "closed": "மூடியிருக்கும்",
+  "photosOf": "{salon} ஃபோட்டோக்கள்",
+  "photoOutside": "{total} ஃபோட்டோக்களில் {n}, வெளியே",
+  "photoInside": "{total} ஃபோட்டோக்களில் {n}, உள்ளே"
 }

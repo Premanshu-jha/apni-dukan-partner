@@ -226,6 +226,7 @@ test.describe('good to know, and women staff', () => {
     const who = page.getByRole('dialog', { name: 'Who is it?' })
     await expect(who.getByRole('button', { name: 'Done' })).toHaveCount(0)
     await who.getByRole('button', { name: 'Lakshmi' }).click()
+    await expect(who.getByText('If she changes her mind, take it off.')).toBeVisible()
     await who.getByRole('button', { name: 'Done' }).click()
     await expect(who.getByRole('alert')).toContainText('Tick this first.')
     await expect(who.getByRole('checkbox')).toBeFocused()
@@ -254,7 +255,7 @@ test.describe('good to know, and women staff', () => {
     await expect(row(page, 'Good to know')).toContainText('Women staff: Hidden while we check.')
     await row(page, 'Good to know').click()
     await expect(page.getByRole('switch', { name: 'Women staff' })).toBeDisabled()
-    await expect(page.getByText('A customer told us no woman was available to serve her.')).toBeVisible()
+    await expect(page.getByText("A customer told us no woman was available to serve her. We'll look within one working day.")).toBeVisible()
     await page.getByRole('button', { name: 'Reply' }).click()
     const sheet = page.getByRole('dialog', { name: 'Reply' })
     const words = sheet.getByLabel('Your answer')
@@ -499,11 +500,18 @@ test.describe('see it as a customer', () => {
     Object.assign(api.page, { readyLine: 'ready2', knownFor: ['v2'], ticks: ['AC'], landmark: 'Opposite the water tank' })
     api.page.women.ids = ['st1']
     api.page.who = 'EVERYBODY'
+    api.insidePhotoIds = ['i1', 'i2', 'i3']
     api.page.photos = work(8, (i) => (i === 7 ? { state: 'HIDDEN', hiddenFor: 'PERSON' } : {}))
     await page.goto(P)
     await page.getByRole('link', { name: 'See it as a customer' }).click()
     await expect(page.getByRole('heading', { name: 'This is what customers see' })).toBeFocused()
     const main = page.getByRole('main')
+    // All the photos at once, as in the customer app: one block 240 px high, the outside one first
+    const block = main.getByRole('group', { name: /^Photos of / })
+    await expect(block.getByRole('button')).toHaveCount(4)
+    await expect(block.getByRole('button').first()).toHaveAccessibleName('Photo 1 of 4, outside')
+    expect((await block.boundingBox())!.height).toBe(240)
+    await expect(main.getByText('1 / 4')).toHaveCount(0)
     await expect(main.getByText('The salon says')).toBeVisible()
     await expect(main.getByText('We tell you the price before we begin.')).toBeVisible()
     await expect(main.getByText('Opposite the water tank')).toBeVisible()

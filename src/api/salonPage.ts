@@ -66,6 +66,9 @@ export interface SalonAsCustomer {
     pincode: string
     photoUrl: string | null
     insidePhotoUrls: string[]
+    /** Their copies 640 px wide; none (yet): the big one is shown */
+    photoSmallUrl?: string | null
+    insidePhotoSmallUrls?: (string | null)[] | null
     category: SalonCategory | null
     brand: { name: string; branchName: string; branches: number } | null
     rating: { count: number; average: number | null; tags: { tag: string; label: string; count: number }[] } | null

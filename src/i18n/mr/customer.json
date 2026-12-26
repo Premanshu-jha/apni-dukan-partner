@@ -14,5 +14,8 @@
   "branchOf": "{count} शाखा",
   "services": "सर्व्हिसेस",
   "openingHours": "उघडण्याच्या वेळा",
-  "closed": "बंद"
+  "closed": "बंद",
+  "photosOf": "{salon} चे फोटो",
+  "photoOutside": "{total} पैकी फोटो {n}, बाहेरचा",
+  "photoInside": "{total} पैकी फोटो {n}, आतला"
 }

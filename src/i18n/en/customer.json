@@ -14,5 +14,8 @@
   "branchOf": "{count} branches",
   "services": "Services",
   "openingHours": "Opening hours",
-  "closed": "Closed"
+  "closed": "Closed",
+  "photosOf": "Photos of {salon}",
+  "photoOutside": "Photo {n} of {total}, outside",
+  "photoInside": "Photo {n} of {total}, inside"
 }

@@ -194,6 +194,7 @@ export class SalonPageMock {
       salon: {
         id: s.id, name: s.name, addressLine: s.addressLine, area: s.area, city: s.city, pincode: s.pincode,
         photoUrl: this.url(s.shopPhotoFileId as string | null), insidePhotoUrls: this.w.inside().slice(0, 3).map((x) => this.url(x)),
+        photoSmallUrl: null, insidePhotoSmallUrls: this.w.inside().slice(0, 3).map(() => null),
         category: s.category ?? null, brand: null, rating: { count: 0, average: null, tags: [] }, hours: this.w.hours(), closedDates: [],
         priceGroup: this.w.group() ?? null, publicPhone: this.numberView().shown ? this.numberView().number : null, landmark: this.landmark,
         says: words ? { readyLine: null, ownWords: words } : this.readyLine ? { readyLine: this.readyLine, ownWords: null } : null,
