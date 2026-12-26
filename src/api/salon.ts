@@ -485,8 +485,9 @@ export function useUpcoming() {
     },
     getNextPageParam: (last: UpcomingPage, all: UpcomingPage[]) =>
       all.length >= UPCOMING_MAX_PAGES ? undefined : (last.next ?? undefined),
-    // Kept fresh by the deltas below, not by reloading every page
+    // Kept fresh by the deltas below, not by reloading every page; the internet back: only when it was never read
     refetchOnWindowFocus: false,
+    refetchOnReconnect: (q) => q.state.data === undefined,
   })
   // The load's pages all came (TanStack updates the data once, after the last page): its seq is the one to go on from
   useEffect(() => {
@@ -548,6 +549,7 @@ export function useUpcomingPoll(enabled: boolean) {
     staleTime: 60_000,
     refetchInterval: 60_000,
     refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
     retry: false,
   })
 }

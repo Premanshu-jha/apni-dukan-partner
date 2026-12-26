@@ -59,8 +59,10 @@ const queryClient: QueryClient = new QueryClient({
       retryDelay,
       refetchOnWindowFocus: true,
       // Try even when the phone says it is offline: a failed try shows "you're offline" (and the board keeps what
-      // it had, with a note), instead of waiting silently with old data or a spinner that never ends.
+      // it had, with a note), instead of waiting silently with old data or a spinner that never ends. The library then
+      // no longer reads again by itself when the internet is back: it must here. Only what is on the screen and not fresh, each once.
       networkMode: 'always',
+      refetchOnReconnect: true,
     },
     mutations: { networkMode: 'always' },
   },
