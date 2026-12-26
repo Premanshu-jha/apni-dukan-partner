@@ -20,6 +20,8 @@ import { WaitingFoot, WaitingForVisit } from '../shop/Home'
 import { ApprovedCard, useApprovedNews } from '../share/ApprovedCard'
 import { LevelsGone, PriceQuestions } from '../setup/PriceGroup'
 import { usePriceGroup } from '../../api/priceGroup'
+import { usePublicNumber } from '../../api/publicNumber'
+import { NumberCard, numberNews } from '../number/NumberCard'
 import { CompleteSalonRow } from '../shop/SalonComplete'
 import { useSubscriptionNews } from '../subscription/SubscriptionBanner'
 import { shopAsk } from '../shop/TeamReasons'
@@ -156,6 +158,8 @@ export function Today() {
   const [approvedNews, approvedTold] = useApprovedNews()
   const subscription = useSubscriptionNews()
   const leaveWaiting = useLeaveWaiting()
+  const number = usePublicNumber(owner && shop.type === 'SALON' && !suspended)
+  const numberSays = numberNews(number.data, shop.status === 'APPROVED')
   const [alertsOff, setAlertsOff] = useState(false)
   const [checklist, setChecklist] = useState<ChecklistState>('loading')
   const setupCard = shop.myRole !== 'BARBER'
@@ -166,12 +170,14 @@ export function Today() {
   // The language offer open: the guide's cards and what isn't pressing wait for its answer
   const guide = !languageOffer
   const news = newsNow({
+    numberOff: live && numberSays === 'off',
     subscription: live && subscription !== null,
     price: Boolean(group.data?.suggestions.length),
     approved: guide && approvedNews,
     setup: guide && setupCard && owner && !waiting && checklist === 'needed',
     fix: fixAsked,
     leave: leaveWaiting > 0,
+    number: live && numberSays === 'ask',
     levels: guide && Boolean(group.data?.levelsGone),
     recheck: recheck && !fixAsked,
     tips: guide && !tipsAsked && !tipsSeen && live && !tipsWait,
@@ -179,7 +185,7 @@ export function Today() {
   })
   const priceAsked = news === 'price'
   // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
-  const asks = priceAsked || news === 'approved' || (waiting && alertsOff)
+  const asks = priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || (waiting && (alertsOff || numberSays === 'ask'))
   const showTips = tipsAsked || news === 'tips'
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
@@ -279,9 +285,21 @@ export function Today() {
           </Link>
         </div>
       )}
-      {waiting && <WaitingForVisit onAlertsOff={setAlertsOff} steps={setupCard && !languageOffer && <SetupChecklist brief onState={setChecklist} />} />}
+      {waiting && (
+        <WaitingForVisit
+          onAlertsOff={setAlertsOff}
+          steps={
+            <>
+              {/* Sent before the question was there: without it nobody could book once the salon is live */}
+              {numberSays === 'ask' && <NumberCard view={number.data!} quiet={alertsOff} />}
+              {setupCard && !languageOffer && <SetupChecklist brief onState={setChecklist} />}
+            </>
+          }
+        />
+      )}
       {/* The one piece of news */}
       {(news === 'price' || group.data) && <PriceQuestions view={group.data} hidden={news !== 'price'} />}
+      {(news === 'numberOff' || news === 'number') && <NumberCard view={number.data!} />}
       {news === 'approved' && <ApprovedCard onDone={approvedTold} />}
       {news === 'levels' && group.data && <LevelsGone view={group.data} />}
       {news === 'subscription' && subscription}

@@ -15,6 +15,8 @@ export function stepLink(s: Step): string | null {
       return '/setup/hours'
     case 'notifications':
       return null
+    case 'page':
+      return '/setup/page'
     case 'team':
       return '/setup/staff'
     case 'share':

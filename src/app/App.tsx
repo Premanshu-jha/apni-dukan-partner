@@ -37,6 +37,14 @@ import { SalonDocumentPage } from '../features/shop/SalonDocument'
 import { RegistrationPage } from '../features/shop/RegistrationPage'
 import { SalonKindPage } from '../features/shop/SalonKind'
 import { OwnLinePage } from '../features/setup/OwnLine'
+import { AsCustomerPage } from '../features/page/AsCustomer'
+import { FindUsPage } from '../features/page/FindUs'
+import { GoodToKnowPage } from '../features/page/GoodToKnow'
+import { KnownForPage } from '../features/page/KnownFor'
+import { PageHub } from '../features/page/PageHub'
+import { StandForPage } from '../features/page/StandFor'
+import { WorkPage } from '../features/page/Work'
+import { NumberPage } from '../features/number/NumberPage'
 import { CompleteSalonPage } from '../features/shop/SalonComplete'
 import { AddressRequestPage } from '../features/shop/AddressRequest'
 import { EditGate } from '../features/shop/EditGate'
@@ -227,8 +235,24 @@ export function App() {
                 <Route element={<KindOnly kind="SALON" />}>
                   <Route path="/setup/kind" element={<SalonKindPage edit />} />
                   <Route path="/setup/complete" element={<CompleteSalonPage />} />
+                  {/* "Your salon's page" and the number customers can call: from sign-up on, no code needed */}
+                  <Route path="/setup/number" element={<NumberPage />} />
+                  <Route path="/setup/page" element={<PageHub />} />
+                  <Route path="/setup/page/stand-for" element={<StandForPage />} />
+                  <Route path="/setup/page/known-for" element={<KnownForPage />} />
+                  <Route path="/setup/page/good-to-know" element={<GoodToKnowPage />} />
+                  <Route path="/setup/page/work" element={<WorkPage />} />
+                  <Route path="/setup/page/find-us" element={<FindUsPage />} />
                   {/* The business registration: no code needed */}
                   <Route path="/setup/registration" element={<RegistrationPage />} />
+                </Route>
+              </Route>
+            </Route>
+            {/* The salon's page as a customer sees it: a frame of its own, nothing of ours above it */}
+            <Route element={<Bare />}>
+              <Route element={<RoleOnly roles={['OWNER']} />}>
+                <Route element={<KindOnly kind="SALON" />}>
+                  <Route path="/setup/page/as-customer" element={<AsCustomerPage />} />
                 </Route>
               </Route>
             </Route>

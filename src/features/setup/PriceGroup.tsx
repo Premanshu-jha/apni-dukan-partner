@@ -373,7 +373,7 @@ export function LevelsGone({ view }: { view: PriceGroupView }) {
     }
   }
   return (
-    <section aria-labelledby="levels-gone" className="ticket flex flex-col gap-2 rounded-3xl p-4">
+    <section aria-labelledby="levels-gone" className="ticket flex flex-col gap-2 rounded-3xl px-4 py-3">
       <div className="flex items-start gap-2">
         <h2 id="levels-gone" className="min-w-0 flex-1 font-display text-[1.375rem] leading-snug font-bold">
           {t('group.levelsGone')}

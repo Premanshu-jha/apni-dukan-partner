@@ -217,6 +217,8 @@ function stepText(s: Step): string {
       return s.barber && !s.done ? t('day.setupBarberHoursNamed', { name: s.barber.name }) : t('day.setupBarberHours')
     case 'notifications':
       return t('day.setupNotifications')
+    case 'page':
+      return t('sign.tellCustomers')
     case 'team':
       return t('day.setupTeam')
     case 'share':
@@ -280,6 +282,8 @@ function NextButtons({
           {t('profile.turnOn')}
         </Button>
       )
+    case 'page':
+      return <Link to="/setup/page" state={state} className={primary}>{t('page.open')}</Link>
     case 'team':
       return (
         <>

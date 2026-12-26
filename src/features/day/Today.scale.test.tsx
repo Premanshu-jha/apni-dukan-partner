@@ -25,6 +25,7 @@ vi.mock('../../api/shop', async (orig) => ({
 }))
 // The price group and our team's question have their own tests (setup/priceGroup.test.ts, e2e/price-group.spec.ts)
 vi.mock('../../api/priceGroup', async (orig) => ({ ...(await orig<typeof import('../../api/priceGroup')>()), usePriceGroup: () => ({ data: undefined }) }))
+vi.mock('../../api/publicNumber', () => ({ usePublicNumber: () => ({ data: null }) }))
 vi.mock('../setup/PriceGroup', () => ({ PriceQuestions: () => null, LevelsGone: () => null }))
 vi.mock('./status', async (orig) => {
   const real = await orig<typeof import('./status')>()

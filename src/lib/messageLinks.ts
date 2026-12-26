@@ -20,6 +20,8 @@ export const MESSAGE_SCREENS: readonly string[] = [
   '/setup',
   '/setup/document',
   '/setup/address',
+  // What became of a work photo, own words, women staff or a landline (backend PageVerdicts.PAGE)
+  '/setup/page',
   '/register/photos',
   '/handover',
   '/invites',

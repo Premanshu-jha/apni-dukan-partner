@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   servicesFail: false,
   refetch: vi.fn(),
   paying: false,
+  page: null as unknown,
+  number: null as unknown,
 }))
 
 vi.mock('../../api/salon', async (orig) => {
@@ -60,6 +62,8 @@ vi.mock('../profile/Notifications', async (orig) => {
     NotificationsPrompt: () => <p>Notifications prompt</p>,
   }
 })
+vi.mock('../../api/salonPage', async (orig) => ({ ...(await orig<typeof import('../../api/salonPage')>()), useSalonPage: () => ({ data: state.page, isPending: false, isError: false }) }))
+vi.mock('../../api/publicNumber', async (orig) => ({ ...(await orig<typeof import('../../api/publicNumber')>()), usePublicNumber: () => ({ data: state.number, isPending: false }) }))
 vi.mock('../notifications/Bell', () => ({ Bell: () => null }))
 vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
@@ -126,6 +130,8 @@ beforeEach(() => {
   state.servicesFail = false
   state.refetch.mockReset()
   state.paying = false
+  state.page = null
+  state.number = null
   useLanguageOffer.setState({ open: false })
   useSession.setState({ status: 'signedIn', user: { id: 'u1', phone: '9000000001', name: 'Kumar' } as unknown as User })
 })

@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { offerKeys, offersApi } from '../../api/offers'
 import { pushSupported } from '../../api/push'
 import { dayApi, salonKeys, useSalonHours, useServices, useStaff } from '../../api/salon'
+import { pageStarted, useSalonPage } from '../../api/salonPage'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
 import { storage } from '../../lib/storage'
 import { useSession } from '../../store/session'
@@ -49,6 +50,9 @@ export function useSetupState() {
   const askOffers = owner && live
   const offers = useQuery({ queryKey: offerKeys.list, queryFn: offersApi.list, enabled: askOffers, staleTime: STALE })
 
+  const askPage = owner && extras && shop.type === 'SALON'
+  const page = useSalonPage(askPage)
+
   const pushStep = pushSupported()
   const phoneSaidNotNow = storage.get(DISMISSED) === '1'
   const skips = phoneSaidNotNow && !pushBack && !savedSkips.includes('notifications') ? [...savedSkips, 'notifications'] : savedSkips
@@ -60,7 +64,8 @@ export function useSetupState() {
     !hours.data ||
     (pushStep && pushOn === null) ||
     (askTeam && (members.isPending || invites.isPending)) ||
-    (askOffers && offers.isPending)
+    (askOffers && offers.isPending) ||
+    (askPage && page.isPending)
   // A setup list that couldn't be read: no card (the Salon tab says so), and nothing waits on it
   const failed = [services, staff, hours].some((q) => q.isError && q.data === undefined)
   const facts =
@@ -79,6 +84,7 @@ export function useSetupState() {
             : members.data && invites.data
               ? members.data.some((m) => m.role !== 'OWNER') || invites.data.length > 0
               : null,
+          pageStarted: page.data ? pageStarted(page.data) : null,
           anyOffer: offers.data ? offers.data.length > 0 : null,
           shared,
           skips,

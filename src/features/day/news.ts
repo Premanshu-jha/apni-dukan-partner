@@ -3,6 +3,8 @@
  * screen is for. Beside it only the booking alerts, while they are off (a missed booking costs money; missed news doesn't).
  */
 export const NEWS = [
+  /** No number customers can call: new online bookings are off */
+  'numberOff',
   /** Her salon can't be found or paid for: the subscription */
   'subscription',
   /** Our team asks whether a price is typed wrong */
@@ -15,6 +17,8 @@ export const NEWS = [
   'fix',
   /** A barber waits for an answer about leave */
   'leave',
+  /** Which number can customers call? (with the day bookings stop without one) */
+  'number',
   /** "Levels are gone" */
   'levels',
   /** Our team looks at new photos: nothing to do */

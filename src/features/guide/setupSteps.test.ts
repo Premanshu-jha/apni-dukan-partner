@@ -16,6 +16,7 @@ function facts(over: Partial<StepFacts> = {}): StepFacts {
     hours: open,
     pushOn: false,
     teamInvited: false,
+    pageStarted: null,
     anyOffer: false,
     shared: false,
     skips: [],
@@ -25,6 +26,17 @@ function facts(over: Partial<StepFacts> = {}): StepFacts {
 const ids = (f: StepFacts) => setupSteps(f).map((s) => s.id)
 
 describe('the "Get your salon ready" steps', () => {
+  it('"Tell customers about your salon": the owner\'s, also while waiting for the approval; skipped once it stays away; never in the way of a needed one', () => {
+    const f = facts({ status: 'PENDING_VISIT', pageStarted: false })
+    expect(nextStep(setupSteps(f))?.id).toBe('page')
+    expect(nextStep(setupSteps({ ...f, services: [] }))?.id).toBe('services')
+    expect(ids({ ...f, skips: ['page'] })).not.toContain('page')
+    expect(ids({ ...f, role: 'HELPER' })).not.toContain('page')
+    expect(ids({ ...f, status: 'SUSPENDED' })).not.toContain('page')
+    expect(ids({ ...f, pageStarted: null })).not.toContain('page')   // not known, or an older backend
+    expect(setupSteps({ ...f, pageStarted: true }).find((s) => s.id === 'page')?.done).toBe(true)
+  })
+
   it('a brand-new salon: every step, the first needed one next', () => {
     const steps = setupSteps(facts({ services: [], staff: [], hours: { version: null, days: [] } }))
     expect(steps.map((s) => s.id)).toEqual(['services', 'barbers', 'barberSetup', 'hours', 'notifications', 'team', 'share', 'offer'])
