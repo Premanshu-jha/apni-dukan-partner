@@ -954,6 +954,9 @@ Needs the backend's `feat/city-and-profile-2026-12` (fb6601a2) live first; goes 
 - **No number to call:** the whole cost is said (the list and online bookings), and how to have none.
 - **See it as a customer** has the customer app's block of all photos. **Women staff:** when we look at a complaint, and to take her off if she changes her mind.
 - **One switch** for our customers' app on Google Play.
+- **A booking whose customer chose a woman, given to somebody else** (`day/GiveChosenWoman.tsx`, `day/giveAway.ts`): women who are free then first; anybody else only after calling the customer and ticking "I asked, and the answer was yes" (`customerSaidYes`). 409 `ASK_CUSTOMER_FIRST` opens that step. Only who is free on the board is offered. From the bookings in the way of a break, a leave or a closed day each one opens itself, and the way back keeps what was chosen.
+- **Five messages that explain themselves** (`MESSAGE_NEWS` in `lib/messageLinks.ts`, copied in `public/sw.js`; `lib/useMessageNews.ts`): price asked, price settled, group moved, number off, brand changed. The screen reads the server again and says what the message was about. `takenBack` on the number: not asked for again.
+- **"Kids haircut" can't be what a work photo is of:** not offered, with the reason.
 - **The internet back:** what is on the screen is read again at once, each thing once (`refetchOnReconnect` is set by hand: with `networkMode: 'always'` the library leaves it off).
 
 ### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)

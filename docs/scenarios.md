@@ -1975,3 +1975,28 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | GM4 | Salon's place | No key, or Google refuses it | — | The same without Try again; "Google Maps" beside an address Google filled in | pin "Google refuses the key"; unit SalonMap | OK-tested |
 | GM5 | Check and send, You, Salon details | Only to look at | — | A fixed map; without one, that the place is set | register, team-and-account, salon-details; unit PinMap, SalonMap | OK-tested |
 | GM6 | Every map | A real key, on a phone | Maps JavaScript API | — | — | OK-untested: the customer repo's `docs/map-phone-test.md`, with `https://partner-app.clozest.in/*` (the Play Store app) and `https://partner.clozest.in/*` (the website) |
+
+## A chosen woman given to somebody else, five messages, kids' haircut — 2026-12-26 (backend `feat/city-and-profile-2026-12` e7fc0c5f; design P8, changes 1 item 9)
+
+`e2e/give-away.spec.ts` ("give"), `e2e/message-news.spec.ts` ("news"), `e2e/salon-page.spec.ts` ("page").
+
+| # | Journey | Scenario | API | What the screen shows | Tests | Verdict |
+|---|---|---|---|---|---|---|
+| CW1 | The booking | The customer chose a woman; another woman is free | `choseWoman`, column `woman`; POST …/reassign {staffId} | "Meena chose a woman.", the women first; one more tap gives it; Today says that she was told | give "women first"; unit giveAway | OK-tested |
+| CW2 | The booking | To a man | {staffId, customerSaidYes: true} | "Ask Meena first": Call, the tick, the message she will get, then Give. A yes for one isn't a yes for another | give "a man: call, tick, give" | OK-tested; a real dialler not |
+| CW3 | The booking | She says no, or doesn't answer | POST …/cancel | What is left to do; Back, Cancel booking. Another time is agreed on the call: the server has no call to move it for her | give "she says no" | OK-tested |
+| CW4 | The booking | INCONVENIENCE: she asks the customer about somebody who can't | — | Only who works and is free then, as the board has it; nobody: said, with Cancel | give "only who is free"; unit giveAway | OK-tested |
+| CW5 | The booking | "Woman" was hidden or taken off a moment ago | 409 ASK_CUSTOMER_FIRST | "Nothing was changed. Fatima needs Meena's yes now.", the step that asks | give "not shown as a woman" | OK-tested |
+| CW6 | The booking | No internet; sent but the answer lost | NETWORK; the same again is 200 | Said; the tick stays; the next tap counts once | give "no internet" | OK-tested |
+| CW7 | The booking | MANY AT ONCE: he got another booking, she moved or cancelled it, a colleague gave it away | 409 BARBER_BUSY, WRONG_STATUS | Back to who is free; the new time, choose again; that it was cancelled | give "two at once" | OK-tested; the moved time by the same code, untested |
+| CW8 | Break, leave, closed day | MORE THAN ONE PAGE: several such bookings in the way | GET …/blocks/conflicts; 409 BLOCK_CONFLICTS | Each opens itself, "chose a woman" beside it (only where the server says so: not in the 409's own list); a way back that keeps what was chosen | give "a leave with two" | OK-tested for a leave; closed day by the same link, untested |
+| CW9 | The booking | Older backend | no `choseWoman` | As before, without the new field | give "a backend from before" | OK-tested |
+| CW10 | The booking | 360 px, 130% text, long names | — | Nothing past an edge; Give comes into sight after the tick | give "te", "ta" | OK-tested |
+| NM1 | Messages | "Is this price right?" | SALON_PRICE_ASKED → /salon/day | The question before other news, except a customer outside; answered already: said | news "Is this price right" | OK-tested |
+| NM2 | Messages | Our team looked at what she told us, or closed a question about what customers paid | SALON_PRICE_SETTLED → /setup/services | Our answer with its reason, also when it was closed before; nothing more to do | news "our team looked" | OK-tested |
+| NM3 | Messages | The price group moved, or there is none any more | SALON_PRICE_GROUP_MOVED → /setup/services | Which it is now, read afresh | news "the group moved" | OK-tested |
+| NM4 | Messages, Today | Our team took the number off | SALON_NUMBER_OFF → /setup/number; `takenBack` | That it is off as she asked, what that costs, choose one any time; Today says only that bookings are off, and only while they are | news "our team took the number off" | OK-tested |
+| NM5 | Messages | The brand taken off, or not taken | SHOP_BRAND_CHANGED → /setup/kind | What customers see, no brand left in the form, Write to us | news "the brand is off" | OK-tested |
+| NM6 | Messages, push | INCONVENIENCE: what the phone kept is from before the message; no internet | `?news=` | Read again before it is shown; the number: Try again, never the old one | news "without internet", "a tap on the phone's own"; unit sw, messageLinks | OK-tested |
+| WP9 | Our work | A kids' haircut | — | Not among the services, and why | page "a kids haircut" | OK-tested; the server's own refusal waits for its code |
+| PG-F | Sign-up | "From" ticked beforehand | GET /salon/service-catalog `priceIsFrom` | Only as our service list says: Make-up, Bridal make-up and Mehendi, none of which counts for the price group | — | Read in ServiceCatalog.java; no test here |

@@ -216,7 +216,48 @@ By the developer, in all five languages; `number.stopped`, `stoppedLandline`, `s
 | `ui.placeSet` | Your place is set. Customers find you there. |
 | `ui.mapMovableAria` | Map: drag the pin to your salon's door, or use the arrow keys |
 
-The same event has other words in the notification (the server's) than on the card, in Telugu for one: "దొరకడం లేదు" there, "కనిపించడం లేదు" here. One of the two should win.
+## One word for "can't find": Lakshmi decides
+
+The same event has one word in the notification (the server's, `SALON_CANT_FIND.title`) and another in the app. One of the two should win, in all three places. The other four languages use the same word in both.
+
+| Where | Telugu now |
+|---|---|
+| Notification (server) | {who}‌కి మీ సెలూన్ **దొరకడం లేదు** |
+| Card on Today, `lost.title` | {name} కి మీ సెలూన్ **కనిపించడం లేదు**. |
+| Messages, `notifications.typeSALON_CANT_FIND` | ఒక కస్టమర్‌కి మీ సెలూన్ **కనిపించడం లేదు** |
+
+## Drafts still to check: a chosen woman given to somebody else, five messages, kids' haircut
+
+In all five languages. Telugu and Hindi of `lost.choseWoman`, `womenFirst`, `askFirst`, `askBefore`, `askedYes`, `ifNo`, `sheGets` and `told` are from the design (drafts too); the rest is the developer's. `lost.told` is what the customer reads: the same words as the server's `BOOKING_WOMAN_CHANGED.body`, without the time. The five titles in `notifications.*` show only for a message that came in English. `group.noneNow` uses the customer app's word for "All" (`list.tabAll`).
+
+| Key | English |
+|---|---|
+| `lost.choseWoman` | {customer} chose a woman. |
+| `lost.womenFirst` | Women who can do it then |
+| `lost.noWoman` | No other woman is free then. |
+| `lost.askFirst` | Ask {customer} first |
+| `lost.askBefore` | {customer} chose a woman. Ask before you change it. |
+| `lost.askedYes` | I asked, and the answer was yes |
+| `lost.ifNo` | No, or no answer? Leave it as it is, offer another time, or cancel. It won't count against {customer}. |
+| `lost.sheGets` | {customer} gets this message |
+| `lost.told` | {salon} says you agreed that {name} will serve you. Not right? Cancel free, or tell us in a chat. |
+| `lost.givenTold` | Given to {name}. {customer} has been told. |
+| `lost.nobodyFree` | Nobody else is free then. Leave it as it is, offer another time, or cancel. It won't count against {customer}. |
+| `lost.needsYes` | Nothing was changed. {name} needs {customer}'s yes now. |
+| `lost.timeChanged` | {customer}'s booking has another time now. Choose again. |
+| `lost.notFreeNow` | {name} isn't free then any more. Choose somebody else. |
+| `group.questionOver` | That question is over: it is answered already, or the price has changed. |
+| `group.settled` | This is settled. There's nothing more for you to do. |
+| `group.noneNow` | Your salon has no price group now. Customers still find it under All. |
+| `number.takenBack` | Your number is off your salon's page, as you asked us. Choose one below any time. |
+| `sign.brandOff` | Customers see {name} without a brand name. Not right? |
+| `sign.brandOffText` | My salon is part of a brand, but customers see it without the brand's name. |
+| `work.noKids` | “{service}” isn't here: photos of anyone under 18 can't be shown. |
+| `notifications.typeSALON_PRICE_ASKED` | Is this price right? |
+| `notifications.typeSALON_PRICE_SETTLED` | We looked at your prices |
+| `notifications.typeSALON_PRICE_GROUP_MOVED` | Your price group changed |
+| `notifications.typeSALON_NUMBER_OFF` | Your number is off your salon's page |
+| `notifications.typeSHOP_BRAND_CHANGED` | Your salon's brand |
 
 ## The English is the same, the translation changed
 
