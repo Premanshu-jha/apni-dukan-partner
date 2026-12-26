@@ -3,7 +3,11 @@ import { isApiError } from '../../api/errors'
 import { pageApi, type PageView } from '../../api/salonPage'
 import { lineProblem } from '../../api/whatsapp'
 import { Button, ErrorSupportLink, Note, Page, TextButton } from '../../components/ui'
+import { useShop } from '../../api/shop'
+import { LineIcon } from '../../components/LineIcon'
 import { useT } from '../../i18n'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
+import { useFocusNext } from '../../lib/focus'
 import { BigBox, Choice, Lead, letters, NotSaved, usePart } from './parts'
 import { WithPage } from './WithPage'
 import { READY, textRefused, WORDS_MAX, wordsRefused } from './words'
@@ -18,12 +22,18 @@ function StandFor({ page: p }: { page: PageView }) {
   const t = useT()
   const waits = p.newWords
   const hers = waits?.words ?? p.ownWords
-  const [pick, setPick] = useState<string | null>(p.readyLine)
-  const [writing, setWriting] = useState(Boolean(waits ?? p.ownWords))
-  const [words, setWords] = useState(hers ?? '')
+  const shop = useShop()
+  const base = [p.readyLine, p.ownWords, waits?.words ?? null]
+  const [kept] = useState(() => loadTyped<{ pick: string | null; writing: boolean; words: string }>('stand-for', shop.id, base))
+  const [pick, setPick] = useState<string | null>(kept ? kept.pick : p.readyLine)
+  const [writing, setWriting] = useState(kept ? kept.writing : Boolean(waits ?? p.ownWords))
+  const [words, setWords] = useState(kept ? kept.words : (hers ?? ''))
+  const focusNext = useFocusNext()
   const typed = words.trim()
   const dirty = writing ? typed !== '' && typed !== hers : pick !== null && (pick !== p.readyLine || waits !== null || p.ownWords !== null)
-  const part = usePart(dirty)
+  // Her own words wait while she looks at the ready lines: leaving asks about them too, and the phone keeps them
+  const unsaved = dirty || (typed !== '' && typed !== hers)
+  const part = usePart(unsaved, useKeepTyped('stand-for', shop.id, unsaved ? { pick, writing, words } : null, base))
   // Customers read one of these now
   const hasLine = p.readyLine !== null || p.ownWords !== null
   const soon = lineProblem(words)
@@ -84,6 +94,7 @@ function StandFor({ page: p }: { page: PageView }) {
           onClick={() => {
             setWriting(false)
             part.clear()
+            focusNext('ready-lines')
           }}
         >
           {t('page.pickReady')}
@@ -95,18 +106,31 @@ function StandFor({ page: p }: { page: PageView }) {
   }
   return (
     <Page back title={t('page.standFor')} onBack={part.back} footer={save || undefined}>
-      <Lead>{t('page.pickLine')}</Lead>
+      <Lead id="ready-lines">{t('page.pickLine')}</Lead>
       {own}
       <div role="radiogroup" aria-label={t('page.standFor')} className="flex flex-col gap-2.5">
         {READY.map((k) => (
-          <Choice key={k} name="stand-for" on={pick === k} onPick={() => setPick(k)}>
+          <Choice key={k} name="stand-for" on={pick === k} onPick={() => !part.busy && setPick(k)}>
             {t(`page.${k}`)}
           </Choice>
         ))}
-        <Choice name="stand-for" on={false} onPick={() => setWriting(true)}>
-          {t('page.writeOwn')}
-        </Choice>
       </div>
+      {/* Not one of the choices: it opens the box, so the arrow keys, which choose as they move, never do */}
+      <button
+        type="button"
+        disabled={part.busy}
+        onClick={() => {
+          setWriting(true)
+          focusNext('own-line')
+        }}
+        className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border-2 border-edge bg-surface px-4 py-2.5 text-left"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block leading-snug font-semibold break-words">{t('page.writeOwn')}</span>
+          {typed && <span className="mt-0.5 block text-sm break-words text-muted">{typed}</span>}
+        </span>
+        <LineIcon name="chevron" />
+      </button>
       {takeOff}
       {part.leaveSheet}
     </Page>

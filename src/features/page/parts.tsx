@@ -42,7 +42,7 @@ export function Choice({ name, on, onPick, children, sub }: { name: string; on: 
 }
 
 /** The salon's own services as picture tiles. */
-export function ServiceTiles({ list, picked, full = false, label, onTap }: { list: ServiceItem[]; picked: string[]; full?: boolean; label: string; onTap: (id: string) => void }) {
+export function ServiceTiles({ list, picked, full = false, held = false, label, onTap }: { list: ServiceItem[]; picked: string[]; full?: boolean; /** Being saved as they are: a tap now would look chosen and not be */ held?: boolean; label: string; onTap: (id: string) => void }) {
   const tiles = useWholeWords(list.map((v) => serviceName(v.name)).join('\n'))
   return (
     <div ref={tiles} role="group" aria-label={label} className="grid grid-cols-3 gap-2 data-two:grid-cols-2">
@@ -54,8 +54,9 @@ export function ServiceTiles({ list, picked, full = false, label, onTap }: { lis
             key={v.id}
             type="button"
             aria-pressed={on}
-            onClick={() => onTap(v.id)}
-            className={`relative flex min-h-[6.25rem] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-1 py-2 text-center text-sm leading-tight font-semibold ${on ? 'border-brand bg-brand-deep text-brand-deep-ink' : `border-edge bg-surface ${quiet ? 'text-muted' : ''}`}`}
+            aria-disabled={held || undefined}
+            onClick={() => !held && onTap(v.id)}
+            className={`relative flex min-h-[6.25rem] ${held ? 'opacity-60' : ''} min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-1 py-2 text-center text-sm leading-tight font-semibold ${on ? 'border-brand bg-brand-deep text-brand-deep-ink' : `border-edge bg-surface ${quiet ? 'text-muted' : ''}`}`}
           >
             <ServiceCircle service={v} quiet={quiet} />
             <span data-name className="max-w-full break-words">{serviceName(v.name).replaceAll('-', '\u2011')}</span>
@@ -156,16 +157,16 @@ export function useToHub() {
 /**
  * One part of the page being changed: Save sends it with the newest version and goes back to the page, which says it was saved.
  * Not sent: what was chosen stays, and why is said. Changed meanwhile (another phone, or our team): the page is read again, and
- * the next Save counts. Leaving with changes asks.
+ * the next Save counts. Leaving with changes asks; `forget`: what the phone kept of them then goes.
  */
-export function usePart(dirty: boolean) {
+export function usePart(dirty: boolean, forget?: () => void) {
   const t = useT()
   const qc = useQueryClient()
   const toHub = useToHub()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [leaving, setLeaving] = useState(false)
-  useLeaveGuard(dirty && !busy, t('cards.leaveTitle'))
+  useLeaveGuard(dirty && !busy, t('cards.leaveTitle'), forget)
   async function save(call: (version: number) => Promise<PageView>, { stay = false } = {}): Promise<boolean> {
     const now = qc.getQueryData<PageView | null>(pageKey)
     if (!now || busy) return false
@@ -194,7 +195,7 @@ export function usePart(dirty: boolean) {
     failure: error === null ? null : isApiError(error, 'NETWORK') ? { offline: true, text: t('page.offlineSave') } : { offline: false, text: explainCheck(error) },
     save,
     back: () => (dirty ? setLeaving(true) : toHub()),
-    leaveSheet: leaving ? <LeaveSheet onStay={() => setLeaving(false)} onLeave={() => toHub()} /> : null,
+    leaveSheet: leaving ? <LeaveSheet onStay={() => setLeaving(false)} onLeave={() => { forget?.(); toHub() }} /> : null,
   }
 }
 

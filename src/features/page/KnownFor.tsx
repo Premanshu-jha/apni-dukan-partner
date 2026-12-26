@@ -72,7 +72,7 @@ function KnownFor({ page: p }: { page: PageView }) {
       </div>
       <NotSaved failure={part.failure} />
       {services.data ? (
-        <ServiceTiles list={list} picked={here} full={here.length >= KNOWN_MAX} label={t('page.knownFor')} onTap={tap} />
+        <ServiceTiles list={list} picked={here} full={here.length >= KNOWN_MAX} held={part.busy} label={t('page.knownFor')} onTap={tap} />
       ) : services.isError ? (
         <ErrorState message={messageOf(services.error)} onRetry={() => void services.refetch()} />
       ) : (

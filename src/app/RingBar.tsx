@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LineIcon } from '../components/LineIcon'
 import { useT } from '../i18n'
-import { leaveQuestion } from '../lib/leaveGuard'
+import { mayLeave } from '../lib/leaveGuard'
 import { onRinging, ringingNow, stopRinging } from '../lib/ring'
 
 /** Nobody took it by then: the time is over anyway (it is kept until 10 minutes after the start). */
@@ -28,8 +28,7 @@ export function RingBar() {
         type="button"
         className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left text-lg leading-snug font-bold"
         onClick={() => {
-          const question = leaveQuestion()
-          if (question && !window.confirm(question)) return
+          if (!mayLeave()) return
           stopRinging()
           navigate(ringing.path)
         }}

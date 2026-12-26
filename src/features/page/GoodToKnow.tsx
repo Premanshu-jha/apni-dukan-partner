@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { isApiError, messageOf } from '../../api/errors'
 import { useStaff } from '../../api/salon'
@@ -12,6 +12,8 @@ import { Button, ErrorState, Loading, Note, Page, Sheet, TextArea, TextButton } 
 import { useT } from '../../i18n'
 import { HUB, NotSaved, Tick, usePart } from './parts'
 import { WithPage } from './WithPage'
+import { useShop } from '../../api/shop'
+import { useTypedText } from '../../lib/drafts'
 import { TICK_WORD } from './words'
 
 /** "Good to know" (P7c): only what is true, only what fits this kind of salon; and who of the staff is a woman, with her yes. */
@@ -53,6 +55,7 @@ function GoodToKnow({ page: p }: { page: PageView }) {
   const part = usePart(dirty)
   const named = now.flatMap((id) => staff.data?.find((s) => s.id === id) ?? [])
   const toggle = (g: Good) => {
+    if (part.busy) return
     part.clear()
     setTicks((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))
   }
@@ -88,6 +91,7 @@ function GoodToKnow({ page: p }: { page: PageView }) {
           on={now.length > 0}
           held={held}
           onChange={() => {
+            if (part.busy) return
             part.clear()
             if (now.length > 0) setWomen([])
             else setSheet('who')
@@ -144,6 +148,7 @@ function GoodToKnow({ page: p }: { page: PageView }) {
 function Hidden({ page: p, onReply }: { page: PageView; onReply: () => void }) {
   const t = useT()
   const reply = p.womenStaff.reply
+  const sent = useSaidOnce(reply !== null)
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-warn/60 bg-warn/10 p-3.5">
       <div className="flex gap-3">
@@ -163,7 +168,7 @@ function Hidden({ page: p, onReply }: { page: PageView; onReply: () => void }) {
             <span className="block text-sm text-muted">{t('page.yourAnswer')}</span>
             {reply}
           </p>
-          <p role="status" className="flex items-center gap-2.5 font-semibold text-good">
+          <p ref={sent} tabIndex={-1} role="status" className="flex items-center gap-2.5 font-semibold text-good outline-none">
             <LineIcon name="check" />
             {t('page.replySent')}
           </p>
@@ -275,12 +280,24 @@ function WhoSheet({ start, known, onClose, onDone }: { start: string[]; known: s
   )
 }
 
+/** Her reply has just gone: the line that says so takes the focus, as its button is gone. */
+export function useSaidOnce(said: boolean) {
+  const line = useRef<HTMLParagraphElement>(null)
+  const before = useRef(said)
+  useEffect(() => {
+    if (said && !before.current) line.current?.focus()
+    before.current = said
+  }, [said])
+  return line
+}
+
 /** Her side of the complaint, for our team. Not sent (offline): her words stay in the box. */
 function ReplySheet({ onClose }: { onClose: () => void }) {
   const t = useT()
   const qc = useQueryClient()
   return (
     <WriteToTeam
+      about="women"
       why={t('page.womenHiddenWhy')}
       onClose={onClose}
       send={async (words) => {
@@ -295,10 +312,10 @@ function ReplySheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** One box to our team, about something that was hidden or not used. */
-export function WriteToTeam({ why, send, onClose }: { why: string; send: (words: string) => Promise<void>; onClose: () => void }) {
+/** One box to our team, about something that was hidden or not used. Closed before it was sent: her words are there again (`about`: which one). */
+export function WriteToTeam({ about, why, send, onClose }: { about: string; why: string; send: (words: string) => Promise<void>; onClose: () => void }) {
   const t = useT()
-  const [words, setWords] = useState('')
+  const [words, setWords] = useTypedText(`reply-${about}`, useShop().id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   async function go() {
@@ -306,6 +323,7 @@ export function WriteToTeam({ why, send, onClose }: { why: string; send: (words:
     setError(null)
     try {
       await send(words.trim())
+      setWords('')
       onClose()
     } catch (e) {
       setError(isApiError(e, 'NETWORK') ? t('group.notSent') : messageOf(e))

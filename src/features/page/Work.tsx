@@ -12,8 +12,9 @@ import { Button, ErrorState, Loading, Note, Page, Pair, Sheet } from '../../comp
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
 import { forChildren, serviceName } from '../../lib/serviceName'
+import { goBack } from '../../lib/nav'
 import { useOnline } from '../../lib/useOnline'
-import { WriteToTeam } from './GoodToKnow'
+import { useSaidOnce, WriteToTeam } from './GoodToKnow'
 import { HUB, Lead, NotSaved, ServiceTiles, Tick } from './parts'
 import { backAgain, forgetTrouble, rememberTrouble } from './workTrouble'
 import { useWorkBatch, useWorkDraft, useWorkJobs, workDraft, workOutbox, type WorkJob } from './workOutbox'
@@ -39,6 +40,17 @@ export function WorkPage() {
   const draft = useWorkDraft()
   const step = params.get('step')
   const at = Number(step)
+  // Steps of one screen: its title doesn't take the focus again, so the list says where she is now (the other steps do it themselves)
+  const photo = params.get('photo')
+  const here = step ?? photo
+  const before = useRef<{ here: string | null; photo: string | null } | null>(null)
+  useEffect(() => {
+    const was = before.current
+    before.current = { here, photo }
+    if (!was || was.here === null || here !== null) return
+    if (document.activeElement && document.activeElement !== document.body) return
+    ;(document.getElementById(`photo-${was.photo}`) ?? document.getElementById('work-top'))?.focus()
+  }, [here, photo])
   if (!work.data || !services.data) {
     const failed = work.isError ? work : services.isError ? services : null
     return (
@@ -79,7 +91,7 @@ function useSteps() {
 }
 
 /** A photo on her page: square, its service on it, and what is happening to it. */
-function Tile({ url, service, mark, dim = false, label, onTap }: { url: string; service: string; mark?: ReactNode; dim?: boolean; label: string; onTap?: () => void }) {
+function Tile({ id, url, service, mark, dim = false, label, onTap }: { id?: string; url: string; service: string; mark?: ReactNode; dim?: boolean; label: string; onTap?: () => void }) {
   const inner = (
     <>
       <img src={url} alt="" className={`h-full w-full object-cover ${dim ? 'opacity-55' : ''}`} />
@@ -89,7 +101,7 @@ function Tile({ url, service, mark, dim = false, label, onTap }: { url: string; 
   )
   const look = 'relative block aspect-square w-full overflow-hidden rounded-xl border'
   return onTap ? (
-    <button type="button" aria-label={label} onClick={onTap} className={`${look} border-edge`}>
+    <button id={id} type="button" aria-label={label} onClick={onTap} className={`${look} border-edge`}>
       {inner}
     </button>
   ) : (
@@ -167,7 +179,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
   return (
     <Page
       back
-      onBack={() => navigate(HUB)}
+      onBack={() => goBack(navigate, HUB)}
       title={t('page.ourWork')}
       footer={
         room > 0 ? (
@@ -190,7 +202,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
       )}
       {empty ? (
         <>
-          <Lead sub={t('work.leadSub')}>{t('work.lead')}</Lead>
+          <Lead id="work-top" sub={t('work.leadSub')}>{t('work.lead')}</Lead>
           {/* Drawn, no real person: hair and hands, no face */}
           <div aria-hidden className="grid grid-cols-3 gap-2">
             {[bun, mehendi, bob].map((src) => (
@@ -207,7 +219,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
           <Tip />
         </>
       ) : (
-        <p className="-mb-1.5 font-display text-lg font-bold">{t('work.countOf', { count })}</p>
+        <p id="work-top" tabIndex={-1} className="-mb-1.5 font-display text-lg font-bold outline-none">{t('work.countOf', { count })}</p>
       )}
       {draft.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl border border-brand/60 bg-brand/10 p-3.5">
@@ -261,6 +273,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
             return (
               <li key={p.id}>
                 <Tile
+                  id={`photo-${p.id}`}
                   url={p.smallUrl ?? p.url ?? ''}
                   service={name(p.serviceId)}
                   dim={checking}
@@ -387,6 +400,7 @@ function Ready({ services }: { services: ServiceItem[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const name = (id: string | null) => serviceName(services.find((s) => s.id === id)?.name ?? '')
   const one = draft.find((d) => d.key === open)
+  useEffect(() => document.getElementById('work-ready')?.focus({ preventScroll: true }), [])
   function send() {
     if (!agreed) {
       setAsk(true)
@@ -409,7 +423,7 @@ function Ready({ services }: { services: ServiceItem[] }) {
         </Button>
       }
     >
-      <Lead sub={t('work.tapToChange')}>{t('work.readyToSend', { count: draft.length })}</Lead>
+      <Lead id="work-ready" sub={t('work.tapToChange')}>{t('work.readyToSend', { count: draft.length })}</Lead>
       <ul className="grid grid-cols-3 gap-2">
         {draft.map((d) => (
           <li key={d.key}>
@@ -580,6 +594,7 @@ function Trouble({ photo: p, service }: { photo: WorkPhoto; service: string }) {
   const call = useWorkCall()
   const [sheet, setSheet] = useState<'reply' | 'remove' | null>(null)
   const hidden = p.state === 'HIDDEN'
+  const sent = useSaidOnce(Boolean(p.reply))
   const why = hidden ? t(p.hiddenFor === 'PERSON' ? 'work.hiddenMe' : p.hiddenFor === 'UNDER_18' ? 'work.hiddenYoung' : 'work.hiddenNotRight') : photoRefused(p.reason)
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-warn bg-surface p-3.5">
@@ -594,7 +609,7 @@ function Trouble({ photo: p, service }: { photo: WorkPhoto; service: string }) {
         </div>
       </div>
       {hidden && p.reply && (
-        <p role="status" className="flex items-center gap-2.5 font-semibold text-good">
+        <p ref={sent} tabIndex={-1} role="status" className="flex items-center gap-2.5 font-semibold text-good outline-none">
           <LineIcon name="check" />
           {t('page.replySent')}
         </p>
@@ -613,6 +628,7 @@ function Trouble({ photo: p, service }: { photo: WorkPhoto; service: string }) {
       </Pair>
       {sheet === 'reply' && (
         <WriteToTeam
+          about={`photo-${p.id}`}
           why={why}
           onClose={() => setSheet(null)}
           send={async (words) => {

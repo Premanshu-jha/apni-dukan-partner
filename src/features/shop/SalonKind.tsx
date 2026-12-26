@@ -8,8 +8,10 @@ import { SALON_CATEGORIES, STAFF_COUNTS, type SalonCategory, type Shop, type Sta
 import { LineIcon } from '../../components/LineIcon'
 import { Banner, Button, ErrorBanner, Field, Loading, Note, Page, Sheet, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { useMessageNews } from '../../lib/useMessageNews'
 import { helpHref } from '../help/links'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { cameFrom, Steps } from './Register'
 
 /** The words of each kind (kind.json); the staff numbers are digits, the same in every language. */
@@ -91,6 +93,13 @@ const Question = ({ children, sub, ref }: { children: ReactNode; sub?: string; r
 )
 
 type Asked = 'kind' | 'staff' | 'brand'
+interface Answers {
+  category: SalonCategory | null
+  staff: StaffCount | null
+  branded: boolean | null
+  brand: string
+  branch: string
+}
 
 /**
  * Step 1's second part, for a salon: what kind it is, how many work there, and whether it is part of a brand with other
@@ -114,11 +123,17 @@ function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
   const location = useLocation()
   const shop = useShop()
   const fromReview = new URLSearchParams(location.search).get('from') === 'review'
-  const [category, setCategory] = useState<SalonCategory | null>(shop.category ?? null)
-  const [staff, setStaff] = useState<StaffCount | null>(shop.staffCount ?? null)
-  const [branded, setBranded] = useState<boolean | null>(() => brandAnswer(shop))
-  const [brand, setBrand] = useState(shop.brandName ?? '')
-  const [branch, setBranch] = useState(shop.branchName ?? '')
+  // As saved; while her answers differ from it they stay on the phone, so the arrow, Back or a phone call loses none
+  const saved: Answers = { category: shop.category ?? null, staff: shop.staffCount ?? null, branded: brandAnswer(shop), brand: shop.brandName ?? '', branch: shop.branchName ?? '' }
+  const [start] = useState(() => loadTyped<Answers>('kind', shop.id, saved) ?? saved)
+  const [category, setCategory] = useState(start.category)
+  const [staff, setStaff] = useState(start.staff)
+  const [branded, setBranded] = useState(start.branded)
+  const [brand, setBrand] = useState(start.brand)
+  const [branch, setBranch] = useState(start.branch)
+  // Answered "No": a brand typed before isn't part of it
+  const answers: Answers = { category, staff, branded, brand: branded ? brand : '', branch: branded ? branch : '' }
+  const forget = useKeepTyped('kind', shop.id, JSON.stringify(answers) === JSON.stringify(saved) ? null : answers, saved)
   const [naming, setNaming] = useState(false)
   const [asked, setAsked] = useState<Asked | null>(null)
   const [busy, setBusy] = useState(false)
@@ -157,7 +172,10 @@ function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
       // The kind says which services count
       void qc.invalidateQueries({ queryKey: priceGroupKey })
       setNaming(false)
-      navigate(fromReview ? '/register/review' : edit ? cameFrom(location, '/setup') : '/register/photos')
+      forget()
+      if (fromReview) backTo(navigate, '/register/review')
+      else if (edit) backTo(navigate, cameFrom(location, '/setup'))
+      else navigate('/register/photos')
     } catch (e) {
       if (isApiError(e, 'SHOP_CHANGED')) await qc.invalidateQueries({ queryKey: shopKeys.mine })
       setError(e)

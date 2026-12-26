@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSession } from '../store/session'
 import { storage } from './storage'
 
@@ -37,6 +37,17 @@ export function forgetTyped(): void {
   } catch {
     /* storage blocked: nothing was kept */
   }
+}
+
+/**
+ * A form's answers: `value` while they differ from what is saved, null when they don't. Read what was kept with loadTyped first.
+ * Gives back how to throw them away on purpose.
+ */
+export function useKeepTyped(what: string, shopId: string, value: unknown, base: unknown): () => void {
+  const now = JSON.stringify(value)
+  const from = JSON.stringify(base)
+  useEffect(() => keepTyped(what, shopId, JSON.parse(now), JSON.parse(from)), [what, shopId, now, from])
+  return useCallback(() => keepTyped(what, shopId, null), [what, shopId])
 }
 
 /** One text, as useState has it, kept while it isn't empty. */

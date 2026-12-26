@@ -5,10 +5,11 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { salonKeys, setupApi, useServices, useStaff, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { ServiceItem, Staff } from '../../api/types'
-import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Pill, Sheet, Switch } from '../../components/ui'
+import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { ServiceIcon } from '../../components/ServiceIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
 import { useGroupAfterSave, usePriceGroup } from '../../api/priceGroup'
@@ -297,11 +298,16 @@ export function ServiceSheet({
         }
       : { name: '', minutes: '30', rupees: '', from: false, returnDays: '14', icon: null },
   )
-  const [form, setForm] = useState<Form>(start)
+  // Closed by a stray tap or the phone's Back: what was typed is there again, until it is saved or she taps Cancel
+  const shop = useShop()
+  const what = service ? `service-${service.id}` : 'service-new'
+  const [kept] = useState(() => loadTyped<Form>(what, shop.id, start))
+  const [form, setForm] = useState<Form>(kept ?? start)
   // Grow and Pro: the come-back reminder after the customer's own gap (in the app only since 21 Dec)
   const ownGap = usePlanFeatures().sees('OWN_GAP')
   // Something typed or picked: the sheet's Help asks before the sheet (and this) goes
   const dirty = (Object.keys(start) as Array<keyof Form>).some((k) => form[k] !== start[k])
+  const forget = useKeepTyped(what, shop.id, dirty ? form : null, start)
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -318,6 +324,7 @@ export function ServiceSheet({
     try {
       const isNew = service === null
       const saved = isNew ? await setupApi.addService({ ...body, priceChecked }) : await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
+      forget()
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
       onSaved?.()
@@ -341,6 +348,7 @@ export function ServiceSheet({
     // The sheet covers the screen's Help: its own, in its header (it asks first when something is typed)
     <Sheet open title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
       <div className="flex flex-col gap-3">
+        {kept && dirty && <Note icon="warn" tone="warn">{t('page.leaveBody')}</Note>}
         <Field id="svc-name" label={t('setup.serviceName')} value={form.name} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} error={problems.name ?? fieldError(error, 'name')} />
         <IconPicker name={form.name} value={pickedIcon(form)} onChange={(icon) => setForm({ ...form, icon })} error={fieldError(error, 'icon')} />
         <div className="grid grid-cols-2 gap-3">
@@ -374,7 +382,7 @@ export function ServiceSheet({
             {t('common.save')}
           </Button>
         )}
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" onClick={() => { forget(); onClose() }}>
           {t('common.cancel')}
         </Button>
       </div>

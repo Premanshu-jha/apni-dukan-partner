@@ -7,6 +7,7 @@ import { Button, Page, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { BigBox, Lead, letters, NotSaved, usePart } from './parts'
 import { WithPage } from './WithPage'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { LANDMARK_MAX, textRefused } from './words'
 
 /** "How to find us" (P7e): what is near the door, and right under the box how a customer reads it. */
@@ -18,10 +19,10 @@ export function FindUsPage() {
 function FindUs({ page: p }: { page: PageView }) {
   const t = useT()
   const shop = useShop()
-  const [text, setText] = useState(p.landmark ?? '')
+  const [text, setText] = useState(() => loadTyped<string>('landmark', shop.id, p.landmark) ?? p.landmark ?? '')
   const typed = text.trim()
   const dirty = typed !== (p.landmark ?? '')
-  const part = usePart(dirty)
+  const part = usePart(dirty, useKeepTyped('landmark', shop.id, dirty ? text : null, p.landmark))
   const soon = lineProblem(text)
   const problem = soon === 'phone' ? t('page.noPhone') : soon === 'link' ? t('page.noLink') : textRefused(part.error)
   return (

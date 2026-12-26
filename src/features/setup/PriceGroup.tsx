@@ -10,6 +10,7 @@ import { ServiceCircle } from '../../components/ServiceRow'
 import { Button, Chevron, Note, Pair, Sheet, TextArea, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { rupees } from '../../lib/money'
+import { useTypedText } from '../../lib/drafts'
 import { serviceName } from '../../lib/serviceName'
 import { useSeen } from '../guide/storage'
 import { countedName, groupName, groupText, middleOf, moveDay, rangeText, SIGN, whatToAdd } from './priceGroupWords'
@@ -41,7 +42,7 @@ function FixedPrice({ service: s, to, onService }: { service: { serviceId: strin
       <Button
         variant="secondary"
         className="mt-1.5 mb-1 font-semibold"
-        onClick={() => (onService ? onService(s.serviceId) : navigate(`${to}?edit=${encodeURIComponent(s.serviceId)}`, { state: { from: window.location.pathname } }))}
+        onClick={() => (onService ? onService(s.serviceId) : navigate(`${to}${to?.includes('?') ? '&' : '?'}edit=${encodeURIComponent(s.serviceId)}`, { state: { from: window.location.pathname } }))}
       >
         {t('group.fromOpen', { service: name })}
       </Button>
@@ -251,7 +252,7 @@ function WrongSheet({ prices, onClose }: { prices: string | null; onClose: () =>
   const qc = useQueryClient()
   const navigate = useNavigate()
   const [writing, setWriting] = useState(false)
-  const [words, setWords] = useState('')
+  const [words, setWords] = useTypedText('group-wrong', useShop().id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   async function send() {
@@ -259,6 +260,7 @@ function WrongSheet({ prices, onClose }: { prices: string | null; onClose: () =>
     setError(null)
     try {
       qc.setQueryData(priceGroupKey, await priceGroupApi.tellUs(words.trim()))
+      setWords('')
       onClose()
     } catch (e) {
       setError(isApiError(e, 'NETWORK') ? t('group.notSent') : messageOf(e))
