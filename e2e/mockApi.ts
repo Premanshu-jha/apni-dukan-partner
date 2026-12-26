@@ -2083,7 +2083,7 @@ export class MockApi {
       ]
       const photos = rows.map((r) => {
         const st = this.photoStateOf(r.id)
-        return { ...r, url: `${API}/blob.png`, state: st.state, reasons: st.state === 'SENT_BACK' ? st.reasons : [] }
+        return { ...r, url: this.page.pictures.get(r.id) ?? `${API}/blob.png`, state: st.state, reasons: st.state === 'SENT_BACK' ? st.reasons : [] }
       })
       return ok(200, { photos, waiting: photos.some((x) => x.state === 'CHECKING'), sentBack: photos.filter((x) => x.state === 'SENT_BACK').length })
     }
