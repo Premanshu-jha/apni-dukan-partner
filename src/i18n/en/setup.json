@@ -236,5 +236,11 @@
   "onlyOneDoes": "{service} is on. We ticked it for {name}, the only one on your staff.",
   "theyDo": "Saved. {service}: {names}.",
   "checkNumberOwn": "Check the number. This person will see the bookings with {name}.",
-  "signInHintAll": "{name} can open this app and see everyone's bookings. You invite the number; they accept in the Clozest Partner app."
+  "signInHintAll": "{name} can open this app and see everyone's bookings. You invite the number; they accept in the Clozest Partner app.",
+  "sameTitle": "Is this still the same person?",
+  "sameYes": "Same person, I corrected the name",
+  "sameNo": "Somebody else",
+  "sameNoSub": "Customers don't see “Woman” any more, and customers who chose her are told and can cancel free.",
+  "womanEnded": "Customers don't see “Woman” for {name} any more. A woman? Ask her, then tick it again.",
+  "priceRightAsked": "{name} was {old}. You typed {price}. Look once more, then save it."
 }

@@ -50,5 +50,9 @@
     "one": "{count} photo chosen, not sent yet",
     "other": "{count} photos chosen, not sent yet"
   },
-  "noKids": "“{service}” isn't here: photos of anyone under 18 can't be shown."
+  "noKids": "“{service}” isn't here: photos of anyone under 18 can't be shown.",
+  "leftPage": {
+    "one": "{count} photo left your page: photos of anyone under 18 can't be shown.",
+    "other": "{count} photos left your page: photos of anyone under 18 can't be shown."
+  }
 }

@@ -28,7 +28,7 @@
   "askedYes": "I asked, and the answer was yes",
   "ifNo": "No, or no answer? Leave it as it is, ask {customer} to move it in the app, or cancel. It won't count against {customer}.",
   "sheGets": "{customer} gets this message",
-  "told": "{salon} says you agreed that {name} will serve you. Not right? Cancel free, or tell us in a chat.",
+  "told": "{salon} says you agreed that {name} will serve you. If you didn't agree, cancel free, or tell us in a chat.",
   "givenTold": "Given to {name}. {customer} has been told.",
   "nobodyFree": "Nobody else is free then. Leave it as it is, ask {customer} to move it in the app, or cancel. It won't count against {customer}.",
   "needsYes": "Nothing was changed. {name} needs {customer}'s yes now.",
