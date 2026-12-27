@@ -8,6 +8,9 @@ import unittest
 spec = importlib.util.spec_from_file_location('copy_policy', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'copy_policy.py'))
 cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
+spec = importlib.util.spec_from_file_location('final_words', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'final_words.py'))
+fw = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fw)
 
 MAIN = [
     "Cancel any time: stop Clozest's AutoPay in your UPI app (PhonePe, Google Pay, Paytm…) or with your bank, or write to us and we'll stop it.",
@@ -73,6 +76,22 @@ class PartnerKeys(unittest.TestCase):
         self.assertNotIn('priceLine', about)
         with open(cp.__file__, encoding='utf-8') as f:
             self.assertNotIn("'priceLine'", f.read())
+
+
+class FinalWords(unittest.TestCase):
+    """The round of 27 December 2026 (final_words.py)."""
+
+    def test_a_line_break_beside_a_tag_is_no_space_as_in_react(self):
+        self.assertEqual(fw.as_read('<li>\n  the map,\n  <Out href="x">Google</Out> and\n  more\n</li>'), 'the map,[Google](x) and more')
+
+    def test_what_is_written_reads_as_it_was_given_wherever_the_lines_break(self):
+        for n in range(1, 120):
+            text = 'a ' * n + f'**Bold.** "x" & [Google\'s terms](https://e.in/a) before {fw.DATE}, then b'
+            self.assertEqual(fw.as_read(fw.as_jsx(text, 'li', 10)), text)
+
+    def test_an_old_that_is_not_there_once_fails(self):
+        with self.assertRaises(SystemExit):
+            fw.changed('a b a', [('a', 'c')], 'P0')
 
 
 if __name__ == '__main__':

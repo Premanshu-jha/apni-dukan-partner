@@ -11,6 +11,9 @@ Usage: copy_policy.py <drafts-i18n.md> <drafts.md> <partner repo> <customer repo
   --check   change nothing; verify the files already hold the After texts
   --refresh copy a newer draft round over the branch's earlier copy (each Before held against origin/main)
   --day REF also check day.json's walk-in keys on that partner ref (they ship with Grow/Pro #86, not here)
+
+The words of 27 December 2026 came in another form and replace some of those above (privacy.customers, privacy.keepClose,
+auth.agreePoint2, the terms): copy_policy.py --final …, see final_words.py. From then on that is the check to run for the partner app.
 """
 import json
 import re
@@ -375,6 +378,10 @@ PARTNER_EDITS = [
 
 
 def main():
+    if '--final' in sys.argv:
+        import final_words
+        final_words.run(sys.modules[__name__], [a for a in sys.argv[1:] if a != '--final'], '--check' in sys.argv)
+        return
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     i18n_md, md_path, partner, customer = args[:4]
     check = '--check' in sys.argv
