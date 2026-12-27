@@ -1,5 +1,25 @@
+import { useQuery } from '@tanstack/react-query'
+import { walkInPricing } from '../../api/pro'
+import { salonKeys, setupApi } from '../../api/salon'
 import type { PhoneTimes } from '../../api/types'
-import { hhmmIst } from '../../lib/ist'
+import { addDays, hhmmIst } from '../../lib/ist'
+
+/** The furthest a salon can take online bookings (backend SalonRequests: 1 to 30 days ahead). */
+const MOST_DAYS_AHEAD = 30
+
+/**
+ * Whether this later day can be booked by phone: as many days ahead as customers can book online (the owner's setting). Not yet read,
+ * or not readable: yes, so that the buttons don't move under the finger (the server checks the day). A server from before "Booked by
+ * phone": no. It is read only once a later day is looked at.
+ */
+export function usePhoneBookable(date: string, today: string, mayAdd: boolean): boolean {
+  const asks = mayAdd && date > today && date <= addDays(today, MOST_DAYS_AHEAD)
+  const settings = useQuery({ queryKey: salonKeys.settings, queryFn: setupApi.settings, enabled: asks, staleTime: 5 * 60_000 })
+  // The form's own first read (WalkIn), so it is there when the form opens
+  const prices = useQuery({ queryKey: [...salonKeys.walkInPrices, 'now', ''], queryFn: () => walkInPricing(null, undefined), enabled: asks, staleTime: 5 * 60_000, retry: false })
+  if (!asks || (prices.data && prices.data.loyaltyCounts === undefined)) return false
+  return date <= addDays(today, settings.data?.maxDaysAhead ?? MOST_DAYS_AHEAD)
+}
 
 /** Who does it: one person, or whoever is free. */
 export type PhoneWho = string | null

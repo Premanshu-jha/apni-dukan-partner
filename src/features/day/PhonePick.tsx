@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { explain } from '../../api/errors'
 import type { PhoneTimes } from '../../api/types'
 import { Banner, Button, Chip, ErrorState, Loading } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, dayLabel, timeIst, todayIst } from '../../lib/ist'
+import { addDays, dayLabel, timeIst } from '../../lib/ist'
 import { byPart, startsOf, type PhoneWho } from './phoneTimes'
 
 /** The time that isn't free any more (somebody booked it, or it passed), and with whom it was. */
@@ -19,6 +19,7 @@ export interface GoneTime {
  */
 export function PhonePick({
   times,
+  today,
   day,
   onDay,
   who,
@@ -30,6 +31,8 @@ export function PhonePick({
   held,
 }: {
   times: { data?: PhoneTimes; isPending: boolean; isPlaceholderData: boolean; error: unknown; refetch: () => unknown }
+  /** Today in India: moves on at midnight, with the screen open */
+  today: string
   day: string
   onDay: (day: string) => void
   who: PhoneWho
@@ -55,34 +58,35 @@ export function PhonePick({
   // (a day still to come from the server keeps the days on the screen; a refresh that failed keeps the times: the server checks again)
   if (!data) return <ErrorState message={explain(times.error)} onRetry={() => void times.refetch()} />
   const days: string[] = []
-  for (let d = todayIst(); d <= data.lastDate; d = addDays(d, 1)) days.push(d)
+  for (let d = today; d <= data.lastDate; d = addDays(d, 1)) days.push(d)
   const starts = startsOf(data.people, who)
+  const whoChips = [
+    <Chip key="" selected={who === null} disabled={held} onClick={() => onWho(null)}>
+      {t('day.phoneAnyone')}
+    </Chip>,
+    ...data.people.map((p) => (
+      <Chip key={p.staffId} selected={who === p.staffId} disabled={held} onClick={() => onWho(p.staffId)}>
+        {p.name}
+      </Chip>
+    )),
+  ]
   return (
     <>
       <section className="flex flex-col gap-2" aria-label={t('day.phoneDay')}>
         <p className="text-sm font-medium text-muted">{t('day.phoneDay')}</p>
         {/* One line, however many days: the next one shows that it goes on */}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <OneLine shows={day}>
           {days.map((d) => (
             <Chip key={d} selected={d === day} disabled={held} onClick={() => onDay(d)}>
               <span className="whitespace-nowrap">{dayLabel(d)}</span>
             </Chip>
           ))}
-        </div>
+        </OneLine>
       </section>
       {data.people.length > 1 && (
         <section className="flex flex-col gap-2" aria-label={t('day.barber')}>
           <p className="text-sm font-medium text-muted">{t('day.walkInWho')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Chip selected={who === null} disabled={held} onClick={() => onWho(null)}>
-              {t('day.phoneAnyone')}
-            </Chip>
-            {data.people.map((p) => (
-              <Chip key={p.staffId} selected={who === p.staffId} disabled={held} onClick={() => onWho(p.staffId)}>
-                {p.name}
-              </Chip>
-            ))}
-          </div>
+          {data.people.length > MANY_PEOPLE ? <OneLine shows={who}>{whoChips}</OneLine> : <div className="flex flex-wrap gap-2">{whoChips}</div>}
         </section>
       )}
       <section className="flex flex-col gap-2" aria-label={t('day.phoneTime')}>
@@ -133,6 +137,26 @@ export function PhonePick({
         )}
       </section>
     </>
+  )
+}
+
+/** With more people than this their names go on one line to push, like the days: fifty of them in rows would hide the times. */
+const MANY_PEOPLE = 6
+
+/** Choices on one line to push sideways. The one chosen (`shows`) is brought into sight, as it may be thirty days along; the page itself never moves. */
+function OneLine({ shows, children }: { shows: string | null; children: ReactNode }) {
+  const line = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = line.current
+    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chosen) return
+    const [r, c] = [row.getBoundingClientRect(), chosen.getBoundingClientRect()]
+    if (c.left < r.left + 16 || c.right > r.right - 16) row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
+  }, [shows])
+  return (
+    <div ref={line} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-scroll-x>
+      {children}
+    </div>
   )
 }
 

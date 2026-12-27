@@ -27,7 +27,7 @@ const who = (page: Page, name: string) => page.getByRole('region', { name: 'Who 
 
 test('service, day, time, name: kept on its day, by phone, and nothing but that is sent', async ({ page, context, api }) => {
   await calls(page, context, api)
-  await expect(page.getByText("We don't send them anything: tell them the day and time yourself.")).toBeVisible()
+  await expect(page.getByText("For somebody who calls. We don't send them the day and time: tell them yourself.")).toBeVisible()
   await page.getByLabel(/Haircut/).check()
   // Today first, from now on; nobody has to be picked
   await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
@@ -47,7 +47,7 @@ test('service, day, time, name: kept on its day, by phone, and nothing but that 
   await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Ravi' }).click()
 
   await expect(page).toHaveURL(/\/salon\/day\?date=2026-12-26$/)
-  await expect(page.getByText("Kept Sat 26 Dec, 5:00 PM with Ravi. We don't send the customer anything: tell them the day and time.")).toBeVisible()
+  await expect(page.getByText("Kept Sat 26 Dec, 5:00 PM with Ravi. We don't send the customer the day and time: tell them yourself.")).toBeVisible()
   await expect(page.getByRole('button', { name: /5:00 PM.*Suresh.*By phone.*Haircut/ })).toBeVisible()
   expect(api.walkInRequests).toEqual([
     { serviceIds: ['v1'], staffId: 'st1', name: 'Suresh', phone: '9848012345', expectedPricePaise: 20000, startAt: at('17:00'), byPhone: true },
@@ -208,6 +208,150 @@ test("today's live server: a walk-in as before, and no phone", async ({ page, co
   expect(api.walkInRequests).toHaveLength(1)
 })
 
+/** Saturday 26 December on Today: an owner looks how full it is before he answers. */
+async function saturday(page: Page, context: BrowserContext, api: MockApi, role: Role = 'OWNER') {
+  for (const s of api.staff) s.hours = HOURS
+  await signedIn(context, api)
+  api.approvedSalon(role)
+  await page.goto('/salon/day?date=2026-12-26')
+  await expect(page.getByRole('heading', { name: 'Sat 26 Dec' })).toBeVisible()
+}
+const phoneButton = (page: Page) => page.getByRole('button', { name: '+ Phone booking' })
+
+test('looking at Saturday: "+ Phone booking" beside "Add break" opens with that day; today has none, nor a day customers cannot book', async ({ page, context, api }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await saturday(page, context, api)
+  const [a, b] = [(await phoneButton(page).boundingBox())!, (await page.getByRole('button', { name: 'Add break' }).boundingBox())!]
+  expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1)
+  await phoneButton(page).click()
+  await expect(page.getByRole('heading', { name: 'New phone booking' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'On the phone' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByLabel(/Haircut/).check()
+  await expect(day(page, 'Sat 26 Dec')).toHaveAttribute('aria-pressed', 'true')
+  await expect(day(page, 'Sat 26 Dec')).toBeInViewport()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Ravi' }).click()
+  await expect(page.getByRole('button', { name: /5:00 PM.*Suresh.*By phone/ })).toBeVisible()
+  expect(added(api).map((x) => x.startsAt)).toEqual([at('17:00')])
+  // What to tell the caller is said once, not again after a reload
+  await expect(page.getByText(/^Kept Sat 26 Dec/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Suresh/ })).toBeVisible()
+  await expect(page.getByText(/^Kept Sat 26 Dec/)).toHaveCount(0)
+  // Today it is behind + Walk-in; 14 days ahead is the last day customers can book here
+  await page.goto('/salon/day')
+  await expect(page.getByRole('button', { name: /^\+ Walk-in/ })).toBeVisible()
+  await expect(phoneButton(page)).toHaveCount(0)
+  await page.goto('/salon/day?date=2027-01-06')
+  await expect(phoneButton(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Next day' }).click()
+  await expect(page.getByRole('heading', { name: 'Thu 7 Jan' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add break' })).toBeVisible()
+  await expect(phoneButton(page)).toHaveCount(0)
+  // At the door is still there, one tap away, with its own title
+  await page.goto('/salon/day?date=2026-12-26')
+  await phoneButton(page).click()
+  await page.getByRole('button', { name: 'At the door' }).click()
+  await expect(page.getByRole('heading', { name: 'New walk-in' })).toBeVisible()
+})
+
+test('"+ Phone booking" is there for a barber who may add walk-ins, and for nobody else, nor with today\'s live server', async ({ page, context, api }) => {
+  await saturday(page, context, api, 'BARBER')
+  await expect(page.getByText('Imran').first()).toBeVisible()
+  await expect(phoneButton(page)).toHaveCount(0)
+  api.walkIns = true
+  await page.reload()
+  await expect(phoneButton(page)).toBeVisible()
+  api.growPro.pro.beforeSwitch = true
+  await page.reload()
+  await expect(page.getByText('Imran').first()).toBeVisible()
+  await expect(phoneButton(page)).toHaveCount(0)
+})
+
+test('twenty services: after the tick "Choose day and time" brings "Which day?" up; a time picked, and the button is the last one', async ({ page, context, api }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (let i = 0; i < 17; i++) {
+    api.services.push({ ...api.services[0], id: `x${i}`, name: `Facial ${i + 1}` })
+    for (const s of api.staff) (s.serviceIds as string[]).push(`x${i}`)
+  }
+  await calls(page, context, api)
+  const choose = page.getByRole('button', { name: 'Choose day and time' })
+  await expect(choose).toHaveCount(0)
+  await page.getByLabel(/Haircut/).check()
+  await expect(page.getByText('Which day?')).not.toBeInViewport()
+  await choose.click()
+  const title = page.getByText('Which day?')
+  await expect(title).toBeInViewport()
+  // Right under the header, with the days and the first times on the same screen
+  await expect.poll(async () => (await title.boundingBox())!.y).toBeLessThan(140)
+  await expect(time(page, '11:15 AM')).toBeInViewport()
+  await time(page, '5:00 PM').click()
+  await expect(choose).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Keep Today, 5:00 PM/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Another time' }).click()
+  await expect(choose).toBeVisible()
+})
+
+test('midnight passes while he is on the phone: the day he picked stays that day, and "Today" is the new one', async ({ page, context, api }) => {
+  const start = Date.parse('2026-12-23T23:57:00+05:30')
+  await page.clock.install({ time: start })
+  api.nowMs = start
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await expect(page.getByText('No free time that day. Try another day.')).toBeVisible()
+  await day(page, 'Tomorrow').click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  await expect(page.getByRole('button', { name: /^Keep Thu 24 Dec, 5:00 PM/ })).toBeVisible()
+  api.nowMs = Date.parse('2026-12-24T00:00:02+05:30')
+  await page.clock.runFor(182_000)
+  // The same time, by its new name; nothing typed is lost
+  await expect(page.getByRole('button', { name: /^Keep Today, 5:00 PM/ })).toBeVisible()
+  await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('region', { name: 'Which day?' }).getByRole('button', { name: /23 Dec/ })).toHaveCount(0)
+  await expect(page.getByLabel('Their name')).toHaveValue('Suresh')
+  await page.getByRole('button', { name: /^Keep Today, 5:00 PM/ }).click()
+  await expect.poll(() => added(api).map((x) => x.startsAt)).toEqual([at('17:00', '2026-12-24')])
+})
+
+test('midnight passes with "Today" chosen: a moment later the times are the new day\'s, under the new "Today"', async ({ page, context, api }) => {
+  const start = Date.parse('2026-12-23T23:59:50+05:30')
+  await page.clock.install({ time: start })
+  api.nowMs = start
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await expect(page.getByText('No free time that day. Try another day.')).toBeVisible()
+  api.nowMs = Date.parse('2026-12-24T00:00:02+05:30')
+  await page.clock.runFor(12_000)
+  await expect(time(page, '5:00 PM')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Which day?' }).getByRole('button').nth(1)).toHaveText('Tomorrow')
+})
+
+test('fifty people and thirty days: the day he came from is in sight, names on one line, and the times right under them', async ({ page, context, api }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  api.settings = { ...api.settings, maxDaysAhead: 30 }
+  while (api.staff.length < 50) api.staff.push({ ...api.staff[0], id: `st${api.staff.length + 1}`, name: `Venkata Satyanarayana ${api.staff.length + 1}` })
+  await saturday(page, context, api)
+  await page.goto('/salon/day?date=2027-01-22')
+  await phoneButton(page).click()
+  await page.getByLabel(/Haircut/).check()
+  await page.getByRole('button', { name: 'Choose day and time' }).click()
+  const last = day(page, 'Fri 22 Jan')
+  await expect(last).toHaveAttribute('aria-pressed', 'true')
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('region', { name: 'Which day?' }).getByRole('button')).toHaveCount(31)
+  await expect(time(page, '10:00 AM')).toBeInViewport()
+  const names = page.getByRole('region', { name: 'Who does it' })
+  expect((await names.boundingBox())!.height).toBeLessThan(110)
+  await names.getByRole('button', { name: 'Venkata Satyanarayana 50' }).click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  await page.getByRole('button', { name: 'Keep Fri 22 Jan, 5:00 PM with Venkata Satyanarayana 50' }).click()
+  await expect.poll(() => added(api).map((x) => x.staffId)).toEqual(['st50'])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
 for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr']) {
   test(`at 360 px with 130% text in ${lang}: nothing runs past the edge, and the button is whole`, async ({ page, context, api }) => {
     await page.setViewportSize({ width: 360, height: 740 })
@@ -229,6 +373,38 @@ for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr']) {
     await expect(page.locator('#guest-name')).toBeInViewport()
     const past = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(past).toBeLessThanOrEqual(0)
-    await expect(page.locator('footer button, button.bg-action').last()).toBeInViewport({ ratio: 1 })
+    const keep = page.locator('button.bg-action').last()
+    await expect(keep).toBeInViewport({ ratio: 1 })
+    // However many lines its words take: at least 8 px free over and under them (Padma's 4)
+    const room = await keep.evaluate((el) => {
+      const words = document.createRange()
+      words.selectNodeContents(el)
+      const [box, w] = [el.getBoundingClientRect(), words.getBoundingClientRect()]
+      return Math.min(w.top - box.top, box.bottom - w.bottom)
+    })
+    expect(room).toBeGreaterThanOrEqual(8)
+  })
+
+  test(`"+ Phone booking" and "Choose day and time" at 360 px with 130% text in ${lang}: whole, nothing past the edge`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+    for (const s of api.staff) s.hours = HOURS
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    await page.goto('/salon/day?date=2026-12-26')
+    const button = page.getByRole('button', { name: text(lang, 'day.addPhone'), exact: true })
+    await expect(button).toBeVisible()
+    const whole = (b: typeof button) => b.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)
+    for (const size of ['100%', '130%']) {
+      await page.evaluate((s) => { document.documentElement.style.fontSize = s }, size)
+      expect(await whole(button)).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    }
+    await button.click()
+    await expect(page.getByRole('heading', { name: text(lang, 'day.phoneTitle') })).toBeVisible()
+    await page.getByRole('checkbox').first().check()
+    const choose = page.getByRole('button', { name: text(lang, 'day.phoneChooseTime'), exact: true })
+    await expect(choose).toBeInViewport({ ratio: 1 })
+    expect(await whole(choose)).toBe(true)
   })
 }

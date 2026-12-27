@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, salonKeys, useServices, refreshSalonWork } from '../../api/salon'
@@ -8,10 +8,11 @@ import { Banner, Button, Card, Chip, EmptyState, ErrorBanner, ErrorState, Field,
 import { language, useT } from '../../i18n'
 import { clock12, dateOfIst, dateTimeIst, dayLabel, timeIst, todayIst } from '../../lib/ist'
 import { duration, rupees } from '../../lib/money'
+import { useTodayIst } from '../../lib/useNow'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
-import { addWalkInFor, readWalkInFrom } from './walkInFrom'
+import { addWalkInFor, readPhoneDay, readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
 import { serviceRowLook } from '../../lib/serviceRowLook'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -89,8 +90,11 @@ export function WalkIn() {
   const [staffId, setStaffId] = useState<string | null>(() => from?.staffId ?? null)
   const [name, setName] = useState(() => from?.name ?? '')
   // Somebody on the phone: which day (null: today), who (null: whoever is free), and the time picked
-  const [onPhone, setOnPhone] = useState(false)
-  const [date, setDate] = useState<string | null>(null)
+  // (from "+ Phone booking" on a later day: that day)
+  const [phoneDay] = useState(() => readPhoneDay(location.state))
+  const today = useTodayIst()
+  const [onPhone, setOnPhone] = useState(phoneDay !== null)
+  const [date, setDate] = useState<string | null>(() => (phoneDay !== null && phoneDay > todayIst() ? phoneDay : null))
   const [who, setWho] = useState<PhoneWho>(null)
   const [start, setStart] = useState<string | null>(null)
   const [gone, setGone] = useState<GoneTime | null>(null)
@@ -129,7 +133,8 @@ export function WalkIn() {
   })
   // On the phone: that day's free times of everybody who does these, read again every minute while they are on the screen
   const times = useQuery({
-    queryKey: ['salon', 'walk-in-times', date ?? 'today', ...picked],
+    // (by its date: after midnight "today" is another day's times)
+    queryKey: ['salon', 'walk-in-times', date ?? today, ...picked],
     queryFn: () => dayApi.phoneTimes(picked, date),
     // (not while it is being added, or may have been: its own time would look taken)
     enabled: picked.length > 0 && onPhone && !busy && !held,
@@ -139,7 +144,7 @@ export function WalkIn() {
     gcTime: 0,
     retry: false,
   })
-  // The day he picked is over (midnight passed with the screen open): today again
+  // The day he picked is over (midnight passed with the screen open), or is further ahead than customers can book: today
   if (date !== null && isApiError(times.error, 'VALIDATION_FAILED') && times.error.details.date !== undefined) setDate(null)
   const people = times.data && !times.isPlaceholderData ? times.data.people : null
   // Who gets the time; nobody any more: it was booked, or passed, while he was talking (said over the times)
@@ -194,6 +199,16 @@ export function WalkIn() {
   // On the phone: "Today, 5:00 PM", "Sat 26 Dec, 5:00 PM"
   const phoneTime = start === null ? '' : dateOfIst(start) === todayIst() ? `${dayLabel(todayIst())}, ${timeIst(start)}` : dateTimeIst(start)
   const phoneName = name.trim().length >= 2
+  // "Choose day and time": a long list of services hides what comes next, so the bottom button brings it up
+  const when = useRef<HTMLDivElement>(null)
+  const [toWhen, setToWhen] = useState(false)
+  const whenRead = !times.isPending
+  useEffect(() => {
+    if (!toWhen || !whenRead) return
+    setToWhen(false)
+    when.current?.focus({ preventScroll: true })
+    when.current?.scrollIntoView({ block: 'start' })
+  }, [toWhen, whenRead])
 
   /** Another day, person or time: another booking, so a key or a price from before isn't used for it. */
   function another() {
@@ -299,7 +314,7 @@ export function WalkIn() {
   return (
     <Page
       back="/salon/day"
-      title={t('day.walkInTitle')}
+      title={t(onPhone ? 'day.phoneTitle' : 'day.walkInTitle')}
       leaveWarning={unsavedWarning(unsaved)}
       footer={
         active.length > 0 && !notAllowed ? (
@@ -346,6 +361,7 @@ export function WalkIn() {
                   <p className="text-sm text-muted">{t('day.walkInCheckingOffer')}</p>
                 ))}
             </div>
+            {onPhone && picked.length > 0 && !nobody && !person && <Button onClick={() => setToWhen(true)}>{t('day.phoneChooseTime')}</Button>}
             {person && (
               <Button busy={busy} disabled={prices.isPlaceholderData} missing={phoneName ? null : 'guest-name'} onClick={add}>
                 {t('day.walkInKeepWith', { time: phoneTime, name: person.name })}
@@ -446,23 +462,26 @@ export function WalkIn() {
           </section>
 
           {picked.length > 0 && onPhone && !nobody && (
-            <PhonePick
-              times={times}
-              day={date ?? todayIst()}
-              onDay={(d) => { setDate(d === todayIst() ? null : d); setStart(null); another() }}
-              who={who}
-              onWho={(w) => { setWho(w); if (people && start && !personFor(people, w, start)) setStart(null); another() }}
-              start={start}
-              onStart={(s) => {
-                setStart(s)
-                another()
-                // The name is all that is left: straight to it (the keyboard opens); typed before: to the time he picked
-                if (s) requestAnimationFrame(() => document.getElementById(phoneName ? 'picked-time' : 'guest-name')?.focus())
-              }}
-              gone={gone}
-              instead={gone && person && person.staffId !== gone.staffId ? person.name : null}
-              held={held}
-            />
+            <div ref={when} tabIndex={-1} className="flex scroll-mt-20 flex-col gap-4 outline-none">
+              <PhonePick
+                times={times}
+                today={today}
+                day={date ?? today}
+                onDay={(d) => { setDate(d === today ? null : d); setStart(null); another() }}
+                who={who}
+                onWho={(w) => { setWho(w); if (people && start && !personFor(people, w, start)) setStart(null); another() }}
+                start={start}
+                onStart={(s) => {
+                  setStart(s)
+                  another()
+                  // The name is all that is left: straight to it (the keyboard opens); typed before: to the time he picked
+                  if (s) requestAnimationFrame(() => document.getElementById(phoneName ? 'picked-time' : 'guest-name')?.focus())
+                }}
+                gone={gone}
+                instead={gone && person && person.staffId !== gone.staffId ? person.name : null}
+                held={held}
+              />
+            </div>
           )}
 
           {picked.length > 0 && (!onPhone || nobody) && (

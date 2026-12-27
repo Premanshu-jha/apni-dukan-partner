@@ -1,5 +1,6 @@
 import { isApiError } from '../../api/errors'
 import { dayApi } from '../../api/salon'
+import { isDate } from '../../lib/ist'
 
 /** What "Add as walk-in" on a late booking fills in on New walk-in (the history entry's state, `walkInFrom`). */
 export interface WalkInFrom {
@@ -21,6 +22,12 @@ export function readWalkInFrom(state: unknown): WalkInFrom | null {
     ...(typeof from.name === 'string' ? { name: from.name } : {}),
     ...(typeof from.lateBookingId === 'string' ? { lateBookingId: from.lateBookingId } : {}),
   }
+}
+
+/** "+ Phone booking" on a later day: New walk-in opens for somebody on the phone, with that day chosen (`phoneDay`). Null: at the door. */
+export function readPhoneDay(state: unknown): string | null {
+  const day = (state as { phoneDay?: unknown } | null)?.phoneDay
+  return typeof day === 'string' && isDate(day) ? day : null
 }
 
 type WalkInBody = Parameters<typeof dayApi.addWalkIn>[1]

@@ -36,6 +36,7 @@ import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow, stopsBookings } from './news'
 import { useSubscription } from '../../api/subscription'
 import { besideWalkIn, PauseButton, PausedBanner, usePausedUntil } from './Pause'
+import { usePhoneBookable } from './phoneTimes'
 import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
 import { ServiceIcon } from '../../components/ServiceIcon'
@@ -144,8 +145,8 @@ export function Today() {
   const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
-    if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
-  }, [kept])
+    if (kept || phoneKept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
+  }, [kept, phoneKept])
 
   // The first-time tips: once per account and role, or again from Help (?tips=1, then out of the address so a
   // reload doesn't open them again)
@@ -579,7 +580,7 @@ function Hours({ columns }: { columns: BarberColumn[] }) {
 }
 
 /**
- * Walk-in (today only, and only for those who may add one) and a break for the barber shown, or for himself. `pause`: today, beside
+ * Walk-in (today only, and only for those who may add one; on a later day that can be booked, "+ Phone booking" for that day) and a break for the barber shown, or for himself. `pause`: today, beside
  * the break, whoever may pause online bookings (owner, helper), once customers can book. `quiet`: a card above asks for something,
  * with the one orange button.
  */
@@ -590,6 +591,7 @@ function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { column
   // owner and helpers for the barber on screen, or pick one on the next screen.
   const todayDate = todayIst()
   const today = date === todayDate
+  const phone = usePhoneBookable(date, todayDate, walkIn)
   const barber = myStaffId !== null
   const offersPause = today && pause
   // On, the pause is said above with its own button, and there are two again; two also for a helper who may not add walk-ins
@@ -611,6 +613,11 @@ function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { column
         >
           <span className="whitespace-nowrap">{t('day.addWalkIn')}</span>
           <span className="text-xs font-normal opacity-90">{t('day.addWalkInSub')}</span>
+        </Button>
+      )}
+      {phone && (
+        <Button data-phone-booking variant={quiet ? 'secondary' : 'primary'} className="min-h-14 min-w-[11rem] flex-[2] leading-tight" onClick={() => navigate('/salon/walk-in', { state: { phoneDay: date } })}>
+          {t('day.addPhone')}
         </Button>
       )}
       {showBreak && (
