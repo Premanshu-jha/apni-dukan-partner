@@ -43,7 +43,7 @@ LATER_T10 = [
      'after those 30 days, the customer can use the reward for 30 more days.'),
 ]
 DATE = '{POLICY DATE}'
-DATE_JSX = "{policyDate(BUSINESS.policiesUpdated, 'en')}"
+DATE_JSX = "{policyDate(BUSINESS.numberRuleSince, 'en')}"
 
 OUT = '''/** Another company's page: beside the app, never in its place */
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (

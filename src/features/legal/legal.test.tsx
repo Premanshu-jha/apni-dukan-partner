@@ -142,8 +142,8 @@ describe('public pages', () => {
   it('Terms: the points of 27 December, as a reader sees them (Pooja\'s P18 to P28 and T10, by script), and nothing of an ad', () => {
     at('/terms', <Terms />)
     const texts = Array.from(document.querySelectorAll('article li, article p')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
-    // The day the policy changed, written from the one place it is kept
-    const day = policyDate(BUSINESS.policiesUpdated, 'en')
+    // Since when the number is needed, written from the one place it is kept
+    const day = policyDate(BUSINESS.numberRuleSince, 'en')
     for (const line of [
       "The app uses Google Maps. When you use the map, Google's terms for Maps and Google's privacy policy apply too, as they stand at the time.",
       `Your salon needs a number customers can call. The owner chooses it, and everyone can see it before they book. Without one, your salon takes no new online bookings and isn't in the salon list, as when you pause bookings. Bookings already made stay. If your salon was approved before ${day}, this starts on the day we tell you in the app, at least 7 days after that date.`,
@@ -168,13 +168,16 @@ describe('public pages', () => {
     }
   })
 
-  it('Terms carry a date of their own; the day inside them, and every other page, keep the policy date everybody agreed to', () => {
+  it('Terms carry a date of their own, and the day inside them another one that no new policy date moves; every other page has the policy date', () => {
     // Read as text: today both are the same day, and a page must not take the other's
     const page = (name: string) => readFileSync(`src/features/legal/${name}.tsx`, 'utf8')
     expect(page('Terms')).toContain('updated={BUSINESS.termsUpdated}')
-    expect(page('Terms')).toContain("policyDate(BUSINESS.policiesUpdated, 'en')")
+    expect(page('Terms')).toContain("policyDate(BUSINESS.numberRuleSince, 'en')")
+    expect(page('Terms')).not.toContain('policiesUpdated')
     for (const other of ['Privacy', 'Refunds', 'Delivery']) expect(page(other)).toContain('updated={BUSINESS.policiesUpdated}')
     expect(BUSINESS.termsUpdated >= BUSINESS.policiesUpdated).toBe(true)
+    // A salon approved before it is an old one: the server's own day for it, whatever the policies' date is
+    expect(BUSINESS.numberRuleSince).toBe('2026-12-' + '27')
     at('/terms', <Terms />)
     expect(screen.getByText(`Last updated: ${policyDate(BUSINESS.termsUpdated, 'en')}`)).toBeInTheDocument()
   })

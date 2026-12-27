@@ -230,33 +230,30 @@ language. Owners, helpers and barbers alike:
 
 #### The policy date
 
-`2026-12-27`, the day the policy changed. **It must be the day of the go-live**: Terms call a salon approved before it an old one, and the
-server decides that by when its own date is in force. If the go-live is on another night, change it in one go, here:
-
-| Where | What |
-| --- | --- |
-| `src/lib/business.ts` | `policiesUpdated`, and the example in its comment. Every page of the app, and the date inside Terms, come from it |
-| `e2e/mockApi.ts` | `POLICY_VERSION` |
-| `e2e/consent.spec.ts`, `e2e/register.spec.ts` | the date they expect, as `2026-12-27` and as "27 December 2026" |
-| `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the same |
-| this section, the changelog's line, `docs/scenarios.md` row 465a3 | in words |
+`2026-12-27` today: the date of the policies people agree to, and of the Terms' page. **It is the day of the go-live of a release that changes
+their words**, one date for all of them. On that day, not before, in one go:
 
 ```bash
-sed -i 's/2026-12-27/2026-12-DD/g; s/27 December 2026/DD December 2026/g' src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
+DAY=2026-12-30 WORDS="30 December 2026"   # the day of the go-live, twice
+sed -i "/numberRuleSince/!{s/2026-12-27/$DAY/g; s/27 December 2026/$WORDS/g}" src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
   e2e/register.spec.ts src/features/auth/AgreeStep.test.tsx src/features/legal/legal.test.tsx
 ```
 
-The same date, the same night, outside this repo: the server's `POLICY_PARTNER_VERSION`, `POLICY_CUSTOMER_VERSION` and
-`POLICY_PUBLIC_NUMBER_VERSION` (Railway), the customer app, and the websites (`scripts/policy_date.mjs`). **Not** this date:
-`WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+| Where | What it changes |
+| --- | --- |
+| `src/lib/business.ts` | `policiesUpdated` (Privacy, Refunds, Delivery, the agree screen), `termsUpdated` (the Terms' page), and the example in the comment |
+| `e2e/mockApi.ts` | `POLICY_VERSION` |
+| `e2e/consent.spec.ts`, `e2e/register.spec.ts`, `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the date they expect, as `2026-12-27` and in words |
 
-#### The Terms' own date
+By hand: this section, the changelog's line, `docs/scenarios.md` row 465a3, in words.
 
-The salon's Terms changed after everybody was asked: loyalty can be switched off (T10). Nobody agrees again for it, but the Terms promise that their date changes
-with them. So their page has a date of its own, `termsUpdated` in `src/lib/business.ts`, for now `2026-12-27`. **On the day the loyalty switch goes live, set it to
-that day.** Only there; the tests read it from there. Not with it: `policiesUpdated` (the version people agree to, the date of Privacy, Refunds and Delivery, and "approved
-before …" inside the Terms) and the server's versions. The same day, outside this repo: the website's copy of the salon's Terms, its text and its date.
-(The `sed` line above moves both dates in `business.ts`: right when everything goes live on one day.)
+**Not this date:** `numberRuleSince`, the day inside the Terms ("If your salon was approved before …"). It is the server's
+`POLICY_PUBLIC_NUMBER_VERSION`: both stay `2026-12-27`, or a salon approved in between would be told another day than the server uses. The
+`sed` leaves its line alone. Nor `WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+
+The same day, outside this repo: the server's `POLICY_PARTNER_VERSION` and `POLICY_CUSTOMER_VERSION` (Railway), the customer app, and the
+websites (`scripts/policy_date.mjs`, with their copy of the salon's Terms). `POLICY_PUBLIC_NUMBER_VERSION` and `POLICY_SALON_PAGE_VERSION`
+stay, so no owner's yes is lost.
 
 #### The policy words
 

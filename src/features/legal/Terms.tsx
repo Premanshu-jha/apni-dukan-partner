@@ -56,7 +56,7 @@ export function Terms() {
             Your salon needs a number customers can call. The owner chooses it, and everyone can see it before they
             book. Without one, your salon takes no new online bookings and isn't in the salon list, as when you pause
             bookings. Bookings already made stay. If your salon was approved before{' '}
-            {policyDate(BUSINESS.policiesUpdated, 'en')}, this starts on the day we tell you in the app, at least 7
+            {policyDate(BUSINESS.numberRuleSince, 'en')}, this starts on the day we tell you in the app, at least 7
             days after that date.
           </li>
           <li>

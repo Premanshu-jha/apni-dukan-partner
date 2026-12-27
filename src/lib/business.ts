@@ -46,10 +46,15 @@ export const BUSINESS = {
    */
   policiesUpdated: '2026-12-27',
   /**
-   * When the salon's Terms last changed: their own date, on their page only. Nobody is asked to agree again for it, and the day inside the
-   * Terms ("approved before …") stays policiesUpdated. To set on the day the loyalty switch goes live (README, "The Terms' own date").
+   * When the salon's Terms last changed: the date on their page. It moves with policiesUpdated on the day of a release that changes both
+   * (README, "The policy date").
    */
   termsUpdated: '2026-12-27',
+  /**
+   * The day inside the Terms ("If your salon was approved before …"): since when a salon needs a number customers can call. The
+   * server's POLICY_PUBLIC_NUMBER_VERSION, and it stays when the policies get a new date.
+   */
+  numberRuleSince: '2026-12-27',
 } as const
 
 /** A plan's monthly price as the policies show it, with en-IN grouping: "499", "1,999" (never "1999"). */
