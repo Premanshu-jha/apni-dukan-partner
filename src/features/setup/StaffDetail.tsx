@@ -93,6 +93,8 @@ function useSaver() {
   const [error, setError] = useState<string | null>(null)
   /** The last change got no answer (no internet): the same again may well work */
   const [noAnswer, setNoAnswer] = useState(false)
+  /** Refused because of bookings still to come (409 STAFF_HAS_BOOKINGS) */
+  const [hasBookings, setHasBookings] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
@@ -108,6 +110,7 @@ function useSaver() {
     } catch (e) {
       leftSalon(e)
       setNoAnswer(isApiError(e, 'NETWORK'))
+      setHasBookings(isApiError(e, 'STAFF_HAS_BOOKINGS'))
       const own = refused?.(e) ?? null
       setError(own === false ? null : (own ?? (isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))))
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
@@ -119,7 +122,7 @@ function useSaver() {
       await after()
     }
   }
-  return { busy, error, noAnswer, saved, inTheWay, run }
+  return { busy, error, noAnswer, hasBookings, saved, inTheWay, run }
 }
 
 /** The bookings a change would strand, each a link that opens it on its day's board (to give to another barber or cancel). */
@@ -155,9 +158,11 @@ function RemoveBarber({ s }: { s: Staff }) {
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [booked, setBooked] = useState(false)
   async function remove() {
     setBusy(true)
     setError(null)
+    setBooked(false)
     try {
       await setupApi.removeStaff(s.id)
       navigate('/setup/staff', { replace: true })
@@ -165,6 +170,7 @@ function RemoveBarber({ s }: { s: Staff }) {
     } catch (e) {
       leftSalon(e)
       setError(explain(e))
+      setBooked(isApiError(e, 'STAFF_HAS_BOOKINGS'))
       setBusy(false)
     }
   }
@@ -189,8 +195,23 @@ function RemoveBarber({ s }: { s: Staff }) {
           {t('setup.removeBarber')}
         </Button>
       )}
-      {error && <ErrorBanner message={error} />}
+      {/* Bookings in the way: the way to them instead of "Still not working?" */}
+      {error && (booked ? <Banner tone="bad">{error}</Banner> : <ErrorBanner message={error} />)}
+      {booked && <SeeTheirBookings s={s} />}
     </Card>
+  )
+}
+
+/** 409 STAFF_HAS_BOOKINGS ("Remove", "Working here" off): to the bookings that are in the way, theirs only, and from there back here. */
+function SeeTheirBookings({ s }: { s: Staff }) {
+  const t = useT()
+  return (
+    <Link
+      to={`/salon/bookings?staff=${s.id}`}
+      className="inline-flex min-h-12 items-center justify-center rounded-xl border border-edge bg-raised px-4 text-center font-semibold hover:bg-line"
+    >
+      {t('setup.seeTheirBookings', { name: s.name })}
+    </Link>
   )
 }
 
@@ -202,7 +223,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const [name, setName] = useState(s.name)
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const { busy, error, noAnswer, saved, run } = useSaver()
+  const { busy, error, noAnswer, hasBookings, saved, run } = useSaver()
   /** What the error below is about: the name, or "Working here" */
   const [triedName, setTriedName] = useState(false)
   const changed = name.trim() !== s.name
@@ -298,7 +319,13 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
         />
       </div>
       <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
-        {error && <ErrorBanner message={error} onRetry={noAnswer && triedName && changed && !busy ? () => void again() : undefined} />}
+        {error && !hasBookings && <ErrorBanner message={error} onRetry={noAnswer && triedName && changed && !busy ? () => void again() : undefined} />}
+        {error && hasBookings && (
+          <>
+            <Banner tone="bad">{error}</Banner>
+            <SeeTheirBookings s={s} />
+          </>
+        )}
         {saved && !error && <Banner tone="good">{saved}</Banner>}
         {ended && !error && (
           <>

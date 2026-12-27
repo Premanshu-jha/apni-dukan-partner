@@ -152,10 +152,10 @@ function Answers({ items, shop, open = false, here }: { items: readonly HowTo[];
               {targetOf(h, role) !== here && (
                 <Link
                   to={targetOf(h, role)}
-                  aria-label={t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
+                  aria-label={h.go ? undefined : t('help.takeMeThereAria', { question: t(`howto.${h.id}Q`) })}
                   className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-brand/15 px-4 text-sm font-semibold text-link"
                 >
-                  {t('help.takeMeThere')}
+                  {t(h.go ?? 'help.takeMeThere')}
                 </Link>
               )}
             </div>

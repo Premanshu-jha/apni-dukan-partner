@@ -1,4 +1,4 @@
-import { useCallback, type RefObject } from 'react'
+import { useCallback, useEffect, type RefObject } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { atCap, uniqueById } from '../../api/pages'
@@ -13,6 +13,7 @@ import { rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
 import { AppointmentCard, PAST_DAYS, dayLink } from './Today'
 import { statusTextOr } from './status'
+import { LineIcon } from '../../components/LineIcon'
 import { useServiceIcons } from './serviceIconMap'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 
@@ -63,20 +64,34 @@ export function Bookings() {
   )
 }
 
-/** Opens the appointment on its day's board (one function for every card, so the memoised cards aren't drawn again). */
-function useOpenOnBoard() {
+/**
+ * Opens the appointment on its day's board (one function for every card, so the memoised cards aren't drawn again). `from`: this list as
+ * it is, for the way back from there.
+ */
+function useOpenOnBoard(from?: string) {
   const navigate = useNavigate()
-  return useCallback((a: Appointment) => navigate(dayLink(a)), [navigate])
+  return useCallback((a: Appointment) => navigate(dayLink(a), from ? { state: { from } } : undefined), [navigate, from])
 }
 
 function Upcoming() {
   const t = useT()
-  const openOnBoard = useOpenOnBoard()
+  // One person's only (?staff=, from "Remove" on their profile): chosen from the salon's staff, else everyone's
+  const [params, setParams] = useSearchParams()
+  const staff = useStaff()
+  const only = staff.data?.find((s) => s.id === params.get('staff')) ?? null
+  const openOnBoard = useOpenOnBoard(only ? `/salon/bookings?staff=${only.id}` : undefined)
   const list = useUpcoming()
   // Only what changed, every minute and on return to the app (once the pages are on screen)
   // On while anything is listed, also after a failed reload (that is when the next poll matters most)
   const poll = useUpcomingPoll(list.data !== undefined)
-  const items = uniqueById((list.data?.pages ?? []).map((p) => p.items))
+  const all = uniqueById((list.data?.pages ?? []).map((p) => p.items))
+  const items = only ? all.filter((a) => a.staffId === only.id) : all
+  // One person's can be on any page: all of them are read, so that nothing is missing without a word
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = list
+  const readingOn = only !== null && hasNextPage && !isFetchNextPageError
+  useEffect(() => {
+    if (readingOn && !isFetchingNextPage) void fetchNextPage()
+  }, [readingOn, isFetchingNextPage, fetchNextPage])
   const pager = useShowMore('upcoming', items.length, list.isFetchingNextPage)
   // At the cap with a full last page: ask whether anything really comes after (exactly 500 left: nothing)
   const pages = list.data?.pages ?? []
@@ -84,12 +99,29 @@ function Upcoming() {
   const full = pages.length >= UPCOMING_MAX_PAGES && last !== undefined && last.next !== null
   const afterCap = useMoreAfterCap(full ? last.next : null)
   const refreshFailed = list.isRefetchError || poll.isError
-  if (list.isPending) return <Loading />
+  if (list.isPending || (params.get('staff') && staff.isPending)) return <Loading />
   // Only when nothing is on screen yet: a failed "Show more" or refresh keeps the list and says so
   if (list.isError && !list.data) return <ErrorState message={messageOf(list.error)} onRetry={() => list.refetch()} />
+  const whose = only && (
+    <>
+      <Link to={`/setup/staff/${only.id}`} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
+        <LineIcon name="before" size={18} /> {only.name}
+      </Link>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('day.showBarber')}>
+        <Chip selected={false} onClick={() => setParams({}, { replace: true })}>
+          {t('day.everyone')}
+        </Chip>
+        <Chip selected onClick={() => undefined}>
+          {only.name}
+        </Chip>
+      </div>
+    </>
+  )
+  if (items.length === 0 && readingOn) return <>{whose}<Loading /></>
   if (items.length === 0) {
     return (
       <>
+        {whose}
         {refreshFailed && (
           <>
             <Banner tone="warn">{t('day.listRefreshFailed')}</Banner>
@@ -98,13 +130,24 @@ function Upcoming() {
             </Button>
           </>
         )}
-        <EmptyState title={t('day.noUpcomingTitle')} body={t('day.noUpcomingBody')} />
+        {isFetchNextPageError && only ? (
+          <ErrorState message={messageOf(list.error)} onRetry={() => void fetchNextPage()} />
+        ) : only && full && afterCap.data !== false ? (
+          // The list ends at its last page: theirs may come after it
+          <Banner tone="info">{t('day.upcomingCapped', { count: all.length })}</Banner>
+        ) : only ? (
+          <EmptyState title={t('day.noneLeftWith', { name: only.name })} body={t('day.noneLeftWithBody')} />
+        ) : (
+          <EmptyState title={t('day.noUpcomingTitle')} body={t('day.noUpcomingBody')} />
+        )}
       </>
     )
   }
   const capped = full && afterCap.data === true
   const n = items.length
   return (
+    <>
+    {whose}
     <section aria-label={t('day.upcomingSection')} className="flex flex-col gap-3">
       <p ref={pager.countRef} tabIndex={-1} className="text-sm text-muted focus:outline-none">
         {list.hasNextPage || capped ? t('day.nextBookings', { count: n }) : t('day.bookingsComingUp', { count: n })}
@@ -134,6 +177,7 @@ function Upcoming() {
         onRetryRefresh={() => void poll.refetch()}
       />
     </section>
+    </>
   )
 }
 
