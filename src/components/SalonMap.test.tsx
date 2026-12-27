@@ -15,7 +15,6 @@ it('without a key: the place is set, said in words; nothing of Google is asked f
 
 it('nothing of the old map is left, and no link out to Google Maps', () => {
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.(tsx?|css|json)$/.test(e.name) && !/\.test\./.test(e.name) ? [join(dir, e.name)] : []))
-  // The privacy page still names OpenStreetMap: its words are Pooja's to change (README, "Google's map")
-  const found = files(join(process.cwd(), 'src')).filter((f) => !f.endsWith('privacy.json')).filter((f) => /google\.com\/maps|maps\.app\.goo|openstreetmap|leaflet|MAP_TILES/i.test(readFileSync(f, 'utf8')))
+  const found = files(join(process.cwd(), 'src')).filter((f) => /google\.com\/maps|maps\.app\.goo|openstreetmap|leaflet|MAP_TILES/i.test(readFileSync(f, 'utf8')))
   expect(found).toEqual([])
 })

@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { authApi } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
-import { resetLanguageForTests, setLanguage } from '../../i18n'
+import { type Lang, resetLanguageForTests, setLanguage } from '../../i18n'
 import { useSession } from '../../store/session'
 import { AgreeStep } from './AgreeStep'
 
@@ -130,12 +130,15 @@ describe('AgreeStep', () => {
     expect(useSession.getState().status).toBe('signedOut')
   })
 
-  it("the salon's page, open to anyone with its full address, is the first point", () => {
+  it.each(['en', 'hi', 'te', 'ta', 'kn', 'mr'] as Lang[])('in %s, five points in this order: the number everyone sees, the page open to anyone, how we use it, what staff should know, and what is kept', async (lang) => {
+    const read = (area: string) =>
+      JSON.parse(readFileSync(join(process.cwd(), `src/i18n/${lang}/${area}.json`), 'utf8')) as Record<string, string>
+    await act(async () => {
+      await setLanguage(lang)
+    })
     open()
-    const points = screen.getAllByRole('listitem').map((li) => li.textContent)
-    expect(points[0]).toMatch(/^Your salon's page on clozest\.in is open to anyone\. It shows your salon's full address, photos, prices, rating and all free times\./)
-    expect(points[0]).toMatch(/your phone number only if you turn that on/)
-    expect(points).toHaveLength(4)
+    const auth = read('auth')
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([read('number').agreePoint, auth.agreePoint2, auth.agreePoint1, auth.agreeStaff, auth.agreePoint3])
   })
 
   it('in Hindi, the words are Hindi', async () => {

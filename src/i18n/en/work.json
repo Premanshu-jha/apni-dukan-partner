@@ -1,7 +1,7 @@
 {
   "lead": "Show your best work.",
   "leadSub": "Up to 12 photos. Customers look at these before they choose.",
-  "tip": "Hair, hands or the back of the head work well. A face only if the person agreed. Nobody under 18.",
+  "tip": "Hair, hands or the back of the head work well. A face only if the person agreed. Nobody under 18. No pictures made with AI.",
   "add": "Add photos",
   "take": "Take a photo",
   "choose": "Choose from this phone",
@@ -12,7 +12,7 @@
     "one": "{count} photo ready",
     "other": "{count} photos ready"
   },
-  "tick": "All my own work. Everyone in these photos is 18 or older and agreed to them on Clozest.",
+  "tick": "All our salon's own work. Everyone in these photos is 18 or older and agreed that anyone may see them on Clozest.",
   "send": {
     "one": "Send {count} photo",
     "other": "Send {count} photos"

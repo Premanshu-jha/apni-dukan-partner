@@ -32,5 +32,6 @@
   "none": "Want no number on your page? {write}. New online bookings then stop.",
   "noneText": "I want no number on my salon's page. I know that new online bookings then stop.",
   "takenBack": "Your number is off your salon's page, as you asked us. Choose one below any time.",
-  "tooManyLandlines": "You changed your landline a few times today. Try again at {time}, or use the number you sign in with for now."
+  "tooManyLandlines": "You changed your landline a few times today. Try again at {time}, or use the number you sign in with for now.",
+  "agreePoint": "Your salon's page shows everyone a phone number to call, before they book. The owner chooses which number, after agreeing. A salon needs one to take online bookings."
 }

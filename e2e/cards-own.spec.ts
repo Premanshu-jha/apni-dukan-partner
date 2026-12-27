@@ -36,7 +36,7 @@ test('his own photo: the rules, the AI tick, sent, checked, then on', async ({ p
   api.approvedSalon('OWNER', {})
   await choose(page, api)
   await page.getByRole('button', { name: 'My own', exact: true }).click()
-  await expect(sheet(page)).toContainText('For a child, ask a parent.')
+  await expect(sheet(page)).toContainText('Nobody under 18.')
   await pick(page)
   await expect(page.locator('[data-card="own"] img').first()).toBeVisible()
   await expect(page.getByText('We check it before customers see it. An AI service in the USA helps us. Usually a few minutes.')).toBeVisible()

@@ -104,10 +104,11 @@ export function AgreeStep() {
         {returning && version ? t('auth.agreeChangedIntro', { date: policyDate(version, lang) }) : t('auth.agreeIntro')}
       </p>
       <ul className="flex flex-col gap-2 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc">
-        {/* First what is newest and biggest: the salon's page is open to anyone, with its full address */}
+        {/* First what is newest and biggest: everyone sees a number to call, and the page is open to anyone, with its full address */}
+        <li>{t('number.agreePoint')}</li>
         <li>{t('auth.agreePoint2')}</li>
         <li>{t('auth.agreePoint1')}</li>
-        <li>{t('auth.agreeAd')}</li>
+        <li>{t('auth.agreeStaff')}</li>
         <li>{t('auth.agreePoint3')}</li>
       </ul>
       <p className="text-sm text-muted">
