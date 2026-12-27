@@ -236,6 +236,8 @@ const phoneButton = (page: Page) => page.getByRole('button', { name: '+ Phone bo
 
 test('looking at Saturday: "+ Phone booking" beside "Add break" opens with that day; today has none, nor a day customers cannot book', async ({ page, context, api }) => {
   await page.setViewportSize({ width: 360, height: 740 })
+  // A full day, longer than the screen
+  for (let i = 0; i < 12; i++) api.addBooking({ staffId: i % 2 ? 'st2' : 'st1', startsAt: at(`${10 + Math.floor(i / 2)}:00`), customerName: `Guest ${i}` })
   await saturday(page, context, api)
   const [a, b] = [(await phoneButton(page).boundingBox())!, (await page.getByRole('button', { name: 'Add break' }).boundingBox())!]
   expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1)
@@ -250,8 +252,8 @@ test('looking at Saturday: "+ Phone booking" beside "Add break" opens with that 
   await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Ravi' }).click()
   await expect(page.getByRole('button', { name: /5:00 PM.*Suresh.*By phone/ })).toBeVisible()
   expect(added(api).map((x) => x.startsAt)).toEqual([at('17:00')])
-  // What to tell the caller is said once, not again after a reload
-  await expect(page.getByText(/^Kept Sat 26 Dec/)).toBeVisible()
+  // What to tell the caller is in sight, once: not again after a reload
+  await expect(page.getByText(/^Kept Sat 26 Dec/)).toBeInViewport({ ratio: 1 })
   await page.reload()
   await expect(page.getByRole('button', { name: /Suresh/ })).toBeVisible()
   await expect(page.getByText(/^Kept Sat 26 Dec/)).toHaveCount(0)

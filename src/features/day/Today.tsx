@@ -147,6 +147,14 @@ export function Today() {
   useEffect(() => {
     if (kept || phoneKept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
   }, [kept, phoneKept])
+  // What to say to the customer, who is still there or on the phone: in sight, however long the day under it is
+  const keptLine = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!kept && !phoneKept) return
+    window.scrollTo(0, 0)
+    keptLine.current?.focus({ preventScroll: true })
+    keptLine.current?.scrollIntoView({ block: 'center' })
+  }, [kept, phoneKept])
 
   // The first-time tips: once per account and role, or again from Help (?tips=1, then out of the address so a
   // reload doesn't open them again)
@@ -325,8 +333,9 @@ export function Today() {
   const actions = columns.length > 0 && !suspended && date >= today && (
     <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} pause={rights.pause && live && offerPause} quiet={asks} />
   )
-  // Under a card, + Walk-in comes before the day and the barbers: in a long language it would else go under the bottom bar
-  const actionsFirst = news !== null && date === today
+  // Under a card, + Walk-in (on a later day + Phone booking) comes before the day and the barbers: in a long language it would else go
+  // under the bottom bar
+  const actionsFirst = news !== null && date >= today
 
   return (
     <Page ownHelp>
@@ -417,15 +426,12 @@ export function Today() {
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
-      {phoneKept && (
-        <Banner tone="good">
-          <p>{t('day.phoneKept', { time: phoneKept.time, name: phoneKept.name })}</p>
-        </Banner>
-      )}
-      {kept && (
-        <Banner tone="good">
-          <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
-        </Banner>
+      {(phoneKept || kept) && (
+        <div ref={keptLine} tabIndex={-1} className="rounded-xl outline-none">
+          <Banner tone="good">
+            <p>{phoneKept ? t('day.phoneKept', { time: phoneKept.time, name: phoneKept.name }) : t('day.walkInKeptDone', { time: kept!.time, name: kept!.name })}</p>
+          </Banner>
+        </div>
       )}
       {/* Grow: a barber's leave request just sent (L04) */}
       <LeaveSentBanner />

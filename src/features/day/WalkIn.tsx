@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, salonKeys, useServices, refreshSalonWork } from '../../api/salon'
@@ -83,6 +83,11 @@ export function WalkIn() {
   const navigate = useNavigate()
   const shop = useShop()
   const services = useServices()
+  // From its top, wherever a long day had been pushed to
+  // (braces: newer browsers give back a promise, which React would call as the clean-up)
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   // From a booking whose 10 minutes are over: its services and person are filled in
   const location = useLocation()
   const [from] = useState(() => readWalkInFrom(location.state))
