@@ -249,7 +249,55 @@ test.describe('"Pause bookings"', () => {
     expect(api.pausedUntil).toBeNull()
   })
 
-  test('a barber has none, and no other day than today', async ({ page, context, api }) => {
+  test('the answer is lost on the way, but it is paused: read again, the question closes and Today says so; Resume the same', async ({ page, context, api }) => {
+    await today(page, context, api)
+    const pause = page.getByRole('button', { name: 'Pause bookings' })
+    await pause.click()
+    api.loseAnswers = 1
+    api.loseAnswersOf = /salon\/pause$/
+    await page.getByRole('dialog').getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect(page.getByText(/^Online bookings paused until Wed 23 Dec, 11:59\sPM\.$/)).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(pause).toHaveCount(0)
+    api.loseAnswers = 1
+    api.loseAnswersOf = /salon\/resume$/
+    await page.getByRole('button', { name: 'Resume' }).click()
+    await expect(pause).toBeVisible()
+    await expect(page.getByText(/^Online bookings paused/)).toHaveCount(0)
+    expect(api.pausedUntil).toBeNull()
+    // Paused again: nothing of the lost answer is left in it
+    await pause.click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect(page.getByText(/^Online bookings paused until/)).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('the answer is lost and the internet stays away: said on Today too once the question is closed; back online, it says paused', async ({ page, context, api }) => {
+    await today(page, context, api)
+    await page.getByRole('button', { name: 'Pause bookings' }).click()
+    await page.route('**/api/v1/salon/pause', (r) => (r.request().method() === 'GET' ? r.abort('failed') : r.fallback()))
+    api.loseAnswers = 1
+    api.loseAnswersOf = /salon\/pause$/
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect(sheet.getByRole('alert')).toContainText(/offline/)
+    await sheet.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText(/offline/)
+    await page.unroute('**/api/v1/salon/pause')
+    await expect(page.getByText(/^Online bookings paused until/)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('another day than today has no "Pause bookings"', async ({ page, context, api }) => {
+    await today(page, context, api)
+    await expect(page.getByRole('button', { name: 'Pause bookings' })).toBeVisible()
+    await page.getByRole('button', { name: 'Next day' }).click()
+    await expect(page.getByRole('heading', { name: 'Tomorrow' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add break' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Pause bookings' })).toHaveCount(0)
+  })
+
+  test('a barber has none', async ({ page, context, api }) => {
     await today(page, context, api, 'en', 'BARBER')
     await expect(page.getByRole('button', { name: 'Add break' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Pause bookings' })).toHaveCount(0)

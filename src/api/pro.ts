@@ -120,11 +120,11 @@ export const loyaltyApi = {
   /** The owner, Pro only (409 PLAN_FEATURE). */
   set: (every: number, percent: number) => api<LoyaltyView>('PUT', `${S}/loyalty`, { body: { every, percent } }),
   /**
-   * The owner, Pro only (409 PLAN_FEATURE): off, or on again with the two numbers he sees, in one save. As it is already: nothing changes,
-   * so a second tap is safe.
+   * The owner, Pro only (409 PLAN_FEATURE): off, or on again. As it is already: nothing changes, so a second tap is safe. The two numbers
+   * go along only when he changed them: left out, the rule stays as the server has it, which may be newer than what this phone shows.
    */
   off: () => api<LoyaltyView>('PUT', `${S}/loyalty/switch`, { body: { on: false } }),
-  on: (every: number, percent: number) => api<LoyaltyView>('PUT', `${S}/loyalty/switch`, { body: { on: true, every, percent } }),
+  on: (rule: { every: number; percent: number } | null) => api<LoyaltyView>('PUT', `${S}/loyalty/switch`, { body: { on: true, ...rule } }),
   rewards: (after: RewardsCursor) =>
     api<RewardsPage>('GET', `${S}/loyalty/rewards?afterAt=${encodeURIComponent(after.afterAt)}&afterId=${encodeURIComponent(after.afterId)}`),
   /** The number in the body, never in the address (api.md §0). */

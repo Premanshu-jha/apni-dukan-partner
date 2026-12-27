@@ -99,6 +99,95 @@ test('no internet: said in the question, which stays open, and the next tap work
   await expect(page.getByRole('heading', { name: 'Loyalty is off' })).toBeVisible()
 })
 
+test('the answer is lost on the way, but it is off: read again, the question closes and the screen says off', async ({ page, context, api }) => {
+  await onPro(page, context, api, '/salon/loyalty')
+  await page.getByRole('button', { name: 'Switch loyalty off' }).click()
+  api.loseAnswers = 1
+  api.loseAnswersOf = /loyalty\/switch$/
+  await page.getByRole('dialog').getByRole('button', { name: 'Switch off' }).click()
+  await expect(page.getByRole('heading', { name: 'Loyalty is off' })).toBeFocused()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  // On again, the answer lost too: said as saved, and the question doesn't come back by itself
+  await page.getByLabel('Which visit gets the reward').fill('8')
+  api.loseAnswers = 1
+  await page.getByRole('button', { name: 'Switch loyalty on' }).click()
+  await expect(page.getByText('Saved. Every 8th visit is 50% off.')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  // A new rule, the answer lost
+  await page.getByLabel('Which visit gets the reward').fill('7')
+  api.loseAnswers = 1
+  api.loseAnswersOf = /loyalty$/
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('Saved. Every 7th visit is 50% off.')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(pro(api).loyaltySaves).toHaveLength(1)
+})
+
+test('the answer is lost and the internet stays away: "Keep it on" doesn\'t bring back that it is on; back online, it says off', async ({ page, context, api }) => {
+  await onPro(page, context, api, '/salon/loyalty')
+  await page.getByRole('button', { name: 'Switch loyalty off' }).click()
+  await page.route('**/api/v1/salon/loyalty', (r) => r.abort('failed'))
+  api.loseAnswers = 1
+  api.loseAnswersOf = /loyalty\/switch$/
+  await page.getByRole('dialog').getByRole('button', { name: 'Switch off' }).click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText(/offline/)
+  await page.getByRole('button', { name: 'Keep it on' }).click()
+  await expect(page.getByRole('alert')).toContainText(/offline/)
+  await expect(page.getByText('The rule for your customers')).toHaveCount(0)
+  await page.unroute('**/api/v1/salon/loyalty')
+  await expect(page.getByRole('heading', { name: 'Loyalty is off' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('switched on with other numbers on the owner\'s other phone: "on" here, with nothing typed, leaves those as they are and says them', async ({ page, context, api }) => {
+  pro(api).offUntil = '2027-01-22'
+  await onPro(page, context, api, '/salon/loyalty')
+  await expect(page.getByLabel('Which visit gets the reward')).toHaveValue('6')
+  pro(api).offUntil = null
+  pro(api).loyalty = { every: 8, percent: 30 }
+  await page.getByRole('button', { name: 'Switch loyalty on' }).click()
+  await expect(page.getByText('Saved. Every 8th visit is 30% off.')).toBeVisible()
+  await expect(page.getByLabel('Which visit gets the reward')).toHaveValue('8')
+  expect(pro(api).switches).toEqual([{ on: true }])
+  expect(pro(api).loyalty).toEqual({ every: 8, percent: 30 })
+})
+
+test('switched off on his other phone with a number typed at the counter: the count goes with the next prices', async ({ page, context, api }) => {
+  await page.clock.install({ time: Date.parse('2026-12-23T11:00:00+05:30') })
+  pro(api).numbers['9848055555'] = { count: 3, reward: null }
+  await onPro(page, context, api, '/salon/walk-in')
+  await page.getByLabel(/Haircut/).check()
+  await page.getByRole('button', { name: /Ravi.*Free now/ }).click()
+  await page.getByLabel("Customer's mobile number (optional)").fill('98480 55555')
+  await expect(page.getByText(/this is visit 4 of 6/)).toBeVisible()
+  pro(api).offUntil = '2027-01-22'
+  await page.clock.runFor(61_000)
+  await expect(page.getByText(/this is visit/)).toHaveCount(0)
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveValue('98480 55555')
+})
+
+test('right after his own switch the counter reads its prices again: no "this visit counts" from a moment ago', async ({ page, context, api }) => {
+  await onPro(page, context, api, '/salon/walk-in')
+  await page.getByLabel(/Haircut/).check()
+  await page.getByRole('button', { name: /Ravi.*Free now/ }).click()
+  const counts = page.getByText('With their number, this visit counts for loyalty.')
+  await expect(counts).toBeVisible()
+  // Within the app, so that what was read stays in hand (a reload would read everything anyway)
+  const go = (to: string) => page.evaluate((path) => { history.pushState({}, '', path); dispatchEvent(new PopStateEvent('popstate', { state: {} })) }, to)
+  await page.getByLabel(/Haircut/).uncheck()
+  await go('/salon/loyalty')
+  await page.getByRole('button', { name: 'Switch loyalty off' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Switch off' }).click()
+  await expect(page.getByRole('heading', { name: 'Loyalty is off' })).toBeVisible()
+  await go('/salon/walk-in')
+  await page.getByLabel(/Haircut/).check()
+  await page.getByRole('button', { name: /Ravi.*Free now/ }).click()
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toBeVisible()
+  await expect(counts).toHaveCount(0)
+})
+
 test('a helper reads that it is off and until when, with nothing to press', async ({ page, context, api }) => {
   pro(api).offUntil = '2027-01-22'
   await onPro(page, context, api, '/salon/loyalty', 'HELPER')

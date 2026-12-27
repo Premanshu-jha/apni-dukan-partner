@@ -45,6 +45,11 @@ export function isApiError(e: unknown, code?: string): e is ApiError {
   return e instanceof ApiError && (code === undefined || e.code === code)
 }
 
+/** No answer came, or the server broke off (5xx): what was asked may have been done all the same. A clear no (4xx) did nothing. */
+export function noAnswer(e: unknown): boolean {
+  return !(e instanceof ApiError) || e.status < 400 || e.status >= 500
+}
+
 /**
  * The words to show a person for any error, in their language: the app's own words for the backend's exact message
  * (server.json: the most precise, as one code can have several messages); else, in another language than English, the
