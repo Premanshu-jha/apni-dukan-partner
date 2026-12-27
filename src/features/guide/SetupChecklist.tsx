@@ -178,7 +178,7 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
       {all && (
         <>
           <p className="text-sm leading-snug text-muted">
-            {!owner ? t('day.setupIntroHelper') : live ? t('day.setupIntro') : t(CUSTOMER_APP_ON_PLAY ? 'day.setupIntroWaiting' : 'day.setupIntroWaitingSoon', { name: shop.name })}
+            {!owner ? t('day.setupIntroHelper') : live ? t(CUSTOMER_APP_ON_PLAY ? 'day.setupIntro' : 'day.setupIntroSoon') : t(CUSTOMER_APP_ON_PLAY ? 'day.setupIntroWaiting' : 'day.setupIntroWaitingSoon', { name: shop.name })}
           </p>
           <StepList title={t('day.setupNeeded')} steps={needed} next={next} owner={owner} from={from} />
           {good.length > 0 && (

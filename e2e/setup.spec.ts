@@ -84,6 +84,9 @@ test('a new owner’s checklist leads through barbers, skills and hours', async 
   await expect(page.getByRole('heading', { name: 'Get your salon ready' })).toBeVisible()
   await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Needed before customers can book')).toBeVisible()
+  // Our customers' app isn't on Google Play: when booking opens, and no word that they can book
+  await expect(page.getByText('Booking opens with our Android app.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/once the needed steps are done/)).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Next step' })).not.toContainText(/Add your|Give .* his services|opening hours/)
 })
 
