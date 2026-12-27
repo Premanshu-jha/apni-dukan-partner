@@ -230,12 +230,12 @@ language. Owners, helpers and barbers alike:
 
 #### The policy date
 
-`2026-12-27` today: the date of the policies people agree to, and of the Terms' page. **It is the day of the go-live of a release that changes
+`2026-12-28` today: the date of the policies people agree to, and of the Terms' page. **It is the day of the go-live of a release that changes
 their words**, one date for all of them. On that day, not before, in one go:
 
 ```bash
 DAY=2026-12-30 WORDS="30 December 2026"   # the day of the go-live, twice
-sed -i "/numberRuleSince/!{s/2026-12-27/$DAY/g; s/27 December 2026/$WORDS/g}" src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
+sed -i "/numberRuleSince/!{s/2026-12-28/$DAY/g; s/28 December 2026/$WORDS/g}" src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
   e2e/register.spec.ts src/features/auth/AgreeStep.test.tsx src/features/legal/legal.test.tsx
 ```
 
@@ -243,7 +243,7 @@ sed -i "/numberRuleSince/!{s/2026-12-27/$DAY/g; s/27 December 2026/$WORDS/g}" sr
 | --- | --- |
 | `src/lib/business.ts` | `policiesUpdated` (Privacy, Refunds, Delivery, the agree screen), `termsUpdated` (the Terms' page), and the example in the comment |
 | `e2e/mockApi.ts` | `POLICY_VERSION` |
-| `e2e/consent.spec.ts`, `e2e/register.spec.ts`, `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the date they expect, as `2026-12-27` and in words |
+| `e2e/consent.spec.ts`, `e2e/register.spec.ts`, `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the date they expect, as `2026-12-28` and in words |
 
 By hand: this section, the changelog's line, `docs/scenarios.md` row 465a3, in words.
 
@@ -1053,7 +1053,7 @@ and keeps whatever was typed.
 
 - **The privacy policy, the agree screen and Terms say what the app does now** (44 entries, P1 to P43 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty, and when deleting an account has to wait. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
 - **The agree screen says that the Terms changed too**, and has five points, first the number to call; new for everyone who serves customers: "Woman" only with her yes.
-- **The date is 27 December 2026**, so everyone agrees again once. See "The policy date".
+- **The date is 28 December 2026**, so everyone agrees again once. See "The policy date".
 
 ### Unreleased — small fixes with it (27 December 2026)
 

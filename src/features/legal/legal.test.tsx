@@ -197,7 +197,7 @@ describe('public pages', () => {
     expect(screen.getByText('See and correct your details in the app, and delete your account (an owner closes or hands over the salon first). If you also book as a customer, and a booking starts within the hour or is going on, you can do it after that.')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/at any time by deleting|delete your account at any time/)
     expect(screen.getByText('While your account and salon are open, unless this page names a shorter time.')).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 27 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 28 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
