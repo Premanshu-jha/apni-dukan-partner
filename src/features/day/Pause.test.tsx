@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { dayApi } from '../../api/salon'
-import { PauseControl } from './Pause'
+import { PausedBanner } from './Pause'
 
 describe('pausing and resuming', () => {
   it('reads the offers again: a waiting offer message moves with the pause', async () => {
@@ -13,7 +13,7 @@ describe('pausing and resuming', () => {
     const reread = vi.spyOn(qc, 'invalidateQueries')
     render(
       <QueryClientProvider client={qc}>
-        <PauseControl />
+        <PausedBanner />
       </QueryClientProvider>,
     )
     await userEvent.click(await screen.findByRole('button', { name: 'Resume' }))

@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   members: [] as Array<{ role: string }>,
   invites: [] as unknown[],
   offers: [] as unknown[],
+  columns: [] as unknown[],
   push: true,
   pushOn: false as boolean | null,
   addMe: vi.fn(),
@@ -32,7 +33,7 @@ vi.mock('../../api/salon', async (orig) => {
   const real = await orig<typeof import('../../api/salon')>()
   return {
     ...real,
-    useDay: (date: string) => ({ isPending: false, isError: false, data: { date, barbers: [], myStaffId: null } as unknown as DayView, refetch: vi.fn() }),
+    useDay: (date: string) => ({ isPending: false, isError: false, data: { date, barbers: state.columns, myStaffId: null } as unknown as DayView, refetch: vi.fn() }),
     useServices: () =>
       state.servicesFail ? { data: undefined, isError: true, refetch: state.refetch } : { data: state.services, isError: false },
     useStaff: () => ({ data: state.staff, isError: false }),
@@ -69,7 +70,7 @@ vi.mock('../shop/HandoverOffers', () => ({ HandoverOffers: () => null }))
 vi.mock('../shop/InviteOffers', () => ({ InviteOffers: () => null }))
 vi.mock('../shop/RecheckWaiting', () => ({ RecheckWaiting: () => null }))
 vi.mock('../shop/Home', () => ({ WaitingForVisit: ({ steps }: { steps?: unknown }) => <><p>Waiting for visit</p>{steps as never}</>, WaitingFoot: () => null }))
-vi.mock('./Pause', () => ({ PauseControl: ({ offer = true }: { offer?: boolean }) => <p>{offer ? 'Pause offered' : 'Pause not offered'}</p> }))
+vi.mock('./Pause', () => ({ besideWalkIn: () => '', usePausedUntil: () => null, PausedBanner: () => null, PauseButton: () => <p>Pause offered</p> }))
 vi.mock('../../api/subscription', () => ({ useSubscription: () => ({ data: undefined }) }))
 vi.mock('../subscription/SubscriptionBanner', () => ({ useSubscriptionNews: () => (state.paying ? <p>Pay by Friday</p> : null) }))
 
@@ -124,6 +125,7 @@ beforeEach(() => {
   state.members = []
   state.invites = []
   state.offers = []
+  state.columns = []
   state.push = true
   state.pushOn = false
   state.addMe.mockReset()
@@ -491,16 +493,17 @@ describe('one next step at a time', () => {
     expect(await screen.findByRole('region', { name: 'Tips for using the app' })).toBeInTheDocument()
   })
 
-  it('a new owner with needed steps: the empty board has no second "Add barbers", and no "Too busy?" yet', async () => {
+  it('a new owner with needed steps: the empty board has no second "Add barbers", and no "Pause bookings" yet', async () => {
     show()
     expect(await screen.findByRole('heading', { name: 'Get your salon ready' })).toBeInTheDocument()
     expect(screen.getByText('No staff added yet')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Add staff' })).toBeNull()
-    expect(screen.getByText('Pause not offered')).toBeInTheDocument()
+    expect(screen.queryByText('Pause offered')).toBeNull()
   })
 
-  it('customers can book: "Too busy?" is offered', async () => {
+  it('customers can book: "Pause bookings" is offered', async () => {
     readySalon()
+    state.columns = [{ staffId: 'st1', name: 'Ravi', hours: [], appointments: [] }]
     show()
     expect(await screen.findByText('Pause offered')).toBeInTheDocument()
   })
