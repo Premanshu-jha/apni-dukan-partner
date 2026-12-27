@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The policy words of 27 December 2026 (Pooja's final entries P1 to P42 and T10, Lakshmi's six languages): put into the partner app,
+"""The policy words of 27 December 2026 (Pooja's final entries P1 to P43 and T10, Lakshmi's six languages): put into the partner app,
 and proved to be in it, entry by entry, word for word.
 
   copy_policy.py --final <policy-final.md> <words folder…> <partner repo> --before <ref>           writes them
@@ -14,7 +14,7 @@ import re
 import sys
 import textwrap
 
-ENTRIES = [f'P{n}' for n in range(1, 43)] + ['T10']
+ENTRIES = [f'P{n}' for n in range(1, 44)] + ['T10']
 TERMS = 'src/features/legal/Terms.tsx'
 SUBSCRIPTION = 'The subscription'
 # Where each entry of the terms stands; those of one place in this order

@@ -252,11 +252,11 @@ The same date, the same night, outside this repo: the server's `POLICY_PARTNER_V
 #### The policy words
 
 Written by script, never by hand: `scripts/policy/final_words.py`, from Pooja's final entries and Lakshmi's six languages (both outside this
-repo). The same command with `--check` changes nothing and says of each entry, P1 to P42 and T10, whether it is in, word for word, and whether
+repo). The same command with `--check` changes nothing and says of each entry, P1 to P43 and T10, whether it is in, word for word, and whether
 anything else changed:
 
 ```bash
-python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> . --before f83477e --check
+python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --check
 ```
 
 ### The app guides itself
@@ -982,7 +982,7 @@ and keeps whatever was typed.
 
 ### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
 
-- **The privacy policy, the agree screen and Terms say what the app does now** (43 entries, P1 to P42 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty, and when deleting an account has to wait. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
+- **The privacy policy, the agree screen and Terms say what the app does now** (44 entries, P1 to P43 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty, and when deleting an account has to wait. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
 - **The agree screen says that the Terms changed too**, and has five points, first the number to call; new for everyone who serves customers: "Woman" only with her yes.
 - **The date is 27 December 2026**, so everyone agrees again once. See "The policy date".
 
