@@ -1015,6 +1015,8 @@ and keeps whatever was typed.
 - **Switched off on another phone** with a number typed at the counter: "visit 4 of 6" goes with the next prices, within a minute (S2).
 - **A caller who comes late:** "Add as walk-in" takes the number along with the name, for whoever may see it. Once the server has marked the booking missed (about a minute after the 10) it no longer gives
   the number out, and it has to be asked again.
+- **Messages:** pictures for the types the server puts in the list since `e703b395` (AutoPay's first payment, a plan change to finish or dropped, the account moved, an email added). About money: a tap opens
+  Subscription. A type this app doesn't know has the bell and its own words.
 - **A chosen day that can't be booked any more** (the owner takes bookings for fewer days now) is said over the days, as Today takes its place (`day.phoneDayGone`).
 - **An older server** (today's): no switch, no "On the phone"; the prices fall back to GET.
 

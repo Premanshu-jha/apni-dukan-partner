@@ -457,6 +457,21 @@ export class MockApi {
   members: Json[] = []
   closures: Json[] = []
   pausedUntil: string | null = null
+  /**
+   * The messages that are in the list since every message is (the next round's contract, part 8): about money for the owner only; about
+   * the account for the person, with no address. The words are the server's (notices/en.properties).
+   */
+  everyMessage() {
+    const add = (type: string, title: string, body: string, url: string | null) =>
+      this.inbox.push({ id: `n${++this.n}`, type, title, body, url, sentAt: new Date().toISOString(), read: false })
+    if (this.role === 'OWNER') {
+      add('SUBSCRIPTION_FIRST_CHARGE', "AutoPay's first payment is on 12 Jan", 'Your free trial ends on 12 Jan: Clozest Grow, ₹999, is taken by AutoPay then. To stop it, open Subscription in the app.', '/subscription')
+      add('PLAN_CHANGE_REMIND', 'Finish changing your plan', "Finish changing to Clozest Pro in Clozest by 11 Jan. If you don't, your old AutoPay goes on as before.", '/subscription')
+      add('PLAN_CHANGE_DROPPED', "Your plan didn't change", "Your change to Clozest Pro wasn't finished. Your plan and payments go on as before; you can change your plan again after your next payment.", '/subscription')
+    }
+    add('ACCOUNT_MOVED', 'Your account moved to a new number', "Your Clozest account was moved to a new phone number ending 2345. If this wasn't you, contact us at once: +91 63016 47629.", null)
+    add('EMAIL_ADDED', 'Email added to your account', "pr•••@gmail.com was added to your Clozest account. If this wasn't you, contact us at once: +91 63016 47629.", null)
+  }
   /** This person books as a customer too, and that is paused until this day (GET /auth/me/delete) */
   myBookingPausedDay: string | null = null
   /**

@@ -88,6 +88,12 @@ const icons: Record<string, LineIconName> = {
   SUBSCRIPTION_ENDED: 'warn',
   SUBSCRIPTION_HIDDEN: 'warn',
   SUBSCRIPTION_NEW_PLANS: 'plus',
+  SUBSCRIPTION_FIRST_CHARGE: 'clock',
+  PLAN_CHANGE_REMIND: 'warn',
+  PLAN_CHANGE_DROPPED: 'warn',
+  // About the person, not the salon: no screen of their own, Today says what it was about
+  ACCOUNT_MOVED: 'phone',
+  EMAIL_ADDED: 'mail',
 }
 
 const alarming = new Set([
