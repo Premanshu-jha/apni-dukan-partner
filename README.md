@@ -997,7 +997,7 @@ and keeps whatever was typed.
 
 - **Loyalty can be switched off, and on again**, by the owner, right under the two numbers (`loyalty/Loyalty.tsx`; `PUT /salon/loyalty/switch`). The question says what stops, what he still
   owes and until which day (the server's `lastDayIfOff`, never worked out here). Off, the screen says until when earned rewards are good, or that ended ones don't come back; on
-  again saves the two numbers with it. The Salon tab says "Off"; Today and the approval card then say nothing. Switched off on another phone: 409 `LOYALTY_OFF`, the screen is read
+  again saves the two numbers with it when he changed them. Untouched, they aren't sent (`{"on": true}`): the server keeps its rule, so this phone never puts back older numbers than his other phone saved. The Salon tab says "Off"; Today and the approval card then say nothing. Switched off on another phone: 409 `LOYALTY_OFF`, the screen is read
   again and what he typed stays.
 - **At the counter** "With their number, this visit counts for loyalty" only when the server says so (`loyaltyCounts`). `POST /salon/walk-ins/prices` is the one call for prices, with
   and without a number. A customer's page shows a reward with its last day; for an app customer "if they book in the app by …", as the counter doesn't find it.
@@ -1010,6 +1010,12 @@ and keeps whatever was typed.
 - **Midnight, fifty people, thirty days:** the times are asked by their date, so "Today" is the new day a second after midnight; with more than six people their names are one line to push, and the chosen
   day is brought into sight.
 - **A button whose words take two lines grows** (`components/ui.tsx`): 8 px free over and under them, everywhere.
+- **An answer lost on the way** (Sneha's S1; `lib/useReadAgain.ts`, for the loyalty switch, its rule, and the pause). The change may have been done, so the truth is read again at once and every 5 seconds
+  until it comes. Done after all: the question closes and the screen says so. Until it is known the screen says neither state, only that no answer came. Use it for every switch whose old state would mislead.
+- **Switched off on another phone** with a number typed at the counter: "visit 4 of 6" goes with the next prices, within a minute (S2).
+- **A caller who comes late:** "Add as walk-in" takes the number along with the name, for whoever may see it. Once the server has marked the booking missed (about a minute after the 10) it no longer gives
+  the number out, and it has to be asked again.
+- **A chosen day that can't be booked any more** (the owner takes bookings for fewer days now) is said over the days, as Today takes its place (`day.phoneDayGone`).
 - **An older server** (today's): no switch, no "On the phone"; the prices fall back to GET.
 
 ### Unreleased — the next round's points for owners (27 December 2026; only the app, no server change)

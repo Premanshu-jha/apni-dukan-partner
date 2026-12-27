@@ -7,11 +7,11 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
-Written after she read the round (Neha's S2), in all five languages. **The only one of the next round she has not read:**
+Written after her last read, in all five languages. **The only one of the next round she has not read** (`subscription.inAppFromReminded` she has, corrected by script):
 
 | Key | English |
 |---|---|
-| `subscription.inAppFromReminded` | AutoPay is off and nothing is due now. We'll remind you a week before your free trial ends. You can pay here from {day}. |
+| `day.phoneDayGone` | {day} can't be booked any more. Today is chosen now. |
 
 Written for the loyalty switch and "Booked by phone" (27 December), in all five languages. **Read by her (`words-next-partner`), put in by script; a native speaker still to come,
 first for** `loyalty.offTold`, `loyalty.offWhat`, the trial banners and, in ta and kn, `loyalty.terms`. `loyalty.terms` has the three sentences of the customer app's
