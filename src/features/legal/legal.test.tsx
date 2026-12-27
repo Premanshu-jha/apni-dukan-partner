@@ -180,7 +180,7 @@ describe('public pages', () => {
     expect(screen.getByText(/Everyone can see the number the owner chose for customers, before they book\..*Customers never see the owner's email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
     expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 25 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 27 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
