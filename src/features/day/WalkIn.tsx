@@ -198,7 +198,7 @@ export function WalkIn() {
   const total = walkInTotal(chosen, pricesNow)
   const full = picked.length >= MAX_SERVICES
   // Pro: loyalty at the counter (W08–W11)
-  const loyalty = useCounterLoyalty(mobile, pricing?.reward ?? null, pricesNow, picked, pricing?.loyaltyCounts)
+  const loyalty = useCounterLoyalty(mobile, pricing?.reward ?? null, pricesNow, picked, (pricing ?? lastPrices.current?.pricing)?.loyaltyCounts)
   // Its "4:15 PM" (the option's India time "16:15")
   const laterTime = later && option?.time ? clock12(option.time) : ''
   // On the phone: "Today, 5:00 PM", "Sat 26 Dec, 5:00 PM"

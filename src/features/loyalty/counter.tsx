@@ -67,7 +67,7 @@ export function CounterLoyaltyLine({ counter, counts = counter, number, reward, 
       </p>
     )
   }
-  if (number?.available && number.count != null && number.every != null && number.percent != null) {
+  if (counts && number?.available && number.count != null && number.every != null && number.percent != null) {
     // "counted since {day}" when the backend says when the count started (UX5); older backends: the line as before
     const words = { count: number.count + 1, every: number.every, percent: number.percent }
     return <p className="text-sm text-muted">{number.countedSince ? t('day.walkInLoyaltyCountSince', { ...words, day: shortDay(number.countedSince) }) : t('day.walkInLoyaltyCount', words)}</p>
