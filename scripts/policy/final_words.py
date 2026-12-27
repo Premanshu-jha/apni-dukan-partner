@@ -36,6 +36,12 @@ SHOWN = {
     ],
     'src/features/auth/AgreeStep.tsx': [['number.agreePoint', 'auth.agreePoint2', 'auth.agreePoint1', 'auth.agreeStaff', 'auth.agreePoint3']],
 }
+# T10 since the loyalty switch (Pooja, words-pooja-loyalty.md, 27 December 2026)
+LATER_T10 = [
+    ('unless the owner changes it.', 'unless the owner changes it or switches it off.'),
+    ('and a booking made with it keeps the discount.', 'and a booking made with it keeps the discount. If your salon cancels that booking '
+     'after those 30 days, the customer can use the reward for 30 more days.'),
+]
 DATE = '{POLICY DATE}'
 DATE_JSX = "{policyDate(BUSINESS.policiesUpdated, 'en')}"
 
@@ -161,6 +167,11 @@ def run(cp, args, check):
     before = args[args.index('--before') + 1]
     md_path, *words_dirs, repo = [a for a in args if not a.startswith('--') and a != before]
     found = entries(open(md_path, encoding='utf-8').read())
+    for old_text, new_text in LATER_T10:   # Pooja's later words, over her final file
+        was_text, t10 = found['T10'][1][0]
+        if t10.count(old_text) != 1:
+            die(f'T10: {old_text!r} is not in the final entries once')
+        found['T10'][1][0] = (was_text, t10.replace(old_text, new_text))
     words = {lang: {} for lang in cp.LANGS}
     for folder in words_dirs:
         for lang in cp.LANGS:

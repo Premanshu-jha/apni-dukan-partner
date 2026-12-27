@@ -154,7 +154,7 @@ describe('public pages', () => {
       "If a customer chose a woman, ask the customer before you give the booking to someone customers don't see as \"Woman\". We tell the customer that you said they agreed. If that isn't so, they can cancel without it counting as late.",
       "Clozest Grow, Pro and the free trial let you add your own words and pictures to come-back reminders and birthday wishes. They are your responsibility: they must be true, lawful and not offensive. Use only your own pictures: no film stars and nothing copied. Ask everyone whose face is seen. Show nobody under 18. Tick the box if a picture, or part of it, was made with AI, and never show it as your own work. Put no phone number, link, price or discount in the words or the picture.",
       "An automatic check looks at your own pictures and words before customers see them. Clozest may check, refuse or remove any words or picture at any time. If customers tell us that a card or a photo isn't right to show, Clozest may hide it until a person has looked. We usually tell you, sometimes only after we have looked.",
-      "Loyalty. On Clozest Pro and in the free trial, your salon gives customers a loyalty reward: every 6th visit is 50% off, unless the owner changes it. In the Salon tab, under \"Loyalty\", the owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too. Your salon pays for this discount, not Clozest. When loyalty ends at your salon, for example when you leave Pro or the free trial ends, no new visits count. A reward a customer has already earned stays good for 30 days, and a booking made with it keeps the discount.",
+      "Loyalty. On Clozest Pro and in the free trial, your salon gives customers a loyalty reward: every 6th visit is 50% off, unless the owner changes it or switches it off. In the Salon tab, under \"Loyalty\", the owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too. Your salon pays for this discount, not Clozest. When loyalty ends at your salon, for example when you leave Pro or the free trial ends, no new visits count. A reward a customer has already earned stays good for 30 days, and a booking made with it keeps the discount. If your salon cancels that booking after those 30 days, the customer can use the reward for 30 more days.",
       "Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers. The salon list is nearest first: your plan, your rating and your price group never change your place in it, and nobody can pay to move up.",
     ]) {
       expect(texts).toContain(line)
@@ -166,6 +166,17 @@ describe('public pages', () => {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
       expect(screen.getByRole('link', { name })).toHaveAttribute('target', '_blank')
     }
+  })
+
+  it('Terms carry a date of their own; the day inside them, and every other page, keep the policy date everybody agreed to', () => {
+    // Read as text: today both are the same day, and a page must not take the other's
+    const page = (name: string) => readFileSync(`src/features/legal/${name}.tsx`, 'utf8')
+    expect(page('Terms')).toContain('updated={BUSINESS.termsUpdated}')
+    expect(page('Terms')).toContain("policyDate(BUSINESS.policiesUpdated, 'en')")
+    for (const other of ['Privacy', 'Refunds', 'Delivery']) expect(page(other)).toContain('updated={BUSINESS.policiesUpdated}')
+    expect(BUSINESS.termsUpdated >= BUSINESS.policiesUpdated).toBe(true)
+    at('/terms', <Terms />)
+    expect(screen.getByText(`Last updated: ${policyDate(BUSINESS.termsUpdated, 'en')}`)).toBeInTheDocument()
   })
 
   it('the grievance officer can be written to or called: the support number, as text', () => {
