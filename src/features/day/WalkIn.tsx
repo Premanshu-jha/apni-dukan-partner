@@ -103,6 +103,8 @@ export function WalkIn() {
   const [who, setWho] = useState<PhoneWho>(null)
   const [start, setStart] = useState<string | null>(null)
   const [gone, setGone] = useState<GoneTime | null>(null)
+  // The day he had picked, which can't be booked any more: said over the days, as Today is chosen in its place
+  const [dayGone, setDayGone] = useState<string | null>(null)
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
   const [phone, setPhone] = useState(() => from?.phone ?? '')
   const [whatsappOk, setWhatsappOk] = useState(false)
@@ -149,8 +151,11 @@ export function WalkIn() {
     gcTime: 0,
     retry: false,
   })
-  // The day he picked is over (midnight passed with the screen open), or is further ahead than customers can book: today
-  if (date !== null && isApiError(times.error, 'VALIDATION_FAILED') && times.error.details.date !== undefined) setDate(null)
+  // The day he picked is over (midnight passed with the screen open), or is further ahead than customers can book: today, and said
+  if (date !== null && isApiError(times.error, 'VALIDATION_FAILED') && times.error.details.date !== undefined) {
+    setDayGone(date)
+    setDate(null)
+  }
   const people = times.data && !times.isPlaceholderData ? times.data.people : null
   // Who gets the time; nobody any more: it was booked, or passed, while he was talking (said over the times)
   const was = useRef<GoneTime | null>(null)
@@ -219,6 +224,7 @@ export function WalkIn() {
   function another() {
     setError(null)
     setGone(null)
+    setDayGone(null)
     setToldPrice(null)
     key.current = newIdempotencyKey()
   }
@@ -482,7 +488,8 @@ export function WalkIn() {
                   // The name is all that is left: straight to it (the keyboard opens); typed before: to the time he picked
                   if (s) requestAnimationFrame(() => document.getElementById(phoneName ? 'picked-time' : 'guest-name')?.focus())
                 }}
-                gone={gone}
+                gone={dayGone ? null : gone}
+                dayGone={dayGone}
                 instead={gone && person && person.staffId !== gone.staffId ? person.name : null}
                 held={held}
               />

@@ -116,12 +116,30 @@ test('the owner takes bookings for fewer days meanwhile, on another phone: said,
   await page.getByLabel('Their name').fill('Suresh')
   api.settings = { ...api.settings, maxDaysAhead: 1 }
   await page.getByRole('button', { name: /^Keep Sat 26 Dec, 5:00 PM/ }).click()
-  await expect(page.getByText("5:00 PM with Ravi isn't free any more. Pick another time.")).toBeInViewport()
+  // It is the day that is gone, not only the time: Today is chosen in its place, and that is said
+  const said = page.getByText("Sat 26 Dec can't be booked any more. Today is chosen now.")
+  await expect(said).toBeInViewport()
+  await expect(page.getByText(/isn't free any more/)).toHaveCount(0)
   await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('region', { name: 'Which day?' }).getByRole('button')).toHaveCount(2)
   expect(added(api)).toHaveLength(0)
   await time(page, '5:00 PM').click()
+  await expect(said).toHaveCount(0)
   await expect(page.getByLabel('Their name')).toHaveValue('Suresh')
+})
+
+test('fewer days meanwhile, with a day chosen and no time yet: Today comes in its place, and that is said', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await day(page, 'Sat 26 Dec').click()
+  await expect(time(page, '5:00 PM')).toBeVisible()
+  api.settings = { ...api.settings, maxDaysAhead: 1 }
+  // The next read of that day's times: one more service
+  await page.getByLabel(/Beard/).check()
+  await expect(page.getByText("Sat 26 Dec can't be booked any more. Today is chosen now.")).toBeInViewport()
+  await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
+  await day(page, 'Tomorrow').click()
+  await expect(page.getByText(/can't be booked any more/)).toHaveCount(0)
 })
 
 test('the answer is lost on the way: held as it was, and the second tap never makes a second one', async ({ page, context, api }) => {
@@ -209,6 +227,50 @@ test('they come: Start without a code; too late: as a walk-in, with the name', a
   await page.getByRole('button', { name: /Mahesh/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Add as walk-in' }).click()
   await expect(page.getByLabel("Customer's name (optional)")).toHaveValue('Mahesh')
+})
+
+test('the caller comes late: the number comes along with the name, so the visit counts and a reward is found', async ({ page, context, api }) => {
+  api.growPro.pro.numbers['9848012345'] = { count: 0, reward: 50 }
+  await signedIn(context, api)
+  api.approvedSalon('OWNER')
+  api.onPlan('PRO')
+  api.addBooking({ kind: 'WALK_IN', byPhone: true, guestName: 'Mahesh', customerPhone: '9848012345', customerName: null, bookingNo: null, startsAt: new Date(Date.now() - 12 * 60_000).toISOString() })
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: /Mahesh/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add as walk-in' }).click()
+  await expect(page.getByLabel("Customer's name (optional)")).toHaveValue('Mahesh')
+  await expect(page.getByLabel("Customer's mobile number (optional)")).toHaveValue('9848012345')
+  await expect(page.getByText('Loyalty reward: 50% off this visit.')).toBeVisible()
+  // Never in the address
+  expect(page.url()).not.toContain('98480')
+  await page.getByRole('button', { name: /^Start now with/ }).click()
+  await expect.poll(() => api.walkInRequests.length).toBe(1)
+  expect(api.walkInRequests[0]).toMatchObject({ name: 'Mahesh', phone: '9848012345' })
+})
+
+test('back from another step, "Take it off" comes right under the finger: a tap in its first half second does nothing', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  const b = api.addBooking({ kind: 'WALK_IN', byPhone: true, guestName: 'Suresh', customerPhone: null, customerName: null, bookingNo: null, startsAt: at('17:00') })
+  await page.goto('/salon/day?date=2026-12-26')
+  await page.getByRole('button', { name: /Suresh/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Suresh' })
+  const off = sheet.getByRole('button', { name: 'Take it off, free the time' })
+  await expect(page.locator('[data-opening]')).toHaveCount(0)
+  const box = (await off.boundingBox())!
+  await sheet.getByRole('button', { name: 'Give to someone else' }).click()
+  await expect(off).toHaveCount(0)
+  // Back, and a tap where the button comes, in the same moment (the page's own clicks: Playwright would wait the half second out)
+  await page.evaluate(async ([x, y]) => {
+    ;[...document.querySelectorAll<HTMLElement>('[role=dialog] button')].find((el) => el.textContent === 'Back')!.click()
+    await new Promise(requestAnimationFrame)
+    const el = [...document.querySelectorAll<HTMLElement>('[role=dialog] button')].find((e) => e.textContent === 'Take it off, free the time')!
+    for (const type of ['pointerdown', 'pointerup', 'click']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }))
+  }, [box.x + 5, box.y + 5])
+  await page.waitForTimeout(300)
+  expect(api.calls.filter((c) => c.path.endsWith('/cancel'))).toHaveLength(0)
+  expect(b.status).toBe('CONFIRMED')
+  await off.click()
+  await expect.poll(() => b.status).toBe('CANCELLED_BY_SALON')
 })
 
 test("today's live server: a walk-in as before, and no phone", async ({ page, context, api }) => {

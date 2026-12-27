@@ -385,6 +385,7 @@
   "phoneNoTime": "No free time that day. Try another day.",
   "phoneGone": "{time} with {name} isn't free any more. Pick another time.",
   "phoneGoneOther": "{time} with {name} isn't free any more. {other} is free then.",
+  "phoneDayGone": "{day} can't be booked any more. Today is chosen now.",
   "phoneNameLabel": "Their name",
   "phoneNumberHint": "Only if you want to call them.",
   "phonePriceChanged": "The price at that time changed just now: it's {price}. Tap the button again.",

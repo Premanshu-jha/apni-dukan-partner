@@ -27,6 +27,7 @@ export function PhonePick({
   start,
   onStart,
   gone,
+  dayGone,
   instead,
   held,
 }: {
@@ -41,18 +42,21 @@ export function PhonePick({
   /** null: the other times again */
   onStart: (start: string | null) => void
   gone: GoneTime | null
+  /** The day he had picked, which can't be booked any more */
+  dayGone: string | null
   /** Somebody else is free at the time that is gone */
   instead: string | null
   held: boolean
 }) {
   const t = useT()
   const goneLine = useRef<HTMLDivElement>(null)
+  const what = gone ?? dayGone
   // The button he tapped is at the bottom of the screen: what happened, and the times, come to him
   useEffect(() => {
-    if (!gone) return
+    if (!what) return
     goneLine.current?.focus({ preventScroll: true })
     goneLine.current?.scrollIntoView({ block: 'start' })
-  }, [gone])
+  }, [what])
   const data = times.data
   if (times.isPending) return <Loading />
   // (a day still to come from the server keeps the days on the screen; a refresh that failed keeps the times: the server checks again)
@@ -73,6 +77,11 @@ export function PhonePick({
   return (
     <>
       <section className="flex flex-col gap-2" aria-label={t('day.phoneDay')}>
+        {dayGone && (
+          <div ref={goneLine} tabIndex={-1} className="scroll-mt-20 outline-none">
+            <Banner tone="warn">{t('day.phoneDayGone', { day: dayLabel(dayGone) })}</Banner>
+          </div>
+        )}
         <p className="text-sm font-medium text-muted">{t('day.phoneDay')}</p>
         {/* One line, however many days: the next one shows that it goes on */}
         <OneLine shows={day}>
