@@ -1037,6 +1037,8 @@ and keeps whatever was typed.
 
 - **Privacy, "See and correct your details"** (P39, six languages): a pause in somebody's own online booking no longer keeps them from deleting the account. Only with the server that allows it. The policy
   date isn't changed yet: "The policy date" has the one command for the release day. The day inside the Terms has a value of its own (`numberRuleSince`).
+- **Delete account says that such a pause stays on the number** (`profile.deletePauseStays`, six languages; `profile/DeleteAccount.tsx`). Shown when `GET /auth/me/delete` gives a day, and when no answer
+  comes (the line says "if"); not for somebody who isn't paused, nor with a server that has no such answer. It stops nobody from deleting. A commit of its own.
 
 ### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
 

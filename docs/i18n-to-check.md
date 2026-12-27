@@ -205,7 +205,7 @@ Every other key of the last list, among them the English that was unclear: `howt
 
 ## The policy words (27 December 2026)
 
-The next round: `privacy.rights1` has newer words (P39, `words-next-policy/partner`), a draft without Premanshu's yes.
+The next round: `privacy.rights1` has newer words (P39, `words-next-policy/partner`), a draft without Premanshu's yes. So is `profile.deletePauseStays` (Lakshmi's six languages, `words-next-partner/last`; Pooja read it).
 
 In by script from Lakshmi's files, read by her, Pooja's questions answered; **Premanshu's yes is missing**. For a native speaker first, in this order: `number.agreePoint`, `auth.agreeStaff`, `work.tick`, `auth.agreePoint2`; then `privacy.keepWork` and `privacy.keepCards` (long, with 30, 40 and 180 days and “unless”); “a nude picture without that person's yes”; “nodal person”. Then `privacy.rights1` (that hi, kn and mr don't sound like a punishment) and the “unless” in `privacy.keepOpen`. Her notes name more.
 

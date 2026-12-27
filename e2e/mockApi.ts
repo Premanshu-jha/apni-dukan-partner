@@ -457,6 +457,8 @@ export class MockApi {
   members: Json[] = []
   closures: Json[] = []
   pausedUntil: string | null = null
+  /** This person books as a customer too, and that is paused until this day (GET /auth/me/delete) */
+  myBookingPausedDay: string | null = null
   /**
    * The salon's subscription (salon_subscriptions): null before approval (NONE). approvedSalon() starts a trial that
    * ends in 20 days. status is Razorpay's (null, CREATED, AUTHENTICATED, ACTIVE, HALTED, ...).
@@ -2093,6 +2095,8 @@ export class MockApi {
       return ok(204)
     }
     if (p === '/auth/me/delete-code') return this.shop && this.role === 'OWNER' ? ownerRefused() : ok(202)
+    // AuthController.beforeDeleting; a server from before it has no such address
+    if (p === '/auth/me/delete' && method === 'GET') return ok(200, { bookingPausedUntil: this.myBookingPausedDay && `${this.myBookingPausedDay}T18:30:00Z`, bookingPausedUntilDay: this.myBookingPausedDay })
     if (p === '/auth/me/delete') {
       if (body.code !== '123456') return fail(400, 'WRONG_CODE', 'That code is not correct', { attemptsLeft: 4 })
       if (this.shop && this.role === 'OWNER') return ownerRefused()
