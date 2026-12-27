@@ -7,6 +7,24 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
+Written for the next round (27 December), in all five languages. `error.CONSENT_NEEDED` is an old key with new words: it is read only after somebody agreed.
+
+| Key | English |
+|---|---|
+| `plans.freeUntil` | Free until {day} |
+| `plans.thenFrom` | Then from ₹{price} a month. You choose the plan. |
+| `plans.thenPlan` | Then {plan}, ₹{price} a month. |
+| `plans.notYetApp` | Customers can't book you online yet: booking opens with our Android app. |
+| `plans.bannerTrialEndsSoon` | Your free trial ends on {day}. To keep your salon on Clozest, pick your plan and set up AutoPay (first payment on {day}). |
+| `plans.bannerTrialEndsAppSoon` | Your free trial ends on {day}. To keep your salon on Clozest, pick your plan and pay here from then. |
+| `day.pauseShort` | Pause bookings |
+| `day.pauseEndsAt` | No new online bookings until {time}. Then they start again by themselves. |
+| `day.noneLeftWith` | Nothing booked ahead with {name} |
+| `day.noneLeftWithBody` | Is a customer in the chair with them now? Finish that visit on Today first. |
+| `howto.noBookingsGo` | Send my link |
+| `setup.seeTheirBookings` | See {name}'s bookings |
+| `error.CONSENT_NEEDED` | That didn't go through yet. Please tap once more. |
+
 Written for "Customers see his new number" and the day of the approval (27 December), in all five languages; read by her on 27 December (ta and kn changed), so only a native speaker is left. The title and `numberSeenBody` are the server's words (`SALON_NUMBER_CHANGED`): a correction goes into both, and into the customer app.
 
 | Key | English |

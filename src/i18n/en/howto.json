@@ -132,6 +132,7 @@
   "replaceStaffA": "{salon} tab › “{barbers}”: tap the name of the one who left, then “{remove}”. Then tap “{add}” for the new person. Coming bookings must first be given to someone else or cancelled.",
   "noBookingsQ": "No bookings yet. Is something wrong?",
   "noBookingsA": "The first bookings can take time. Send your link to your regular customers and put up your poster: {salon} tab › “{share}”. If something stops bookings, {today} says so.",
+  "noBookingsGo": "Send my link",
   "noBookingsSoonA": "Customers can book once our Android app is out. Once you are approved, they see your prices and free times. Send them your link: {salon} tab › “{share}”.",
   "whoPaysMeQ": "Do I get my money from Clozest?",
   "whoPaysMeA": "No. Customers pay you, at the salon. They book on Clozest for free and pay nothing to Clozest.",

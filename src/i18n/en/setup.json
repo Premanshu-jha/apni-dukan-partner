@@ -159,6 +159,7 @@
   "removeHint": "For someone who won't come back. If they only come now and then, switch off \"Working here\" instead: their services and hours are kept.",
   "removeConfirm": "Remove {name} for good? Past bookings keep the name.",
   "removeNameButton": "Remove {name}",
+  "seeTheirBookings": "See {name}'s bookings",
   "keepHim": "Keep {name}",
   "removeBarber": "Remove from staff",
   "saveName": "Save name",
