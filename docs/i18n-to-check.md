@@ -7,7 +7,7 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
-Written for "Customers see his new number" and the day of the approval (27 December), in all five languages. The title and `numberSeenBody` are the server's words (`SALON_NUMBER_CHANGED`, drafts too): a correction goes into both, and into the customer app.
+Written for "Customers see his new number" and the day of the approval (27 December), in all five languages; read by her on 27 December (ta and kn changed), so only a native speaker is left. The title and `numberSeenBody` are the server's words (`SALON_NUMBER_CHANGED`): a correction goes into both, and into the customer app.
 
 | Key | English |
 |---|---|
@@ -124,9 +124,13 @@ Every other key of the last list, among them the English that was unclear: `howt
 | `share.customersSee` | te, ta, kn |
 | `share.posterScanLook` | mr, ta, kn |
 
-## Left for Pooja (legal)
+## The policy words (27 December 2026)
 
-`auth.agreePoint1` and `auth.agreePoint2` (the agree screen) are as before: their new words wait for her. So do `number.explain`, `number.none` (is writing to us enough to take the number back?), `work.tick`, `work.hiddenMe`, `work.hiddenYoung`, `work.hiddenNotRight` and `page.saidYes`: they are in the app, translated from the English as it stands.
+In by script from Lakshmi's files, read by her, Pooja's questions answered; **Premanshu's yes is missing**. For a native speaker first, in this order: `number.agreePoint`, `auth.agreeStaff`, `work.tick`, `auth.agreePoint2`; then `privacy.keepWork` and `privacy.keepCards` (long, with 30, 40 and 180 days and “unless”); “a nude picture without that person's yes”; “nodal person”. Her notes name more.
+
+`number.explain`, `work.hiddenMe`, `work.hiddenYoung`, `work.hiddenNotRight` and `page.saidYes` are final as they stand (Pooja, answer 11).
+
+`day.setupIntroSoon` is the second sentence of `share.soon`, cut by script: hear once whether it stands well alone. `profile.newNumberMaybe` and `profile.numberSeenBody` in ta and kn are Lakshmi's of 27 December; hear the two Tamil sentences once.
 
 ## Hear once from a native speaker
 

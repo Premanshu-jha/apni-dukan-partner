@@ -210,10 +210,9 @@ The Digital Personal Data Protection Act asks for consent, from adults, to a not
 language. Owners, helpers and barbers alike:
 
 - **The sign-in screen** says Clozest is for people aged 18 or over, with the privacy policy one tap away.
-- **Right after the code**, a new account sees **Before you start** (`/welcome/agree`, `AgreeStep`): three lines on
-  what happens to their details (customers never see their phone or documents; they see a customer's number only
-  until the booking is over; closing the salon or deleting the account removes their details at once, with a locked
-  copy for a year), links to the Privacy policy and Terms, and a tick "I am 18 or older, and I agree…". "Agree and
+- **Right after the code**, a new account sees **Before you start** (`/welcome/agree`, `AgreeStep`): five points, the newest
+  first: the number everyone sees, the page open to anyone, how we use their details, what customers see of staff
+  ("Woman" only with her yes), what is removed and kept; links to the Privacy policy and Terms, and a tick "I am 18 or older, and I agree…". "Agree and
   continue" waits for the tick and sends `POST /auth/me/consent {version, adult: true}` with the version the backend
   gave (`user.policyVersion`); then the email and the name. "Not now: sign out", and Call us / WhatsApp us under it.
 - **When the policy changes** (the backend's `app.policy.partner-version`, the same date as
@@ -227,6 +226,38 @@ language. Owners, helpers and barbers alike:
   person and this version, and forgotten on sign-out; someone under 18 is told to tap "Not now".
 - **The privacy policy is in all six languages** (`i18n/<lang>/privacy.json`); the page ends with "If a translation
   differs, the English version applies". Terms, Refunds and Delivery stay in English, as Razorpay checks them.
+
+#### The policy date
+
+`2026-12-27`, the day the policy changed. **It must be the day of the go-live**: Terms call a salon approved before it an old one, and the
+server decides that by when its own date is in force. If the go-live is on another night, change it in one go, here:
+
+| Where | What |
+| --- | --- |
+| `src/lib/business.ts` | `policiesUpdated`, and the example in its comment. Every page of the app, and the date inside Terms, come from it |
+| `e2e/mockApi.ts` | `POLICY_VERSION` |
+| `e2e/consent.spec.ts`, `e2e/register.spec.ts` | the date they expect, as `2026-12-27` and as "27 December 2026" |
+| `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the same |
+| this section, the changelog's line, `docs/scenarios.md` row 465a3 | in words |
+
+```bash
+sed -i 's/2026-12-27/2026-12-DD/g; s/27 December 2026/DD December 2026/g' src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
+  e2e/register.spec.ts src/features/auth/AgreeStep.test.tsx src/features/legal/legal.test.tsx
+```
+
+The same date, the same night, outside this repo: the server's `POLICY_PARTNER_VERSION`, `POLICY_CUSTOMER_VERSION` and
+`POLICY_PUBLIC_NUMBER_VERSION` (Railway), the customer app, and the websites (`scripts/policy_date.mjs`). **Not** this date:
+`WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+
+#### The policy words
+
+Written by script, never by hand: `scripts/policy/final_words.py`, from Pooja's final entries and Lakshmi's six languages (both outside this
+repo). The same command with `--check` changes nothing and says of each entry, P1 to P38 and T10, whether it is in, word for word, and whether
+anything else changed:
+
+```bash
+python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> . --before f83477e --check
+```
 
 ### The app guides itself
 
@@ -469,7 +500,8 @@ moved up answers nobody.
 The loader, the setting, the dark look and the policy's hosts are the customer app's, file for file (`lib/googleMap.ts`, `e2e/fakeMap.ts`): a change
 goes into both. The script loads only when a map is shown. A point from Google's address search is never saved as it is: the owner puts the pin
 on his door himself, and says so. No map (no key, not reached, refused): he stands at his door and uses the phone's location. Salons
-saved before may still have such a point: nothing here finds them. The privacy page still names OpenStreetMap until its new words are agreed.
+saved before may still have such a point: nothing here finds them. The privacy page and Terms name
+Google Maps; no OpenStreetMap is left.
 
 ### Bookings: pages, refreshes and long lists
 
@@ -947,6 +979,18 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
+
+- **The privacy policy, the agree screen and Terms say what the app does now** (39 entries, P1 to P38 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
+- **The agree screen has five points**, first the number to call; new for everyone who serves customers: "Woman" only with her yes.
+- **The date is 27 December 2026**, so everyone agrees again once. See "The policy date".
+
+### Unreleased — small fixes with it (27 December 2026)
+
+- **The unread sheet "Customers see your new number"** asks `GET /auth/me` when it is shown again, and goes for good when customers no longer see that number; can't be read: it stays (`useStillSeen` in `lib/numberSeen.ts`).
+- **The setup list of a live salon** says "Booking opens with our Android app." instead of "Customers can book once the needed steps are done", until our customers' app is on Google Play (`day.setupIntroSoon`, the second sentence of `share.soon`).
+- Tamil and Kannada of the new number as Lakshmi read them.
 
 ### Unreleased — the last small round before everything is joined (27 December 2026)
 
