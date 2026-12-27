@@ -147,7 +147,7 @@ export function AppointmentSheet({
       // Who is free was asked while the booking still held the time
       qc.removeQueries({ queryKey: ['salon', 'walk-in-options'] })
       navigate('/salon/walk-in', {
-        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(a.byPhone && a.guestName ? { name: a.guestName } : {}), ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
+        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(a.byPhone && a.guestName ? { name: a.guestName } : {}), ...(a.byPhone && a.customerPhone ? { phone: a.customerPhone } : {}), ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
       })
     } catch (e) {
       adding.current = false

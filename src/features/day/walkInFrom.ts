@@ -8,6 +8,8 @@ export interface WalkInFrom {
   staffId: string
   /** The name written down for somebody who phoned, and came late */
   name?: string
+  /** Their number, if they gave it and this person may see it: with it the visit counts for loyalty, and a reward is found */
+  phone?: string
   /** The missed online booking: added with the walk-in, it no longer counts as missed. */
   lateBookingId?: string
 }
@@ -20,6 +22,7 @@ export function readWalkInFrom(state: unknown): WalkInFrom | null {
     services: from.services.filter((s) => typeof s === 'string'),
     staffId: from.staffId,
     ...(typeof from.name === 'string' ? { name: from.name } : {}),
+    ...(typeof from.phone === 'string' ? { phone: from.phone } : {}),
     ...(typeof from.lateBookingId === 'string' ? { lateBookingId: from.lateBookingId } : {}),
   }
 }

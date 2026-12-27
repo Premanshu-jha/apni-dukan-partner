@@ -104,7 +104,7 @@ export function WalkIn() {
   const [start, setStart] = useState<string | null>(null)
   const [gone, setGone] = useState<GoneTime | null>(null)
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(() => from?.phone ?? '')
   const [whatsappOk, setWhatsappOk] = useState(false)
   const [phoneError, setPhoneError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -118,7 +118,7 @@ export function WalkIn() {
   // One key per walk-in being added: a retry after a lost answer can't add it twice.
   const key = useRef(newIdempotencyKey())
   // Something ticked, typed or picked and not added yet: Back and Help ask first
-  const unsaved = chosenIds.join() !== (from?.services ?? []).join() || name.trim() !== (from?.name ?? '') || phone.trim() !== '' || staffId !== (from?.staffId ?? null)
+  const unsaved = chosenIds.join() !== (from?.services ?? []).join() || name.trim() !== (from?.name ?? '') || phone.trim() !== (from?.phone ?? '') || staffId !== (from?.staffId ?? null)
   // The number as it is stored (10 digits), or null while it isn't a mobile number yet
   const mobile = normalizePhone(phone)
   // The WhatsApp thank-you is on every plan (Premanshu, 21 Dec): the typed number's state is read on every plan, and
