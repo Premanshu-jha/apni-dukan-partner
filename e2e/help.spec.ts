@@ -5,7 +5,6 @@ import { atSalon, expect, signedIn, test } from './helpers'
 test('More → Write to support: the chat opens, what is typed is kept, and Send sends once', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.getByRole('link', { name: 'You', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'support@example.com' })).toHaveAttribute('href', 'mailto:support@example.com')
   await page.getByRole('link', { name: 'Write to support' }).click()
   await expect(page.getByRole('heading', { name: 'Clozest support' })).toBeVisible()
   const box = page.getByRole('textbox', { name: 'Type a message' })
@@ -41,9 +40,9 @@ test('a reply: the dot on Help, the reply itself on Help\'s chat card, and the n
   await expect(page.getByText('It goes out on Monday.')).toBeVisible()
 })
 
-test('signed out: Help has Call us and WhatsApp us, and the chat asks to sign in first', async ({ page }) => {
+test('signed out: Help has Contact, and the chat asks to sign in first', async ({ page }) => {
   await page.goto('/help')
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
   await expect(page.getByText('Writing to us needs a sign-in')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start chat' })).toHaveCount(0)
 })

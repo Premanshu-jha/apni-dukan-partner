@@ -43,6 +43,7 @@ export function applyDelta(board: DayView, delta: DayView): DayView | null {
     mayAddWalkIns: delta.mayAddWalkIns,
     seq: delta.seq,
     setupVersion: delta.setupVersion ?? board.setupVersion,
+    cantFind: delta.cantFind ?? board.cantFind,
   }
 }
 

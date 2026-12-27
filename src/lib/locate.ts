@@ -53,3 +53,9 @@ export function metresBetween(a: { lat: number; lng: number }, b: { lat: number;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2
   return Math.round(2 * r * Math.asin(Math.sqrt(h)))
 }
+
+/** A point moved by that many pixels of the map at this zoom (one press of an arrow key). */
+export function movedBy(p: { lat: number; lng: number }, east: number, south: number, zoom: number): { lat: number; lng: number } {
+  const degrees = 360 / (256 * 2 ** zoom)
+  return { lat: p.lat - south * degrees * Math.cos((p.lat * Math.PI) / 180), lng: p.lng + east * degrees }
+}

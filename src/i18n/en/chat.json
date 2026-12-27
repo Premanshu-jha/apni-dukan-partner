@@ -63,8 +63,6 @@
   "voiceLen": "Voice message, {seconds} seconds",
   "hours": "Our team replies 10 AM–7 PM",
   "gotItNight": "We've got your message. Our team replies 10 AM–7 PM, and you'll get a notification.",
-  "callsClosed": "We take calls 10 AM–7 PM",
-  "callsClosedBody": "You can send a voice message now. We'll answer it here.",
   "earlier": "Your earlier requests",
   "earlierSub": "What you wrote before the chat, and our replies",
   "msgReplied": "Clozest support replied",

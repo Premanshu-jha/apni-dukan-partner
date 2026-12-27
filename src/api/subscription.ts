@@ -20,11 +20,13 @@ export function readSubscription(): Promise<SubscriptionView> {
 /**
  * The salon's subscription: anyone in it sees it (checked again when the app comes back to the front). With
  * {@code watch}: read every 5 seconds meanwhile (just after a checkout, while Razorpay's word may still be coming).
+ * {@code enabled} false: nothing is asked for (no salon yet).
  */
-export function useSubscription(watch = false) {
+export function useSubscription(watch = false, enabled = true) {
   return useQuery({
     queryKey: subscriptionKeys.mine,
     queryFn: readSubscription,
+    enabled,
     staleTime: 60_000,
     refetchInterval: watch ? 5_000 : false,
   })

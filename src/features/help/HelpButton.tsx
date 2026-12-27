@@ -21,7 +21,7 @@ export function HelpIcon() {
 /**
  * "Help" at the top right of every screen (Page puts it there), a salon's or a kirana's: the help page with this
  * screen's answers first and a question about this screen one tap away. Signed out (or the profile not finished) the
- * help page opens too: Call us and WhatsApp us at its top, and why writing needs a verified email. Not on the help
+ * help page opens too: the answers, Contact, and why writing needs a verified email. Not on the help
  * pages themselves.
  *
  * A dot on it says support answered in the chat and they haven't read it yet. It comes from the chat's short state (one
@@ -100,7 +100,7 @@ export function SheetHelpLink({ dirty = false }: { dirty?: boolean }) {
         }
         if ((dirty || sheet?.typed()) && !window.confirm(t('help.leaveUnsaved'))) e.preventDefault()
       }}
-      className="inline-flex min-h-11 items-center gap-1.5 self-end px-1 text-sm text-link underline"
+      className="inline-flex min-h-12 items-center gap-1.5 self-end px-1 text-sm text-link underline"
     >
       <HelpIcon />
       {t('help.button')}

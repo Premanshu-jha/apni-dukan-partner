@@ -21,7 +21,7 @@ test('More: one place to write, no "My requests" link, and the words say replies
   await expect(page.getByRole('link', { name: 'Write to support' })).toBeVisible()
   await expect(page.getByRole('link', { name: /My requests/ })).toHaveCount(0)
   await page.goto('/contact')
-  await expect(page.getByText('We reply in the chat.')).toBeVisible()
+  await expect(page.getByText("Signed in? Write to us in the chat: it's quicker.")).toBeVisible()
   await expect(page.getByText('resolve it within 7 days')).toBeVisible()
 })
 
@@ -32,5 +32,5 @@ test('Privacy and Terms: chat files and emails are kept as said, the check of ca
   await expect(page.getByText(/Anthropic, a company in the USA, for an automatic check of the pictures and words/)).toBeVisible()
   await page.goto('/terms')
   await expect(page.getByText(/Tick the WhatsApp box only when the customer has said yes/)).toBeVisible()
-  await expect(page.getByText(/add your own words, pictures and one social media link.*They are your\s+responsibility/)).toBeVisible()
+  await expect(page.getByText(/add your own words and pictures to come-back reminders.*They are your\s+responsibility/)).toBeVisible()
 })

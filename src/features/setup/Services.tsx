@@ -1,24 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useId, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { salonKeys, setupApi, useServices, useStaff, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { ServiceItem, Staff } from '../../api/types'
-import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Pill, Sheet, Switch } from '../../components/ui'
+import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
+import { leftAlready } from '../../lib/nav'
 import { duration, rupees } from '../../lib/money'
 import { can } from '../../lib/roles'
+import { loadTyped, useKeepTyped } from '../../lib/drafts'
 import { ServiceIcon } from '../../components/ServiceIcon'
-import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
+import { ServiceCircle } from '../../components/ServiceRow'
+import { useGroupAfterSave, usePriceGroup } from '../../api/priceGroup'
+import { workKey } from '../../api/salonPage'
 import { ICON_LABELS, iconsFor, SERVICE_ICONS, type ServiceIconName } from '../../lib/serviceIcons'
 import { serviceName } from '../../lib/serviceName'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
 import { cameFrom } from '../shop/Register'
+import { useMessageNews } from '../../lib/useMessageNews'
 import { usePlanFeatures } from '../subscription/features'
 import { PriceRight, underHalfOf, type UnderHalf } from './PriceRight'
 import { WhoDoes } from './WhoDoes'
+import { BridalTrialSheet, isBridalTrial } from './BridalTrial'
+import { GroupOnServices, GroupPending, PriceQuestions } from './PriceGroup'
 
 export interface ServiceForm {
   name: string
@@ -88,17 +95,6 @@ export function comeBackText(days: number): string | null {
   return t('setup.backInDays', { count: days })
 }
 
-/** Remembers on this phone that the owner saw the note about the second set of service pictures (0.25.0). */
-const PICTURES_NOTE_KEY = 'clozest.servicePictures2.noted'
-
-function picturesNoteSeen(): boolean {
-  try {
-    return localStorage.getItem(PICTURES_NOTE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 /** The salon's services: what customers can book, how long each takes and its price. */
 export function Services() {
   const t = useT()
@@ -114,17 +110,40 @@ export function Services() {
   const nobody = (s: ServiceItem) => s.active && staff.data !== undefined && !staff.data.some((x) => x.active && x.serviceIds.includes(s.id))
   const [asking, setAsking] = useState<ServiceItem | null>(null)
   const [note, setNote] = useState<string | null>(null)
-  const [picturesNoted, setPicturesNoted] = useState(picturesNoteSeen)
+  /** Renamed to one for children: how many work photos left the page */
+  const [left, setLeft] = useState(0)
+  // The price group these prices give (the owner only): read again after each save, and what that did is said
+  const group = usePriceGroup(edit)
+  const { change, saved: groupAfterSave } = useGroupAfterSave(edit)
+  // From a message: our team answered, or the group moved; read afresh, and said here
+  const settled = useMessageNews('settled', group.refetch)
+  const moved = useMessageNews('moved', group.refetch)
+  const teamAsks = Boolean(group.data?.suggestions.length)
+  const [trial, setTrial] = useState(false)
+  // Opened from the price group or our team's question, whose button goes with the save: what they say now has the focus then
+  const viaGroup = useRef(false)
+  const [goTo, setGoTo] = useState<string | null>(null)
+  useEffect(() => {
+    if (!goTo || editing) return
+    document.getElementById(goTo)?.focus()
+    setGoTo(null)
+  }, [goTo, editing])
+  const open = (s: ServiceItem | 'new' | null, fromGroup = false) => {
+    viaGroup.current = fromGroup
+    setLeft(0)
+    setEditing(s)
+  }
   const location = useLocation()
 
-  function hidePicturesNote() {
-    setPicturesNoted(true)
-    try {
-      localStorage.setItem(PICTURES_NOTE_KEY, '1')
-    } catch {
-      // storage off (private mode): the note just shows again next time
-    }
-  }
+  // ?edit=<service>: opened from our team's question about its price ("It's another price"); once, then out of the address
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('edit')
+  useEffect(() => {
+    if (!asked || !services.data || leftAlready(location)) return
+    viaGroup.current = true
+    setEditing(services.data.find((x) => x.id === asked) ?? null)
+    setParams((p) => { p.delete('edit'); return p }, { replace: true, state: location.state })
+  }, [asked, services.data, setParams, location])
 
   /** A new service: who does it. One person here: they do, and it is said. Otherwise it is asked at once. */
   async function added(s: ServiceItem) {
@@ -136,6 +155,7 @@ export function Services() {
         await setupApi.setServices(only.id, only.version, [...only.serviceIds.filter((x) => x !== s.id), s.id])
         refreshSalonWork(qc, SETUP_KEYS)
         setNote(t('setup.onlyOneDoes', { name: only.name, service: serviceName(s.name) }))
+        setTrial(isBridalTrial(s.name))
         return
       }
     } catch {
@@ -143,6 +163,8 @@ export function Services() {
       refreshSalonWork(qc, SETUP_KEYS)
     }
     setAsking(s)
+    // Shown once who does it is answered: one sheet at a time
+    setTrial(isBridalTrial(s.name))
   }
 
   async function toggle(s: ServiceItem, active: boolean) {
@@ -155,17 +177,16 @@ export function Services() {
     } finally {
       setBusyId(null)
       refreshSalonWork(qc, SETUP_KEYS)
+      void groupAfterSave()
     }
   }
 
   return (
     // Back where it was opened from (Today's setup card, More), else the Salon tab
     <Page back={cameFrom(location, '/setup')} title={t('setup.servicesTitle')}>
-      {/* Waits while the pictures note is up: one note at a time */}
       <FirstTimeHint
         screen="services"
         text={edit ? t('guide.hintServices', { add: t('guide.quoted', { text: t('setup.addService') }) }) : t('guide.hintServicesHelper')}
-        show={!(edit && (services.data?.length ?? 0) > 0 && !picturesNoted)}
       />
       {services.isPending ? (
         <Loading />
@@ -175,46 +196,56 @@ export function Services() {
         <>
           {error && <ErrorBanner message={error} />}
           {note && <Banner tone="good">{note}</Banner>}
-          {edit && services.data.length > 0 && !picturesNoted && (
-            <Banner live={false}>
-              <p>{t('setup.picturesNote')}</p>
-              <button type="button" className="mt-1 font-medium text-link underline" onClick={hidePicturesNote}>
-                {t('setup.gotIt')}
-              </button>
-            </Banner>
+          {left > 0 && (
+            <div id="photos-left" tabIndex={-1} className="scroll-mt-20 rounded-xl outline-none">
+              <Note tone="warn" icon="image">
+                {t('work.leftPage', { count: left })}
+              </Note>
+            </div>
+          )}
+          {edit && services.data.length > 0 && group.data !== null && (
+            <div id="group-here" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-4 outline-none">
+              <PriceQuestions view={group.data} onAnother={(id) => open(services.data.find((x) => x.id === id) ?? null, true)} />
+              {group.data ? <GroupOnServices view={group.data} change={change} onService={(id) => open(services.data.find((x) => x.id === id) ?? null, true)} news={settled.asked && settled.read ? 'settled' : moved.asked && moved.read ? 'moved' : null} /> : group.data === undefined && <GroupPending failed={group.isError} onRetry={() => void group.refetch()} />}
+            </div>
           )}
           {services.data.length === 0 ? (
             <EmptyState title={t('setup.noServices')} body={edit ? t('setup.noServicesBody') : undefined} />
           ) : (
             <ul className="flex flex-col gap-2">
               {services.data.map((s) => (
-                <li key={s.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
+                <li key={s.id} className={`flex flex-col rounded-2xl border bg-surface p-3 ${edit ? 'border-edge' : 'border-line'}`}>
                   <div className="flex items-center gap-3">
                   {/* The picture is part of the button: it looks like one, so it opens the service too */}
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     disabled={!edit}
-                    onClick={() => setEditing(s)}
+                    onClick={() => open(s)}
                   >
                     <ServiceCircle service={s} quiet={!s.active} />
-                    <ServiceText
-                      name={
-                        <span className="flex items-center gap-2">
-                          <span className="min-w-0 break-words">{serviceName(s.name)}</span>
-                          {!s.active && <Pill tone="muted">{t('setup.off')}</Pill>}
+                    <span className="min-w-0 flex-1">
+                      {/* The price at the right of the name; under it when both don't fit (a long word stays whole) */}
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span className={`flex-[1_1_0%] leading-tight font-semibold break-words ${/\S{17}/.test(serviceName(s.name)) ? 'min-w-0' : 'min-w-min'} ${s.active ? '' : 'text-muted'}`}>{serviceName(s.name)}</span>
+                        <RowPrice service={s} />
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-snug text-muted">
+                        {duration(s.durationMinutes)}
+                        {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
+                      </span>
+                      {!s.active && (
+                        <span className="mt-1 block">
+                          <Pill tone="muted">{t('setup.off')}</Pill>
                         </span>
-                      }
-                    >
-                      {duration(s.durationMinutes)} · <ServicePrice quiet={!s.active}>{rupees(s.pricePaise, s.priceIsFrom)}</ServicePrice>
-                      {comeBackText(s.returnAfterDays ?? 14) && ` · ${comeBackText(s.returnAfterDays ?? 14)}`}
-                    </ServiceText>
+                      )}
+                    </span>
                   </button>
                   {edit && <Switch label={t('setup.serviceOnOffer', { name: serviceName(s.name) })} checked={s.active} disabled={busyId === s.id} onChange={(on) => toggle(s, on)} />}
                   </div>
                   {nobody(s) &&
                     (edit ? (
-                      <button type="button" className="min-h-11 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
+                      <button type="button" className="min-h-12 pl-[52px] text-left text-sm font-medium text-warn underline" onClick={() => { setNote(null); setAsking(s) }}>
                         {t('setup.nobodyYet')}
                       </button>
                     ) : (
@@ -224,8 +255,8 @@ export function Services() {
               ))}
             </ul>
           )}
-          {edit && <Button onClick={() => { setNote(null); setEditing('new') }}>{t('setup.addService')}</Button>}
-          <p className="text-xs text-muted">{t('setup.offServicesNote')}</p>
+          {edit && <Button variant={teamAsks ? 'secondary' : 'primary'} onClick={() => { setNote(null); open('new') }}>{t('setup.addService')}</Button>}
+          <p className="text-sm text-muted">{t('setup.offServicesNote')}</p>
         </>
       )}
       {editing && (
@@ -234,8 +265,18 @@ export function Services() {
           service={editing === 'new' ? null : (services.data?.find((x) => x.id === editing.id) ?? editing)}
           onClose={() => setEditing(null)}
           onAdded={(s) => void added(s)}
+          weAsked={editing !== 'new' && Boolean(group.data?.suggestions.some((q) => q.serviceId === editing.id))}
+          onSaved={(s) => {
+            void groupAfterSave()
+            if (s.photosTakenOff) {
+              setLeft(s.photosTakenOff)
+              void qc.invalidateQueries({ queryKey: workKey })
+            }
+            setGoTo(s.photosTakenOff ? 'photos-left' : viaGroup.current ? 'group-here' : null)
+          }}
         />
       )}
+      {trial && !asking && !editing && <BridalTrialSheet onClose={() => setTrial(false)} />}
       {asking && (
         <WhoDoes
           service={asking}
@@ -250,7 +291,34 @@ export function Services() {
   )
 }
 
-export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceItem | null; onClose: () => void; onAdded?: (s: ServiceItem) => void }) {
+/** A row's price at the right of the name: the number big, "from" small before or after it, as the language has it. */
+function RowPrice({ service: s }: { service: ServiceItem }) {
+  const t = useT()
+  const [before, after] = s.priceIsFrom ? t('day.priceFrom', { price: '|' }).split('|') : ['', '']
+  return (
+    <span className={`shrink-0 text-right whitespace-nowrap ${s.active ? '' : 'text-muted'}`}>
+      {before && <span className="text-sm font-medium">{before}</span>}
+      <span className="font-display text-[1.0625rem] font-bold">{rupees(s.pricePaise)}</span>
+      {after && <span className="text-sm font-medium">{after}</span>}
+    </span>
+  )
+}
+
+export function ServiceSheet({
+  service,
+  onClose,
+  onAdded,
+  onSaved,
+  weAsked,
+}: {
+  service: ServiceItem | null
+  onClose: () => void
+  onAdded?: (s: ServiceItem) => void
+  /** Saved, new or changed */
+  onSaved?: (s: ServiceItem) => void
+  /** Our team asked about its price */
+  weAsked?: boolean
+}) {
   const t = useT()
   const qc = useQueryClient()
   const [start] = useState<Form>(() =>
@@ -266,11 +334,16 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
         }
       : { name: '', minutes: '30', rupees: '', from: false, returnDays: '14', icon: null },
   )
-  const [form, setForm] = useState<Form>(start)
+  // Closed by a stray tap or the phone's Back: what was typed is there again, until it is saved or she taps Cancel
+  const shop = useShop()
+  const what = service ? `service-${service.id}` : 'service-new'
+  const [kept] = useState(() => loadTyped<Form>(what, shop.id, start))
+  const [form, setForm] = useState<Form>(kept ?? start)
   // Grow and Pro: the come-back reminder after the customer's own gap (in the app only since 21 Dec)
   const ownGap = usePlanFeatures().sees('OWN_GAP')
   // Something typed or picked: the sheet's Help asks before the sheet (and this) goes
   const dirty = (Object.keys(start) as Array<keyof Form>).some((k) => form[k] !== start[k])
+  const forget = useKeepTyped(what, shop.id, dirty ? form : null, start)
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -287,8 +360,10 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
     try {
       const isNew = service === null
       const saved = isNew ? await setupApi.addService({ ...body, priceChecked }) : await setupApi.updateService(service.id, service.version, { ...body, priceChecked })
+      forget()
       refreshSalonWork(qc, SETUP_KEYS)
       onClose()
+      onSaved?.(saved)
       if (isNew) onAdded?.(saved)
     } catch (e) {
       const under = underHalfOf(e, body.name)
@@ -305,10 +380,13 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
     }
   }
 
+  /** The question stands where Save was: "Yes" isn't tapped by the tap that asked for it */
+  const asked = ask && ask.rupees === form.rupees && ask.typedName === form.name ? ask : null
   return (
     // The sheet covers the screen's Help: its own, in its header (it asks first when something is typed)
-    <Sheet open title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
+    <Sheet open step={asked ? 'price' : undefined} title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
       <div className="flex flex-col gap-3">
+        {kept && dirty && <Note icon="warn" tone="warn">{t('page.leaveBody')}</Note>}
         <Field id="svc-name" label={t('setup.serviceName')} value={form.name} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} error={problems.name ?? fieldError(error, 'name')} />
         <IconPicker name={form.name} value={pickedIcon(form)} onChange={(icon) => setForm({ ...form, icon })} error={fieldError(error, 'icon')} />
         <div className="grid grid-cols-2 gap-3">
@@ -335,14 +413,14 @@ export function ServiceSheet({ service, onClose, onAdded }: { service: ServiceIt
           </>
         )}
         {error != null && !['name', 'durationMinutes', 'pricePaise', 'returnAfterDays', 'icon'].some((k) => fieldError(error, k)) && <Banner tone="bad">{messageOf(error)}</Banner>}
-        {ask && ask.rupees === form.rupees && ask.typedName === form.name ? (
-          <PriceRight ask={ask} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
+        {asked ? (
+          <PriceRight ask={asked} weAsked={weAsked} busy={busy} onYes={() => save(true)} onChange={() => { setAsk(null); document.getElementById('svc-price')?.focus() }} />
         ) : (
           <Button busy={busy} onClick={() => save()}>
             {t('common.save')}
           </Button>
         )}
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" onClick={() => { forget(); onClose() }}>
           {t('common.cancel')}
         </Button>
       </div>

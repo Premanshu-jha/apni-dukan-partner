@@ -13,7 +13,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
   await page.goto('/salon/day')
   await expect(page).toHaveURL(/\/welcome\/agree$/)
   await expect(page.getByRole('heading', { name: 'Our privacy policy changed' })).toBeVisible()
-  await expect(page.getByText(/It changed on 25 December 2026/)).toBeVisible()
+  await expect(page.getByText(/It changed on 27 December 2026/)).toBeVisible()
 
   // Read it first: the policy opens, Back comes back with the tick kept
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
@@ -26,7 +26,7 @@ test('the policy changed since this owner agreed: asked again with the date, the
 
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-25')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-27')
 })
 
 test('a barber is asked too; the policy changing meanwhile clears the tick and asks again', async ({ page, context, api }) => {
@@ -45,7 +45,7 @@ test('a barber is asked too; the policy changing meanwhile clears the tick and a
   await page.getByRole('button', { name: 'Agree and continue' }).click()
   await expect(page).not.toHaveURL(/\/welcome\//)
   const agreed = api.calls.filter((c) => c.path.endsWith('/auth/me/consent')).map((c) => c.body)
-  expect(agreed).toEqual([{ version: '2026-12-25', adult: true }, { version: '2030-01-05', adult: true }])
+  expect(agreed).toEqual([{ version: '2026-12-27', adult: true }, { version: '2030-01-05', adult: true }])
 })
 
 test('a new phone: nothing else opens before agreeing, not even the email step; "Not now" signs out', async ({ page, context, api }) => {
@@ -62,8 +62,8 @@ test('a new phone: nothing else opens before agreeing, not even the email step; 
     await page.goto(typed)
     await expect(page).toHaveURL(/\/welcome\/agree$/)
   }
-  // Never a dead end: call or WhatsApp us from here
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  // Never a dead end: how to reach us from here
+  await expect(page.getByRole('link', { name: 'Contact us' })).toBeVisible()
   await page.getByRole('button', { name: 'Not now: sign out' }).click()
   await expect(page).toHaveURL(/\/signin$/)
   expect(api.calls.some((c) => c.path.endsWith('/auth/me/consent'))).toBe(false)
@@ -87,7 +87,7 @@ test('the agree screen on a 360px phone in Kannada: readable, nothing sideways, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await agree.click()
   await expect(page).toHaveURL(/\/welcome\/email$/)
-  expect(api.agreed.get(api.user.id)).toBe('2026-12-25')
+  expect(api.agreed.get(api.user.id)).toBe('2026-12-27')
 })
 
 test('the policy changes while the app is open: agreeing once is enough', async ({ page, context, api }) => {
@@ -156,4 +156,25 @@ for (const lang of ['te', 'ta'])
     await page.getByRole('button', { name: auth.agreeNotNow }).click()
     await expect(page).toHaveURL(/\/signin$/)
     expect(api.agreed.get(api.user.id)).not.toBe('2030-01-05')
+  })
+
+for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr'])
+  test(`${lang}, 360 px, 100% and 130% text: the title is whole in the bar, all five points are there, nothing past the edge`, async ({ page, context, api }) => {
+    const read = (area: string) => JSON.parse(readFileSync(`src/i18n/${lang}/${area}.json`, 'utf8')) as Record<string, string>
+    const auth = read('auth')
+    await page.setViewportSize({ width: 360, height: 740 })
+    await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    api.agreed.set(api.user.id, '2026-11-15')
+    await page.goto('/salon/day')
+    const title = page.getByRole('heading', { name: auth.agreeChangedTitle })
+    await expect(title).toBeVisible()
+    for (const size of ['100%', '130%']) {
+      await page.evaluate((s) => { document.documentElement.style.fontSize = s }, size)
+      // Two lines at most: a third would be cut off
+      expect(await title.evaluate((e) => e.scrollHeight - e.clientHeight), size).toBeLessThanOrEqual(1)
+      for (const point of [read('number').agreePoint, auth.agreePoint2, auth.agreePoint1, auth.agreeStaff, auth.agreePoint3]) await expect(page.getByText(point, { exact: true })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    }
   })

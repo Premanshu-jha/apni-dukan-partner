@@ -68,6 +68,11 @@ export class RosterMock implements GrowProPart {
     return new Date(this.now() + IST_MS).toISOString().slice(0, 10)
   }
 
+  /** Another person has this profile now: what the one before asked for is closed. */
+  closeOf(staffId: string) {
+    for (const r of this.requests) if (r.staffId === staffId && r.status === 'WAITING') Object.assign(r, { status: 'CLOSED', decidedAt: new Date(this.now()).toISOString() })
+  }
+
   /** A waiting request asked for this barber (as if he had sent it from his phone). */
   ask(staffId: string, name: string, from: string, to: string, over: Json = {}): Json {
     const r: Json = {

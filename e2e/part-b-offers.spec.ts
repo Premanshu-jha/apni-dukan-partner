@@ -25,12 +25,13 @@ test('a message held for the morning says when, publishes, and ending it says no
   api.offerMessageAt = nine(1)
   await preview(page)
 
-  await expect(page.getByText('People can book the offer price now.')).toBeVisible()
+  // Not before our customers' app is on Google Play (this build)
+  await expect(page.getByText('People can book the offer price now.')).toHaveCount(0)
   await expect(page.getByText('The message goes tomorrow at 9 AM to 30 or more customers.')).toBeVisible()
   await expect(page.getByText('Nobody gets more than one offer message a week from your salon.')).toBeVisible()
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
 
-  await expect(page.getByText('Published. People can book the offer price now. The message goes tomorrow at 9 AM to 30 or more customers.')).toBeVisible()
+  await expect(page.getByText('Published. The message goes tomorrow at 9 AM to 30 or more customers.')).toBeVisible()
   await expect(page.getByText(/at most one a week from you/)).toBeVisible()
   await expect(page.getByRole('list', { name: 'Offers' })).toContainText('Message tomorrow at 9 AM to 30 or more customers · 0 bookings')
   await page.getByRole('button', { name: 'End offer now' }).click()

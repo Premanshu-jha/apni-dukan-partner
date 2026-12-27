@@ -38,7 +38,7 @@ test('new hours that strand a booking list it, and its link opens it on the boar
   await page.getByRole('button', { name: 'Save hours' }).click()
   await expect(page.getByText("Some upcoming bookings wouldn't fit any more.", { exact: false })).toBeVisible()
   await expect(page.getByText('1 booking is in the way')).toBeVisible()
-  const link = page.getByRole('link', { name: /6:00 PM–6:30 PM/ })
+  const link = page.getByRole('link', { name: /6:00\sPM–6:30\sPM/ })
   await link.click()
   await expect(page).toHaveURL(new RegExp(`/salon/day\\?date=${day}$`))
   await expect(page.getByRole('dialog').getByText('Stranded Guest')).toBeVisible()
@@ -53,7 +53,7 @@ test('services he would drop list the bookings that use them', async ({ page, co
   await page.getByLabel('Beard trim').uncheck()
   await page.getByRole('button', { name: 'Save services' }).click()
   await expect(page.getByText('1 booking is in the way')).toBeVisible()
-  await expect(page.getByRole('link', { name: /11:00 AM–/ })).toHaveAttribute('href', /open=a\d+/)
+  await expect(page.getByRole('link', { name: /11:00\sAM–/ })).toHaveAttribute('href', /open=a\d+/)
 })
 
 test('a second shift starts after the first, splitting a shift that runs to closing', async ({ page, context, api }) => {

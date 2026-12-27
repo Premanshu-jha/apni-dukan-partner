@@ -1,17 +1,18 @@
 /**
- * Every e2e test runs at 11 am India time on today's date, and the clock then runs on as normal: in the test, in the
- * fake backend (mockApi.ts and helpers.ts load this file first) and on the page (helpers.ts adds pinClock to every
- * browser context). So nothing depends on the hour the suite runs at: salon hours end at 8 pm, and "now + 90 minutes"
- * is tomorrow after 10:30 pm. A test that needs another time sets it itself with page.clock.
+ * Every e2e test starts at 11 am India time on one fixed day, Wednesday 23 December 2026, and the clock then runs on as
+ * normal: in the test, in the fake backend (mockApi.ts and helpers.ts load this file first) and on the page (helpers.ts
+ * adds pinClock to every browser context). So nothing depends on when the suite runs: not on the hour (salon hours end
+ * at 8 pm, and "now + 90 minutes" is tomorrow after 10:30 pm), not on the weekday (the test salon is closed on Sundays,
+ * so on a Saturday "Tomorrow" was a closed day) and not on the end of a month. From a Wednesday the next three days are
+ * open. A test that needs another time or day sets it itself with page.clock.
  */
 const RealDate = Date
 const IST_MS = 5.5 * 3_600_000
-const realNow = RealDate.now()
-const today = new RealDate(realNow + IST_MS)
+/** Wednesday 23 December 2026, 11:00 in India. */
+const START = RealDate.UTC(2026, 11, 23, 11, 0) - IST_MS
 
-/** How far this worker's clock is moved: to 11:00 India time today. */
-export const CLOCK_OFFSET_MS =
-  RealDate.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 11, 0) - IST_MS - realNow
+/** How far this worker's clock is moved: to 11:00 India time on the fixed day. */
+export const CLOCK_OFFSET_MS = START - RealDate.now()
 
 class PinnedDate extends RealDate {
   constructor(...args: unknown[]) {

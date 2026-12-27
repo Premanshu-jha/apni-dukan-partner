@@ -6,6 +6,7 @@ import { useSalonHours, useServices, useSettings } from '../../api/salon'
 import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { Banner, Button, Card, Chip, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
 import { useT } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { addDays, hhmmIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { checkOffer, endTime, MAX_DAYS_AHEAD, offerPrice, offerWhen } from './offerText'
@@ -16,6 +17,7 @@ import { messageWhen, previewMessageText } from './messageText'
 import { groupedHours } from './groupedHours'
 import { cameFrom } from '../shop/Register'
 import { longDate, shortClock } from '../dashboard/dashText'
+import { LineIcon } from '../../components/LineIcon'
 
 /** The offer in the list is this very one (a lost answer, then a second tap). */
 function sameOffer(o: OfferView, b: NewOfferBody): boolean {
@@ -207,7 +209,11 @@ export function NewOffer() {
                   <input type="checkbox" className="tick" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} />
                   <span className="flex-1">{serviceName(s.name)}</span>
                   <span className="text-sm text-muted">
-                    {rupees(s.pricePaise, s.priceIsFrom)} → <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
+                    {rupees(s.pricePaise, s.priceIsFrom)}{' '}
+                    <span className="inline-block align-middle">
+                      <LineIcon name="arrow" size={14} />
+                    </span>{' '}
+                    <span className="text-accent">{rupees(offerPrice(s.pricePaise, percentOff), s.priceIsFrom)}</span>
                   </span>
                 </label>
               </li>
@@ -293,13 +299,13 @@ export function NewOffer() {
                       {message.customers.fewerThan5 || message.customers.count === null
                         ? t('offers.msgLateToFew')
                         : t('offers.msgLateTo', { count: message.customers.count })}{' '}
-                      {t('offers.msgBookNow')}
+                      {CUSTOMER_APP_ON_PLAY && t('offers.msgBookNow')}
                     </p>
                   )}
                 </>
               ) : (
                 <>
-                  {message.goes && !message.now && <p className="font-semibold">{t('offers.msgBookNow')}</p>}
+                  {CUSTOMER_APP_ON_PLAY && message.goes && !message.now && <p className="font-semibold">{t('offers.msgBookNow')}</p>}
                   {previewMessageText(t, message) && <p>{previewMessageText(t, message)}</p>}
                 </>
               )}
@@ -324,8 +330,12 @@ export function NewOffer() {
         </Card>
       ) : (
         <>
-          {problem && <p className="text-sm text-muted">{problem}</p>}
-          <Button variant={closedToday ? 'secondary' : undefined} busy={busy} disabled={problem !== null} onClick={() => run(false)}>
+          {problem && (
+            <p id="offer-problem" tabIndex={-1} className="rounded-lg text-sm text-muted">
+              {problem}
+            </p>
+          )}
+          <Button variant={closedToday ? 'secondary' : undefined} busy={busy} missing={problem === null ? null : 'offer-problem'} onClick={() => run(false)}>
             {t('offers.seePreview')}
           </Button>
         </>

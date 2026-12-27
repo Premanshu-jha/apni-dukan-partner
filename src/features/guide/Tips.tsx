@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import type { ShopRole } from '../../api/types'
 import { Button, Card } from '../../components/ui'
 import { t, useT } from '../../i18n'
-import { AlertsLine } from '../day/DayGlance'
+import { LineIcon } from '../../components/LineIcon'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 
 /** The tips are remembered per account and role: a barber who later runs his own salon is shown the owner's once. */
 export const tipsKey = (role: ShopRole) => `tips.${role}`
@@ -15,8 +16,8 @@ export interface Tip {
   title: string
   body: string
   pic?: TipPic
-  /** share: "Share my salon" (owner and helpers); alerts: whether bookings ring this phone, with Turn on */
-  action?: 'share' | 'alerts'
+  /** share: "Share my salon" (owner and helpers) */
+  action?: 'share'
 }
 
 /**
@@ -26,14 +27,19 @@ export interface Tip {
  * take a few days: share the salon's link, one tap); how a booking reaches them (with booking alerts on or off, Turn
  * on right there; and the 8 am and 8 pm messages); a customer at the door without a booking (Walk-in: a barber free
  * now, or a time kept for later); the customer's code and Start; the booking's buttons; pausing and breaks. A barber:
- * the same about his own column and what the owner lets him do.
+ * the same about his own column and what the owner lets him do. Until our customers' app is on Google Play (`canBook` false) nobody can
+ * book yet, so the first tip is left out.
  */
-export function tipsFor(role: ShopRole): Tip[] {
+export function tipsFor(role: ShopRole, canBook: boolean = CUSTOMER_APP_ON_PLAY): Tip[] {
+  return allTips(role).filter((tip) => canBook || tip.pic !== 'live')
+}
+
+function allTips(role: ShopRole): Tip[] {
   const q = (key: string) => t('guide.quoted', { text: t(key) })
   if (role === 'BARBER') {
     return [
       { title: t('guide.tipLiveTitle'), body: t('guide.tipLiveBodyBarber'), pic: 'live' },
-      { title: t('guide.tipBookingTitle'), body: t('guide.tipBookingBodyBarber'), pic: 'bell', action: 'alerts' },
+      { title: t('guide.tipBookingTitle'), body: t('guide.tipBookingBodyBarber'), pic: 'bell' },
       { title: t('guide.tipStartTitle', { start: t('day.start') }), body: t('guide.tipStartBodyBarber', { start: q('day.start') }), pic: 'code' },
       { title: t('guide.tipWalkInTitle'), body: t('guide.tipWalkInBodyBarber', { walkIn: q('day.addWalkIn') }), pic: 'door' },
       {
@@ -46,7 +52,7 @@ export function tipsFor(role: ShopRole): Tip[] {
   }
   return [
     { title: t('guide.tipLiveTitle'), body: t('guide.tipLiveBody'), pic: 'live', action: 'share' },
-    { title: t('guide.tipBookingTitle'), body: t('guide.tipBookingBody'), pic: 'bell', action: 'alerts' },
+    { title: t('guide.tipBookingTitle'), body: t('guide.tipBookingBody'), pic: 'bell' },
     // A helper starts without walk-ins (the owner switches them on in Team): the barber's "if the owner lets you"
     {
       title: t('guide.tipWalkInTitle'),
@@ -142,8 +148,10 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
           className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-brand/40 bg-surface px-4 text-left text-sm"
         >
           <span className="shrink-0 text-xs text-muted">{t('guide.tipCount', { n: at + 1, total: tips.length })}</span>
-          <span className="min-w-0 flex-1 truncate font-semibold">{tip.title}</span>
-          <span aria-hidden className="shrink-0 text-link">▾</span>
+          <span className="min-w-0 flex-1 truncate leading-[1.7] font-semibold">{tip.title}</span>
+          <span className="shrink-0 text-link">
+            <LineIcon name="down" size={20} />
+          </span>
         </button>
       </section>
     )
@@ -166,11 +174,10 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
         </div>
         {/* The tip's one next step, right here */}
         {tip.action === 'share' && (
-          <Link to="/salon/share" state={{ from: '/salon/day' }} className="inline-flex min-h-11 items-center font-medium text-link underline">
+          <Link to="/salon/share" state={{ from: '/salon/day' }} className="inline-flex min-h-12 items-center font-medium text-link underline">
             {t('guide.tipLiveShare')}
           </Link>
         )}
-        {tip.action === 'alerts' && <AlertsLine />}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex gap-1.5" aria-hidden data-testid="tip-dots">
             {tips.map((_, i) => (
@@ -180,14 +187,14 @@ export function Tips({ role, onClose, startOpen = false }: { role: ShopRole; onC
           {/* Wraps under the dots when the words are long (Telugu), staying at the right */}
           <span className="ml-auto flex flex-wrap justify-end gap-2">
             {!last && (
-              <Button variant="ghost" className="min-h-11" onClick={onClose}>
+              <Button variant="ghost" className="min-h-12" onClick={onClose}>
                 {t('guide.skipTips')}
               </Button>
             )}
             {/* Secondary: Today's one main button is + Walk-in */}
             <Button
               variant="secondary"
-              className="min-h-11"
+              className="min-h-12"
               onClick={() => {
                 if (last) onClose()
                 else setAt(at + 1)

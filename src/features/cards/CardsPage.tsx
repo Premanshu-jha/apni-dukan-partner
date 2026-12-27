@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { cardsApi, cardsKey, useSalonCards, type OwnerCard, type SalonCards } from '../../api/cards'
 import { messageOf } from '../../api/errors'
+import { useSeen } from '../guide/storage'
 import { usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
-import { Banner, Button, ErrorBanner, ErrorSupportLink, Page, Pill } from '../../components/ui'
+import { Banner, Button, ErrorBanner, ErrorSupportLink, Note, Page, Pill, Chevron, TextButton } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { dateTimeIst, timeIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
@@ -15,12 +16,20 @@ import { cameFrom } from '../shop/Register'
 import { inTrial } from '../subscription/plans'
 import { dayIst } from '../subscription/text'
 import { EyeIcon, WifiOffIcon } from './icons'
-import { adOf, atLeast, canChooseCard, cardInput, firstDesign, firstLine, savedInput, SLUG, TITLE_KEY, toSave } from './model'
-import { adviceKey, Art, OwnSaid, Reach } from './parts'
+import { atLeast, cardInput, firstDesign, firstLine, savedInput, SLUG, TITLE_KEY } from './model'
+import { Art, OwnSaid, Reach } from './parts'
 import { NextPanel } from './NextPanel'
 import { readDraft } from './ownDraft'
 import { takenKey } from './reasons'
 import { StatusButton } from './status'
+import { LineIcon } from '../../components/LineIcon'
+
+/** The tick before "On", in the pill's own green. */
+export const PillTick = () => (
+  <span aria-hidden className="mr-1 self-center">
+    <LineIcon name="check" size={14} />
+  </span>
+)
 
 /** A card that stops here until its owner does something: that button is the screen's main one. */
 const wantsAction = (c: OwnerCard) => c.state === 'NONE' || c.state === 'REMINDERS_OFF' || c.state === 'TAKEN_OFF'
@@ -94,12 +103,13 @@ function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
   const online = useOnline()
   const first = cards.cards.every((c) => c.state === 'NONE')
   // One orange button on the screen: a refusal's way out first, else the first card that waits for him
-  const can = cards.cards.filter((c) => canChooseCard(cards, c.kind))
+  const can = cards.canChoose ? cards.cards : []
   const main = (can.find((c) => c.next?.state === 'REFUSED') ?? can.find(wantsAction))?.kind
   return (
     <>
       {!online && <Banner tone="warn">{t('cards.offline', { time: timeIst(new Date(readAt).toISOString()) })}</Banner>}
       {first && <p className="text-muted">{t('cards.intro')}</p>}
+      <AdsGone had={cards.hadAdOrLink} />
       <SalonState cards={cards} />
       {cards.canChoose && <Reach />}
       {cards.cards.map((c) => (
@@ -108,6 +118,21 @@ function Cards({ cards, readAt }: { cards: SalonCards; readAt: number }) {
       <TrialNote cards={cards} at="under" />
       {cards.cards.some((c) => c.state === 'ON') && <p className="text-sm text-muted">{t('cards.countsNote')}</p>}
     </>
+  )
+}
+
+/** An owner who had an ad or a link on a card: that both are gone, for every salon. Said until it is closed, once. */
+function AdsGone({ had }: { had: boolean }) {
+  const t = useT()
+  const [seen, markSeen] = useSeen('adsGone')
+  if (!had || seen) return null
+  return (
+    <Note icon="help">
+      <span className="flex items-start gap-2">
+        <span className="min-w-0 flex-1 py-1 break-words">{t('cards.adsGone')}</span>
+        <TextButton onClick={markSeen}>{t('setup.gotIt')}</TextButton>
+      </span>
+    </Note>
   )
 }
 
@@ -144,7 +169,7 @@ function SalonState({ cards }: { cards: SalonCards }) {
       {paused && (
         <Banner tone="warn" live={false}>
           {t('share.paused', { time: dateTimeIst(until!) })}{' '}
-          <Link to="/salon/day" className="inline-flex min-h-11 items-center font-medium underline">
+          <Link to="/salon/day" className="inline-flex min-h-12 items-center font-medium underline">
             {t('share.resumeLink')}
           </Link>
         </Banner>
@@ -165,7 +190,6 @@ function TrialNote({ cards, at }: { cards: SalonCards; at: 'top' | 'under' }) {
   return (
     <Banner tone="info" live={false}>
       {t('cards.trialBanner', { date: dayIst(sub.data.trialEndsAt!) })}
-      {cards.cards.some((c) => c.kind === 'NEW_PEOPLE') && ` ${t('cards.trialAd')}`}
     </Banner>
   )
 }
@@ -185,7 +209,7 @@ const PILLS: Partial<Record<OwnerCard['state'], { tone: 'good' | 'brand' | 'warn
   NOT_BOOKABLE: { tone: 'warn', key: 'cards.notShowing' },
 }
 /** What a card our team is checking means for what goes out. */
-export const HIDDEN_KEY: Record<OwnerCard['kind'], string> = { NEXT_VISIT: 'cards.hiddenNext', BIRTHDAY: 'cards.hiddenBirthday', NEW_PEOPLE: 'cards.hiddenAd' }
+export const HIDDEN_KEY: Record<OwnerCard['kind'], string> = { NEXT_VISIT: 'cards.hiddenNext', BIRTHDAY: 'cards.hiddenBirthday' }
 const DIM: ReadonlySet<OwnerCard['state']> = new Set(['OFF', 'OFF_THE_APP', 'PLAN', 'TAKEN_OFF', 'CHECKING', 'REFUSED', 'HIDDEN', 'PAUSED', 'NOT_BOOKABLE'])
 
 function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main: boolean }) {
@@ -200,18 +224,14 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
   const { kind, state } = card
   const birthday = kind === 'BIRTHDAY'
   const path = `/salon/cards/${SLUG[kind]}`
-  // The ad to new people: seen in the customer app by people who haven't booked, never sent with a message
-  const ad = kind === 'NEW_PEOPLE'
-  const can = canChooseCard(cards, kind)
-  const locked = ad && !can && (state === 'NONE' || state === 'PLAN')
-  const honest = ad && card.fewPeople
+  const can = cards.canChoose
   const pause = usePause()
   const name = t(TITLE_KEY[kind])
   const saved = card.card
   const next = card.next ?? null
   // While something new is checked it is shown (with the wheel); refused, the card he has stays
   const shown = next?.state === 'CHECKING' ? next.card : saved
-  const input = shown ? savedInput(shop, cards, lang, kind, shown) : cardInput(shop, cards.services, lang, kind, defaultCard(cards, kind), adOf(cards, kind))
+  const input = shown ? savedInput(shop, cards, lang, kind, shown) : cardInput(shop, cards.services, lang, kind, defaultCard(cards, kind))
   // What goes out today
   const live = saved ? savedInput(shop, cards, lang, kind, saved) : null
   const newPhoto = next !== null && next.card.design === 0 && next.card.photoFileId !== saved?.photoFileId
@@ -222,7 +242,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         ? { tone: 'good' as const, key: 'cards.earlierOn' }
         : saved
           ? PILLS[state]
-          : { tone: 'muted' as const, key: ad ? 'cards.hiddenPill' : 'cards.wordsOnly' }
+          : { tone: 'muted' as const, key: 'cards.wordsOnly' }
     : PILLS[state]
   // Not sent yet: the photo he picked is still on this phone
   // What he chose and has not sent is still on this phone
@@ -236,7 +256,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
     if (answered) heading.current?.focus()
   }, [answered])
   // Said only while it is going out, or will once there is a card
-  const goes = !ad && cards.canChoose && cards.sends && (state === 'ON' || state === 'NONE' || state === 'NOT_LIVE')
+  const goes = cards.canChoose && cards.sends && (state === 'ON' || state === 'NONE' || state === 'NOT_LIVE')
   const counts = card.last30Days
   const from = { state: { from: '/salon/cards' } }
 
@@ -272,29 +292,26 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
         </span>
         {pill && (
           <Pill tone={pill.tone} wrap>
-            {pill.tone === 'good' && <span aria-hidden>✓&nbsp;</span>}
+            {pill.tone === 'good' && <PillTick />}
             {t(pill.key)}
           </Pill>
         )}
         {goes && <span className="text-sm text-muted">{t(birthday ? 'cards.birthdayWith' : 'cards.nextWith')}</span>}
         <OwnSaid input={input} words={shown?.words} className="text-sm" />
-        {state === 'NONE' && !ad && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
-        {ad && state === 'PLAN' && <span className="text-sm text-muted">{t('cards.proOnly')}</span>}
+        {state === 'NONE' && <span className="text-sm text-muted">{t(cards.canChoose && shop.status === 'APPROVED' ? 'cards.plain' : 'cards.noCard')}</span>}
         {state === 'HIDDEN' && !next && <span className="text-sm">{t(HIDDEN_KEY[kind])}</span>}
         {state === 'PAUSED' && pause.data?.pausedUntil && <span className="text-sm">{t('cards.pausedUntil', { time: dateTimeIst(pause.data.pausedUntil) })}</span>}
         {state === 'NOT_BOOKABLE' && <span className="text-sm">{t('cards.notBookable')}</span>}
         {state === 'NOT_LIVE' && <span className="text-sm text-muted">{t('cards.startsWhenLive')}</span>}
         {state === 'REMINDERS_OFF' && <span className="text-sm">{t('cards.remindersOff')}</span>}
-        {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : ad ? 'cards.stoppedAd' : 'cards.stoppedNext')}</span>}
+        {state === 'OFF' && <span className="text-sm text-muted">{t(birthday ? 'cards.stoppedBirthday' : 'cards.stoppedNext')}</span>}
         {state === 'TAKEN_OFF' && <span className="text-sm">{t(takenKey(card.takenOff?.reason))}</span>}
         {state === 'ON' && !next && counts && <Counted counts={counts} birthday={birthday} />}
         {next?.state === 'CHECKING' && <span className="text-sm text-muted">{t(next.afterApproval ? 'cards.checkWhenLive' : next.withOurTeam ? 'cards.withOurTeam' : 'cards.checkingNote')}</span>}
         {opens && <span className="text-sm font-semibold text-link">{t('cards.seeMore')}</span>}
       </span>
       {opens && (
-        <span aria-hidden className="self-center text-xl text-muted">
-          ›
-        </span>
+        <Chevron />
       )}
     </>
   )
@@ -314,27 +331,6 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
       ) : (
         <div className="flex gap-3.5">{top}</div>
       )}
-      {/* Longer than the room beside the picture: the whole width */}
-      {ad && (state === 'NONE' || locked) && (
-        <>
-          <p className="text-sm">{t('cards.newPeopleWhat')}</p>
-          <p className="-mt-1.5 text-sm text-muted">{t('cards.newPeopleTurns')}</p>
-        </>
-      )}
-      {locked && (
-        <>
-          {state === 'NONE' && (
-            <p className="text-sm">
-              <span className="font-semibold">{t('cards.comesWithPro')}</span> {honest && t('cards.fewPeople')}
-            </p>
-          )}
-          <Button variant="secondary" onClick={() => navigate('/subscription/plan', from)}>
-            {t('cards.seePro')}
-          </Button>
-          <p className="-mt-1 text-center text-sm text-muted">{t('cards.planSame')}</p>
-        </>
-      )}
-      {honest && !locked && (state === 'NONE' || state === 'ON') && <p className="rounded-xl bg-raised px-3 py-2.5 text-sm">{t('cards.fewPeople')}</p>}
       {!next && can && state === 'NONE' && (
         <Button variant={main ? 'primary' : 'secondary'} onClick={choose}>
           {t('cards.choose')}
@@ -379,7 +375,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
             <Button variant="secondary" className="px-4!" onClick={choose}>
               {t('cards.change')}
             </Button>
-            {birthday || ad || shop.status !== 'APPROVED' ? (
+            {birthday || shop.status !== 'APPROVED' ? (
               <Button variant="secondary" className="flex-1 px-3!" onClick={() => navigate(`${path}/look`, from)}>
                 <EyeIcon />
                 {t('cards.seeShort')}
@@ -388,8 +384,7 @@ function Slot({ cards, card, main }: { cards: SalonCards; card: OwnerCard; main:
               <StatusButton card={input} label={t('cards.statusShort')} variant="secondary" className="flex-1 px-3!" />
             )}
           </div>
-          {!birthday && !ad && shop.status === 'APPROVED' && <p className="-mt-1 text-sm text-muted">{t('cards.how')}</p>}
-          {saved?.link && <LinkAdvice cards={cards} card={card} />}
+          {!birthday && shop.status === 'APPROVED' && <p className="-mt-1 text-sm text-muted">{t('cards.how')}</p>}
         </>
       )}
       {next && <NextPanel refused={next.state === 'REFUSED' && !(next.card.design === 0 && !next.card.photoUrl) ? savedInput(shop, cards, lang, kind, next.card) : null} card={card} next={next} live={live && state === 'ON' ? live : null} newPhoto={newPhoto} main={main} onAnswered={() => setAnswered((n) => n + 1)} />}
@@ -431,35 +426,5 @@ function Counted({ counts, birthday }: { counts: NonNullable<OwnerCard['last30Da
       <span className="text-sm">{shown === null ? t('cards.shownFew') : t(opened === null ? 'cards.openedFew' : 'cards.shownOpened', { shown, opened: opened ?? '' })}</span>
       {!birthday && shown !== null && <span className="text-sm text-muted">{booked === null ? t('cards.bookedFew') : t('cards.booked', { count: booked })}</span>}
     </>
-  )
-}
-
-/** The link can go private after he pasted it, and we never open it: the advice stays, with the way to take it off. */
-function LinkAdvice({ cards, card }: { cards: SalonCards; card: OwnerCard }) {
-  const t = useT()
-  const qc = useQueryClient()
-  const online = useOnline()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<unknown>(null)
-  const saved = card.card!
-  async function takeOff() {
-    setBusy(true)
-    setError(null)
-    try {
-      qc.setQueryData(cardsKey, await cardsApi.put(card.kind, toSave(cards, saved, { link: null })))
-    } catch (e) {
-      setError(e)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-raised p-3 text-sm">
-      <p>{t(adviceKey(saved.link!))}</p>
-      <Button variant="ghost" className="self-start px-0! text-sm!" busy={busy} disabled={!online} onClick={() => void takeOff()}>
-        <span className="text-link">{t('cards.takeLinkOff')}</span>
-      </Button>
-      {error !== null && <ErrorBanner message={messageOf(error)} />}
-    </div>
   )
 }

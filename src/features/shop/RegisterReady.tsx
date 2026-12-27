@@ -9,7 +9,7 @@ import { loadRegisterReady, saveRegisterReady } from '../../lib/registerDraft'
 import { VIDEO_MAX_SECONDS, VIDEO_MIN_SECONDS } from '../../lib/salonVideo'
 import { useSession } from '../../store/session'
 import { pickedKind } from './Register'
-import { startWords } from './Start'
+import { HomeParlours, startWords } from './Start'
 
 /** A shop with a map pin over it: "be at your shop". Our own drawing. */
 function ShopPinPicture() {
@@ -119,6 +119,7 @@ export function RegisterReady() {
               </>
             )}
           </ul>
+          {!kirana && <HomeParlours />}
           <Button onClick={start} className="py-2 text-center">
             {k('register.readyStart', 'register.readyStartKirana')}
           </Button>

@@ -59,14 +59,14 @@ export function PauseControl({ offer = true, part = 'both' }: { offer?: boolean;
         <Banner tone="warn">
           <span className="flex items-center justify-between gap-3">
             <span>{t('day.pausedUntil', { time: dateTimeIst(until!) })}</span>
-            <Button variant="secondary" busy={busy} onClick={() => act(dayApi.resume)} className="min-h-10 px-3 text-sm">
+            <Button variant="secondary" busy={busy} onClick={() => act(dayApi.resume)} className="min-h-12 px-3 text-sm">
               {t('day.resume')}
             </Button>
           </span>
         </Banner>
         )
       ) : offer && part !== 'paused' ? (
-        <button type="button" className="self-start text-sm text-muted underline" onClick={() => setOpen(true)}>
+        <button type="button" className="inline-flex min-h-12 items-center self-start text-sm text-muted underline" onClick={() => setOpen(true)}>
           {t('day.pauseLink')}
         </button>
       ) : null}

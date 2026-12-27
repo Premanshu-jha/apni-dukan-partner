@@ -13,6 +13,7 @@ import { useSession } from '../../store/session'
 import type { Shift } from '../../api/types'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { SheetHelpLink } from '../help/HelpButton'
+import { AskedHere } from '../help/HowTo'
 import { cameFrom } from '../shop/Register'
 
 /** The owner who serves customers too: one tap adds them (once they are added, nothing shows). */
@@ -105,6 +106,7 @@ export function StaffList() {
           )}
           {edit && <Button onClick={() => setAdding(true)}>{t('setup.addBarber')}</Button>}
           {shop.myRole === 'OWNER' && <AddMe />}
+          {staff.data.length > 0 && <AskedHere ids={['replaceStaff']} />}
         </>
       )}
       {adding && <AddStaff onClose={() => setAdding(false)} />}
@@ -138,7 +140,7 @@ function AddStaff({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-3">
         <Field id="staff-name" label={t('setup.barberName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} error={fieldError(error, 'name')} />
         {error != null && !fieldError(error, 'name') && <Banner tone="bad">{messageOf(error)}</Banner>}
-        <Button busy={busy} disabled={!ok} onClick={add}>
+        <Button busy={busy} missing={ok ? null : 'staff-name'} onClick={add}>
           {t('common.add')}
         </Button>
         <Button variant="ghost" onClick={onClose}>

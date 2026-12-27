@@ -1,15 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { ServiceItem, ShopRole, ShopStatus, Staff, SubscriptionView } from '../../api/types'
 import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref } from './link'
-import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, type Measure, type PosterLayout } from './poster'
+import { fitLines, layoutPoster, LINK_BASELINE, POSTER_HEIGHT, POSTER_LOGO, QUIET_MODULES, type Measure, type PosterLayout } from './poster'
 import QRCode from 'qrcode'
 import { SharePage } from './SharePage'
 import { shareWords } from './words'
-import { CUSTOMER_APP_ON_PLAY } from '../../lib/business'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 
 const state = vi.hoisted(() => ({
@@ -26,6 +25,14 @@ const state = vi.hoisted(() => ({
   savePng: vi.fn(),
 }))
 
+/** Whether the customers' app is on Google Play (a build setting) */
+const onPlay = vi.hoisted(() => ({ now: false }))
+vi.mock('../../lib/config', async (orig) => ({
+  ...(await orig<typeof import('../../lib/config')>()),
+  get CUSTOMER_APP_ON_PLAY() {
+    return onPlay.now
+  },
+}))
 vi.mock('../../lib/platform', () => ({ isApp: () => state.app }))
 vi.mock('../../lib/appShare', () => ({
   shareTextInApp: (...a: unknown[]) => state.shareText(...a),
@@ -35,7 +42,7 @@ vi.mock('../../lib/appShare', () => ({
 
 vi.mock('../../api/shop', async (orig) => ({
   ...(await orig<typeof import('../../api/shop')>()),
-  useShop: () => ({ id: 'shop1', name: 'Shine Unisex Salon', ownerName: 'Ravi Kumar', myRole: state.role, status: state.status }),
+  useShop: () => ({ id: 'shop1', name: 'Shine Unisex Salon', area: 'Sector 62', ownerName: 'Ravi Kumar', myRole: state.role, status: state.status }),
 }))
 vi.mock('../../api/subscription', async (orig) => ({
   ...(await orig<typeof import('../../api/subscription')>()),
@@ -120,6 +127,25 @@ describe('the salon link', () => {
   })
 })
 
+describe('the poster\'s logo', () => {
+  const file = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
+  it('is the real logo, line for line, in all white', () => {
+    const shapes = (svg: string) => [...svg.matchAll(/<path [^>]*>/g)].map((m) => m[0].replace(/ fill="[^"]*"/, ''))
+    const white = file('public/brand/poster-logo.svg')
+    const colour = file('public/brand/logo-on-dark.svg')
+    expect(shapes(white).length).toBeGreaterThan(10)
+    expect(shapes(white)).toEqual(shapes(colour))
+    expect(/viewBox="[^"]*"/.exec(white)?.[0]).toBe(/viewBox="[^"]*"/.exec(colour)?.[0])
+    expect(new Set([...white.matchAll(/(?:fill|stroke|stop-color)="([^"]*)"/g)].map((m) => m[1]))).toEqual(new Set(['#ffffff']))
+  })
+
+  it('is used by the poster, and by nothing else', () => {
+    expect(POSTER_LOGO).toBe('/brand/poster-logo.svg')
+    const files = ['index.html', 'public/offline.html', ...readdirSync(join(process.cwd(), 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.(tsx?|css)$/.test(f) && !/\.test\./.test(f)).map((f) => `src/${f}`)]
+    expect(files.filter((f) => /poster-logo|POSTER_LOGO/.test(file(f)))).toEqual(['src/features/share/poster.ts'])
+  })
+})
+
 describe('fitting words on the poster', () => {
   // Every character half the font size wide
   const measure: Measure = (text, size) => [...text].length * size * 0.5
@@ -171,15 +197,16 @@ describe('the poster\'s layout: everything ends above the link line', () => {
     const firstScanTop = layout.scan.baselines[0] - layout.scan.size
     const lastScan = layout.scan.baselines[layout.scan.baselines.length - 1]
     expect(firstScanTop, `${label}: scan under the name`).toBeGreaterThanOrEqual(lastName)
-    expect(layout.qr.y, `${label}: code under the scan line`).toBeGreaterThanOrEqual(lastScan)
-    expect(layout.steps.centres[0] - 42, `${label}: steps under the code`).toBeGreaterThanOrEqual(layout.qr.y + layout.qr.side)
-    const lastStep = layout.steps.centres[layout.steps.centres.length - 1]
-    expect(layout.pay.baselines[0] - layout.pay.size, `${label}: pay under the steps`).toBeGreaterThanOrEqual(lastStep + 42)
-    expect(layout.bottomOfPay + 40, `${label}: pay ends above the link line`).toBeLessThanOrEqual(layout.topOfLink)
+    expect(layout.qr.y + QUIET_MODULES * layout.qr.cell, `${label}: code under the scan line`).toBeGreaterThanOrEqual(lastScan)
+    // The code's own white margin may lie over the line above and under the pill: never a black module
+    expect(layout.pill.y, `${label}: "Not for payment" under the code`).toBeGreaterThanOrEqual(layout.qr.y + layout.qr.side - QUIET_MODULES * layout.qr.cell)
+    if (layout.book) expect(layout.book.baselines[0] - layout.book.size, `${label}: where to book under the pill`).toBeGreaterThanOrEqual(layout.pill.y + layout.pill.height - 8)
+    expect(layout.bottomOfPay, `${label}: all of it above the link line`).toBeLessThanOrEqual(layout.topOfLink)
+    expect(layout.area.baselines[0] - layout.area.size, `${label}: area under the name`).toBeGreaterThanOrEqual(lastName)
     expect(layout.link.baselines[0]).toBe(LINK_BASELINE)
     expect(layout.link.baselines[0], `${label}: inside the frame`).toBeLessThan(POSTER_HEIGHT - 60)
     // Never a code too small to scan from the counter
-    expect(layout.qr.side, `${label}: code size`).toBeGreaterThanOrEqual(600)
+    expect(layout.qr.side, `${label}: code size`).toBeGreaterThanOrEqual(880)
   }
 
   for (const lang of ['en', 'hi', 'te', 'mr', 'ta', 'kn']) {
@@ -187,17 +214,36 @@ describe('the poster\'s layout: everything ends above the link line', () => {
       const w = area(lang)
       for (const [how, measure] of measures) {
         for (const salon of [LONG[lang], LONG.en, 'Ravi Salon', `${LONG[lang]} ${LONG[lang]}`]) {
-          const texts = { salon, scan: w.posterScan, steps: [w.posterStep1, w.posterStep2, w.posterStep3] as [string, string, string], pay: w.posterPay, link }
-          check(layoutPoster(texts, modules, measure), `${lang} ${how} "${salon}"`)
+          for (const book of [w.posterBook, null]) {
+            const texts = { salon, area: 'Yapral', scan: w.posterScanLook, book, pay: w.notPayment, link }
+            check(layoutPoster(texts, modules, measure), `${lang} ${how} "${salon}"${book ? '' : ', no app yet'}`)
+          }
         }
       }
     })
   }
 
+  it('a scan line too long for the biggest size goes on to a smaller one: never printed cut with "…" (all six languages; short, long and Telugu names)', () => {
+    for (const lang of ['en', 'hi', 'te', 'mr', 'ta', 'kn']) {
+      const w = area(lang)
+      for (const [how, measure] of measures) {
+        for (const salon of ['Ravi', LONG.en, LONG.te]) {
+          // Its own line, and one much longer than the biggest size can hold
+          for (const scan of how === 'wide' ? [w.posterScanLook] : [w.posterScanLook, `${w.posterScanLook} ${w.posterScanLook.split(' ').slice(0, 4).join(' ')}`]) {
+            const layout = layoutPoster({ salon, area: 'Yapral', scan, book: w.posterBook, pay: w.notPayment, link }, modules, measure)
+            expect(layout.scan.lines.join(' '), `${lang} ${how} "${salon}"`).toBe(scan)
+            expect(layout.name.lines.join(' '), `${lang} ${how}`).toBe(salon)
+            check(layout, `${lang} ${how} "${salon}"`)
+          }
+        }
+      }
+    }
+  })
+
   it('the worst case (name and scan line both on two lines at their biggest) still fits, with the code made smaller', () => {
     // Every text exactly too wide for one line at any size: two lines each, at the biggest size allowed
     const twoLines: Measure = (text) => (text.includes(' ') ? 1e6 : 10)
-    const texts = { salon: 'Long name', scan: 'Scan this', steps: ['a', 'b', 'c'] as [string, string, string], pay: 'Pay', link }
+    const texts = { salon: 'Long name', area: 'Yapral', scan: 'Scan this', book: 'Book', pay: 'Pay', link }
     const layout = layoutPoster(texts, modules, twoLines)
     expect(layout.name.lines).toHaveLength(2)
     expect(layout.scan.lines).toHaveLength(2)
@@ -214,8 +260,7 @@ describe('Share your salon', () => {
     Object.assign(navigator, { clipboard: { writeText } })
     show()
     expect(screen.getByRole('heading', { name: 'Share your salon' })).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: "Your salon's link" })).toHaveValue(LINK)
-    const wa = screen.getByRole('link', { name: 'Share on WhatsApp' })
+    const wa = screen.getByRole('link', { name: 'Send on WhatsApp' })
     expect(wa).toHaveAttribute('href', whatsappHref(`Shine Unisex Salon on Clozest. See our services, prices and free times: ${LINK}`))
     expect(wa).toHaveAttribute('target', '_blank')
     // No share sheet in this browser: no button for it
@@ -228,9 +273,11 @@ describe('Share your salon', () => {
     expect(poster).toHaveAttribute('src', 'blob:poster')
     expect(state.draw).toHaveBeenCalledWith(expect.anything(), LINK, {
       salon: 'Shine Unisex Salon',
+      area: 'Sector 62',
       scan: 'Scan to see our prices and free times',
-      steps: ['Scan this code', 'Tap a service', 'See the free times'],
-      pay: 'Pay at the salon',
+      // The customer app isn't on Google Play yet: the poster doesn't send anyone to look for it
+      book: null,
+      pay: 'Not for payment',
       link: 'clozest.in/salons/shop1',
     })
     const download = screen.getByRole('link', { name: 'Download poster' })
@@ -247,7 +294,8 @@ describe('Share your salon', () => {
     show()
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     expect(await screen.findByText(/Couldn't copy\. The link is selected above/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox')).toHaveFocus()
+    expect(screen.getByRole('textbox', { name: "Your salon's link" })).toHaveValue(LINK)
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus())
   })
 
   it('the phone’s share sheet, where it has one, gets the same message', async () => {
@@ -274,9 +322,10 @@ describe('Share your salon', () => {
   it.each(['PENDING_VISIT', 'DRAFT'] as const)('%s: not live yet, said plainly, with nothing to send or print', (status) => {
     state.status = status
     show()
-    expect(screen.getByText("Your salon isn't live yet")).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "Your QR code is ready the day you're approved." })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show my QR' })).toBeNull()
     expect(screen.getByText(/only see "This salon isn't on Clozest now"/)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Share on WhatsApp' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Send on WhatsApp' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull()
     expect(state.draw).not.toHaveBeenCalled()
   })
@@ -288,7 +337,7 @@ describe('Share your salon', () => {
     expect(screen.getByRole('link', { name: 'See why on Home' })).toHaveAttribute('href', '/')
     // Straight to the form (they asked to write), about this screen, back here after sending
     expect(screen.getByRole('link', { name: 'Write to us' }).getAttribute('href')).toMatch(/^\/help\?from=.+&write=1$/)
-    expect(screen.queryByRole('link', { name: 'Share on WhatsApp' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Send on WhatsApp' })).toBeNull()
   })
 
   it('hidden for an unpaid subscription: the subscription’s own banner, and what the link shows', () => {
@@ -297,7 +346,19 @@ describe('Share your salon', () => {
     expect(screen.getByText(/Right now customers can't find your salon in the app\. Anyone opening your link sees your salon but can't book\./)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/subscription')
     // Still shareable: the poster outlasts the payment
-    expect(screen.getByRole('link', { name: 'Share on WhatsApp' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Send on WhatsApp' })).toBeInTheDocument()
+  })
+
+  it('until our customers’ app is on Google Play nobody can book from the link, and it says so; then only iPhone customers can’t', () => {
+    const { unmount } = show()
+    expect(screen.getByText('Customers can see your prices and free times. Booking opens with our Android app.')).toBeInTheDocument()
+    expect(screen.queryByText('iPhone customers')).toBeNull()
+    unmount()
+    onPlay.now = true
+    show()
+    expect(screen.getByText('iPhone customers').parentElement).toHaveTextContent("iPhone customers can see your prices and free times, but can't book yet.")
+    expect(screen.queryByText(/Booking opens with/)).toBeNull()
+    onPlay.now = false
   })
 
   it('not yet enforced: no "can’t find" line', () => {
@@ -317,7 +378,7 @@ describe('Share your salon', () => {
     show()
     expect(screen.getByText(/Online bookings are paused until/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Start them again on Today' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Share on WhatsApp' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Send on WhatsApp' })).toBeInTheDocument()
   })
 
   it('a pause that has ended says nothing', () => {
@@ -343,7 +404,7 @@ describe('a live salon customers can’t book yet', () => {
     show()
     expect(screen.getByText("Customers will see your salon but can't book yet: add your services and prices.")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add services' })).toHaveAttribute('href', '/setup/services')
-    expect(screen.getByRole('link', { name: 'Share on WhatsApp' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Send on WhatsApp' })).toBeInTheDocument()
   })
 
   it('no barber with hours: to the barbers', () => {
@@ -366,7 +427,7 @@ describe('a live salon customers can’t book yet', () => {
     state.services = []
     state.staff = undefined
     show()
-    expect(screen.queryByText(/can't book yet/)).toBeNull()
+    expect(screen.queryByText(/Customers will see your salon but can't book yet/)).toBeNull()
   })
 })
 
@@ -374,7 +435,7 @@ describe('paused', () => {
   it('"Start them again on Today" is a full-size tap target', () => {
     state.pausedUntil = new Date(Date.now() + 3_600_000).toISOString()
     show()
-    expect(screen.getByRole('link', { name: 'Start them again on Today' })).toHaveClass('min-h-11')
+    expect(screen.getByRole('link', { name: 'Start them again on Today' })).toHaveClass('min-h-12')
   })
 })
 
@@ -454,7 +515,7 @@ describe('sharing in the Play Store app', () => {
     expect(screen.queryByRole('link', { name: 'Download poster' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull()
     // WhatsApp is still a link (Android opens WhatsApp for it)
-    expect(screen.getByRole('link', { name: 'Share on WhatsApp' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('target', '_blank')
   })
 
   it('a share that fails (the phone full) says so; Save to phone saves to the pictures, or says why not', async () => {
@@ -489,16 +550,15 @@ describe('sharing in the Play Store app', () => {
 
 describe('the words that go out with the link', () => {
   it('until customers can book from it: what can be seen there, never "book your time"', () => {
-    expect(CUSTOMER_APP_ON_PLAY).toBe(false)   // turned on with the customer app on Google Play
     const w = shareWords()
-    const all = [w.message('Shine', LINK), w.freeAsk(), w.slowDay(), w.intro(), w.customersSee(), w.posterAlt('Shine'), w.poster().scan, ...w.poster().steps].join(' ')
+    const all = [w.message('Shine', LINK), w.freeAsk(), w.slowDay(), w.customersSee(), w.posterBook() ?? ''].join(' ')
     expect(all).not.toMatch(/book/i)
     expect(w.freeAsk()).toBe('To get one, reply to this message.')
   })
   it('once they can: every booking word is back', () => {
     const w = shareWords(true)
     expect(w.message('Shine', LINK)).toBe(`Shine on Clozest. Book your time before you come: ${LINK}`)
-    expect(w.poster()).toEqual({ scan: 'Scan to book your time', steps: ['Scan this code', 'Pick your services', 'Pick a time'] })
+    expect(w.posterBook()).toBe('Book in the Clozest app on Android')
     expect(w.freeAsk()).toBe('')
     expect(w.slowDay()).toContain('They can book in one tap.')
   })

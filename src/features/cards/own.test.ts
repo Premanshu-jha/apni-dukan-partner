@@ -4,7 +4,7 @@ import { asBlob, dropDraft, keepDraft, readDraft, type OwnDraft } from './ownDra
 import { reasonKey } from './reasons'
 import { useSession } from '../../store/session'
 
-const draft: OwnDraft = { photo: 'data:image/jpeg;base64,/9j/', ai: true, line: null, mine: false, words: '', showPhone: false, link: null, sending: true }
+const draft: OwnDraft = { photo: 'data:image/jpeg;base64,/9j/', ai: true, line: null, mine: false, words: '', sending: true }
 
 describe('his own photo', () => {
   it('has words for every reason, and OTHER for one it does not know', () => {

@@ -3,7 +3,7 @@
  * drops halfway or a look at Offers loses nothing. Cleared once the card is saved, when he leaves it on purpose, and at
  * sign out.
  */
-import type { CardKind, CardLink } from '../../api/cards'
+import type { CardKind } from '../../api/cards'
 import type { LineId } from '../../cards'
 
 export interface OwnDraft {
@@ -15,10 +15,6 @@ export interface OwnDraft {
   line: LineId | null
   mine: boolean
   words: string
-  showPhone: boolean
-  link: CardLink | null
-  /** "Our prices": the services picked (missing: not changed) */
-  services?: string[]
   /** "Use this" was tapped and it has not gone through */
   sending: boolean
 }

@@ -20,6 +20,7 @@
   "title": "Subscription",
   "autoPayOnFirst": "AutoPay is on. The ₹5 Razorpay took to check it comes back to you automatically. Your first ₹{price} is on {day}, then each month.",
   "autoPayOnNow": "AutoPay is on: ₹{price} is being paid now, then each month. Customers can find your salon as soon as it's through (usually a minute).",
+  "autoPayOnNowOnly": "AutoPay is on: ₹{price} is being paid now, then each month.",
   "checking": "You approved the payment. We're checking it with Razorpay: please don't pay again.",
   "checkAgain": "Check again",
   "suspendedBefore": "Our team has suspended your salon; paying doesn't change that.",

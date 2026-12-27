@@ -6,7 +6,7 @@ import { messageOf } from '../../api/errors'
 import { fetchMyShop, shopApi, shopKeys, useMyShop, useOffersWaiting } from '../../api/shop'
 import { Banner, Button, Card, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
-import { kiranaOn } from '../../lib/config'
+import { CUSTOMER_APP_ON_PLAY, kiranaOn } from '../../lib/config'
 import { formatPhone } from '../../lib/phone'
 import { useSession } from '../../store/session'
 import { Brand } from '../auth/Brand'
@@ -29,9 +29,22 @@ export function startWords() {
       }
     : {
         welcome: 'register.welcome', closedNotice: 'register.closedNotice', ownTitle: 'register.ownSalonTitle',
-        ownBody: 'register.ownSalonBody', register: 'register.registerMySalon', registerPath: '/register/ready',
+        ownBody: CUSTOMER_APP_ON_PLAY ? 'register.ownSalonBody' : 'register.ownSalonBodySoon', register: 'register.registerMySalon', registerPath: '/register/ready',
         workTitle: 'register.workAtSalonTitle', workBody: 'register.workAtSalonBody', workButton: 'register.workAtSalonButton',
       }
+}
+
+/**
+ * Before she fills in anything: a parlour run from home can't join yet, a shop with its own door can. Only said: there is no list
+ * to be told from yet, so nothing here promises a message.
+ */
+export function HomeParlours() {
+  const t = useT()
+  return (
+    <p className="text-sm leading-snug text-muted">
+      <b className="font-semibold text-ink">{t('register.homeParlour')}</b> {t('register.homeOwnDoor')}
+    </p>
+  )
 }
 
 /**
@@ -101,6 +114,7 @@ export function Start() {
               {t(w.ownBody)}
             </p>
             <Button variant={offers.stepBack ? 'secondary' : 'primary'} onClick={() => navigate(w.registerPath, { state: { stepsFromStart: 1 } })}>{t(w.register)}</Button>
+            <HomeParlours />
           </Card>
           <Card className="flex flex-col gap-3">
             <p className="text-lg font-semibold">{t(w.workTitle)}</p>

@@ -1,10 +1,11 @@
 import { useRatings } from '../../api/salon'
 import { messageOf } from '../../api/errors'
 import type { RatingSummary, RatingTag, SalonRating } from '../../api/types'
-import { Banner, Button, Card, EmptyState, ErrorState, Loading, Page } from '../../components/ui'
+import { Banner, Button, EmptyState, ErrorState, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { dateTimeIst } from '../../lib/ist'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { helpHref } from '../help/links'
 import { cameFrom } from '../shop/Register'
 
 /** Each tag's words, as a key (translated where shown, so they follow the language). */
@@ -74,27 +75,32 @@ export function Ratings() {
 function Summary({ summary }: { summary: RatingSummary }) {
   const t = useT()
   return (
-    <Card className="flex flex-col gap-2">
-      <p className="text-2xl font-semibold">
-        {summary.average === null ? '–' : summary.average.toFixed(1)} <span className="text-base text-accent">★</span>
-      </p>
-      <p className="text-sm text-muted">
+    <section className="ticket flex flex-col gap-2 rounded-3xl p-4">
+      <div className="flex items-center gap-4">
+        <p className="shrink-0 font-display text-5xl font-bold">
+          {summary.average === null ? '–' : summary.average.toFixed(1)}{' '}
+          <span aria-hidden className="text-3xl text-accent">
+            ★
+          </span>
+        </p>
+        <p className="min-w-0">
         {summary.count > 0 && summary.count < 5
           ? t('ratings.countNew', { count: summary.count })
           : t('ratings.count', { count: summary.count })}
-      </p>
+        </p>
+      </div>
       {summary.tags.length > 0 && (
         <p className="text-sm">{summary.tags.map((tag) => `${TAG_LABELS[tag.tag] ? t(TAG_LABELS[tag.tag]) : tag.label} (${tag.count})`).join(' · ')}</p>
       )}
-    </Card>
+    </section>
   )
 }
 
 function RatingItem({ r }: { r: SalonRating }) {
   const t = useT()
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3">
-      <div className="flex items-center justify-between gap-2">
+    <li className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-center justify-between gap-2 text-xl">
         <Stars stars={r.stars} />
         <span className="text-xs text-muted">{dateTimeIst(r.ratedAt)}</span>
       </div>
@@ -103,6 +109,18 @@ function RatingItem({ r }: { r: SalonRating }) {
       </p>
       {r.tags.length > 0 && <p className="text-sm text-muted">{r.tags.map((tag) => t(TAG_LABELS[tag])).join(' · ')}</p>}
       {r.comment && <p className="whitespace-pre-wrap break-words">“{r.comment}”</p>}
+      {/* Only where a comment may hurt: at 3 stars or fewer. Our chat opens with the booking's number in its box */}
+      {r.comment && r.stars <= 3 && (
+        <p className="mt-1 border-t border-line pt-1 text-sm text-muted">
+          {t('ratings.notRight')}{' '}
+          <Link
+            to={helpHref({ write: true, from: '/salon/ratings', text: t('ratings.aboutComment', { no: r.bookingNo, stars: r.stars }) })}
+            className="inline-flex min-h-12 items-center font-semibold text-link underline underline-offset-4"
+          >
+            {t('ratings.tellChat')}
+          </Link>
+        </p>
+      )}
       <p className="text-xs text-muted">{t('ratings.visit', { when: dateTimeIst(r.visitAt) })}</p>
     </li>
   )

@@ -9,6 +9,7 @@ import { TURNSTILE_SITE_KEY } from '../../lib/config'
 import { Banner, Button, Field, Page } from '../../components/ui'
 import { formatPhone, looksLikeEmail, normalizePhone } from '../../lib/phone'
 import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
+import { useNumberSeen } from '../../lib/numberSeen'
 import { useSession } from '../../store/session'
 import { nextAfterSignIn } from './flow'
 
@@ -62,6 +63,8 @@ export function RecoverStep() {
       // Signing in with the language on screen keeps it (as on the phone-number screen)
       keepShownLanguage()
       signIn(tokens)
+      // Not before the codes: he isn't signed in then, and it would tell a stranger whose number it is
+      if (tokens.user.customersSeePhone) useNumberSeen.getState().tell(tokens.user.id)
       navigate(nextAfterSignIn(tokens.user), { replace: true })
     } catch (err) {
       setError(messageOf(err))
@@ -97,7 +100,7 @@ export function RecoverStep() {
           />
           <Turnstile onToken={setCaptcha} resetKey={resetKey} />
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button type="submit" busy={busy} disabled={!canStart}>
+          <Button type="submit" busy={busy} missing={!looksLikeEmail(email) ? 'recover-email' : newPhone ? null : 'recover-phone'} disabled={looksLikeEmail(email) && Boolean(newPhone) && !canStart}>
             {t('auth.recoverSendCodes')}
           </Button>
         </form>
@@ -110,7 +113,7 @@ export function RecoverStep() {
           <CodeInput id="recover-email-code" label={t('auth.recoverEmailCode')} value={emailCode} onChange={setEmailCode} />
           <CodeInput id="recover-phone-code" label={t('auth.recoverSmsCode')} value={phoneCode} onChange={setPhoneCode} autoFocus={false} />
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button busy={busy} disabled={emailCode.length !== 6 || phoneCode.length !== 6} onClick={complete}>
+          <Button busy={busy} missing={emailCode.length !== 6 ? 'recover-email-code' : phoneCode.length !== 6 ? 'recover-phone-code' : null} onClick={complete}>
             {t('auth.recoverSubmit')}
           </Button>
           <Button variant="ghost" onClick={() => setStarted(null)}>

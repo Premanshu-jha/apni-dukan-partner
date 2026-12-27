@@ -19,7 +19,7 @@ export function SkippedStepsRow() {
         showSkipped(skipped)
         navigate('/salon/day')
       }}
-      className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 text-left hover:bg-raised"
+      className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 text-left hover:bg-raised"
     >
       <span className="font-medium">{t('guide.skippedRow', { count: skipped.length })}</span>
       <span className="shrink-0 text-link underline">{t('guide.skippedShow')}</span>

@@ -7,8 +7,10 @@ import type { PhotoKind, Shop, ShopPhoto } from '../../api/types'
 import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../components/LiveCamera'
 import { Banner, Button, Card, ErrorState, Page, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
+import { backTo } from '../../lib/nav'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { useSession } from '../../store/session'
+import { INSIDE_MAX, INSIDE_MIN } from './insidePhotos'
 import { photoOutbox, usePhotoJobs, type PhotoJob } from './photoOutbox'
 import { photoReasonText } from './photoReasons'
 import { RecheckWaiting } from './RecheckWaiting'
@@ -20,8 +22,6 @@ import { shopAsk } from './TeamReasons'
 /** The photos step's parts, one at a time while signing up (4.04b, 4.05, 4.10, 4.13). */
 export const PARTS = ['owner', 'front', 'inside', 'video'] as const
 export type Part = (typeof PARTS)[number]
-export const INSIDE_MIN = 2
-export const INSIDE_MAX = 6
 const IDEAS = ['sign.ideaChairs', 'sign.ideaWash', 'sign.ideaWait', 'sign.ideaRoom']
 
 /** What is done of each part: the backend's photos, or one taken and still on its way (it counts: only Send waits). One that failed doesn't count: it is still to be taken or sent again. */
@@ -105,7 +105,7 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
   function go(p: Part | 'next') {
     const at = PARTS.indexOf(part)
     if (p === 'next') {
-      if (fromReview) return navigate('/register/review')
+      if (fromReview) return backTo(navigate, '/register/review')
       if (at === PARTS.length - 1) return navigate('/register/services')
       p = PARTS[at + 1]
     }
@@ -173,7 +173,6 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
     ),
   }
 
-  const insideLeft = Math.max(0, INSIDE_MIN - inside.length - jobs.filter((j) => j.kind === 'INSIDE' && !j.replaces && j.state !== 'failed').length)
   return (
     <Page back={edit ? cameFrom(location, '/setup') : part === 'owner' ? (fromReview ? '/register/review' : '/register') : `/register/photos?part=${PARTS[PARTS.indexOf(part) - 1]}`} title={t('register.photosVideoTitle')} leaveWarning={leaveWarning}>
       {!edit && <Steps at={2} leaveWarning={leaveWarning} />}
@@ -188,13 +187,14 @@ export function SalonRegisterPhotos({ edit = false }: { edit?: boolean }) {
       ) : (
         <>
           {sections[part]}
-          {part === 'inside' && insideLeft > 0 ? (
-            <Button waiting>
-              {t('sign.oneMore', { count: insideLeft })}
-            </Button>
+          {part === 'inside' && !done.inside ? (
+            // The camera's button is the one to tap now; Continue comes with the first photo
+            <p role="status" className="text-center text-muted">
+              {t('sign.atLeast1')}
+            </p>
           ) : (
-            (part !== 'video' || done.video) && (
-              <Button disabled={!done[part] || (part === 'video' && videoBusy)} onClick={() => go('next')}>
+            done[part] && (
+              <Button disabled={part === 'video' && videoBusy} onClick={() => go('next')}>
                 {fromReview ? t('register.backToReview') : part === 'video' ? t('common.continue') : t('register.saveAndContinue')}
               </Button>
             )
@@ -346,7 +346,7 @@ function OneShot({
   )
 }
 
-/** The inside photos (4.10, 4.10b, 4.11): 2 to 6, the first shown first; tap one to show it first, take it again or remove it. */
+/** The inside photos (4.10, 4.10b, 4.11): 1 to 3, the first shown first; tap one to show it first, take it again or remove it. */
 function Inside({
   photos,
   jobs,
@@ -372,7 +372,8 @@ function Inside({
   const count = photos.length + going.length
   const total = photos.length + fresh.length
   const sentBack = photos.filter((p) => p.state === 'SENT_BACK' && !jobs.some((j) => j.replaces === p.id))
-  const empties = Math.max(0, Math.min(INSIDE_MAX, Math.max(4, total + 1)) - total)
+  // A salon from before the limit of 3 may have more: they all stay, and there is no box to add another
+  const empties = Math.max(0, INSIDE_MAX - total)
 
   async function arrange(next: (ids: string[]) => string[]) {
     setArranging(true)
@@ -395,7 +396,14 @@ function Inside({
         </h2>
         <p className="mt-1 text-sm text-muted">{t('sign.insideHint')}</p>
       </div>
-      {count > 0 && <p className={`font-semibold ${count >= INSIDE_MIN ? 'text-good' : ''}`}>{t('sign.insideCount', { count })}</p>}
+      {count > INSIDE_MAX ? (
+        <div>
+          <p className="font-semibold">{t('page.photos', { count })}</p>
+          <p className="text-sm text-muted">{t('sign.insideFirst3')}</p>
+        </div>
+      ) : (
+        count > 0 && <p className="font-semibold text-good">{t('sign.insideCount', { count })}</p>
+      )}
       {sentBack.map((p) => (
         <Fix key={p.id} photo={p} onCamera={() => onCamera({ kind: 'INSIDE', replaces: p.id })} />
       ))}
@@ -415,7 +423,7 @@ function Inside({
           const state = j.state === 'waiting' ? t('sign.savedPhone') : j.state === 'failed' ? t('sign.photoFailed') : t('sign.tileSending')
           return <Tile key={j.key} url={j.url} tag={j.state === 'waiting' ? t('sign.savedPhone') : j.state === 'failed' ? t('sign.photoFailed') : null} alt={tileLabel(t('sign.photoOf', { n: photos.length + k + 1, count: total }), state)} />
         })}
-        {total < INSIDE_MAX &&
+        {empties > 0 &&
           Array.from({ length: empties }, (_, k) => {
             const idea = IDEAS[(count + k) % IDEAS.length]
             return (
@@ -461,7 +469,7 @@ function Inside({
             >
               {t('sign.takeAgain')}
             </Button>
-            {/* A live salon keeps 2 (the backend refuses fewer) */}
+            {/* A live salon keeps 1 (the backend refuses none) */}
             {!(everApproved && photos.length <= INSIDE_MIN) && (
               <Button variant="danger" busy={arranging} onClick={() => void arrange((ids) => ids.filter((x) => x !== managing.id))}>
                 {t('sign.remove')}

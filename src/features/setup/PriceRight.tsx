@@ -14,8 +14,11 @@ export function underHalfOf(e: unknown, name: string): UnderHalf | null {
   return { oldPricePaise: d.oldPricePaise ?? 0, newPricePaise: d.newPricePaise ?? 0, name: d.name ?? name, index: d.index ?? 0 }
 }
 
-/** "Is this price right?": asked before a price under half the earlier one is saved, as it would count for 30 days. */
-export function PriceRight({ ask, busy, onYes, onChange }: { ask: UnderHalf; busy: boolean; onYes: () => void; onChange: () => void }) {
+/**
+ * "Is this price right?": asked before a price under half the earlier one is saved, as it would count for 30 days.
+ * @param weAsked our team asked about this very price: he is putting it right, so he is only asked to look once more
+ */
+export function PriceRight({ ask, weAsked = false, busy, onYes, onChange }: { ask: UnderHalf; weAsked?: boolean; busy: boolean; onYes: () => void; onChange: () => void }) {
   const t = useT()
   const box = useRef<HTMLDivElement>(null)
   // Also after a "Yes" that failed: its button was busy, and focus must not fall to the page behind
@@ -26,7 +29,7 @@ export function PriceRight({ ask, busy, onYes, onChange }: { ask: UnderHalf; bus
   return (
     <div ref={box} tabIndex={-1} role="group" aria-label={t('setup.priceRightTitle')} className="flex flex-col gap-2 rounded-2xl border border-line bg-raised p-3 outline-none">
       <p className="font-semibold">{t('setup.priceRightTitle')}</p>
-      <p className="text-sm">{t('setup.priceRightBody', { name: serviceName(ask.name), old: rupees(ask.oldPricePaise, false), price })}</p>
+      <p className="text-sm">{t(weAsked ? 'setup.priceRightAsked' : 'setup.priceRightBody', { name: serviceName(ask.name), old: rupees(ask.oldPricePaise, false), price })}</p>
       <Button busy={busy} onClick={onYes}>
         {t('setup.priceRightYes', { price })}
       </Button>

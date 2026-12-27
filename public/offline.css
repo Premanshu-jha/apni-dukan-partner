@@ -54,17 +54,12 @@ a:focus-visible {
   outline: 2px solid #6fb2ff;
   outline-offset: 2px;
 }
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-a.secondary {
-  min-height: 3.5rem;
-  background: #15305f;
-  border: 1px solid #24467e;
+p.number {
+  margin: -0.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: #eef3ff;
+  user-select: all;
 }
 p.small {
   font-size: 0.8rem;

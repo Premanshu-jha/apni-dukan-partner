@@ -1,5 +1,5 @@
 import { minutesFromNow, MockApi } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 /** Closing a shop and handing it over (backend README, "Closing a shop or handing it over"). */
 
@@ -52,7 +52,7 @@ test('hand over: the neutral answer, the waiting request with Cancel, and the er
 
   // Not a mobile number: the button stays off; the owner's own number: said plainly
   await field.fill('12345')
-  await expect(page.getByRole('button', { name: 'Send request' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Send request' }))
   await field.fill('98480 12345')
   await page.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByText("That's your own number.", { exact: false })).toBeVisible()
@@ -114,7 +114,7 @@ test('someone without a shop is asked: the request on the start screen, Accept m
   const accept = api.calls.findIndex((c) => c.path.endsWith('/accept'))
   expect(api.calls.slice(accept).some((c) => c.path === '/api/v1/auth/refresh')).toBe(true)
   await page.getByRole('link', { name: 'You', exact: true }).click()
-  await expect(page.getByText(/You are the owner/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit salon details' })).toBeVisible()   // the owner's alone
 })
 
 test('decline, and a request gone meanwhile (cancelled, closed): it leaves the list with the reason', async ({ page, context, api }) => {
@@ -159,7 +159,7 @@ test('a helper asked to take over his own salon is promoted to owner', async ({ 
   await page.getByRole('button', { name: 'Accept and become the owner' }).click()
   await expect(page.getByText('Take over Shine Unisex Salon?')).toHaveCount(0)
   await page.getByRole('link', { name: 'You', exact: true }).click()
-  await expect(page.getByText(/You are the owner/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit salon details' })).toBeVisible()   // the owner's alone
   await expect(page.getByRole('link', { name: 'Close Shine Unisex Salon' })).toBeVisible()
 })
 
@@ -181,7 +181,7 @@ test('the inbox shows the hand-over messages with their own icons', async ({ pag
 
 test('a draft\'s owner can hand it over or close it from registration; then delete the account from Start', async ({ page, context, api }) => {
   await signedIn(context, api)
-  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5', level: 'PREMIUM' })
+  api.shop = MockApi.shopOf({ status: 'DRAFT', category: 'UNISEX_SALON', staffCount: 'FROM_3_TO_5' })
   await page.goto('/')
   // Everything done: coming back lands on the review, which offers the same ways out as step 1
   await expect(page).toHaveURL(/\/register\/review$/)
@@ -189,7 +189,7 @@ test('a draft\'s owner can hand it over or close it from registration; then dele
   await expect(page).toHaveURL(/\/shop\/handover$/)
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(/\/register(\/review)?$/)
-  await page.getByRole('link', { name: 'close it' }).click()
+  await page.getByRole('link', { name: 'Close it' }).click()
   await page.getByLabel(/I understand/).check()
   await page.getByRole('button', { name: /for good$/ }).click()
   await expect(page).toHaveURL(/\/start$/)

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { hasText, t, useT } from '../../i18n'
+import { LineIcon } from '../../components/LineIcon'
 
 /** The field team's fixed reasons (ReviewReason codes), as the backend sends them. */
 export const REVIEW_REASONS = [
@@ -119,9 +120,10 @@ export function TeamReasons({ ask, fixes }: { ask: TeamAsk; fixes?: { shop: FixS
                         to={path}
                         state={{ from: here ?? window.location.pathname }}
                         aria-label={t('review.fixAria', { reason: reasonText(code) })}
-                        className="-my-2 inline-flex min-h-11 shrink-0 items-center px-1 font-semibold text-link underline"
+                        className="-my-2 inline-flex min-h-12 shrink-0 items-center px-1 font-semibold text-link underline"
                       >
                         {t('review.fixLink')}
+                        <LineIcon name="chevron" size={18} />
                       </Link>
                     </span>
                   ) : (

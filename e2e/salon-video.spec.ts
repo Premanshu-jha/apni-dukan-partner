@@ -1,5 +1,5 @@
 import { MockApi } from './mockApi'
-import { expect, recordVideo, signedIn, test } from './helpers'
+import { asksFirst, expect, recordVideo, signedIn, test } from './helpers'
 
 /** A salon still registering: both photos in, no video yet. */
 function registering(api: MockApi, over: Record<string, unknown> = {}) {
@@ -131,7 +131,7 @@ test('without the video the salon can’t be submitted', async ({ page, context,
   registering(api)
   await page.goto('/register/review')
   await expect(page.getByText('Salon video: missing')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Send to Clozest' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Send to Clozest' }))
 })
 
 test('Try again after the video arrived goes on from the step that failed, never sending the file twice', async ({ page, context, api }) => {

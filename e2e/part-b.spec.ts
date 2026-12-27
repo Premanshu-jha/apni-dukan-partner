@@ -58,7 +58,7 @@ test('the quiet time: share its free times (the link for that day), or an offer 
 
   await page.getByRole('button', { name: 'Back' }).click()
   await busy(page).getByRole('button', { name: 'Make an offer' }).click()
-  await expect(page.getByText(/^Filled in for your emptiest time: Tuesday.*1 PM to 3 PM/)).toBeVisible()
+  await expect(page.getByText(/^Filled in for your emptiest time: Tuesday.*1\sPM to 3\sPM/)).toBeVisible()
   await expect(page.getByLabel('Or another discount (5 to 50%)')).toHaveValue('10')
   await expect(page.getByLabel('First day')).toHaveValue(quiet.date.split('-').reverse().join('/'))
   await expect(page.getByLabel('Last day')).toHaveValue(quiet.date.split('-').reverse().join('/'))

@@ -129,7 +129,7 @@ export function SalonHoursEditor({
       <div className="flex items-center justify-between gap-2">
         <p className="font-medium">{t('setup.hoursTitle')}</p>
         {firstOpen && (
-          <button type="button" className="text-sm text-link underline" onClick={copyFirst}>
+          <button type="button" className="-my-2 min-h-12 text-sm text-link underline" onClick={copyFirst}>
             {t('setup.sameTimes')}
           </button>
         )}
@@ -163,7 +163,7 @@ export function SalonHoursEditor({
                     )}
                   </div>
                   {/* A time box can't say 24:00, so midnight is its own choice */}
-                  <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
+                  <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
                     <input
                       type="checkbox"
                       className="tick"
@@ -178,7 +178,11 @@ export function SalonHoursEditor({
           )
         })}
       </ul>
-      {problem && <Banner tone="warn">{problem}</Banner>}
+      {problem && (
+        <div id="hours-problem" tabIndex={-1} className="rounded-xl">
+          <Banner tone="warn">{problem}</Banner>
+        </div>
+      )}
       {outside && (
         <div className="flex flex-col gap-2 rounded-xl border border-warn/50 p-3">
           <p className="font-semibold">{t('setup.barbersOutside')}</p>
@@ -190,7 +194,7 @@ export function SalonHoursEditor({
       )}
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
-      <Button busy={busy} disabled={Boolean(problem)} onClick={() => save(false)}>
+      <Button busy={busy} missing={problem ? 'hours-problem' : null} onClick={() => save(false)}>
         {saveLabel}
       </Button>
     </Card>

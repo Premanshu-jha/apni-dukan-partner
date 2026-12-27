@@ -1,5 +1,5 @@
 import source from '../public/sw.js?raw'
-import { FIX_SCREEN, KIRANA_SCREENS, MESSAGE_SCREENS, SHOP_NEWS_SCREEN, messageScreen, noScreenTarget } from './lib/messageLinks'
+import { FIX_SCREEN, KIRANA_SCREENS, MESSAGE_NEWS, MESSAGE_SCREENS, SHOP_NEWS_SCREEN, messageScreen, noScreenTarget } from './lib/messageLinks'
 
 /**
  * public/sw.js, run against a stand-in for the browser's service worker globals: notifications, the offline page
@@ -25,7 +25,7 @@ function loadWorker() {
         for (const r of requests) stored.set(new URL(r.url).pathname, new Response(`kept ${new URL(r.url).pathname}`))
       },
     })),
-    keys: async () => ['offline-v1', 'offline-v2', 'offline-v3', 'offline-v4', 'offline-v5', 'offline-v6'],
+    keys: async () => ['offline-v1', 'offline-v2', 'offline-v3', 'offline-v4', 'offline-v5', 'offline-v6', 'offline-v7'],
     delete: vi.fn(async () => true),
     match: async (path: string) => stored.get(path)?.clone(),
   }
@@ -88,11 +88,11 @@ describe('service worker', () => {
     expect(self.skipWaiting).toHaveBeenCalledOnce()
   })
 
-  it('installing stores the offline page, its CSS, its script (its words in the saved language), the icon and the logo in the new offline-v6 store', async () => {
+  it('installing stores the offline page, its CSS, its script (its words in the saved language), the icon and the logo in the new offline-v7 store', async () => {
     const { caches, fire } = loadWorker()
     await fire('install')
-    expect(caches.open).toHaveBeenCalledWith('offline-v6')
-    for (const file of ['/offline.html', '/offline.css', '/offline.js', '/icon.svg', '/brand/logo-on-dark.svg']) expect(await caches.match(file), file).toBeDefined()
+    expect(caches.open).toHaveBeenCalledWith('offline-v7')
+    for (const file of ['/offline.html', '/offline.css', '/offline.js', '/icon.svg', '/brand/logo-on-dark.svg', '/brand/poster-logo.svg']) expect(await caches.match(file), file).toBeDefined()
   })
 
   it('on activating, drops older offline copies and takes control', async () => {
@@ -103,7 +103,7 @@ describe('service worker', () => {
     expect(caches.delete).toHaveBeenCalledWith('offline-v3')
     expect(caches.delete).toHaveBeenCalledWith('offline-v4')
     expect(caches.delete).toHaveBeenCalledWith('offline-v5')
-    expect(caches.delete).not.toHaveBeenCalledWith('offline-v6')
+    expect(caches.delete).not.toHaveBeenCalledWith('offline-v7')
     expect(self.clients.claim).toHaveBeenCalled()
   })
 
@@ -158,7 +158,7 @@ describe('the screens a tapped message opens', () => {
     ])
     // The same rule as Messages and the Play Store app (the kirana switch on: kiranas' messages are only sent then)
     const typed = { url: '/kirana/online', type: 'KIRANA_PAYOUT_FAILED' }
-    for (const m of [...MESSAGE_SCREENS, ...KIRANA_SCREENS, '/shops/me', '/salon/day?date=2026-11-27', '/kirana/online', '/kirana/shop-orders/o1', typed]) {
+    for (const m of [...MESSAGE_SCREENS, ...KIRANA_SCREENS, '/shops/me', '/salon/day?date=2026-11-27', '/kirana/online', '/kirana/shop-orders/o1', typed, ...Object.entries(MESSAGE_NEWS).map(([type, [url]]) => ({ url, type }))]) {
       const { url, type } = typeof m === 'string' ? { url: m, type: null } : m
       self.clients.openWindow.mockClear()
       await fire('notificationclick', { notification: { close: vi.fn(), data: { url, type } } })

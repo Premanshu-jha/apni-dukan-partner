@@ -7,7 +7,7 @@ import { refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { subscriptionKeys } from '../../api/subscription'
 import type { InTheWay } from '../../api/types'
-import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page, Pill } from '../../components/ui'
+import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page, Pill, Chevron } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, dateOfIst, dateTimeIst, isDate, timeIst } from '../../lib/ist'
 import { can } from '../../lib/roles'
@@ -15,6 +15,7 @@ import { useTodayIst } from '../../lib/useNow'
 import { usePlanFeatures } from '../subscription/features'
 import { cameFrom } from '../shop/Register'
 import { barberLine, busyLine, mondayOf, shortDay, weekName, weekRange } from './week'
+import { LineIcon } from '../../components/LineIcon'
 
 /**
  * Barbers' week (R01–R06): a card per day, a line per barber, ‹ › a week at a time (12 weeks back to 90 days ahead,
@@ -105,7 +106,7 @@ function WeekSwitch({ v, thisMonday, loading, onShow, heading }: { v: WeekView; 
         aria-disabled={prevOff || undefined}
         onClick={() => !prevOff && onShow(addDays(v.monday, -7))}
       >
-        ‹
+        <LineIcon name="before" size={20} />
       </Button>
       {/* The week shown, read out when it changes (polite), and a heading focus can be sent to */}
       <div className="min-w-0 flex-1 text-center" aria-live="polite">
@@ -121,7 +122,7 @@ function WeekSwitch({ v, thisMonday, loading, onShow, heading }: { v: WeekView; 
         aria-disabled={nextOff || undefined}
         onClick={() => !nextOff && onShow(addDays(v.monday, 7))}
       >
-        ›
+        <LineIcon name="chevron" size={20} />
       </Button>
     </div>
   )
@@ -138,8 +139,8 @@ function DayCard({ d, past, today }: { d: WeekDay; past: boolean; today: boolean
       <span className="flex items-center gap-2">
         <span className="font-semibold">{shortDay(d.day)}</span>
         {today && <Pill tone="brand">{t('day.dayToday')}</Pill>}
-        <span aria-hidden className="ml-auto shrink-0 text-muted">
-          ›
+        <span className="ml-auto">
+          <Chevron />
         </span>
       </span>
       {d.closed ? (

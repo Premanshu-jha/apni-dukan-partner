@@ -1,6 +1,6 @@
 import { ApiError } from '../../api/errors'
 import type { Described, GeocodeIn, GeocodePrecision } from '../../api/types'
-import { t } from '../../i18n'
+import { keepTimes, t } from '../../i18n'
 
 /**
  * "Find my salon on the map" (registration step 1): the typed address becomes a pin through POST /shops/geocode,
@@ -53,7 +53,7 @@ export function resetAddressSearch(): void {
 export function waitEndsText(seconds: number, now: Date = new Date()): string {
   const end = new Date(now.getTime() + seconds * 1000)
   const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
-  const time = end.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })
+  const time = keepTimes(end.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }))
   return day(end) === day(now) ? time : t('register.waitTomorrow', { time })
 }
 

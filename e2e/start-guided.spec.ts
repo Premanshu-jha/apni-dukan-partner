@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { atSalon, expect, languageKept, signedIn, test } from './helpers'
+import { atSalon, expect, languageKept, signedIn, test, myDoor } from './helpers'
 
 const hi = (area: string) => JSON.parse(readFileSync(`src/i18n/hi/${area}.json`, 'utf8')) as Record<string, string>
 
@@ -126,6 +126,7 @@ test('Before you start: "not at my salon now" says it can wait with nothing lost
   await expect(page).toHaveURL(/\/register$/)
   // Once the location is taken, the reminder has done its job
   await page.getByRole('button', { name: 'Use my location' }).click()
+  await myDoor(page)
   await expect(page.getByText('GPS was accurate to about 30 m.')).toBeVisible()
   await expect(page.getByText('Stand inside your salon, then tap “Use my location”.')).toHaveCount(0)
   // Start's button again: answered already, straight to step 1 (not asked twice)
@@ -163,6 +164,7 @@ test('the location far from the address found asks whether the owner is at the s
   // "Yes, I'm inside": answered, gone
   await page.getByRole('button', { name: "Yes, I'm inside. Keep it" }).click()
   await expect(far).toHaveCount(0)
+  await myDoor(page)
   // Taking the location again asks again; the second answer is one tap too
   await page.getByRole('button', { name: 'Take my location again' }).first().click()
   await expect(far).toBeVisible()

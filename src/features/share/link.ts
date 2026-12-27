@@ -62,3 +62,6 @@ export function whatsMissing(services: ServiceItem[], staff: Staff[]): Missing |
   const ready = activeStaff.some((s) => s.hours.length > 0 && s.serviceIds.some((id) => services.some((v) => v.id === id && v.active)))
   return ready ? null : 'hours'
 }
+
+/** The share screen with the code open, as large as the phone. */
+export const MY_QR = '/salon/share?qr=1'

@@ -32,7 +32,8 @@ npm run dev                    # http://localhost:5174 (5173 is the customer app
 | `VITE_API_URL` | The backend's address, no trailing slash | `http://localhost:8080` or `https://apni-dukan-backend-production.up.railway.app` |
 | `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site** key (public). Leave empty when the backend has no `TURNSTILE_SECRET_KEY` | `0x4AAAAAAA…` |
 | `VITE_SUPPORT_EMAIL` | The support address shown under "Need help" (More, the form). Default `support@clozest.in` | `support@clozest.in` |
-| `VITE_MAP_TILES` | Map tiles for the location pin. Default OpenStreetMap's, fine for low traffic (see its tile policy) | empty |
+| `VITE_CUSTOMER_APP_ON_PLAY` | `true` once the customers' Android app is on Google Play, the one switch for it: until then the Share page says that booking opens with it, and the messages and the poster don't say "book" (for the Play Store app, the GitHub variable) | `false` |
+| `VITE_GOOGLE_MAPS_KEY` | Google's key for the map (Maps JavaScript API; public, limited at Google to `https://partner-app.clozest.in/*` (the Play Store app) and `https://partner.clozest.in/*` (the website), this one API and a daily quota; for the Play Store app, the GitHub variable). Empty: no map anywhere, the CSP opens nothing for it, and the salon's place is set by standing at its door | empty |
 
 | `VITE_KIRANA_ENABLED` | The [kirana switch](#kirana-switch): `true` turns the kiranas' side on. Off when unset (anything but `true` is off) | `false` |
 
@@ -155,12 +156,15 @@ there, and reviews walk the list against the code.
   2,000-appointment day and counts card draws (a refresh with one change draws one card; nothing redraws on a timer).
 - **End-to-end tests** (`e2e/`): Playwright on a phone-sized Chromium, against `e2e/mockApi.ts`, a fake backend whose
   answers follow the backend's records, rules and error codes (who may do what, versions, the start window,
-  conflicts). `.env.e2e` points the app and the map tiles at it, so tests never reach the internet. Journeys:
+  conflicts). `.env.e2e` points the app at it and Google's map is answered by a stand-in (`e2e/fakeMap.ts`), so tests never reach the internet. Journeys:
   registration end to end, a sent-back draft, a blocked location, the gate for every shop state and role, starting
   with and without the code, no-show and undo, reassign, salon cancel, walk-ins (double tap, busy barber, no
   access), breaks with bookings in the way, leave, closed days, pause, setup with stale saves, Team, messages,
   leaving, sign-out, an expired session in two tabs, bookings opened from lists (`&open=`), hours that strand a
   booking, and a 2,000-booking day. A failed run in CI keeps its traces.
+- **The tests' clock** (`e2e/clock.ts`): every end-to-end test starts at 11 am India time on Wednesday 23 December 2026,
+  whenever it runs, so none depends on the hour, the weekday or the end of a month. A test about another time or day
+  sets it itself with `page.clock`.
 
 ## Screens
 
@@ -168,7 +172,7 @@ there, and reviews walk the list against the code.
 | --- | --- | --- |
 | About ("Clozest for salons": what salons get, Clozest Start ₹499, Grow ₹999 or Pro ₹1,999 a month after a 30-day trial, Sign in or sign up) | `/about` (a first-time visitor at `/` lands here) | Public |
 | Choose your language (each language in its own script; first on a phone where none was chosen, and from Change on sign-in) | `/language` | Public |
-| Contact, Terms, Privacy, Refund policy, Delivery | `/contact`, `/terms`, `/privacy`, `/refunds`, `/delivery` | Public (Razorpay's website check) |
+| Contact (our number and email as text, each with Copy; signed in: the chat first), Terms, Privacy, Refund policy, Delivery | `/contact`, `/terms`, `/privacy`, `/refunds`, `/delivery` | Public (Razorpay's website check) |
 | Sign in, code, email, name | `/signin`, `/signin/code`, `/welcome/*` | Everyone (same as the customer app); links to the public pages at the bottom |
 | Start (no shop yet) | `/start` | New people |
 | What do you run? (Kirana or Salon; again from "Change" on any step until Submit) | `/register/kind` | New owners, owner of a draft (kirana switch on only) |
@@ -182,6 +186,8 @@ there, and reviews walk the list against the code.
 | Add a break or leave | `/salon/time-off` | Breaks: everyone (a barber for himself); leave: owner |
 | Bookings: coming up, history | `/salon/bookings` | Everyone; history for owner and helper |
 | Salon: services, barbers, booking rules | `/setup`, `/setup/*` | Owner edits; helper looks |
+| Your salon's page: its parts, "See it as a customer" | `/setup/page`, `/setup/page/stand-for`, `/known-for`, `/good-to-know`, `/work` (`?photo=`, `?step=`), `/find-us`, `/as-customer` | Owner |
+| Number to call | `/setup/number` | Owner |
 | Team | `/team` | Owner |
 | Closed days | `/salon/closures` | Owner |
 | Offers: the list, a new offer | `/salon/offers`, `/salon/offers/new` | Owner makes and ends them; helper looks |
@@ -192,8 +198,9 @@ there, and reviews walk the list against the code.
 | Hand over the shop | `/shop/handover` | Owner (any status) |
 | Take over a shop (requests to my number) | `/handover`, and at the top of Start and the day board | Anyone signed in, shop or not |
 | Messages | `/notifications` | Everyone |
-| Help: Call us / WhatsApp us, Write to us, My requests, searchable answers (`?write=1` opens the form; `from`, `topic`, `about`, `text` fill it) | `/help`, `/help/requests` | `/help` everyone (writing: a verified email); My requests signed in. Answers only for the screens each role can open; before the salon is live, the registering and joining answers |
-| Share your salon: link (WhatsApp, share sheet, copy), QR poster (share, download, print) | `/salon/share` | Everyone in a salon |
+| Help: the chat with us, a link to Contact, My requests, searchable answers (`?write=1` opens the form; `from`, `topic`, `about`, `text` fill it) | `/help`, `/help/requests` | `/help` everyone (writing: a verified email); My requests signed in. Answers only for the screens each role can open; before the salon is live, the registering and joining answers |
+| Share your salon: "Show my QR" (as large as the phone; `?qr=1` opens it), link (WhatsApp, share sheet, copy), QR poster (share, download, print) | `/salon/share` | Everyone in a salon |
+| Put your link on Google (copy the link, then Google's Website field) | `/salon/google` | Owner and helpers (from Share) |
 
 ## Flows
 
@@ -203,10 +210,9 @@ The Digital Personal Data Protection Act asks for consent, from adults, to a not
 language. Owners, helpers and barbers alike:
 
 - **The sign-in screen** says Clozest is for people aged 18 or over, with the privacy policy one tap away.
-- **Right after the code**, a new account sees **Before you start** (`/welcome/agree`, `AgreeStep`): three lines on
-  what happens to their details (customers never see their phone or documents; they see a customer's number only
-  until the booking is over; closing the salon or deleting the account removes their details at once, with a locked
-  copy for a year), links to the Privacy policy and Terms, and a tick "I am 18 or older, and I agree…". "Agree and
+- **Right after the code**, a new account sees **Before you start** (`/welcome/agree`, `AgreeStep`): five points, the newest
+  first: the number everyone sees, the page open to anyone, how we use their details, what customers see of staff
+  ("Woman" only with her yes), what is removed and kept; links to the Privacy policy and Terms, and a tick "I am 18 or older, and I agree…". "Agree and
   continue" waits for the tick and sends `POST /auth/me/consent {version, adult: true}` with the version the backend
   gave (`user.policyVersion`); then the email and the name. "Not now: sign out", and Call us / WhatsApp us under it.
 - **When the policy changes** (the backend's `app.policy.partner-version`, the same date as
@@ -220,6 +226,38 @@ language. Owners, helpers and barbers alike:
   person and this version, and forgotten on sign-out; someone under 18 is told to tap "Not now".
 - **The privacy policy is in all six languages** (`i18n/<lang>/privacy.json`); the page ends with "If a translation
   differs, the English version applies". Terms, Refunds and Delivery stay in English, as Razorpay checks them.
+
+#### The policy date
+
+`2026-12-27`, the day the policy changed. **It must be the day of the go-live**: Terms call a salon approved before it an old one, and the
+server decides that by when its own date is in force. If the go-live is on another night, change it in one go, here:
+
+| Where | What |
+| --- | --- |
+| `src/lib/business.ts` | `policiesUpdated`, and the example in its comment. Every page of the app, and the date inside Terms, come from it |
+| `e2e/mockApi.ts` | `POLICY_VERSION` |
+| `e2e/consent.spec.ts`, `e2e/register.spec.ts` | the date they expect, as `2026-12-27` and as "27 December 2026" |
+| `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the same |
+| this section, the changelog's line, `docs/scenarios.md` row 465a3 | in words |
+
+```bash
+sed -i 's/2026-12-27/2026-12-DD/g; s/27 December 2026/DD December 2026/g' src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
+  e2e/register.spec.ts src/features/auth/AgreeStep.test.tsx src/features/legal/legal.test.tsx
+```
+
+The same date, the same night, outside this repo: the server's `POLICY_PARTNER_VERSION`, `POLICY_CUSTOMER_VERSION` and
+`POLICY_PUBLIC_NUMBER_VERSION` (Railway), the customer app, and the websites (`scripts/policy_date.mjs`). **Not** this date:
+`WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+
+#### The policy words
+
+Written by script, never by hand: `scripts/policy/final_words.py`, from Pooja's final entries and Lakshmi's six languages (both outside this
+repo). The same command with `--check` changes nothing and says of each entry, P1 to P43 and T10, whether it is in, word for word, and whether
+anything else changed:
+
+```bash
+python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --check
+```
 
 ### The app guides itself
 
@@ -286,25 +324,46 @@ sequenceDiagram
   participant B as Backend
   participant R2 as Cloudflare R2
   O->>A: "Register my salon", then Before you start (be at the salon; "I'm at my salon. Let's start")
-  O->>A: Details, then "Use my location" (GPS; empty address fields filled from POST /shops/reverse-geocode) or "Find my salon on the map" (POST /shops/geocode), drag the pin
+  O->>A: Details, then "Use my location" (GPS; empty address fields filled from POST /shops/reverse-geocode) or "Find my salon on the map" (POST /shops/geocode), put the pin on his door (Google's own point is never kept), "Is this your door?"
   A->>B: POST /shops (type SALON)
   B-->>A: 201 DRAFT
   A->>B: POST /auth/refresh (the new token carries the shop)
-  O->>A: Kind of salon and how many work there, then its level (a brand level: the brand and the branch)
-  A->>B: PATCH /shops/me {category, staffCount}, then {level[, brandName, branchName]}
-  O->>A: Your photo, the front, 2 to 6 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
+  O->>A: Which number customers can call: the sign-in number, or another one
+  A->>B: PUT /salon/public-number (another mobile: a code by SMS, POST /salon/public-number/confirm; a landline: our team calls)
+  O->>A: Kind of salon, how many work there, and whether it is part of a brand (then the brand and the branch)
+  A->>B: PATCH /shops/me {category, staffCount[, brandName, branchName]} (a blank brandName: of no brand)
+  O->>A: Your photo, the front, 1 to 3 inside: each after its good and bad examples, in the app's own camera (no gallery); the phone checks dark and shaky at once
   A->>B: POST /files?purpose=OWNER_PHOTO or SHOP_PHOTO, then PUT /shops/me/photos {version, ...FileId or insidePhotoFileIds, fromCamera} (one after another; a weak network keeps them on the phone)
   O->>A: The salon video, recorded in the app sideways (Stop from 20 s, 45 s at most; only our team sees it)
   A->>B: POST /files/video-uploads {sizeBytes, contentType, durationSeconds}
   B-->>A: 201 one-time R2 link (15 min)
   A->>R2: PUT the file straight to R2 (progress bar, Cancel, Try again on the same link)
   A->>B: POST /files/video-uploads/{id}/complete, then PUT /shops/me/video {version, fileId, fromCamera: true}
-  O->>A: Check and send (split by who sees it), "Send to Clozest"
+  A->>B: GET /salon/price-group (the group its prices give, and what is missing for one)
+  O->>A: Check and send (split by who sees it; the price group with "How?" and "Is this wrong? Tell us"), "Send to Clozest"
   A->>B: POST /shops/me/submit (version)
   B-->>A: PENDING_VISIT (shown as "being checked": nobody visits)
   Note over A: Sent back: GET /shops/me/photos lists each photo's state and reasons; only those are taken again, then Send again
-  Note over A: Every tab shows "Waiting for approval" on top; Today also says what happens next, with the shop code
+  Note over A: Every tab but Today shows "Waiting for approval" on top; Today has one blue card with what happens next, then the shop code
 ```
+
+### The price group
+
+```mermaid
+flowchart LR
+  P["Services and prices"] -->|"GET /salon/price-group"| G["Pocket-friendly, Mid-range or Higher-priced"]
+  G --> R["Check and send: the group, or exactly what to add"]
+  G --> S["Services: one line with How?"]
+  G --> T["Today: Levels are gone (once), our question about a price"]
+  S -->|"price saved, first 7 days"| N["moves at once"]
+  S -->|"price saved, later"| L["moves after 30 days; the date is said"]
+```
+
+Nobody picks a group: the backend works it out from the salon's own prices (`backend/docs`), and the app only shows it
+(`api/priceGroup.ts`, `features/setup/PriceGroup.tsx`, its sentences in `priceGroupWords.ts`). Only the owner sees it, and a
+backend without it (404) leaves every screen as it was. After each saved price the group is read again and what that did is
+said. "Is this wrong? Tell us" sends her words to our team; the answer comes back on Services. When our team thinks a price is
+typed wrong, only her "Yes, change it" changes it.
 
 ### Registering a kirana, and changing the kind
 
@@ -368,7 +427,7 @@ src/
   api/        client (shared with the customer app), shop.ts (shop gate, registration, files), salon.ts (setup and
               the day), notifications, push, types matching the backend's records
   app/        routes, guards (signed in, past registration, role), the shell with the role's tabs
-  components/ ui kit, code input, Turnstile, photo picker, pin map (Leaflet, loaded only on registration),
+  components/ ui kit, code input, Turnstile, photo picker, Google's map for the pin (loaded when one is shown),
               location guide
   features/   auth, shop (gate, start, register, home), day (board, sheet, walk-in, time off, closed days,
               pause, bookings), setup (services, barbers, rules), team, notifications, profile (More)
@@ -423,6 +482,26 @@ would break find-in-page and the browser's own scrolling.
 
 Walk-ins carry an `Idempotency-Key`, one per walk-in: the same key on a retry gives back the same walk-in, and a
 new key is made when the services or the barber change.
+
+### "Can't find your salon" (`day/LostCards.tsx`)
+
+A customer who can't find the salon taps one button in their app; it rings on the owner's, the helpers' and that barber's phones (`SALON_CANT_FIND`)
+and stands first on Today (`cantFind` on the day; `null` in a delta means "as before"). The server decides every state and the first answer
+counts; the phone's clock only changes "is kept" to "was kept". Its message opens Today with `lost=1` (`lib/messageLinks.ts`, copied in
+`public/sw.js`): the card, or a line that it is over. While the Play Store app is open Android shows nothing, so the app rings itself (`lib/ring.ts`,
+`app/RingBar.tsx`). "Seen" goes when the card is really in sight.
+
+In the Play Store app the bar on top (`app/RingBar.tsx`) shows wherever that card can't be read: another screen, another day, scrolled
+away, under a sheet. After an answer the next customer waiting is in sight with the focus, and for 0.8 s a tap on a card that has just
+moved up answers nobody.
+
+### The salon's place on Google's map (`components/PinMap.tsx`, `lib/googleMap.ts`)
+
+The loader, the setting, the dark look and the policy's hosts are the customer app's, file for file (`lib/googleMap.ts`, `e2e/fakeMap.ts`): a change
+goes into both. The script loads only when a map is shown. A point from Google's address search is never saved as it is: the owner puts the pin
+on his door himself, and says so. No map (no key, not reached, refused): he stands at his door and uses the phone's location. Salons
+saved before may still have such a point: nothing here finds them. The privacy page and Terms name
+Google Maps; no OpenStreetMap is left.
 
 ### Bookings: pages, refreshes and long lists
 
@@ -511,8 +590,9 @@ builds.
 **"My own card"** (`/salon/cards`, `src/features/cards/`; the salon's owner only) is where he chooses one card for
 reminders about the next visit and one for birthday wishes. It is a row on the Salon tab, under "Share your salon".
 
-- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused), and for
-  the next-visit card "Show my number" and one social media link. The server reads the link's text and never opens it.
+- Choosing: a design, one ready line or his own words (100 characters; a phone number or a link is refused).
+  "Show my number" is gone too (the salon's number is on its page). There is no ad and no outside link any more: an owner who had one is told once, and
+  what an older backend still answers about them is left out (`known()` in `api/cards.ts`).
 - After "Use this": the next-visit card can go to his WhatsApp Status as a 9:16 picture, with the salon's link in the
   text, through the phone's share sheet. Where files can't be shared, the picture is saved instead.
 - Each card says what it is doing: on, stopped, not live yet, salon off the app, reminders off, on Clozest Start, or
@@ -547,7 +627,7 @@ reminders about the next visit and one for birthday wishes. It is a row on the S
   [screen update](#app-updates-screen-updates-and-the-update-prompt), which phones pick up. A change to the app's native
   part needs a newer APK.
 
-Build settings (`VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`, `PHOTO_ORIGIN`,
+Build settings (`VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_MAPS_KEY`, `PHOTO_ORIGIN`,
 `VITE_KIRANA_ENABLED` and the others) are GitHub Actions variables and secrets, read at build time. The backend's `CORS_ALLOWED_ORIGINS` lists the app's address,
 `https://partner-app.clozest.in`.
 
@@ -561,7 +641,7 @@ job starts Caddy with it. `railway.json` is left over from the deleted service; 
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'`; scripts from the site (plus `https://challenges.cloudflare.com` when the Turnstile key is set, also its frame); API calls (and photo uploads) only to `VITE_API_URL`, and the salon video's upload to R2 (`PHOTO_ORIGIN`); video playback (`media-src`) from the site, `blob:` and `PHOTO_ORIGIN`; images from the site, `data:`, `blob:` (a photo just taken), `PHOTO_ORIGIN` and the map tiles' server; styles allow inline (the map pin, the Turnstile widget); no plugins; `frame-ancestors 'none'` |
+| `Content-Security-Policy` | `default-src 'self'`; scripts from the site (plus `https://challenges.cloudflare.com` when the Turnstile key is set, also its frame); API calls (and photo uploads) only to `VITE_API_URL`, and the salon video's upload to R2 (`PHOTO_ORIGIN`); video playback (`media-src`) from the site, `blob:` and `PHOTO_ORIGIN`; images from the site, `data:`, `blob:` (a photo just taken), `PHOTO_ORIGIN`; with `VITE_GOOGLE_MAPS_KEY` also Google's map (script `maps.googleapis.com`; pictures, calls and frames from its hosts; its fonts; workers from `blob:`), never inline or evaluated scripts; styles allow inline (the map, the Turnstile widget); no plugins; `frame-ancestors 'none'` |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Content-Type-Options` | `nosniff` |
@@ -621,7 +701,7 @@ manifest, and the Content-Security-Policy as a meta tag, since nothing sends hea
 `app-release.aab` for the Play Store) under the run's Artifacts.
 
 **CI's settings** (GitHub › Settings › Secrets and variables › Actions):
-- Variables, the build's values: `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MAP_TILES`,
+- Variables, the build's values: `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_MAPS_KEY`,
   `VITE_SUPPORT_EMAIL`, `PHOTO_ORIGIN`. Without `VITE_API_URL` the app points at a placeholder and can't sign in.
 - Secret `GOOGLE_SERVICES_JSON`: the Firebase project's `google-services.json` for the Android app
   `com.clozest.partner`. With it the build turns notifications on (`VITE_APP_PUSH=true`); without it the app says
@@ -742,8 +822,10 @@ The app's screens are the website built for the app, packed inside it, so normal
 release and Google's review. Instead the app updates its own screens, and asks for a Play Store update only when one
 is really needed (`src/lib/appUpdates.ts`, `src/app/AppUpdate.tsx`; the backend side is "App updates" in its README;
 nothing of this runs on the website).
-- **Screen updates (live updates):** after every merge to `main`, CI's `android` job signs the screens it built and
-  sends them to the backend (`scripts/release-screens.mjs`). The app asks the backend on every start (and when it comes
+- **Screen updates (live updates):** after every merge to `main`, CI's `send-screens` job signs the screens the `android` job
+  built and sends them to the backend (`scripts/release-screens.mjs`), only once every other job of that run has passed:
+  one that failed, was cancelled or was skipped stops it, and nothing reaches phones. A pull request runs the same job
+  without the sending step. A new CI job must be added to what it waits for (`src/lib/releaseGate.test.ts`). The app asks the backend on every start (and when it comes
   back after half an hour): `GET /api/v1/app-updates/partner?nativeLevel=&versionCode=&debug=`. A newer bundle is
   downloaded quietly by [Capgo's updater](https://github.com/Cap-go/capacitor-updater) (self-hosted: it talks only to
   our backend and storage, sends no statistics) and used **from the next time the app is opened** (`switchScreensAtStart`
@@ -898,6 +980,117 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
+
+- **The privacy policy, the agree screen and Terms say what the app does now** (44 entries, P1 to P43 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty, and when deleting an account has to wait. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
+- **The agree screen says that the Terms changed too**, and has five points, first the number to call; new for everyone who serves customers: "Woman" only with her yes.
+- **The date is 27 December 2026**, so everyone agrees again once. See "The policy date".
+
+### Unreleased — small fixes with it (27 December 2026)
+
+- **The unread sheet "Customers see your new number"** asks `GET /auth/me` when it is shown again, and goes for good when customers no longer see that number; can't be read: it stays (`useStillSeen` in `lib/numberSeen.ts`).
+- **The setup list of a live salon** says "Booking opens with our Android app." instead of "Customers can book once the needed steps are done", until our customers' app is on Google Play (`day.setupIntroSoon`, the second sentence of `share.soon`).
+- Tamil and Kannada of the new number as Lakshmi read them.
+
+### Unreleased — the last small round before everything is joined (27 December 2026)
+
+- **Customers see his new number: never found out by accident** (`lib/numberSeen.ts`, `features/profile/NumberSeen.tsx`; needs `customersSeePhone`, backend `6f2e24eb`, first). "Change number" asks `GET /auth/me` in place of `GET /salon/public-number`, so it is also said for "Show my number" of an earlier card and when the number itself can't be read, with the way to choose another. No code goes out before the answer, for at most 4 seconds; not read, a salon's owner is told what is so for sure, and right after the change the rest. After "lost phone" a sheet says it, from that answer itself, and stays, also when the app is closed, until he taps one of its two buttons: every push to him goes nowhere at that moment.
+- **The message `SALON_NUMBER_CHANGED`** has its title in six languages, the phone, and opens "Number to call", read again (`MESSAGE_NEWS`).
+- **The day of the approval, a step left:** "One step left.", without customers booking while our customers' app isn't on Google Play.
+- **A sheet takes no tap in its first half second** (`Scrim` in `components/ui.tsx`, so every sheet). It opens under the finger, and the second half of a double tap on "Save name" answered "Is this still the same person?" by itself. A tap that comes too soon lights up the sheet's edge. The keyboard and screen readers count at once. The same for five steps inside an open sheet that can't be taken back or tell the customer, where the second tap sent them (`step` of `Sheet`): a missed visit, "Done early", a break or leave taken away, a booking given to another woman, half the price. In the browser tests the hand waits for it (`page` in `e2e/helpers.ts`).
+- **"This can't be undone"** stands right over "Somebody else", so whoever can tap it has read it.
+- **A save without internet** on a person's page: the name stays, with "Try again"; a list that can't be read again no longer takes the page away.
+- **Help answers for the salon that asks** (`forThisSalon` in `help/howto.ts`): waiting again after a suspension: no free days; without Pro: no Loyalty that isn't there; in the three days to pay or hidden: Subscription's own sentence. Help reads the subscription for this.
+- **Until our customers' app is on Google Play** (`VITE_CUSTOMER_APP_ON_PLAY`) nothing says that customers can book now or right after the approval: the first tip, "Your salon is ready", a published offer, sign-up, the third step while waiting, two answers.
+- **Titles in the top bar are whole** in Telugu, Kannada, Tamil, Hindi and Marathi (`.page-title` in `index.css`), and so is the folded tip. The bar is as high as before.
+
+### Unreleased — Padma's last walk (27 December 2026; the backend goes live first, `9f7b3183` or later)
+
+- **The day of approval says what loyalty gives** (`share/ApprovedCard.tsx`): the server's rule in one line, with "Change". The rule itself is as it was.
+- **"Somebody else"** (`setup/StaffDetail.tsx`) says all that then happens, for a man and for a woman: who is told, the photo and "Best at", the sign-in or the waiting invitation, and that it can't be undone. Then "Invite {name}". Only spaces or capitals changed: not asked. 409 `SHOP_OWNER`: nothing was saved. When to ask is the server's (`askSamePerson`, now also for a profile with a sign-in or an invitation); 409 `SAME_PERSON_NEEDED` turns the save into the question, with the profile read again and what he typed kept.
+- **Seven questions of the first week** in "How do I…?" and right where they come up (`AskedHere` in `help/HowTo.tsx`). Amounts and days come from `lib/business.ts` (`numbers` in `help/howto.ts`).
+- `scripts/policy/copy_policy.py` knows About's two price texts (`priceFree`, `priceThen`) instead of `priceLine`; the drafts it reads need rows with these names.
+
+### Unreleased — the brand reviewer's last look (27 December 2026; only the app, no server change)
+
+- A time is one word to the line: a no-break space before AM and PM in every text (`keepTimes` in `src/i18n/index.ts`, used by `t`, the
+  times of `lib/ist.ts`, messages and the server's own sentences), and a booking card's time column grows with its times.
+- Today: "+ Walk-in" and "Add break" are 56 px with their words in the middle; our calendar when nothing is booked; Today and Dashboard have their headings in Poppins.
+- The kind of salon: the tick stands in the picture, not on the word. Check and send ends with two links and one line.
+- You: the salon's card and "Need help?" are rows with a line icon and an arrow (`CardRow` in `components/ui.tsx`).
+- Plans before one is chosen have the chosen card's letters and green ticks; none is picked, prices and features are as before.
+- The Salon tab: four headings, and a picture on every row. About: the prices as three rows of one card.
+- Back tapped the moment a message or link opens a screen no longer leaves that screen written over the one before (`leftAlready` in
+  `lib/nav.ts`, now also right on the first screen of a visit): `lost`, `news`, `tips`, `edit` and the chat's first words.
+- Two tabs send a waiting sign-up photo once, as they do a work photo.
+
+### Unreleased — the last fixes before everything is joined (26 December 2026; the backend goes live first)
+
+- A customer who can't find the salon is said on every screen and day where the card isn't in sight, not only off Today.
+- "Is this still the same person?" before another name is saved for somebody shown as "Woman" (`askSamePerson`, `samePerson`), and
+  what left the salon's page with a save is said: "Woman" (`womanTickEnded`), work photos of a service now for children (`photosTakenOff`).
+- Two dates of History changed quickly both count; Back the moment a booking opens doesn't lose the list.
+- Two tabs of the website send a waiting work photo once (one lock a photo, and the phone's storage is asked first).
+- The salon's page is asked for every 15 seconds only on its own screens, never by Today.
+- The fourth landline of a day in our own words; a calm sentence when a price our team asked about is put right.
+
+### Unreleased — can't find your salon, Google's map, the next step only (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` (9d3b7792) live first; goes live with the two below. Against an older backend no card comes, and a booking is given away as before.
+
+- **"Kiran can't find your salon"** on Today: "I'm coming out" or "I'll call Kiran" in one tap; somebody else first, no internet, a booking changed meanwhile, the time over, an old message.
+- **Google's map** in place of OpenStreetMap (`VITE_GOOGLE_MAPS_KEY`; `VITE_MAP_TILES` is gone). "Is this your door?" after every placing. Works without a key.
+- **Today** shows only the next setup step ("See all steps" for the rest), and + Walk-in before the day while a card stands above.
+- **No number to call:** the whole cost is said (the list and online bookings), and how to have none.
+- **See it as a customer** has the customer app's block of all photos. **Women staff:** when we look at a complaint, and to take her off if she changes her mind.
+- **One switch** for our customers' app on Google Play.
+- **A booking whose customer chose a woman, given to somebody else** (`day/GiveChosenWoman.tsx`, `day/giveAway.ts`): women who are free then first; anybody else only after calling the customer and ticking "I asked, and the answer was yes" (`customerSaidYes`). 409 `ASK_CUSTOMER_FIRST` opens that step. Only who is free on the board is offered. From the bookings in the way of a break, a leave or a closed day each one opens itself, and the way back keeps what was chosen.
+- **Messages that explain themselves** (`MESSAGE_NEWS` in `lib/messageLinks.ts`, copied in `public/sw.js`; `lib/useMessageNews.ts`): price asked, price settled, group moved, number off, brand changed. The screen reads the server again and says what the message was about. `takenBack` on the number: not asked for again.
+- **"From" prices don't count for the price group** (`fromPrices`, from the server): without a group, which service needs one fixed price and the way to it; with one, a sentence under "How?".
+- **"Woman" under her name** (`/salon/shown-as-woman`, everybody who works in a salon): what customers see, and "Take it off".
+- **"Kids haircut" can't be what a work photo is of:** not offered, with the reason (the server refuses it too).
+- **Changing the sign-in number** says when customers see it (how: "Customers see his new number" above).
+- **Nothing typed is lost** (`lib/drafts.ts`): prices in sign-up, the kind of salon, own words, a new service and replies stay on the phone, for that person and that salon, until they are sent or thrown away; all of it goes at sign-out. Work photos chosen but not sent are on the photo outbox's shelf, by its rules.
+- **The arrow does what the phone's Back does** (`Page` in `components/ui.tsx`, `lib/nav.ts`): a `back` path is only where to go when no screen is behind. "Change" on Check and send leads back to it.
+- **After a tap whose button goes away the focus goes on** (`lib/focus.ts`). Every button and link that stands alone is at least 48 px.
+- **The number and the subscription** never hide each other on Today (`stopsBookings` in `day/news.ts`), and the plan's screens say before paying when nobody can book yet (`subscription/NotBookableYet.tsx`).
+- **At sign-out** a ringing "can't find your salon" stops, and a photo on its way up doesn't go on under the next sign-in.
+- **Help** answers what owners will ask: the number, the price group, a hidden photo, and a missed booking that isn't counted.
+- **The internet back:** what is on the screen is read again at once, each thing once (`refetchOnReconnect` is set by hand: with `networkMode: 'always'` the library leaves it off).
+
+### Unreleased — your salon's page, the number to call, women staff and work photos (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` (ab08df94) live first. Goes live together with the price groups below. Against an older backend the page and the number are simply not there.
+
+- **Your salon's page** (`/setup/page`, first in the Salon tab, the owner): what we stand for (a ready line, or her own words, checked first), known for (up to three services), good to know, our work, how to find us, and "See it as a customer". All optional, changed any time, never a reminder: one step of the setup list on Today, and skipped once it stays away. Code: `src/features/page/`.
+- **Women staff** is said only with a name under Staff and her yes. After a customer's complaint it is hidden at once; the owner sees what we were told, never by whom, and can answer once.
+- **Our work:** up to 12 photos, each with its service, one tick for all. They wait on the phone without internet and go up by themselves (`workOutbox.ts`); signing out deletes them. Refused and hidden ones say why.
+- **Number to call** (`/setup/number`, and in sign-up's first step): the sign-in number, another mobile with a code, or a landline that our team calls once. Without one, new online bookings stop: Today says from which day, then that they are off, with the fix one tap away. "Show my number" left on from an old card can be turned off there.
+- **Inside photos:** 1 to 3. A salon with more keeps them all and can't add until it is below 3.
+- **Today** has at most one piece of news and the booking alerts above the day.
+- **Check and send** is called that everywhere; closed days are one row. The note about new service pictures is gone.
+- **Customers' app not on Google Play yet:** the Share page says booking opens with it. Set `VITE_CUSTOMER_APP_ON_PLAY=true` the day it is there, and build again.
+
+### Unreleased — price groups, "Show my QR" and the new look (the backend goes live first)
+
+Needs the backend's `feat/city-and-profile-2026-12` live first: it knows the price group, a brand without a level, and the new service names. Against an older backend the group is simply not shown, but a brand can't be asked for.
+
+- **Levels are gone.** Sign-up no longer asks for one. A salon's price group comes from its own prices: on Check and send, on Services and prices with "How?" and "Is this wrong? Tell us", with the date of a coming move, and once on Today for an owner who had picked a level. Our team's question about a price stands on Today and Services. Without a group the screen says exactly which services to add.
+- **What kind of salon** is one page: kind, people, and "part of a brand?". Tapped too early, it marks the question still open. No button is grey for something missing any more: it can be tapped, marks the place and says "Do this first." (`missing` on `Button`).
+- **Waiting and approved.** One blue card while our team checks the salon, the booking alerts right under it while they are off; the day it is approved, Today says so once, with "Show my QR".
+- **Share your salon** starts with the QR code, as large as the phone, "Not for payment", also without internet once the app is open. The poster has a navy band, a larger code and its own all-white logo (`public/brand/poster-logo.svg`: a black-and-white printer lost the colours); no line on it is ever cut with "…". New: "Put your link on Google", in the Website field of its Google profile.
+- **Contact.** The app no longer calls us or opens WhatsApp: signed in it opens the chat, otherwise Contact has our number and email as text to copy, also on the offline page and when the app breaks. Pro's "Call me back", calling a customer and sending the salon's own link on WhatsApp stay.
+- **My own card** has no ad for new people and no outside link; an owner who had one is told once.
+- **Plans** are chosen by opening one ("Choose Clozest Pro"), with prices written ₹1,999 and without the ad.
+- **The look:** clearer edges, round row pictures, one blue card a screen, sheets that read out their title, one-line titles (two in Tamil, Kannada and Marathi), larger small text in Telugu and Hindi, drawn icons instead of typed signs.
+- **Words** in six languages: `docs/i18n-to-check.md`.
+
+### Unreleased — before the Google Play release: screens sent only when everything passed, and tests on any day (26 December 2026)
+
+- **Screens reach phones only after a fully green run.** Before, CI's `android` job sent them by itself after a merge to `main`, even when the tests of the same run failed. Now the job `send-screens` sends them, and only when every other job (`build`, `e2e`, `headers`, `android`, `secrets`) passed. Pull requests get their test APK as before. `src/lib/releaseGate.test.ts` fails when a job is added that the sending doesn't wait for.
+- **e2e on a fixed day:** every e2e test starts at 11 am India time on Wednesday 23 December 2026 (`e2e/clock.ts`), as in the customer app. Before, it was 11 am on the day the suite ran, so a test could still depend on the weekday or the end of a month.
+- **Words.** Telugu and Kannada, the switch on a service (`setup.serviceOnOffer`): it said the service has a discount, now that it is available.
+
 ### Unreleased — services look the same as on the salon's web page
 
 - On New walk-in, Services, registration, Salon info and "Best at", a service has its picture in navy on a round cream background; its name is bold, the line under it small, the price bold. A "Best at" tile that can't be picked now has a grey picture.
@@ -922,7 +1115,7 @@ and keeps whatever was typed.
 - A booking whose 10 minutes are over says so and offers one main button, "Add as walk-in": the booking is marked missed (it frees the person) and New walk-in opens with the same services and person. The button stays on today's missed bookings. The day's line no longer says "next at" a time gone by.
 - A new service asks at once who does it (one person on the staff: ticked for them, and said). A service nobody does has the line "Nobody does this yet. Customers can't see it." in the list, which leads there.
 - "+ Walk-in" only for those who may add walk-ins (`mayAddWalkIns` on the day). The switch "Can add walk-ins" is at the invitation too, off by default: sent and kept with it (`walkIns`), changed while it waits, given when they accept, and read by the person invited. The invitation no longer promises walk-ins otherwise, and says beside the number whose bookings that person will see. Needs the backend with these fields live first; without them everything works as before.
-- Until the customer app is on Google Play nobody can book from a salon's link, so the shared messages, the poster and the lines around them say what can be seen there, not "book your time". One constant, `CUSTOMER_APP_ON_PLAY` in `lib/business.ts`, brings the booking words back.
+- Until the customer app is on Google Play nobody can book from a salon's link, so the shared messages, the poster and the lines around them say what can be seen there, not "book your time". One switch, `VITE_CUSTOMER_APP_ON_PLAY`, brings the booking words back.
 - Add a break asks "Who is the break for?" instead of a grey button; "Same times every open day", "Use the salon's hours" and "Copy Monday" say so when the times are the same already; the same photo twice says why it is refused; "Published…" goes once an offer is ended.
 
 ### Unreleased — salon cards: the second screen look and the test review
@@ -1043,7 +1236,7 @@ Every new text in six languages; Lakshmi (languages) reads the new ones before r
 - **Salon sign-up:** kind of salon and how many work there; the level (Neighbourhood, Premium, City Brand, Big Brand; a
   brand level waits for our team with the brand's and branch's names); every photo and the video taken with the app's own
   camera (`src/components/LiveCamera.tsx`, `LiveVideo.tsx`; no gallery), after drawn good and bad examples, with the
-  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 2 to 6 inside photos (show first, take
+  phone's own dark and shaky check (`src/lib/photoCheck.ts`) and "Use it anyway"; 1 to 3 inside photos (show first, take
   again, remove); photos kept on the phone on a weak network and sent by themselves (`photoOutbox.ts`; also in the phone's storage, `photoStore.ts`, until they are up); Check and send
   split by who sees it; "being checked" instead of a visit; sent back photo by photo, each with its reason and the camera.
 - **No trade licence for salons:** no step, row or "Licensed" wording; a licence stored from before can only be removed.

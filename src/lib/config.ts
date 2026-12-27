@@ -1,6 +1,20 @@
 /** The Cloudflare Turnstile site key (public). Empty = no robot check (a local backend without a secret). */
 export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
 
+/**
+ * Whether the customers' Android app is on Google Play (build-time, off until it is): the one switch for everything said about it. Off,
+ * nobody can book from a salon's link yet: the Share page says so, and what goes out (messages, the poster) invites people to look, not
+ * to book. On: every booking word is there, and only iPhone customers can't book.
+ */
+export const CUSTOMER_APP_ON_PLAY = import.meta.env.VITE_CUSTOMER_APP_ON_PLAY === 'true'
+
+/**
+ * Google's key for the map on the screen (the Maps JavaScript API), the same setting as in the customer app. Public: every map on the web
+ * carries its own, so it is limited at Google (our address, this one service, a daily quota). Empty = no map: the salon's place is set by
+ * standing at its door.
+ */
+export const GOOGLE_MAPS_KEY = (import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined) || ''
+
 /** Where salon partners write for help. */
 export const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || 'support@clozest.in'
 

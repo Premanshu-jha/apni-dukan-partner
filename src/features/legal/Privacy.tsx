@@ -35,6 +35,7 @@ export function Privacy() {
           <li>{t('privacy.ownerSees')}</li>
           <li>{t('privacy.collectWork')}</li>
           <li>{t('privacy.collectPayments')}</li>
+          <li>{t('privacy.collectDays')}</li>
           <li>{t('privacy.collectTechnical')}</li>
         </ul>
         <p>{t('privacy.noCards')}</p>
@@ -58,7 +59,7 @@ export function Privacy() {
           <li>{t('privacy.shareSms')}</li>
           <li>{t('privacy.shareHosting')}</li>
           <li>{t('privacy.shareGoogle')}</li>
-          <li>{t('privacy.shareOsm')}</li>
+          <li>{t('privacy.shareGoogleMaps')}</li>
           <li>{t('privacy.shareAi')}</li>
           <li>{t('privacy.shareWhatsApp')}</li>
           <li>{t('privacy.sharePayments')}</li>
@@ -77,6 +78,7 @@ export function Privacy() {
         <p>{t('privacy.keepClose', where)}</p>
         <p>{t('privacy.keepLocked')}</p>
         <p>{t('privacy.keepCards')}</p>
+        <p>{t('privacy.keepWork')}</p>
         <p>{t('privacy.keepChat')}</p>
         <p>{t('privacy.keepDirect')}</p>
         <p>{t('privacy.keepLog')}</p>

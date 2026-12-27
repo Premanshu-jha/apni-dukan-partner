@@ -67,8 +67,13 @@ test("a service looks as on the salon's web page: New walk-in, Services, Salon i
   await look(page.locator('label', { hasText: 'Haircut' }), '₹200')
   await page.getByLabel(/Beard trim/).check()
   await look(page.locator('label', { hasText: 'Beard trim' }), '₹100')
+  // Services: the name and the price on one line, the rest under them
   await page.goto('/setup/services')
-  await look(page.locator('li', { hasText: 'Haircut' }), '₹200')
+  const own = page.locator('li', { hasText: 'Haircut' })
+  await expect(own.locator('span:has(> svg[data-icon])')).toHaveCSS('background-color', 'rgb(255, 226, 194)')
+  await expect(own.getByText('Haircut', { exact: true })).toHaveCSS('font-weight', '600')
+  await expect(own.getByText('₹200', { exact: true })).toHaveCSS('font-weight', '700')
+  expect(Math.abs((await own.getByText('Haircut', { exact: true }).boundingBox())!.y - (await own.getByText('₹200', { exact: true }).boundingBox())!.y)).toBeLessThan(12)
   await page.goto('/salon/info')
   await look(page.locator('li', { hasText: 'Haircut' }), '₹200')
   api.shop = MockApi.shopOf({ status: 'DRAFT' })
@@ -136,6 +141,7 @@ test('Services: one switched off has a grey picture and price; tapping the pictu
   await atSalon(page, context, api)
   api.services[1].active = false
   await page.goto('/setup/services')
+  await expect(page.locator('li', { hasText: 'Hair colour' })).toContainText('from ₹800')   // never the bare number
   const off = page.locator('li', { hasText: 'Beard trim' })
   await expect(off.locator('span:has(> svg[data-icon])')).toHaveCSS('background-color', 'rgb(21, 48, 95)')
   await expect(off.getByText('₹100', { exact: true })).toHaveCSS('color', 'rgb(169, 185, 218)')

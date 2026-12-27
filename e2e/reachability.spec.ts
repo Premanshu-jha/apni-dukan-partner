@@ -46,6 +46,20 @@ test('History keeps its tab and days after opening a booking and coming back, an
   await expect(page.getByText('Old Visit')).toBeVisible()
 })
 
+test('History: two dates changed before the screen is drawn again: both count', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  await page.goto('/salon/bookings?tab=history')
+  await expect(page.getByLabel('From')).toBeVisible()
+  await page.evaluate(() => {
+    for (const [id, text] of [['history-from', '01/12/2026'], ['history-to', '10/12/2026']]) {
+      const box = document.getElementById(id) as HTMLInputElement
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, text)
+      box.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  })
+  await expect(page).toHaveURL(/tab=history&from=2026-12-01&to=2026-12-10$/)
+})
+
 test('messages stay on screen when "Show older" fails, with a note', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.inbox = Array.from({ length: 35 }, (_, i) => ({ id: `n${i}`, type: 'SALON_NEW_BOOKING', title: `Booking ${i}`, body: 'x', url: '/salon/day', sentAt: hoursAgo(i), read: true }))

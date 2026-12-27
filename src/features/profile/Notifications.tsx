@@ -4,7 +4,7 @@ import { proKeys, summariesApi } from '../../api/pro'
 import { needsHomeScreen, pushIsOn, pushSupported, turnOffPush, turnOnPush, type PushResult } from '../../api/push'
 import { noTokenError, openNotificationSettings } from '../../api/appPush'
 import { messageOf } from '../../api/errors'
-import { Banner, Button, Card } from '../../components/ui'
+import { Banner, Button, Card, Switch } from '../../components/ui'
 import { storage } from '../../lib/storage'
 import { t, useT } from '../../i18n'
 import { isApp } from '../../lib/platform'
@@ -125,13 +125,11 @@ export function NotificationsRow() {
           <p className="font-medium">{t('profile.bookingNotifications')}</p>
           <p className="text-sm text-muted">{t('profile.bookingNotificationsBody')}</p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={Boolean(on)}
-          aria-label={t('profile.bookingNotifications')}
+        <Switch
+          label={t('profile.bookingNotifications')}
+          checked={Boolean(on)}
           disabled={busy || on === null}
-          onClick={async () => {
+          onChange={async () => {
             setBusy(true)
             setError(null)
             try {
@@ -149,10 +147,7 @@ export function NotificationsRow() {
               setBusy(false)
             }
           }}
-          className={`relative h-8 w-14 shrink-0 rounded-full transition ${on ? 'border border-brand bg-brand' : 'border border-edge bg-raised'} disabled:opacity-50`}
-        >
-          <span className={`absolute top-1 h-6 w-6 rounded-full transition ${on ? 'left-7 bg-brand-ink' : 'left-1 bg-ink'}`} />
-        </button>
+        />
       </div>
       {error && <PushProblem text={error} />}
     </div>

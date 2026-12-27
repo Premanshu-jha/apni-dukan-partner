@@ -8,6 +8,7 @@ import { isApp } from '../lib/platform'
 import { useShop } from '../api/shop'
 import type { ShopRole, ShopType } from '../api/types'
 import { forgetReturn, nextAfterSignIn, rememberReturn } from '../features/auth/flow'
+import { NumberSeen } from '../features/profile/NumberSeen'
 import { missingSteps, signedInHereBefore, useSession } from '../store/session'
 
 /** Screens for signed-out people only (sign-in); a signed-in person goes on to the app. */
@@ -80,7 +81,12 @@ export function SignedIn() {
     rememberReturn(location.pathname + location.search)
     return <Navigate to={`/welcome/${missing[0]}`} replace />
   }
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <NumberSeen />
+    </>
+  )
 }
 
 /**

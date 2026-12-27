@@ -44,9 +44,13 @@ export function unskipSteps(userId: string, shopId: string, steps: readonly stri
   )
 }
 
+/** Every place on this screen that follows a key: one marks it, the others know (the browser tells only the other tabs). */
+const here = new Set<(key: string, next: unknown) => void>()
+
 /**
  * Follows a key that another tab may change (a hint dismissed there goes here too, without a reload). `read` is
- * called again on every storage change of that key; same-tab changes go through the setter this returns.
+ * called again on every storage change of that key; same-tab changes go through the setter this returns, to every
+ * other place that follows the same key too.
  */
 function useStored<T>(key: string | null, read: () => T): [T, (next: T) => void] {
   const [value, setValue] = useState<{ key: string | null; value: T }>(() => ({ key, value: read() }))
@@ -57,12 +61,30 @@ function useStored<T>(key: string | null, read: () => T): [T, (next: T) => void]
     const onStorage = (e: StorageEvent) => {
       if (e.key === key) setValue({ key, value: read() })
     }
+    const onHere = (k: string, next: unknown) => {
+      if (k === key) setValue({ key, value: next as T })
+    }
     window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+    here.add(onHere)
+    // Marked by a part of this very screen while it was being put up, before this place listened
+    setValue((v) => {
+      const now = read()
+      return JSON.stringify(v.value) === JSON.stringify(now) ? v : { key, value: now }
+    })
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      here.delete(onHere)
+    }
     // read follows the key; a new function each draw must not re-attach the listener
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  const set = useCallback((next: T) => setValue({ key, value: next }), [key])
+  const set = useCallback(
+    (next: T) => {
+      setValue({ key, value: next })
+      if (key) for (const l of here) l(key, next)
+    },
+    [key],
+  )
   return [value.key === key ? value.value : read(), set]
 }
 

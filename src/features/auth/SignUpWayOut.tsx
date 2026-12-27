@@ -6,8 +6,8 @@ import { useT } from '../../i18n'
 import { signOutHere } from '../profile/signOut'
 
 /**
- * Under the sign-up steps (email, name): never a dead end. Someone with no email, or whose code doesn't come, can call
- * or WhatsApp us; someone on the wrong number, or on another person's phone, signs out and starts again.
+ * Under the sign-up steps (email, name): never a dead end. Someone with no email, or whose code doesn't come, has our
+ * Contact page; someone on the wrong number, or on another person's phone, signs out and starts again.
  */
 export function SignUpWayOut({ screen }: { screen: string }) {
   const t = useT()
@@ -20,7 +20,7 @@ export function SignUpWayOut({ screen }: { screen: string }) {
       <button
         type="button"
         disabled={busy}
-        className="min-h-11 text-center text-sm text-link underline disabled:opacity-50"
+        className="min-h-12 text-center text-sm text-link underline disabled:opacity-50"
         onClick={() => {
           setBusy(true)
           // Never stuck disabled: a sign-out that failed (push couldn't be turned off) can be tapped again

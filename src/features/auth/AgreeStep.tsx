@@ -104,10 +104,11 @@ export function AgreeStep() {
         {returning && version ? t('auth.agreeChangedIntro', { date: policyDate(version, lang) }) : t('auth.agreeIntro')}
       </p>
       <ul className="flex flex-col gap-2 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc">
-        {/* First what is newest and biggest: the salon's page is open to anyone, with its full address */}
+        {/* First what is newest and biggest: everyone sees a number to call, and the page is open to anyone, with its full address */}
+        <li>{t('number.agreePoint')}</li>
         <li>{t('auth.agreePoint2')}</li>
         <li>{t('auth.agreePoint1')}</li>
-        <li>{t('auth.agreeAd')}</li>
+        <li>{t('auth.agreeStaff')}</li>
         <li>{t('auth.agreePoint3')}</li>
       </ul>
       <p className="text-sm text-muted">
@@ -125,6 +126,7 @@ export function AgreeStep() {
       <label className="flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3">
         <input
           type="checkbox"
+          id="agree-tick"
           checked={ticked}
           onChange={(e) => tick(e.target.checked)}
           className="tick"
@@ -137,7 +139,7 @@ export function AgreeStep() {
         </span>
       </label>
       {error && <Banner tone="bad">{error}</Banner>}
-      <Button busy={busy} disabled={!ticked || !version || leaving} onClick={agree}>
+      <Button busy={busy} missing={ticked ? null : 'agree-tick'} disabled={!version || leaving} onClick={agree}>
         {t('auth.agreeButton')}
       </Button>
       <Button variant="ghost" busy={leaving} disabled={busy} onClick={notNow}>

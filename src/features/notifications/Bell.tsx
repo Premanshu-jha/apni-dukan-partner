@@ -13,7 +13,7 @@ export function Bell() {
     <Link
       to="/notifications"
       aria-label={label}
-      className="relative flex h-11 w-11 items-center justify-center rounded-full text-link hover:bg-raised"
+      className="relative flex h-12 w-12 items-center justify-center rounded-full text-link hover:bg-raised"
     >
       <LineIcon name="bell" />
       {unread > 0 && (

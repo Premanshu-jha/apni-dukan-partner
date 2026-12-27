@@ -1,27 +1,26 @@
 import { atSalon, expect, JPEG, signedIn, test, languageKept } from './helpers'
 import { MockApi, minutesFromNow } from './mockApi'
 
-/** The usability round "never stuck": Call us / WhatsApp us everywhere, messages that open their screen, no dead ends. */
+/** The usability round "never stuck": a way to reach us everywhere (the chat, or our number as text), messages that open their screen, no dead ends. */
 
-test('Help: Call us and WhatsApp us right under the chat, with the screen and the shop code typed in', async ({ page, context, api }) => {
+test('Help: the chat first, and Contact for our number and email as text', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await page.goto('/salon/walk-in')
   await page.getByRole('link', { name: /^Help/ }).click()
-  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
-  const chat = new URL((await page.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))!)
-  expect(chat.searchParams.get('text')).toBe('Hello Clozest, I need help. Screen: Walk-in. Shop code: 10234')
-  await expect(page.getByText('Tell us your shop code: 10234')).toBeVisible()
-  // Under the chat card, seen without scrolling on a phone
+  // Seen without scrolling on a phone; the app itself never calls us or opens WhatsApp
   await expect(page.getByRole('link', { name: 'Start chat' })).toBeInViewport()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeInViewport()
+  await expect(page.locator('a[href^="tel:"], a[href*="wa.me"]')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByText('+91 63016 47629').first()).toBeVisible()
 })
 
-test('signed out: Help opens with Call us, and the chat asks to sign in first', async ({ page, context }) => {
+test('signed out: Help opens with Contact, and the chat asks to sign in first', async ({ page, context }) => {
   await languageKept(context)
   await page.goto('/signin')
   await page.getByRole('link', { name: 'Help' }).click()
   await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
   await expect(page.getByText('Writing to us needs a sign-in')).toBeVisible()
   // The answers need no sign-in
   await expect(page.getByText('What should the salon video show?')).toBeVisible()
@@ -29,18 +28,18 @@ test('signed out: Help opens with Call us, and the chat asks to sign in first', 
   await expect(page).toHaveURL(/\/signin$/)
 })
 
-test('the email step: no email? Call us there; Help opens without bouncing back; Add my email comes back to the chat', async ({ page, context, api }) => {
+test('the email step: no email? Contact us there; Help opens without bouncing back; Add my email comes back to the chat', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.user = { ...MockApi.completeUser(), emailVerified: false }
   await page.goto('/welcome/email')
   await expect(page.getByRole('heading', { name: 'Your email' })).toBeVisible()
-  await expect(page.getByText("No email, or the code doesn't come? Call us or WhatsApp us.")).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact us' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Sign out and start again/ })).toBeVisible()
   await page.getByRole('link', { name: 'Help' }).click()
   await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/help\?from=%2Fwelcome%2Femail$/)
   await expect(page.getByText('Writing to us needs your email')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add my email' }).click()
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('owner@example.com')
@@ -58,7 +57,7 @@ test('Wrong number on the email step: sign out and start again', async ({ page, 
   await expect(page).toHaveURL(/\/signin$/)
 })
 
-test('the code step says what to do when no SMS comes, with Call us', async ({ page, api, context }) => {
+test('the code step says what to do when no SMS comes, with Contact us', async ({ page, api, context }) => {
   await languageKept(context)
   void api   // the fake backend answers the code request
   await page.goto('/signin')
@@ -66,7 +65,8 @@ test('the code step says what to do when no SMS comes, with Call us', async ({ p
   await page.getByRole('button', { name: 'Send code' }).click()
   await expect(page.getByLabel('Code')).toBeVisible()
   await expect(page.getByText(/No SMS\? Check the number above/)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await page.getByRole('link', { name: 'Contact us' }).click()
+  await expect(page.getByText("Can't sign in? Write or call us with your mobile number, and we'll help.")).toBeVisible()
 })
 
 test('Messages: "Pay your subscription" opens the pay screen; shop news opens More; an unknown one says what it was about', async ({ page, context, api }) => {
@@ -113,7 +113,6 @@ test('a suspended salon: Write to us right in the banner, with the salon and its
   api.approvedSalon('OWNER', { status: 'SUSPENDED', statusReason: 'The licence expired' })
   await page.goto('/salon/day')
   await expect(page.getByText(/is off the app: The licence expired/)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
   await page.getByRole('link', { name: 'Write to us', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Type a message' })).toHaveValue(/Shine Unisex Salon is off the app\. Shop code: 10234\./)
 })
@@ -202,19 +201,17 @@ test('a photo alone is enough: no words needed, it is sent as a photo', async ({
   await chooser.setFiles([{ name: 'board.jpg', mimeType: 'image/jpeg', buffer: JPEG }])
   await page.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
   await expect.poll(() => api.chat.received[0]?.fileIds.length).toBe(1)
-  // Urgent? a person to call, from the chat's own top bar
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
 })
 
-test('offline page: a number to call', async ({ page }) => {
+test('offline page: our number as text', async ({ page }) => {
   await page.goto('/offline.html')
-  await expect(page.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+916301647629')
-  await expect(page.getByText('Urgent? Call us or WhatsApp us: +91 63016 47629')).toBeVisible()
-  await expect(page.getByText('Calls 10 AM–7 PM · WhatsApp: we read it every day')).toBeVisible()
+  await expect(page.getByText('+91 63016 47629')).toBeVisible()
+  await expect(page.getByText('10 AM to 7 PM')).toBeVisible()
+  await expect(page.getByRole('link')).toHaveCount(1)   // Try again
   await expect(page.getByText(/your shop's day/)).toBeVisible()
 })
 
-test('a booking\'s "Problem with this?" opens the chat with the error\'s words, and Call us on its top bar', async ({ page, context, api }) => {
+test('a booking\'s "Problem with this?" opens the chat with the error\'s words', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.addBooking({ startsAt: minutesFromNow(5) })
   await page.reload()
@@ -226,7 +223,6 @@ test('a booking\'s "Problem with this?" opens the chat with the error\'s words, 
   await expect(sheet.getByText("That code doesn't match. 4 tries left.")).toBeVisible()
   await sheet.getByRole('button', { name: 'Problem with this? Write to us' }).click()
   await expect(page.getByRole('textbox', { name: 'Type a message' })).toHaveValue(/The app said: “That code doesn't match\. 4 tries left\.”/)
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeInViewport()
 })
 
 test('a tapped push with no screen here opens Today saying what it was about (the start reads ?message=)', async ({ page, context, api }) => {
@@ -265,7 +261,6 @@ test('signed out: Sign in from Help comes back to the chat after sign-up', async
   await page.getByLabel('Your name').fill('Ravi Kumar')
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByRole('textbox', { name: 'Type a message' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
 })
 
 test('Help in a sheet asks first when something was typed (a booking\'s cancel reason)', async ({ page, context, api }) => {

@@ -1,7 +1,7 @@
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
 import { Link } from 'react-router'
 import type { PlanName, PlansView } from '../../api/types'
-import { Banner, Card } from '../../components/ui'
+import { Banner, Button, Card } from '../../components/ui'
 import { LineIcon } from '../../components/LineIcon'
 import { useLanguage, useT } from '../../i18n'
 import { above, PLAN_ORDER, PLAN_TEXT, planName, priceOf, shownPlans } from './plans'
@@ -37,37 +37,94 @@ function Features({ plan, listed }: { plan: PlanName; caps?: Caps; trialCap?: nu
   return (
     <>
       {lead && <p className="text-sm text-muted">{t(lead)}</p>}
-      <ul className="ml-5 flex list-disc flex-col gap-1 text-sm">
-        {p.features.map((f) => (
-          <li key={f}>
-            {/* His words as the heading, and under each what it really gives (from the code) */}
-            {t(f)}
-            <span className="block text-xs text-muted">{t(featureHow(f))}</span>
-          </li>
-        ))}
-      </ul>
+      {/* His words as the heading, and under each what it really gives (from the code) */}
+      <FeatureList features={p.features} how="text-sm text-muted" />
       {/* The everyday tools are in every plan (none of them depends on the plan) */}
-      {plan === 'START' && <p className="text-xs text-muted">{t(live ? 'plans.fEveryPlanWa' : 'plans.fEveryPlan')}</p>}
+      {plan === 'START' && <p className="mt-2 text-sm text-muted">{t(live ? 'plans.fEveryPlanWa' : 'plans.fEveryPlan')}</p>}
       {/* A single plan's card (What's in…): its caps line here; in the list of plans, once under it */}
     </>
   )
 }
 
-/** A plan's name, pills, price, "for" line and features (inside a radio or a plain card). */
+/** Each benefit with a green tick, and under it what it gives. `open`: the picked plan's, a size larger. */
+function FeatureList({ features, how, open = false }: { features: readonly string[]; how: string; open?: boolean }) {
+  const t = useT()
+  return (
+    <ul className={`flex flex-col ${open ? 'gap-4' : 'mt-2 gap-3'}`}>
+      {features.map((f) => (
+        <li key={f} className="flex gap-3">
+          <span className="mt-0.5 shrink-0 text-good">
+            <LineIcon name="check" size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className={`block leading-snug font-semibold break-words ${open ? 'text-[1.0625rem]' : ''}`}>{t(f)}</span>
+            <span className={`mt-0.5 block leading-snug ${how}`}>{t(featureHow(f))}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The app's own line, "₹{price} a month", in two sizes: the amount big, the words before or after it small. */
+function PlanPrice({ id, price, size }: { id: string; price: string; size: string }) {
+  const t = useT()
+  const [before, after] = t('subscription.priceAMonth', { price: '|' }).split('|')
+  return (
+    <p id={id}>
+      {before.replace('₹', '').trim() && <span className="font-medium">{before.replace('₹', '').trim()}</span>}{' '}
+      <span className={`font-display leading-tight font-bold ${size}`}>{`₹${price}`}</span>
+      {' '}
+      {after.trim() && <span className="font-medium">{after.trim()}</span>}
+    </p>
+  )
+}
+
+/** The plan opened (picked): the screen's one blue card, its price big and each benefit in full. */
+function OpenPlan({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills: Pill[]; ids: { name: string; price: string; desc: string } }) {
+  const t = useT()
+  const live = useWhatsAppLive(true) === true
+  const text = PLAN_TEXT[plan]
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="font-display text-lg font-semibold" id={ids.name}>
+          {planName(plan)}
+        </p>
+        {pills.map((x, i) => (
+          <span key={x.label} id={`${ids.desc}-pill${i}`} className="shrink-0 rounded-full bg-white px-3 py-1 text-sm font-semibold whitespace-nowrap text-bg">
+            {x.label}
+          </span>
+        ))}
+      </div>
+      <PlanPrice id={ids.price} price={priceOf(p, plan)} size="text-[2.125rem]" />
+      <div id={ids.desc}>
+        <p className="mt-1 text-[0.9375rem] leading-snug">{t(text.for)}</p>
+        <div className="mt-4 border-t border-white/35 pt-4">
+          {text.lead && <p className="mb-3 font-semibold">{t(text.lead)}</p>}
+          <FeatureList open features={text.features} how="text-[0.9375rem] text-ink" />
+          {/* The everyday tools are in every plan */}
+          {plan === 'START' && <p className="mt-4 text-[0.9375rem] leading-snug text-ink">{t(live ? 'plans.fEveryPlanWa' : 'plans.fEveryPlan')}</p>}
+        </div>
+      </div>
+    </>
+  )
+}
+
 function PlanHead({ plan, p, pills, ids }: { plan: PlanName; p: PlansView; pills: Pill[]; ids: { name: string; price: string; desc: string } }) {
   const listed = shownPlans(p)
   const t = useT()
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="font-semibold" id={ids.name}>{planName(plan)}</p>
+        <p className="font-display text-lg font-semibold" id={ids.name}>{planName(plan)}</p>
         {pills.map((x, i) => (
           <span key={x.label} id={`${ids.desc}-pill${i}`} className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTones[x.tone]}`}>
             {x.label}
           </span>
         ))}
       </div>
-      <p className="text-lg font-bold" id={ids.price}>{t('subscription.priceAMonth', { price: priceOf(p, plan) })}</p>
+      <PlanPrice id={ids.price} price={priceOf(p, plan)} size="text-[1.75rem]" />
       <div id={ids.desc} className="flex flex-col gap-1">
         <p className="text-sm text-muted">{t(PLAN_TEXT[plan].for)}</p>
         <Features plan={plan} caps={p.whatsAppCaps} trialCap={p.trialWhatsAppCap} listed={listed} />
@@ -87,6 +144,7 @@ export function PlanChoice({
   pills,
   intro = true,
   above: line,
+  choose,
 }: {
   p: PlansView
   picked: PlanName | null
@@ -94,16 +152,25 @@ export function PlanChoice({
   pills: (plan: PlanName) => Pill[]
   intro?: boolean
   above?: string
+  /** Change plan: "Choose Clozest Pro" under the opened plan (it only brings the summary); none: nothing to choose now */
+  choose?: () => void
 }) {
   const t = useT()
   const group = useId()
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset id="pick-plan" className="flex min-w-0 flex-col gap-3 rounded-2xl">
       <legend className="mb-2 font-medium">{t('plans.choose')}</legend>
       {intro && <p className="-mt-1 text-sm text-muted">{t('plans.everyPlan')}</p>}
       {line && <p className="text-sm text-muted">{line}</p>}
       {shownPlans(p).map((k) => (
-        <PlanRadio key={k} plan={k} p={p} group={group} checked={k === picked} onPick={() => onPick(k)} pills={pills(k)} />
+        <Fragment key={k}>
+          <PlanRadio plan={k} p={p} group={group} checked={k === picked} onPick={() => onPick(k)} pills={pills(k)} />
+          {k === picked && choose && (
+            <Button className="min-h-14 text-lg!" onClick={choose}>
+              {t('plans.choosePlan', { plan: planName(k) })}
+            </Button>
+          )}
+        </Fragment>
       ))}
       {/* The WhatsApp caps, once under the plans (Ananya's review: not under both Grow and Pro) */}
       {/* Pooja's L1: the prices are what is paid */}
@@ -118,7 +185,7 @@ function PlanRadio({ plan, p, group, checked, onPick, pills }: { plan: PlanName;
   return (
     <label
       className={`relative flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${
-        checked ? 'border-brand bg-brand/10' : 'border-line bg-surface hover:bg-raised'
+        checked ? 'ticket p-5!' : 'border-edge bg-surface hover:bg-raised'
       }`}
     >
       {/* Invisible over the whole card: a tap anywhere on it is a tap on the choice itself */}
@@ -133,12 +200,10 @@ function PlanRadio({ plan, p, group, checked, onPick, pills }: { plan: PlanName;
         aria-describedby={[...pills.map((_, i) => `${ids.desc}-pill${i}`), ids.desc].join(' ')}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
-      <span aria-hidden className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${checked ? 'border-brand' : 'border-muted'}`}>
-        {checked && <span className="h-3 w-3 rounded-full bg-brand" />}
-      </span>
+      {!checked && <span aria-hidden className="mt-0.5 h-6 w-6 shrink-0 rounded-full border-2 border-muted" />}
       {/* Read through the radio's name and description only, not a second time as text */}
       <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-1 break-words">
-        <PlanHead plan={plan} p={p} pills={pills} ids={ids} />
+        {checked ? <OpenPlan plan={plan} p={p} pills={pills} ids={ids} /> : <PlanHead plan={plan} p={p} pills={pills} ids={ids} />}
       </span>
     </label>
   )

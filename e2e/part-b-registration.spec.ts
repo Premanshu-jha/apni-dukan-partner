@@ -1,11 +1,11 @@
-import { atSalon, expect, test } from './helpers'
+import { asksFirst, atSalon, expect, test } from './helpers'
 
 test('asked on the Dashboard, answered once, and shown on the Salon tab', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   api.registrationAnswer = { kind: null, number: null }
   await page.goto('/salon/dashboard')
   await page.getByRole('link', { name: 'Answer' }).click()
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save' }))
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
   await expect(page.getByText('Pick one', { exact: true })).toBeVisible()
   await expect(page.locator('form label').first()).toContainText('Trade licence')

@@ -134,6 +134,7 @@
   "msgShareInstead": "Share free times instead",
   "msgIntro": "A discount for the days and hours you choose. Your past customers get a message between 9 AM and 8:35 PM, at most one a week from you. Bookings made inside it keep the offer price.",
   "msgPublished": "Published. People can book the offer price now.",
+  "msgPublishedSoon": "Published.",
   "msgCardAfter": "Message after your other offer's",
   "msgCardSent": {
     "one": "Message sent to {count} or more customers",

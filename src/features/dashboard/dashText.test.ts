@@ -25,9 +25,9 @@ describe('the Dashboard words', () => {
     expect(dayShort('2026-12-17')).toBe('Thu 17 Dec')
     expect(dayMonth('2026-12-10')).toBe('10 Dec')
     expect(monthShort('2026-07')).toBe('Jul')
-    expect(hourClock(13)).toBe('1:00 PM')
+    expect(hourClock(13)).toBe('1:00\u00a0PM')
     expect(hourClock(24)).toBe('midnight')
-    expect(windowText({ weekday: 2, from: 13, to: 15, visits: 2 })).toBe('Tue 1:00 PM–3:00 PM')
+    expect(windowText({ weekday: 2, from: 13, to: 15, visits: 2 })).toBe('Tue 1:00\u00a0PM–3:00\u00a0PM')
     // The heat strip's short hour labels carry am/pm
     expect([9, 11, 12, 14, 0].map(hourShort)).toEqual(['9a', '11a', '12p', '2p', '12a'])
   })

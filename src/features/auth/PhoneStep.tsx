@@ -88,7 +88,7 @@ export function PhoneStep() {
         {error !== null && (
           <Banner tone="bad">{error === 'phoneInvalid' ? t('auth.phoneInvalid') : messageOf(error)}</Banner>
         )}
-        <Button type="submit" busy={busy} disabled={!normalized || (needsCaptcha && !captcha)}>
+        <Button type="submit" busy={busy} missing={normalized ? null : 'phone'} disabled={Boolean(normalized) && needsCaptcha && !captcha}>
           {t('auth.phoneSendCode')}
         </Button>
       </form>

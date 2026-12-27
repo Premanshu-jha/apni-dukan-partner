@@ -21,10 +21,11 @@ const unique = (s: string) => [...new Set(s.split(',').filter(Boolean))].join(',
 
 /**
  * Texts that are rightly the same as English in every language: names and terms (the brand, the plans' names, UPI,
- * WhatsApp, FSSAI, MRP, AM/PM), examples to type (an email, a phone number), and the map's legal attribution.
+ * WhatsApp, FSSAI, MRP, AM/PM), examples to type (an email, a phone number).
  * Anything else the same as English is an English text left untranslated (Deepak's review: about 15 slipped through).
  */
 const SAME_AS_ENGLISH = new Set([
+  'page.ac', // AC: said and written so in every language
   'about.contactCin', // "CIN": the company's identity number's name
   'auth.brandName', 'auth.brandPartner', 'register.appName', // the app's name
   'plans.start', 'plans.grow', 'plans.pro', // the plans' names (Clozest Start, Grow, Pro)
@@ -33,7 +34,6 @@ const SAME_AS_ENGLISH = new Set([
   'day.clockAm', 'day.clockPm', // AM and PM after a time, as the app writes times
   'kiranaCounter.upi', 'kiranaCounter.upiAria', 'kiranaProducts.paidByUpi', 'kiranaProducts.upiTitle', 'kiranaRegister.upiTitle', 'kiranaRegister.reviewUpiId', 'register.stepUpi', // UPI, UPI ID
   'kiranaRegister.reviewFssai', 'kiranaSetup.mrp', // FSSAI, MRP
-  'ui.mapAttribution', // © OpenStreetMap contributors: the licence's own words
   'chat.from', // "{name}, Clozest": a name and the brand
   'help.sizeKb', 'help.sizeMb', // a file's size: "{size} KB", "{size} MB"
   'setup.regGstName', 'setup.regUdyamName', // GST, Udyam (MSME): the registrations' names
@@ -140,7 +140,7 @@ describe('languages', () => {
           // with a Telugu-script name ("పార్లర్"+"లో" becomes ర్లో); with the ZWNJ it reads right after Latin and Telugu names (Lakshmi)
           if (lang === 'te' && m[0].endsWith('\u200c')) continue
           // An ordinal ending belongs to its number: "6वीं", "6ನೇ", "6వ", "6व्या", never "6 वीं"
-          if (/^\{(every|count)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇ|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
+          if (/^\{(every|count|n)\}$/.test(m[0]) && /^(वीं|व्या|वी|ನೇದು|ನೇ|వది|వ)(?=[\s.,;:)\]"]|$)/u.test(text.slice(m.index + m[0].length))) continue
           glued.push(`${lang}/${f}: ${m[0]}`)
         }
       }

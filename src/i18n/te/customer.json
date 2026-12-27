@@ -1,0 +1,21 @@
+{
+  "directions": "దారి",
+  "share": "షేర్",
+  "customersLine": "కస్టమర్లు చెప్పేది: {tags}",
+  "seeAllServices": "మొత్తం {count} సర్వీస్‌లు చూడండి",
+  "addressPhone": "అడ్రస్, ఫోన్",
+  "phone": "సెలూన్ నంబర్",
+  "salonSays": "సెలూన్ చెప్పేది",
+  "whoWorks": "ఇక్కడ పనిచేసేవారు",
+  "woman": "మహిళ",
+  "seeWork": "మొత్తం {count} ఫోటోలు చూడండి",
+  "save": "సేవ్",
+  "openTill": "{time} వరకు తెరిచి ఉంటుంది",
+  "branchOf": "{count} బ్రాంచ్‌లు",
+  "services": "సర్వీస్‌లు",
+  "openingHours": "తెరిచి ఉండే టైమ్",
+  "closed": "మూసి ఉంటుంది",
+  "photosOf": "{salon} ఫోటోలు",
+  "photoOutside": "{total} ఫోటోల్లో {n}వది, బయట",
+  "photoInside": "{total} ఫోటోల్లో {n}వది, లోపల"
+}

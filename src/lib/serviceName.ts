@@ -1,14 +1,17 @@
 import { inEnglish, language, t } from '../i18n'
 
-/** The service list's names (GET /salon/service-catalog), each with its text key in `service.json`. */
+/** The service list's names (GET /salon/service-catalog; "Threading": as it was called before), each with its text key in `service.json`. */
 const CATALOG = [
   'haircut', 'beardTrim', 'haircutAndBeard', 'cleanShave', 'kidsHaircut', 'womensHaircut', 'hairWash', 'headMassage',
-  'hairColour', 'beardColour', 'hairSpa', 'hairStraightening', 'facial', 'faceCleanup', 'threading', 'waxing',
-  'manicure', 'pedicure', 'makeUp', 'bridalMakeUp', 'mehendi', 'sareeDraping',
+  'hairColour', 'beardColour', 'hairSpa', 'hairStraightening', 'facial', 'faceCleanup', 'eyebrowThreading', 'threading', 'waxing',
+  'manicure', 'pedicure', 'makeUp', 'bridalMakeUp', 'bridalTrial', 'massage60', 'mehendi', 'sareeDraping',
 ].map((k) => `service.${k}`)
 
 /** Capitals and extra spaces ignored, as the backend compares names ("hair  WASH" is "Hair wash"). */
 const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/** "Kids haircut", or a name that says the same (the backend's WorkPhotos.FOR_CHILDREN): no photo can be of it, as nobody under 18 is shown. */
+export const forChildren = (name: string) => /\b(kids?|child|children)\b/i.test(name)
 
 let byName: Map<string, string> | undefined
 

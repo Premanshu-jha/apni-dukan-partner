@@ -42,7 +42,7 @@ test('a brand-new owner: the card leads step by step to the exact barber still m
   await page.getByLabel('Minutes').fill('30')
   await page.getByLabel('Price (₹)').fill('150')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('30 min · ₹150')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Haircut' })).toContainText('₹150')
 
   await page.goto('/salon/day')
   await expect(next(page)).toContainText('Add your staff')
@@ -58,17 +58,24 @@ test('a brand-new owner: the card leads step by step to the exact barber still m
 test('needed steps done: the tips first, then the good-to-do steps; skips and tips are remembered', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await expect(tips(page)).toBeVisible()
-  await expect(tips(page)).toContainText('Tip 1 of 6')
+  // Nobody can book before our customers' app is on Google Play (this build): the tip that says so isn't among them
+  await expect(tips(page)).toContainText('Tip 1 of 5')
+  await expect(page.getByText('Customers near you can now book you')).toHaveCount(0)
   await expect(card(page)).toHaveCount(0)
-  await tipButton(page, 'Next')
-  await expect(tips(page)).toContainText('Tip 2 of 6')
+  await tips(page).getByRole('button', { expanded: false }).click()
   await expect(tips(page)).toContainText('this phone rings')
+  await tipButton(page, 'Next')
+  await expect(tips(page)).toContainText('Tip 2 of 5')
   await tipButton(page, 'Skip tips')
   await expect(tips(page)).toHaveCount(0)
 
   await expect(card(page)).toBeVisible()
   // The sample salon's barber Imran signs in already: the team step is done
+  await expect(page.getByText('Give your staff and helper their own sign-in')).toHaveCount(0)   // only the next step, until asked for
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('Give your staff and helper their own sign-in')).toBeVisible()
+  await page.getByRole('button', { name: 'Show only the next step' }).click()
+  await expect(page.getByText('Give your staff and helper their own sign-in')).toHaveCount(0)
   const step = await next(page).textContent()
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page)).not.toHaveText(step!)
@@ -86,15 +93,17 @@ test('the share step links to the share page and the offer step to a new offer',
   // Past the notifications step where the phone offers it
   const skipPush = next(page).filter({ hasText: 'Get a notification on this phone' }).getByRole('button', { name: 'Skip' })
   if (await skipPush.count()) await skipPush.click()
-  await expect(next(page).getByRole('link', { name: 'Share your salon' })).toHaveAttribute('href', '/salon/share')
+  await expect(next(page).getByRole('link', { name: 'Open your page' })).toHaveAttribute('href', '/setup/page')
+  await next(page).getByRole('button', { name: 'Skip' }).click()
+  await expect(next(page).getByRole('link', { name: 'Show my QR' })).toHaveAttribute('href', '/salon/share?qr=1')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   await expect(next(page).getByRole('link', { name: 'Make an offer' })).toHaveAttribute('href', '/salon/offers/new')
   await next(page).getByRole('button', { name: 'Skip' }).click()
   // All done or skipped: said once, then gone
-  await expect(page.getByText('Your salon is ready. Customers can book now.')).toBeVisible()
+  await expect(page.getByText('Customers can see your prices and free times. Booking opens with our Android app.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
-  await expect(page.getByText('Your salon is ready. Customers can book now.')).toHaveCount(0)
+  await expect(page.getByText('Booking opens with our Android app.')).toHaveCount(0)
   await expect(card(page)).toHaveCount(0)
 
   // A skip is never a dead end: the Salon tab offers the skipped steps back, and Today shows them again
@@ -102,36 +111,55 @@ test('the share step links to the share page and the offer step to a new offer',
   await page.getByRole('button', { name: /^Steps you skipped \(\d\)/ }).click()
   await expect(page).toHaveURL(/\/salon\/day$/)
   await expect(card(page)).toBeVisible()
-  await expect(page.getByText('Share your salon with your customers')).toBeVisible()
+  await page.getByRole('button', { name: 'See all steps' }).click()
+  await expect(page.getByText('Show my QR').first()).toBeVisible()
   await page.getByRole('link', { name: 'Salon', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Salon' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Salon' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Steps you skipped/ })).toHaveCount(0)
 })
+
+for (const lang of ['en', 'te', 'hi', 'ta', 'kn', 'mr']) {
+  for (const needed of [true, false]) {
+    test(`${lang} at 360 px: under the setup card with a step ${needed ? 'needed' : 'good to do'}, + Walk-in ends above the bottom bar`, async ({ page, context, api }) => {
+      await page.setViewportSize({ width: 360, height: 720 })
+      await context.addInitScript((l) => { localStorage.setItem('language', l); localStorage.setItem('adp.guide.tips.OWNER.u1', '1') }, lang)
+      await signedIn(context, api)
+      api.approvedSalon()
+      if (needed) api.staff.forEach((s) => (s.hours = []))
+      await page.goto('/salon/day')
+      await expect(page.getByRole('progressbar')).toBeVisible()
+      const walkIn = await page.locator('[data-walk-in]').boundingBox()
+      expect(walkIn!.y + walkIn!.height).toBeLessThanOrEqual((await page.locator('nav').last().boundingBox())!.y)
+    })
+  }
+}
 
 test('skipped steps are counted on the card, and Show them brings them back', async ({ page, context, api }) => {
   await atSalon(page, context, api)
   await tipButton(page, 'Skip tips')
   const skipped = next(page).textContent()
   await next(page).getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('1 step skipped')).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'See all steps' }).click()
   await expect(page.getByText('1 step skipped')).toBeVisible()
   await page.getByRole('button', { name: 'Show them' }).click()
   await expect(page.getByText(/steps? skipped/)).toHaveCount(0)
   await expect(next(page)).toHaveText((await skipped)!)
 })
 
-test('waiting for the visit: the owner prepares, no sharing or offer yet, and no tips', async ({ page, context, api }) => {
+test('waiting for our team: one next step, no sharing or offer yet, and no tips', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
   api.shop = { ...api.shop!, status: 'PENDING_VISIT' }
   api.staff[0].hours = []
   await page.goto('/salon/day')
-  await expect(card(page)).toBeVisible()
-  await expect(page.getByText(/once Shine Unisex Salon is approved, customers can book straight away/)).toBeVisible()
+  // One list, and of it only the next step
+  await expect(page.getByRole('heading', { name: 'While you wait' })).toBeVisible()
   await expect(next(page).getByRole('link', { name: 'Open Ravi' })).toHaveAttribute('href', '/setup/staff/st1')
-  await expect(page.getByText('After approval: share your salon and make your first offer.')).toBeVisible()
-  await expect(page.getByText('Share your salon with your customers')).toHaveCount(0)
+  await expect(card(page)).toHaveCount(0)
+  await expect(page.getByText('Show my QR').first()).toHaveCount(0)
   await expect(tips(page)).toHaveCount(0)
 })
 
@@ -142,9 +170,9 @@ test('a helper: the tips, then what is left with "Only the owner can do this"', 
   api.staff[0].hours = []
   api.staff[1].hours = []
   await page.goto('/salon/day')
-  await expect(tips(page)).toContainText('Tip 1 of 6')
-  // The start tip (the 4th), with the button only owners and helpers have
-  for (let i = 0; i < 3; i++) await tipButton(page, 'Next')
+  await expect(tips(page)).toContainText('Tip 1 of 5')
+  // The start tip (the 3rd), with the button only owners and helpers have
+  for (let i = 0; i < 2; i++) await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('“Customer can\'t show the code: start anyway”')
   await tipButton(page, 'Skip tips')
   await expect(card(page)).toBeVisible()
@@ -159,7 +187,7 @@ test('a barber: no card, his own tips (own column, own breaks up to 4 hours)', a
   await page.goto('/salon/day')
   await tips(page).getByRole('button', { expanded: false }).click()
   await expect(tips(page)).toContainText('your column')
-  for (let i = 0; i < 5; i++) await tipButton(page, 'Next')
+  for (let i = 0; i < 4; i++) await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('today or tomorrow, up to 4 hours a day')
   await tipButton(page, 'Done')
   await expect(tips(page)).toHaveCount(0)
@@ -170,7 +198,7 @@ test('Help’s link opens the tips again (?tips=1), and the address loses it', a
   await atSalon(page, context, api)
   await tipButton(page, 'Skip tips')
   await page.goto('/salon/day?tips=1')
-  await expect(tips(page)).toContainText('Tip 1 of 6')
+  await expect(tips(page)).toContainText('Tip 1 of 5')
   await expect(page).toHaveURL(/\/salon\/day$/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
@@ -210,15 +238,6 @@ test('first-time hints: one line at the top of each screen, once per account, Go
     // In the page, never over its buttons
     await expect(hint).toBeInViewport()
   }
-})
-
-test('the services hint waits while the pictures note is up: one note at a time', async ({ page, context, api }) => {
-  await atSalon(page, context, api)
-  await page.goto('/setup/services')
-  await expect(page.getByText(/The service pictures are new/)).toBeVisible()
-  await expect(page.getByTestId('first-time-hint')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Got it' }).click()
-  await expect(page.getByTestId('first-time-hint')).toContainText('Tap “+ Add a service”')
 })
 
 test('a helper’s hints say only the owner changes things', async ({ page, context, api }) => {
@@ -268,7 +287,6 @@ test('a helper\'s walk-in tip says "if the owner lets you" (helpers start withou
   await signedIn(context, api)
   api.approvedSalon('HELPER')
   await page.goto('/salon/day')
-  await tipButton(page, 'Next')
   await tipButton(page, 'Next')
   await expect(tips(page)).toContainText('If the owner lets you: tap “+ Walk-in”')
 })

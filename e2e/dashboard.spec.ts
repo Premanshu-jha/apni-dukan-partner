@@ -233,7 +233,7 @@ test('taps, each with one plain result: a busy hour, a group of customers, a due
   // Busy hours: a cell shows its hour and visits in one line under the strip; the hour labels say am/pm
   const busy = page.getByRole('region', { name: 'Busy hours' })
   await busy.locator('[data-cell="2-13"]').click()
-  await expect(busy.getByText(/^Tue 1:00 PM–2:00 PM: \d+ visits? on the last 4 days the salon was open$/)).toBeVisible()
+  await expect(busy.getByText(/^Tue 1:00\sPM–2:00\sPM: \d+ visits? on the last 4 days the salon was open$/)).toBeVisible()
   await expect(busy.locator('svg text').filter({ hasText: /^\d+[ap]$/ }).first()).toBeAttached()
 
   // Your customers: a group opens Customers on its chip; Back comes back; "Now and then" has no chip and no link
@@ -270,7 +270,7 @@ test('taps, each with one plain result: a busy hour, a group of customers, a due
   await visits(page).getByText('See the numbers').click()
   await visits(page).getByRole('row').nth(1).getByRole('link').click()
   await expect(page).toHaveURL(/\/salon\/day\?date=/)
-  await page.getByRole('link', { name: /Dashboard/ }).filter({ hasText: '‹' }).click()
+  await page.locator('main').getByRole('link', { name: /Dashboard/ }).first().click()
   await expect(page).toHaveURL(`${here.pathname}${here.search}`)
 })
 

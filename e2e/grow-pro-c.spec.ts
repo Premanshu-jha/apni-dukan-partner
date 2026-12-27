@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { addDays, todayIst } from './mockApi'
-import { atSalon, expect, signedIn, test } from './helpers'
+import { asksFirst, atSalon, expect, signedIn, test } from './helpers'
 
 // Stream C (Megha): loyalty, the offer result, the Monday summary, Call me back and the locked card, on each plan and
 // for each role, against the fake backend's Pro part (e2e/growPro/proMock.ts, as backend docs/grow-pro/api.md)
@@ -47,7 +47,7 @@ test('Pro owner: the Loyalty row says the rule; the screen changes it, refuses 1
   const every = page.getByLabel('Which visit gets the reward')
   await every.fill('12')
   await expect(page.getByText('Pick a number from 4 to 10.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await asksFirst(page, page.getByRole('button', { name: 'Save' }))
   await every.fill('8')
   await page.getByLabel('Discount on that visit (%)').fill('30')
   await expect(page.getByText(/^A change counts for new visits\./)).toBeVisible()
@@ -253,14 +253,14 @@ test('Pro owner: Call me back once; the request shows with the time and their nu
   await expect(page.getByText("Asked today at 3:12 PM. We'll call you on 98480 12345. Our call hours are 10 AM–7 PM.")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Call me back' })).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText(/^Asked today at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked today at 3:12\sPM\./)).toBeVisible()
   // The next morning the same request reads "yesterday"; days later, its date
   await page.clock.setFixedTime(new Date('2026-12-18T03:30:00Z'))
   await page.reload()
-  await expect(page.getByText(/^Asked yesterday at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked yesterday at 3:12\sPM\./)).toBeVisible()
   await page.clock.setFixedTime(new Date('2026-12-20T05:30:00Z'))
   await page.reload()
-  await expect(page.getByText(/^Asked on Thu 17 Dec at 3:12 PM\./)).toBeVisible()
+  await expect(page.getByText(/^Asked on Thu 17 Dec at 3:12\sPM\./)).toBeVisible()
   expect(api.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/help/callback'))).toHaveLength(1)
 })
 

@@ -1,0 +1,21 @@
+{
+  "directions": "Directions",
+  "share": "Share",
+  "customersLine": "Customers say: {tags}",
+  "seeAllServices": "See all {count} services",
+  "addressPhone": "Address and phone",
+  "phone": "Salon's number",
+  "salonSays": "The salon says",
+  "whoWorks": "Who works here",
+  "woman": "Woman",
+  "seeWork": "See all {count} photos",
+  "save": "Save",
+  "openTill": "Open till {time}",
+  "branchOf": "{count} branches",
+  "services": "Services",
+  "openingHours": "Opening hours",
+  "closed": "Closed",
+  "photosOf": "Photos of {salon}",
+  "photoOutside": "Photo {n} of {total}, outside",
+  "photoInside": "Photo {n} of {total}, inside"
+}

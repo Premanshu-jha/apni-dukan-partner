@@ -299,7 +299,7 @@ test('registering a kirana: Help at the top of step 1 before the draft exists sa
   expect(q.get('topic')).toBe('Registering: shop details')
   await expect(page.getByRole('link', { name: 'Need help? Write to support' })).toHaveCount(0)
   await help.click()
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Registering your salon' })).toHaveCount(0)
 })
 

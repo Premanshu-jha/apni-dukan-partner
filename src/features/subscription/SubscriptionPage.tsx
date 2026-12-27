@@ -1,3 +1,4 @@
+import { NotBookableYet, useNotBookable } from './NotBookableYet'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -22,7 +23,8 @@ import { isApp } from '../../lib/platform'
 import { chooseInApp, inAppErrorCode, onLatePurchase, playSubscriptionsUrl, unconfirmedPurchases } from '../../lib/playBilling'
 import { dayIst, payByDay, playRetrying, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
-import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst } from './plans'
+import { AskedHere } from '../help/HowTo'
+import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst, grouped } from './plans'
 import { EnglishNext, LockedCard, PlanChoice, Problem, ReadOnlyPlans, WhatsIn } from './PlanParts'
 import { StopAutoPay } from './StopAutoPay'
 import { doneText, droppedText, type PlanOutcome, refusalText, settled, usePlanChange } from './planChange'
@@ -51,7 +53,7 @@ export function SubscriptionPage() {
     return () => clearTimeout(t)
   }, [watching, watchUntil, sub.data?.state, sub.data?.plans?.change])
   return (
-    <Page title={t('subscription.title')} back={screensBehind() > 0 ? true : '/more'} backReplace>
+    <Page title={t('subscription.title')} back={screensBehind() > 0 ? true : '/more'}>
       {sub.isPending ? (
         <Loading />
       ) : sub.isError ? (
@@ -360,6 +362,7 @@ function Details({
     }
   }
 
+  const notBookable = useNotBookable() !== null
   const autoPayNow = s.state === 'AUTOPAY'
   const trial = inTrial(s)
   const waiting = p.change
@@ -369,7 +372,7 @@ function Details({
   const step2Due = waiting?.status === 'PAID' && !waiting.card && Date.parse(waiting.approveBy) > Date.now()
   const inFlight = confirming || step2Due
   // The backend's price when it gave another for step 2 than was shown (a new price): shown, the tap asked again
-  const step2Price = waiting && step2.served?.plan === waiting.plan ? String(step2.served.priceRupees) : waiting ? priceOf(p, waiting.plan) : ''
+  const step2Price = waiting && step2.served?.plan === waiting.plan ? step2.served.priceRupees : waiting ? (p.prices[waiting.plan] ?? 0) : 0
   const blocked = p.changeBlocked
   // Google Play retrying a failed renewal (backend #149): no change of plan here meanwhile (a Razorpay change would be
   // a second AutoPay beside Google's); paying another way comes first
@@ -389,7 +392,7 @@ function Details({
         <Banner tone="good">
           {outcome.firstOn
             ? t('subscription.autoPayOnFirst', { price: outcome.price, day: dayIst(outcome.firstOn) })
-            : t('subscription.autoPayOnNow', { price: outcome.price })}
+            : t(notBookable ? 'subscription.autoPayOnNowOnly' : 'subscription.autoPayOnNow', { price: outcome.price })}
         </Banner>
       )}
       {outcome?.kind === 'googlePlay' && <Banner tone="good">{t('subscription.googlePlayDone')}</Banner>}
@@ -427,7 +430,7 @@ function Details({
       {owner && !suspended && step2Due && planOutcome?.kind !== 'diffChecking' && (
         <>
           <Banner tone="info" live={false}>
-            <p>{t('plans.step2Waiting', { amount: waiting.amountRupees, plan: planName(waiting.plan), day: dayIst(waiting.from) })}</p>
+            <p>{t('plans.step2Waiting', { amount: grouped(waiting.amountRupees), plan: planName(waiting.plan), day: dayIst(waiting.from) })}</p>
             <p className="mt-1 font-medium">{t('plans.approveBy', { time: timeIst(waiting.approveBy), day: dayIst(waiting.approveBy) })}</p>
           </Banner>
           <div className="flex flex-col gap-2">
@@ -435,9 +438,9 @@ function Details({
             {step2.problem && <Problem text={step2.problem} />}
             <EnglishNext />
             {/* Step 2's AutoPay starts on the next payment day: Razorpay's ₹5 check before the button (Pooja's H1) */}
-            <p className="text-sm">{t('subscription.approveOnce', { price: step2Price, day: dayIst(waiting.from) })}</p>
-            <Button busy={step2.busy} onClick={() => void step2.start(waiting.plan, { amount: 0, price: Number(step2Price) })}>
-              {t('plans.fallbackStep2', { price: step2Price })}
+            <p className="text-sm">{t('subscription.approveOnce', { price: grouped(step2Price), day: dayIst(waiting.from) })}</p>
+            <Button busy={step2.busy} onClick={() => void step2.start(waiting.plan, { amount: 0, price: step2Price })}>
+              {t('plans.fallbackStep2', { price: grouped(step2Price) })}
             </Button>
           </div>
         </>
@@ -552,6 +555,10 @@ function Details({
         )}
       </Card>
 
+      {/* What owners ask before they pay for the first time, under the plan they see on top */}
+      {owner && !suspended && (s.state === 'NONE' || s.state === 'TRIAL') && <AskedHere ids={['notPaying', 'mustPro']} />}
+      {/* Before he pays: what he pays for doesn't start bookings while this stands */}
+      {owner && !suspended && <NotBookableYet />}
       {/* Google Play retrying, in the Play Store app: no pay card until a Play test-track run shows paying another way
           works then (P60); the website keeps it */}
       {suspended || (owner && retrying && isApp()) ? null : owner ? (
@@ -801,8 +808,8 @@ function OwnerActions({
 }
 
 /**
- * Nothing picked yet (P56): what to do, as plain text at full contrast right above the button, and the button itself
- * waiting (aria-disabled, still reached by Tab and read with that line), never a faded label inside a disabled button.
+ * Nothing picked yet (P56): what to do, as plain text at full contrast right above the button, and the button itself, which
+ * then leads to the plans (never a faded label inside a disabled button).
  */
 function PickFirst({ label }: { label: string }) {
   const t = useT()
@@ -812,7 +819,7 @@ function PickFirst({ label }: { label: string }) {
       <p id={id} className="text-sm">
         {t('plans.pickFirst')}
       </p>
-      <Button waiting aria-describedby={id}>
+      <Button missing="pick-plan" aria-describedby={id}>
         {label}
       </Button>
     </>

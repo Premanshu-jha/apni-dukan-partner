@@ -26,11 +26,10 @@ const WORDS_MAX = 5000
  * The box at the bottom: typing, a photo, video or file (looked at first), or a voice message (listened to first).
  * Nothing goes out by itself, and nothing typed or recorded is lost: words and a recording not sent stay on this phone.
  */
-export function Composer({ userId, box, speakNow, onSent }: {
+export function Composer({ userId, box, onSent }: {
   userId: string
   box: RefObject<HTMLTextAreaElement | null>
   /** Opened to talk at once ("Record a voice message" after a call at night) */
-  speakNow: boolean
   onSent: () => void
 }) {
   const t = useT()
@@ -71,13 +70,6 @@ export function Composer({ userId, box, speakNow, onSent }: {
     },
     onRefused: setMic,
   })
-  const startNow = useRef(speakNow)
-  const { start } = recorder
-  useEffect(() => {
-    if (!startNow.current || !able) return
-    startNow.current = false
-    void start()
-  }, [able, start])
 
   const words = draft.text
   const length = cleanedLength(words)
@@ -252,7 +244,7 @@ export function Composer({ userId, box, speakNow, onSent }: {
           <span>{t('chat.voiceDeleted')}</span>
           <button
             type="button"
-            className="min-h-11 px-3 font-semibold text-link underline"
+            className="min-h-12 px-3 font-semibold text-link underline"
             onClick={() => {
               setVoice(undo)
               setUndo(null)
@@ -301,7 +293,7 @@ export function Composer({ userId, box, speakNow, onSent }: {
             type="button"
             aria-label={t('chat.speak')}
             aria-busy={recorder.phase === 'asking' || undefined}
-            onClick={() => void start()}
+            onClick={() => void recorder.start()}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-action text-action-ink active:bg-action-deep"
           >
             <LineIcon name="mic" size={24} />
@@ -380,7 +372,7 @@ export function Composer({ userId, box, speakNow, onSent }: {
             <Button
               onClick={() => {
                 setMic(null)
-                void start()
+                void recorder.start()
               }}
             >
               {t('common.retry')}

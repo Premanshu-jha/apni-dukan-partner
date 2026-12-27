@@ -9,6 +9,15 @@ import { usePlanFeatures } from '../subscription/features'
 
 const KEY = (shopId: string) => `loyaltyOnCardSeen:${shopId}`
 
+/** The owner has read the rule and gone to change it: Today's small card has nothing left to say. */
+export function markLoyaltySeen(shopId: string) {
+  try {
+    localStorage.setItem(KEY(shopId), '1')
+  } catch {
+    // Private mode: it may show again next time
+  }
+}
+
 function dismissed(shopId: string): boolean {
   try {
     return localStorage.getItem(KEY(shopId)) === '1'
@@ -34,11 +43,7 @@ export function LoyaltyOnCard() {
   const rule = loyalty.data?.pages[0]
   if (!wanted || !rule?.available || rule.every == null || rule.percent == null) return null
   const close = () => {
-    try {
-      localStorage.setItem(KEY(shop.id), '1')
-    } catch {
-      // Private mode: it may show again next time
-    }
+    markLoyaltySeen(shop.id)
     setGone(true)
   }
   return (

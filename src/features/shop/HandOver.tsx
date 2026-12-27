@@ -110,7 +110,7 @@ export function HandOver() {
             error={phoneProblem}
           />
           {text && <Banner tone="bad">{text}</Banner>}
-          <Button busy={busy} disabled={!normalized} onClick={send}>
+          <Button busy={busy} missing={normalized ? null : 'handover-phone'} onClick={send}>
             {t('shop.handoverSend')}
           </Button>
         </Card>

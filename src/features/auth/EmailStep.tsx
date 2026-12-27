@@ -83,7 +83,7 @@ export function EmailStep() {
             onChange={(e) => setEmail(e.target.value)}
           />
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button type="submit" busy={busy} disabled={!looksLikeEmail(email)}>
+          <Button type="submit" busy={busy} missing={looksLikeEmail(email) ? null : 'email'}>
             {t('auth.emailSendCode')}
           </Button>
         </form>
@@ -102,7 +102,7 @@ export function EmailStep() {
             }}
           />
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button busy={busy} disabled={code.length !== 6} onClick={() => verify(code)}>
+          <Button busy={busy} missing={code.length === 6 ? null : 'email-code'} onClick={() => verify(code)}>
             {t('auth.verify')}
           </Button>
           <div className="flex justify-between">

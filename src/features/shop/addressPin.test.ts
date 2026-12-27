@@ -18,9 +18,9 @@ describe('Find my salon on the map', () => {
   })
 
   it('tells the owner to check an exact pin and to drag a rough one', () => {
-    expect(precisionHint('EXACT')).toBe('Check the pin is on your door.')
-    expect(precisionHint('STREET')).toBe("This is only close by. Drag the pin onto your salon's door.")
-    expect(precisionHint('AREA')).toBe("This is only close by. Drag the pin onto your salon's door.")
+    expect(precisionHint('EXACT')).toBe('Google found your address. Now tap your own door on the map, or drag the pin onto it.')
+    expect(precisionHint('STREET')).toBe('This is only close by. Tap your own door on the map, or drag the pin onto it.')
+    expect(precisionHint('AREA')).toBe('This is only close by. Tap your own door on the map, or drag the pin onto it.')
   })
 
   it('hides the button for the visit when the backend has it turned off', () => {
@@ -49,7 +49,7 @@ describe('Find my salon on the map', () => {
     })
     expect(searchFailure(new ApiError(429, { code: 'TRY_LATER', message: 'x' }, 80_000)).hide).toBe(false)
     expect((searchFailure(new ApiError(429, { code: 'TRY_LATER', message: 'x' }, 80_000)) as { text: string }).text).toMatch(
-      /^You've used your searches for new addresses for now\. Try again after (tomorrow, )?\d{1,2}:\d{2} [AP]M, or use your location\.$/,
+      /^You've used your searches for new addresses for now\. Try again after (tomorrow, )?\d{1,2}:\d{2}\u00a0[AP]M, or use your location\.$/,
     )
     const down = "Address search isn't working right now. Use your location, or try again later."
     expect(searchFailure(new ApiError(503, { code: 'GEOCODING_UNAVAILABLE', message: 'x' }))).toEqual({ hide: false, text: down })
@@ -99,8 +99,8 @@ describe('when the day\'s address searches come back', () => {
   const now = new Date('2026-11-11T17:00:00Z')
 
   it('is a time today, or tomorrow with its time (a 24-hour window from the first search, not midnight)', () => {
-    expect(waitEndsText(2 * 3600, now)).toBe('tomorrow, 12:30 AM')
-    expect(waitEndsText(45 * 60, now)).toBe('11:15 PM')
-    expect(waitEndsText(11 * 3600, now)).toBe('tomorrow, 9:30 AM')
+    expect(waitEndsText(2 * 3600, now)).toBe('tomorrow, 12:30\u00a0AM')
+    expect(waitEndsText(45 * 60, now)).toBe('11:15\u00a0PM')
+    expect(waitEndsText(11 * 3600, now)).toBe('tomorrow, 9:30\u00a0AM')
   })
 })

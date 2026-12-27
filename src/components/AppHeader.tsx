@@ -22,7 +22,7 @@ export function AppHeader() {
   const first = tabsFor(shop.myRole, shop.type)[0].to
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 bg-surface px-3 shadow-bar min-[390px]:h-15 min-[390px]:px-4">
-      <Link to={first} className="flex min-h-11 min-w-0 flex-col items-start justify-center">
+      <Link to={first} className="flex min-h-12 min-w-0 flex-col items-start justify-center">
         <Logo name={t('auth.brandName')} className="h-7 min-[390px]:h-8" />
         <span aria-hidden="true" className="mt-0.5 max-w-full truncate font-display text-[10px] leading-none font-medium tracking-wide text-muted uppercase min-[390px]:text-[11px]">
           {t('auth.brandPartner')}
@@ -34,7 +34,7 @@ export function AppHeader() {
         <Bell />
         {/* A shortcut to the same place as the last tab, which screen readers already have: hidden from them, out of the
             tab order; ringed while that screen is open */}
-        <NavLink to="/more" aria-hidden="true" tabIndex={-1} className="group flex h-11 w-11 items-center justify-center rounded-full">
+        <NavLink to="/more" aria-hidden="true" tabIndex={-1} className="group flex h-12 w-12 items-center justify-center rounded-full">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-semibold text-brand-ink group-aria-[current=page]:ring-2 group-aria-[current=page]:ring-link group-aria-[current=page]:ring-offset-2 group-aria-[current=page]:ring-offset-surface">
             {initial || '◉'}
           </span>

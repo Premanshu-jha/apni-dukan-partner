@@ -150,7 +150,7 @@ describe('Loyalty', () => {
     expect(screen.getByLabelText('Which visit gets the reward')).toHaveValue('5')
   })
 
-  it('Y04: 3, 12 and 120 are refused in the field before saving; the terms keep the saved rule; Save is disabled', async () => {
+  it('Y04: 3, 12 and 120 are refused in the field before saving; the terms keep the saved rule; Save leads to the field', async () => {
     wrap(<Loyalty />, '/salon/loyalty')
     const every = await screen.findByLabelText('Which visit gets the reward')
     for (const v of ['3', '12']) {
@@ -158,7 +158,8 @@ describe('Loyalty', () => {
       expect(screen.getByText('Pick a number from 4 to 10.')).toBeInTheDocument()
     }
     expect(screen.getByText(/^Every 6th visit 50% off at this salon\./)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(every).toHaveFocus()
     fireEvent.change(every, { target: { value: '6' } })
     fireEvent.change(screen.getByLabelText('Discount on that visit (%)'), { target: { value: '120' } })
     expect(screen.getByText('Pick a discount from 10 to 100.')).toBeInTheDocument()
@@ -399,7 +400,7 @@ describe('the summaries', () => {
     state.routes['GET /api/v1/salon/summaries'] = () => ({ morning: true, evening: true, weekly: true })
     state.routes['PUT /api/v1/salon/summaries'] = (b) => ({ morning: true, evening: true, weekly: (b as { weekly: boolean }).weekly })
     wrap(<SummariesRow />)
-    const weekly = await screen.findByRole('switch', { name: "Monday (8 am): last week's numbers" })
+    const weekly = await screen.findByRole('switch', { name: "Monday (8\u00a0am): last week's numbers" })
     expect(weekly).toBeChecked()
     fireEvent.click(weekly)
     await waitFor(() => expect(weekly).not.toBeChecked())
@@ -417,7 +418,7 @@ describe('the summaries', () => {
       throw ApiError.network()
     }
     wrap(<SummariesRow />)
-    const weekly = await screen.findByRole('switch', { name: "Monday (8 am): last week's numbers" })
+    const weekly = await screen.findByRole('switch', { name: "Monday (8\u00a0am): last week's numbers" })
     fireEvent.click(weekly)
     expect(await screen.findByText(/offline/)).toBeInTheDocument()
     expect(weekly).toBeChecked()
@@ -465,11 +466,11 @@ describe('Call me back', () => {
   it('when a call-back was asked reads naturally: today, yesterday, or on its day (India time)', async () => {
     const { askedWhen } = await import('./ProHelp')
     const now = new Date('2026-12-17T10:00:00Z')
-    expect(askedWhen('2026-12-17T09:42:00Z', now)).toBe('today at 3:12 PM')
-    expect(askedWhen('2026-12-16T16:10:00Z', now)).toBe('yesterday at 9:40 PM')
-    expect(askedWhen('2026-12-14T09:42:00Z', now)).toBe('on Mon 14 Dec at 3:12 PM')
+    expect(askedWhen('2026-12-17T09:42:00Z', now)).toBe('today at 3:12\u00a0PM')
+    expect(askedWhen('2026-12-16T16:10:00Z', now)).toBe('yesterday at 9:40\u00a0PM')
+    expect(askedWhen('2026-12-14T09:42:00Z', now)).toBe('on Mon 14 Dec at 3:12\u00a0PM')
     // 11:50 PM India time on the 16th is yesterday, though it is the 16th in UTC too; 12:10 AM on the 17th is today
-    expect(askedWhen('2026-12-16T18:40:00Z', now)).toBe('today at 12:10 AM')
+    expect(askedWhen('2026-12-16T18:40:00Z', now)).toBe('today at 12:10\u00a0AM')
   })
 
   it('a request from days ago says its day as well as its time (Deepak: a bare time reads like a broken promise)', async () => {

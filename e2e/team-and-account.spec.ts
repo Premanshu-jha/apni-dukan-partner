@@ -57,7 +57,9 @@ test('the owner has no "leave", and signs out on this device', async ({ page, co
   await atSalon(page, context, api)
   await page.getByRole('link', { name: 'You', exact: true }).click()
   await expect(page.getByText('Shop code 10234')).toBeVisible()
-  await expect(page.getByText('· You are the owner')).toBeVisible()
+  // His own name says it: "You are the owner" is only noise
+  await expect(page.getByText('Owner: ', { exact: false })).toBeVisible()
+  await expect(page.getByText(/You are the/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Leave/ })).toBeHidden()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL(/\/signin$/)
@@ -185,7 +187,7 @@ test('More shows the whole salon as registered, with Edit, the pin and the code 
 test('a barber sees the salon card without the owner’s papers or Edit', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'BARBER')
   await page.goto('/more')
-  await expect(page.getByText('· Customers can book you')).toBeVisible()
+  await expect(page.getByText('Customers can book you', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Edit salon details' })).toHaveCount(0)
   await expect(page.getByText(/trade licence/i)).toHaveCount(0)
 })

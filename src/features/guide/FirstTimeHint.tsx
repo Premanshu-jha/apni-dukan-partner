@@ -28,7 +28,7 @@ export function FirstTimeHint({ screen, text, show = true }: { screen: HintScree
       <button
         type="button"
         onClick={markSeen}
-        className="min-h-11 shrink-0 rounded-lg px-3 font-medium text-link underline hover:bg-raised"
+        className="min-h-12 shrink-0 rounded-lg px-3 font-medium text-link underline hover:bg-raised"
       >
         {t('guide.gotIt')}
       </button>

@@ -27,7 +27,7 @@ function AskLeaveButtonInner() {
   // Until his request is read, no button: it would only be taken away again if one is waiting
   if (!mine.shown || mine.isPending || mine.waiting) return null
   return (
-    <Button variant="secondary" className="min-w-[7rem] flex-1 px-3" onClick={() => navigate('/salon/leave')}>
+    <Button variant="secondary" className="min-h-14 min-w-[7rem] flex-1 px-3 py-2 leading-tight" onClick={() => navigate('/salon/leave')}>
       {t('day.askLeave')}
     </Button>
   )

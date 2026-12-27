@@ -50,7 +50,7 @@ export function NameStep() {
           hint={t('auth.nameHint')}
         />
         {error && <Banner tone="bad">{error}</Banner>}
-        <Button type="submit" busy={busy} disabled={!valid}>
+        <Button type="submit" busy={busy} missing={valid ? null : 'name'}>
           {t('common.done')}
         </Button>
       </form>

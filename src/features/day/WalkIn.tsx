@@ -380,7 +380,7 @@ export function WalkIn() {
                   {t('day.walkInNoBarberTogether')}
                   {/* Who does which service is set on each barber's page (the owner changes it; a helper can look) */}
                   {can(shop.myRole).seeSetup && (
-                    <Link to="/setup/staff" state={{ from: '/salon/walk-in' }} className="mt-1 flex min-h-11 items-center text-link underline">
+                    <Link to="/setup/staff" state={{ from: '/salon/walk-in' }} className="mt-1 flex min-h-12 items-center text-link underline">
                       {t('day.walkInSetWhoDoes')}
                     </Link>
                   )}

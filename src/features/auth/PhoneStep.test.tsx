@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
+import { authApi } from '../../api/auth'
 import { PhoneStep } from './PhoneStep'
 
 describe('PhoneStep', () => {
@@ -11,11 +12,15 @@ describe('PhoneStep', () => {
       </MemoryRouter>,
     )
     const send = screen.getByRole('button', { name: 'Send code' })
-    expect(send).toBeDisabled()
+    const sent = vi.spyOn(authApi, 'sendCode').mockReturnValue(new Promise(() => {}))
     await userEvent.type(screen.getByLabelText('Mobile number'), '12345')
-    expect(send).toBeDisabled()
+    await userEvent.click(send)
+    expect(sent).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Mobile number')).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent('Do this first.')
     await userEvent.clear(screen.getByLabelText('Mobile number'))
     await userEvent.type(screen.getByLabelText('Mobile number'), '+91 98480 12345')
-    expect(send).toBeEnabled()
+    await userEvent.click(send)
+    expect(sent).toHaveBeenCalledTimes(1)
   })
 })

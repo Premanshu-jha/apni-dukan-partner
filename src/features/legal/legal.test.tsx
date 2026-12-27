@@ -9,6 +9,7 @@ import { useSession } from '../../store/session'
 import { About } from './About'
 import { Contact } from './Contact'
 import { Delivery } from './Delivery'
+import { policyDate } from './LegalPage'
 import { Privacy } from './Privacy'
 import { Refunds } from './Refunds'
 import { Terms } from './Terms'
@@ -48,7 +49,10 @@ describe('public pages', () => {
   it('About (the front page) shows the logo, the price, the trial and how salons pay, and that customers pay nothing', () => {
     at('/about', <About />)
     expect(screen.getByText('Clozest Partner', { selector: '.sr-only' })).toBeInTheDocument()
-    expect(screen.getByText('Clozest Start ₹499, Clozest Grow ₹999 or Clozest Pro ₹1,999 a month per salon, after a free trial of 30 days with everything in Pro.')).toBeInTheDocument()
+    // The three plans as rows of one card: name, then price, all for one salon after the free days
+    expect(screen.getByRole('heading', { level: 3, name: 'Free for 30 days, with everything in Pro' })).toBeInTheDocument()
+    expect(screen.getByText('Then, for one salon:')).toBeInTheDocument()
+    expect(screen.getAllByRole('term').map((x) => [x.textContent, x.nextElementSibling!.textContent])).toEqual([['Clozest Start', '₹499 a month'], ['Clozest Grow', '₹999 a month'], ['Clozest Pro', '₹1,999 a month']])
     expect(screen.getByText(/a bigger plan starts today, and you pay the difference for the days left/)).toBeInTheDocument()
     expect(screen.getByText('These are the full prices: no GST is added.')).toBeInTheDocument()
     // The single price is gone, and ₹1,999 always has its comma
@@ -117,7 +121,6 @@ describe('public pages', () => {
       "If a month is not paid within 3 days of its start, the salon is hidden from customers and takes no new online bookings until it pays, and has Clozest Start's features until then, keeping all its data. Bookings already made stay.",
       "Every plan, and the free trial, includes one WhatsApp thank-you to each new walk-in who says yes, sent once from Clozest's number, naming your salon, with a link to your salon's page on clozest.in. It doesn't go to customers who use the Clozest app, and none goes by SMS instead. On a busy day it may go the next day, and Clozest can't promise every one is delivered. Come-back reminders and birthday wishes come with Clozest Grow and Pro, in the Clozest app.",
       "You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller one starts from the next payment date.",
-      "Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers, and your plan never changes your place in the salon list.",
       "Changing plan, cancelling and refunds follow the refund and cancellation policy.",
       "You let Clozest send a WhatsApp thank-you automatically, naming your salon, to walk-ins who said yes. When your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your customers who use it. Messages about your offers go in the Clozest app between 9 AM and 9 PM, at most one a week to each customer. Customers can stop your salon's messages, and we don't tell you who.",
     ]) {
@@ -136,35 +139,68 @@ describe('public pages', () => {
     expect(intro).toContain('(the partner app at https://partner.clozest.in and the customer')
   })
 
-  it('the grievance officer can be written to or called: the support number, as a phone link', () => {
+  it('Terms: the points of 27 December, as a reader sees them (Pooja\'s P18 to P28 and T10, by script), and nothing of an ad', () => {
+    at('/terms', <Terms />)
+    const texts = Array.from(document.querySelectorAll('article li, article p')).map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())
+    // The day the policy changed, written from the one place it is kept
+    const day = policyDate(BUSINESS.policiesUpdated, 'en')
+    for (const line of [
+      "The app uses Google Maps. When you use the map, Google's terms for Maps and Google's privacy policy apply too, as they stand at the time.",
+      `Your salon needs a number customers can call. The owner chooses it, and everyone can see it before they book. Without one, your salon takes no new online bookings and isn't in the salon list, as when you pause bookings. Bookings already made stay. If your salon was approved before ${day}, this starts on the day we tell you in the app, at least 7 days after that date.`,
+      "What you put on your salon's page must be true and kept up to date. Say \"Women staff\" only for women who work there now and said yes to customers seeing \"Woman\" under their name. Take it off as soon as one of them asks, or leaves. If a customer tells us it isn't true, we may hide it while we check, and we ask you.",
+      "Work photos must show your salon's own work, not copied and not made with AI. Everyone in them must be 18 or older and have agreed that anyone may see the photo on Clozest. If that person asks you to remove it, remove it at once. We may hide or remove a photo at any time, also at once when we are told that it shows nudity, a faked picture, someone under 18 or a person who doesn't want it shown.",
+      "Your price group (Pocket-friendly, Mid-range or Higher-priced) comes from your own list prices for common services, compared with price ranges we set. You see them under \"Price group\", \"How?\". You get the middle group; offers and prices marked \"from\" don't count. For 7 days after your salon goes live, it follows your corrections at once. Later it moves only after new prices have stood for 30 days, or when our team corrects it. With too few common services you have none. If it looks wrong, tell us and a person looks. Nobody can pay to change it.",
+      "If a customer writes \"I can't find the salon\", please answer at once. If nobody answers within 3 minutes, a cancel or a missed visit doesn't count for the customer, once in 90 days, and the customer can move the booking once to a later time. You can still free the time.",
+      "If a customer chose a woman, ask the customer before you give the booking to someone customers don't see as \"Woman\". We tell the customer that you said they agreed. If that isn't so, they can cancel without it counting as late.",
+      "Clozest Grow, Pro and the free trial let you add your own words and pictures to come-back reminders and birthday wishes. They are your responsibility: they must be true, lawful and not offensive. Use only your own pictures: no film stars and nothing copied. Ask everyone whose face is seen. Show nobody under 18. Tick the box if a picture, or part of it, was made with AI, and never show it as your own work. Put no phone number, link, price or discount in the words or the picture.",
+      "An automatic check looks at your own pictures and words before customers see them. Clozest may check, refuse or remove any words or picture at any time. If customers tell us that a card or a photo isn't right to show, Clozest may hide it until a person has looked. We usually tell you, sometimes only after we have looked.",
+      "Loyalty. On Clozest Pro and in the free trial, your salon gives customers a loyalty reward: every 6th visit is 50% off, unless the owner changes it. In the Salon tab, under \"Loyalty\", the owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too. Your salon pays for this discount, not Clozest. When loyalty ends at your salon, for example when you leave Pro or the free trial ends, no new visits count. A reward a customer has already earned stays good for 30 days, and a booking made with it keeps the discount.",
+      "Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers. The salon list is nearest first: your plan, your rating and your price group never change your place in it, and nobody can pay to move up.",
+    ]) {
+      expect(texts).toContain(line)
+    }
+    // Loyalty stands where the ad stood
+    expect(texts[texts.findIndex((x) => x.startsWith('Loyalty.')) + 1]).toMatch(/^You can change plan in the app/)
+    expect(document.body.textContent).not.toMatch(/\bads?\b|Featured nearby|social media link|POLICY DATE/i)
+    for (const [name, href] of [["Google's terms for Maps", 'https://maps.google.com/help/terms_maps/'], ["Google's privacy policy", 'https://policies.google.com/privacy']]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+      expect(screen.getByRole('link', { name })).toHaveAttribute('target', '_blank')
+    }
+  })
+
+  it('the grievance officer can be written to or called: the support number, as text', () => {
     at('/contact', <Contact />)
     const officer = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(`write to ${BUSINESS.grievanceOfficer}, Director`))
     expect(officer).toHaveTextContent(`at ${BUSINESS.email} or call ${BUSINESS.phone}.`)
-    expect(officer.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+916301647629')
+    expect(officer.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull()
   })
 
-  it('Privacy: customers see the owner\'s phone only when it is turned on, and never the email or documents', () => {
+  it('Privacy: everyone sees the number the owner chose, and nobody the email or documents', () => {
     at('/privacy', <Privacy />)
-    expect(screen.getByText(/Customers see the owner's phone number only if the owner turns on "Show my number".*They never see the owner's email or documents/)).toBeInTheDocument()
+    expect(screen.getByText(/Everyone can see the number the owner chose for customers, before they book\..*Customers never see the owner's email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
-    expect(screen.getByText(/an owner closes or hands over the salon first\)\.$/)).toBeInTheDocument()
-    expect(screen.getByText('Last updated: 25 December 2026')).toBeInTheDocument()
+    // Deleting the account can have to wait (the server's BOOKING_SOON, BOOKING_BLOCKED): no "at any time"
+    expect(screen.getByText('See and correct your details in the app, and delete your account (an owner closes or hands over the salon first). If you also book as a customer, you may have to wait until a booking, or a pause in your online booking, is over.')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/at any time by deleting|delete your account at any time/)
+    expect(screen.getByText('While your account and salon are open, unless this page names a shorter time.')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: 27 December 2026')).toBeInTheDocument()
     expect(screen.getByText(/process data outside India/)).toBeInTheDocument()
   })
 
-  it('Contact gives an email, a phone to tap and the address, and points to More → Write to support', () => {
+  it('Contact gives the phone and email as text with Copy, never a call or WhatsApp button, and the addresses', () => {
     at('/contact', <Contact />)
-    expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
-    // Twice: the phone line and the grievance officer's line
-    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
+    // Twice each: customer care's line and the grievance officer's
+    for (const text of [BUSINESS.phone, BUSINESS.email]) expect(screen.getAllByText(text)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Copy: Customer care' })).toBeInTheDocument()
+    expect(document.querySelector('a[href^=\"tel:\"], a[href^=\"mailto:\"], a[href*=\"wa.me\"]')).toBeNull()
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
     // The full contact address, with its PIN code: Razorpay's website check wants a full address
     expect(BUSINESS.address).toMatch(/G-10, A Block, G\.K\. Habitat Royale, Yapral, Secunderabad, Hyderabad, Telangana 500087/)
-    expect(screen.getByText('Write to support')).toBeInTheDocument()
+    expect(screen.getByText("Can't sign in? Write or call us with your mobile number, and we'll help.")).toBeInTheDocument()
     // The company runs Clozest; the grievance officer is a named person (IT Rules), with his role
     expect(screen.getByText(new RegExp(`^${BUSINESS.operator} \\(Clozest\\)`))).toBeInTheDocument()
     expect(document.body.textContent).toContain('write to Premanshu Jha, Director, at')
-    expect(document.body.textContent).toContain('We acknowledge a complaint within 24 hours, give you its number, and resolve it within 7 days.')
+    expect(document.body.textContent).toContain('We acknowledge a complaint within 24 hours, with its number and a copy of what you told us, and resolve it within 7 days.')
     // The company's CIN and registered office, besides the contact address
     expect(screen.getByText('Contact address')).toBeInTheDocument()
     expect(screen.getByText('U62099TS2026PTC226997')).toBeInTheDocument()
@@ -188,10 +224,10 @@ describe('public pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: hi.title })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'हिन्दी' })).toHaveAttribute('aria-pressed', 'true')
     expect(window.localStorage.getItem('language')).toBe('hi')
-    // The price and the trial: the same figures, in the Hindi sentence
-    const price = hi.priceLine.replace('{start}', '499').replace('{grow}', '999').replace('{pro}', '1,999').replace('{days}', '30')
-    expect(price).toMatch(/₹499.*₹999.*₹1,999/)
-    expect(screen.getByText(price)).toBeInTheDocument()
+    // The price and the trial: the same figures, in Hindi words
+    expect(screen.getByRole('heading', { level: 3, name: hi.priceFree.replace('{days}', '30') })).toBeInTheDocument()
+    expect(screen.getByText(hi.priceThen)).toBeInTheDocument()
+    expect(screen.getAllByRole('definition').map((x) => x.textContent)).toEqual(['₹499 महीना', '₹999 महीना', '₹1,999 महीना'])
     expect(screen.getByText(hi.priceNoGst)).toBeInTheDocument()
     expect(screen.getByText(hi.priceChange)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: hi.priceTitle })).toBeInTheDocument()
@@ -217,15 +253,12 @@ describe('public pages', () => {
     })
     at('/contact', <Contact />)
     expect(screen.getByRole('heading', { level: 1, name: te.contactTitle })).toBeInTheDocument()
-    expect(screen.getByText(te.contactPhone)).toBeInTheDocument()
-    // Twice: the phone line and the grievance officer's line
-    expect(screen.getAllByRole('link', { name: BUSINESS.phone }).map((a) => a.getAttribute('href'))).toEqual(['tel:+916301647629', 'tel:+916301647629'])
-    expect(screen.getAllByRole('link', { name: BUSINESS.email })[0]).toHaveAttribute('href', `mailto:${BUSINESS.email}`)
+    expect(screen.getByText(words('te', 'help').customerCare)).toBeInTheDocument()
+    for (const text of [BUSINESS.phone, BUSINESS.email]) expect(screen.getAllByText(text)).toHaveLength(2)
     expect(screen.getByText(new RegExp(BUSINESS.address))).toBeInTheDocument()
-    expect(screen.getByText(words('te', 'help').writeToSupport)).toBeInTheDocument()
-    expect(document.body.textContent).toContain(words('te', 'app').tabMore)
+    expect(screen.getByText(words('te', 'help').cantSignIn)).toBeInTheDocument()
     expect(document.body.textContent).toContain('డైరెక్టర్ Premanshu Jha గారికి')
-    expect(document.body.textContent).not.toMatch(/Write or call|Grievance officer|Signed in\?/)
+    expect(document.body.textContent).not.toMatch(/Can't sign in|Grievance officer|Signed in\?/)
   })
 
   it.each([
@@ -273,20 +306,24 @@ describe('public pages', () => {
   it('the privacy policy names every service that gets personal data, closing a salon, the locked copy, 18+ and breaches', () => {
     at('/privacy', <Privacy />)
     const text = document.body.textContent ?? ''
-    // OpenStreetMap draws the map pictures: the map area looked at goes to it
-    expect(text).toContain('OpenStreetMap, for map pictures: the map area you look at')
+    // The map is Google's: what goes there when it opens. No other map, and no ad, is left
+    expect(text).toContain("Google Maps, for the map with your salon's pin. When it opens, your phone connects to Google")
+    expect(text).not.toMatch(/OpenStreetMap|\bads?\b/i)
+    // The days of use, and how long a work photo stays
+    expect(text).toContain('Each day is erased after 35 days.')
+    expect(text).toContain('Your work photos stay until you remove them, hand over the salon or close it.')
     for (const name of ['MSG91', 'Resend', 'Railway', 'Neon', 'Redis Cloud', 'Cloudflare R2', 'Google', 'Firebase',
       'Google Play', 'Razorpay']) {
       expect(text).toContain(name)
     }
     // The AI check of cards' pictures and words is named; the chat's files and the emails say how long they are kept
-    expect(text).toContain('Anthropic, a company in the USA, for an automatic check of the pictures and words you add to your cards')
+    expect(text).toContain('Anthropic, a company in the USA, for an automatic check of the pictures and words you add to your cards and your salon\'s page.')
     expect(text).toContain("Emails to our support are kept in our support mailbox (Gmail)")
     // Walk-ins' numbers: shown until 12 months after the last visit; online numbers while the account and a visit exist
     expect(text).toContain("A walk-in's number, if they give it to you, shows until 12 months after their last visit at your salon.")
     expect(text).toContain("An online customer's number shows on their booking while it is ahead or in progress, and afterwards to the salon's owner only, for as long as they have a Clozest account and have visited your salon. An online customer's birthday, if they added it, is also shown to the owner only.")
     expect(text).not.toMatch(/only until the booking is over/)
-    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the business registration answer and number, the photos and video, the cards, the ad and their pictures, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
+    expect(text).toMatch(/When a salon is closed, the owner's name, the address, the documents, the business registration answer and number, the photos and video, the work photos, the cards and their pictures, your salon's page, the number customers can call, the staff's names and photos, and walk-ins' numbers are removed from Clozest at once/)
     expect(text).toContain("On Clozest Pro and in the free trial, the owner sees each staff member's visits and recorded income.")
     expect(text).toContain("and when we send a thank-you for your salon to walk-ins who said yes:")
     expect(text).toMatch(/locked, encrypted copy of what was removed is kept for one year/)
@@ -352,11 +389,11 @@ describe('public pages', () => {
         await setLanguage(lang)
       })
       at('/privacy', <Privacy />)
-      // In the list of who gets data, after OpenStreetMap and the AI check
+      // In the list of who gets data, after Google Maps and the AI check
       const item = screen.getByText(privacy.shareWhatsApp)
       expect(item.tagName).toBe('LI')
       expect(item.previousElementSibling).toHaveTextContent(privacy.shareAi)
-      expect(item.previousElementSibling?.previousElementSibling).toHaveTextContent(privacy.shareOsm)
+      expect(item.previousElementSibling?.previousElementSibling).toHaveTextContent(privacy.shareGoogleMaps)
       expect(screen.getByText(privacy.collectWork)).toBeInTheDocument()
       const keep = screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').startsWith(privacy.keepClose.split('{tab}')[0]))
       expect(keep).toBeInTheDocument()

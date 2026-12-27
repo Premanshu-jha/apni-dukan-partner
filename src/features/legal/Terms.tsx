@@ -1,7 +1,15 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BUSINESS, planPrice } from '../../lib/business'
 import { useT } from '../../i18n'
-import { LegalPage, Section } from './LegalPage'
+import { LegalPage, policyDate, Section } from './LegalPage'
+
+/** Another company's page: beside the app, never in its place */
+const Out = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="text-link underline">
+    {children}
+  </a>
+)
 
 /** The terms of service for salons: owners, helpers and staff using the partner app. */
 export function Terms() {
@@ -19,6 +27,12 @@ export function Terms() {
           {BUSINESS.brand} lets customers near your salon find it and book a time, and lets you manage bookings,
           walk-ins, staff, hours, services and offers. Your salon provides the haircut or other service and is
           responsible for it, its price and its quality.
+        </p>
+        <p>
+          The app uses Google Maps. When you use the map,{' '}
+          <Out href="https://maps.google.com/help/terms_maps/">Google's terms for Maps</Out> and{' '}
+          <Out href="https://policies.google.com/privacy">Google's privacy policy</Out> apply too, as they stand at
+          the time.
         </p>
       </Section>
 
@@ -38,6 +52,32 @@ export function Terms() {
             The owner decides who helps run the salon in the app (helpers and staff) and is responsible for what they
             do in it.
           </li>
+          <li>
+            Your salon needs a number customers can call. The owner chooses it, and everyone can see it before they
+            book. Without one, your salon takes no new online bookings and isn't in the salon list, as when you pause
+            bookings. Bookings already made stay. If your salon was approved before{' '}
+            {policyDate(BUSINESS.policiesUpdated, 'en')}, this starts on the day we tell you in the app, at least 7
+            days after that date.
+          </li>
+          <li>
+            What you put on your salon's page must be true and kept up to date. Say "Women staff" only for women who
+            work there now and said yes to customers seeing "Woman" under their name. Take it off as soon as one of
+            them asks, or leaves. If a customer tells us it isn't true, we may hide it while we check, and we ask you.
+          </li>
+          <li>
+            Work photos must show your salon's own work, not copied and not made with AI. Everyone in them must be 18
+            or older and have agreed that anyone may see the photo on Clozest. If that person asks you to remove it,
+            remove it at once. We may hide or remove a photo at any time, also at once when we are told that it shows
+            nudity, a faked picture, someone under 18 or a person who doesn't want it shown.
+          </li>
+          <li>
+            Your price group (Pocket-friendly, Mid-range or Higher-priced) comes from your own list prices for common
+            services, compared with price ranges we set. You see them under "Price group", "How?". You get the middle
+            group; offers and prices marked "from" don't count. For 7 days after your salon goes live, it follows your
+            corrections at once. Later it moves only after new prices have stood for 30 days, or when our team
+            corrects it. With too few common services you have none. If it looks wrong, tell us and a person looks.
+            Nobody can pay to change it.
+          </li>
         </ul>
       </Section>
 
@@ -51,6 +91,16 @@ export function Terms() {
             your plan includes come-back reminders and birthday wishes, Clozest sends them in the Clozest app to your
             customers who use it. Messages about your offers go in the Clozest app between 9 AM and 9 PM, at most one a
             week to each customer. Customers can stop your salon&apos;s messages, and we don&apos;t tell you who.
+          </li>
+          <li>
+            If a customer writes "I can't find the salon", please answer at once. If nobody answers within 3 minutes,
+            a cancel or a missed visit doesn't count for the customer, once in 90 days, and the customer can move the
+            booking once to a later time. You can still free the time.
+          </li>
+          <li>
+            If a customer chose a woman, ask the customer before you give the booking to someone customers don't see
+            as "Woman". We tell the customer that you said they agreed. If that isn't so, they can cancel without it
+            counting as late.
           </li>
         </ul>
       </Section>
@@ -89,37 +139,34 @@ export function Terms() {
             salon's WhatsApp thank-yous if the ticks look wrong.
           </li>
           <li>
-            Clozest Grow, Pro and the free trial let you add your own words, pictures and one social media link to
-            come-back reminders and birthday wishes, and Clozest Pro and the free trial also to an ad for your salon.
-            They are your responsibility: they must be true, lawful and not
-            offensive. Use only your own pictures: no film stars and nothing copied. Ask everyone whose face is seen,
-            and a parent if they are under 18. Tick the box if a picture, or part of it, was made with AI, and never
-            show it as your own work. Put no phone number, link, price or discount in the words or the picture: use
-            &quot;Show my number&quot;, the link row and Offers.
+            Clozest Grow, Pro and the free trial let you add your own words and pictures to come-back reminders and
+            birthday wishes. They are your responsibility: they must be true, lawful and not offensive. Use only your
+            own pictures: no film stars and nothing copied. Ask everyone whose face is seen. Show nobody under 18.
+            Tick the box if a picture, or part of it, was made with AI, and never show it as your own work. Put no
+            phone number, link, price or discount in the words or the picture.
           </li>
           <li>
-            Link only to your own page. You are responsible for what it shows, now and later, songs and people&apos;s
-            faces included. An automatic check looks at your own pictures and words before customers see them. Clozest
-            may check, refuse or remove any words, picture or link at any time. If customers tell us that a card or an ad
-            isn&apos;t right to show, Clozest may hide it until a person has looked. You can see this on the card,
-            and we usually send you a message too.
+            An automatic check looks at your own pictures and words before customers see them. Clozest may check,
+            refuse or remove any words or picture at any time. If customers tell us that a card or a photo isn't right
+            to show, Clozest may hide it until a person has looked. We usually tell you, sometimes only after we have
+            looked.
           </li>
           <li>
-            <strong>Your ad.</strong> Clozest Pro and the free trial include &quot;Featured nearby&quot;: an ad for your
-            salon in the Clozest app, marked &quot;Ad&quot;, for people within 2 km who haven&apos;t booked or saved
-            your salon on Clozest. Salons take turns, and nobody can pay to be shown more. If your salon is first or
-            second in a person&apos;s list, that person gets your ad on Home only when no other ad is near. It
-            isn&apos;t shown while your bookings are paused, and not on Home while you have no free time in the coming
-            days. Clozest doesn&apos;t promise how many people see it or book. The prices in it come from your price
-            list: honour them. Your customers can also see other salons&apos; ads, but never on your page.
+            <strong>Loyalty.</strong> On Clozest Pro and in the free trial, your salon gives customers a loyalty
+            reward: every 6th visit is 50% off, unless the owner changes it. In the Salon tab, under "Loyalty", the
+            owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too.
+            Your salon pays for this discount, not Clozest. When loyalty ends at your salon, for example when you
+            leave Pro or the free trial ends, no new visits count. A reward a customer has already earned stays good
+            for 30 days, and a booking made with it keeps the discount.
           </li>
           <li>
             You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller
             one starts from the next payment date.
           </li>
           <li>
-            Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers, and your plan
-            never changes your place in the salon list.
+            Grow and Pro have features that Start doesn't. Your plan's name is never shown to customers. The salon
+            list is nearest first: your plan, your rating and your price group never change your place in it, and
+            nobody can pay to move up.
           </li>
           <li>
             Changing plan, cancelling and refunds follow the{' '}

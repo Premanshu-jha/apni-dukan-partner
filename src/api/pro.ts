@@ -192,6 +192,7 @@ export function useOfferResults(ids: string[], enabled: boolean) {
     enabled: enabled && ids.length > 0,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: (q) => q.state.data === undefined,
     retry: false,
   })
 }

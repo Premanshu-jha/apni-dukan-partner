@@ -191,8 +191,9 @@ export function OwnLinePage() {
       })}
       {general && <ErrorBanner message={general} />}
       {saved && <Banner tone="good">{t(removeOnly ? 'lines.taken' : 'lines.saved')}</Banner>}
-      {owner && !removeOnly && (
-        <Button busy={busy} disabled={!dirty || blocked} onClick={() => void save()}>
+      {/* Comes with the first change */}
+      {owner && !removeOnly && dirty && (
+        <Button busy={busy} missing={blocked ? `line-${lineProblem(now.comeBack) ? 'comeBack' : 'birthday'}-input` : null} onClick={() => void save()}>
           {t('lines.save')}
         </Button>
       )}

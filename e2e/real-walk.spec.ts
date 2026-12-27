@@ -1,4 +1,4 @@
-import { expect, signedIn, test } from './helpers'
+import { asksFirst, expect, signedIn, test } from './helpers'
 import { minutesFromNow } from './mockApi'
 
 /** What the first walk through the app against the real backend found (docs/scenarios.md, "The first real walk"). */
@@ -126,7 +126,7 @@ test('a new service asks at once who does it; "Do it later" leaves a line in the
   await add('Hair wash')
   const ask = page.getByRole('dialog', { name: 'Who does this?' })
   await expect(ask).toContainText('Hair wash')
-  await expect(ask.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await asksFirst(page, ask.getByRole('button', { name: 'Save' }))
   await ask.getByRole('button', { name: 'Do it later' }).click()
   const line = page.getByRole('button', { name: "Nobody does this yet. Customers can't see it." })
   await expect(line).toHaveCount(1)

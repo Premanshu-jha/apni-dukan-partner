@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { authApi } from '../../api/auth'
 import { ApiError } from '../../api/errors'
 import type { User } from '../../api/types'
-import { resetLanguageForTests, setLanguage } from '../../i18n'
+import { type Lang, resetLanguageForTests, setLanguage } from '../../i18n'
 import { useSession } from '../../store/session'
 import { AgreeStep } from './AgreeStep'
 
@@ -52,7 +52,10 @@ describe('AgreeStep', () => {
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy')
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
     const go = screen.getByRole('button', { name: 'Agree and continue' })
-    expect(go).toBeDisabled()
+    // Tapped before the tick: nothing is agreed to, the tick is shown
+    await userEvent.click(go)
+    expect(agree).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /I am 18 or older/ })).toHaveFocus()
     await userEvent.click(screen.getByRole('checkbox', { name: /I am 18 or older/ }))
     await userEvent.click(go)
     expect(agree).toHaveBeenCalledWith('2026-12-03')
@@ -73,9 +76,9 @@ describe('AgreeStep', () => {
 
   it('409 POLICY_CHANGED: reads the new version, clears the tick and asks again', async () => {
     const agree = vi.spyOn(authApi, 'agree')
-      .mockRejectedValueOnce(new ApiError(409, { code: 'POLICY_CHANGED', message: 'The privacy policy changed.', details: { version: '2026-12-25' } }))
+      .mockRejectedValueOnce(new ApiError(409, { code: 'POLICY_CHANGED', message: 'The privacy policy changed.', details: { version: '2026-12-27' } }))
       .mockResolvedValueOnce({ ...user, consentNeeded: false })
-    vi.spyOn(authApi, 'me').mockResolvedValue({ ...user, policyVersion: '2026-12-25' })
+    vi.spyOn(authApi, 'me').mockResolvedValue({ ...user, policyVersion: '2026-12-27' })
     open()
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: 'Agree and continue' }))
@@ -83,7 +86,7 @@ describe('AgreeStep', () => {
     expect(screen.getByRole('checkbox')).not.toBeChecked()
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: 'Agree and continue' }))
-    expect(agree).toHaveBeenLastCalledWith('2026-12-25')
+    expect(agree).toHaveBeenLastCalledWith('2026-12-27')
     expect(await screen.findByText('email screen')).toBeInTheDocument()
   })
 
@@ -100,12 +103,12 @@ describe('AgreeStep', () => {
     open()
     await userEvent.click(screen.getByRole('checkbox'))
     cleanup()
-    open({ ...user, policyVersion: '2026-12-25' })
+    open({ ...user, policyVersion: '2026-12-27' })
     expect(screen.getByRole('checkbox')).not.toBeChecked()
     await userEvent.click(screen.getByRole('checkbox'))
     cleanup()
     useSession.setState({ status: 'signedOut', user: null })
-    open({ ...user, policyVersion: '2026-12-25' })
+    open({ ...user, policyVersion: '2026-12-27' })
     expect(screen.getByRole('checkbox')).not.toBeChecked()
   })
 
@@ -127,12 +130,15 @@ describe('AgreeStep', () => {
     expect(useSession.getState().status).toBe('signedOut')
   })
 
-  it("the salon's page, open to anyone with its full address, is the first point", () => {
+  it.each(['en', 'hi', 'te', 'ta', 'kn', 'mr'] as Lang[])('in %s, five points in this order: the number everyone sees, the page open to anyone, how we use it, what staff should know, and what is kept', async (lang) => {
+    const read = (area: string) =>
+      JSON.parse(readFileSync(join(process.cwd(), `src/i18n/${lang}/${area}.json`), 'utf8')) as Record<string, string>
+    await act(async () => {
+      await setLanguage(lang)
+    })
     open()
-    const points = screen.getAllByRole('listitem').map((li) => li.textContent)
-    expect(points[0]).toMatch(/^Your salon's page on clozest\.in is open to anyone\. It shows your salon's full address, photos, prices, rating and all free times\./)
-    expect(points[0]).toMatch(/your phone number only if you turn that on/)
-    expect(points).toHaveLength(4)
+    const auth = read('auth')
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([read('number').agreePoint, auth.agreePoint2, auth.agreePoint1, auth.agreeStaff, auth.agreePoint3])
   })
 
   it('in Hindi, the words are Hindi', async () => {

@@ -181,11 +181,11 @@ test('EF#3: a refused "I\'ve added all my products" has Write to us under it; CD
   await expect(page.getByRole('link', { name: 'Take 1 page again' })).toHaveAttribute('href', `/kirana/setup/list?retake=${bad.readId}`)
 })
 
-test("EF#3: a refused counter save has Write to us; the setup's error state has Call us", async ({ page, context, api }) => {
+test("EF#3: a refused counter save has Write to us; the setup's error state has a way to reach us", async ({ page, context, api }) => {
   await waiting(context, api)
   await page.route('**/api/v1/kirana/setup', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"UNKNOWN","message":"Something went wrong"}' }))
   await page.goto('/kirana/counter')
-  await expect(page.getByRole('link', { name: 'Call us' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('link', { name: 'Write to us' })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText("We couldn't check your product setup just now.")).toBeVisible()
 })
 

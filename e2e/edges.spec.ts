@@ -138,6 +138,7 @@ test('an unsaved registration draft isn’t shown to the next person on the phon
   await page.getByLabel('Mobile number').fill('9000000005')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code').fill('123456')
+  await expect(page).not.toHaveURL(/\/signin/)
   await page.goto('/register')
   // The first owner's "I'm at my salon" was his: the next person is asked first
   await expect(page).toHaveURL(/\/register\/ready$/)
@@ -175,7 +176,7 @@ test('a service edited elsewhere: the sheet saves with the newest version after 
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('This service was changed meanwhile')).toBeVisible()
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('30 min · ₹260')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Haircut' })).toContainText('₹260')
   await page.getByRole('button', { name: /Haircut/ }).click()
   await page.getByLabel('Minutes').fill('32')
   await page.getByRole('button', { name: 'Save' }).click()

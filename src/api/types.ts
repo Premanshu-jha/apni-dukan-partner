@@ -18,6 +18,11 @@ export interface User {
   consentNeeded?: boolean
   /** The privacy policy's current version, its date ("2026-12-03"): what POST /auth/me/consent agrees to. */
   policyVersion?: string | null
+  /**
+   * He owns a salon whose page shows customers this number, whatever it is changed to. null: not looked up (a sign-in, a refresh), so
+   * ask GET /auth/me (lib/numberSeen.ts). Missing from older backends.
+   */
+  customersSeePhone?: boolean | null
 }
 
 export interface Tokens {
@@ -143,11 +148,11 @@ export interface Shop {
   category?: SalonCategory | null
   /** How many work there, as the owner said; null as category, and for barbers. */
   staffCount?: StaffCount | null
-  /** The level customers see; null for none yet (a brand level waits for our team meanwhile). */
+  /** The old levels, still sent for installed apps (gone since the price groups): only `levelRequested` is read here. */
   level?: SalonLevel | null
-  /** A brand level that waits for our team; null for none, and for barbers (so are the names). */
+  /** Set while a brand waits for our team; null for none, and for barbers (so are the names). */
   levelRequested?: SalonLevel | null
-  /** The owner's words for his brand and this branch, with a brand level; null otherwise. */
+  /** The owner's words for his brand and this branch; null without one. */
   brandName?: string | null
   branchName?: string | null
   version: number
@@ -163,15 +168,13 @@ export type StaffCount = 'FROM_1_TO_2' | 'FROM_3_TO_5' | 'FROM_6_TO_10' | 'OVER_
 export const STAFF_COUNTS: readonly StaffCount[] = ['FROM_1_TO_2', 'FROM_3_TO_5', 'FROM_6_TO_10', 'OVER_10']
 /** The salon's level. The two brand levels wait for our team (levelRequested); the others are the salon's at once. */
 export type SalonLevel = 'NEIGHBOURHOOD' | 'PREMIUM' | 'CITY_BRAND' | 'BIG_BRAND'
-export const SALON_LEVELS: readonly SalonLevel[] = ['NEIGHBOURHOOD', 'PREMIUM', 'CITY_BRAND', 'BIG_BRAND']
-export const BRAND_LEVELS: readonly SalonLevel[] = ['CITY_BRAND', 'BIG_BRAND']
 
 /** One photo of the salon (GET /shops/me/photos): the owner's (team only), the front, or one inside. */
 export type PhotoKind = 'OWNER' | 'FRONT' | 'INSIDE'
 /** CHECKING: our team hasn't looked yet; SENT_BACK: take it again (reasons say why). */
 export type PhotoState = 'CHECKING' | 'OK' | 'SENT_BACK'
 /** Why our team sent one photo back (PhotoReason): the app has the words and the fix for each. */
-export type PhotoReason = 'BOARD_NOT_VISIBLE' | 'OWNER_PHOTO_UNCLEAR' | 'TOO_DARK' | 'SHAKY' | 'SHOWS_A_FACE' | 'NOT_THIS_SALON'
+export type PhotoReason = 'BOARD_NOT_VISIBLE' | 'OWNER_PHOTO_UNCLEAR' | 'TOO_DARK' | 'SHAKY' | 'SHOWS_A_FACE' | 'NOT_THIS_SALON' | 'NOT_ALLOWED'
 export interface ShopPhoto {
   /** The uploaded file's id. */
   id: string
@@ -202,11 +205,10 @@ export interface ShopDetailsIn {
   longitude: number
   /** A kirana's GSTIN (optional; "" removes it on PATCH). A salon has none: the backend ignores it. */
   gstin?: string
-  /** A salon's kind, staff number and level (all optional; a kirana's are ignored). */
+  /** A salon's kind and staff number (both optional; a kirana's are ignored). */
   category?: SalonCategory
   staffCount?: StaffCount
-  level?: SalonLevel
-  /** Only with a brand level, 2 to 60 characters each (else 400 naming them); an ordinary level clears both. */
+  /** Together they ask for a brand, 2 to 60 characters each (else 400 naming the missing one); a blank brandName: of none. */
   brandName?: string
   branchName?: string
 }
@@ -262,7 +264,7 @@ export interface Described {
 }
 
 /** REG_DOC: the salon's registration document (a photo or a PDF); the owner only. */
-export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC' | 'CARD_PHOTO'
+export type FilePurpose = 'SHOP_PHOTO' | 'OWNER_PHOTO' | 'STAFF_PHOTO' | 'SHOP_VIDEO' | 'REG_DOC' | 'CARD_PHOTO' | 'WORK_PHOTO'
 
 /** POST /files/video-uploads: where the phone sends the salon video itself (a one-time R2 link). */
 export interface VideoUploadLink {
@@ -325,6 +327,8 @@ export interface ServiceItem {
   returnAfterDays: number
   /** Its picture (lib/serviceIcons); null for one saved before icons (the one its name fits is shown). */
   icon?: string | null
+  /** Of a save that made it a service for children: how many work photos left the salon's page (missing from an older backend) */
+  photosTakenOff?: number
   version: number
   createdAt: string
   updatedAt: string
@@ -598,6 +602,12 @@ export interface Staff {
   photoFileId: string | null
   /** "Best at": up to 3 of his active services, the owner's pick (missing from an older backend: none) */
   bestAt?: string[]
+  /** Customers see "Woman" under this name (missing from an older backend) */
+  woman?: boolean
+  /** Customers see "Woman" under this name, one with a coming booking asked for this person by name, or somebody signs in (or is invited) with it: the server's rule, never the app's. Ask before another name is saved (missing from an older backend, which refuses the answer) */
+  askSamePerson?: boolean
+  /** Of a save: customers saw "Woman" under this name and don't any more */
+  womanTickEnded?: boolean
   version: number
   createdAt: string
   updatedAt: string
@@ -692,6 +702,8 @@ export interface Appointment {
    *  when the salon gives the booking to another barber. */
   requestedStaffId?: string | null
   requestedStaffName?: string | null
+  /** The customer chose somebody shown as "Woman": given to anybody else only after asking (missing from an older backend). */
+  choseWoman?: boolean
 }
 
 export interface HoursBlock {
@@ -704,6 +716,30 @@ export interface BarberColumn {
   name: string
   hours: HoursBlock[]
   appointments: Appointment[]
+  /** Customers see "Woman" under this name now (missing from an older backend) */
+  woman?: boolean
+}
+
+export type CantFindAnswer = 'COMING_OUT' | 'WILL_CALL'
+
+/** "I can't find the salon", sent by a customer for a booking today (backend CantFindViews.CantFindCard). */
+export interface CantFindCard {
+  appointmentId: string
+  customerName: string
+  /** For the owner and helpers only */
+  customerPhone: string | null
+  services: string[]
+  startsAt: string
+  keptUntil: string
+  /** The latest time it was sent */
+  sentAt: string
+  /** NOBODY_ANSWERED: the kept time is over; stays for the rest of the day */
+  state: 'WAITING' | CantFindAnswer | 'NOBODY_ANSWERED'
+  /** Null: nobody, or somebody without a name */
+  answeredBy: string | null
+  answeredByMe: boolean
+  canCall: boolean
+  countsAsMissed: boolean
 }
 
 export interface DayView {
@@ -723,6 +759,8 @@ export interface DayView {
   changed?: Appointment[] | null
   /** A delta's ids no longer on this board (moved to another day or barber, a removed block): drop them if shown. */
   removed?: string[] | null
+  /** Customers who can't find the salon, the first sent first; always the whole list. Null: as in the answer before. Missing: an older backend. */
+  cantFind?: CantFindCard[] | null
 }
 
 export interface HistoryView {

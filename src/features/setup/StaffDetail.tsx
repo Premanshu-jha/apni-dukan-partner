@@ -1,21 +1,24 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
-import { setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { salonKeys, setupApi, useSalonHours, useServices, useStaff, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
+import { refreshLeave } from '../../api/roster'
+import { pageKey } from '../../api/salonPage'
 import { salonShifts } from '../../lib/salonHours'
 import { fileApi, shopKeys, useShop, useShopInvites } from '../../api/shop'
 import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
-import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
+import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { TellThem } from '../team/TellThem'
 import { WalkInAtInvite } from '../team/WalkInAtInvite'
 import { can } from '../../lib/roles'
+import { AskedHere } from '../help/HowTo'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
 import { useWholeWords } from './useWholeWords'
@@ -43,7 +46,8 @@ export function StaffDetail() {
   // A name, phone, services or hours changed and not saved: Back and Help ask first
   const [unsaved, report] = useUnsavedParts()
   if (staff.isPending) return <Loading />
-  if (staff.isError) return <ErrorState message={messageOf(staff.error)} onRetry={() => staff.refetch()} />
+  // Only without any list: one that can't be read again (no internet right after a save) never takes the page, and what was typed, away
+  if (!staff.data) return <ErrorState message={messageOf(staff.error)} onRetry={() => staff.refetch()} />
   const s = staff.data.find((x) => x.id === id)
   if (!s) {
     return (
@@ -64,20 +68,36 @@ export function StaffDetail() {
         <BestAt s={s} edit={shop.myRole === 'OWNER'} />
         <Hours s={s} edit={edit} onDirty={report} />
         {shop.myRole === 'OWNER' && <RemoveBarber s={s} />}
+        <AskedHere ids={['replaceStaff']} />
       </Fragment>
     </Page>
   )
 }
 
+/**
+ * 404 NO_SHOP: whoever sent it isn't in the salon any more (it was handed over a moment ago). The shop is read again, and the gate
+ * takes them where everybody without a salon goes.
+ */
+function useLeftSalon() {
+  const qc = useQueryClient()
+  return (e: unknown) => {
+    if (isApiError(e, 'NO_SHOP')) void qc.invalidateQueries({ queryKey: ['shop'] })
+  }
+}
+
 function useSaver() {
   const t = useT()
+  const leftSalon = useLeftSalon()
   const after = useAfterChange()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The last change got no answer (no internet): the same again may well work */
+  const [noAnswer, setNoAnswer] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
-  async function run(call: () => Promise<unknown>, message = t('setup.saved')) {
+  /** `refused`: this change's own words for a refusal, if it has any; false: nothing to say, the change goes on by itself. */
+  async function run(call: () => Promise<unknown>, message = t('setup.saved'), refused?: (e: unknown) => string | false | null) {
     setBusy(true)
     setError(null)
     setSaved(null)
@@ -86,9 +106,10 @@ function useSaver() {
       await call()
       setSaved(message)
     } catch (e) {
-      setError(
-        isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e),
-      )
+      leftSalon(e)
+      setNoAnswer(isApiError(e, 'NETWORK'))
+      const own = refused?.(e) ?? null
+      setError(own === false ? null : (own ?? (isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))))
       if (isApiError(e, 'BOOKINGS_IN_THE_WAY')) {
         const list = e.details.appointments
         setInTheWay(Array.isArray(list) ? (list as InTheWay[]) : [])
@@ -98,7 +119,7 @@ function useSaver() {
       await after()
     }
   }
-  return { busy, error, saved, inTheWay, run }
+  return { busy, error, noAnswer, saved, inTheWay, run }
 }
 
 /** The bookings a change would strand, each a link that opens it on its day's board (to give to another barber or cancel). */
@@ -130,6 +151,7 @@ function RemoveBarber({ s }: { s: Staff }) {
   const t = useT()
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const leftSalon = useLeftSalon()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -141,6 +163,7 @@ function RemoveBarber({ s }: { s: Staff }) {
       navigate('/setup/staff', { replace: true })
       await refreshSalonWork(qc, SETUP_KEYS)
     } catch (e) {
+      leftSalon(e)
       setError(explain(e))
       setBusy(false)
     }
@@ -177,14 +200,88 @@ type OnDirty = (part: string, dirty: boolean) => void
 function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirty }) {
   const t = useT()
   const [name, setName] = useState(s.name)
-  const { busy, error, saved, run } = useSaver()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const { busy, error, noAnswer, saved, run } = useSaver()
+  /** What the error below is about: the name, or "Working here" */
+  const [triedName, setTriedName] = useState(false)
   const changed = name.trim() !== s.name
+  const [asking, setAsking] = useState(false)
+  /** The name customers don't see "Woman" under any more */
+  const [ended, setEnded] = useState<string | null>(null)
+  /** Somebody else has this profile now: they need an invitation of their own to sign in */
+  const [toInvite, setToInvite] = useState<string | null>(null)
+  const said = useRef<HTMLDivElement>(null)
+  const [answered, setAnswered] = useState(false)
+  // After the question the button is gone: what came of it has the focus
+  useEffect(() => {
+    if (!answered || busy) return
+    setAnswered(false)
+    said.current?.focus()
+  }, [answered, busy])
+  const typed = name.trim().replace(/\s+/g, ' ')
+  // Only spaces, small and capital letters: the same person, whoever it is (as the server compares them)
+  const letters = (n: string) => n.replace(/[\s\p{Z}]+/gu, '').toLowerCase()
+  const another = letters(typed) !== letters(s.name)
+  const myPhone = useSession((x) => x.user?.phone ?? null)
+  const own = myPhone !== null && s.loginPhone === myPhone
+  const saveName = async (samePerson?: boolean) => {
+    setEnded(null)
+    setToInvite(null)
+    setTriedName(true)
+    // The question became due since this screen was read (a booking by name came in): nothing was saved, and it is asked now.
+    // Only for a save without an answer, so it can't go round
+    const due = (e: unknown) => samePerson === undefined && isApiError(e, 'SAME_PERSON_NEEDED')
+    let ask = false
+    await run(
+      async () => {
+        const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) }).catch(async (e: unknown) => {
+          if (due(e)) {
+            // What the question says of this profile has to be as it is now: when that can't be read, its error is said and nothing asked
+            await qc.cancelQueries({ queryKey: salonKeys.staff })
+            qc.setQueryData(salonKeys.staff, await setupApi.staff())
+          }
+          throw e
+        })
+        if (now.womanTickEnded) setEnded(now.name)
+        if (samePerson === false) {
+          if (!now.loginPhone && !now.invitedPhone) setToInvite(now.name)
+          // The sign-in or the invitation of the one before is gone: also from Team and the waiting invitations
+          void qc.invalidateQueries({ queryKey: shopKeys.invites })
+          refreshLeave(qc)   // and a leave request of theirs that waited
+        }
+        void qc.invalidateQueries({ queryKey: pageKey })
+      },
+      undefined,
+      (e) => {
+        if (due(e)) {
+          ask = true
+          return false
+        }
+        // A hand-over at the same moment
+        return isApiError(e, 'SHOP_OWNER') ? t('setup.ownerNow', { name: s.name }) : null
+      },
+    )
+    if (ask) setAsking(true)
+    return ask
+  }
+  const answer = async (samePerson: boolean) => {
+    setAsking(false)
+    await saveName(samePerson)
+    setAnswered(true)
+  }
+  const save = () => (s.askSamePerson && another ? setAsking(true) : void saveName())
+  /** "Try again" goes with its error: what comes of it has the focus, as after the question */
+  const again = async () => {
+    if (s.askSamePerson && another) return setAsking(true)
+    if (!(await saveName())) setAnswered(true)
+  }
   useReportUnsaved(onDirty, 'name', edit && changed)
   return (
     <Card className="flex flex-col gap-3">
       <Field id="staff-edit-name" label={t('setup.barberName')} value={name} maxLength={60} disabled={!edit} onChange={(e) => setName(e.target.value)} />
       {edit && changed && (
-        <Button busy={busy} disabled={name.trim().length < 2} onClick={() => run(() => setupApi.updateStaff(s.id, s.version, { name: name.trim() }))}>
+        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={save}>
           {t('setup.saveName')}
         </Button>
       )}
@@ -197,12 +294,76 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           label={t('setup.workingHere')}
           checked={s.active}
           disabled={!edit || busy}
-          onChange={(on) => run(() => setupApi.updateStaff(s.id, s.version, { active: on }))}
+          onChange={(on) => { setEnded(null); setToInvite(null); setTriedName(false); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
         />
       </div>
-      {error && <ErrorBanner message={error} />}
-      {saved && !error && <Banner tone="good">{saved}</Banner>}
+      <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
+        {error && <ErrorBanner message={error} onRetry={noAnswer && triedName && changed && !busy ? () => void again() : undefined} />}
+        {saved && !error && <Banner tone="good">{saved}</Banner>}
+        {ended && !error && (
+          <>
+            <Note tone="warn" icon="warn">
+              {t('setup.womanEnded', { name: ended })}
+            </Note>
+            <Button variant="secondary" className="font-semibold" onClick={() => navigate('/setup/page/good-to-know', { state: { from: `/setup/staff/${s.id}` } })}>
+              {t('page.womenStaff')}
+            </Button>
+          </>
+        )}
+        {toInvite && !error && !s.loginPhone && !s.invitedPhone && (
+          <Button variant="secondary" className="font-semibold" onClick={() => document.getElementById('staff-phone')?.focus()}>
+            {t('setup.inviteNew', { name: toInvite })}
+          </Button>
+        )}
+      </div>
+      {asking && <SamePerson s={s} own={own} name={typed} onAnswer={(same) => void answer(same)} onClose={() => setAsking(false)} />}
     </Card>
+  )
+}
+
+/**
+ * Another name where the server says it matters who it is (`askSamePerson`, or 409 SAME_PERSON_NEEDED): corrected, or another
+ * person? Asked before it is saved, with nothing chosen beforehand. Closed without an answer nothing is saved, and the name stays typed.
+ * Under "Somebody else" stands everything that then happens, for this profile: a man's never speaks of "Woman", and the sign-in only
+ * when there is one. That it can't be undone stands right over the button: whatever the text size, whoever can tap it has it in sight.
+ */
+function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolean; name: string; onAnswer: (same: boolean) => void; onClose: () => void }) {
+  const t = useT()
+  const before = s.name
+  const happens = [
+    t('setup.sameNoTold', { name: before }),
+    s.woman && t('setup.sameNoWoman'),
+    t('setup.sameNoFace', { name: before, bestAt: t('barber.bestAt') }),
+    own ? t('setup.sameNoOwn') : s.loginPhone && t('setup.sameNoSignIn', { name: before, phone: formatPhone(s.loginPhone) }),
+    s.invitedPhone && t('setup.sameNoInvite', { phone: formatPhone(s.invitedPhone) }),
+  ].filter((x): x is string => Boolean(x))
+  return (
+    <Sheet open title={t('setup.sameTitle')} onClose={onClose} help={false}>
+      <div className="flex flex-col gap-3">
+        <p className="-mt-2 text-lg leading-snug font-semibold break-words">
+          {before} → {name}
+        </p>
+        <Button variant="secondary" className="font-semibold" onClick={() => onAnswer(true)}>
+          {t('setup.sameYes')}
+        </Button>
+        <div className="flex flex-col gap-2 rounded-2xl border border-edge p-3 leading-snug">
+          <p id="same-undo" className="flex items-center gap-2 font-semibold">
+            <span className="shrink-0 text-warn">
+              <LineIcon name="warn" size={20} />
+            </span>
+            <span className="min-w-0 break-words">{t('setup.sameNoUndo')}</span>
+          </p>
+          <Button variant="secondary" className="font-semibold" aria-describedby="same-undo same-no" onClick={() => onAnswer(false)}>
+            {t('setup.sameNo')}
+          </Button>
+          <ul id="same-no" className="ml-5 flex list-disc flex-col gap-1 break-words text-muted">
+            {happens.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Sheet>
   )
 }
 
@@ -330,8 +491,9 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
             <Field id="staff-phone" label={t('setup.hisMobile')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={checkNumber} />
             <WalkInAtInvite name={s.name} checked={walkIns} onChange={setWalkIns} />
             <Button
+              variant="secondary"
               busy={busy}
-              disabled={!normalized}
+              missing={normalized ? null : 'staff-phone'}
               onClick={() =>
                 invite(() => setupApi.linkLogin(s.id, normalized!, walkIns), t('setup.invitationSent', { name: s.name }))
               }
@@ -367,7 +529,7 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
         <ul className="flex flex-col gap-1">
           {list.map((v) => (
             <li key={v.id}>
-              <label className="flex min-h-11 items-center gap-3">
+              <label className="flex min-h-12 items-center gap-3">
                 <input
                   type="checkbox"
                   className="tick"
@@ -626,7 +788,7 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                     {/* Under the times, inside the card: the time boxes keep their whole width ("10:00 AM" in full) */}
                     <div className="flex items-center justify-between gap-2">
                       {/* A time box can't say 24:00, so midnight is its own choice */}
-                      <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
+                      <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
                         <input
                           type="checkbox"
                           className="tick"
@@ -635,8 +797,8 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
                         />
                         {t('setup.tillMidnight')}
                       </label>
-                      <Button variant="ghost" className="min-h-11 w-11 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
-                        ✕
+                      <Button variant="ghost" className="min-h-12 w-12 shrink-0 px-0!" aria-label={t('setup.removeShift', { day: weekdayName(d) })} onClick={() => setWeek({ ...week, [d]: week[d].filter((_, j) => j !== i) })}>
+                        <LineIcon name="x" size={20} />
                       </Button>
                     </div>
                   </>
@@ -650,9 +812,13 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           </li>
         ))}
       </ul>
-      {edit && changed && problem && <Banner tone="warn">{problem}</Banner>}
+      {edit && changed && problem && (
+        <div id="staff-hours-problem" tabIndex={-1} className="rounded-xl">
+          <Banner tone="warn">{problem}</Banner>
+        </div>
+      )}
       {edit && changed && (
-        <Button busy={busy} disabled={Boolean(problem)} onClick={() => run(() => setupApi.setStaffHours(s.id, s.version, fromWeek(week)))}>
+        <Button busy={busy} missing={problem ? 'staff-hours-problem' : null} onClick={() => run(() => setupApi.setStaffHours(s.id, s.version, fromWeek(week)))}>
           {t('setup.saveBarberHours')}
         </Button>
       )}

@@ -1,7 +1,7 @@
 {
   "whatToFix": "क्या ठीक करना है:",
   "noteFromTeam": "टीम का नोट",
-  "fixLink": "ठीक करें ›",
+  "fixLink": "ठीक करें",
   "fixAria": "ठीक करें: {reason}",
   "reasonSHOP_FRONT_PHOTO": "सैलून के सामने की फ़ोटो नहीं है या साफ़ नहीं है",
   "reasonBOARD_NOT_VISIBLE": "फ़ोटो में सैलून का नाम वाला बोर्ड नहीं दिख रहा",

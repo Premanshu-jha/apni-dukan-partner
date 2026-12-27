@@ -9,8 +9,17 @@
   "noneTitle": "No ratings yet",
   "noneBody": "Customers can rate a visit after an online booking ends. They get a message asking them to.",
   "showMore": "Show more",
-  "count": { "one": "{count} rating", "other": "{count} ratings" },
-  "countNew": { "one": "{count} rating · customers see \"New\" until you have 5", "other": "{count} ratings · customers see \"New\" until you have 5" },
+  "count": {
+    "one": "{count} rating",
+    "other": "{count} ratings"
+  },
+  "countNew": {
+    "one": "{count} rating · customers see \"New\" until you have 5",
+    "other": "{count} ratings · customers see \"New\" until you have 5"
+  },
   "customer": "Customer",
-  "visit": "Visit: {when}"
+  "visit": "Visit: {when}",
+  "notRight": "Is this comment not right?",
+  "tellChat": "Tell us in a chat.",
+  "aboutComment": "A comment on my salon is not right. Booking {no}, {stars} stars."
 }

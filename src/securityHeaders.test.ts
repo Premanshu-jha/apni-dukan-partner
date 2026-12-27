@@ -42,3 +42,24 @@ describe('the security headers and R2', () => {
     )
   })
 })
+
+describe('the security headers and the map', () => {
+  it('without a map key nothing of Google Maps is allowed, and no map tiles of anybody', () => {
+    const csp = securityHeaders({ VITE_API_URL: 'https://api.example.com' })['Content-Security-Policy']
+    expect(csp).not.toMatch(/google|gstatic|openstreetmap/)
+    expect(directive(csp, 'worker-src')).toBe("worker-src 'self'")
+  })
+
+  it("with one: the customer app's list, one script host, still no inline or evaluated scripts; the key isn't in the policy", () => {
+    const csp = securityHeaders({ VITE_API_URL: 'https://api.example.com', VITE_GOOGLE_MAPS_KEY: 'the-key' })['Content-Security-Policy']
+    const hosts = 'https://*.googleapis.com https://*.gstatic.com https://*.google.com'
+    expect(directive(csp, 'script-src')).toBe("script-src 'self' https://checkout.razorpay.com https://maps.googleapis.com")
+    expect(directive(csp, 'connect-src').endsWith(hosts)).toBe(true)
+    expect(directive(csp, 'img-src').endsWith(`${hosts} https://*.googleusercontent.com`)).toBe(true)
+    expect(directive(csp, 'frame-src')).toBe('frame-src https://api.razorpay.com https://checkout.razorpay.com https://*.google.com')
+    expect(directive(csp, 'style-src')).toBe("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com")
+    expect(directive(csp, 'font-src')).toBe("font-src 'self' https://fonts.gstatic.com")
+    expect(directive(csp, 'worker-src')).toBe("worker-src 'self' blob:")
+    expect(csp).not.toMatch(/unsafe-eval|the-key/)
+  })
+})

@@ -52,10 +52,12 @@ test('the owner finds Customers in the Salon tab, filters and searches, opens on
   const rows = page.getByRole('main').getByRole('listitem')
   await expect(rows.nth(0)).toContainText('Share your salon')
   await expect(rows.nth(1)).toContainText('My own card')
-  await expect(rows.nth(2)).toContainText('CustomersWho visits your salon, and when they last came')
-  await rows.nth(2).getByRole('link').click()
+  // Under its own heading, "Your customers", after what brings customers in
+  const customers = page.getByRole('region', { name: 'Your customers' }).getByRole('listitem').first()
+  await expect(customers).toContainText('CustomersWho visits your salon, and when they last came')
+  await customers.getByRole('link').click()
 
-  await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Customers' })).toBeVisible()
   await expect(page.getByText('5 customers', { exact: true })).toBeVisible()
   await expect(page.locator('p[aria-live="polite"]')).toHaveText('5 customers shown')
   const list = page.getByRole('region', { name: 'Customers' })
@@ -249,7 +251,7 @@ test('a busy server (503 SERVICE_BUSY with Retry-After) once: the app waits, tri
   expect(tries).toHaveLength(2)
   // It waited as Retry-After said (2 s) before trying again
   expect(tries[1] - tries[0]).toBeGreaterThanOrEqual(1900)
-  await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Customers' })).toBeVisible()
   // Still signed in (a 503 never ends the session)
   expect(await page.evaluate(() => localStorage.getItem('adp.session'))).not.toBeNull()
 })
@@ -298,7 +300,7 @@ test('a barber is turned away from Customers', async ({ page, context, api }) =>
   await atSalon(page, context, api, 'BARBER')
   sample(api)
   await page.goto('/salon/customers')
-  await expect(page.getByRole('heading', { name: 'Customers' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Customers' })).toHaveCount(0)
   expect(api.calls.filter((c) => c.path.startsWith('/api/v1/salon/customers'))).toHaveLength(0)
 })
 

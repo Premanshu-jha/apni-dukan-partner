@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { authApi } from '../../api/auth'
 import { messageOf } from '../../api/errors'
 import { CodeInput } from '../../components/CodeInput'
 import { Turnstile } from '../../components/Turnstile'
 import { TURNSTILE_SITE_KEY } from '../../lib/config'
-import { Banner, Button, Page } from '../../components/ui'
-import { ContactUs } from '../../components/ContactUs'
+import { Banner, Button, Page, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { formatPhone } from '../../lib/phone'
 import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
@@ -95,16 +94,18 @@ export function CodeStep() {
       />
       {error && <Banner tone="bad">{error}</Banner>}
       {notice && <Banner tone="good">{notice}</Banner>}
-      <Button busy={busy} disabled={code.length !== 6} onClick={() => verify(code)}>
-        {t('auth.verify')}
-      </Button>
+      {/* No button to check it: the sixth digit does. A check that didn't get through (offline): the same code again */}
+      {busy && <Spinner label={t('auth.verify')} />}
+      {!busy && error && code.length === 6 && (
+        <Button onClick={() => void verify(code)}>{t('common.retry')}</Button>
+      )}
       <div className="flex flex-col items-center gap-3">
         {wait > 0 ? (
           <p className="text-sm text-muted">{t('auth.codeNewIn', { seconds: wait })}</p>
         ) : (
           <>
             <Turnstile onToken={setCaptcha} resetKey={resetKey} />
-            <Button variant="ghost" onClick={resend} busy={sending} disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !captcha)}>
+            <Button variant="secondary" className="w-full" onClick={resend} busy={sending} disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !captcha)}>
               {t('auth.codeSendNew')}
             </Button>
           </>
@@ -114,9 +115,14 @@ export function CodeStep() {
         </button>
       </div>
       {/* The commonest sign-in problem: what to try, then a person to talk to (no sign-in needed) */}
-      <div className="flex flex-col gap-3 border-t border-line pt-4">
-        <p className="text-sm text-muted">{t('auth.noSmsHelp')}</p>
-        <ContactUs screen={t('auth.codeTitle')} />
+      <div className="mt-2 flex flex-col gap-1 border-t border-line pt-4 text-[0.9375rem] text-muted">
+        <p className="leading-snug">{t('help.noSms')}</p>
+        <p>
+          {t('help.stillNothing')}{' '}
+          <Link to="/contact" className="inline-flex min-h-12 items-center px-1 font-semibold text-link underline underline-offset-4">
+            {t('help.contactUs')}
+          </Link>
+        </p>
       </div>
     </Page>
   )
