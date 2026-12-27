@@ -65,5 +65,7 @@
   },
   "loyaltyNoNumber": "వాక్-ఇన్‌లు నంబర్ ఇస్తేనే లాయల్టీకి లెక్కలోకి వస్తాయి.",
   "birthdaySaved": "పుట్టినరోజు సేవ్ అయింది.",
-  "birthdayRemoved": "పుట్టినరోజు తీసేశాం."
+  "birthdayRemoved": "పుట్టినరోజు తీసేశాం.",
+  "loyaltyDueUntil": "తర్వాతి విజిట్‌కు {percent}% డిస్కౌంట్, {day} వరకు",
+  "loyaltyDueBook": "{day} లోపు యాప్‌లో బుక్ చేస్తే {percent}% డిస్కౌంట్"
 }

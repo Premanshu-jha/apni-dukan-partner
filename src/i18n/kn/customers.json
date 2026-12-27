@@ -65,5 +65,7 @@
   },
   "loyaltyNoNumber": "ವಾಕ್-ಇನ್‌ಗಳು ನಂಬರ್ ಕೊಟ್ಟರೆ ಮಾತ್ರ ಲಾಯಲ್ಟಿಗೆ ಎಣಿಕೆಯಾಗುತ್ತವೆ.",
   "birthdaySaved": "ಹುಟ್ಟುಹಬ್ಬ ಸೇವ್ ಆಗಿದೆ.",
-  "birthdayRemoved": "ಹುಟ್ಟುಹಬ್ಬ ತೆಗೆದುಹಾಕಲಾಗಿದೆ."
+  "birthdayRemoved": "ಹುಟ್ಟುಹಬ್ಬ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
+  "loyaltyDueUntil": "ಮುಂದಿನ ಭೇಟಿಗೆ {percent}% ಕಡಿಮೆ, {day} ವರೆಗೆ",
+  "loyaltyDueBook": "{day} ರೊಳಗೆ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿದರೆ {percent}% ಕಡಿಮೆ"
 }

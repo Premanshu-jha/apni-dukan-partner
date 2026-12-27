@@ -65,5 +65,7 @@
   },
   "loyaltyNoNumber": "वॉक-इन सिर्फ़ नंबर के साथ लॉयल्टी में गिने जाते हैं।",
   "birthdaySaved": "जन्मदिन सेव हो गया।",
-  "birthdayRemoved": "जन्मदिन हटा दिया।"
+  "birthdayRemoved": "जन्मदिन हटा दिया।",
+  "loyaltyDueUntil": "अगली विज़िट पर {percent}% छूट, {day} तक",
+  "loyaltyDueBook": "{day} तक ऐप में बुक करें तो {percent}% छूट"
 }

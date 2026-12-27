@@ -126,7 +126,7 @@
   "whenApprovedA": "A person looks at your photos and video. We can't promise a time; you get a notification here when it's done. Your {days} free days start only then.",
   "whenApprovedAgainA": "A person looks at your photos and video. We can't promise a time; you get a notification here when it's done.",
   "whyHalfQ": "Why did a customer pay half, or less than my price?",
-  "whyHalfA": "It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. After that, rewards already earned count for 30 more days.",
+  "whyHalfA": "It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. You can switch it off there. When it is off, or {pro} or the trial has ended, rewards already earned are good for 30 more days.",
   "whyHalfLaterA": "It was your loyalty reward or your own offer. {after}",
   "replaceStaffQ": "Someone left and a new person came: what do I do?",
   "replaceStaffA": "{salon} tab › “{barbers}”: tap the name of the one who left, then “{remove}”. Then tap “{add}” for the new person. Coming bookings must first be given to someone else or cancelled.",
@@ -139,5 +139,7 @@
   "notPayingQ": "What if I don't pay when the free days are over?",
   "notPayingA": "You have 3 more days to pay. After that, customers can't find your salon and it takes no new online bookings until you pay. Bookings already made and your data stay.",
   "mustProQ": "Must I pay for Clozest Pro?",
-  "mustProA": "No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings."
+  "mustProA": "No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings.",
+  "byPhoneQ": "Somebody phoned for a time. How do I write it down?",
+  "byPhoneA": "On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller anything. To give the time back, tap the card on that day, then “{off}”."
 }

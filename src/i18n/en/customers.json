@@ -65,5 +65,7 @@
   },
   "loyaltyNoNumber": "Walk-ins count for loyalty only with their number.",
   "birthdaySaved": "Birthday saved.",
-  "birthdayRemoved": "Birthday removed."
+  "birthdayRemoved": "Birthday removed.",
+  "loyaltyDueUntil": "Next visit is {percent}% off, until {day}",
+  "loyaltyDueBook": "{percent}% off if they book in the app by {day}"
 }

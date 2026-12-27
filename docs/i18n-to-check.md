@@ -7,6 +7,57 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
+Written for the loyalty switch and "Booked by phone" (27 December), in all five languages. `loyalty.terms` has the three sentences of the customer app's
+`salon.rewardTerms`, copied by script from what she corrected there (ta and kn: "while it is taking bookings", never "until"): only their fit in this text is
+new. Changed, not new: `day.addWalkInSub`, `plans.fLoyaltyHow`, `howto.whyHalfA`. After `{day}` stands a no-break space, as she asked. `day.phoneAnyone` is a
+button: whoever is free gets the time.
+
+| Key | English |
+|---|---|
+| `loyalty.rowOff` | Off |
+| `loyalty.switchOff` | Switch loyalty off |
+| `loyalty.offAsk` | Switch loyalty off? |
+| `loyalty.offWhat` | From now on, visits don't count and nobody earns a new reward. If a customer has already earned one, you still give it until {day}. Bookings already made with a reward keep their price. |
+| `loyalty.offTold` | We tell customers with a reward in the app once, if they haven't stopped your messages. Others hear it from you. |
+| `loyalty.offYes` | Switch off |
+| `loyalty.offNo` | Keep it on |
+| `loyalty.offTitle` | Loyalty is off |
+| `loyalty.offUntil` | Rewards already earned are good until {day}. |
+| `loyalty.offOver` | Rewards that ended don't come back. |
+| `loyalty.onAgain` | When you switch it on, visits counted before go on. Visits while it was off don't count. |
+| `loyalty.switchOn` | Switch loyalty on |
+| `error.LOYALTY_OFF` | Loyalty is switched off now, so nothing was saved. Switch it on first. |
+| `customers.loyaltyDueUntil` | Next visit is {percent}% off, until {day} |
+| `customers.loyaltyDueBook` | {percent}% off if they book in the app by {day} |
+| `day.walkInRewardKeptUntil` | Today's price is already lower than with the reward, so the reward stays. It is good until {day}. |
+| `day.addWalkInSub` | Door or phone |
+| `day.kindPhone` | By phone |
+| `day.whereCustomer` | Where is the customer? |
+| `day.atDoor` | At the door |
+| `day.onPhone` | On the phone |
+| `day.phoneIntro` | For somebody who calls. We don't send them anything: tell them the day and time yourself. |
+| `day.phoneDay` | Which day? |
+| `day.phoneTime` | Which time? |
+| `day.phoneAnyone` | Anyone free |
+| `day.phoneOtherTime` | Another time |
+| `day.phoneMorning` | Morning |
+| `day.phoneAfternoon` | Afternoon |
+| `day.phoneEvening` | Evening |
+| `day.phoneNoTime` | No free time that day. Try another day. |
+| `day.phoneGone` | {time} with {name} isn't free any more. Pick another time. |
+| `day.phoneGoneOther` | {time} with {name} isn't free any more. {other} is free then. |
+| `day.phoneNameLabel` | Their name |
+| `day.phoneNumberHint` | Only if you want to call them. |
+| `day.phonePriceChanged` | The price at that time changed just now: it's {price}. Tap the button again. |
+| `day.phoneKept` | Kept {time} with {name}. We don't send the customer anything: tell them the day and time. |
+| `day.takeOff` | Take it off, free the time |
+| `day.doneTakenOff` | Taken off. The time is free again. Nobody was told. |
+| `day.confirmNoShowPhone` | They didn't come. Their time is freed. It doesn't count against them. |
+| `plans.fLoyaltyHow` | A reward every 6th visit, 50% off to start. You can change it or switch it off. Rewards already earned stay good for 30 days after it ends. |
+| `howto.byPhoneQ` | Somebody phoned for a time. How do I write it down? |
+| `howto.byPhoneA` | On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller anything. To give the time back, tap the card on that day, then “{off}”. |
+| `howto.whyHalfA` | It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. You can switch it off there. When it is off, or {pro} or the trial has ended, rewards already earned are good for 30 more days. |
+
 Written for the next round (27 December), in all five languages. `error.CONSENT_NEEDED` is an old key with new words: it is read only after somebody agreed.
 
 | Key | English |
