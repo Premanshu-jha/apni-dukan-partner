@@ -16,7 +16,8 @@ import { goBack } from '../../lib/nav'
 /**
  * Delete account, for helpers, barbers and anyone without a shop (e.g. after closing theirs): a code by SMS to their own phone, then delete. The backend refuses an
  * owner (409 SHOP_OWNER: close or hand over the shop first), a booking of theirs starting within the hour or in
- * progress (409 BOOKING_SOON), a booking pause from no-shows (409 BOOKING_BLOCKED); its message is shown as it is.
+ * progress (409 BOOKING_SOON); its message is shown as it is. (A server from before the next round also while their online booking is
+ * paused: 409 BOOKING_BLOCKED.)
  */
 export function DeleteAccount() {
   const t = useT()

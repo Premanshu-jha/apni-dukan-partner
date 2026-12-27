@@ -193,7 +193,7 @@ describe('public pages', () => {
     at('/privacy', <Privacy />)
     expect(screen.getByText(/Everyone can see the number the owner chose for customers, before they book\..*Customers never see the owner's email or documents/)).toBeInTheDocument()
     expect(screen.getByText(/Your salon also has a page on clozest\.in/)).toBeInTheDocument()
-    // Deleting the account can have to wait (the server's BOOKING_SOON, BOOKING_BLOCKED): no "at any time"
+    // Deleting the account can have to wait (the server's BOOKING_SOON): no "at any time"
     expect(screen.getByText('See and correct your details in the app, and delete your account (an owner closes or hands over the salon first). If you also book as a customer, and a booking starts within the hour or is going on, you can do it after that.')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/at any time by deleting|delete your account at any time/)
     expect(screen.getByText('While your account and salon are open, unless this page names a shorter time.')).toBeInTheDocument()
