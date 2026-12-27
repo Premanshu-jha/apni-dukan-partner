@@ -32,5 +32,5 @@ test('Privacy and Terms: chat files and emails are kept as said, the check of ca
   await expect(page.getByText(/Anthropic, a company in the USA, for an automatic check of the pictures and words/)).toBeVisible()
   await page.goto('/terms')
   await expect(page.getByText(/Tick the WhatsApp box only when the customer has said yes/)).toBeVisible()
-  await expect(page.getByText(/add your own words, pictures and one social media link.*They are your\s+responsibility/)).toBeVisible()
+  await expect(page.getByText(/add your own words and pictures to come-back reminders.*They are your\s+responsibility/)).toBeVisible()
 })
