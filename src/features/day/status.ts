@@ -47,6 +47,9 @@ export function statusTextOr(status: string): string {
   return key ? t(key) : status
 }
 
+/** What is sent when one booked by phone is taken off, as the server asks: a mark, not words to show. */
+export const TAKEN_OFF = 'Taken off'
+
 export type Tone = 'brand' | 'good' | 'warn' | 'bad' | 'muted'
 
 export function statusTone(a: Appointment): Tone {
@@ -58,10 +61,10 @@ export function statusTone(a: Appointment): Tone {
   return 'muted'
 }
 
-/** "Booking", "Walk-in", "Break", "Leave", "Closed". */
+/** "Booking", "Walk-in", "Booked by phone", "Break", "Leave", "Closed". */
 export function kindText(a: Appointment): string {
   if (a.kind === 'BOOKING') return t('day.kindBooking')
-  if (a.kind === 'WALK_IN') return t('day.kindWalkIn')
+  if (a.kind === 'WALK_IN') return t(a.byPhone ? 'day.kindPhone' : 'day.kindWalkIn')
   if (a.blockType === 'BREAK') return t('day.kindBreak')
   if (a.blockType === 'LEAVE') return t('day.kindLeave')
   return t('day.kindClosed')
@@ -70,7 +73,7 @@ export function kindText(a: Appointment): string {
 /** Who the appointment is for: the customer's name, the walk-in's name, or a plain word. */
 export function whoText(a: Appointment): string {
   if (a.kind === 'BOOKING') return a.customerName || t('day.customer')
-  if (a.kind === 'WALK_IN') return a.guestName || t('day.walkInCustomer')
+  if (a.kind === 'WALK_IN') return a.guestName || t(a.byPhone ? 'day.customer' : 'day.walkInCustomer')
   return kindText(a)
 }
 

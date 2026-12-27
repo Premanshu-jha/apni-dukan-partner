@@ -140,6 +140,7 @@ export function Today() {
   const suspended = shop.status === 'SUSPENDED'
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
+  const [phoneKept] = useState(() => (location.state as { phoneKept?: { time: string; name: string } } | null)?.phoneKept)
   const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
@@ -415,6 +416,11 @@ export function Today() {
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
+      {phoneKept && (
+        <Banner tone="good">
+          <p>{t('day.phoneKept', { time: phoneKept.time, name: phoneKept.name })}</p>
+        </Banner>
+      )}
       {kept && (
         <Banner tone="good">
           <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
@@ -703,7 +709,14 @@ export const AppointmentCard = memo(function AppointmentCard({
             <span className="flex items-start gap-2">
               {a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
               <span className="line-clamp-2 min-w-0 text-sm break-words text-muted">
-                {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+                {a.byPhone ? (
+                  <>
+                    <span className="mr-1 inline-block align-[-0.15em] text-link">
+                      <LineIcon name="phone" size={15} />
+                    </span>
+                    <span className="font-semibold text-ink">{t('day.kindPhone')}</span> · {servicesText(a)}
+                  </>
+                ) : a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
               </span>
             </span>
             <PriceLine total={total} className="text-sm" />

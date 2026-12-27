@@ -1,0 +1,234 @@
+import type { BrowserContext, Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import type { MockApi, Role } from './mockApi'
+import { atSalon, expect, signedIn, test } from './helpers'
+
+/** "Booked by phone": somebody calls, and the salon writes the time down. Now is Wednesday 23 December 2026, 11 AM. */
+const HOURS = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '10:00', end: '20:00' }))
+const at = (hhmm: string, day = '2026-12-26') => new Date(`${day}T${hhmm}:00+05:30`).toISOString()
+const text = (lang: string, key: string) => {
+  const [area, name] = key.split('.')
+  return (JSON.parse(readFileSync(`src/i18n/${lang}/${area}.json`, 'utf8')) as Record<string, string>)[name]
+}
+const added = (api: MockApi) => api.appointments.filter((a) => a.byPhone === true)
+
+async function calls(page: Page, context: BrowserContext, api: MockApi, role: Role = 'OWNER') {
+  for (const s of api.staff) s.hours = HOURS
+  await signedIn(context, api)
+  api.approvedSalon(role)
+  api.walkIns = true
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: /^\+ Walk-in/ }).click()
+  await page.getByRole('button', { name: 'On the phone' }).click()
+}
+const day = (page: Page, name: string) => page.getByRole('region', { name: 'Which day?' }).getByRole('button', { name })
+const time = (page: Page, name: string) => page.getByRole('region', { name: 'Which time?' }).getByRole('button', { name, exact: true })
+const who = (page: Page, name: string) => page.getByRole('region', { name: 'Who does it' }).getByRole('button', { name })
+
+test('service, day, time, name: kept on its day, by phone, and nothing but that is sent', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await expect(page.getByText("We don't send them anything: tell them the day and time yourself.")).toBeVisible()
+  await page.getByLabel(/Haircut/).check()
+  // Today first, from now on; nobody has to be picked
+  await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
+  await expect(who(page, 'Anyone free')).toHaveAttribute('aria-pressed', 'true')
+  await expect(time(page, '10:45 AM')).toHaveCount(0)
+  await expect(time(page, '11:15 AM')).toBeVisible()
+  await day(page, 'Sat 26 Dec').click()
+  await time(page, '5:00 PM').click()
+  // The other times fold away, and the name is next
+  await expect(page.getByLabel('Their name')).toBeFocused()
+  await expect(time(page, '5:15 PM')).toHaveCount(0)
+  // No WhatsApp question, no "their number counts": nobody on the phone sees a tick
+  await page.getByLabel("Customer's mobile number (optional)").fill('98480 12345')
+  await expect(page.getByText(/WhatsApp thank-you/)).toHaveCount(0)
+  await expect(page.getByText('Only if you want to call them.', { exact: false })).toBeVisible()
+  await page.getByLabel('Their name').fill('Suresh')
+  await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Ravi' }).click()
+
+  await expect(page).toHaveURL(/\/salon\/day\?date=2026-12-26$/)
+  await expect(page.getByText("Kept Sat 26 Dec, 5:00 PM with Ravi. We don't send the customer anything: tell them the day and time.")).toBeVisible()
+  await expect(page.getByRole('button', { name: /5:00 PM.*Suresh.*By phone.*Haircut/ })).toBeVisible()
+  expect(api.walkInRequests).toEqual([
+    { serviceIds: ['v1'], staffId: 'st1', name: 'Suresh', phone: '9848012345', expectedPricePaise: 20000, startAt: at('17:00'), byPhone: true },
+  ])
+  expect(api.calls.filter((c) => c.path.endsWith('/walk-ins/number'))).toHaveLength(0)
+  await page.goto('/salon/bookings')
+  await expect(page.getByRole('button', { name: /Suresh.*By phone/ })).toBeVisible()
+})
+
+test('one tap gives the time back: no reason asked, nobody told; a tap that opened the card never does it', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  const b = api.addBooking({ kind: 'WALK_IN', byPhone: true, guestName: 'Suresh', customerPhone: '9848012345', customerName: null, bookingNo: null, startsAt: at('17:00') })
+  await page.goto('/salon/day?date=2026-12-26')
+  await page.getByRole('button', { name: /Suresh/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Suresh' })
+  await expect(sheet.getByText('By phone · Booked')).toBeVisible()
+  await expect(sheet.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+919848012345')
+  await expect(sheet.getByRole('button', { name: 'Cancel walk-in' })).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Take it off, free the time' }).click()
+  await expect(sheet.getByText('Taken off. The time is free again. Nobody was told.')).toBeVisible()
+  expect(b.status).toBe('CANCELLED_BY_SALON')
+  expect(api.calls.filter((c) => c.path.endsWith('/cancel')).map((c) => c.body)).toEqual([{ reason: 'Taken off' }])
+  // The mark sent for it isn't words for him
+  await expect(sheet.getByText(/Reason/)).toHaveCount(0)
+})
+
+test('somebody books the time at that very moment: said over the times, who else is free is one tap away; nothing typed is lost', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await day(page, 'Sat 26 Dec').click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  api.phoneTaken = true
+  await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Ravi' }).click()
+  await expect(page.getByText("5:00 PM with Ravi isn't free any more. Imran is free then.")).toBeInViewport()
+  expect(added(api)).toHaveLength(0)
+  await expect(page.getByLabel('Their name')).toHaveValue('Suresh')
+  await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:00 PM with Imran' }).click()
+  await expect(page).toHaveURL(/date=2026-12-26$/)
+  expect(added(api).map((a) => [a.staffId, a.guestName])).toEqual([['st2', 'Suresh']])
+})
+
+test('he asked for Ravi, and Ravi has just been taken: another time of Ravi, the name still there', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await day(page, 'Sat 26 Dec').click()
+  await who(page, 'Ravi').click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  api.phoneTaken = true
+  await page.getByRole('button', { name: /^Keep Sat 26 Dec, 5:00 PM/ }).click()
+  await expect(page.getByText("5:00 PM with Ravi isn't free any more. Pick another time.")).toBeInViewport()
+  await expect(time(page, '5:00 PM')).toHaveCount(0)
+  await time(page, '5:30 PM').click()
+  await expect(page.getByText(/isn't free any more/)).toHaveCount(0)
+  await expect(page.getByLabel('Their name')).toHaveValue('Suresh')
+  await page.getByRole('button', { name: 'Keep Sat 26 Dec, 5:30 PM with Ravi' }).click()
+  await expect.poll(() => added(api).length).toBe(1)
+})
+
+test('the answer is lost on the way: held as it was, and the second tap never makes a second one', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  api.loseAnswers = 1
+  api.loseAnswersOf = /walk-ins$/
+  await page.getByRole('button', { name: 'Keep Today, 5:00 PM with Ravi' }).click()
+  await expect(page.getByText("We couldn't tell if it was added. Try again: it won't be added twice.")).toBeVisible()
+  // Its own time looks taken now: that is this very booking
+  await page.waitForTimeout(500)
+  await expect(page.getByText(/isn't free any more/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Keep Today, 5:00 PM with Ravi' }).click()
+  await expect(page).toHaveURL(/date=2026-12-23$/)
+  expect(added(api)).toHaveLength(1)
+})
+
+test('a name is needed, and the button leads to it; a full day says so; from the door to the phone nothing ticked or typed is lost', async ({ page, context, api }) => {
+  for (const s of ['st1', 'st2']) api.addBooking({ kind: 'BLOCK', blockType: 'LEAVE', status: 'BLOCKED', staffId: s, startsAt: at('00:00', '2026-12-24'), endsAt: at('00:00', '2026-12-25'), serviceIds: [] })
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await day(page, 'Tomorrow').click()
+  await expect(page.getByText('No free time that day. Try another day.')).toBeVisible()
+  await day(page, 'Today').click()
+  await time(page, '5:00 PM').click()
+  await page.getByRole('button', { name: 'Another time' }).focus()
+  await page.getByRole('button', { name: /^Keep Today/ }).click()
+  await expect(page.getByLabel('Their name')).toBeFocused()
+  expect(api.walkInRequests).toHaveLength(0)
+  await page.getByLabel('Their name').fill('Suresh')
+  await page.getByRole('button', { name: 'At the door' }).click()
+  await expect(page.getByLabel(/Haircut/)).toBeChecked()
+  await page.getByRole('button', { name: /Ravi.*Free now/ }).click()
+  await expect(page.getByLabel("Customer's name (optional)")).toHaveValue('Suresh')
+  await page.getByRole('button', { name: 'Start now with Ravi' }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  expect(api.walkInRequests[0]).not.toHaveProperty('byPhone')
+})
+
+test('the price is that of the time picked, before it the usual one; changed meanwhile, the new one is said', async ({ page, context, api }) => {
+  api.offerNow = { serviceIds: ['v1'], percentOff: 20 }
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  const total = page.getByRole('status', { name: 'Total' })
+  await expect(total).toContainText('₹200')
+  await day(page, 'Sat 26 Dec').click()
+  await time(page, '5:00 PM').click()
+  await expect(total).toContainText('₹160')
+  expect(api.calls.filter((c) => c.path.endsWith('/walk-ins/prices')).at(-1)?.body).toEqual({ at: at('17:00') })
+  await page.getByLabel('Their name').fill('Suresh')
+  api.offerNow = null
+  await page.getByRole('button', { name: /^Keep Sat/ }).click()
+  await expect(page.getByText("The price at that time changed just now: it's ₹200. Tap the button again.")).toBeVisible()
+  await page.getByRole('button', { name: /^Keep Sat/ }).click()
+  await expect.poll(() => added(api).length).toBe(1)
+})
+
+test('a barber who may add walk-ins writes one down and takes it off again; the number is not shown to him', async ({ page, context, api }) => {
+  await calls(page, context, api, 'BARBER')
+  await page.getByLabel(/Haircut/).check()
+  await who(page, 'Ravi').click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  await page.getByLabel("Customer's mobile number (optional)").fill('98480 12345')
+  await page.getByRole('button', { name: /^Keep Today/ }).click()
+  await page.getByRole('button', { name: /Suresh.*By phone/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Suresh' })
+  await expect(sheet.getByRole('link', { name: /Call/ })).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Take it off, free the time' }).click()
+  await expect.poll(() => added(api)[0].status).toBe('CANCELLED_BY_SALON')
+})
+
+test('they come: Start without a code; too late: as a walk-in, with the name', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  const now = Date.now()
+  api.addBooking({ kind: 'WALK_IN', byPhone: true, guestName: 'Suresh', customerPhone: null, customerName: null, bookingNo: null, startsAt: new Date(now + 5 * 60_000).toISOString() })
+  api.addBooking({ kind: 'WALK_IN', byPhone: true, guestName: 'Mahesh', customerPhone: null, customerName: null, bookingNo: null, staffId: 'st2', startsAt: new Date(now - 12 * 60_000).toISOString() })
+  await page.goto('/salon/day')
+  await page.getByRole('button', { name: /Suresh/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.getByRole('dialog').getByText('Started.')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Mahesh/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add as walk-in' }).click()
+  await expect(page.getByLabel("Customer's name (optional)")).toHaveValue('Mahesh')
+})
+
+test("today's live server: a walk-in as before, and no phone", async ({ page, context, api }) => {
+  api.growPro.pro.beforeSwitch = true
+  await atSalon(page, context, api)
+  await page.getByRole('button', { name: /^\+ Walk-in/ }).click()
+  await page.getByLabel(/Haircut/).check()
+  await expect(page.getByRole('button', { name: /Ravi.*Free now/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'On the phone' })).toHaveCount(0)
+  await page.getByRole('button', { name: /Ravi.*Free now/ }).click()
+  await page.getByRole('button', { name: 'Start now with Ravi' }).click()
+  await expect(page).toHaveURL(/\/salon\/day$/)
+  expect(api.walkInRequests).toHaveLength(1)
+})
+
+for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr']) {
+  test(`at 360 px with 130% text in ${lang}: nothing runs past the edge, and the button is whole`, async ({ page, context, api }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+    for (const s of api.staff) s.hours = HOURS
+    api.staff[1].name = 'Venkata Satyanarayana'
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    await page.goto('/salon/walk-in')
+    await page.addStyleTag({ content: 'html { font-size: 130% }' })
+    await page.getByRole('button', { name: text(lang, 'day.onPhone'), exact: true }).click()
+    await page.getByRole('checkbox').first().check()
+    await page.getByRole('region', { name: text(lang, 'day.barber') }).getByRole('button').nth(2).click()
+    const slots = page.getByRole('region', { name: text(lang, 'day.phoneTime') }).getByRole('button')
+    await expect(slots.nth(20)).toBeVisible()
+    expect(await slots.evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).length)).toBe(0)
+    await slots.nth(20).click()
+    await expect(page.locator('#guest-name')).toBeFocused()
+    await expect(page.locator('#guest-name')).toBeInViewport()
+    const past = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(past).toBeLessThanOrEqual(0)
+    await expect(page.locator('footer button, button.bg-action').last()).toBeInViewport({ ratio: 1 })
+  })
+}

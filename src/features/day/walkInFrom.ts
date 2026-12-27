@@ -5,6 +5,8 @@ import { dayApi } from '../../api/salon'
 export interface WalkInFrom {
   services: string[]
   staffId: string
+  /** The name written down for somebody who phoned, and came late */
+  name?: string
   /** The missed online booking: added with the walk-in, it no longer counts as missed. */
   lateBookingId?: string
 }
@@ -16,6 +18,7 @@ export function readWalkInFrom(state: unknown): WalkInFrom | null {
   return {
     services: from.services.filter((s) => typeof s === 'string'),
     staffId: from.staffId,
+    ...(typeof from.name === 'string' ? { name: from.name } : {}),
     ...(typeof from.lateBookingId === 'string' ? { lateBookingId: from.lateBookingId } : {}),
   }
 }

@@ -20,7 +20,7 @@ import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
 import type { WalkInFrom } from './walkInFrom'
 import { GiveChosenWoman, type Giving } from './GiveChosenWoman'
-import { askedHere, cameLate, kindText, servicesText, statusText, statusTextOr, totalPaise, whoText } from './status'
+import { askedHere, cameLate, kindText, servicesText, statusText, statusTextOr, TAKEN_OFF, totalPaise, whoText } from './status'
 
 type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
 
@@ -147,7 +147,7 @@ export function AppointmentSheet({
       // Who is free was asked while the booking still held the time
       qc.removeQueries({ queryKey: ['salon', 'walk-in-options'] })
       navigate('/salon/walk-in', {
-        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
+        state: { walkInFrom: { services: a.services.map((s) => s.serviceId), staffId: a.staffId, ...(a.byPhone && a.guestName ? { name: a.guestName } : {}), ...(booking ? { lateBookingId: a.id } : {}) } satisfies WalkInFrom },
       })
     } catch (e) {
       adding.current = false
@@ -180,7 +180,7 @@ export function AppointmentSheet({
   const given = woman && mode === 'reassign' && giving !== null && !busy && a.staffId === giving.to.staffId
   const givingNow = woman && mode === 'reassign' && !given && !readOnly
   // One tap of these can't be taken back, or tells the customer, and their button comes where the one before was
-  const acts = mode === 'finish' || mode === 'noShow' || mode === 'removeBlock' ? mode : givingNow && giving && !giving.ask ? `give ${giving.to.staffId}` : undefined
+  const acts = mode === 'menu' && a.byPhone && confirmed ? 'menu' : mode === 'finish' || mode === 'noShow' || mode === 'removeBlock' ? mode : givingNow && giving && !giving.ask ? `give ${giving.to.staffId}` : undefined
   // Ticks, so "No-show from 4:45 PM" turns on by itself while the sheet is open.
   const now = useNow(15_000)
   const noShowOpen = a.noShowFrom ? now >= new Date(a.noShowFrom).getTime() : false
@@ -221,6 +221,8 @@ export function AppointmentSheet({
   const mistakeUntil = new Date(a.startedAt ?? a.startsAt).getTime() + MISTAKE_MINUTES * 60_000
   const canReassign = mayFix && (confirmed || walkInInChair) && others.length > 0
   const canCancel = mayFix && (confirmed || (walkInInChair && now < mistakeUntil))
+  // Booked by phone and not come yet: one tap gives the time back, by whoever may fix it, or wrote it down. Nobody is told
+  const canTakeOff = a.byPhone === true && confirmed && (rights.cancel || a.addedByMe)
   const canRemoveBlock =
     block &&
     a.status === 'BLOCKED' &&
@@ -287,7 +289,7 @@ export function AppointmentSheet({
               {t('barber.askedLong', { name: a.requestedStaffName })}
             </p>
           )}
-          {a.cancelReason && !cameLate(a) && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
+          {a.cancelReason && !cameLate(a) && !(a.byPhone && a.cancelReason === TAKEN_OFF) && <p className="text-muted">{t('day.cancelReasonShown', { reason: a.cancelReason })}</p>}
           {a.status === 'IN_SERVICE' && a.startedWithCode === false && <p className="text-muted">{t('day.startedWithoutCode')}</p>}
           {holdOver ? <Banner tone="warn">{t('day.holdOver')}</Banner> : a.notStarted && confirmed && <Banner tone="warn">{t('day.timeHasStarted')}</Banner>}
         </div>
@@ -337,7 +339,12 @@ export function AppointmentSheet({
             {walkInInChair && mayFix && !canCancel && (
               <p className="text-sm text-muted">{t('day.inChairTooLong', { minutes: MISTAKE_MINUTES })}</p>
             )}
-            {canCancel && (
+            {canTakeOff && (
+              <Button variant="danger" busy={busy} onClick={() => run(() => dayApi.cancel(a.id, TAKEN_OFF), t('day.doneTakenOff'))}>
+                {t('day.takeOff')}
+              </Button>
+            )}
+            {canCancel && !canTakeOff && (
               <Button variant="danger" onClick={() => setMode('cancel')}>
                 {booking ? t('day.cancelBooking') : t('day.cancelWalkIn')}
               </Button>
@@ -396,7 +403,7 @@ export function AppointmentSheet({
             text={
               booking
                 ? t(unanswered ? 'lost.noShowFree' : 'day.confirmNoShowBooking')
-                : t('day.confirmNoShowWalkIn')
+                : t(a.byPhone ? 'day.confirmNoShowPhone' : 'day.confirmNoShowWalkIn')
             }
             action={t('day.markNoShow')}
             busy={busy}

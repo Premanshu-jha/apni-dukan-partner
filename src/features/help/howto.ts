@@ -89,6 +89,8 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'startCode', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, start: 'day.start' } },
   { id: 'walkIn', find: 'barber barbers', group: 'day', roles: ALL, to: '/salon/walk-in',
     words: { today: TAB_TODAY, add: 'day.addWalkIn', salon: TAB_SALON, team: 'setup.rowTeam' } },
+  { id: 'byPhone', find: 'call caller telephone booking', group: 'day', roles: ALL, to: '/salon/day',
+    words: { today: TAB_TODAY, add: 'day.addWalkIn', phone: 'day.onPhone', off: 'day.takeOff' } },
   { id: 'doneEarly', group: 'day', roles: ALL, to: '/salon/day',
     words: { today: TAB_TODAY, doneEarly: 'day.doneEarly', noShow: 'day.markNoShow' } },
   { id: 'notMissed', find: 'strike no-show', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, coming: 'lost.comingOut' } },
