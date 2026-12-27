@@ -222,7 +222,8 @@ language. Owners, helpers and barbers alike:
 - **409 POLICY_CHANGED** (it changed while the screen was open): the app reads the account again, clears the tick
   and says "The policy changed just now".
 - **403 CONSENT_NEEDED** on any other call (the server refuses until they agree, e.g. a policy deployed while the app
-  was open): the client marks the account `consentNeeded`, so the agree screen opens. The tick is kept only for this
+  was open): the client marks the account `consentNeeded`, so the agree screen opens, and the screen they were on is held as it is
+  until the yes (`store/heldScreen.ts`). The tick is kept only for this
   person and this version, and forgotten on sign-out; someone under 18 is told to tap "Not now".
 - **The privacy policy is in all six languages** (`i18n/<lang>/privacy.json`); the page ends with "If a translation
   differs, the English version applies". Terms, Refunds and Delivery stay in English, as Razorpay checks them.
@@ -288,7 +289,7 @@ Nobody should need training, so every screen says where help is and what to do n
   again" opens them (`/salon/day?tips=1`). One-line hints, once each, on Bookings, Salon, Services, Barbers,
   Walk-in, Offers and Opening hours. Only one guide card shows on Today at a time, and the language offer (someone
   who never chose a language) counts as the first; while needed steps are left there is no second "Add barbers" and
-  no "Too busy? Pause online bookings".
+  no "Pause bookings".
 - **Share your salon** (Salon tab, More, the setup card): the customer link on WhatsApp or the share sheet, and a QR
   poster for the counter drawn on the phone (A5 at 300 dpi, black on white, error correction Q). It says plainly
   when customers can't find or book the salon yet (waiting for approval, off the app, unpaid, paused, nothing to book).
@@ -979,6 +980,25 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the next round's points for owners (27 December 2026; only the app, no server change)
+
+- **What is being typed outlives the agree question** (Sneha's F1; `store/heldScreen.ts`, `app/App.tsx`, `SignedIn` in `app/guards.tsx`). When the policy
+  changes while somebody is on a screen, that screen stays drawn out of sight (`inert`, `display: none`) and the agree screen and the policy are drawn beside
+  it. After the yes it is there as it was: every word, an open sheet, the place on the page. One place for every form, so no form keeps its words for this
+  itself. "Not now", or another person, and it is gone. A reload in between loses it, as a reload always did. The tap that was refused isn't repeated by itself: "That didn't go
+  through yet. Please tap once more."
+- **Everything is read again after the yes** (F2; `readAgainAfterYes` in `auth/AgreeStep.tsx`); "Number to call" never shows what was so before it.
+- **Subscription in the free trial** begins with "Free until {day}" and "Then from ₹{lowest} a month. You choose the plan." The price is the lowest of the
+  server's `plans.prices`. With AutoPay set up: the plan chosen and its price. Trial over and nothing chosen: "From ₹{lowest} a month", not "Clozest Start"
+  as if it had been chosen. A salon that pays, and one not approved yet: as before.
+- **"Pause bookings" beside "Add break"** on Today (`day/Pause.tsx`), in place of the link under the whole list. The sheet says until when before it is
+  confirmed ("until Wed 23 Dec, 11:59 PM", never "12:00 AM" of the next day); a pause that is on is said above with "Resume", as before.
+- **"Send my link"** instead of "Take me there" under "No bookings yet" (`go` in `help/howto.ts`).
+- **"See {name}'s bookings"** where "Remove" or "Working here" is refused because of bookings (409 STAFF_HAS_BOOKINGS): `/salon/bookings?staff=<id>`, theirs only
+  (every page is read for it), and the way back to the person.
+- **While our customers' app isn't on Google Play** Subscription and Change plan say that nobody can book yet (`plans.notYetApp`), and the last week's reminder on Today
+  no longer says "so customers can keep booking you".
 
 ### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
 
