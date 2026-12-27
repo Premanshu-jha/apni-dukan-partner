@@ -250,6 +250,14 @@ The same date, the same night, outside this repo: the server's `POLICY_PARTNER_V
 `POLICY_PUBLIC_NUMBER_VERSION` (Railway), the customer app, and the websites (`scripts/policy_date.mjs`). **Not** this date:
 `WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
 
+#### The Terms' own date
+
+The salon's Terms changed after everybody was asked: loyalty can be switched off (T10). Nobody agrees again for it, but the Terms promise that their date changes
+with them. So their page has a date of its own, `termsUpdated` in `src/lib/business.ts`, for now `2026-12-27`. **On the day the loyalty switch goes live, set it to
+that day.** Only there; the tests read it from there. Not with it: `policiesUpdated` (the version people agree to, the date of Privacy, Refunds and Delivery, and "approved
+before …" inside the Terms) and the server's versions. The same day, outside this repo: the website's copy of the salon's Terms, its text and its date.
+(The `sed` line above moves both dates in `business.ts`: right when everything goes live on one day.)
+
 #### The policy words
 
 Written by script, never by hand: `scripts/policy/final_words.py`, from Pooja's final entries and Lakshmi's six languages (both outside this
@@ -415,6 +423,10 @@ flowchart LR
   C -- "Cancel with a reason (owner or helper)" --> X["CANCELLED_BY_SALON"]
   C -- "Give to another barber" --> C
 ```
+
+**Booked by phone** (`day/WalkIn.tsx` "On the phone", `day/PhonePick.tsx`, `day/phoneTimes.ts`): a walk-in with `byPhone`, CONFIRMED for any day customers can book. Services, a day, a free time
+of `GET /salon/walk-ins/times`, a name. Nobody has to be picked: of those free then, whoever has the most free times that day gets it, and the button says who. It is
+taken off in one tap (`cancel` with the reason "Taken off", a mark that is never shown), and nobody is told anything.
 
 A walk-in is added straight into IN_SERVICE (it starts now). Breaks, leave and closed days are blocks on a
 barber's day; the backend refuses them while a booking is in the way, so the app lists those bookings first.
@@ -980,6 +992,20 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — the loyalty switch and "Booked by phone" (27 December 2026; the backend goes live first, `feat/loyalty-switch-2026-12`)
+
+- **Loyalty can be switched off, and on again**, by the owner, right under the two numbers (`loyalty/Loyalty.tsx`; `PUT /salon/loyalty/switch`). The question says what stops, what he still
+  owes and until which day (the server's `lastDayIfOff`, never worked out here). Off, the screen says until when earned rewards are good, or that ended ones don't come back; on
+  again saves the two numbers with it. The Salon tab says "Off"; Today and the approval card then say nothing. Switched off on another phone: 409 `LOYALTY_OFF`, the screen is read
+  again and what he typed stays.
+- **At the counter** "With their number, this visit counts for loyalty" only when the server says so (`loyaltyCounts`). `POST /salon/walk-ins/prices` is the one call for prices, with
+  and without a number. A customer's page shows a reward with its last day; for an app customer "if they book in the app by …", as the counter doesn't find it.
+- **Words:** the rule for customers has the customer app's three sentences; Help and the plan list name the switch; the Terms say "or switches it off", and have a date of their own
+  ("The Terms' own date" above).
+- **"Booked by phone"** in New walk-in: "At the door" or "On the phone". Taken at that very moment: said over the times as they are now, with who else is free; nothing typed is lost. "By phone" on the
+  day and in the lists. "Take it off, free the time" is one tap.
+- **An older server** (today's): no switch, no "On the phone"; the prices fall back to GET.
 
 ### Unreleased — the next round's points for owners (27 December 2026; only the app, no server change)
 
