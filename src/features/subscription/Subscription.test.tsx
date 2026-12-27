@@ -530,7 +530,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.app = true
     state.sub = inApp({ inAppPayFrom: iso(20 * DAY) })
     const { unmount } = show(<SubscriptionPage />)
-    expect(screen.getByText(/Nothing to pay now\. You can pay here from/)).toBeInTheDocument()
+    expect(screen.getByText(/nothing is due now\..* You can pay here from/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
     unmount()
     // Today's banner in the last week: from when, and the details (no "set up now")

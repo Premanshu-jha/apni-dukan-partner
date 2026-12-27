@@ -90,6 +90,8 @@ function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>
 }
 
+const NO_GST = 'Prices are the full amount: no GST is added.'
+
 /** The big line at the top of the page */
 const top = () => document.querySelector('p.text-2xl')?.textContent
 
@@ -159,6 +161,9 @@ describe('the Subscription page', () => {
     state.sub = sub({ state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null }, { plan: 'START', autoPayPlan: null })
     show()
     expect(screen.getByText('From ₹499 a month')).toBeInTheDocument()
+    // Beside the first price he ever sees, and again under the three
+    expect(screen.getByText('From ₹499 a month').parentElement).toHaveTextContent(NO_GST)
+    expect(screen.getByRole('region', { name: 'Plan' })).toHaveTextContent(NO_GST)
     expect(screen.getAllByText(/^Clozest (Start|Grow|Pro)$/)).toHaveLength(3)
     expect(screen.queryByRole('radio')).toBeNull()
     expect(screen.queryByRole('button', { name: /Pay|AutoPay|Change plan/ })).toBeNull()
@@ -196,7 +201,7 @@ describe('the Subscription page', () => {
     expect(new Set(radios.map((r) => r.closest('label')!.className)).size).toBe(1)
     expect(document.body).not.toHaveTextContent(/recommend/i)
     // Pooja's L1: under the picker, the prices are the full amount
-    expect(screen.getByText('Prices are the full amount: no GST is added.').closest('fieldset')).not.toBeNull()
+    expect(screen.getByRole('group', { name: 'Choose your plan' })).toHaveTextContent(NO_GST)
     fireEvent.click(screen.getByRole('radio', { name: 'Clozest Pro ₹1,999 a month' }))
     expect(screen.getByRole('radio', { name: 'Clozest Pro ₹1,999 a month' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'Set up AutoPay: ₹1,999 a month' })).toBeEnabled()
@@ -214,7 +219,7 @@ describe('the Subscription page', () => {
     const { unmount } = show()
     const said = () => document.querySelector('p.text-2xl')!.parentElement!
     expect(top()).toBe(`Free until ${dayIst(state.sub.trialEndsAt!)}`)
-    expect(said()).toHaveTextContent('Then from ₹499 a month. You choose the plan.')
+    expect(said()).toHaveTextContent(`Then from ₹499 a month. You choose the plan.${NO_GST}`)
     expect(said()).toHaveTextContent('Clozest Pro · Free trial')
     expect(said()).not.toHaveTextContent('1,999')
     // Every plan is there, alike, and none is chosen
@@ -401,9 +406,27 @@ describe('the Subscription page', () => {
     state.app = true
     state.sub = { ...trialSub({ inAppProducts: { GROW: 'clozest_grow' } }), inAppProductId: 'clozest_grow', inAppPayFrom: '2026-12-29T04:15:00Z' }
     show()
-    expect(screen.getByText(/You can pay here from 29 Dec 2026/)).toBeInTheDocument()
+    // 13 days before the end: AutoPay is off (our team may have stopped it for more free days), and we remind him (Neha's S2)
+    expect(screen.getByText("AutoPay is off and nothing is due now. We'll remind you a week before your free trial ends. You can pay here from 29 Dec 2026.")).toBeInTheDocument()
     expect(screen.queryByRole('radio')).toBeNull()
-    expect(screen.getByRole('region', { name: 'Plan' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Plan' })).toHaveTextContent(NO_GST)
+  })
+
+  it('the Play Store app, no reminder promised where none is to come: the trial\'s last week, a paid month, an AutoPay still being stopped', () => {
+    state.app = true
+    const app = { inAppProductId: 'clozest_grow', inAppPayFrom: '2026-12-29T04:15:00Z' }
+    const plans = { inAppProducts: { GROW: 'clozest_grow' } }
+    for (const s of [
+      { ...trialSub(plans), ...app, accessUntil: '2026-12-22T04:30:00Z', trialEndsAt: '2026-12-22T04:30:00Z' },
+      { ...sub({ state: 'PAID' }, { autoPayPlan: null, ...plans }), ...app },
+      { ...trialSub(plans), ...app, autoPayStopPending: true },
+    ]) {
+      state.sub = s
+      const { unmount } = show()
+      expect(screen.getByText('Nothing to pay now. You can pay here from 29 Dec 2026.')).toBeInTheDocument()
+      expect(screen.queryByText(/remind you/)).toBeNull()
+      unmount()
+    }
   })
 
   it('a Google Play subscriber on the website: no Change plan, it says where', () => {

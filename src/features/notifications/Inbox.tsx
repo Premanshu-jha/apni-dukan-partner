@@ -80,6 +80,7 @@ const icons: Record<string, LineIconName> = {
   SHOP_INVITE_DECLINED: 'x',
   SUBSCRIPTION_AUTOPAY: 'check',
   SUBSCRIPTION_PAID: 'check',
+  SUBSCRIPTION_FREE_DAYS: 'check',
   SUBSCRIPTION_FAILED: 'warn',
   SUBSCRIPTION_STOPPED: 'warn',
   SUBSCRIPTION_STOPPED_CLOZEST: 'warn',
