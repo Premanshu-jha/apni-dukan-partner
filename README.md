@@ -262,8 +262,11 @@ repo). The same command with `--check` changes nothing and says of each entry, P
 anything else changed:
 
 ```bash
-python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --check
+python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --later <words-next-policy/partner> --check
 ```
+
+`--later`: P39 has newer words since the server lets somebody delete the account while online booking is paused (Pooja, `words-pooja-next.md`).
+**A draft: Premanshu has not approved it**, and it goes live only with that server.
 
 ### The app guides itself
 
