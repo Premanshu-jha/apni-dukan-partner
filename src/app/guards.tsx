@@ -1,6 +1,6 @@
 import { languageChosen } from '../i18n'
-import { useEffect } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { ErrorState, Loading } from '../components/ui'
 import { messageOf } from '../api/errors'
 import { type Feature, featurePlan, featureRoles, planHas, usePlanFeatures } from '../features/subscription/features'
@@ -9,6 +9,7 @@ import { useShop } from '../api/shop'
 import type { ShopRole, ShopType } from '../api/types'
 import { forgetReturn, nextAfterSignIn, rememberReturn } from '../features/auth/flow'
 import { NumberSeen } from '../features/profile/NumberSeen'
+import { holdScreen, placeAfter } from '../store/heldScreen'
 import { missingSteps, signedInHereBefore, useSession } from '../store/session'
 
 /** Screens for signed-out people only (sign-in); a signed-in person goes on to the app. */
@@ -32,7 +33,11 @@ export function FinishingProfile() {
   if (status === 'starting') return <Loading />
   if (status !== 'signedIn' || !user) return <Navigate to="/signin" replace />
   const missing = missingSteps(user)
-  if (missing.length === 0) return <Navigate to={nextAfterSignIn(user)} replace />
+  if (missing.length === 0) {
+    // Back to the screen that was held, with what it was opened with
+    const next = placeAfter(user)
+    return <Navigate to={next.to} state={next.state} replace />
+  }
   if (pathname !== `/welcome/${missing[0]}`) return <Navigate to={`/welcome/${missing[0]}`} replace />
   return <Outlet />
 }
@@ -49,6 +54,9 @@ export function firstVisitNext(): '/about' | '/signin' {
 /**
  * Everything else: signed in with phone, email and name done. The backend needs the same before a shop can be
  * registered (a verified email is how a lost phone number is recovered), and every screen needs a session.
+ *
+ * The policy changed while somebody is on a screen: the screen isn't taken away. It is held (store/heldScreen, App.tsx), the agree
+ * screen comes, and after the yes it is there as it was, with every word typed.
  */
 export function SignedIn() {
   const status = useSession((s) => s.status)
@@ -56,9 +64,26 @@ export function SignedIn() {
   const endedHere = useSession((s) => s.endedHere)
   const location = useLocation()
   const ready = status === 'signedIn' && user !== null && missingSteps(user).length === 0
+  const navigate = useNavigate()
+  /** Whose screen this is, once it was drawn for them with nothing missing */
+  const [drawnFor, setDrawnFor] = useState<string | null>(null)
+  const userId = user?.id ?? null
   useEffect(() => {
-    if (ready) forgetReturn()
-  }, [ready])
+    if (!ready) return
+    forgetReturn()
+    setDrawnFor(userId)
+  }, [ready, userId])
+  const asked = status === 'signedIn' && user !== null ? missingSteps(user) : []
+  const hold = asked.length === 1 && asked[0] === 'agree' && drawnFor !== null && drawnFor === userId
+  useLayoutEffect(() => {
+    if (!hold || userId === null) return
+    // For a reload on the agree screen, where nothing is held any more
+    rememberReturn(location.pathname + location.search)
+    holdScreen(location, userId)
+    void navigate('/welcome/agree', { replace: true })
+    // Once per visit of the address (its key): App.tsx hands the same place on as a new object each time it draws
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hold, userId, location.key])
   if (status === 'starting') return <Loading />
   if (status !== 'signedIn' || !user) {
     // A first-time visitor opening the site's address (partner.clozest.in) sees what Clozest offers salons first, with
@@ -77,7 +102,7 @@ export function SignedIn() {
     return <Navigate to="/signin" replace />
   }
   const missing = missingSteps(user)
-  if (missing.length) {
+  if (missing.length && !hold) {
     rememberReturn(location.pathname + location.search)
     return <Navigate to={`/welcome/${missing[0]}`} replace />
   }

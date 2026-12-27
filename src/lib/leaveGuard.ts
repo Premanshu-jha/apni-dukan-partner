@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { heldScreen } from '../store/heldScreen'
 
 /**
  * Screens with something unsaved (a registration form typed into, a video uploading) say so here, so the phone's
@@ -22,6 +23,8 @@ export function useLeaveGuard(active: boolean, question: string, left?: () => vo
 
 /** Asks before leaving, if a screen has something unsaved: whether she goes. */
 export function mayLeave(): boolean {
+  // The screen it is about is held while the privacy policy is asked: Back leaves the policy, not that screen
+  if (heldScreen()) return true
   const newest = questions[questions.length - 1]
   if (!newest) return true
   if (!window.confirm(newest.question)) return false

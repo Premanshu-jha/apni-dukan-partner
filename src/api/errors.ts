@@ -57,6 +57,8 @@ export function messageOf(e: unknown): string {
   if (e instanceof ApiError && e.code === 'TRY_LATER') return tryLaterText(e.retryAfterSeconds)
   if (e instanceof ApiError) {
     if (e.code === 'NETWORK') return t('error.NETWORK')
+    // Read only after the yes (the agree screen covers everything until then): that this one still has to be done, not "agree first"
+    if (e.code === 'CONSENT_NEEDED') return t('error.CONSENT_NEEDED')
     if (hasText(`server.${e.message}`)) return serverText(e.message)
     if (language() !== 'en' && hasText(`error.${e.code}`)) return t(`error.${e.code}`, textVars(e.details))
     return keepTimes(e.message)

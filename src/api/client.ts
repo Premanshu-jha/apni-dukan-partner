@@ -274,7 +274,8 @@ export async function api<T>(method: string, path: string, opts: Options = {}): 
       // /auth/me first: the agree screen then has the new version, so agreeing once is enough (the old one is
       // refused with 409 POLICY_CHANGED). Unread (offline): the screen still opens, and asks again if it must
       const { user } = useSession.getState()
-      if (user) {
+      // Marked already (the agree screen is on, and a screen behind it asks every half minute): nothing new to read
+      if (user && !user.consentNeeded) {
         const fresh = await send<User>('GET', '/api/v1/auth/me', {}).catch(() => null)
         const now = useSession.getState()
         if (now.user?.id === user.id) now.setUser(fresh ?? { ...now.user, consentNeeded: true })
