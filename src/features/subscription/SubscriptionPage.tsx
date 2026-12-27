@@ -365,6 +365,8 @@ function Details({
   const notBookable = useNotBookable() !== null
   const autoPayNow = s.state === 'AUTOPAY'
   const trial = inTrial(s)
+  // Over, and no plan was ever chosen: not paid for a month, no AutoPay
+  const over = (s.state === 'GRACE' || s.state === 'HIDDEN') && !s.paidUntil && !p.autoPayPlan && !s.autoPayFailed && cheapest(p) !== ''
   const waiting = p.change
   // The new AutoPay approved, Razorpay's word still coming: no second change meanwhile
   const confirming = waiting?.status === 'APPROVED'
@@ -517,16 +519,44 @@ function Details({
             <p className="text-2xl font-bold">{t('plans.fromPrice', { price: cheapest(p) })}</p>
             <p className="text-sm text-muted">{t('subscription.freeOnceApproved')}</p>
           </>
+        ) : trial && (s.state === 'TRIAL' || autoPayNow) ? (
+          // The free trial: until when it is free, then what it costs at least and that the plan is the owner's to choose. Never the
+          // price of the plan the trial gives, which nobody chose. With AutoPay set up it is chosen: that plan and its price
+          <>
+            <p className="text-2xl leading-tight font-bold">{t('plans.freeUntil', { day: dayIst(s.trialEndsAt!) })}</p>
+            {autoPayNow ? (
+              <p>{t('plans.thenPlan', { plan: planName(nextPlan(p)), price: priceOf(p, nextPlan(p)) })}</p>
+            ) : (
+              cheapest(p) && <p>{t('plans.thenFrom', { price: cheapest(p) })}</p>
+            )}
+            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+              <dt className="text-muted">{t('subscription.now')}</dt>
+              <dd className="font-medium">
+                {planName(p.plan)} · {t('subscription.stateTrial')}
+                {autoPayNow && ` · ${stateWords(s)}`}
+              </dd>
+            </dl>
+          </>
+        ) : over ? (
+          // The trial is over and no plan was chosen: what it costs from, not the plan whose features the salon has meanwhile
+          <>
+            <p className="text-2xl leading-tight font-bold">{t('plans.fromPrice', { price: cheapest(p) })}</p>
+            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+              <dt className="text-muted">{t('subscription.now')}</dt>
+              <dd className="font-medium">{stateWords(s)}</dd>
+              <dt className="text-muted">{t('subscription.freeTrialLabel')}</dt>
+              <dd>{t('subscription.untilDay', { day: dayIst(s.trialEndsAt!) })}</dd>
+            </dl>
+            <p className="text-sm text-muted">{t('plans.afterTrialStart', { plan: planName(p.plan) })}</p>
+          </>
         ) : (
           <>
             {/* The plan the backend says is in effect, never one worked out here */}
             <p className="text-2xl font-bold">{planName(p.plan)}</p>
             <p className="text-sm text-muted">
-              {trial && autoPayNow
-                ? t('plans.inTrial')
-                : (s.state === 'GRACE' || s.state === 'HIDDEN') && p.plan === 'START'
-                  ? t('plans.afterTrialStart', { plan: planName('START') })
-                  : t('subscription.priceAMonth', { price: priceOf(p, p.plan) })}
+              {(s.state === 'GRACE' || s.state === 'HIDDEN') && p.plan === 'START'
+                ? t('plans.afterTrialStart', { plan: planName('START') })
+                : t('subscription.priceAMonth', { price: priceOf(p, p.plan) })}
             </p>
             <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted">{t('subscription.now')}</dt>

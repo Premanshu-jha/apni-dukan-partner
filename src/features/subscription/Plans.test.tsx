@@ -9,7 +9,7 @@ import { refusalText, settled } from './planChange'
 import { featureHow } from './PlanParts'
 import { exact, quote } from './plans'
 import { SubscriptionPage } from './SubscriptionPage'
-import { summary } from './text'
+import { dayIst, summary } from './text'
 
 const state = vi.hoisted(() => ({
   sub: null as SubscriptionView | null,
@@ -89,6 +89,9 @@ const trialSub = (p: Partial<PlansView> = {}) =>
 function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>
 }
+
+/** The big line at the top of the page */
+const top = () => document.querySelector('p.text-2xl')?.textContent
 
 function show(path = '/subscription') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -206,6 +209,49 @@ describe('the Subscription page', () => {
     expect(screen.queryByText('More with a bigger plan')).toBeNull()
   })
 
+  it('the free trial begins with until when it is free, then the lowest price there is and that he chooses; never the price of the plan the trial gives', () => {
+    state.sub = trialSub()
+    const { unmount } = show()
+    const said = () => document.querySelector('p.text-2xl')!.parentElement!
+    expect(top()).toBe(`Free until ${dayIst(state.sub.trialEndsAt!)}`)
+    expect(said()).toHaveTextContent('Then from ₹499 a month. You choose the plan.')
+    expect(said()).toHaveTextContent('Clozest Pro · Free trial')
+    expect(said()).not.toHaveTextContent('1,999')
+    // Every plan is there, alike, and none is chosen
+    expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).checked)).toEqual([false, false, false])
+    unmount()
+    // The server's prices, whatever they are: the lowest of them, never one written here
+    state.sub = { ...trialSub(), plans: { ...trialSub().plans, prices: { GROW: 1099, PRO: 2199 } } }
+    show()
+    expect(said()).toHaveTextContent('Then from ₹1,099 a month.')
+    expect(said()).not.toHaveTextContent('499')
+  })
+
+  it('a helper in the trial: the same truth, nothing to choose', () => {
+    state.role = 'HELPER'
+    try {
+      state.sub = trialSub()
+      show()
+      expect(top()).toBe(`Free until ${dayIst(state.sub.trialEndsAt!)}`)
+      expect(screen.queryByRole('radio')).toBeNull()
+    } finally {
+      state.role = 'OWNER'
+    }
+  })
+
+  it('never had a trial (not approved yet): from the lowest price, free once approved; a salon that pays: its plan and price', () => {
+    state.sub = sub({ state: 'NONE', trialEndsAt: null, paidUntil: null, accessUntil: null, hiddenFrom: null, razorpayStatus: null }, { plan: 'START', autoPayPlan: null, prices: { START: 499, GROW: 999, PRO: 1999 } })
+    const { unmount } = show()
+    expect(top()).toBe('From ₹499 a month')
+    expect(screen.getByText('Free for 30 days once our team approves your salon.')).toBeInTheDocument()
+    expect(screen.queryByText(/^Free until/)).toBeNull()
+    unmount()
+    state.sub = sub({ state: 'PAID' }, { autoPayPlan: null })
+    show()
+    expect(top()).toBe('Clozest Grow')
+    expect(screen.queryByText(/^Free until|^Then /)).toBeNull()
+  })
+
   it('AutoPay on Grow: the plan, Change plan, What’s in Grow, the change line, the locked card at the end', () => {
     state.sub = sub()
     show()
@@ -238,8 +284,11 @@ describe('the Subscription page', () => {
   it('the trial (Pro) with AutoPay set for Grow: Pro now, Grow from the trial’s end; no locked card (Pro has everything)', () => {
     state.sub = sub({ trialEndsAt: NEXT, paidUntil: null }, { plan: 'PRO', trialPlan: 'PRO', autoPayPlan: 'GROW', scheduledPlan: 'GROW', scheduledFrom: NEXT })
     show()
-    expect(screen.getByText('In your free trial', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.getByText('Clozest Grow, ₹999 a month')).toBeInTheDocument()
+    expect(top()).toBe('Free until 29 Dec 2026')
+    // He chose: that plan and its price, no "from" and no "you choose"
+    expect(screen.getByText('Then Clozest Grow, ₹999 a month.')).toBeInTheDocument()
+    expect(screen.queryByText(/You choose the plan/)).toBeNull()
+    expect(screen.getByText('Clozest Pro · Free trial · AutoPay on')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'More with a bigger plan' })).toBeNull()
     expect(screen.queryByText(/^Change plan any time/)).toBeNull()
   })
@@ -315,7 +364,9 @@ describe('the Subscription page', () => {
       { plan: 'START', trialPlan: 'PRO', autoPayPlan: null, changeBlocked: 'PLAN_CHANGE_UNPAID' },
     )
     show()
-    expect(screen.getByText('Clozest Start', { selector: 'p.text-2xl' })).toBeInTheDocument()
+    // No plan was chosen: what it costs from, not "Clozest Start" as if that were his
+    expect(top()).toBe('From ₹499 a month')
+    expect(screen.getByText('Not paid yet: pay by 16 Dec 2026')).toBeInTheDocument()
     expect(screen.getByText('Until you pay, your salon has the features of Clozest Start. Nothing is deleted.')).toBeInTheDocument()
     screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked())
     // After the trial the pill is muted: no brand accent pushing one plan (Ananya)

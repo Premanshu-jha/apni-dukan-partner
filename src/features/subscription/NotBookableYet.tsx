@@ -4,11 +4,12 @@ import { usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { Note } from '../../components/ui'
 import { useT } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { dateTimeIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
 
 /** Why nobody can book the salon online, whatever is paid; null: they can, or it isn't known (not read: nothing is claimed). */
-export function useNotBookable(): 'approved' | 'landline' | 'number' | 'paused' | null {
+export function useNotBookable(): 'approved' | 'landline' | 'number' | 'app' | 'paused' | null {
   const shop = useShop()
   const live = shop.status === 'APPROVED'
   const asks = live && shop.type === 'SALON' && shop.myRole === 'OWNER'
@@ -20,6 +21,8 @@ export function useNotBookable(): 'approved' | 'landline' | 'number' | 'paused' 
   if (!live) return 'approved'
   if (asks && number.data?.bookings === 'STOPPED') return number.data.waiting?.landline ? 'landline' : 'number'
   if (pause.data?.pausedUntil && Date.parse(pause.data.pausedUntil) > now) return 'paused'
+  // Last, as it isn't his to change: nobody anywhere can book before our customers' app is out
+  if (!CUSTOMER_APP_ON_PLAY) return 'app'
   return null
 }
 
@@ -30,6 +33,12 @@ export function NotBookableYet() {
   const { pathname } = useLocation()
   const until = usePause().data?.pausedUntil
   if (!why) return null
+  if (why === 'app')
+    return (
+      <Note icon="clock">
+        <p>{t('plans.notYetApp')}</p>
+      </Note>
+    )
   const [words, link, to] =
     why === 'approved'
       ? [t('plans.notYetApproved'), t('plans.notYetWhatLeft'), '/']

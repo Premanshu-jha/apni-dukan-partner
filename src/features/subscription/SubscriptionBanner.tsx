@@ -3,6 +3,7 @@ import { useSubscription } from '../../api/subscription'
 import { useShop } from '../../api/shop'
 import { Banner } from '../../components/ui'
 import { useT } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { isApp } from '../../lib/platform'
 import { dayIst, daysLeft, payByDay, playRetrying, whatEnded } from './text'
 import { priceOf } from './plans'
@@ -95,10 +96,10 @@ export function useSubscriptionNews() {
       {t(
         isApp()
           ? s.state === 'TRIAL'
-            ? 'plans.bannerTrialEndsApp'
+            ? CUSTOMER_APP_ON_PLAY ? 'plans.bannerTrialEndsApp' : 'plans.bannerTrialEndsAppSoon'
             : 'subscription.bannerPaidEndsApp'
           : s.state === 'TRIAL'
-            ? 'plans.bannerTrialEnds'
+            ? CUSTOMER_APP_ON_PLAY ? 'plans.bannerTrialEnds' : 'plans.bannerTrialEndsSoon'
             : 'subscription.bannerPaidEnds',
         { day: dayIst(s.accessUntil!), price },
       )}{' '}
