@@ -1890,6 +1890,7 @@ export class MockApi {
         return fail(409, 'POLICY_CHANGED', 'Our privacy policy has changed. Read the new one, then agree.', { version: this.policyVersion })
       }
       this.agreed.set(this.user.id, this.policyVersion)
+      this.page.agreed = true   // PolicyConsents.numberShown: this yes counts for the number too
       return ok(200, this.looked())
     }
     if (p === '/auth/me' && method === 'GET') return ok(200, this.looked())
@@ -3053,7 +3054,7 @@ export class MockApi {
         // SalonSetupService.removeStaff: not while he has upcoming bookings; then out of the list for good
         // AppointmentStore.upcomingForStaff: a booking or walk-in still to come or still running
         if (this.appointments.some((a) => a.staffId === s.id && (a.status === 'CONFIRMED' || a.status === 'IN_SERVICE') && Date.parse(a.endsAt as string) > Date.now())) {
-          return fail(409, 'STAFF_HAS_BOOKINGS', 'This barber still has upcoming bookings or walk-ins. Reassign or cancel them first.')
+          return fail(409, 'STAFF_HAS_BOOKINGS', 'This person still has upcoming bookings or walk-ins. Give them to someone else or cancel them first.')
         }
         this.staff = this.staff.filter((x) => x !== s)
         this.shopInvites = this.shopInvites.filter((v) => v.staffId !== s.id)
@@ -3127,8 +3128,9 @@ export class MockApi {
       }
       else if (st[2] === '/hours') s.hours = body.hours
       else {
-        if (body.active === false && this.appointments.some((a) => a.staffId === s.id && a.status === 'CONFIRMED')) {
-          return fail(409, 'STAFF_HAS_BOOKINGS', 'He has bookings coming up. Move or cancel them first.')
+        // AppointmentStore.upcomingForStaff, as for Remove; only for somebody working here now
+        if (body.active === false && s.active && this.appointments.some((a) => a.staffId === s.id && (a.status === 'CONFIRMED' || a.status === 'IN_SERVICE') && Date.parse(a.endsAt as string) > Date.now())) {
+          return fail(409, 'STAFF_HAS_BOOKINGS', 'This person still has upcoming bookings or walk-ins. Give them to someone else or cancel them first.')
         }
         if (body.active === true && !s.active && this.noRoomForStaff()) return fail(409, 'TOO_MANY_STAFF', 'A salon can have up to 50 active barbers. Switch off ones who have left.')
         // Another name (not only spaces, small and capital letters): somebody else, unless he says it is the same person (samePerson)
