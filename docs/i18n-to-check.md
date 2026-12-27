@@ -7,7 +7,7 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
-Written after her last read, in all five languages. **The only one of the next round she has not read** (`subscription.inAppFromReminded` she has, corrected by script):
+The last ones of the next round. **She has corrected both, put in by script** (`day.phoneDayGone`: Telugu; `subscription.inAppFromReminded`); a native speaker still to come:
 
 | Key | English |
 |---|---|
