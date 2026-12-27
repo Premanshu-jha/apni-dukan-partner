@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The policy words of 27 December 2026 (Pooja's final entries P1 to P38 and T10, Lakshmi's six languages): put into the partner app,
+"""The policy words of 27 December 2026 (Pooja's final entries P1 to P42 and T10, Lakshmi's six languages): put into the partner app,
 and proved to be in it, entry by entry, word for word.
 
-  copy_policy.py --final <policy-final.md> <words folder> <partner repo> --before <ref>           writes them
-  copy_policy.py --final <policy-final.md> <words folder> <partner repo> --before <ref> --check   changes nothing; proves them
+  copy_policy.py --final <policy-final.md> <words folder…> <partner repo> --before <ref>           writes them
+  copy_policy.py --final <policy-final.md> <words folder…> <partner repo> --before <ref> --check   changes nothing; proves them
 
 --before is the app as the entries were written against (87815ef0): every "Old" must be in it, and nothing but the entries may differ
-from it. The words folder holds en.json … mr.json as {area: {key: text}}. Terms are English only and come from the .md.
+from it. The words folder holds en.json … mr.json as {area: {key: text}}; there may be several, for different keys. Terms are English only and come from the .md.
 """
 import html
 import json
@@ -14,7 +14,7 @@ import re
 import sys
 import textwrap
 
-ENTRIES = [f'P{n}' for n in range(1, 39)] + ['T10']
+ENTRIES = [f'P{n}' for n in range(1, 43)] + ['T10']
 TERMS = 'src/features/legal/Terms.tsx'
 SUBSCRIPTION = 'The subscription'
 # Where each entry of the terms stands; those of one place in this order
@@ -159,9 +159,18 @@ def page(src):
 
 def run(cp, args, check):
     before = args[args.index('--before') + 1]
-    md_path, words_dir, repo = [a for a in args if not a.startswith('--') and a != before]
+    md_path, *words_dirs, repo = [a for a in args if not a.startswith('--') and a != before]
     found = entries(open(md_path, encoding='utf-8').read())
-    words = {lang: json.load(open(f'{words_dir}/{lang}.json', encoding='utf-8')) for lang in cp.LANGS}
+    words = {lang: {} for lang in cp.LANGS}
+    for folder in words_dirs:
+        for lang in cp.LANGS:
+            for area, texts in json.load(open(f'{folder}/{lang}.json', encoding='utf-8')).items():
+                if texts.keys() & words[lang].get(area, {}).keys():
+                    die(f'{folder}/{lang}.json: a key that another folder has too')
+                words[lang].setdefault(area, {}).update(texts)
+    for lang in cp.LANGS:
+        if {(a, k) for a in words[lang] for k in words[lang][a]} != {(a, k) for a in words['en'] for k in words['en'][a]}:
+            die(f'{lang}: not the keys of en')
     texts = {e: key_of(t) for e, (t, _) in found.items() if e not in PLACE}
     old = {(lang, area): json.loads(cp.git_show(repo, before, f'src/i18n/{lang}/{area}.json'))
            for lang in cp.LANGS for area in {a for a, _ in texts.values()}}

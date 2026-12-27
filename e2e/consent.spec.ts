@@ -157,3 +157,24 @@ for (const lang of ['te', 'ta'])
     await expect(page).toHaveURL(/\/signin$/)
     expect(api.agreed.get(api.user.id)).not.toBe('2030-01-05')
   })
+
+for (const lang of ['en', 'hi', 'te', 'ta', 'kn', 'mr'])
+  test(`${lang}, 360 px, 100% and 130% text: the title is whole in the bar, all five points are there, nothing past the edge`, async ({ page, context, api }) => {
+    const read = (area: string) => JSON.parse(readFileSync(`src/i18n/${lang}/${area}.json`, 'utf8')) as Record<string, string>
+    const auth = read('auth')
+    await page.setViewportSize({ width: 360, height: 740 })
+    await context.addInitScript((l) => localStorage.setItem('language', l), lang)
+    await signedIn(context, api)
+    api.approvedSalon('OWNER')
+    api.agreed.set(api.user.id, '2026-11-15')
+    await page.goto('/salon/day')
+    const title = page.getByRole('heading', { name: auth.agreeChangedTitle })
+    await expect(title).toBeVisible()
+    for (const size of ['100%', '130%']) {
+      await page.evaluate((s) => { document.documentElement.style.fontSize = s }, size)
+      // Two lines at most: a third would be cut off
+      expect(await title.evaluate((e) => e.scrollHeight - e.clientHeight), size).toBeLessThanOrEqual(1)
+      for (const point of [read('number').agreePoint, auth.agreePoint2, auth.agreePoint1, auth.agreeStaff, auth.agreePoint3]) await expect(page.getByText(point, { exact: true })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    }
+  })
