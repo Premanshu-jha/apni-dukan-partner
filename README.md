@@ -948,8 +948,11 @@ and keeps whatever was typed.
 
 ## Changelog
 
-### Unreleased — the last small round before everything is joined (27 December 2026; only the app, no server change)
+### Unreleased — the last small round before everything is joined (27 December 2026)
 
+- **Customers see his new number: never found out by accident** (`lib/numberSeen.ts`, `features/profile/NumberSeen.tsx`; needs `customersSeePhone`, backend `6f2e24eb`, first). "Change number" asks `GET /auth/me` in place of `GET /salon/public-number`, so it is also said for "Show my number" of an earlier card and when the number itself can't be read, with the way to choose another. No code goes out before the answer, for at most 4 seconds; not read, a salon's owner is told what is so for sure, and right after the change the rest. After "lost phone" a sheet says it, from that answer itself, and stays, also when the app is closed, until he taps one of its two buttons: every push to him goes nowhere at that moment.
+- **The message `SALON_NUMBER_CHANGED`** has its title in six languages, the phone, and opens "Number to call", read again (`MESSAGE_NEWS`).
+- **The day of the approval, a step left:** "One step left.", without customers booking while our customers' app isn't on Google Play.
 - **A sheet takes no tap in its first half second** (`Scrim` in `components/ui.tsx`, so every sheet). It opens under the finger, and the second half of a double tap on "Save name" answered "Is this still the same person?" by itself. A tap that comes too soon lights up the sheet's edge. The keyboard and screen readers count at once. The same for five steps inside an open sheet that can't be taken back or tell the customer, where the second tap sent them (`step` of `Sheet`): a missed visit, "Done early", a break or leave taken away, a booking given to another woman, half the price. In the browser tests the hand waits for it (`page` in `e2e/helpers.ts`).
 - **"This can't be undone"** stands right over "Somebody else", so whoever can tap it has read it.
 - **A save without internet** on a person's page: the name stays, with "Try again"; a list that can't be read again no longer takes the page away.
@@ -998,11 +1001,11 @@ Needs the backend's `feat/city-and-profile-2026-12` (9d3b7792) live first; goes 
 - **See it as a customer** has the customer app's block of all photos. **Women staff:** when we look at a complaint, and to take her off if she changes her mind.
 - **One switch** for our customers' app on Google Play.
 - **A booking whose customer chose a woman, given to somebody else** (`day/GiveChosenWoman.tsx`, `day/giveAway.ts`): women who are free then first; anybody else only after calling the customer and ticking "I asked, and the answer was yes" (`customerSaidYes`). 409 `ASK_CUSTOMER_FIRST` opens that step. Only who is free on the board is offered. From the bookings in the way of a break, a leave or a closed day each one opens itself, and the way back keeps what was chosen.
-- **Five messages that explain themselves** (`MESSAGE_NEWS` in `lib/messageLinks.ts`, copied in `public/sw.js`; `lib/useMessageNews.ts`): price asked, price settled, group moved, number off, brand changed. The screen reads the server again and says what the message was about. `takenBack` on the number: not asked for again.
+- **Messages that explain themselves** (`MESSAGE_NEWS` in `lib/messageLinks.ts`, copied in `public/sw.js`; `lib/useMessageNews.ts`): price asked, price settled, group moved, number off, brand changed. The screen reads the server again and says what the message was about. `takenBack` on the number: not asked for again.
 - **"From" prices don't count for the price group** (`fromPrices`, from the server): without a group, which service needs one fixed price and the way to it; with one, a sentence under "How?".
 - **"Woman" under her name** (`/salon/shown-as-woman`, everybody who works in a salon): what customers see, and "Take it off".
 - **"Kids haircut" can't be what a work photo is of:** not offered, with the reason (the server refuses it too).
-- **Changing the sign-in number** says when customers see it.
+- **Changing the sign-in number** says when customers see it (how: "Customers see his new number" above).
 - **Nothing typed is lost** (`lib/drafts.ts`): prices in sign-up, the kind of salon, own words, a new service and replies stay on the phone, for that person and that salon, until they are sent or thrown away; all of it goes at sign-out. Work photos chosen but not sent are on the photo outbox's shelf, by its rules.
 - **The arrow does what the phone's Back does** (`Page` in `components/ui.tsx`, `lib/nav.ts`): a `back` path is only where to go when no screen is behind. "Change" on Check and send leads back to it.
 - **After a tap whose button goes away the focus goes on** (`lib/focus.ts`). Every button and link that stands alone is at least 48 px.

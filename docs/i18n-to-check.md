@@ -7,6 +7,15 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
+Written for "Customers see his new number" and the day of the approval (27 December), in all five languages. The title and `numberSeenBody` are the server's words (`SALON_NUMBER_CHANGED`, drafts too): a correction goes into both, and into the customer app.
+
+| Key | English |
+|---|---|
+| `profile.newNumberMaybe` | If your salon's page shows the number you sign in with, customers will see the new one. |
+| `profile.numberSeenBody` | The number on your salon's page is the one you sign in with, so it changed too. To show another one: Salon → Number to call. |
+| `notifications.typeSALON_NUMBER_CHANGED` | Customers see your new number |
+| `sign.stepsLeftSoon` (one, other) | One step left. / {count} steps left. (`sign.stepsLeft` without its half about customers booking) |
+
 Written after her third read of 26 December (`words-partner-round3`), in all five languages.
 
 | Key | English |
