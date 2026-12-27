@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { authApi } from '../api/auth'
+import { useSession } from '../store/session'
 import { storage } from './storage'
 
 /**
@@ -37,16 +38,43 @@ const KEY = 'adp.numberSeen'
 
 /**
  * Whom to tell that customers see his new number (features/profile/NumberSeen.tsx): kept on the phone until he says he has read it, as
- * after "lost phone" every push to him goes nowhere.
+ * after "lost phone" every push to him goes nowhere. `fresh`: said by the server in this very sign-in; otherwise it was left unread
+ * earlier, and may not be so any more.
  */
-export const useNumberSeen = create<{ userId: string | null; tell: (userId: string) => void; done: () => void }>((set) => ({
+export const useNumberSeen = create<{ userId: string | null; fresh: boolean; tell: (userId: string) => void; done: () => void }>((set) => ({
   userId: storage.get(KEY),
+  fresh: false,
   tell: (userId) => {
     storage.set(KEY, userId)
-    set({ userId })
+    set({ userId, fresh: true })
   },
   done: () => {
     storage.remove(KEY)
-    set({ userId: null })
+    set({ userId: null, fresh: false })
   },
 }))
+useSession.subscribe((s) => {
+  if (s.status === 'signedOut') useNumberSeen.setState({ fresh: false })
+})
+
+/**
+ * Left unread and shown again: is it still so? Another number may have been chosen on another phone, or the salon handed over. Only a
+ * clear no takes it away; when it can't be read, it stays.
+ */
+export function useStillSeen(shown: boolean) {
+  const { fresh, done } = useNumberSeen()
+  const ask = shown && !fresh
+  useEffect(() => {
+    if (!ask) return
+    let gone = false
+    authApi.me().then(
+      ({ customersSeePhone }) => {
+        if (!gone && customersSeePhone === false) done()
+      },
+      () => {},
+    )
+    return () => {
+      gone = true
+    }
+  }, [ask, done])
+}
