@@ -209,6 +209,24 @@ describe('Loyalty', () => {
     expect(await screen.findByTestId('where')).toHaveTextContent('/setup')
   })
 
+  it('switched off with no day left: ended rewards don\'t come back; a server from before the switch shows none', async () => {
+    state.routes['GET /api/v1/salon/loyalty'] = () => ({ ...VIEW, available: false, proFrom: null, off: true, lastDay: null, lastDayIfOff: null })
+    const { unmount } = wrap(<Loyalty />, '/salon/loyalty')
+    expect(await screen.findByRole('heading', { name: 'Loyalty is off' })).toBeInTheDocument()
+    expect(screen.getByText("Rewards that ended don't come back.")).toBeInTheDocument()
+    expect(screen.queryByText(/^Every 6th visit 50% off at this salon/)).toBeNull()
+    unmount()
+    state.routes['GET /api/v1/salon/loyalty'] = () => ({ ...VIEW })
+    wrap(<Loyalty />, '/salon/loyalty')
+    await screen.findByLabelText('Which visit gets the reward')
+    expect(screen.queryByRole('button', { name: 'Switch loyalty off' })).toBeNull()
+  })
+
+  it('loyalty.terms: the three sentences of the customer app, word for word (Pooja)', async () => {
+    wrap(<Loyalty />, '/salon/loyalty')
+    expect(await screen.findByText(/If this reward ends at the salon, new visits don't count\. If it starts again later, the visits in between still don't count\. A reward you've earned can be used for 30 more days, as long as the salon takes bookings, then it ends\. If the salon closes/)).toBeInTheDocument()
+  })
+
   it('ruleNumber: whole numbers within the limits only', () => {
     const every = { min: 4, max: 10 }
     expect(ruleNumber('4', every)).toBe(4)
@@ -227,6 +245,11 @@ describe('the Salon tab’s Loyalty row (H04)', () => {
   it('says the rule once read; nothing (and no call) when not shown', async () => {
     wrap(<Row shown />)
     await waitFor(() => expect(screen.getByTestId('row')).toHaveTextContent('Every 6th visit 50% off'))
+  })
+  it('says Off while the owner has it switched off', async () => {
+    state.routes['GET /api/v1/salon/loyalty'] = () => ({ ...VIEW, available: false, off: true, lastDay: '2027-01-22', lastDayIfOff: null })
+    wrap(<Row shown />)
+    await waitFor(() => expect(screen.getByTestId('row').textContent).toBe('Off'))
   })
   it('not shown: no row, nothing asked', async () => {
     wrap(<Row shown={false} />)
@@ -324,6 +347,21 @@ describe('the Customer page’s Loyalty row', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+  it('switched off: a walk-in\'s reward until its day; an app customer\'s only in the app; nothing about counting', async () => {
+    const off = { countsForLoyalty: true, count: null, every: null, percent: null, reward: { percent: 50, lastDay: '2027-01-22' }, given: 1, countedSince: null, off: true }
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => off
+    const walkIn = dl(customer({}))
+    expect(await screen.findByText(/^Next visit is 50% off, until 22.Jan/)).toBeInTheDocument()
+    expect(screen.getByText('1 reward given')).toBeInTheDocument()
+    walkIn.unmount()
+    const online = dl(customer({ kind: 'ONLINE', phone: null }))
+    expect(await screen.findByText(/^50% off if they book in the app by 22.Jan/)).toBeInTheDocument()
+    online.unmount()
+    state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ ...off, countsForLoyalty: false, reward: null, given: null })
+    dl(customer({ phone: null }))
+    await waitFor(() => expect(state.calls.filter((c) => c.path.endsWith('/customers/c1/loyalty'))).toHaveLength(3))
+    expect(screen.queryByText('Loyalty')).toBeNull()
   })
   it('C09: a walk-in by name only: they count only with their number', async () => {
     state.routes['GET /api/v1/salon/customers/c1/loyalty'] = () => ({ countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null })

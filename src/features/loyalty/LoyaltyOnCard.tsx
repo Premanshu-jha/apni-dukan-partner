@@ -27,8 +27,8 @@ function dismissed(shopId: string): boolean {
 }
 
 /**
- * Loyalty is on by default (the owner's own rule: every 6th visit 50% off, which the owner can change; there is no
- * Off), so Today says it once, to the owner (Ananya's review): "Loyalty is on: every 6th visit 50% off · Change", the
+ * Loyalty is on by default (the owner's own rule: every 6th visit 50% off, which the owner can change, or
+ * switch off), so Today says it once, to the owner (Ananya's review): "Loyalty is on: every 6th visit 50% off · Change", the
  * Change opening Loyalty. Closed (or Change tapped), it never comes back for this salon on this phone.
  */
 export function LoyaltyOnCard() {

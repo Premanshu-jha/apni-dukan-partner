@@ -39,7 +39,7 @@ test('Pro owner: the Loyalty row says the rule; the screen changes it, refuses 1
   await row.click()
   await expect(page.getByRole('heading', { name: 'Loyalty' })).toBeVisible()
   // Pooja's round 8b (drafts.md §3.5): the ordinal ({nth}), and the offer sentence (a condition that uses the reward)
-  await expect(page.getByText("Every 6th visit 50% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.", { exact: true })).toBeVisible()
+  await expect(page.getByText("Every 6th visit 50% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, new visits don't count. If it starts again later, the visits in between still don't count. A reward you've earned can be used for 30 more days, as long as the salon takes bookings, then it ends. If the salon closes on Clozest, its rewards end.", { exact: true })).toBeVisible()
   await expect(page.getByText('No rewards given yet.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0)
   expect(await smallTargets(page)).toEqual([])
@@ -508,7 +508,7 @@ test('a new number’s prices refused as busy (503; one count with the lookups):
   const adds = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins')
   expect(adds.map((a) => (a.body as { expectedPricePaise: number }).expectedPricePaise)).toEqual([20_000])
   // One read for the number, never a burst: the refused one only
-  expect(api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins/prices')).toHaveLength(1)
+  expect(api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/salon/walk-ins/prices' && (c.body as { phone?: string }).phone)).toHaveLength(1)
 })
 
 test('Ananya P9: Call me back keeps focus while it asks and when it fails', async ({ page, context, api }) => {

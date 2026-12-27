@@ -325,7 +325,7 @@ describe('the Subscription page', () => {
       ['Staff scheduling', "Staff week and leave requests"],
       ['Customer analytics', "See regulars, new customers, who hasn't come lately and who's due"],
       ['Advanced insights', 'Recorded income by month, service and staff member; how your offers did; every Monday, a summary of last week'],
-      ['Loyalty management', 'A reward every 6th visit, 50% off to start; after Pro, earned rewards last 30 days'],
+      ['Loyalty management', 'A reward every 6th visit, 50% off to start. You can change it or switch it off. Rewards already earned stay good for 30 days after it ends.'],
       ['Priority support', 'We answer Pro salons first, and the owner can ask us to call back'],
     ]) {
       expect(screen.getAllByText(how)[0].closest('li')).toHaveTextContent(word)

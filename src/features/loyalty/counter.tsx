@@ -4,7 +4,7 @@ import { Banner } from '../../components/ui'
 import { isApiError } from '../../api/errors'
 import { useT } from '../../i18n'
 import { usePlanFeatures } from '../subscription/features'
-import { shortDay } from '../../lib/ist'
+import { shortDay, wholeDay } from '../../lib/ist'
 
 /** Whether the backend priced this service with the loyalty reward (api.md §4.3: `pricedAs` LOYALTY). */
 export function byReward(prices: PricedWalkInPrice[] | undefined, serviceId: string): boolean {
@@ -19,13 +19,15 @@ export function byReward(prices: PricedWalkInPrice[] | undefined, serviceId: str
  * `kept` (W10): there is an earned reward, services are picked, and none of them is priced with it (an offer is lower
  * on each): the reward stays for the next visit.
  */
-export function useCounterLoyalty(mobile: string | null, reward: { percent: number } | null, prices: PricedWalkInPrice[] | undefined, chosenIds: string[]) {
+export function useCounterLoyalty(mobile: string | null, reward: { percent: number } | null, prices: PricedWalkInPrice[] | undefined, chosenIds: string[], counts?: boolean) {
   const features = usePlanFeatures()
   const counter = features.sees('LOYALTY_COUNTER')
   const q = useLoyaltyNumber(mobile, counter)
   const used = chosenIds.some((id) => byReward(prices, id))
   return {
+    /** Says that a number makes the visit count: the server's word (not while loyalty is off), or the plan's on an older one */
     counter,
+    counts: counts ?? counter,
     number: mobile && q.data ? q.data : null,
     reward: mobile ? (reward?.percent ?? null) : null,
     kept: Boolean(mobile && reward) && chosenIds.length > 0 && !used,
@@ -43,11 +45,13 @@ export function useCounterLoyalty(mobile: string | null, reward: { percent: numb
  * visit number (W08: "this is visit 4 of 6": `count` is the visits already counted, so this one is count + 1); the
  * reward this visit (W09); or, when the offer is lower on every picked service, that the reward stays (W10). An earned
  * reward shows on any plan (the 30 days after Pro); the counting lines only on Pro.
+ * `counts`: false while loyalty is switched off: then nothing says that a visit counts.
  */
-export function CounterLoyaltyLine({ counter, number, reward, kept, typed, busy = false, retry }: { counter: boolean; number: LoyaltyNumber | null; reward: number | null; kept: boolean; typed: boolean; busy?: boolean; retry?: () => void }) {
+export function CounterLoyaltyLine({ counter, counts = counter, number, reward, kept, typed, busy = false, retry }: { counter: boolean; counts?: boolean; number: LoyaltyNumber | null; reward: number | null; kept: boolean; typed: boolean; busy?: boolean; retry?: () => void }) {
   const t = useT()
   if (reward != null) {
-    return kept ? <Banner tone="info">{t('day.walkInRewardKept')}</Banner> : <Banner tone="good">{t('day.walkInRewardToday', { percent: reward })}</Banner>
+    const until = number?.reward?.lastDay
+    return kept ? <Banner tone="info">{until ? t('day.walkInRewardKeptUntil', { day: wholeDay(until) }) : t('day.walkInRewardKept')}</Banner> : <Banner tone="good">{t('day.walkInRewardToday', { percent: reward })}</Banner>
   }
   if (!counter) return null
   // Busy (never "no number"): what was typed stays, and Try again asks once more
@@ -68,7 +72,7 @@ export function CounterLoyaltyLine({ counter, number, reward, kept, typed, busy 
     const words = { count: number.count + 1, every: number.every, percent: number.percent }
     return <p className="text-sm text-muted">{number.countedSince ? t('day.walkInLoyaltyCountSince', { ...words, day: shortDay(number.countedSince) }) : t('day.walkInLoyaltyCount', words)}</p>
   }
-  if (!typed) return <p className="text-sm text-muted">{t('day.walkInLoyaltyNumber')}</p>
+  if (!typed && counts) return <p className="text-sm text-muted">{t('day.walkInLoyaltyNumber')}</p>
   return null
 }
 
@@ -85,6 +89,25 @@ export function CustomerLoyaltyRow({ customer: c }: { customer: Customer }) {
   const q = useCustomerLoyalty(c.id, shown)
   const n = q.data
   if (!shown || !n) return null
+  // Off: what was earned (and until when), and what was given. An app customer's reward isn't found by the number at the counter
+  if (n.off) {
+    if (!n.reward && !n.given) return null
+    return (
+      <>
+        <dt className="text-muted">{t('customers.loyaltyLabel')}</dt>
+        <dd className="flex flex-col">
+          {n.reward && (
+            <span className="font-medium text-good">
+              {n.reward.lastDay
+                ? t(c.kind === 'ONLINE' ? 'customers.loyaltyDueBook' : 'customers.loyaltyDueUntil', { percent: n.reward.percent, day: wholeDay(n.reward.lastDay) })
+                : t('customers.loyaltyDue', { percent: n.reward.percent })}
+            </span>
+          )}
+          {n.given != null && n.given > 0 && <span className="text-muted">{t('customers.loyaltyRewards', { count: n.given })}</span>}
+        </dd>
+      </>
+    )
+  }
   if (!n.countsForLoyalty) {
     return (
       <>
