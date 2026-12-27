@@ -5,6 +5,7 @@ import { useShop } from '../../api/shop'
 import { LineIcon } from '../../components/LineIcon'
 import { Button, TextButton } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
+import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { MY_QR } from './link'
 import { StepButtons } from '../guide/StepButtons'
 import { useSeen } from '../guide/storage'
@@ -62,7 +63,7 @@ export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void;
         </span>
       ) : (
         <>
-          <p className="text-lg leading-snug">{left.length > 0 ? t('sign.stepsLeft', { count: left.length }) : t('sign.qrReady')}</p>
+          <p className="text-lg leading-snug">{left.length > 0 ? t(CUSTOMER_APP_ON_PLAY ? 'sign.stepsLeft' : 'sign.stepsLeftSoon', { count: left.length }) : t('sign.qrReady')}</p>
           {left.length > 0 && <StepButtons step={left[0]} />}
           <Button
             variant={left.length > 0 ? 'secondary' : 'primary'}

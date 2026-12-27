@@ -54,6 +54,16 @@ test('the day of approval, loyalty can\'t be read: the QR code is there all the 
   await expect(card).not.toContainText('off for your customers')
 })
 
+test('the day of approval with a step left, our customers\' app not on Google Play: how many are left, no word of customers booking', async ({ page, context, api }) => {
+  await live(context, api)
+  await waited(context)
+  api.services = []
+  await page.goto('/salon/day')
+  const card = page.getByRole('region', { name: /is on Clozest\.$/ })
+  await expect(card.getByText(/^(One step|\d steps) left\.$/)).toBeVisible()
+  await expect(card).not.toContainText(/customers can book/)
+})
+
 test('waiting for our team: "When will my salon be approved?", answered on the spot, without a promise', async ({ page, context, api }) => {
   await live(context, api, { status: 'PENDING_VISIT', approvedAt: null })
   await page.goto('/salon/day')

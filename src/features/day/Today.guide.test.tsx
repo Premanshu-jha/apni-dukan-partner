@@ -153,7 +153,7 @@ describe('one piece of news above the bookings', () => {
     state.hours = OPEN
     show()
     const card = await screen.findByRole('region', { name: 'Kumar Salon is on Clozest.' })
-    await waitFor(() => expect(card).toHaveTextContent('2 steps left before customers can book.'))
+    await waitFor(() => expect(card).toHaveTextContent('2 steps left.'))
     expect(within(card).getByRole('link', { name: 'Add staff' })).toHaveClass('bg-action')
     expect(within(card).getByRole('button', { name: 'Add me too' })).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'Show my QR' })).not.toHaveClass('bg-action')
