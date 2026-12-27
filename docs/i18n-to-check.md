@@ -7,7 +7,14 @@ For Lakshmi (language reviewer). The words are in `src/i18n/<language>/*.json`; 
 
 ## Drafts still to check
 
-Written for the loyalty switch and "Booked by phone" (27 December), in all five languages. `loyalty.terms` has the three sentences of the customer app's
+Written after she read the round (Neha's S2), in all five languages. **The only one of the next round she has not read:**
+
+| Key | English |
+|---|---|
+| `subscription.inAppFromReminded` | AutoPay is off and nothing is due now. We'll remind you a week before your free trial ends. You can pay here from {day}. |
+
+Written for the loyalty switch and "Booked by phone" (27 December), in all five languages. **Read by her (`words-next-partner`), put in by script; a native speaker still to come,
+first for** `loyalty.offTold`, `loyalty.offWhat`, the trial banners and, in ta and kn, `loyalty.terms`. `loyalty.terms` has the three sentences of the customer app's
 `salon.rewardTerms`, copied by script from what she corrected there (ta and kn: "while it is taking bookings", never "until"): only their fit in this text is
 new. Changed, not new: `day.addWalkInSub`, `plans.fLoyaltyHow`, `howto.whyHalfA`. After `{day}` stands a no-break space, as she asked. `day.phoneAnyone` is a
 button: whoever is free gets the time.
@@ -18,7 +25,7 @@ button: whoever is free gets the time.
 | `loyalty.switchOff` | Switch loyalty off |
 | `loyalty.offAsk` | Switch loyalty off? |
 | `loyalty.offWhat` | From now on, visits don't count and nobody earns a new reward. If a customer has already earned one, you still give it until {day}. Bookings already made with a reward keep their price. |
-| `loyalty.offTold` | We tell customers with a reward in the app once, if they haven't stopped your messages. Others hear it from you. |
+| `loyalty.offTold` | We usually tell customers with a reward once, in the app. Others hear it from you. |
 | `loyalty.offYes` | Switch off |
 | `loyalty.offNo` | Keep it on |
 | `loyalty.offTitle` | Loyalty is off |
@@ -35,7 +42,10 @@ button: whoever is free gets the time.
 | `day.whereCustomer` | Where is the customer? |
 | `day.atDoor` | At the door |
 | `day.onPhone` | On the phone |
-| `day.phoneIntro` | For somebody who calls. We don't send them anything: tell them the day and time yourself. |
+| `day.addPhone` | + Phone booking |
+| `day.phoneTitle` | New phone booking |
+| `day.phoneChooseTime` | Choose day and time |
+| `day.phoneIntro` | For somebody who calls. We don't send them the day and time: tell them yourself. |
 | `day.phoneDay` | Which day? |
 | `day.phoneTime` | Which time? |
 | `day.phoneAnyone` | Anyone free |
@@ -49,16 +59,16 @@ button: whoever is free gets the time.
 | `day.phoneNameLabel` | Their name |
 | `day.phoneNumberHint` | Only if you want to call them. |
 | `day.phonePriceChanged` | The price at that time changed just now: it's {price}. Tap the button again. |
-| `day.phoneKept` | Kept {time} with {name}. We don't send the customer anything: tell them the day and time. |
+| `day.phoneKept` | Kept {time} with {name}. We don't send the customer the day and time: tell them yourself. |
 | `day.takeOff` | Take it off, free the time |
 | `day.doneTakenOff` | Taken off. The time is free again. Nobody was told. |
 | `day.confirmNoShowPhone` | They didn't come. Their time is freed. It doesn't count against them. |
 | `plans.fLoyaltyHow` | A reward every 6th visit, 50% off to start. You can change it or switch it off. Rewards already earned stay good for 30 days after it ends. |
 | `howto.byPhoneQ` | Somebody phoned for a time. How do I write it down? |
-| `howto.byPhoneA` | On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller anything. To give the time back, tap the card on that day, then “{off}”. |
+| `howto.byPhoneA` | On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller the day and time. To give the time back, tap the card on that day, then “{off}”. |
 | `howto.whyHalfA` | It was your loyalty reward or your own offer: both are in the {salon} tab. Loyalty is on from the start, in {pro} and in the free trial. You can switch it off there. When it is off, or {pro} or the trial has ended, rewards already earned are good for 30 more days. |
 
-Written for the next round (27 December), in all five languages. `error.CONSENT_NEEDED` is an old key with new words: it is read only after somebody agreed.
+Written for the next round (27 December), in all five languages. **Read by her too, put in by script.** `error.CONSENT_NEEDED` is an old key with new words: it is read only after somebody agreed.
 
 | Key | English |
 |---|---|
@@ -194,6 +204,8 @@ Every other key of the last list, among them the English that was unclear: `howt
 | `share.posterScanLook` | mr, ta, kn |
 
 ## The policy words (27 December 2026)
+
+The next round: `privacy.rights1` has newer words (P39, `words-next-policy/partner`), a draft without Premanshu's yes.
 
 In by script from Lakshmi's files, read by her, Pooja's questions answered; **Premanshu's yes is missing**. For a native speaker first, in this order: `number.agreePoint`, `auth.agreeStaff`, `work.tick`, `auth.agreePoint2`; then `privacy.keepWork` and `privacy.keepCards` (long, with 30, 40 and 180 days and “unless”); “a nude picture without that person's yes”; “nodal person”. Then `privacy.rights1` (that hi, kn and mr don't sound like a punishment) and the “unless” in `privacy.keepOpen`. Her notes name more.
 

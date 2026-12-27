@@ -1001,10 +1001,15 @@ and keeps whatever was typed.
   again and what he typed stays.
 - **At the counter** "With their number, this visit counts for loyalty" only when the server says so (`loyaltyCounts`). `POST /salon/walk-ins/prices` is the one call for prices, with
   and without a number. A customer's page shows a reward with its last day; for an app customer "if they book in the app by …", as the counter doesn't find it.
-- **Words:** the rule for customers has the customer app's three sentences; Help and the plan list name the switch; the Terms say "or switches it off", and have a date of their own
-  ("The Terms' own date" above).
+- **Words:** the rule for customers has the customer app's three sentences; Help and the plan list name the switch; the Terms say "or switches it off".
 - **"Booked by phone"** in New walk-in: "At the door" or "On the phone". Taken at that very moment: said over the times as they are now, with who else is free; nothing typed is lost. "By phone" on the
   day and in the lists. "Take it off, free the time" is one tap.
+- **"+ Phone booking" on every later day that can be booked** (Padma's look), beside "Add break", for whoever may add walk-ins: the same screen, "On the phone", that day chosen, titled "New phone
+  booking" (`usePhoneBookable` in `day/phoneTimes.ts`; the days are the owner's setting, read once a later day is looked at). After a service is ticked "Choose day and time" brings "Which day?" up. What to
+  say to the caller is in sight on the day it was kept, however long that day is.
+- **Midnight, fifty people, thirty days:** the times are asked by their date, so "Today" is the new day a second after midnight; with more than six people their names are one line to push, and the chosen
+  day is brought into sight.
+- **A button whose words take two lines grows** (`components/ui.tsx`): 8 px free over and under them, everywhere.
 - **An older server** (today's): no switch, no "On the phone"; the prices fall back to GET.
 
 ### Unreleased — the next round's points for owners (27 December 2026; only the app, no server change)
@@ -1018,6 +1023,8 @@ and keeps whatever was typed.
 - **Subscription in the free trial** begins with "Free until {day}" and "Then from ₹{lowest} a month. You choose the plan." The price is the lowest of the
   server's `plans.prices`. With AutoPay set up: the plan chosen and its price. Trial over and nothing chosen: "From ₹{lowest} a month", not "Clozest Start"
   as if it had been chosen. A salon that pays, and one not approved yet: as before.
+- **"Prices are the full amount: no GST is added"** (Neha) stands beside the first price too: on the card in the trial and before approval, and under the plans that can only be read. In the Play Store app,
+  in the trial without AutoPay: that it is off, that nothing is due, and that we remind him a week before (not in the last week, when that reminder has gone).
 - **"Pause bookings" beside "Add break"** on Today (`day/Pause.tsx`), in place of the link under the whole list. The sheet says until when before it is
   confirmed ("until Wed 23 Dec, 11:59 PM", never "12:00 AM" of the next day); a pause that is on is said above with "Resume", as before.
 - **"Send my link"** instead of "Take me there" under "No bookings yet" (`go` in `help/howto.ts`).
@@ -1025,6 +1032,11 @@ and keeps whatever was typed.
   (every page is read for it), and the way back to the person.
 - **While our customers' app isn't on Google Play** Subscription and Change plan say that nobody can book yet (`plans.notYetApp`), and the last week's reminder on Today
   no longer says "so customers can keep booking you".
+
+### Unreleased — the next round's policy line (27 December 2026; **a draft, not without Premanshu's yes**)
+
+- **Privacy, "See and correct your details"** (P39, six languages): a pause in somebody's own online booking no longer keeps them from deleting the account. Only with the server that allows it. The policy
+  date isn't changed yet: "The policy date" has the one command for the release day. The day inside the Terms has a value of its own (`numberRuleSince`).
 
 ### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
 
