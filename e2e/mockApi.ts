@@ -3585,6 +3585,18 @@ export class MockApi {
         // SalonDayService.addWalkIn: a time that just passed is 409 (pick another), one that isn't today 400
         if (Date.parse(body.startAt) <= (this.nowMs ?? Date.now())) return fail(409, 'WALK_IN_TIME_PASSED', 'That time has just passed. Pick another time.')
         const st = this.staff.find((s) => s.id === body.staffId)
+        if (body.byPhone === true) {
+          // Up to the last day customers can book, on a quarter hour, inside this person's hours (a time that is only taken is 409 below)
+          const day = new Date(Date.parse(body.startAt) + 5.5 * 3_600_000).toISOString().slice(0, 10)
+          const today = new Date((this.nowMs ?? Date.now()) + 5.5 * 3_600_000).toISOString().slice(0, 10)
+          const held = this.appointments
+          this.appointments = []
+          const could = st ? this.phoneStarts(st, body.serviceIds, day, this.nowMs ?? Date.now()) : []
+          this.appointments = held
+          if (day > addDays(today, this.settings.maxDaysAhead as number) || !could.includes(new Date(body.startAt).toISOString())) {
+            return fail(400, 'OUTSIDE_WINDOW', "That time can't be booked.")
+          }
+        }
         const len = (body.serviceIds as string[]).reduce((m, id) => m + ((this.services.find((s) => s.id === id)?.durationMinutes as number) ?? 30), 0)
         if (body.byPhone === true && this.phoneTaken) {
           // Somebody books it online at this very moment

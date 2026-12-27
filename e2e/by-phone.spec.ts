@@ -108,6 +108,22 @@ test('he asked for Ravi, and Ravi has just been taken: another time of Ravi, the
   await expect.poll(() => added(api).length).toBe(1)
 })
 
+test('the owner takes bookings for fewer days meanwhile, on another phone: said, back on days that can be booked, the name still there', async ({ page, context, api }) => {
+  await calls(page, context, api)
+  await page.getByLabel(/Haircut/).check()
+  await day(page, 'Sat 26 Dec').click()
+  await time(page, '5:00 PM').click()
+  await page.getByLabel('Their name').fill('Suresh')
+  api.settings = { ...api.settings, maxDaysAhead: 1 }
+  await page.getByRole('button', { name: /^Keep Sat 26 Dec, 5:00 PM/ }).click()
+  await expect(page.getByText("5:00 PM with Ravi isn't free any more. Pick another time.")).toBeInViewport()
+  await expect(day(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('region', { name: 'Which day?' }).getByRole('button')).toHaveCount(2)
+  expect(added(api)).toHaveLength(0)
+  await time(page, '5:00 PM').click()
+  await expect(page.getByLabel('Their name')).toHaveValue('Suresh')
+})
+
 test('the answer is lost on the way: held as it was, and the second tap never makes a second one', async ({ page, context, api }) => {
   await calls(page, context, api)
   await page.getByLabel(/Haircut/).check()
