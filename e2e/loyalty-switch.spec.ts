@@ -33,7 +33,7 @@ test('off: what stops, what he still owes and until which day, before he confirm
   expect(plain(await sheet.innerText())).toContain(
     "From now on, visits don't count and nobody earns a new reward. If a customer has already earned one, you still give it until 22 Jan 2027. Bookings already made with a reward keep their price.",
   )
-  await expect(sheet.getByText("We tell customers with a reward in the app once, if they haven't stopped your messages. Others hear it from you.")).toBeVisible()
+  await expect(sheet.getByText("We usually tell customers with a reward once, in the app. Others hear it from you.")).toBeVisible()
   await sheet.getByRole('button', { name: 'Keep it on' }).click()
   expect(pro(api).switches).toEqual([])
   await off.click()

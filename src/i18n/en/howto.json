@@ -141,5 +141,5 @@
   "mustProQ": "Must I pay for Clozest Pro?",
   "mustProA": "No. For {days} days you have everything in {pro} for free. Then you choose: {start} ₹{startPrice}, {grow} ₹{growPrice} or {pro} ₹{proPrice} a month. Every plan takes online bookings.",
   "byPhoneQ": "Somebody phoned for a time. How do I write it down?",
-  "byPhoneA": "On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller anything. To give the time back, tap the card on that day, then “{off}”."
+  "byPhoneA": "On {today}, tap “{add}”, then “{phone}”. Tick what they want, pick the day and a free time, and write their name. Nobody can book that time online any more. We don't send the caller the day and time. To give the time back, tap the card on that day, then “{off}”."
 }

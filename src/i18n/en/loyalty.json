@@ -27,7 +27,7 @@
   "switchOff": "Switch loyalty off",
   "offAsk": "Switch loyalty off?",
   "offWhat": "From now on, visits don't count and nobody earns a new reward. If a customer has already earned one, you still give it until {day}. Bookings already made with a reward keep their price.",
-  "offTold": "We tell customers with a reward in the app once, if they haven't stopped your messages. Others hear it from you.",
+  "offTold": "We usually tell customers with a reward once, in the app. Others hear it from you.",
   "offYes": "Switch off",
   "offNo": "Keep it on",
   "offTitle": "Loyalty is off",
