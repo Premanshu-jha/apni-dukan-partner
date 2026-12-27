@@ -997,6 +997,39 @@ export class MockApi {
     return { ...this.user, consentNeeded: agreed !== undefined && agreed !== this.policyVersion, policyVersion: this.policyVersion }
   }
 
+  /**
+   * PublicNumberRule.isSignInNumber (backend 6f2e24eb): he owns a salon that shows customers the number he signs in with, chosen, or by
+   * "Show my number" of an earlier card while that still counts.
+   */
+  private customersSeePhone(): boolean {
+    if (this.role !== 'OWNER' || this.shop?.type !== 'SALON') return false
+    const n = this.page.numberView()
+    if (n.shown) return n.sameAsSignIn === true
+    const missing = this.page.who === 'EVERYBODY' || (this.page.who === 'NEW_SALONS' && !this.page.liveBefore)
+    return !n.takenBack && !missing && this.cards.kept.NEXT_VISIT.card?.showPhone === true
+  }
+
+  /** AuthController: GET and PATCH /auth/me, consent and the email steps look it up; a sign-in and a refresh answer null. */
+  private looked() {
+    return { ...this.me(), customersSeePhone: this.customersSeePhone() }
+  }
+
+  /**
+   * After "Change number" and "lost phone": as found inside the save, with the owner's message (SignInNumberOnPage). The number it had
+   * already: nothing changed, nothing to say (false).
+   */
+  private moved(changed: boolean) {
+    const customersSeePhone = changed && this.customersSeePhone()
+    if (customersSeePhone) {
+      this.inbox.unshift({
+        id: `moved-${++this.n}`, type: 'SALON_NUMBER_CHANGED', title: 'Customers see your new number', url: '/setup/number', sentAt: new Date().toISOString(), read: false,
+        body: "The number on your salon's page is the one you sign in with, so it changed too. To show another one: Salon → Number to call.",
+      })
+    }
+    const tokens = this.tokens()
+    return { ...tokens, user: { ...tokens.user, customersSeePhone } }
+  }
+
   private tokens() {
     const access = this.jwt(this.shop ? { sub: this.user.id, shop: this.shop.id, role: this.role } : { sub: this.user.id })
     const refresh = `refresh-${++this.n}`
@@ -1007,7 +1040,7 @@ export class MockApi {
       accessExpiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
       refreshToken: refresh,
       refreshExpiresAt: new Date(Date.now() + 30 * 86400_000).toISOString(),
-      user: this.me(),
+      user: { ...this.me(), customersSeePhone: null as boolean | null },
       newUser: this.user.name === null,
     }
   }
@@ -1707,6 +1740,20 @@ export class MockApi {
       return ok(204)
     }
 
+    // "Lost phone" (AuthService.startRecovery, completeRecovery): 202 whether the email is known or not; every earlier token ends
+    if (p === '/auth/recover/start') return normalize(body.newPhone) ? ok(202) : fail(400, 'INVALID_PHONE', 'Enter a 10-digit Indian mobile number')
+    if (p === '/auth/recover/complete') {
+      if (body.emailCode !== '654321' || body.phoneCode !== '123456') return fail(400, 'WRONG_CODE', 'That code is not correct', { attemptsLeft: 4 })
+      if (!this.user.emailVerified || String(body.email).trim().toLowerCase() !== this.user.email) return fail(400, 'RECOVERY_FAILED', "These details don't match an account")
+      const phone = normalize(body.newPhone)!
+      if (this.takenPhones.has(phone)) return fail(409, 'PHONE_IN_USE', 'This phone number already has its own account')
+      const changed = phone !== this.user.phone
+      for (const t of this.refreshTokens.keys()) this.refreshTokens.set(t, 'revoked')
+      this.accessValid.clear()
+      this.user = { ...this.user, phone }
+      return ok(200, this.moved(changed))
+    }
+
     const token = auth?.replace('Bearer ', '') ?? ''
     if (!this.accessValid.has(token)) return fail(401, 'TOKEN_EXPIRED', 'Your session has expired. Refresh it.')
     // ConsentRequiredFilter: until the person agrees to the policy in force, only /auth and turning notifications off
@@ -1826,7 +1873,7 @@ export class MockApi {
       for (const t of this.refreshTokens.keys()) this.refreshTokens.set(t, 'revoked')
       this.accessValid.clear()
       this.user = { ...this.user, phone }
-      const tokens = this.tokens()
+      const tokens = this.moved(true)
       if (this.loseNextPhoneChange) {
         this.loseNextPhoneChange = false
         return route.abort('connectionreset')
@@ -1843,9 +1890,9 @@ export class MockApi {
         return fail(409, 'POLICY_CHANGED', 'Our privacy policy has changed. Read the new one, then agree.', { version: this.policyVersion })
       }
       this.agreed.set(this.user.id, this.policyVersion)
-      return ok(200, this.me())
+      return ok(200, this.looked())
     }
-    if (p === '/auth/me' && method === 'GET') return ok(200, this.me())
+    if (p === '/auth/me' && method === 'GET') return ok(200, this.looked())
     // AuthController.updateMe: name and language both optional, at least one sent ({} → 400 on `name`). The name's
     // size is checked first (@Valid: a bad name and a bad language report only the name); then a language outside the
     // six is VALIDATION_FAILED on `language`; "language": null clears it. All or nothing: nothing saved on a 400.
@@ -1864,7 +1911,7 @@ export class MockApi {
         return route.abort('internetdisconnected')
       }
       this.user = { ...this.user, ...(nameSent ? { name: String(body.name).trim() } : {}), ...(languageSent ? { language: body.language ?? null } : {}) }
-      return ok(200, this.me())
+      return ok(200, this.looked())
     }
     // The support chat (api.md section 1)
     if (p.startsWith('/helpdesk/chat')) {
@@ -1995,7 +2042,7 @@ export class MockApi {
     if (p === '/auth/email/verify') {
       if (body.code !== '654321') return fail(400, 'WRONG_CODE', 'That code is not right.')
       this.user = { ...this.user, email: body.email, emailVerified: true }
-      return ok(200, this.me())
+      return ok(200, this.looked())
     }
     if (p === '/auth/logout-all') return ok(204)
     // Deleting the account (AuthService.sendDeleteCode / deleteAccount): an owner is refused first; a booking soon or

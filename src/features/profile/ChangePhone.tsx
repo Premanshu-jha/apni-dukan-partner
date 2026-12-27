@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { authApi, type PhoneChangeSent } from '../../api/auth'
 import { refreshSession, replacingSession } from '../../api/client'
 import { isApiError, messageOf } from '../../api/errors'
-import { usePublicNumber } from '../../api/publicNumber'
 import { claimSubscription } from '../../api/push'
 import { useShop } from '../../api/shop'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Field, Note, Page } from '../../components/ui'
 import { dateTimeIst } from '../../lib/ist'
 import { goBack } from '../../lib/nav'
+import { useNumberSeen, useSeenByCustomers } from '../../lib/numberSeen'
 import { formatPhone, normalizePhone } from '../../lib/phone'
 import { listenForSmsCode, stopListeningForSmsCode, useSmsCode } from '../../lib/smsCode'
 import { flashPhoneChanged, rememberPhoneMove, takePhoneMove } from '../../lib/phoneMoved'
@@ -25,10 +25,12 @@ export function ChangePhone() {
   const t = useT()
   const navigate = useNavigate()
   const user = useSession((s) => s.user)!
-  // The number on the salon's page is the one she signs in with: it changes with it, for everybody to see
+  // The number on the salon's page is the one she signs in with: it changes with it, for everybody to see. Said before the codes go out
   const shop = useShop()
-  const page = usePublicNumber(shop.type === 'SALON' && shop.myRole === 'OWNER')
-  const seen = page.data?.sameAsSignIn === true && page.data.shown
+  const asked = useSeenByCustomers()
+  // Not read: nobody but a salon's owner has a number customers could see
+  const seen = asked === 'unknown' && !(shop.type === 'SALON' && shop.myRole === 'OWNER') ? 'no' : asked
+  const [toldBefore, setToldBefore] = useState(false)
   const [step, setStep] = useState<'number' | 'codes'>('number')
   const [input, setInput] = useState('')
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -73,6 +75,7 @@ export function ChangePhone() {
 
   async function send() {
     if (!newPhone || same) return
+    if (step === 'number') setToldBefore(seen === 'yes')
     setBusy(true)
     setError(null)
     try {
@@ -104,6 +107,7 @@ export function ChangePhone() {
       // The backend forgot this device's notification address with every other: give it again
       void claimSubscription()
       flashPhoneChanged(tokens.user.phone ?? sentTo)
+      if (tokens.user.customersSeePhone && !toldBefore) useNumberSeen.getState().tell(tokens.user.id)
       goBack(navigate, '/more')
     } catch (e) {
       if (isApiError(e) && (e.status === 0 || e.status >= 500)) {
@@ -162,7 +166,15 @@ export function ChangePhone() {
             error={same ? t('profile.alreadyYourNumber') : undefined}
             hint={t('profile.newMobileHint')}
           />
-          {seen && <Note icon="phone">{t('profile.newNumberSeen')}</Note>}
+          {(seen === 'yes' || seen === 'unknown') && (
+            // It couldn't be read: only what is so for sure, and the change goes on
+            <Note icon="phone">
+              <p>{t(seen === 'yes' ? 'profile.newNumberSeen' : 'profile.newNumberMaybe')}</p>
+              <Link to="/setup/number" state={{ from: '/profile/phone' }} className="inline-flex min-h-12 items-center font-semibold text-link underline underline-offset-4">
+                {t('number.choose')}
+              </Link>
+            </Note>
+          )}
           {error && (
             <div ref={errorRef} tabIndex={-1} className="outline-none">
               <Banner tone="bad">
@@ -170,7 +182,7 @@ export function ChangePhone() {
               </Banner>
             </div>
           )}
-          <Button busy={busy} missing={newPhone && !same ? null : 'new-phone'} onClick={send}>
+          <Button busy={busy || (seen === 'asking' && newPhone !== null && !same)} missing={newPhone && !same ? null : 'new-phone'} onClick={send}>
             {t('profile.sendCodes')}
           </Button>
         </div>

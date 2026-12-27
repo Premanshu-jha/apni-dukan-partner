@@ -9,6 +9,7 @@ import { TURNSTILE_SITE_KEY } from '../../lib/config'
 import { Banner, Button, Field, Page } from '../../components/ui'
 import { formatPhone, looksLikeEmail, normalizePhone } from '../../lib/phone'
 import { listenForSmsCode, useSmsCode } from '../../lib/smsCode'
+import { useNumberSeen } from '../../lib/numberSeen'
 import { useSession } from '../../store/session'
 import { nextAfterSignIn } from './flow'
 
@@ -62,6 +63,8 @@ export function RecoverStep() {
       // Signing in with the language on screen keeps it (as on the phone-number screen)
       keepShownLanguage()
       signIn(tokens)
+      // Not before the codes: he isn't signed in then, and it would tell a stranger whose number it is
+      if (tokens.user.customersSeePhone) useNumberSeen.getState().tell(tokens.user.id)
       navigate(nextAfterSignIn(tokens.user), { replace: true })
     } catch (err) {
       setError(messageOf(err))

@@ -125,5 +125,7 @@
   "linkSalonTab": "Services, hours, team, offers: in the {salon} tab",
   "summaryWeekly": "Monday (8 am): last week's numbers",
   "phoneChangeTooSoon": "For your safety, you can change your number after {time}.",
-  "newNumberSeen": "Customers will see your new number."
+  "newNumberSeen": "Customers will see your new number.",
+  "newNumberMaybe": "If your salon's page shows the number you sign in with, customers will see the new one.",
+  "numberSeenBody": "The number on your salon's page is the one you sign in with, so it changed too. To show another one: Salon → Number to call."
 }
