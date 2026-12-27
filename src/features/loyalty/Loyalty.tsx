@@ -105,10 +105,9 @@ function LoyaltyBody({
   if (asking && off) setAsking(false)
   /** What was tapped when the answer was lost */
   const tried = useRef<'off' | 'save'>('save')
-  const truth = useReadAgain(proKeys.loyalty, () => {
+  const truth = useReadAgain(proKeys.loyalty, readOnTop, () => {
     const now = qc.getQueryData<InfiniteData<LoyaltyView, unknown>>(proKeys.loyalty)?.pages[0]
     if (!now) return
-    readOnTop()
     if (tried.current === 'off') {
       if (now.off) isOff()
     } else if (!now.off && now.every != null && now.percent != null && (numbersAsSeen || (every === String(now.every) && percent === String(now.percent)))) {
@@ -179,7 +178,7 @@ function LoyaltyBody({
       refused(e)
       if (noAnswer(e)) {
         tried.current = 'save'
-        truth.lost()
+        truth.lost(e)
       }
     } finally {
       setBusy(false)
@@ -212,7 +211,7 @@ function LoyaltyBody({
       setSwitchError(messageOf(e))
       if (noAnswer(e)) {
         tried.current = 'off'
-        truth.lost()
+        truth.lost(e)
       }
       if (isApiError(e, 'PLAN_FEATURE')) features.retry()
     } finally {
@@ -245,9 +244,9 @@ function LoyaltyBody({
           <Banner tone="good">{t('loyalty.saved', { nth: ordinal(saved.every, lang), percent: saved.percent })}</Banner>
         </div>
       )}
-      {truth.unsure ? (
-        // (a save's error stands beside its button)
-        switchError && !asking && <ErrorBanner message={switchError} />
+      {truth.notKnown ? (
+        // (a save's error stands beside its button). Also when he left meanwhile and came back
+        !error && !asking && <ErrorBanner message={messageOf(truth.notKnown.error)} />
       ) : off ? (
         <div className="flex flex-col gap-1">
           <h2 ref={offRef} tabIndex={-1} className="font-display text-xl font-bold outline-none">
@@ -313,7 +312,7 @@ function LoyaltyBody({
         </Card>
       )}
       {/* Off, or not known: no rule stands for anybody, so none is told */}
-      {!off && !truth.unsure && (
+      {!off && !truth.notKnown && (
         <>
           <p className="text-sm text-muted">{t('loyalty.startsFrom')}</p>
           {/* What happens after Pro (the trial is Pro too): honest before anything counts */}

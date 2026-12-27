@@ -4,13 +4,14 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { cardsApi, cardsKey, useSalonCards, type OwnerCard, type SalonCards } from '../../api/cards'
 import { messageOf } from '../../api/errors'
 import { useSeen } from '../guide/storage'
-import { usePause } from '../../api/salon'
+import { salonKeys, usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
 import { Banner, Button, ErrorBanner, ErrorSupportLink, Note, Page, Pill, Chevron, TextButton } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { dateTimeIst, timeIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
+import { useNotKnown } from '../../lib/useReadAgain'
 import { useOnline } from '../../lib/useOnline'
 import { cameFrom } from '../shop/Register'
 import { inTrial } from '../subscription/plans'
@@ -143,7 +144,7 @@ function SalonState({ cards }: { cards: SalonCards }) {
   const pause = usePause()
   const now = useNow()
   const navigate = useNavigate()
-  const until = pause.data?.pausedUntil
+  const until = useNotKnown(salonKeys.pause) ? null : pause.data?.pausedUntil
   const paused = shop.status === 'APPROVED' && Boolean(until && Date.parse(until) > now)
   if (!cards.canChoose || !cards.sends) {
     return (

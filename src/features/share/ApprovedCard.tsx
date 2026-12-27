@@ -1,11 +1,12 @@
 import { useId } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useLoyalty } from '../../api/pro'
+import { proKeys, useLoyalty } from '../../api/pro'
 import { useShop } from '../../api/shop'
 import { LineIcon } from '../../components/LineIcon'
 import { Button, TextButton } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
+import { useNotKnown } from '../../lib/useReadAgain'
 import { MY_QR } from './link'
 import { StepButtons } from '../guide/StepButtons'
 import { useSeen } from '../guide/storage'
@@ -40,7 +41,7 @@ export function ApprovedCard({ onDone, onLater = onDone }: { onDone: () => void;
   const ruleId = useId()
   const features = usePlanFeatures()
   const loyalty = useLoyalty(features.sees('LOYALTY'))
-  const rule = loyalty.data?.pages[0]
+  const rule = useNotKnown(proKeys.loyalty) ? undefined : loyalty.data?.pages[0]
   // Waited for once, so that nothing moves under the finger; a read that fails never holds the QR code back
   const loyaltyComes = (features.pending || loyalty.isLoading) && loyalty.failureCount === 0
   const left = setup.steps.filter((s) => s.needed && !s.done)

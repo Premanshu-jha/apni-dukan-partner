@@ -41,19 +41,19 @@ export function usePausedUntil(): string | null {
 }
 
 /**
- * One change to the pause at a time, and what went wrong with it. The answer lost on the way: read again (`unsure` until then), and when it
- * was done after all (`paused` as wanted) that is what counts, not the error.
+ * One change to the pause at a time, and what went wrong with it. The answer lost on the way: read again (`notKnown` until then, also when he
+ * goes to another day or screen and comes back), and when it was done after all (`paused` as wanted) that is what counts, not the error.
  */
 function usePauseChange(wants: 'paused' | 'open', onDone?: () => void) {
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const truth = useReadAgain(salonKeys.pause, () => {
+  // (a waiting offer message moves with the pause)
+  const truth = useReadAgain(salonKeys.pause, () => void refreshOffers(qc), () => {
     const until = qc.getQueryData<PauseView>(salonKeys.pause)?.pausedUntil
     const paused = Boolean(until) && new Date(until!).getTime() > Date.now()
     if (paused !== (wants === 'paused')) return
     setError(null)
-    void refreshOffers(qc)
     onDone?.()
   })
   async function act(call: () => Promise<PauseView>) {
@@ -68,32 +68,32 @@ function usePauseChange(wants: 'paused' | 'open', onDone?: () => void) {
       onDone?.()
     } catch (e) {
       setError(messageOf(e))
-      if (noAnswer(e)) truth.lost()
+      if (noAnswer(e)) truth.lost(e)
     } finally {
       setBusy(false)
     }
   }
-  return { busy, error, act, unsure: truth.unsure, clear: () => setError(null) }
+  return { busy, error, act, notKnown: truth.notKnown, clear: () => setError(null) }
 }
 
 /** A pause that is on: said at the top of Today, with the one button that ends it. Owner or helper. */
 export function PausedBanner() {
   const t = useT()
   const until = usePausedUntil()
-  const { busy, error, act, unsure } = usePauseChange('open')
+  const { busy, error, act, notKnown } = usePauseChange('open')
   if (!until) return null
   return (
     <>
       <Banner tone="warn">
         <span className="flex items-center justify-between gap-3">
           {/* Not known whether it still is: then it isn't said */}
-          <span role={unsure ? 'alert' : undefined}>{unsure && error ? error : t('day.pausedUntil', { time: untilText(until) })}</span>
+          <span role={notKnown ? 'alert' : undefined}>{notKnown ? messageOf(notKnown.error) : t('day.pausedUntil', { time: untilText(until) })}</span>
           <Button variant="secondary" busy={busy} onClick={() => void act(dayApi.resume)} className="min-h-12 px-3 text-sm">
             {t('day.resume')}
           </Button>
         </span>
       </Banner>
-      {error && !unsure && <Banner tone="bad">{error}</Banner>}
+      {error && !notKnown && <Banner tone="bad">{error}</Banner>}
     </>
   )
 }
@@ -107,7 +107,7 @@ export function PauseButton({ three }: { three: boolean }) {
   const until = usePausedUntil()
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState<Choice>('today')
-  const { busy, error, act, unsure, clear } = usePauseChange('paused', () => setOpen(false))
+  const { busy, error, act, notKnown, clear } = usePauseChange('paused', () => setOpen(false))
   // The hour ends an hour from now: it moves while the question is open
   const now = new Date(useNow())
   if (until && !open) return null
@@ -126,9 +126,9 @@ export function PauseButton({ three }: { three: boolean }) {
         {t('day.pauseShort')}
       </Button>
       {/* He closed the question and it still isn't known whether bookings are paused */}
-      {unsure && !open && error && (
+      {notKnown && !open && (
         <div className="w-full">
-          <Banner tone="bad">{error}</Banner>
+          <Banner tone="bad">{messageOf(notKnown.error)}</Banner>
         </div>
       )}
       <Sheet open={open} title={t('day.pauseTitle')} onClose={() => setOpen(false)} busy={busy}>

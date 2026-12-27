@@ -1011,7 +1011,8 @@ and keeps whatever was typed.
   day is brought into sight.
 - **A button whose words take two lines grows** (`components/ui.tsx`): 8 px free over and under them, everywhere.
 - **An answer lost on the way** (Sneha's S1; `lib/useReadAgain.ts`, for the loyalty switch, its rule, and the pause). The change may have been done, so the truth is read again at once and every 5 seconds
-  until it comes. Done after all: the question closes and the screen says so. Until it is known the screen says neither state, only that no answer came. Use it for every switch whose old state would mislead.
+  until it comes. Done after all: the question closes and the screen says so. Until it is known the screen says neither state, only that no answer came. That is kept outside the screen (in memory, until it is
+  read, he signs out or the salon changes), so leaving doesn't bring the old state back; whoever else shows that state asks `useNotKnown`. Use it for every switch whose old state would mislead.
 - **Switched off on another phone** with a number typed at the counter: "visit 4 of 6" goes with the next prices, within a minute (S2).
 - **A caller who comes late:** "Add as walk-in" takes the number along with the name, for whoever may see it. Once the server has marked the booking missed (about a minute after the 10) it no longer gives
   the number out, and it has to be asked again.

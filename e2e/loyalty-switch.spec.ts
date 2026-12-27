@@ -136,9 +136,39 @@ test('the answer is lost and the internet stays away: "Keep it on" doesn\'t brin
   await page.getByRole('button', { name: 'Keep it on' }).click()
   await expect(page.getByRole('alert')).toContainText(/offline/)
   await expect(page.getByText('The rule for your customers')).toHaveCount(0)
+  // Longer than one read's own three tries: what finds it later is the reading again
+  await page.waitForTimeout(10_000)
+  // (by then the list of rewards says too that it couldn't be read again)
+  await expect(page.getByRole('alert').first()).toContainText(/offline/)
   await page.unroute('**/api/v1/salon/loyalty')
   await expect(page.getByRole('heading', { name: 'Loyalty is off' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('he leaves while it is not known: the Salon tab and the screen itself say neither; back online, "Off" by itself', async ({ page, context, api }) => {
+  await languageKept(context)
+  await onPro(page, context, api, '/setup')
+  const row = page.getByRole('link', { name: /^Loyalty/ })
+  await expect(row).toContainText('50% off')
+  await row.click()
+  await page.getByRole('button', { name: 'Switch loyalty off' }).click()
+  await page.route('**/api/v1/salon/loyalty', (r) => r.abort('failed'))
+  api.loseAnswers = 1
+  api.loseAnswersOf = /loyalty\/switch$/
+  await page.getByRole('dialog').getByRole('button', { name: 'Switch off' }).click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText(/offline/)
+  await page.getByRole('button', { name: 'Keep it on' }).click()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(row).toContainText('…')
+  await expect(row).not.toContainText('50% off')
+  await row.click()
+  await expect(page.getByRole('alert').first()).toContainText(/offline/)
+  await expect(page.getByText('The rule for your customers')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await page.waitForTimeout(5_000)
+  await expect(row).toContainText('…')
+  await page.unroute('**/api/v1/salon/loyalty')
+  await expect(row).toContainText('Off', { timeout: 12_000 })
 })
 
 test('switched on with other numbers on the owner\'s other phone: "on" here, with nothing typed, leaves those as they are and says them', async ({ page, context, api }) => {

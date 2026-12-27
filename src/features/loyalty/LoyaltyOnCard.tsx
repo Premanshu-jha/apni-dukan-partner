@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useLoyalty } from '../../api/pro'
+import { proKeys, useLoyalty } from '../../api/pro'
 import { useShop } from '../../api/shop'
 import { Card } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
+import { useNotKnown } from '../../lib/useReadAgain'
 import { ordinal } from './ordinal'
 import { usePlanFeatures } from '../subscription/features'
 
@@ -40,8 +41,9 @@ export function LoyaltyOnCard() {
   const [gone, setGone] = useState(() => dismissed(shop.id))
   const wanted = owner && !gone && features.sees('LOYALTY')
   const loyalty = useLoyalty(wanted)
+  const notKnown = useNotKnown(proKeys.loyalty)
   const rule = loyalty.data?.pages[0]
-  if (!wanted || !rule?.available || rule.every == null || rule.percent == null) return null
+  if (!wanted || notKnown || !rule?.available || rule.every == null || rule.percent == null) return null
   const close = () => {
     markLoyaltySeen(shop.id)
     setGone(true)

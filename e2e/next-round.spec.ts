@@ -283,8 +283,33 @@ test.describe('"Pause bookings"', () => {
     await expect(sheet.getByRole('alert')).toContainText(/offline/)
     await sheet.getByRole('button', { name: 'Back', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText(/offline/)
+    // Longer than one read's own three tries: what finds it later is the reading again
+    await page.waitForTimeout(10_000)
+    await expect(page.getByRole('alert')).toContainText(/offline/)
     await page.unroute('**/api/v1/salon/pause')
     await expect(page.getByText(/^Online bookings paused until/)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('he turns to tomorrow and back while it is not known: still said, and "paused" by itself once there is internet', async ({ page, context, api }) => {
+    await today(page, context, api)
+    await page.getByRole('button', { name: 'Pause bookings' }).click()
+    await page.route('**/api/v1/salon/pause', (r) => (r.request().method() === 'GET' ? r.abort('failed') : r.fallback()))
+    api.loseAnswers = 1
+    api.loseAnswersOf = /salon\/pause$/
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect(sheet.getByRole('alert')).toContainText(/offline/)
+    await sheet.getByRole('button', { name: 'Back', exact: true }).click()
+    await page.getByRole('button', { name: 'Next day' }).click()
+    await expect(page.getByRole('heading', { name: 'Tomorrow' })).toBeVisible()
+    await page.waitForTimeout(5_000)
+    await page.getByRole('button', { name: 'Previous day' }).click()
+    await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+    await expect(page.getByRole('alert')).toContainText(/offline/)
+    await page.unroute('**/api/v1/salon/pause')
+    await expect(page.getByText(/^Online bookings paused until/)).toBeVisible({ timeout: 12_000 })
+    await expect(page.getByRole('button', { name: 'Pause bookings' })).toHaveCount(0)
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
 

@@ -1,12 +1,13 @@
 import { Link, useLocation } from 'react-router'
 import { usePublicNumber } from '../../api/publicNumber'
-import { usePause } from '../../api/salon'
+import { salonKeys, usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { Note } from '../../components/ui'
 import { useT } from '../../i18n'
 import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { dateTimeIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
+import { useNotKnown } from '../../lib/useReadAgain'
 
 /** Why nobody can book the salon online, whatever is paid; null: they can, or it isn't known (not read: nothing is claimed). */
 export function useNotBookable(): 'approved' | 'landline' | 'number' | 'app' | 'paused' | null {
@@ -15,12 +16,13 @@ export function useNotBookable(): 'approved' | 'landline' | 'number' | 'app' | '
   const asks = live && shop.type === 'SALON' && shop.myRole === 'OWNER'
   const number = usePublicNumber(asks)
   const pause = usePause()
+  const notKnown = useNotKnown(salonKeys.pause)
   const now = useNow()
   // Suspended has its own words on this screen
   if (shop.status === 'SUSPENDED') return null
   if (!live) return 'approved'
   if (asks && number.data?.bookings === 'STOPPED') return number.data.waiting?.landline ? 'landline' : 'number'
-  if (pause.data?.pausedUntil && Date.parse(pause.data.pausedUntil) > now) return 'paused'
+  if (!notKnown && pause.data?.pausedUntil && Date.parse(pause.data.pausedUntil) > now) return 'paused'
   // Last, as it isn't his to change: nobody anywhere can book before our customers' app is out
   if (!CUSTOMER_APP_ON_PLAY) return 'app'
   return null
