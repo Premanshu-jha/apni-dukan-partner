@@ -74,6 +74,7 @@ export const MESSAGE_NEWS: Readonly<Record<string, readonly [path: string, news:
   SALON_PRICE_SETTLED: ['/setup/services', 'settled'],
   SALON_PRICE_GROUP_MOVED: ['/setup/services', 'moved'],
   SALON_NUMBER_OFF: ['/setup/number', 'off'],
+  SALON_NUMBER_CHANGED: ['/setup/number', 'changed'],
   SHOP_BRAND_CHANGED: ['/setup/kind', 'brand'],
 }
 

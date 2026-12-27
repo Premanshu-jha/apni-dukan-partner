@@ -27,6 +27,7 @@ describe('the screens a message opens (one list for Messages, web push and the a
     for (const [type, [path, news]] of Object.entries(MESSAGE_NEWS)) expect(messageScreen(path, type)).toBe(`${path}?news=${news}`)
     expect(messageScreen('/setup/services')).toBe('/setup/services')
     expect(messageScreen('/setup/services', 'SALON_NUMBER_OFF')).toBe('/setup/services')
+    expect(messageScreen('/setup/number', 'SALON_NUMBER_CHANGED')).toBe('/setup/number?news=changed')
   })
 
   it('shop news opens More; anything else, another site or a trick path is no screen', () => {

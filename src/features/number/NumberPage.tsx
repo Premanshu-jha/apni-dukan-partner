@@ -19,8 +19,11 @@ export function NumberPage() {
   const t = useT()
   const location = useLocation()
   const number = usePublicNumber()
-  // From "Your number is off your salon's page": as it is now, not as this phone kept it
-  const { asked, read } = useMessageNews('off', number.refetch)
+  // From "Your number is off your salon's page" or "Customers see your new number": as it is now, not as this phone kept it
+  const off = useMessageNews('off', number.refetch)
+  const changed = useMessageNews('changed', number.refetch)
+  const asked = off.asked || changed.asked
+  const read = off.read && changed.read
   if (number.data && read && !(asked && number.isError)) return <TheNumber view={number.data} />
   return (
     <Page back={cameFrom(location, '/setup')} title={t('number.title')}>

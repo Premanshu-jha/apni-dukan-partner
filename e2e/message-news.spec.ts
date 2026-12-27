@@ -2,7 +2,7 @@ import type { BrowserContext, Page } from '@playwright/test'
 import type { MockApi } from './mockApi'
 import { expect, languageKept, signedIn, test } from './helpers'
 
-/** The five messages to the owner of 26 December (backend PriceNotices, SalonChecksDesk, ShopAdminService.noBrand): each opens its screen, and the screen says what it was. */
+/** The messages to the owner of 26 December (backend PriceNotices, SalonChecksDesk, ShopAdminService.noBrand): each opens its screen, and the screen says what it was. */
 async function message(page: Page, context: BrowserContext, api: MockApi, type: string, title: string, url: string, meanwhile: () => void = () => {}) {
   await signedIn(context, api)
   await languageKept(context)
@@ -144,15 +144,21 @@ test('words near the door that our team took off can\'t come back: said by the b
   await expect(page.getByRole('textbox')).toHaveValue('Next to Raju, who cheats')
 })
 
-test('changing the sign-in number: said when it is the one customers see, and only then', async ({ page, context, api }) => {
+test('the number customers see changed with the sign-in number: its screen shows the number of now, not the one this phone read a moment ago', async ({ page, context, api }) => {
   await signedIn(context, api)
   await languageKept(context)
   api.approvedSalon('OWNER')
   api.page.who = 'EVERYBODY'
-  await page.goto('/profile/phone')
-  await expect(page.getByText('Customers will see your new number.')).toBeVisible()
-  Object.assign(api.page.number!, { same: false, number: '9848099999' })
-  await page.goto('/profile/phone')
-  await expect(page.getByRole('button', { name: 'Send codes' })).toBeVisible()
-  await expect(page.getByText('Customers will see your new number.')).toHaveCount(0)
+  api.inbox.unshift({ id: 'm1', type: 'SALON_NUMBER_CHANGED', title: 'Customers see your new number', body: '', url: '/setup/number', sentAt: new Date().toISOString(), read: false })
+  await page.goto('/setup/number')
+  await expect(page.getByText('+91 98480 12345')).toBeVisible()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page).toHaveURL(/\/setup$/)
+  // Changed from another phone meanwhile
+  api.user = { ...api.user, phone: '9700000003' }
+  await page.locator('header a[href="/notifications"]').click()
+  await page.getByRole('button', { name: /Customers see your new number/ }).click()
+  await expect(page).toHaveURL(/\/setup\/number$/)
+  await expect(page.getByText('+91 97000 00003')).toBeVisible()
+  await expect(page.getByText('+91 98480 12345')).toHaveCount(0)
 })
