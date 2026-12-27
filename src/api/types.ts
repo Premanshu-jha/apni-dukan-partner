@@ -679,7 +679,7 @@ export interface Appointment {
   services: ServiceLine[]
   bookingNo: string | null
   customerName: string | null
-  /** Only for the owner and helpers (null for barbers). */
+  /** Only for the owner and helpers (null for barbers); also a number given on the phone. */
   customerPhone: string | null
   guestName: string | null
   cancelReason: string | null
@@ -704,6 +704,8 @@ export interface Appointment {
   requestedStaffName?: string | null
   /** The customer chose somebody shown as "Woman": given to anybody else only after asking (missing from an older backend). */
   choseWoman?: boolean
+  /** A walk-in the salon wrote down for somebody who phoned (missing from an older backend) */
+  byPhone?: boolean
 }
 
 export interface HoursBlock {
@@ -797,6 +799,15 @@ export interface WalkInOption {
   startAt: string | null
   time: string | null
   bookedMinutesToday: number
+}
+
+/** GET /salon/walk-ins/times: one day's free quarter hours for a booking by phone. */
+export interface PhoneTimes {
+  date: string
+  /** The last day there is: as many as customers can book online */
+  lastDate: string
+  /** Everybody who does all of these services, also without a free time */
+  people: { staffId: string; name: string; starts: string[] }[]
 }
 
 export interface PauseView {

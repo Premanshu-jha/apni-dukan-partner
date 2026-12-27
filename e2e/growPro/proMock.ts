@@ -4,7 +4,7 @@ import { includes, planFeature, type Answer, type Caller, type Fail, type GrowPr
  * Stream C (Megha owns this file): loyalty, the offer result, the Monday summary choice, priority support (api.md §4,
  * §5, §6).
  *
- * Endpoints: GET and PUT /salon/loyalty; GET /salon/loyalty/rewards; POST /salon/loyalty/number; POST
+ * Endpoints: GET and PUT /salon/loyalty; PUT /salon/loyalty/switch (backend feat/loyalty-switch-2026-12); GET /salon/loyalty/rewards; POST /salon/loyalty/number; POST
  * /salon/walk-ins/prices (a number's prices, `pricedFor`, which MockApi's walk-in price check uses too); GET
  * /salon/customers/{id}/loyalty; GET /salon/offers/{id}/result and /salon/offers/results?ids=; `weekly` in GET and PUT
  * /salon/summaries (in MockApi's own summaries handler); GET and POST /help/callback.
@@ -72,6 +72,11 @@ export function mockPhone(input: unknown): string | null {
   return /^[6-9]\d{9}$/.test(d) ? d : null
 }
 
+/** The India day of a moment (yyyy-MM-dd). */
+function istDay(at: number): string {
+  return new Date(at + 5.5 * 3_600_000).toISOString().slice(0, 10)
+}
+
 /** India's hour now (0–23). */
 function istHour(now: number): number {
   return new Date(now + 5.5 * 3_600_000).getUTCHours()
@@ -80,6 +85,12 @@ function istHour(now: number): number {
 export class ProMock implements GrowProPart {
   /** The loyalty rule (from the day the salon is on Pro): every 6th visit 50% off */
   loyalty: Json = { every: 6, percent: 50 }
+  /** The owner switched loyalty off: the last India day an earned reward is given (never started again by a second tap); null: on */
+  offUntil: string | null = null
+  /** A server from before the switch: none of its fields, no such call, and POST /walk-ins/prices wants a number */
+  beforeSwitch = false
+  /** Every PUT /salon/loyalty/switch body, as sent */
+  switches: Json[] = []
   /** When the salon went on Pro (`proFrom`) */
   proFrom = '2026-12-01T00:00:00Z'
   /** Days since the salon left Pro (null: hasn't): within 30, an earned reward still shows at the counter */
@@ -141,6 +152,7 @@ export class ProMock implements GrowProPart {
   private rewardOf(phone: string | null, plan: Caller['plan']): number | null {
     const n = phone ? this.numbers[phone] : undefined
     if (!n || n.reward == null) return null
+    if (this.offUntil !== null) return this.offUntil >= istDay(this.now()) ? n.reward : null
     if (includes(plan, 'PRO')) return n.reward
     return this.leftProDaysAgo !== null && this.leftProDaysAgo <= 30 ? n.reward : null
   }
@@ -161,9 +173,30 @@ export class ProMock implements GrowProPart {
     return { prices, reward: reward != null ? { percent: reward } : null }
   }
 
+  /** Loyalty.lastDay: null once that day is over */
+  private lastDay(): string | null {
+    return this.offUntil !== null && this.offUntil >= istDay(this.now()) ? this.offUntil : null
+  }
+
+  /** Loyalty.RewardDue: the day only when there is one. */
+  private due(percent: number | null): Json | null {
+    return percent == null ? null : { percent, ...(this.lastDay() ? { lastDay: this.lastDay() } : {}) }
+  }
+
   private view(me: Caller): Json {
-    if (!includes(me.plan, 'PRO')) return { available: false, every: null, percent: null, proFrom: null, rewards: [], rewardsNext: null }
-    return { available: true, every: this.loyalty.every, percent: this.loyalty.percent, proFrom: this.proFrom, ...this.page(null) }
+    const older = this.beforeSwitch
+    if (!includes(me.plan, 'PRO')) {
+      return older ? { available: false, every: null, percent: null, proFrom: null, rewards: [], rewardsNext: null }
+        : { available: false, every: null, percent: null, proFrom: null, rewards: null, rewardsNext: null, off: false, lastDay: this.lastDay(), lastDayIfOff: null }
+    }
+    const rule = { every: this.loyalty.every, percent: this.loyalty.percent }
+    if (this.offUntil !== null) return { available: false, ...rule, proFrom: null, ...this.page(null), off: true, lastDay: this.lastDay(), lastDayIfOff: null }
+    return { available: true, ...rule, proFrom: this.proFrom, ...this.page(null), ...(older ? {} : { off: false, lastDay: null, lastDayIfOff: istDay(this.now() + 30 * 86_400_000) }) }
+  }
+
+  /** Whether a visit with a number counts now (WalkInPrices.loyaltyCounts) */
+  counts(plan: Caller['plan']): boolean {
+    return includes(plan, 'PRO') && this.offUntil === null
   }
 
   async handle(p: string, method: string, url: URL, body: Json | undefined, me: Caller, ok: Answer, fail: Fail): Promise<boolean> {
@@ -181,8 +214,32 @@ export class ProMock implements GrowProPart {
       if (!Number.isInteger(every) || (every as number) < 4 || (every as number) > 10) details.every = 'must be from 4 to 10'
       if (!Number.isInteger(percent) || (percent as number) < 10 || (percent as number) > 100) details.percent = 'must be from 10 to 100'
       if (Object.keys(details).length) return (await fail(400, 'VALIDATION_FAILED', 'Check the loyalty rule.', details), true)
+      if (this.offUntil !== null) return (await fail(409, 'LOYALTY_OFF', 'Loyalty is switched off. Switch it on first.'), true)
       this.loyaltySaves.push({ ...body })
       this.loyalty = { every, percent }
+      return (await ok(200, this.view(me)), true)
+    }
+    if (p === '/salon/loyalty/switch' && method === 'PUT' && !this.beforeSwitch) {
+      const extra = unknownField(body, ['on', 'every', 'percent'])
+      if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
+      const { on, every, percent } = (body ?? {}) as { on?: boolean; every?: number; percent?: number }
+      const numbers = every != null || percent != null
+      const details: Json = {}
+      if (typeof on !== 'boolean') details.on = 'must be true or false'
+      else if (!on && numbers) details[every != null ? 'every' : 'percent'] = 'only when switching on'
+      else if (numbers) {
+        if (!Number.isInteger(every) || every! < 4 || every! > 10) details.every = 'must be from 4 to 10'
+        if (!Number.isInteger(percent) || percent! < 10 || percent! > 100) details.percent = 'must be from 10 to 100'
+      }
+      if (Object.keys(details).length) return (await fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', details), true)
+      if (me.role !== 'OWNER') return (await fail(403, 'OWNER_ONLY', 'Only the salon owner can do this.'), true)
+      if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
+      this.switches.push({ ...body })
+      if (!on) this.offUntil ??= istDay(this.now() + 30 * 86_400_000)
+      else {
+        this.offUntil = null
+        if (numbers) this.loyalty = { every, percent }
+      }
       return (await ok(200, this.view(me)), true)
     }
     if (p === '/salon/loyalty/rewards' && method === 'GET') {
@@ -202,6 +259,7 @@ export class ProMock implements GrowProPart {
       const phone = mockPhone(body?.phone)
       if (!phone) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
       const n = this.numbers[phone] ?? { count: 0, reward: null }
+      if (this.offUntil !== null) return (await ok(200, { available: false, count: null, every: null, percent: null, reward: this.due(this.rewardOf(phone, me.plan)), countedSince: null }), true)
       const pro = includes(me.plan, 'PRO')
       const honoured = !pro && this.leftProDaysAgo !== null && this.leftProDaysAgo <= 30
       if (!pro) {
@@ -219,10 +277,12 @@ export class ProMock implements GrowProPart {
       if (!me.walkIns) return (await fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.'), true)
       const extra = unknownField(body, ['phone', 'at'])
       if (extra) return (await fail(400, 'UNKNOWN_FIELD', `'${extra}' is not a field of this request`, { field: extra }), true)
-      if (!mockPhone(body?.phone)) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
+      const noNumber = body?.phone == null || body.phone === ''
+      if (noNumber && this.beforeSwitch) return (await fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { phone: 'must not be blank' }), true)
+      if (!noNumber && !mockPhone(body?.phone)) return (await fail(400, 'INVALID_PHONE', 'Enter a valid 10-digit mobile number.'), true)
       const base = this.basePrices()
       if (!base) return (await fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.'), true)
-      return (await ok(200, this.pricedFor(base, body?.phone, me.plan)), true)
+      return (await ok(200, { ...this.pricedFor(base, body?.phone, me.plan), ...(this.beforeSwitch ? {} : { loyaltyCounts: this.counts(me.plan) }) }), true)
     }
 
     // ---------- a customer's loyalty (api.md §4.4) ----------
@@ -231,10 +291,14 @@ export class ProMock implements GrowProPart {
       if (me.role === 'BARBER') return (await fail(403, 'NOT_ALLOWED', 'This is for the owner and helpers.'), true)
       if (!includes(me.plan, 'PRO')) return (await planFeature(fail), true)
       const c = this.customers[decodeURIComponent(customer[1])] ?? { countsForLoyalty: true, count: 0, reward: null, given: 0 }
-      if (!c.countsForLoyalty) return (await ok(200, { countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null, countedSince: null }), true)
+      const off = this.beforeSwitch ? {} : { off: this.offUntil !== null }
+      if (!c.countsForLoyalty) return (await ok(200, { countsForLoyalty: false, count: null, every: null, percent: null, reward: null, given: null, countedSince: null, ...off }), true)
+      if (this.offUntil !== null) {
+        return (await ok(200, { countsForLoyalty: true, count: null, every: null, percent: null, reward: this.lastDay() ? this.due(c.reward) : null, given: c.given, countedSince: null, off: true }), true)
+      }
       return (await ok(200, {
         countsForLoyalty: true, count: c.count, every: this.loyalty.every, percent: this.loyalty.percent, reward: c.reward != null ? { percent: c.reward } : null, given: c.given,
-        ...(c.countedSince !== undefined ? { countedSince: c.countedSince } : {}),
+        ...(c.countedSince !== undefined ? { countedSince: c.countedSince } : {}), ...off,
       }), true)
     }
 

@@ -1397,13 +1397,16 @@ export class MockApi {
       ...a,
       notStarted: a.status === 'CONFIRMED' && now >= start,
       noShowFrom: a.kind === 'BLOCK' ? null : new Date(start + 10 * 60_000).toISOString(),
-      customerPhone: this.role === 'BARBER' ? null : (a.customerPhone ?? null),
+      // SalonDayService.phonedNumbers: a caller's number while it is ahead or in the chair
+      customerPhone: this.role === 'BARBER' || (a.byPhone && !['CONFIRMED', 'IN_SERVICE'].includes(a.status as string)) ? null : (a.customerPhone ?? null),
+      byPhone: a.byPhone === true,
       // SalonDayService.view: on a walk-in only while the viewer may still add walk-ins
       addedByMe: a.createdBy === this.user.id && (a.kind === 'BLOCK' || this.role !== 'BARBER' || this.walkIns),
       // api.md 1.6: a kept walk-in's WhatsApp reminder while it waits; null otherwise, once it went or was cancelled
       whatsAppReminderAt:
         a.status === 'CONFIRMED' && typeof a.whatsAppReminderAt === 'string' && Date.parse(a.whatsAppReminderAt) > now ? a.whatsAppReminderAt : null,
     }
+    if (this.growPro.pro.beforeSwitch) delete out.byPhone
     // The customer chose somebody shown as "Woman" (AppointmentView.choseWoman)
     if (!this.beforeWomanChosen) out.choseWoman = a.choseWoman === true
     else delete out.choseWoman
@@ -1422,6 +1425,25 @@ export class MockApi {
   beforeWomanChosen = false
   /** What was sent to give a booking to somebody else */
   given: Json[] = []
+
+  /** The next booking by phone meets one made online a moment before it */
+  phoneTaken = false
+  /** The day of every GET /salon/walk-ins/times */
+  phoneTimesReads: string[] = []
+
+  /** Availability.starts for one person: quarter hours inside his hours, from now, with nothing of his in them. */
+  private phoneStarts(s: Json, serviceIds: string[], date: string, now: number): string[] {
+    const len = serviceIds.reduce((m, id) => m + ((this.services.find((v) => v.id === id)?.durationMinutes as number) ?? 30), 0) * 60_000
+    const day = new Date(`${date}T00:00:00Z`).getUTCDay() || 7
+    const out: string[] = []
+    for (const h of (s.hours as { weekday: number; start: string; end: string }[]).filter((x) => x.weekday === day)) {
+      const end = Date.parse(istInstant(h.end === '24:00' ? addDays(date, 1) : date, h.end === '24:00' ? '00:00' : h.end))
+      for (let at = Date.parse(istInstant(date, h.start)); at + len <= end; at += 15 * 60_000) {
+        if (at > now && !this.holdsBetween(s.id, at, at + len).length) out.push(new Date(at).toISOString())
+      }
+    }
+    return out
+  }
 
   /** What holds a barber's time (the backend's HOLDING): CONFIRMED, IN_SERVICE, BLOCKED. */
   holdsBetween(staffId: unknown, from: number, to: number, except?: Json): Json[] {
@@ -1793,11 +1815,12 @@ export class MockApi {
       // The counter's two number lookups share one count of 120 an hour per person; 503 SERVICE_BUSY while it can't be
       // checked (api.md §1.2, backend d5bd0d2: never let through)
       // POST /salon/walk-ins/prices with a number counts too (backend f91e838, 21R.23); the next this.pricesBusy of them are busy
-      if (method === 'POST' && p === '/salon/walk-ins/prices' && this.pricesBusy > 0) {
+      if (method === 'POST' && p === '/salon/walk-ins/prices' && body?.phone && this.pricesBusy > 0) {
         this.pricesBusy--
         return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
       }
-      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number' || p === '/salon/walk-ins/prices')) {
+      // (the prices without a number don't count: LoyaltyController)
+      if (method === 'POST' && (p === '/salon/walk-ins/number' || p === '/salon/loyalty/number' || (p === '/salon/walk-ins/prices' && body?.phone))) {
         if (this.numberReadsBusy > 0) {
           this.numberReadsBusy--
           return ok(503, { code: 'SERVICE_BUSY', message: 'We are busy right now. Please try again in a moment.', details: {} }, { 'Retry-After': '5' })
@@ -3376,7 +3399,8 @@ export class MockApi {
       // fix or finish (lockedForOwnOrAdded) while he still has walk-in access; one taken from him answers REASSIGNED
       const actsFor = ownerOrHelper || a.staffId === this.myStaffId
       const fixing = act[2] === 'reassign' || act[2] === 'cancel' || act[2] === 'finish'
-      const creatorFix = fixing && inChairWalkIn && a.createdBy === this.user.id && this.walkIns
+      // (kept for later, booked by phone included, he may take off or give away too: addedInChairBy)
+      const creatorFix = fixing && a.kind === 'WALK_IN' && (inChairWalkIn || a.status === 'CONFIRMED') && a.createdBy === this.user.id && this.walkIns
       if (!actsFor && !creatorFix) {
         if (a.reassignedFrom === this.myStaffId) return fail(409, 'WRONG_STATUS', 'It was given to another barber. Reload.', { reason: 'REASSIGNED' })
         return fail(404, 'NOT_FOUND', 'No such appointment.')
@@ -3476,6 +3500,20 @@ export class MockApi {
       if (this.walkInPricesDown) return fail(500, 'INTERNAL_ERROR', 'Something went wrong on our side.')
       return ok(200, this.walkInPricesNow())
     }
+    if (p === '/salon/walk-ins/times' && !this.growPro.pro.beforeSwitch) {
+      // SalonDayService.phoneTimes: the days customers can book; everybody who does all of them, with that day's free quarter hours
+      if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
+      const ids = url.searchParams.getAll('services')
+      const able = this.staff.filter((s) => s.active && ids.every((i) => (s.serviceIds as string[]).includes(i)))
+      if (!able.length) return fail(409, 'NO_BARBER_FOR_SERVICES', 'No barber here does all of these services together. Try booking them separately.')
+      const now = this.nowMs ?? Date.now()
+      const today = new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10)
+      const lastDate = addDays(today, this.settings.maxDaysAhead as number)
+      const date = url.searchParams.get('date') ?? today
+      if (date < today || date > lastDate) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { date: "must be from today up to the salon's last bookable day" })
+      this.phoneTimesReads.push(date)
+      return ok(200, { date, lastDate, people: able.map((s) => ({ staffId: s.id, name: s.name, starts: this.phoneStarts(s, ids, date, now) })) })
+    }
     if (p === '/salon/walk-ins/options') {
       if (!this.walkIns) return fail(403, 'WALK_INS_NOT_ALLOWED', 'The owner hasn’t allowed you to add walk-ins.')
       const ids = url.searchParams.getAll('services')
@@ -3513,9 +3551,14 @@ export class MockApi {
       const earlier = this.appointments.find((a) => a.key === key)
       if (earlier) return ok(201, this.view(earlier))
       // The backend refuses unknown JSON fields: only what POST /salon/walk-ins takes (api.md 1.1)
-      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay', ...(this.beforeCameLate ? [] : ['lateBookingId'])]
+      const walkInTakes = ['serviceIds', 'staffId', 'name', 'expectedPricePaise', 'startAt', 'phone', 'whatsappOk', 'waWords', 'birthdayMonth', 'birthdayDay', ...(this.beforeCameLate ? [] : ['lateBookingId']), ...(this.growPro.pro.beforeSwitch ? [] : ['byPhone'])]
       const walkInUnknown = Object.keys(body ?? {}).find((k) => !walkInTakes.includes(k))
       if (walkInUnknown) return fail(400, 'UNKNOWN_FIELD', `'${walkInUnknown}' is not a field of this request`, { field: walkInUnknown })
+      if (body.byPhone === true) {
+        // SalonDayService.requirePhoned, before anything else
+        const needs = !body.startAt ? { startAt: 'is needed for a booking by phone' } : !body.name?.trim() ? { name: 'is needed for a booking by phone' } : body.whatsappOk === true ? { whatsappOk: 'nobody on the phone saw the tick' } : null
+        if (needs) return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', needs)
+      }
       if (body.name !== null && (body.name.trim().length < 2 || body.name.length > 60)) {
         return fail(400, 'VALIDATION_FAILED', 'Some fields are not valid', { name: 'must be 2 to 60 letters' })
       }
@@ -3543,10 +3586,15 @@ export class MockApi {
         if (Date.parse(body.startAt) <= (this.nowMs ?? Date.now())) return fail(409, 'WALK_IN_TIME_PASSED', 'That time has just passed. Pick another time.')
         const st = this.staff.find((s) => s.id === body.staffId)
         const len = (body.serviceIds as string[]).reduce((m, id) => m + ((this.services.find((s) => s.id === id)?.durationMinutes as number) ?? 30), 0)
+        if (body.byPhone === true && this.phoneTaken) {
+          // Somebody books it online at this very moment
+          this.phoneTaken = false
+          this.addBooking({ staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt })
+        }
         if (this.holdsBetween(body.staffId, Date.parse(body.startAt), Date.parse(body.startAt) + len * 60_000).length) {
           return fail(409, 'BARBER_BUSY', `${st?.name ?? 'He'} isn't free at that time any more. Pick another time.`, { freeNow: false, freeAt: 'not today' })
         }
-        const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null })
+        const kept = this.addBooking({ kind: 'WALK_IN', staffId: body.staffId, serviceIds: body.serviceIds, startsAt: body.startAt, status: 'CONFIRMED', customerName: null, customerPhone: body.byPhone ? waPhone : null, bookingNo: null, guestName: body.name, key, createdBy: this.user.id, startedAt: null, byPhone: body.byPhone === true })
         this.growPro.walkIns.keepWalkIn(body, waPhone, this.nowMs ?? Date.now())
         kept.whatsAppReminderAt = this.growPro.walkIns.reminderAt(body.startAt, waPhone, waPlan, this.nowMs ?? Date.now())
         return ok(201, { ...this.view(kept), ...this.cameLate(body.lateBookingId) })

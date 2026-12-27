@@ -145,6 +145,11 @@ export function shortDateIst(instant: string, now: Date = new Date()): string {
   return shortDay(dateOfIst(instant), now)
 }
 
+/** shortDay, never broken in two at the end of a line ("26 / January"). */
+export function wholeDay(date: string): string {
+  return shortDay(date).replace(/ /g, '\u00a0')
+}
+
 /** "1 Dec" for an India date (YYYY-MM-DD) this year, "1 Dec 2025" for another year: as shortDateIst, for a date. */
 export function shortDay(date: string, now: Date = new Date()): string {
   if (date.slice(0, 4) !== todayIst(now).slice(0, 4)) return fullDate(date)
