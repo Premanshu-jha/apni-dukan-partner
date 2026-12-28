@@ -84,6 +84,7 @@
   "bannerPaidEnds": "Your paid month ends on {day}. Set up AutoPay (₹{price} a month, first taken on {day}) so customers can keep booking you.",
   "inAppNotOpen": "Paying in this app isn't open yet. We'll tell you when it is.",
   "inAppFrom": "Nothing to pay now. You can pay here from {day}.",
+  "inAppFromReminded": "AutoPay is off and nothing is due now. We'll remind you a week before your free trial ends. You can pay here from {day}.",
   "inAppChoiceGuide": "Next, Google asks how you want to pay: Razorpay (UPI AutoPay) or Google Play. Both are ₹{price} a month.",
   "payNowThenMonthlyApp": "₹{price} now for the next month, then ₹{price} each month by itself (stop any time).",
   "googlePlayChecking": "Google Play has your payment. We're confirming it: please don't pay again.",

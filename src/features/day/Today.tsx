@@ -35,7 +35,8 @@ import { useFocusNext } from '../../lib/focus'
 import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow, stopsBookings } from './news'
 import { useSubscription } from '../../api/subscription'
-import { PauseControl } from './Pause'
+import { besideWalkIn, PauseButton, PausedBanner, usePausedUntil } from './Pause'
+import { usePhoneBookable } from './phoneTimes'
 import { askedHere, isLive, pillText, servicesText, statusTone, totalPaise, whoText } from './status'
 import { NO_ICONS, useServiceIcons, type ServiceIconMap } from './serviceIconMap'
 import { ServiceIcon } from '../../components/ServiceIcon'
@@ -140,11 +141,20 @@ export function Today() {
   const suspended = shop.status === 'SUSPENDED'
   const waiting = shop.status === 'PENDING_VISIT'
   // Just kept a walk-in for later: what to tell the customer, until they leave Today
+  const [phoneKept] = useState(() => (location.state as { phoneKept?: { time: string; name: string } } | null)?.phoneKept)
   const [kept] = useState(() => (location.state as { walkInKept?: { time: string; name: string } } | null)?.walkInKept)
   // Said once: not again on Back or a reload (the page's history entry forgets it)
   useEffect(() => {
-    if (kept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
-  }, [kept])
+    if (kept || phoneKept) window.history.replaceState({ ...window.history.state, usr: undefined }, '')
+  }, [kept, phoneKept])
+  // What to say to the customer, who is still there or on the phone: in sight, however long the day under it is
+  const keptLine = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!kept && !phoneKept) return
+    window.scrollTo(0, 0)
+    keptLine.current?.focus({ preventScroll: true })
+    keptLine.current?.scrollIntoView({ block: 'center' })
+  }, [kept, phoneKept])
 
   // The first-time tips: once per account and role, or again from Help (?tips=1, then out of the address so a
   // reload doesn't open them again)
@@ -255,6 +265,8 @@ export function Today() {
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
   const bookable = !setupCard || checklist === 'good' || checklist === 'none'
+  // Not yet known counts as yes: the buttons don't move under the finger once it is
+  const offerPause = bookable || checklist === 'loading'
   // Nothing else asking first: room for one growth card
   const calm = live && news === null && !showTips && !languageOffer && (!setupCard || checklist === 'none')
   const google = useGoogleCard(calm && shop.myRole === 'OWNER')
@@ -309,8 +321,8 @@ export function Today() {
   // Opened from the Dashboard (a day of Visits): a way back to it, kept while the date changes here
   const fromState = (location.state as { from?: unknown } | null)?.from
   const dashboardFrom = typeof fromState === 'string' && fromState.startsWith('/salon/dashboard') ? fromState : null
-  // From the bookings in the way of a break, a leave or a closed day: back to it, with what was chosen there
-  const blockFrom = typeof fromState === 'string' && /^\/salon\/(time-off|closures)\?/.test(fromState) ? fromState : null
+  // From the bookings in the way of a break, a leave, a closed day or of removing somebody: back to it, with what was chosen there
+  const blockFrom = typeof fromState === 'string' && /^\/salon\/(time-off|closures|bookings)\?/.test(fromState) ? fromState : null
   const go = (d: string) => {
     setParams(d === today ? {} : { date: d }, { replace: true, state: location.state })
     setOpenId(null)
@@ -319,10 +331,11 @@ export function Today() {
   }
 
   const actions = columns.length > 0 && !suspended && date >= today && (
-    <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} quiet={asks} />
+    <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} pause={rights.pause && live && offerPause} quiet={asks} />
   )
-  // Under a card, + Walk-in comes before the day and the barbers: in a long language it would else go under the bottom bar
-  const actionsFirst = news !== null && date === today
+  // Under a card, + Walk-in (on a later day + Phone booking) comes before the day and the barbers: in a long language it would else go
+  // under the bottom bar
+  const actionsFirst = news !== null && date >= today
 
   return (
     <Page ownHelp>
@@ -334,7 +347,7 @@ export function Today() {
       )}
       {blockFrom && (
         <Link to={blockFrom} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
-          <LineIcon name="before" size={18} /> {t(blockFrom.startsWith('/salon/closures') ? 'day.closedDays' : blockFrom.includes('kind=LEAVE') ? 'day.addLeaveTitle' : 'day.addBreakTitle')}
+          <LineIcon name="before" size={18} /> {t(blockFrom.startsWith('/salon/bookings') ? 'day.bookingsTitle' : blockFrom.startsWith('/salon/closures') ? 'day.closedDays' : blockFrom.includes('kind=LEAVE') ? 'day.addLeaveTitle' : 'day.addBreakTitle')}
         </Link>
       )}
       {/* While our team checks the salon, the blue card says it: the day's name is only read out */}
@@ -413,10 +426,12 @@ export function Today() {
       {shop.myRole !== 'OWNER' && <HandoverOffers quiet />}
       {/* An invitation to another shop (accepting says to leave this one first) */}
       {shop.myRole !== 'OWNER' && <InviteOffers />}
-      {kept && (
-        <Banner tone="good">
-          <p>{t('day.walkInKeptDone', { time: kept.time, name: kept.name })}</p>
-        </Banner>
+      {(phoneKept || kept) && (
+        <div ref={keptLine} tabIndex={-1} className="rounded-xl outline-none">
+          <Banner tone="good">
+            <p>{phoneKept ? t('day.phoneKept', { time: phoneKept.time, name: phoneKept.name }) : t('day.walkInKeptDone', { time: kept!.time, name: kept!.name })}</p>
+          </Banner>
+        </div>
       )}
       {/* Grow: a barber's leave request just sent (L04) */}
       <LeaveSentBanner />
@@ -427,8 +442,8 @@ export function Today() {
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
-      {/* Paused: always said here, with Resume ("Too busy?" is under the day's bookings) */}
-      {!suspended && !waiting && rights.pause && <PauseControl part="paused" />}
+      {/* Paused: always said here, with Resume ("Pause bookings" is beside "Add break") */}
+      {!suspended && !waiting && rights.pause && <PausedBanner />}
       {/* The day at a glance (and tomorrow's from 6 pm), on today's board; news takes its place, so never three boxes above the day */}
       {!suspended && !waiting && news === null && date === today && day.data && columns.length > 0 && (
         <DaySummary
@@ -530,9 +545,6 @@ export function Today() {
         </>
       )}
 
-      {/* "Too busy?" only once customers can book (one next step at a time); under the bookings, so + Walk-in and
-          the day's first bookings stay on a small phone's first screen */}
-      {!suspended && !waiting && rights.pause && <PauseControl part="offer" offer={bookable} />}
       {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
       {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
       {/* Loyalty is on (once, the owner): under the day, so + Walk-in and the first bookings stay on the first screen */}
@@ -574,29 +586,34 @@ function Hours({ columns }: { columns: BarberColumn[] }) {
 }
 
 /**
- * Walk-in (today only, and only for those who may add one) and a break for the barber shown, or for himself. `quiet`: a card
- * above asks for something, with the one orange button.
+ * Walk-in (today only, and only for those who may add one; on a later day that can be booked, "+ Phone booking" for that day) and a break for the barber shown, or for himself. `pause`: today, beside
+ * the break, whoever may pause online bookings (owner, helper), once customers can book. `quiet`: a card above asks for something,
+ * with the one orange button.
  */
-function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: BarberColumn[]; date: string; myStaffId: string | null; walkIn: boolean; quiet: boolean }) {
+function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { columns: BarberColumn[]; date: string; myStaffId: string | null; walkIn: boolean; pause: boolean; quiet: boolean }) {
   const t = useT()
   const navigate = useNavigate()
   // A barber adds breaks for himself only (the backend tells the app which profile is his), today or tomorrow; the
   // owner and helpers for the barber on screen, or pick one on the next screen.
   const todayDate = todayIst()
   const today = date === todayDate
+  const phone = usePhoneBookable(date, todayDate, walkIn)
   const barber = myStaffId !== null
+  const offersPause = today && pause
+  // On, the pause is said above with its own button, and there are two again; two also for a helper who may not add walk-ins
+  const three = usePausedUntil() === null && offersPause && walkIn
   const showBreak = barber ? date <= addDays(todayDate, 1) : columns.length > 0
   const breakFor = myStaffId ?? (columns.length === 1 ? columns[0].staffId : null)
   return (
     // Walk-in takes the room (its name on one line, what it is for under it); Add break is narrower, and drops under it
-    // when both don't fit
+    // when both don't fit. With "Pause bookings" there are three, narrower, on one line (a small phone's first screen has the first booking too)
     <div className="flex flex-wrap gap-2">
       {today && walkIn && (
         // Says what it is for under its name: a customer at the door, without a booking
         <Button
           data-walk-in
           variant={quiet ? 'secondary' : 'primary'}
-          className="min-h-14 min-w-[11rem] flex-[2] flex-col gap-0! py-2 text-center leading-tight"
+          className={`min-h-14 min-w-[11rem] flex-col gap-0! py-2 text-center leading-tight ${three ? 'min-w-[7.5rem]! flex-[1.4] px-2!' : 'flex-[2]'}`}
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}
         >
@@ -604,15 +621,21 @@ function DayActions({ columns, date, myStaffId, walkIn, quiet }: { columns: Barb
           <span className="text-xs font-normal opacity-90">{t('day.addWalkInSub')}</span>
         </Button>
       )}
+      {phone && (
+        <Button data-phone-booking variant={quiet ? 'secondary' : 'primary'} className="min-h-14 min-w-[11rem] flex-[2] leading-tight" onClick={() => navigate('/salon/walk-in', { state: { phoneDay: date } })}>
+          {t('day.addPhone')}
+        </Button>
+      )}
       {showBreak && (
         <Button
           variant="secondary"
-          className="min-h-14 min-w-[7rem] flex-1 px-3 py-2 leading-tight"
+          className={besideWalkIn(three)}
           onClick={() => navigate(`/salon/time-off?${breakFor ? `staff=${breakFor}&` : ''}date=${date}`)}
         >
           {t('day.addBreak')}
         </Button>
       )}
+      {offersPause && <PauseButton three={three} />}
       {/* Grow: a barber asks the owner for leave, its own button beside Add break (L01); gone while one waits */}
       {barber && <AskLeaveButton />}
     </div>
@@ -699,7 +722,14 @@ export const AppointmentCard = memo(function AppointmentCard({
             <span className="flex items-start gap-2">
               {a.services.length > 0 && <CardServiceIcons a={a} icons={icons} />}
               <span className="line-clamp-2 min-w-0 text-sm break-words text-muted">
-                {a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
+                {a.byPhone ? (
+                  <>
+                    <span className="mr-1 inline-block align-[-0.15em] text-link">
+                      <LineIcon name="phone" size={15} />
+                    </span>
+                    <span className="font-semibold text-ink">{t('day.kindPhone')}</span> · {servicesText(a)}
+                  </>
+                ) : a.kind === 'WALK_IN' ? t('day.cardWalkInServices', { services: servicesText(a) }) : servicesText(a)}
               </span>
             </span>
             <PriceLine total={total} className="text-sm" />

@@ -1,15 +1,31 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { authApi } from '../../api/auth'
 import { isApiError, messageOf } from '../../api/errors'
+import { numberKey } from '../../api/publicNumber'
 import { ContactUs } from '../../components/ContactUs'
 import { Banner, Button, Page } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
+import { placeAfter } from '../../store/heldScreen'
 import { useSession } from '../../store/session'
 import { policyDate } from '../legal/LegalPage'
 import { signOutHere } from '../profile/signOut'
-import { after, nextAfterSignIn } from './flow'
+import { after } from './flow'
+
+/** How long the yes waits at most for "Number to call", when that very screen is the one to go back to. */
+const NUMBER_WAIT_MS = 3000
+
+/**
+ * The yes can change what every screen says (the number customers see counts from it), and while it was asked nothing could be read:
+ * everything is read again. "Number to call" never shows what was so before the yes, not for a moment.
+ */
+export async function readAgainAfterYes(qc: QueryClient, wait = NUMBER_WAIT_MS): Promise<void> {
+  qc.removeQueries({ queryKey: numberKey, type: 'inactive' })
+  void qc.invalidateQueries()
+  const open = qc.isFetching({ queryKey: numberKey }) > 0
+  if (open) await Promise.race([qc.invalidateQueries({ queryKey: numberKey }, { cancelRefetch: false }), new Promise((r) => setTimeout(r, wait))])
+}
 
 /**
  * The tick, kept while this person opens the policy and comes back (the screen is drawn again): for this person and
@@ -64,8 +80,10 @@ export function AgreeStep() {
     try {
       const updated = await authApi.agree(version)
       tickedFor = null
+      await readAgainAfterYes(qc)
+      const next = placeAfter(updated)
       setUser(updated)
-      navigate(nextAfterSignIn(updated), { replace: true })
+      navigate(next.to, { replace: true, state: next.state })
     } catch (err) {
       if (isApiError(err, 'POLICY_CHANGED')) {
         // Read the new version and ask again: the tick was for the old one

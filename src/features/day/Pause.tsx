@@ -1,12 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { messageOf } from '../../api/errors'
+import { messageOf, noAnswer } from '../../api/errors'
 import { refreshOffers } from '../../api/offers'
 import { dayApi, salonKeys, usePause } from '../../api/salon'
+import type { PauseView } from '../../api/types'
 import { Banner, Button, Chip, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, dateTimeIst, istInstant, todayIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
+import { useReadAgain } from '../../lib/useReadAgain'
+
+/** "Add break" and this one: two on the line; or narrow, both beside + Walk-in, and under it where the text is large. */
+export const besideWalkIn = (three: boolean) =>
+  three ? 'min-h-14 min-w-[5.5rem] flex-1 px-1.5! py-2 text-sm leading-tight' : 'min-h-14 min-w-[7rem] flex-1 px-3 py-2 leading-tight'
 
 type Choice = 'today' | 'hour' | 'tomorrow'
 
@@ -18,62 +24,115 @@ export function pauseEnd(choice: Choice, now = new Date()): string | null {
 }
 
 /**
- * Pausing stops new online bookings for a while (a rush, a power cut); bookings already made and walk-ins carry on.
- * Owner or helper. `offer` false: the "Too busy?" link waits (the salon can't take bookings yet); a pause already on
- * is still said, with Resume. `part`: Today says a pause at the top ('paused') and offers one under the day's
- * bookings ('offer'), so + Walk-in and the bookings stay on a small phone's first screen.
+ * Until when, as people say it: a pause to the end of a day ends at midnight, and "Thu 24 Dec, 12:00 AM" reads as the wrong night. So
+ * that day's last minute is said: "Wed 23 Dec, 11:59 PM".
  */
-export function PauseControl({ offer = true, part = 'both' }: { offer?: boolean; part?: 'paused' | 'offer' | 'both' }) {
-  const t = useT()
+export function untilText(until: string): string {
+  const at = new Date(until)
+  const midnight = istInstant(todayIst(at), '00:00')
+  return dateTimeIst(Date.parse(midnight) === at.getTime() ? new Date(at.getTime() - 60_000).toISOString() : until)
+}
+
+/** Whether online bookings are paused now, and until when. Ticks, so what is said goes away by itself when the pause ends. */
+export function usePausedUntil(): string | null {
+  const until = usePause().data?.pausedUntil
+  const now = useNow()
+  return until && new Date(until).getTime() > now ? until : null
+}
+
+/**
+ * One change to the pause at a time, and what went wrong with it. The answer lost on the way: read again (`notKnown` until then, also when he
+ * goes to another day or screen and comes back), and when it was done after all (`paused` as wanted) that is what counts, not the error.
+ */
+function usePauseChange(wants: 'paused' | 'open', onDone?: () => void) {
   const qc = useQueryClient()
-  const pause = usePause()
-  const [open, setOpen] = useState(false)
-  const [choice, setChoice] = useState<Choice>('today')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const until = pause.data?.pausedUntil
-  // Ticks, so the banner goes away by itself when the pause ends
-  const now = useNow()
-  const paused = Boolean(until && new Date(until).getTime() > now)
-
-  async function act(call: () => Promise<unknown>) {
+  // (a waiting offer message moves with the pause)
+  const truth = useReadAgain(salonKeys.pause, () => void refreshOffers(qc), () => {
+    const until = qc.getQueryData<PauseView>(salonKeys.pause)?.pausedUntil
+    const paused = Boolean(until) && new Date(until!).getTime() > Date.now()
+    if (paused !== (wants === 'paused')) return
+    setError(null)
+    onDone?.()
+  })
+  async function act(call: () => Promise<PauseView>) {
     setBusy(true)
     setError(null)
     try {
-      qc.setQueryData(salonKeys.pause, await call())
+      const answer = await call()
+      await truth.answered()
+      qc.setQueryData(salonKeys.pause, answer)
       // A waiting offer message moves with the pause
       void refreshOffers(qc)
-      setOpen(false)
+      onDone?.()
     } catch (e) {
       setError(messageOf(e))
+      if (noAnswer(e)) truth.lost(e)
     } finally {
       setBusy(false)
     }
   }
+  return { busy, error, act, notKnown: truth.notKnown, clear: () => setError(null) }
+}
 
-  if (pause.isPending || pause.isError) return null
+/** A pause that is on: said at the top of Today, with the one button that ends it. Owner or helper. */
+export function PausedBanner() {
+  const t = useT()
+  const until = usePausedUntil()
+  const { busy, error, act, notKnown } = usePauseChange('open')
+  if (!until) return null
   return (
     <>
-      {paused ? (
-        part === 'offer' ? null : (
-        <Banner tone="warn">
-          <span className="flex items-center justify-between gap-3">
-            <span>{t('day.pausedUntil', { time: dateTimeIst(until!) })}</span>
-            <Button variant="secondary" busy={busy} onClick={() => act(dayApi.resume)} className="min-h-12 px-3 text-sm">
-              {t('day.resume')}
-            </Button>
-          </span>
-        </Banner>
-        )
-      ) : offer && part !== 'paused' ? (
-        <button type="button" className="inline-flex min-h-12 items-center self-start text-sm text-muted underline" onClick={() => setOpen(true)}>
-          {t('day.pauseLink')}
-        </button>
-      ) : null}
-      {error && !open && <Banner tone="bad">{error}</Banner>}
-      <Sheet open={open} title={t('day.pauseTitle')} onClose={() => setOpen(false)}>
+      <Banner tone="warn">
+        <span className="flex items-center justify-between gap-3">
+          {/* Not known whether it still is: then it isn't said */}
+          <span role={notKnown ? 'alert' : undefined}>{notKnown ? messageOf(notKnown.error) : t('day.pausedUntil', { time: untilText(until) })}</span>
+          <Button variant="secondary" busy={busy} onClick={() => void act(dayApi.resume)} className="min-h-12 px-3 text-sm">
+            {t('day.resume')}
+          </Button>
+        </span>
+      </Banner>
+      {error && !notKnown && <Banner tone="bad">{error}</Banner>}
+    </>
+  )
+}
+
+/**
+ * "Pause bookings" (short: three buttons on one line of a small phone), beside "Add break": a full Saturday, a power cut. No new online bookings for a while; those made and
+ * walk-ins carry on. Until when stands there before it is confirmed. Gone while a pause is on: PausedBanner says it, and ends it.
+ */
+export function PauseButton({ three }: { three: boolean }) {
+  const t = useT()
+  const until = usePausedUntil()
+  const [open, setOpen] = useState(false)
+  const [choice, setChoice] = useState<Choice>('today')
+  const { busy, error, act, notKnown, clear } = usePauseChange('paused', () => setOpen(false))
+  // The hour ends an hour from now: it moves while the question is open
+  const now = new Date(useNow())
+  if (until && !open) return null
+  const ends = pauseEnd(choice, now) ?? istInstant(addDays(todayIst(now), 1), '00:00')
+  return (
+    <>
+      <Button
+        variant="secondary"
+        className={besideWalkIn(three)}
+        onClick={() => {
+          clear()
+          setChoice('today')
+          setOpen(true)
+        }}
+      >
+        {t('day.pauseShort')}
+      </Button>
+      {/* He closed the question and it still isn't known whether bookings are paused */}
+      {notKnown && !open && (
+        <div className="w-full">
+          <Banner tone="bad">{messageOf(notKnown.error)}</Banner>
+        </div>
+      )}
+      <Sheet open={open} title={t('day.pauseTitle')} onClose={() => setOpen(false)} busy={busy}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted">{t('day.pauseExplain')}</p>
           <div className="flex flex-wrap gap-2">
             <Chip selected={choice === 'hour'} onClick={() => setChoice('hour')}>
               {t('day.pauseHour')}
@@ -85,8 +144,12 @@ export function PauseControl({ offer = true, part = 'both' }: { offer?: boolean;
               {t('day.pauseTomorrow')}
             </Chip>
           </div>
+          <p role="status" className="text-lg leading-snug font-semibold">
+            {t('day.pauseEndsAt', { time: untilText(ends) })}
+          </p>
+          <p className="text-sm text-muted">{t('day.pauseExplain')}</p>
           {error && <Banner tone="bad">{error}</Banner>}
-          <Button busy={busy} onClick={() => act(() => dayApi.pauseUntil(pauseEnd(choice)))}>
+          <Button busy={busy} onClick={() => void act(() => dayApi.pauseUntil(pauseEnd(choice)))}>
             {t('day.pause')}
           </Button>
           {/* "Back", not "Cancel": next to Pause, "Cancel" reads as cancelling the day's bookings */}

@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from './client'
-import { retryBusy, retryDelay } from './errors'
+import { ApiError, retryBusy, retryDelay } from './errors'
 import type { WalkInPrice } from './types'
 
 /**
@@ -29,9 +29,19 @@ export interface RewardsCursor {
   afterId: string
 }
 
-/** GET /salon/loyalty: the rule and the first page of rewards (30, newest first). Not on Pro: `available: false`. */
+/**
+ * GET /salon/loyalty: the rule and the first page of rewards (30, newest first). Not on Pro: `available: false`. Switched off by
+ * the owner: `available: false` too, with `off: true`, the rule he had and the rewards given. Every day is the last full India day
+ * (yyyy-MM-dd) a reward is good: never worked out here.
+ */
 export interface LoyaltyView {
   available: boolean
+  /** The owner switched it off. Missing: a server from before the switch, and then no switch is shown */
+  off?: boolean
+  /** It ended: the last day of the rewards already earned; null while it runs, and once they are over */
+  lastDay?: string | null
+  /** While it runs: what `lastDay` would be if it were switched off now */
+  lastDayIfOff?: string | null
   every: number | null
   percent: number | null
   proFrom: string | null
@@ -45,6 +55,12 @@ export interface RewardsPage {
   rewardsNext: RewardsCursor | null
 }
 
+/** An earned reward; `lastDay` (yyyy-MM-dd) only when it has one: loyalty was switched off, or Pro ended. */
+export interface RewardDue {
+  percent: number
+  lastDay?: string
+}
+
 /** POST /salon/loyalty/number: a typed number's visits since the last reward, and an earned reward. */
 export interface LoyaltyNumber {
   available: boolean
@@ -53,7 +69,7 @@ export interface LoyaltyNumber {
   every: number | null
   percent: number | null
   /** Earned: this visit gets it. Within 30 days of leaving Pro it still shows (available false) */
-  reward: { percent: number } | null
+  reward: RewardDue | null
   /** The India day (YYYY-MM-DD) this number's count started here (backend ecb8e57, api.md §4.2); null when count is */
   countedSince?: string | null
 }
@@ -68,10 +84,12 @@ export type PricedAs = 'OFFER' | 'LOYALTY' | 'LIST'
 /** A walk-in price as the backend now sends it (GET and POST /salon/walk-ins/prices): with `pricedAs`. */
 export type PricedWalkInPrice = WalkInPrice & { pricedAs?: PricedAs }
 
-/** The walk-in's prices: for a typed number (POST, with its earned reward), else as GET answers (no reward). */
+/** The walk-in's prices: for a typed number with its earned reward, else without one. */
 export interface WalkInPricing {
   prices: PricedWalkInPrice[]
   reward: { percent: number } | null
+  /** A visit with a number counts for loyalty now (on Pro, and not switched off). Missing: a server from before the switch */
+  loyaltyCounts?: boolean
 }
 
 /** GET /salon/customers/{id}/loyalty (C08, C09). A walk-in known only by name: countsForLoyalty false, the rest null. */
@@ -80,10 +98,12 @@ export interface CustomerLoyalty {
   count: number | null
   every: number | null
   percent: number | null
-  reward: { percent: number } | null
+  reward: RewardDue | null
   given: number | null
   /** The India day (YYYY-MM-DD) their count started here (backend ecb8e57, api.md §4.4); null when not counting */
   countedSince?: string | null
+  /** The owner switched loyalty off: only `reward` and `given` */
+  off?: boolean
 }
 
 export const proKeys = {
@@ -99,6 +119,12 @@ export const loyaltyApi = {
   get: () => api<LoyaltyView>('GET', `${S}/loyalty`),
   /** The owner, Pro only (409 PLAN_FEATURE). */
   set: (every: number, percent: number) => api<LoyaltyView>('PUT', `${S}/loyalty`, { body: { every, percent } }),
+  /**
+   * The owner, Pro only (409 PLAN_FEATURE): off, or on again. As it is already: nothing changes, so a second tap is safe. The two numbers
+   * go along only when he changed them: left out, the rule stays as the server has it, which may be newer than what this phone shows.
+   */
+  off: () => api<LoyaltyView>('PUT', `${S}/loyalty/switch`, { body: { on: false } }),
+  on: (rule: { every: number; percent: number } | null) => api<LoyaltyView>('PUT', `${S}/loyalty/switch`, { body: { on: true, ...rule } }),
   rewards: (after: RewardsCursor) =>
     api<RewardsPage>('GET', `${S}/loyalty/rewards?afterAt=${encodeURIComponent(after.afterAt)}&afterId=${encodeURIComponent(after.afterId)}`),
   /** The number in the body, never in the address (api.md §0). */
@@ -107,17 +133,25 @@ export const loyaltyApi = {
   customer: (id: string) => api<CustomerLoyalty>('GET', `${S}/customers/${encodeURIComponent(id)}/loyalty`),
 }
 
+/** A server from before the loyalty switch (it answered POST /walk-ins/prices without a number with 400): GET is asked until then. */
+export const olderServer = { until: 0 }
+
 /**
- * The walk-in form's prices (api.md §4.3): with a typed number, POST /walk-ins/prices `{phone, at}` prices every
- * service for that number (an earned reward included: `pricedAs` LOYALTY) and says the reward; without one, GET as
- * before. The backend works every price out: the app shows its numbers and sends their sum.
+ * The walk-in form's prices: POST /walk-ins/prices, with the typed number when there is one (its earned reward included: `pricedAs`
+ * LOYALTY), and whether a visit with a number counts for loyalty now. The backend works every price out: the app shows its
+ * numbers and sends their sum. An older server wants a number there: GET then, as before, asked again after ten minutes.
  */
 export async function walkInPricing(phone: string | null, at: string | undefined): Promise<WalkInPricing> {
-  if (!phone) {
-    const q = at ? `?at=${encodeURIComponent(at)}` : ''
-    return { prices: await api<PricedWalkInPrice[]>('GET', `${S}/walk-ins/prices${q}`), reward: null }
+  if (phone || Date.now() >= olderServer.until) {
+    try {
+      return await api<WalkInPricing>('POST', `${S}/walk-ins/prices`, { body: { ...(phone && { phone }), ...(at && { at }) } })
+    } catch (e) {
+      if (phone || !(e instanceof ApiError) || e.status !== 400) throw e
+      olderServer.until = Date.now() + 10 * 60_000
+    }
   }
-  return api<WalkInPricing>('POST', `${S}/walk-ins/prices`, { body: at ? { phone, at } : { phone } })
+  const q = at ? `?at=${encodeURIComponent(at)}` : ''
+  return { prices: await api<PricedWalkInPrice[]>('GET', `${S}/walk-ins/prices${q}`), reward: null }
 }
 
 /** A customer's Loyalty row (C08, C09): read once the plan and role show it. */

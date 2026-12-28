@@ -4,6 +4,7 @@ and proved to be in it, entry by entry, word for word.
 
   copy_policy.py --final <policy-final.md> <words folder…> <partner repo> --before <ref>           writes them
   copy_policy.py --final <policy-final.md> <words folder…> <partner repo> --before <ref> --check   changes nothing; proves them
+  … --later <words folder>   newer words of some of these entries (the next round's P39), over those of the folders before
 
 --before is the app as the entries were written against (87815ef0): every "Old" must be in it, and nothing but the entries may differ
 from it. The words folder holds en.json … mr.json as {area: {key: text}}; there may be several, for different keys. Terms are English only and come from the .md.
@@ -36,8 +37,14 @@ SHOWN = {
     ],
     'src/features/auth/AgreeStep.tsx': [['number.agreePoint', 'auth.agreePoint2', 'auth.agreePoint1', 'auth.agreeStaff', 'auth.agreePoint3']],
 }
+# T10 since the loyalty switch (Pooja, words-pooja-loyalty.md, 27 December 2026)
+LATER_T10 = [
+    ('unless the owner changes it.', 'unless the owner changes it or switches it off.'),
+    ('and a booking made with it keeps the discount.', 'and a booking made with it keeps the discount. If your salon cancels that booking '
+     'after those 30 days, the customer can use the reward for 30 more days.'),
+]
 DATE = '{POLICY DATE}'
-DATE_JSX = "{policyDate(BUSINESS.policiesUpdated, 'en')}"
+DATE_JSX = "{policyDate(BUSINESS.numberRuleSince, 'en')}"
 
 OUT = '''/** Another company's page: beside the app, never in its place */
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -159,8 +166,14 @@ def page(src):
 
 def run(cp, args, check):
     before = args[args.index('--before') + 1]
-    md_path, *words_dirs, repo = [a for a in args if not a.startswith('--') and a != before]
+    later = args[args.index('--later') + 1] if '--later' in args else None
+    md_path, *words_dirs, repo = [a for a in args if not a.startswith('--') and a not in (before, later)]
     found = entries(open(md_path, encoding='utf-8').read())
+    for old_text, new_text in LATER_T10:   # Pooja's later words, over her final file
+        was_text, t10 = found['T10'][1][0]
+        if t10.count(old_text) != 1:
+            die(f'T10: {old_text!r} is not in the final entries once')
+        found['T10'][1][0] = (was_text, t10.replace(old_text, new_text))
     words = {lang: {} for lang in cp.LANGS}
     for folder in words_dirs:
         for lang in cp.LANGS:
@@ -178,6 +191,17 @@ def run(cp, args, check):
     given = {(a, k) for a in words['en'] for k in words['en'][a]}
     if given != set(texts.values()) - gone:
         die(f'the words folder and the entries name different keys: {given ^ (set(texts.values()) - gone)}')
+    if later:   # a newer text of an entry: the whole of it, in all six languages
+        newer = {lang: json.load(open(f'{later}/{lang}.json', encoding='utf-8')) for lang in cp.LANGS}
+        for area, key in [(a, k) for a in newer['en'] for k in newer['en'][a]]:
+            entry = [e for e, at in texts.items() if at == (area, key)]
+            if len(entry) != 1 or any(not newer[lang].get(area, {}).get(key) for lang in cp.LANGS):
+                die(f'{later}: {area}.{key} is no entry, or not in every language')
+            for lang in cp.LANGS:
+                words[lang][area][key] = newer[lang][area][key]
+            found[entry[0]][1][:] = [(old['en', area][key], newer['en'][area][key])]
+        if any(newer[lang].keys() != newer['en'].keys() or any(newer[lang][a].keys() != newer['en'][a].keys() for a in newer['en']) for lang in cp.LANGS):
+            die(f'{later}: not the same keys in every language')
     # The English is Pooja's: the text of before with Old changed to New
     for e, (area, key) in texts.items():
         pairs = found[e][1]

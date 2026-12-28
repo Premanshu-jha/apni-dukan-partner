@@ -1,8 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { authApi } from '../../api/auth'
-import { ApiError, messageOf } from '../../api/errors'
+import { ApiError, messageOf, noAnswer } from '../../api/errors'
 import { shopKeys, useMyShop } from '../../api/shop'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Loading, Page } from '../../components/ui'
@@ -13,10 +13,15 @@ import { signOutHere } from './signOut'
 import { useT } from '../../i18n'
 import { goBack } from '../../lib/nav'
 
+/** The code waits at most this long for whether online booking is paused, when that couldn't be read. */
+const ASKED_AGAIN_MS = 3000
+
 /**
  * Delete account, for helpers, barbers and anyone without a shop (e.g. after closing theirs): a code by SMS to their own phone, then delete. The backend refuses an
  * owner (409 SHOP_OWNER: close or hand over the shop first), a booking of theirs starting within the hour or in
- * progress (409 BOOKING_SOON), a booking pause from no-shows (409 BOOKING_BLOCKED); its message is shown as it is.
+ * progress (409 BOOKING_SOON); its message is shown as it is. Whoever also books as a customer, and is paused: the pause stays on the number,
+ * said before the code goes out. (A server from before the next round also while their online booking is
+ * paused: 409 BOOKING_BLOCKED.)
  */
 export function DeleteAccount() {
   const t = useT()
@@ -28,6 +33,17 @@ export function DeleteAccount() {
   // Staff of a salon not live yet, and a draft's owner, have no More: back to their own screen
   const back = !shop ? '/start' : shop.status === 'DRAFT' && shop.myRole === 'OWNER' ? '/register' : shop.myRole !== 'OWNER' && shop.status !== 'APPROVED' && shop.status !== 'SUSPENDED' ? '/' : '/more'
   const phone = useSession((s) => s.user?.phone)
+  const userId = useSession((s) => s.user?.id)
+  // Asked each time the screen opens, never kept. Not read: the line is there too (it says "if"). A server from before it: a clear no, no line
+  const before = useQuery({
+    queryKey: ['before-delete', userId],
+    queryFn: ({ signal }) => authApi.beforeDelete(signal),
+    enabled: !mine.isPending && shop?.myRole !== 'OWNER',
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  })
+  const pauseStays = before.isError ? noAnswer(before.error) : Boolean(before.data?.bookingPausedUntilDay)
   const [sent, setSent] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +61,8 @@ export function DeleteAccount() {
     setBusy(true)
     setError(null)
     try {
+      // (An answer that doesn't come stops nobody from deleting)
+      if (!before.data) await Promise.race([before.refetch(), new Promise((r) => setTimeout(r, ASKED_AGAIN_MS))])
       await listenForSmsCode()
       await authApi.sendDeleteCode()
       setSent(true)
@@ -93,6 +111,7 @@ export function DeleteAccount() {
       <Banner tone="warn">
         {shop ? t('profile.deleteWarningWithShop', { name: shop.name }) : t('profile.deleteWarningNoShop')}
       </Banner>
+      {pauseStays && <Banner tone="warn">{t('profile.deletePauseStays')}</Banner>}
       {!sent ? (
         <Button variant="danger" busy={busy} onClick={send}>
           {t('profile.sendCodeToPhone', { phone: formatPhone(phone) })}

@@ -147,7 +147,7 @@ test('an empty day in the free trial: "No bookings yet. Is something wrong?"; no
   await question(page, 'No bookings yet. Is something wrong?').click()
   // This build is from before our customers' app is on Google Play
   await expect(page.getByText("Customers can book once our Android app is out.")).toBeVisible()
-  await page.getByRole('link', { name: /^Take me there: No bookings yet/ }).click()
+  await page.getByRole('link', { name: 'Send my link' }).click()
   await expect(page).toHaveURL(/\/salon\/share$/)
   api.onPlan('START')
   await page.goto('/salon/day')

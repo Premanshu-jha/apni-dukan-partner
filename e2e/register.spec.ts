@@ -20,7 +20,7 @@ test('a new owner signs up, registers the salon in five steps and waits while ou
   await asksFirst(page, page.getByRole('button', { name: 'Agree and continue' }))
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Agree and continue' }).click()
-  expect(api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-27', adult: true })
+  await expect.poll(() => api.calls.find((c) => c.path.endsWith('/auth/me/consent'))?.body).toEqual({ version: '2026-12-28', adult: true })
   await expect(page).toHaveURL(/\/welcome\/email$/)
   await page.getByLabel('Email').fill('ravi@example.com')
   await page.getByRole('button', { name: 'Send code' }).click()

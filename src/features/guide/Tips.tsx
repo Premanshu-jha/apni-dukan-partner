@@ -69,7 +69,7 @@ function allTips(role: ShopRole): Tip[] {
       body: t('guide.tipChangeBody', { doneEarly: q('day.doneEarly'), noShow: q('day.markNoShow'), giveTo: q('day.giveToAnother') }),
       pic: 'change',
     },
-    { title: t('guide.tipBusyTitle'), body: t('guide.tipBusyBody', { pause: q('day.pauseLink'), addBreak: q('day.addBreak') }), pic: 'plan' },
+    { title: t('guide.tipBusyTitle'), body: t('guide.tipBusyBody', { pause: q('day.pauseShort'), addBreak: q('day.addBreak') }), pic: 'plan' },
   ]
 }
 

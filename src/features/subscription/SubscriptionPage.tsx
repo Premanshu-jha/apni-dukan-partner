@@ -21,7 +21,7 @@ import { CheckoutStopped, payWithRazorpay } from '../../lib/razorpay'
 import { screensBehind } from '../../lib/nav'
 import { isApp } from '../../lib/platform'
 import { chooseInApp, inAppErrorCode, onLatePurchase, playSubscriptionsUrl, unconfirmedPurchases } from '../../lib/playBilling'
-import { dayIst, payByDay, playRetrying, whatEnded } from './text'
+import { dayIst, daysLeft, payByDay, playRetrying, whatEnded } from './text'
 import { useWriteToUsHref } from '../help/HelpButton'
 import { AskedHere } from '../help/HowTo'
 import { above, cheapest, inTrial, nextPlan, planName, priceOf, timeIst, grouped } from './plans'
@@ -31,6 +31,8 @@ import { doneText, droppedText, type PlanOutcome, refusalText, settled, usePlanC
 
 /** After a checkout, the page reads the subscription every 5 seconds for this long (Razorpay's word may lag). */
 const WATCH_MS = 90_000
+/** The server's first reminder before a trial or a paid month ends (SubscriptionNoticeJob.REMIND_DAYS). */
+const REMINDED_DAYS_BEFORE = 7
 
 /**
  * The salon's subscription: what it costs, until when it is paid, and (the owner) the button that opens Razorpay's
@@ -365,6 +367,8 @@ function Details({
   const notBookable = useNotBookable() !== null
   const autoPayNow = s.state === 'AUTOPAY'
   const trial = inTrial(s)
+  // Over, and no plan was ever chosen: not paid for a month, no AutoPay
+  const over = (s.state === 'GRACE' || s.state === 'HIDDEN') && !s.paidUntil && !p.autoPayPlan && !s.autoPayFailed && cheapest(p) !== ''
   const waiting = p.change
   // The new AutoPay approved, Razorpay's word still coming: no second change meanwhile
   const confirming = waiting?.status === 'APPROVED'
@@ -515,18 +519,49 @@ function Details({
         {s.state === 'NONE' ? (
           <>
             <p className="text-2xl font-bold">{t('plans.fromPrice', { price: cheapest(p) })}</p>
+            <p className="text-sm text-muted">{t('plans.noGst')}</p>
             <p className="text-sm text-muted">{t('subscription.freeOnceApproved')}</p>
+          </>
+        ) : trial && (s.state === 'TRIAL' || autoPayNow) ? (
+          // The free trial: until when it is free, then what it costs at least and that the plan is the owner's to choose. Never the
+          // price of the plan the trial gives, which nobody chose. With AutoPay set up it is chosen: that plan and its price
+          <>
+            <p className="text-2xl leading-tight font-bold">{t('plans.freeUntil', { day: dayIst(s.trialEndsAt!) })}</p>
+            {autoPayNow ? (
+              <p>{t('plans.thenPlan', { plan: planName(nextPlan(p)), price: priceOf(p, nextPlan(p)) })}</p>
+            ) : (
+              cheapest(p) && <p>{t('plans.thenFrom', { price: cheapest(p) })}</p>
+            )}
+            {/* Beside the first price he sees (Neha's S4) */}
+            {(autoPayNow || cheapest(p)) && <p className="text-sm text-muted">{t('plans.noGst')}</p>}
+            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+              <dt className="text-muted">{t('subscription.now')}</dt>
+              <dd className="font-medium">
+                {planName(p.plan)} · {t('subscription.stateTrial')}
+                {autoPayNow && ` · ${stateWords(s)}`}
+              </dd>
+            </dl>
+          </>
+        ) : over ? (
+          // The trial is over and no plan was chosen: what it costs from, not the plan whose features the salon has meanwhile
+          <>
+            <p className="text-2xl leading-tight font-bold">{t('plans.fromPrice', { price: cheapest(p) })}</p>
+            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+              <dt className="text-muted">{t('subscription.now')}</dt>
+              <dd className="font-medium">{stateWords(s)}</dd>
+              <dt className="text-muted">{t('subscription.freeTrialLabel')}</dt>
+              <dd>{t('subscription.untilDay', { day: dayIst(s.trialEndsAt!) })}</dd>
+            </dl>
+            <p className="text-sm text-muted">{t('plans.afterTrialStart', { plan: planName(p.plan) })}</p>
           </>
         ) : (
           <>
             {/* The plan the backend says is in effect, never one worked out here */}
             <p className="text-2xl font-bold">{planName(p.plan)}</p>
             <p className="text-sm text-muted">
-              {trial && autoPayNow
-                ? t('plans.inTrial')
-                : (s.state === 'GRACE' || s.state === 'HIDDEN') && p.plan === 'START'
-                  ? t('plans.afterTrialStart', { plan: planName('START') })
-                  : t('subscription.priceAMonth', { price: priceOf(p, p.plan) })}
+              {(s.state === 'GRACE' || s.state === 'HIDDEN') && p.plan === 'START'
+                ? t('plans.afterTrialStart', { plan: planName('START') })
+                : t('subscription.priceAMonth', { price: priceOf(p, p.plan) })}
             </p>
             <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted">{t('subscription.now')}</dt>
@@ -749,9 +784,12 @@ function OwnerActions({
   }
   // The app: paying (Google Play, or Razorpay from the app) starts once the free or paid time is over
   if (mode === 'LATER') {
+    // The free trial without AutoPay (never set up, or our team stopped it to give more free days): that it is off, that there is
+    // nothing to do now, and that we remind him; in the last week, when the reminder has gone, only from when he can pay
+    const reminded = s.state === 'TRIAL' && !s.autoPayFailed && !s.autoPayStopPending && !s.googlePlayStopPending && daysLeft(s.accessUntil!) > REMINDED_DAYS_BEFORE
     return (
       <Card>
-        <p className="text-sm text-muted">{t('subscription.inAppFrom', { day: dayIst(s.inAppPayFrom!) })}</p>
+        <p className="text-sm text-muted">{t(reminded ? 'subscription.inAppFromReminded' : 'subscription.inAppFrom', { day: dayIst(s.inAppPayFrom!) })}</p>
       </Card>
     )
   }

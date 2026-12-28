@@ -29,7 +29,8 @@ export function NativeBridge() {
     if (!isApp()) return
     const handle = CapApp.addListener('backButton', ({ canGoBack }) => {
       // An open sheet (ui.tsx Sheet) closes on Escape: Back does the same
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
+      // (not one of the screen held out of sight while the privacy policy is asked)
+      if (Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some((d) => !d.closest('[inert]'))) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
         return
       }

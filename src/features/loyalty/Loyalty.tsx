@@ -1,14 +1,16 @@
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
-import { isApiError, messageOf } from '../../api/errors'
+import { isApiError, messageOf, noAnswer } from '../../api/errors'
+import { salonKeys } from '../../api/salon'
 import { LOYALTY_EVERY, LOYALTY_PERCENT, loyaltyApi, proKeys, useLoyalty, type LoyaltyReward, type LoyaltyView } from '../../api/pro'
-import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
+import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
 import { useLanguage, useT } from '../../i18n'
 import { ordinal } from './ordinal'
-import { dayLabel, fullDate, todayIst } from '../../lib/ist'
+import { dayLabel, fullDate, todayIst, wholeDay } from '../../lib/ist'
 import { unsavedWarning } from '../../lib/unsaved'
+import { useReadAgain } from '../../lib/useReadAgain'
 import { cameFrom } from '../shop/Register'
 import { usePlanFeatures } from '../subscription/features'
 
@@ -35,6 +37,10 @@ function rewardDay(day: string): string {
  * visit 50% by default), what customers see (their terms, before any visit counts), and the rewards given, newest
  * first, 30 a page (the owner's check: who, how much, which day, which barber). The owner changes the two numbers
  * (`sees('LOYALTY_EDIT')`); helpers read. A change not saved asks before leaving.
+ *
+ * He can switch it off, right under the two numbers, and on again on the same screen. An answer lost on the way: read again, and until then
+ * the screen says neither on nor off. Off: until when
+ * rewards already earned are good (the server's day), and those given. A server from before the switch: no switch.
  */
 export function Loyalty() {
   const t = useT()
@@ -42,7 +48,7 @@ export function Loyalty() {
   const q = useLoyalty()
   const first = q.data?.pages[0]
   const back = cameFrom(location, '/setup')
-  if (first?.available && first.every != null && first.percent != null) {
+  if (first && (first.available || first.off) && first.every != null && first.percent != null) {
     return <LoyaltyBody view={{ ...first, every: first.every, percent: first.percent }} rewards={q} back={back} />
   }
   return (
@@ -90,14 +96,73 @@ function LoyaltyBody({
   const [fieldError, setFieldError] = useState<{ every?: string; percent?: string }>({})
   const [saved, setSaved] = useState<{ every: number; percent: number } | null>(null)
   const savedRef = useRef<HTMLDivElement>(null)
+  const off = view.off === true
+  const offRef = useRef<HTMLHeadingElement>(null)
+  const [asking, setAsking] = useState(false)
+  const [focusOn, setFocusOn] = useState<'off' | 'saved' | null>(null)
+  const [switchError, setSwitchError] = useState<string | null>(null)
+  // Off by now (perhaps on another phone): the question is over, and doesn't come back when it is on again
+  if (asking && off) setAsking(false)
+  /** What was tapped when the answer was lost */
+  const tried = useRef<'off' | 'save'>('save')
+  const truth = useReadAgain(proKeys.loyalty, readOnTop, () => {
+    const now = qc.getQueryData<InfiniteData<LoyaltyView, unknown>>(proKeys.loyalty)?.pages[0]
+    if (!now) return
+    if (tried.current === 'off') {
+      if (now.off) isOff()
+    } else if (!now.off && now.every != null && now.percent != null && (numbersAsSeen || (every === String(now.every) && percent === String(now.percent)))) {
+      isSaved({ every: now.every, percent: now.percent })
+    }
+  })
   const everyN = ruleNumber(every, LOYALTY_EVERY)
   const percentN = ruleNumber(percent, LOYALTY_PERCENT)
-  const changed = owner && (every !== String(view.every) || percent !== String(view.percent))
+  const numbersAsSeen = every === String(view.every) && percent === String(view.percent)
+  const changed = owner && !numbersAsSeen
+  // What happened is where the focus goes, once it is on the screen (the new state is drawn a moment after the answer)
+  useEffect(() => {
+    if (!focusOn) return
+    const frame = requestAnimationFrame(() => {
+      const line = focusOn === 'off' ? offRef.current : savedRef.current
+      if (!line) return
+      line.focus()
+      setFocusOn(null)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [focusOn, off, saved, changed])
   const everyError = fieldError.every ?? (changed && everyN === null ? t('loyalty.badEvery') : undefined)
   const percentError = fieldError.percent ?? (changed && percentN === null ? t('loyalty.badPercent') : undefined)
   // The terms customers see: the typed rule once it is a valid one, else the saved rule (Y04)
   const shownEvery = changed && everyN !== null && percentN !== null ? everyN : view.every
   const shownPercent = changed && everyN !== null && percentN !== null ? percentN : view.percent
+
+  /** The rule, on or off, and the first page of rewards, as the backend now has them; what hangs on it is read again. */
+  async function take(answer: LoyaltyView) {
+    await truth.answered()
+    qc.setQueryData<InfiniteData<LoyaltyView, unknown>>(proKeys.loyalty, { pages: [answer], pageParams: [null] })
+    readOnTop()
+  }
+
+  function readOnTop() {
+    void qc.invalidateQueries({ queryKey: ['salon', 'loyalty', 'number'] })
+    void qc.invalidateQueries({ queryKey: ['salon', 'customers', 'loyalty'] })
+    void qc.invalidateQueries({ queryKey: salonKeys.walkInPrices })
+  }
+
+  function isSaved(rule: { every: number; percent: number }) {
+    setError(null)
+    setEvery(String(rule.every))
+    setPercent(String(rule.percent))
+    setSaved(rule)
+    setFocusOn('saved')
+  }
+
+  function isOff() {
+    setAsking(false)
+    setSaved(null)
+    setError(null)
+    setSwitchError(null)
+    setFocusOn('off')
+  }
 
   async function save() {
     if (everyN === null || percentN === null) return
@@ -105,24 +170,50 @@ function LoyaltyBody({
     setError(null)
     setFieldError({})
     try {
-      const answer = await loyaltyApi.set(everyN, percentN)
-      // The rule and the first page of rewards, as the backend now has them
-      qc.setQueryData<InfiniteData<LoyaltyView, unknown>>(proKeys.loyalty, { pages: [answer], pageParams: [null] })
-      setEvery(String(answer.every ?? everyN))
-      setPercent(String(answer.percent ?? percentN))
-      setSaved({ every: answer.every ?? everyN, percent: answer.percent ?? percentN })
-      requestAnimationFrame(() => savedRef.current?.focus())
+      // Off: on again, in one save with the numbers he typed. Untouched, they aren't sent: another phone may have saved newer ones
+      const answer = await (off ? loyaltyApi.on(numbersAsSeen ? null : { every: everyN, percent: percentN }) : loyaltyApi.set(everyN, percentN))
+      await take(answer)
+      isSaved({ every: answer.every ?? everyN, percent: answer.percent ?? percentN })
     } catch (e) {
-      if (isApiError(e, 'VALIDATION_FAILED') && (e.details.every !== undefined || e.details.percent !== undefined)) {
-        setFieldError({
-          ...(e.details.every !== undefined ? { every: t('loyalty.badEvery') } : {}),
-          ...(e.details.percent !== undefined ? { percent: t('loyalty.badPercent') } : {}),
-        })
-      } else {
-        setError(messageOf(e))
-        // Not on Pro any more: the screen goes with the plan
-        if (isApiError(e, 'PLAN_FEATURE')) features.retry()
+      refused(e)
+      if (noAnswer(e)) {
+        tried.current = 'save'
+        truth.lost(e)
       }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function refused(e: unknown) {
+    if (isApiError(e, 'VALIDATION_FAILED') && (e.details.every !== undefined || e.details.percent !== undefined)) {
+      setFieldError({
+        ...(e.details.every !== undefined ? { every: t('loyalty.badEvery') } : {}),
+        ...(e.details.percent !== undefined ? { percent: t('loyalty.badPercent') } : {}),
+      })
+    } else {
+      setError(messageOf(e))
+      // Not on Pro any more: the screen goes with the plan
+      if (isApiError(e, 'PLAN_FEATURE')) features.retry()
+      // Switched off on another phone: the screen as it is now, with what he typed
+      if (isApiError(e, 'LOYALTY_OFF')) void rewards.refetch()
+    }
+  }
+
+  async function switchOff() {
+    if (busy) return
+    setBusy(true)
+    setSwitchError(null)
+    try {
+      await take(await loyaltyApi.off())
+      isOff()
+    } catch (e) {
+      setSwitchError(messageOf(e))
+      if (noAnswer(e)) {
+        tried.current = 'off'
+        truth.lost(e)
+      }
+      if (isApiError(e, 'PLAN_FEATURE')) features.retry()
     } finally {
       setBusy(false)
     }
@@ -137,7 +228,7 @@ function LoyaltyBody({
       title={t('loyalty.title')}
       leaveWarning={unsavedWarning(changed)}
       footer={
-        changed ? (
+        changed && !off ? (
           <div className="flex flex-col gap-2">
             {/* A refusal says why next to the button, not under the list */}
             {error && <ErrorBanner message={error} />}
@@ -148,12 +239,25 @@ function LoyaltyBody({
         ) : undefined
       }
     >
-      {saved && !changed && (
+      {saved && !changed && !off && (
         <div ref={savedRef} tabIndex={-1} className="outline-none">
           <Banner tone="good">{t('loyalty.saved', { nth: ordinal(saved.every, lang), percent: saved.percent })}</Banner>
         </div>
       )}
-      <p className="text-sm text-muted">{t('loyalty.intro')}</p>
+      {truth.notKnown ? (
+        // (a save's error stands beside its button). Also when he left meanwhile and came back
+        !error && !asking && <ErrorBanner message={messageOf(truth.notKnown.error)} />
+      ) : off ? (
+        <div className="flex flex-col gap-1">
+          <h2 ref={offRef} tabIndex={-1} className="font-display text-xl font-bold outline-none">
+            {t('loyalty.offTitle')}
+          </h2>
+          <p role="status">{view.lastDay ? t('loyalty.offUntil', { day: wholeDay(view.lastDay) }) : t('loyalty.offOver')}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-muted">{t('loyalty.intro')}</p>
+      )}
+      {off && owner && <p className="text-sm text-muted">{t('loyalty.onAgain')}</p>}
       {owner ? (
         <Card className="flex flex-col gap-3">
           <Field
@@ -184,21 +288,41 @@ function LoyaltyBody({
               setSaved(null)
             }}
           />
-          {changed && <p className="text-sm text-muted">{t('loyalty.changeNote')}</p>}
+          {changed && !off && <p className="text-sm text-muted">{t('loyalty.changeNote')}</p>}
+          {off ? (
+            <>
+              {error && <ErrorBanner message={error} />}
+              <Button busy={busy} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
+                {t('loyalty.switchOn')}
+              </Button>
+            </>
+          ) : (
+            view.off === false &&
+            view.lastDayIfOff && (
+              <Button variant="secondary" onClick={() => { setSwitchError(null); setAsking(true) }}>
+                {t('loyalty.switchOff')}
+              </Button>
+            )
+          )}
         </Card>
       ) : (
         <Card className="flex flex-col gap-1">
-          <p className="text-lg font-semibold">{t('loyalty.rule', { nth: ordinal(view.every, lang), percent: view.percent })}</p>
+          {!off && <p className="text-lg font-semibold">{t('loyalty.rule', { nth: ordinal(view.every, lang), percent: view.percent })}</p>}
           <p className="text-sm text-muted">{t('setup.ownerOnlyChange')}</p>
         </Card>
       )}
-      <p className="text-sm text-muted">{t('loyalty.startsFrom')}</p>
-      {/* What happens after Pro (the trial is Pro too): honest before anything counts */}
-      <p className="text-sm text-muted">{t('loyalty.afterPro')}</p>
-      <Card className="flex flex-col gap-1">
-        <p className="font-medium">{t('loyalty.customersSee')}</p>
-        <p className="text-sm">{t('loyalty.terms', { nth: ordinal(shownEvery, lang), every: shownEvery, percent: shownPercent })}</p>
-      </Card>
+      {/* Off, or not known: no rule stands for anybody, so none is told */}
+      {!off && !truth.notKnown && (
+        <>
+          <p className="text-sm text-muted">{t('loyalty.startsFrom')}</p>
+          {/* What happens after Pro (the trial is Pro too): honest before anything counts */}
+          <p className="text-sm text-muted">{t('loyalty.afterPro')}</p>
+          <Card className="flex flex-col gap-1">
+            <p className="font-medium">{t('loyalty.customersSee')}</p>
+            <p className="text-sm">{t('loyalty.terms', { nth: ordinal(shownEvery, lang), every: shownEvery, percent: shownPercent })}</p>
+          </Card>
+        </>
+      )}
       <h2 className="font-display text-lg font-semibold">{t('loyalty.rewardsTitle')}</h2>
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('loyalty.rewardsNone')}</p>
@@ -223,7 +347,23 @@ function LoyaltyBody({
         onShowMore={() => pager.showMore(rewards.fetchNextPage)}
         onRetryRefresh={() => void rewards.refetch()}
       />
-      {error && !changed && <ErrorBanner message={error} />}
+      {error && !changed && !off && <ErrorBanner message={error} />}
+      <Sheet open={asking && !off} title={t('loyalty.offAsk')} onClose={() => setAsking(false)} busy={busy}>
+        <div className="flex flex-col gap-3">
+          <p>{t('loyalty.offWhat', { day: wholeDay(view.lastDayIfOff ?? todayIst()) })}</p>
+          <p>{t('loyalty.offTold')}</p>
+          {switchError && <ErrorBanner message={switchError} />}
+          {/* Side by side where both fit: with large text neither is under the edge */}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger" className="flex-1" busy={busy} onClick={() => void switchOff()}>
+              {t('loyalty.offYes')}
+            </Button>
+            <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => setAsking(false)}>
+              {t('loyalty.offNo')}
+            </Button>
+          </div>
+        </div>
+      </Sheet>
     </Page>
   )
 }

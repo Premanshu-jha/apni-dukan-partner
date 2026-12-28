@@ -15,7 +15,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
 export function Terms() {
   const t = useT()
   return (
-    <LegalPage path="/terms" title={t('about.termsTitle')} updated={BUSINESS.policiesUpdated} englishOnly>
+    <LegalPage path="/terms" title={t('about.termsTitle')} updated={BUSINESS.termsUpdated} englishOnly>
       <p className="text-sm text-muted">
         These terms are an agreement between you and {BUSINESS.operator} (CIN {BUSINESS.cin}, registered
         office: {BUSINESS.registeredOffice}), which runs {BUSINESS.brand} (the partner app at {BUSINESS.website}{' '}
@@ -56,7 +56,7 @@ export function Terms() {
             Your salon needs a number customers can call. The owner chooses it, and everyone can see it before they
             book. Without one, your salon takes no new online bookings and isn't in the salon list, as when you pause
             bookings. Bookings already made stay. If your salon was approved before{' '}
-            {policyDate(BUSINESS.policiesUpdated, 'en')}, this starts on the day we tell you in the app, at least 7
+            {policyDate(BUSINESS.numberRuleSince, 'en')}, this starts on the day we tell you in the app, at least 7
             days after that date.
           </li>
           <li>
@@ -153,11 +153,12 @@ export function Terms() {
           </li>
           <li>
             <strong>Loyalty.</strong> On Clozest Pro and in the free trial, your salon gives customers a loyalty
-            reward: every 6th visit is 50% off, unless the owner changes it. In the Salon tab, under "Loyalty", the
-            owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too.
+            reward: every 6th visit is 50% off, unless the owner changes it or switches it off. In the Salon tab,
+            under "Loyalty", the owner can choose from every 4th to every 10th visit, and from 10% to 100% off. The full rule is there too.
             Your salon pays for this discount, not Clozest. When loyalty ends at your salon, for example when you
             leave Pro or the free trial ends, no new visits count. A reward a customer has already earned stays good
-            for 30 days, and a booking made with it keeps the discount.
+            for 30 days, and a booking made with it keeps the discount. If your salon cancels that booking after those
+            30 days, the customer can use the reward for 30 more days.
           </li>
           <li>
             You can change plan in the app once your payments are up to date. A bigger plan starts at once; a smaller

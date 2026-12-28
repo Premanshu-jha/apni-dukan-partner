@@ -224,6 +224,8 @@ export function ReadOnlyPlans({ p }: { p: PlansView }) {
           </div>
         </Card>
       ))}
+      {/* As under the plans he can choose */}
+      <p className="text-sm text-muted">{t('plans.noGst')}</p>
     </section>
   )
 }

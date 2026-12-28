@@ -1,9 +1,9 @@
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
 import { LookPage } from '../features/cards/LookPage'
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import { Link, type Location, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
 import { EmailStep } from '../features/auth/EmailStep'
@@ -80,6 +80,8 @@ import { useT } from '../i18n'
 import { LanguageFirst, LanguageFirstGate } from '../i18n/LanguageFirst'
 import { kiranaOn } from '../lib/config'
 import { noteScreen } from '../lib/nav'
+import { letGo, useHeldScreen } from '../store/heldScreen'
+import { missingSteps, useSession } from '../store/session'
 import { FinishingProfile, KindOnly, PastRegistration, PlanOnly, RoleOnly, SignedIn, SignedOutOnly } from './guards'
 import { AskLeave } from '../features/roster/AskLeave'
 import { BarbersWeek } from '../features/roster/BarbersWeek'
@@ -118,12 +120,49 @@ function NotFound() {
 /* The salon cards' test page, only in development and test builds (cards/TestPage.tsx) */
 const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy(() => import('../cards/TestPage')) : null
 
+/**
+ * The screens. While the privacy policy is asked in the middle of one (guards.tsx, SignedIn), that screen stays drawn out of sight, at
+ * its own address, and the agree screen and the policy are drawn beside it: after the yes it is there as it was left.
+ */
 export function App() {
-  const { pathname, key } = useLocation()
+  const live = useLocation()
+  const { pathname, key } = live
   // Before any effect of the screen itself asks what is behind it
   useLayoutEffect(() => noteScreen(pathname), [pathname, key])
+  const held = useHeldScreen()
+  const ready = useSession((s) => s.status === 'signedIn' && s.user !== null && missingSteps(s.user).length === 0)
+  const behind = held !== null && pathname !== held.location.pathname && (!ready || pathname.startsWith('/welcome'))
+  useLayoutEffect(() => {
+    if (behind) window.scrollTo(0, 0)
+  }, [behind])
+  useLayoutEffect(() => {
+    if (!held || behind || !ready) return
+    if (pathname === held.location.pathname) {
+      window.scrollTo(0, held.scrollY)
+      if (held.focus?.isConnected) held.focus.focus({ preventScroll: true })
+    }
+    letGo()
+  }, [held, behind, ready, pathname])
+  // A sheet of the screen out of sight listens on the document: Escape isn't for it now
+  useEffect(() => {
+    if (!behind) return
+    const notForIt = (e: KeyboardEvent) => e.key === 'Escape' && e.stopPropagation()
+    window.addEventListener('keydown', notForIt, true)
+    return () => window.removeEventListener('keydown', notForIt, true)
+  }, [behind])
   return (
-    <Routes>
+    <>
+      <div className={behind ? 'hidden' : 'contents'} inert={behind} data-held={behind || undefined}>
+        <Screens location={behind ? held.location : live} />
+      </div>
+      {behind && <Screens location={live} />}
+    </>
+  )
+}
+
+function Screens({ location }: { location: Location }) {
+  return (
+    <Routes location={location}>
       {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
       <Route element={<Bare />}>
         <Route element={<SignedOutOnly />}>

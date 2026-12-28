@@ -24,7 +24,7 @@ async function setupDone(page: Page, context: BrowserContext, api: MockApi) {
 test('everyone busy: a barber’s next free time is kept for the walk-in customer', async ({ page, context, api }) => {
   await at11(page, api)
   await atSalon(page, context, api)
-  await page.getByRole('button', { name: '+ Walk-in, Customer at the door' }).click()
+  await page.getByRole('button', { name: '+ Walk-in, Door or phone' }).click()
   // What it is, said at the top
   await expect(page.getByText('For a customer at your door without a booking.')).toBeVisible()
   await page.getByLabel(/Haircut/).check()

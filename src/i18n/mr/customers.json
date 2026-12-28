@@ -65,5 +65,7 @@
   },
   "loyaltyNoNumber": "वॉक-इन फक्त नंबर दिला तरच लॉयल्टीमध्ये मोजले जातात.",
   "birthdaySaved": "वाढदिवस सेव्ह झाला.",
-  "birthdayRemoved": "वाढदिवस काढला."
+  "birthdayRemoved": "वाढदिवस काढला.",
+  "loyaltyDueUntil": "पुढच्या भेटीला {percent}% सूट, {day} पर्यंत",
+  "loyaltyDueBook": "{day} पर्यंत ॲपमध्ये बुक केल्यास {percent}% सूट"
 }

@@ -1,17 +1,18 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, explain, isApiError, messageOf } from '../../api/errors'
 import { dayApi, salonKeys, useServices, refreshSalonWork } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
+import { Banner, Button, Card, Chip, EmptyState, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { language, useT } from '../../i18n'
-import { clock12 } from '../../lib/ist'
+import { clock12, dateOfIst, dateTimeIst, dayLabel, timeIst, todayIst } from '../../lib/ist'
 import { duration, rupees } from '../../lib/money'
+import { useTodayIst } from '../../lib/useNow'
 import { ServiceCircle, ServicePrice, ServiceText } from '../../components/ServiceRow'
 import { priceNow, walkInTotal } from '../../lib/walkIn'
 import { newIdempotencyKey } from './status'
-import { addWalkInFor, readWalkInFrom } from './walkInFrom'
+import { addWalkInFor, readPhoneDay, readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
 import { serviceRowLook } from '../../lib/serviceRowLook'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
@@ -23,6 +24,8 @@ import { WalkInWhatsApp, walkInWaFields } from './WalkInWhatsApp'
 import { walkInPricing, type WalkInPricing } from '../../api/pro'
 import { BUSINESS } from '../../lib/business'
 import { byReward, CounterLoyaltyLine, useCounterLoyalty } from '../loyalty/counter'
+import { PhonePick, type GoneTime } from './PhonePick'
+import { personFor, type PhoneWho } from './phoneTimes'
 
 /** The last prices read, for which number and which time. */
 export interface LastPrices {
@@ -66,6 +69,10 @@ export const WALK_IN_PRICES_REFRESH = {
  * then (the salon tells them the time); the time is taken for online bookings at once.
  * Owner, or someone the owner gave walk-in access. Each service shows its price now (the salon's offer price, with its
  * own crossed out, while an offer applies), and the total at the bottom follows every tick.
+ *
+ * "On the phone": somebody calls and wants a time, today or on any day customers can book. The same services, then a day and a free
+ * time; who does it only if the caller asks for somebody. Nothing is sent to the caller. What was ticked and typed stays when he
+ * changes between the two.
  */
 /** The most services one walk-in can have (as the backend allows). */
 const MAX_SERVICES = 10
@@ -76,14 +83,30 @@ export function WalkIn() {
   const navigate = useNavigate()
   const shop = useShop()
   const services = useServices()
+  // From its top, wherever a long day had been pushed to
+  // (braces: newer browsers give back a promise, which React would call as the clean-up)
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   // From a booking whose 10 minutes are over: its services and person are filled in
   const location = useLocation()
   const [from] = useState(() => readWalkInFrom(location.state))
   const [chosenIds, setPicked] = useState<string[]>(() => from?.services ?? [])
   const [staffId, setStaffId] = useState<string | null>(() => from?.staffId ?? null)
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => from?.name ?? '')
+  // Somebody on the phone: which day (null: today), who (null: whoever is free), and the time picked
+  // (from "+ Phone booking" on a later day: that day)
+  const [phoneDay] = useState(() => readPhoneDay(location.state))
+  const today = useTodayIst()
+  const [onPhone, setOnPhone] = useState(phoneDay !== null)
+  const [date, setDate] = useState<string | null>(() => (phoneDay !== null && phoneDay > todayIst() ? phoneDay : null))
+  const [who, setWho] = useState<PhoneWho>(null)
+  const [start, setStart] = useState<string | null>(null)
+  const [gone, setGone] = useState<GoneTime | null>(null)
+  // The day he had picked, which can't be booked any more: said over the days, as Today is chosen in its place
+  const [dayGone, setDayGone] = useState<string | null>(null)
   // The customer's number, if they give it, and their own yes to WhatsApp reminders (asked at the counter)
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(() => from?.phone ?? '')
   const [whatsappOk, setWhatsappOk] = useState(false)
   const [phoneError, setPhoneError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -97,12 +120,13 @@ export function WalkIn() {
   // One key per walk-in being added: a retry after a lost answer can't add it twice.
   const key = useRef(newIdempotencyKey())
   // Something ticked, typed or picked and not added yet: Back and Help ask first
-  const unsaved = chosenIds.join() !== (from?.services ?? []).join() || name.trim() !== '' || phone.trim() !== '' || staffId !== (from?.staffId ?? null)
+  const unsaved = chosenIds.join() !== (from?.services ?? []).join() || name.trim() !== (from?.name ?? '') || phone.trim() !== (from?.phone ?? '') || staffId !== (from?.staffId ?? null)
   // The number as it is stored (10 digits), or null while it isn't a mobile number yet
   const mobile = normalizePhone(phone)
   // The WhatsApp thank-you is on every plan (Premanshu, 21 Dec): the typed number's state is read on every plan, and
   // the backend says whether WhatsApp is set up (`available`)
-  const number = useNumberState(mobile, true)
+  // (not for somebody on the phone: nobody sees the tick)
+  const number = useNumberState(onPhone ? null : mobile, true)
 
   const active = services.data?.filter((s) => s.active) ?? []
   // A service the owner switched off meanwhile drops out of the choice (it can't be booked any more).
@@ -111,13 +135,42 @@ export function WalkIn() {
   const options = useQuery({
     queryKey: ['salon', 'walk-in-options', ...picked],
     queryFn: () => dayApi.walkInOptions(picked),
-    enabled: picked.length > 0,
+    enabled: picked.length > 0 && !onPhone,
     retry: false,
   })
+  // On the phone: that day's free times of everybody who does these, read again every minute while they are on the screen
+  const times = useQuery({
+    // (by its date: after midnight "today" is another day's times)
+    queryKey: ['salon', 'walk-in-times', date ?? today, ...picked],
+    queryFn: () => dayApi.phoneTimes(picked, date),
+    // (not while it is being added, or may have been: its own time would look taken)
+    enabled: picked.length > 0 && onPhone && !busy && !held,
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    gcTime: 0,
+    retry: false,
+  })
+  // The day he picked is over (midnight passed with the screen open), or is further ahead than customers can book: today, and said
+  if (date !== null && isApiError(times.error, 'VALIDATION_FAILED') && times.error.details.date !== undefined) {
+    setDayGone(date)
+    setDate(null)
+  }
+  const people = times.data && !times.isPlaceholderData ? times.data.people : null
+  // Who gets the time; nobody any more: it was booked, or passed, while he was talking (said over the times)
+  const was = useRef<GoneTime | null>(null)
+  const before = was.current?.start === start ? was.current : null
+  const free = onPhone && people ? personFor(people, who, start, before?.staffId) : null
+  const person = !onPhone || start === null ? null : busy || held ? (before ?? free) : free
+  if (person && start !== null) was.current = { start, staffId: person.staffId, name: person.name }
+  if (start !== null && people && !person) {
+    setGone(before)
+    setStart(null)
+  }
   // (one filled in from a booking may have no time left today: then nobody is chosen yet)
   const option = options.data?.find((o) => o.staffId === staffId && (o.freeNow || o.startAt))
   // A barber busy now with a free time later today: that time is kept for the customer
-  const later = option && !option.freeNow && option.startAt ? option.startAt : null
+  const later = onPhone ? start : option && !option.freeNow && option.startAt ? option.startAt : null
   // Prices now (or at the kept time), with the salon's offer: read again every minute (an offer's hours start or end
   // while the screen is open), only while the form is on screen
   // With a typed number: priced for that number (Pro's loyalty reward included, worked out by the backend)
@@ -136,18 +189,45 @@ export function WalkIn() {
   const lastPrices = useRef<LastPrices | null>(null)
   if (prices.data && !prices.isError && !prices.isPlaceholderData) lastPrices.current = { mobile, at: later, pricing: prices.data }
   const { pricing, stale } = pricesShown(prices, lastPrices.current, mobile, later)
-  const notAllowed = isApiError(options.error, 'WALK_INS_NOT_ALLOWED') || isApiError(prices.error, 'WALK_INS_NOT_ALLOWED')
-  const nobody = isApiError(options.error, 'NO_BARBER_FOR_SERVICES')
+  const notAllowed = isApiError(options.error, 'WALK_INS_NOT_ALLOWED') || isApiError(prices.error, 'WALK_INS_NOT_ALLOWED') || isApiError(times.error, 'WALK_INS_NOT_ALLOWED')
+  const nobody = isApiError(onPhone ? times.error : options.error, 'NO_BARBER_FOR_SERVICES')
+  // A server from before "Booked by phone" (it is as old as the switch that says whether loyalty counts): only the door then
+  const older = prices.data !== undefined && prices.data.loyaltyCounts === undefined
+  if (older && onPhone) setOnPhone(false)
   // Prices that couldn't be read again aren't shown as "now": the own prices, with a note saying the offer wasn't checked
-  const pricesNow = pricing?.prices
-  const pricesUnknown = !notAllowed && !stale && (prices.isError || prices.isPlaceholderData || (prices.isPending && prices.fetchStatus !== 'idle'))
+  // On the phone, before a time is picked: the usual prices (an offer of now may not run then)
+  const noTimeYet = onPhone && start === null
+  const pricesNow = noTimeYet ? undefined : pricing?.prices
+  const pricesUnknown = !notAllowed && !stale && !noTimeYet && (prices.isError || prices.isPlaceholderData || (prices.isPending && prices.fetchStatus !== 'idle'))
   const chosen = active.filter((s) => picked.includes(s.id))
   const total = walkInTotal(chosen, pricesNow)
   const full = picked.length >= MAX_SERVICES
   // Pro: loyalty at the counter (W08–W11)
-  const loyalty = useCounterLoyalty(mobile, pricing?.reward ?? null, pricesNow, picked)
+  const loyalty = useCounterLoyalty(mobile, pricing?.reward ?? null, pricesNow, picked, (pricing ?? lastPrices.current?.pricing)?.loyaltyCounts)
   // Its "4:15 PM" (the option's India time "16:15")
   const laterTime = later && option?.time ? clock12(option.time) : ''
+  // On the phone: "Today, 5:00 PM", "Sat 26 Dec, 5:00 PM"
+  const phoneTime = start === null ? '' : dateOfIst(start) === todayIst() ? `${dayLabel(todayIst())}, ${timeIst(start)}` : dateTimeIst(start)
+  const phoneName = name.trim().length >= 2
+  // "Choose day and time": a long list of services hides what comes next, so the bottom button brings it up
+  const when = useRef<HTMLDivElement>(null)
+  const [toWhen, setToWhen] = useState(false)
+  const whenRead = !times.isPending
+  useEffect(() => {
+    if (!toWhen || !whenRead) return
+    setToWhen(false)
+    when.current?.focus({ preventScroll: true })
+    when.current?.scrollIntoView({ block: 'start' })
+  }, [toWhen, whenRead])
+
+  /** Another day, person or time: another booking, so a key or a price from before isn't used for it. */
+  function another() {
+    setError(null)
+    setGone(null)
+    setDayGone(null)
+    setToldPrice(null)
+    key.current = newIdempotencyKey()
+  }
 
   function toggle(id: string) {
     setPicked((p) => {
@@ -155,15 +235,16 @@ export function WalkIn() {
       return now.includes(id) ? now.filter((x) => x !== id) : now.length >= MAX_SERVICES ? now : [...now, id]
     })
     setStaffId(null)
-    setError(null)
-    setToldPrice(null)
+    // (their length changes which times are free)
+    setStart(null)
     // A different walk-in now: a key sent before can't be reused for it.
-    key.current = newIdempotencyKey()
+    another()
   }
 
   async function add() {
-    if (!staffId || busy) return
-    if (name.trim().length === 1) {
+    const by = onPhone ? (person?.staffId ?? null) : staffId
+    if (!by || busy) return
+    if (!onPhone && name.trim().length === 1) {
       setError(t('day.walkInNameTooShort'))
       return
     }
@@ -179,16 +260,22 @@ export function WalkIn() {
       // nothing is added (409 PRICE_CHANGED) and the screen says the new total
       await addWalkInFor(from?.lateBookingId, key.current, {
         serviceIds: picked,
-        staffId,
+        staffId: by,
         name: name.trim() || null,
         expectedPricePaise: toldPrice ?? total.pricePaise,
         ...(later ? { startAt: later } : {}),
         // Sent only when typed (an older backend refuses fields it doesn't know); the WhatsApp fields only as the tick
         // shown asks (none on Start or before the number's state is known: the number keeps what it had)
-        ...(mobile ? { phone: mobile, ...walkInWaFields(number.data, whatsappOk) } : {}),
+        ...(mobile ? { phone: mobile, ...(onPhone ? {} : walkInWaFields(number.data, whatsappOk)) } : {}),
+        ...(onPhone && { byPhone: true as const }),
       })
       refreshSalonWork(qc, [salonKeys.customers])
       void qc.invalidateQueries({ queryKey: whatsAppKeys.numbers })
+      if (onPhone && start && person) {
+        // On its own day, where he sees it, with what to say to the caller
+        navigate(`/salon/day?date=${dateOfIst(start)}`, { replace: true, state: { phoneKept: { time: phoneTime, name: person.name } } })
+        return
+      }
       // Kept for later: Today says once what to tell the customer (the time and with whom; no WhatsApp reminder any more)
       navigate('/salon/day', {
         replace: true,
@@ -200,17 +287,23 @@ export function WalkIn() {
         setToldPrice(typeof now === 'number' ? now : null)
         setError(
           typeof now === 'number'
-            ? t('day.walkInPriceChanged', { price: rupees(now, total.priceIsFrom) })
+            ? t(onPhone ? 'day.phonePriceChanged' : 'day.walkInPriceChanged', { price: rupees(now, total.priceIsFrom) })
             : explain(e),
         )
         void prices.refetch()
+      } else if (onPhone && start && person && (isApiError(e, 'BARBER_BUSY') || isApiError(e, 'WALK_IN_TIME_PASSED') || isApiError(e, 'OUTSIDE_WINDOW'))) {
+        // Not free any more: the times as they are now. Whoever else is free then stands on the button; nobody: he picks another
+        const now = await times.refetch()
+        const next = now.data && !now.isError ? personFor(now.data.people, who, start) : null
+        if (!next || next.staffId === person.staffId) setStart(null)
+        setGone({ start, staffId: person.staffId, name: person.name })
       } else if (later && isApiError(e, 'BARBER_BUSY')) {
         // The kept time was taken by someone else meanwhile (the backend's English names the barber and the time)
         setError(language() === 'en' ? explain(e) : t('day.walkInKeptTaken'))
       } else {
         setError(explain(e))
       }
-      if (isApiError(e, 'BARBER_BUSY') || isApiError(e, 'WALK_IN_TIME_PASSED')) {
+      if (!onPhone && (isApiError(e, 'BARBER_BUSY') || isApiError(e, 'WALK_IN_TIME_PASSED'))) {
         setStaffId(null)
         void options.refetch()
       }
@@ -232,7 +325,7 @@ export function WalkIn() {
   return (
     <Page
       back="/salon/day"
-      title={t('day.walkInTitle')}
+      title={t(onPhone ? 'day.phoneTitle' : 'day.walkInTitle')}
       leaveWarning={unsavedWarning(unsaved)}
       footer={
         active.length > 0 && !notAllowed ? (
@@ -279,7 +372,13 @@ export function WalkIn() {
                   <p className="text-sm text-muted">{t('day.walkInCheckingOffer')}</p>
                 ))}
             </div>
-            {option && (
+            {onPhone && picked.length > 0 && !nobody && !person && <Button onClick={() => setToWhen(true)}>{t('day.phoneChooseTime')}</Button>}
+            {person && (
+              <Button busy={busy} disabled={prices.isPlaceholderData} missing={phoneName ? null : 'guest-name'} onClick={add}>
+                {t('day.walkInKeepWith', { time: phoneTime, name: person.name })}
+              </Button>
+            )}
+            {!onPhone && option && (
               <Button busy={busy} disabled={prices.isPlaceholderData} onClick={add}>
                 {later ? t('day.walkInKeepWith', { time: laterTime, name: option.name }) : t('day.walkInStartWith', { name: option.name })}
               </Button>
@@ -289,9 +388,19 @@ export function WalkIn() {
       }
     >
       {/* What this is, always said in one line: a customer at the door, without a booking; or the one who came late */}
-      <p className="text-sm text-muted">{t(from?.lateBookingId ? 'day.walkInCameLate' : 'day.walkInIntro')}</p>
+      {!from && !older && active.length > 0 && !notAllowed && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('day.whereCustomer')}>
+          <Chip selected={!onPhone} disabled={held} onClick={() => { setOnPhone(false); another() }}>
+            {t('day.atDoor')}
+          </Chip>
+          <Chip selected={onPhone} disabled={held} onClick={() => { setOnPhone(true); setWhatsappOk(false); another() }}>
+            {t('day.onPhone')}
+          </Chip>
+        </div>
+      )}
+      <p className="text-sm text-muted">{t(onPhone ? 'day.phoneIntro' : from?.lateBookingId ? 'day.walkInCameLate' : 'day.walkInIntro')}</p>
       {/* Only where a walk-in can be added (not to a barber the owner hasn't allowed) */}
-      <FirstTimeHint screen="walkIn" text={t('guide.hintWalkIn', { free: t('guide.quoted', { text: t('day.freeNow') }) })} show={!services.isPending && active.length > 0 && !notAllowed} />
+      <FirstTimeHint screen="walkIn" text={t('guide.hintWalkIn', { free: t('guide.quoted', { text: t('day.freeNow') }) })} show={!services.isPending && active.length > 0 && !notAllowed && !onPhone} />
       {services.isPending ? (
         <Loading />
       ) : services.isError ? (
@@ -363,7 +472,31 @@ export function WalkIn() {
             })}
           </section>
 
-          {picked.length > 0 && (
+          {picked.length > 0 && onPhone && !nobody && (
+            <div ref={when} tabIndex={-1} className="flex scroll-mt-20 flex-col gap-4 outline-none">
+              <PhonePick
+                times={times}
+                today={today}
+                day={date ?? today}
+                onDay={(d) => { setDate(d === today ? null : d); setStart(null); another() }}
+                who={who}
+                onWho={(w) => { setWho(w); if (people && start && !personFor(people, w, start)) setStart(null); another() }}
+                start={start}
+                onStart={(s) => {
+                  setStart(s)
+                  another()
+                  // The name is all that is left: straight to it (the keyboard opens); typed before: to the time he picked
+                  if (s) requestAnimationFrame(() => document.getElementById(phoneName ? 'picked-time' : 'guest-name')?.focus())
+                }}
+                gone={dayGone ? null : gone}
+                dayGone={dayGone}
+                instead={gone && person && person.staffId !== gone.staffId ? person.name : null}
+                held={held}
+              />
+            </div>
+          )}
+
+          {picked.length > 0 && (!onPhone || nobody) && (
             <section className="flex flex-col gap-2" aria-label={t('day.barber')}>
               {/* Nobody free now: what to do (keep a later time) said before the list, not under it */}
               {options.data && options.data.length > 0 && !options.data.some((o) => o.freeNow) ? (
@@ -373,9 +506,7 @@ export function WalkIn() {
               ) : (
                 <p className="text-sm font-medium text-muted">{t('day.walkInWho')}</p>
               )}
-              {options.isPending ? (
-                <Loading />
-              ) : nobody ? (
+              {nobody ? (
                 <Banner tone="warn">
                   {t('day.walkInNoBarberTogether')}
                   {/* Who does which service is set on each barber's page (the owner changes it; a helper can look) */}
@@ -385,6 +516,8 @@ export function WalkIn() {
                     </Link>
                   )}
                 </Banner>
+              ) : options.isPending ? (
+                <Loading />
               ) : options.isError ? (
                 <ErrorState message={explain(options.error)} onRetry={() => options.refetch()} />
               ) : options.data.length === 0 ? (
@@ -416,10 +549,10 @@ export function WalkIn() {
             </section>
           )}
 
-          {option && (
+          {(onPhone ? person : option) && (
             <Card className="flex flex-col gap-3">
-              {later && <Banner tone="info">{t('day.walkInKeepExplain', { time: laterTime, name: option.name })}</Banner>}
-              <Field id="guest-name" label={t('day.walkInNameLabel')} value={name} maxLength={60} disabled={held} onChange={(e) => setName(e.target.value)} />
+              {later && !onPhone && option && <Banner tone="info">{t('day.walkInKeepExplain', { time: laterTime, name: option.name })}</Banner>}
+              <Field id="guest-name" label={t(onPhone ? 'day.phoneNameLabel' : 'day.walkInNameLabel')} value={name} maxLength={60} disabled={held} onChange={(e) => setName(e.target.value)} />
               <Field
                 id="guest-phone"
                 type="tel"
@@ -427,7 +560,7 @@ export function WalkIn() {
                 autoComplete="off"
                 label={t('day.walkInPhoneLabel')}
                 // Pooja's M5: ask first, and how long Clozest keeps it (the privacy policy's walk-in section)
-                hint={<PrivacyHint />}
+                hint={onPhone ? <>{t('day.phoneNumberHint')} <PrivacyHint /></> : <PrivacyHint />}
                 placeholder={t('auth.phonePlaceholder')}
                 value={phone}
                 maxLength={16}
@@ -441,9 +574,10 @@ export function WalkIn() {
                 }}
               />
               {/* Busy lookups (one count for both): one line, under the WhatsApp part when it shows; its Try again asks both */}
-              <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && isApiError(number.error, 'SERVICE_BUSY'))} />
+              {/* On the phone only what changes the price: the count, and "their number counts", would only make him ask for it */}
+              {(!onPhone || loyalty.used) && <CounterLoyaltyLine {...loyalty} busy={loyalty.busy && !(mobile && isApiError(number.error, 'SERVICE_BUSY'))} />}
               {/* Only with a number, on every plan: the customer's own yes to the one thank-you, asked first */}
-              {mobile && (
+              {mobile && !onPhone && (
                 <WalkInWhatsApp
                   number={{ data: number.data, isPending: number.isPending, isError: number.isError, error: number.error, refetch: () => { void number.refetch(); if (loyalty.busy) loyalty.retry() } }}
                   ticked={whatsappOk}
@@ -453,10 +587,10 @@ export function WalkIn() {
               )}
               {held && <Banner tone="warn">{t('day.walkInHeld')}</Banner>}
               {error && <ErrorBanner message={error} />}
-              <p className="text-sm text-muted">{t('day.walkInCheckTotal')}</p>
+              {!onPhone && <p className="text-sm text-muted">{t('day.walkInCheckTotal')}</p>}
             </Card>
           )}
-          {error && !option && <ErrorBanner message={error} />}
+          {error && !(onPhone ? person : option) && <ErrorBanner message={error} />}
         </>
       )}
     </Page>

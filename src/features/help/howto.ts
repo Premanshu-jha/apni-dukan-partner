@@ -33,6 +33,8 @@ export interface HowTo {
   answer?: string
   /** Another screen's own sentence as the answer (its key and what fills it), where that says it for this salon */
   says?: { key: string; fill?: Record<string, string> }
+  /** What its button says instead of "Take me there", where one thing is to be done there */
+  go?: string
   /** Words people still search with that the answer no longer says (not shown) */
   find?: string
 }
@@ -78,7 +80,7 @@ export const HOWTOS: readonly HowTo[] = [
 
   // While the salon waits for our team only (howToFor)
   { id: 'whenApproved', find: 'approval approve', group: 'day', roles: OWNER, to: '/salon/day', numbers: { days: FREE_DAYS } },
-  { id: 'noBookings', find: 'no booking customers', group: 'day', roles: OWNER, to: '/salon/share',
+  { id: 'noBookings', find: 'no booking customers', group: 'day', roles: OWNER, to: '/salon/share', go: 'howto.noBookingsGo',
     words: { salon: TAB_SALON, share: 'share.moreLink', today: TAB_TODAY } },
   { id: 'newBooking', group: 'day', roles: ALL, to: '/salon/bookings',
     words: { today: TAB_TODAY, bookings: TAB_BOOKINGS, comingUp: 'day.comingUp' } },
@@ -87,13 +89,15 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'startCode', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, start: 'day.start' } },
   { id: 'walkIn', find: 'barber barbers', group: 'day', roles: ALL, to: '/salon/walk-in',
     words: { today: TAB_TODAY, add: 'day.addWalkIn', salon: TAB_SALON, team: 'setup.rowTeam' } },
+  { id: 'byPhone', find: 'call caller telephone booking', group: 'day', roles: ALL, to: '/salon/day',
+    words: { today: TAB_TODAY, add: 'day.addWalkIn', phone: 'day.onPhone', off: 'day.takeOff' } },
   { id: 'doneEarly', group: 'day', roles: ALL, to: '/salon/day',
     words: { today: TAB_TODAY, doneEarly: 'day.doneEarly', noShow: 'day.markNoShow' } },
   { id: 'notMissed', find: 'strike no-show', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, coming: 'lost.comingOut' } },
   { id: 'reassign', find: 'barber barbers', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
     words: { today: TAB_TODAY, give: 'day.giveToAnother', cancel: 'day.cancelBooking' } },
   { id: 'pause', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
-    words: { today: TAB_TODAY, pause: 'day.pauseLink', hour: 'day.pauseHour', rest: 'day.pauseToday', tomorrow: 'day.pauseTomorrow', resume: 'day.resume' } },
+    words: { today: TAB_TODAY, pause: 'day.pauseShort', hour: 'day.pauseHour', rest: 'day.pauseToday', tomorrow: 'day.pauseTomorrow', resume: 'day.resume' } },
   // A barber's break is added from his own column on Today (the break screen needs to know it's his)
   { id: 'breaks', find: 'barber barbers', group: 'day', roles: ALL, to: (role) => (role === 'BARBER' ? '/salon/day' : '/salon/time-off'),
     words: { today: TAB_TODAY, add: 'day.addBreak', save: 'day.saveBreak' } },

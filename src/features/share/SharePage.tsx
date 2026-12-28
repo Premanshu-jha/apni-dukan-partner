@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { usePause, useServices, useStaff } from '../../api/salon'
+import { salonKeys, usePause, useServices, useStaff } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
 import { Banner, Button, Chevron, Page, Pair, RowIcon } from '../../components/ui'
@@ -11,6 +11,7 @@ import { dateTimeIst } from '../../lib/ist'
 import { isApp } from '../../lib/platform'
 import { can } from '../../lib/roles'
 import { useNow } from '../../lib/useNow'
+import { useNotKnown } from '../../lib/useReadAgain'
 import { SubscriptionBanner } from '../subscription/SubscriptionBanner'
 import { linkState, posterFileName, salonLink, whatsMissing, whatsappHref, type Missing } from './link'
 import { drawPoster, posterBlob } from './poster'
@@ -170,7 +171,7 @@ function WhatCustomersSee() {
   const sub = useSubscription()
   const pause = usePause()
   const now = useNow()
-  const until = pause.data?.pausedUntil
+  const until = useNotKnown(salonKeys.pause) ? null : pause.data?.pausedUntil
   const paused = Boolean(until && Date.parse(until) > now)
   // As SubscriptionBanner's own "hidden" case (state HIDDEN while enforced): out of search, the page can't book
   const hidden = sub.data?.state === 'HIDDEN' && sub.data.enforced

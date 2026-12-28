@@ -79,6 +79,13 @@ describe('api client', () => {
     expect(useSession.getState().user?.consentNeeded).toBe(true)
   })
 
+  it('refused again while the agree screen is on (the screen behind it asks every half minute): the account isn\'t read each time', async () => {
+    useSession.setState({ user: { ...useSession.getState().user!, consentNeeded: true } })
+    const fetched = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(403, { code: 'CONSENT_NEEDED', message: 'Agree to the privacy policy first.', details: {} }))
+    await expect(api('GET', '/api/v1/salon/day')).rejects.toMatchObject({ code: 'CONSENT_NEEDED' })
+    expect(fetched).toHaveBeenCalledTimes(1)
+  })
+
   it('a request refused late, after they agreed, does not mark the account again', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
       String(url).endsWith('/auth/me')

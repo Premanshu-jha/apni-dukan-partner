@@ -108,7 +108,7 @@ test('switching off a barber with bookings is refused with the backend’s reaso
   api.addBooking({ startsAt: minutesFromNow(20) })
   await page.goto('/setup/staff/st1')
   await page.getByRole('switch', { name: 'Working here' }).click()
-  await expect(page.getByText('He has bookings coming up. Move or cancel them first.')).toBeVisible()
+  await expect(page.getByText('This person still has upcoming bookings or walk-ins. Give them to someone else or cancel them first.')).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Working here' })).toHaveAttribute('aria-checked', 'true')
 })
 
@@ -180,13 +180,13 @@ test('the owner closes a day (first moving what is booked), then opens it again'
 
 test('pause online bookings for the rest of today, then resume', async ({ page, context, api }) => {
   await atSalon(page, context, api, 'HELPER')
-  await page.getByRole('button', { name: 'Too busy? Pause online bookings' }).click()
+  await page.getByRole('button', { name: 'Pause bookings' }).click()
   await page.getByRole('button', { name: 'Rest of today' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByText(/Online bookings paused until/)).toBeVisible()
   expect(api.calls.find((c) => c.path === '/api/v1/salon/pause' && c.method === 'POST')!.body).toEqual({})
   await page.getByRole('button', { name: 'Resume' }).click()
-  await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pause bookings' })).toBeVisible()
 })
 
 test('no note above the services; a picture this app doesn’t know still opens and saves the one that fits', async ({ page, context, api }) => {

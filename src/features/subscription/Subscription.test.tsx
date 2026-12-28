@@ -26,6 +26,15 @@ vi.mock('../../lib/playBilling', async (orig) => ({
   onLatePurchase: () => () => {},
 }))
 
+/** Whether the customers' app is on Google Play (a build setting): until then nobody can book, and the page says so */
+const onPlay = vi.hoisted(() => ({ now: true }))
+vi.mock('../../lib/config', async (orig) => ({
+  ...(await orig<typeof import('../../lib/config')>()),
+  get CUSTOMER_APP_ON_PLAY() {
+    return onPlay.now
+  },
+}))
+
 vi.mock('../../lib/platform', () => ({ isApp: () => state.app }))
 
 vi.mock('../../api/shop', async (orig) => ({
@@ -243,6 +252,23 @@ describe('the banner on Today', () => {
     expect(screen.getByRole('link', { name: 'Set up AutoPay' })).toHaveAttribute('href', '/subscription')
   })
 
+  it('the last week while nobody can book yet (our customers\' app isn\'t out): never "keep booking you", in the app neither', () => {
+    onPlay.now = false
+    try {
+      state.sub = sub({ accessUntil: iso(5 * DAY) })
+      const { unmount } = show(<SubscriptionBanner />)
+      expect(screen.getByText(/To keep your salon on Clozest, pick your plan and set up AutoPay \(first payment on /)).toBeInTheDocument()
+      unmount()
+      state.app = true
+      const { container } = show(<SubscriptionBanner />)
+      expect(container).toHaveTextContent(/To keep your salon on Clozest, pick your plan and pay here from then\./)
+      expect(container).not.toHaveTextContent('booking')
+    } finally {
+      onPlay.now = true
+      state.app = false
+    }
+  })
+
   it('after the free trial (no paid month yet): no price, the plan is his to pick (Ananya’s review); after a paid month: its own plan’s price', () => {
     state.sub = sub({ state: 'GRACE', accessUntil: iso(-DAY), hiddenFrom: iso(2 * DAY), enforced: false })
     const { unmount } = show(<SubscriptionBanner />)
@@ -310,7 +336,6 @@ describe('the subscription page', () => {
     })
     show(<SubscriptionPage />)
     pickPro() // nothing is preselected in or after the trial (P56)
-    expect(screen.getAllByText('₹1,999 a month')[0]).toBeInTheDocument()
     expect(screen.getByText(/Razorpay takes ₹5 to check your AutoPay and gives it back automatically\. Your first ₹1,999 is on/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set up AutoPay: ₹1,999 a month' }))
     await waitFor(() =>
@@ -462,7 +487,7 @@ describe('in the Play Store app before in-app paying is set up (status only)', (
     for (const s of [sub({}), sub({ state: 'GRACE' }), sub({ state: 'HIDDEN' }), sub({ state: 'PAID', paidUntil: iso(10 * DAY) })]) {
       state.sub = s
       const { unmount } = show(<SubscriptionPage />)
-      expect(screen.getAllByText('₹1,999 a month')[0]).toBeInTheDocument()
+      expect(document.body).toHaveTextContent(s.state === 'TRIAL' ? /Free until .*Then from ₹499 a month/ : s.paidUntil ? '₹1,999 a month' : 'From ₹499 a month')
       expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
       expect(screen.queryByText(/Razorpay|isn't available yet|English/)).toBeNull()
       unmount()
@@ -505,7 +530,7 @@ describe('paying in the Play Store app (user choice billing)', () => {
     state.app = true
     state.sub = inApp({ inAppPayFrom: iso(20 * DAY) })
     const { unmount } = show(<SubscriptionPage />)
-    expect(screen.getByText(/Nothing to pay now\. You can pay here from/)).toBeInTheDocument()
+    expect(screen.getByText(/nothing is due now\..* You can pay here from/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /AutoPay|Pay/ })).toBeNull()
     unmount()
     // Today's banner in the last week: from when, and the details (no "set up now")

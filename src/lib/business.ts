@@ -40,11 +40,21 @@ export const BUSINESS = {
   plans: { start: 499, grow: 999, pro: 1999 },
   trialDays: 30,
   /**
-   * When the policies last changed (shown as a date in the reader's language; English: "27 December 2026"). The
+   * When the policies last changed (shown as a date in the reader's language; English: "28 December 2026"). The
    * backend's app.policy.partner-version is the same date: changing the privacy policy changes both, and everyone is
    * asked to agree again.
    */
-  policiesUpdated: '2026-12-27',
+  policiesUpdated: '2026-12-28',
+  /**
+   * When the salon's Terms last changed: the date on their page. It moves with policiesUpdated on the day of a release that changes both
+   * (README, "The policy date").
+   */
+  termsUpdated: '2026-12-28',
+  /**
+   * The day inside the Terms ("If your salon was approved before …"): since when a salon needs a number customers can call. The
+   * server's POLICY_PUBLIC_NUMBER_VERSION, and it stays when the policies get a new date.
+   */
+  numberRuleSince: '2026-12-27',
 } as const
 
 /** A plan's monthly price as the policies show it, with en-IN grouping: "499", "1,999" (never "1999"). */

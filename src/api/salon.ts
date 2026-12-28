@@ -33,7 +33,7 @@ import type {
   Settings,
   Shift,
   Staff,
-  WalkInOption, WalkInPrice, Registration
+  WalkInOption, WalkInPrice, Registration, PhoneTimes
 } from './types'
 
 const S = '/api/v1/salon'
@@ -371,6 +371,9 @@ export const dayApi = {
   walkInPrices: (at?: string) => api<WalkInPrice[]>('GET', `${S}/walk-ins/prices${at ? `?at=${encodeURIComponent(at)}` : ''}`),
   walkInOptions: (serviceIds: string[]) =>
     api<WalkInOption[]>('GET', `${S}/walk-ins/options?${serviceIds.map((s) => `services=${s}`).join('&')}`),
+  /** "Booked by phone": who does all of these, each with the free quarter hours of that day (null: today). */
+  phoneTimes: (serviceIds: string[], date: string | null) =>
+    api<PhoneTimes>('GET', `${S}/walk-ins/times?${serviceIds.map((s) => `services=${s}`).join('&')}${date ? `&date=${date}` : ''}`),
   /**
    * expectedPricePaise: the total the screen showed; a different price now is 409 PRICE_CHANGED (nothing added).
    * startAt: keep this later time today for the customer (the barber's "free at"); the salon tells them the time.
@@ -397,6 +400,8 @@ export const dayApi = {
       birthdayDay?: number
       /** The missed online booking of this same customer: closed as "came late", its missed mark goes. */
       lateBookingId?: string
+      /** Written down for somebody who phoned, at startAt on any day there is; needs a name, and never a WhatsApp yes. */
+      byPhone?: true
     },
   ) => api<Appointment>('POST', `${S}/walk-ins`, { body, headers: { 'Idempotency-Key': key } }),
   /** The morning and evening day summaries: whether this person gets each. */

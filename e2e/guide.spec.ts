@@ -291,7 +291,7 @@ test('a helper\'s walk-in tip says "if the owner lets you" (helpers start withou
   await expect(tips(page)).toContainText('If the owner lets you: tap “+ Walk-in”')
 })
 
-test('a brand-new owner has one next step: no second "Add staff" on the empty board, no "Too busy?" yet', async ({ page, context, api }) => {
+test('a brand-new owner has one next step: no second "Add staff" on the empty board, no "Pause bookings" yet', async ({ page, context, api }) => {
   await signedIn(context, api)
   api.approvedSalon()
   api.staff = []
@@ -299,7 +299,7 @@ test('a brand-new owner has one next step: no second "Add staff" on the empty bo
   await expect(card(page)).toBeVisible()
   await expect(page.getByText('No staff added yet')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Add staff' })).toHaveCount(1) // the card's own; the empty board has none
-  await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Pause bookings' })).toHaveCount(0)
 })
 
 test('bookable with one barber set up: a second barber without hours is good to do (skippable) and opens him; the tips come', async ({ page, context, api }) => {
@@ -307,9 +307,9 @@ test('bookable with one barber set up: a second barber without hours is good to 
   api.approvedSalon()
   api.staff[1].hours = []
   await page.goto('/salon/day')
-  // Customers can book (Ravi): the tips first, and "Too busy?" is there
+  // Customers can book (Ravi): the tips first, and "Pause bookings" is there
   await expect(tips(page)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Too busy? Pause online bookings' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pause bookings' })).toBeVisible()
   await tipButton(page, 'Skip tips')
   await expect(next(page)).toContainText('Give Imran services and weekly hours')
   await expect(next(page).getByRole('link', { name: 'Open Imran' })).toHaveAttribute('href', '/setup/staff/st2')

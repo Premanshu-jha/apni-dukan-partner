@@ -110,7 +110,7 @@ test('a barber deletes their account with the SMS code: signed out, "Your accoun
   await page.getByRole('button', { name: 'Delete my account' }).click()
   await expect(page).toHaveURL(/\/signin$/)
   await expect(page.getByText('Your account has been deleted.')).toBeVisible()
-  expect(api.calls.filter((c) => c.path.startsWith('/api/v1/auth/me/delete')).map((c) => [c.path, c.body])).toEqual([
+  expect(api.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/api/v1/auth/me/delete')).map((c) => [c.path, c.body])).toEqual([
     ['/api/v1/auth/me/delete-code', undefined],
     ['/api/v1/auth/me/delete', { code: '111111' }],
     ['/api/v1/auth/me/delete', { code: '123456' }],
@@ -118,6 +118,35 @@ test('a barber deletes their account with the SMS code: signed out, "Your accoun
   // Nothing of the old session comes back
   await page.goto('/salon/day')
   await expect(page).toHaveURL(/\/signin$/)
+})
+
+test('deleting while paused as a customer: that the pause stays on the number is said before the code; not paused, nothing of it; not read, said with its "if"', async ({ page, context, api }) => {
+  await atSalon(page, context, api, 'HELPER')
+  const line = page.getByText('If online booking is paused for you as a customer when you delete your account', { exact: false })
+  const send = page.getByRole('button', { name: /^Send code to \+91/ })
+  await page.goto('/profile/delete')
+  await expect(send).toBeVisible()
+  await expect.poll(() => api.calls.filter((c) => c.method === 'GET' && c.path.endsWith('/auth/me/delete')).length).toBe(1)
+  await expect(line).toHaveCount(0)
+  api.myBookingPausedDay = '2027-01-12'
+  await page.reload()
+  await expect(line).toBeVisible()
+  // What is removed is said beside it, as before
+  await expect(page.getByText(/your name, phone and email are removed/)).toBeVisible()
+  await page.route('**/auth/me/delete', (r) => r.abort('failed'))
+  await page.reload()
+  await expect(line).toBeVisible()
+  // It stops nobody
+  await send.click()
+  await expect(page.getByLabel('SMS code')).toBeVisible()
+  // Today's live server has no such answer, and doesn't let a paused customer delete: nothing is said
+  await page.unroute('**/auth/me/delete')
+  await page.route('**/auth/me/delete', (r) => r.fulfill({ status: 405, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: '{"code":"METHOD_NOT_ALLOWED","message":"No","details":{}}' }))
+  await page.reload()
+  await expect(send).toBeVisible()
+  await send.click()
+  await expect(page.getByLabel('SMS code')).toBeVisible()
+  await expect(line).toHaveCount(0)
 })
 
 test('a helper with a booking starting within the hour is told to wait (BOOKING_SOON); a booking pause (BOOKING_BLOCKED) too', async ({ page, context, api }) => {

@@ -58,7 +58,8 @@ export function Button({
       aria-busy={busy || rest['aria-busy'] || undefined}
       aria-disabled={held || rest['aria-disabled'] || undefined}
       onClick={held ? (e) => e.preventDefault() : missing ? ask.show : rest.onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
+      // (8 px over and under the words: where they take two lines, the button grows)
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
     >
       {busy && <Spinner small />}
       {children}

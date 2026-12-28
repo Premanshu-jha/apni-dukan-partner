@@ -262,8 +262,8 @@ test('in the trial the owner picks Start: the checkout is for Start, and the tri
   await expect(page.getByText(/^AutoPay is on\. The ₹5 Razorpay took to check it comes back to you automatically\. Your first ₹499 is on /)).toBeVisible()
   expect(api.calls.filter((c) => c.path.endsWith('/subscription/checkout')).map((c) => c.body)).toEqual([{ plan: 'START' }])
   // Pro until the trial ends, Start from then
-  await expect(page.getByText('Clozest Pro', { exact: true }).first()).toBeVisible()
-  await expect(page.getByText('Clozest Start, ₹499 a month')).toBeVisible()
+  await expect(page.getByText('Clozest Pro · Free trial · AutoPay on')).toBeVisible()
+  await expect(page.getByText('Then Clozest Start, ₹499 a month.')).toBeVisible()
 })
 
 test('loading, a failed read with Try again, and before approval the plans to read', async ({ page, context, api }) => {

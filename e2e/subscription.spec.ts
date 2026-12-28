@@ -8,7 +8,7 @@ test('in the trial’s last week the owner is reminded on Today, sets up AutoPay
   api.approvedSalon('OWNER')
   api.subscription!.trialEndsAt = new Date(Date.now() + 5 * DAY).toISOString()
   await page.goto('/salon/day')
-  await expect(page.getByText(/Your free trial ends on .*\. Pick your plan and set up AutoPay \(first payment on \d{1,2} [A-Z][a-z]{2} \d{4}\) so customers can keep booking you\./)).toBeVisible()
+  await expect(page.getByText(/Your free trial ends on .*\. To keep your salon on Clozest, pick your plan and set up AutoPay \(first payment on \d{1,2} [A-Z][a-z]{2} \d{4}\)\./)).toBeVisible()
   await page.getByRole('link', { name: 'Set up AutoPay' }).click()
 
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible()

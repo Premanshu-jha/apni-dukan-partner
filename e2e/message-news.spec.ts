@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import type { MockApi } from './mockApi'
-import { expect, languageKept, signedIn, test } from './helpers'
+import { atSalon, expect, languageKept, signedIn, test } from './helpers'
 
 /** The messages to the owner of 26 December (backend PriceNotices, SalonChecksDesk, ShopAdminService.noBrand): each opens its screen, and the screen says what it was. */
 async function message(page: Page, context: BrowserContext, api: MockApi, type: string, title: string, url: string, meanwhile: () => void = () => {}) {
@@ -161,4 +161,30 @@ test('the number customers see changed with the sign-in number: its screen shows
   await expect(page).toHaveURL(/\/setup\/number$/)
   await expect(page.getByText('+91 97000 00003')).toBeVisible()
   await expect(page.getByText('+91 98480 12345')).toHaveCount(0)
+})
+
+test('every message is in the list: money leads to Subscription, the account ones and an unknown type say what they were about', async ({ page, context, api }) => {
+  await atSalon(page, context, api)
+  api.everyMessage()
+  api.inbox.push({ id: 'new1', type: 'FROM_A_NEWER_SERVER', title: 'Something newer', body: 'As it was sent.', url: '/not-here-yet', sentAt: new Date().toISOString(), read: false })
+  await page.goto('/notifications')
+  const row = (name: string) => page.getByRole('button', { name: new RegExp(name) })
+  const picture = (name: string) => row(name).locator('svg').first().innerHTML()
+  // The unknown one: the plain bell, its words as they came
+  await expect(row('Something newer')).toContainText('As it was sent.')
+  const bell = await picture('Something newer')
+  const money = ["AutoPay's first payment", 'Finish changing your plan', "Your plan didn't change"]
+  const account = ['Your account moved', 'Email added to']
+  for (const name of [...money, ...account]) expect(await picture(name), name).not.toBe(bell)
+  for (const name of money) {
+    await row(name).click()
+    await expect(page).toHaveURL(/\/subscription$/)
+    await page.goto('/notifications')
+  }
+  for (const [name, title] of [['Your account moved', 'Your account moved to a new number'], ['Email added to', 'Email added to your account'], ['Something newer', 'Something newer']]) {
+    await row(name).click()
+    await expect(page.getByText(`That message is about: ${title}`)).toBeVisible()
+    await page.goto('/notifications')
+  }
+  await expect(page.getByRole('button', { name: 'Mark all read' })).toHaveCount(0)
 })

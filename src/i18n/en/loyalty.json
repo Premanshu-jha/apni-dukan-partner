@@ -9,7 +9,7 @@
   "percentHint": "From 10 to 100. 100 = that visit is free.",
   "startsFrom": "Visits count from the day your salon is on Pro. Walk-ins count only when their number is typed.",
   "customersSee": "The rule for your customers",
-  "terms": "Every {nth} visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, a reward you've earned stays for 30 days, then ends, and no new visits count. If the salon closes on Clozest, its rewards end.",
+  "terms": "Every {nth} visit {percent}% off at this salon. A visit counts once it is done, one a day. Visits, and a reward you've earned, count for 12 months after your last visit. With an offer, each service gets the lower price, and the reward is used when it lowers any service. If this reward ends at the salon, new visits don't count. If it starts again later, the visits in between still don't count. A reward you've earned can be used for 30 more days, as long as the salon takes bookings, then it ends. If the salon closes on Clozest, its rewards end.",
   "save": "Save",
   "saved": "Saved. Every {nth} visit is {percent}% off.",
   "changeNote": "A change counts for new visits. Visits already counted stay, and a reward already earned keeps its discount.",
@@ -22,5 +22,17 @@
   "onCard": "Loyalty is on: every {nth} visit {percent}% off",
   "onCardChange": "Change",
   "onCardOk": "Got it",
-  "approved": "From the start, every {nth} visit is {percent}% off for your customers."
+  "approved": "From the start, every {nth} visit is {percent}% off for your customers.",
+  "rowOff": "Off",
+  "switchOff": "Switch loyalty off",
+  "offAsk": "Switch loyalty off?",
+  "offWhat": "From now on, visits don't count and nobody earns a new reward. If a customer has already earned one, you still give it until {day}. Bookings already made with a reward keep their price.",
+  "offTold": "We usually tell customers with a reward once, in the app. Others hear it from you.",
+  "offYes": "Switch off",
+  "offNo": "Keep it on",
+  "offTitle": "Loyalty is off",
+  "offUntil": "Rewards already earned are good until {day}.",
+  "offOver": "Rewards that ended don't come back.",
+  "onAgain": "When you switch it on, visits counted before go on. Visits while it was off don't count.",
+  "switchOn": "Switch loyalty on"
 }

@@ -222,32 +222,38 @@ language. Owners, helpers and barbers alike:
 - **409 POLICY_CHANGED** (it changed while the screen was open): the app reads the account again, clears the tick
   and says "The policy changed just now".
 - **403 CONSENT_NEEDED** on any other call (the server refuses until they agree, e.g. a policy deployed while the app
-  was open): the client marks the account `consentNeeded`, so the agree screen opens. The tick is kept only for this
+  was open): the client marks the account `consentNeeded`, so the agree screen opens, and the screen they were on is held as it is
+  until the yes (`store/heldScreen.ts`). The tick is kept only for this
   person and this version, and forgotten on sign-out; someone under 18 is told to tap "Not now".
 - **The privacy policy is in all six languages** (`i18n/<lang>/privacy.json`); the page ends with "If a translation
   differs, the English version applies". Terms, Refunds and Delivery stay in English, as Razorpay checks them.
 
 #### The policy date
 
-`2026-12-27`, the day the policy changed. **It must be the day of the go-live**: Terms call a salon approved before it an old one, and the
-server decides that by when its own date is in force. If the go-live is on another night, change it in one go, here:
-
-| Where | What |
-| --- | --- |
-| `src/lib/business.ts` | `policiesUpdated`, and the example in its comment. Every page of the app, and the date inside Terms, come from it |
-| `e2e/mockApi.ts` | `POLICY_VERSION` |
-| `e2e/consent.spec.ts`, `e2e/register.spec.ts` | the date they expect, as `2026-12-27` and as "27 December 2026" |
-| `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the same |
-| this section, the changelog's line, `docs/scenarios.md` row 465a3 | in words |
+`2026-12-28` today: the date of the policies people agree to, and of the Terms' page. **It is the day of the go-live of a release that changes
+their words**, one date for all of them. On that day, not before, in one go:
 
 ```bash
-sed -i 's/2026-12-27/2026-12-DD/g; s/27 December 2026/DD December 2026/g' src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
+DAY=2026-12-30 WORDS="30 December 2026"   # the day of the go-live, twice
+sed -i "/numberRuleSince/!{s/2026-12-28/$DAY/g; s/28 December 2026/$WORDS/g}" src/lib/business.ts e2e/mockApi.ts e2e/consent.spec.ts \
   e2e/register.spec.ts src/features/auth/AgreeStep.test.tsx src/features/legal/legal.test.tsx
 ```
 
-The same date, the same night, outside this repo: the server's `POLICY_PARTNER_VERSION`, `POLICY_CUSTOMER_VERSION` and
-`POLICY_PUBLIC_NUMBER_VERSION` (Railway), the customer app, and the websites (`scripts/policy_date.mjs`). **Not** this date:
-`WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+| Where | What it changes |
+| --- | --- |
+| `src/lib/business.ts` | `policiesUpdated` (Privacy, Refunds, Delivery, the agree screen), `termsUpdated` (the Terms' page), and the example in the comment |
+| `e2e/mockApi.ts` | `POLICY_VERSION` |
+| `e2e/consent.spec.ts`, `e2e/register.spec.ts`, `src/features/auth/AgreeStep.test.tsx`, `src/features/legal/legal.test.tsx` | the date they expect, as `2026-12-28` and in words |
+
+By hand: this section, the changelog's line, `docs/scenarios.md` row 465a3, in words.
+
+**Not this date:** `numberRuleSince`, the day inside the Terms ("If your salon was approved before …"). It is the server's
+`POLICY_PUBLIC_NUMBER_VERSION`: both stay `2026-12-27`, or a salon approved in between would be told another day than the server uses. The
+`sed` leaves its line alone. Nor `WA_WORDS` (`src/api/whatsapp.ts`, `e2e/growPro/walkInsMock.ts`, 2026-12-25), the version of the WhatsApp tick's own words.
+
+The same day, outside this repo: the server's `POLICY_PARTNER_VERSION` and `POLICY_CUSTOMER_VERSION` (Railway), the customer app, and the
+websites (`scripts/policy_date.mjs`, with their copy of the salon's Terms). `POLICY_PUBLIC_NUMBER_VERSION` and `POLICY_SALON_PAGE_VERSION`
+stay, so no owner's yes is lost.
 
 #### The policy words
 
@@ -256,8 +262,11 @@ repo). The same command with `--check` changes nothing and says of each entry, P
 anything else changed:
 
 ```bash
-python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --check
+python3 scripts/policy/copy_policy.py --final <policy-final-2026-12-26.md> <words-policy-2026-12-27/partner> <words-policy-2026-12-27b/partner> <words-policy-2026-12-27c/partner> . --before f83477e --later <words-next-policy/partner> --check
 ```
+
+`--later`: P39 has newer words since the server lets somebody delete the account while online booking is paused (Pooja, `words-pooja-next.md`).
+**A draft: Premanshu has not approved it**, and it goes live only with that server.
 
 ### The app guides itself
 
@@ -288,7 +297,7 @@ Nobody should need training, so every screen says where help is and what to do n
   again" opens them (`/salon/day?tips=1`). One-line hints, once each, on Bookings, Salon, Services, Barbers,
   Walk-in, Offers and Opening hours. Only one guide card shows on Today at a time, and the language offer (someone
   who never chose a language) counts as the first; while needed steps are left there is no second "Add barbers" and
-  no "Too busy? Pause online bookings".
+  no "Pause bookings".
 - **Share your salon** (Salon tab, More, the setup card): the customer link on WhatsApp or the share sheet, and a QR
   poster for the counter drawn on the phone (A5 at 300 dpi, black on white, error correction Q). It says plainly
   when customers can't find or book the salon yet (waiting for approval, off the app, unpaid, paused, nothing to book).
@@ -414,6 +423,10 @@ flowchart LR
   C -- "Cancel with a reason (owner or helper)" --> X["CANCELLED_BY_SALON"]
   C -- "Give to another barber" --> C
 ```
+
+**Booked by phone** (`day/WalkIn.tsx` "On the phone", `day/PhonePick.tsx`, `day/phoneTimes.ts`): a walk-in with `byPhone`, CONFIRMED for any day customers can book. Services, a day, a free time
+of `GET /salon/walk-ins/times`, a name. Nobody has to be picked: of those free then, whoever has the most free times that day gets it, and the button says who. It is
+taken off in one tap (`cancel` with the reason "Taken off", a mark that is never shown), and nobody is told anything.
 
 A walk-in is added straight into IN_SERVICE (it starts now). Breaks, leave and closed days are blocks on a
 barber's day; the backend refuses them while a booking is in the way, so the app lists those bookings first.
@@ -980,11 +993,67 @@ and keeps whatever was typed.
 
 ## Changelog
 
+### Unreleased — the loyalty switch and "Booked by phone" (27 December 2026; the backend goes live first, `feat/loyalty-switch-2026-12`)
+
+- **Loyalty can be switched off, and on again**, by the owner, right under the two numbers (`loyalty/Loyalty.tsx`; `PUT /salon/loyalty/switch`). The question says what stops, what he still
+  owes and until which day (the server's `lastDayIfOff`, never worked out here). Off, the screen says until when earned rewards are good, or that ended ones don't come back; on
+  again saves the two numbers with it when he changed them. Untouched, they aren't sent (`{"on": true}`): the server keeps its rule, so this phone never puts back older numbers than his other phone saved. The Salon tab says "Off"; Today and the approval card then say nothing. Switched off on another phone: 409 `LOYALTY_OFF`, the screen is read
+  again and what he typed stays.
+- **At the counter** "With their number, this visit counts for loyalty" only when the server says so (`loyaltyCounts`). `POST /salon/walk-ins/prices` is the one call for prices, with
+  and without a number. A customer's page shows a reward with its last day; for an app customer "if they book in the app by …", as the counter doesn't find it.
+- **Words:** the rule for customers has the customer app's three sentences; Help and the plan list name the switch; the Terms say "or switches it off".
+- **"Booked by phone"** in New walk-in: "At the door" or "On the phone". Taken at that very moment: said over the times as they are now, with who else is free; nothing typed is lost. "By phone" on the
+  day and in the lists. "Take it off, free the time" is one tap.
+- **"+ Phone booking" on every later day that can be booked** (Padma's look), beside "Add break", for whoever may add walk-ins: the same screen, "On the phone", that day chosen, titled "New phone
+  booking" (`usePhoneBookable` in `day/phoneTimes.ts`; the days are the owner's setting, read once a later day is looked at). After a service is ticked "Choose day and time" brings "Which day?" up. What to
+  say to the caller is in sight on the day it was kept, however long that day is.
+- **Midnight, fifty people, thirty days:** the times are asked by their date, so "Today" is the new day a second after midnight; with more than six people their names are one line to push, and the chosen
+  day is brought into sight.
+- **A button whose words take two lines grows** (`components/ui.tsx`): 8 px free over and under them, everywhere.
+- **An answer lost on the way** (Sneha's S1; `lib/useReadAgain.ts`, for the loyalty switch, its rule, and the pause). The change may have been done, so the truth is read again at once and every 5 seconds
+  until it comes. Done after all: the question closes and the screen says so. Until it is known the screen says neither state, only that no answer came. That is kept outside the screen (in memory, until it is
+  read, he signs out or the salon changes), so leaving doesn't bring the old state back; whoever else shows that state asks `useNotKnown`. Use it for every switch whose old state would mislead.
+- **Switched off on another phone** with a number typed at the counter: "visit 4 of 6" goes with the next prices, within a minute (S2).
+- **A caller who comes late:** "Add as walk-in" takes the number along with the name, for whoever may see it. Once the server has marked the booking missed (about a minute after the 10) it no longer gives
+  the number out, and it has to be asked again.
+- **Messages:** pictures for the types the server puts in the list since `e703b395` (AutoPay's first payment, a plan change to finish or dropped, the account moved, an email added). About money: a tap opens
+  Subscription. A type this app doesn't know has the bell and its own words.
+- **A chosen day that can't be booked any more** (the owner takes bookings for fewer days now) is said over the days, as Today takes its place (`day.phoneDayGone`).
+- **An older server** (today's): no switch, no "On the phone"; the prices fall back to GET.
+
+### Unreleased — the next round's points for owners (27 December 2026; only the app, no server change)
+
+- **What is being typed outlives the agree question** (Sneha's F1; `store/heldScreen.ts`, `app/App.tsx`, `SignedIn` in `app/guards.tsx`). When the policy
+  changes while somebody is on a screen, that screen stays drawn out of sight (`inert`, `display: none`) and the agree screen and the policy are drawn beside
+  it. After the yes it is there as it was: every word, an open sheet, the place on the page. One place for every form, so no form keeps its words for this
+  itself. "Not now", or another person, and it is gone. A reload in between loses it, as a reload always did. The tap that was refused isn't repeated by itself: "That didn't go
+  through yet. Please tap once more."
+- **Everything is read again after the yes** (F2; `readAgainAfterYes` in `auth/AgreeStep.tsx`); "Number to call" never shows what was so before it.
+- **Subscription in the free trial** begins with "Free until {day}" and "Then from ₹{lowest} a month. You choose the plan." The price is the lowest of the
+  server's `plans.prices`. With AutoPay set up: the plan chosen and its price. Trial over and nothing chosen: "From ₹{lowest} a month", not "Clozest Start"
+  as if it had been chosen. A salon that pays, and one not approved yet: as before.
+- **"Prices are the full amount: no GST is added"** (Neha) stands beside the first price too: on the card in the trial and before approval, and under the plans that can only be read. In the Play Store app,
+  in the trial without AutoPay: that it is off, that nothing is due, and that we remind him a week before (not in the last week, when that reminder has gone).
+- **"Pause bookings" beside "Add break"** on Today (`day/Pause.tsx`), in place of the link under the whole list. The sheet says until when before it is
+  confirmed ("until Wed 23 Dec, 11:59 PM", never "12:00 AM" of the next day); a pause that is on is said above with "Resume", as before.
+- **"Send my link"** instead of "Take me there" under "No bookings yet" (`go` in `help/howto.ts`).
+- **"See {name}'s bookings"** where "Remove" or "Working here" is refused because of bookings (409 STAFF_HAS_BOOKINGS): `/salon/bookings?staff=<id>`, theirs only
+  (every page is read for it), and the way back to the person.
+- **While our customers' app isn't on Google Play** Subscription and Change plan say that nobody can book yet (`plans.notYetApp`), and the last week's reminder on Today
+  no longer says "so customers can keep booking you".
+
+### Unreleased — the next round's policy line (27 December 2026; **a draft, not without Premanshu's yes**)
+
+- **Privacy, "See and correct your details"** (P39, six languages): a pause in somebody's own online booking no longer keeps them from deleting the account. Only with the server that allows it. The policy
+  date isn't changed yet: "The policy date" has the one command for the release day. The day inside the Terms has a value of its own (`numberRuleSince`).
+- **Delete account says that such a pause stays on the number** (`profile.deletePauseStays`, six languages; `profile/DeleteAccount.tsx`). Shown when `GET /auth/me/delete` gives a day, and when no answer
+  comes (the line says "if"); not for somebody who isn't paused, nor with a server that has no such answer. It stops nobody from deleting. A commit of its own.
+
 ### Unreleased — the policy words (27 December 2026; **not without Premanshu's yes**)
 
 - **The privacy policy, the agree screen and Terms say what the app does now** (44 entries, P1 to P43 and T10; six languages, Terms in English): the number everyone can see, the salon's page, work photos and how long they stay, "Woman", days of use, Google Maps, the price group, "can't find the salon", loyalty, and when deleting an account has to wait. The ad and OpenStreetMap are out. `scripts/policy/final_words.py` puts them in and proves them.
 - **The agree screen says that the Terms changed too**, and has five points, first the number to call; new for everyone who serves customers: "Woman" only with her yes.
-- **The date is 27 December 2026**, so everyone agrees again once. See "The policy date".
+- **The date is 28 December 2026**, so everyone agrees again once. See "The policy date".
 
 ### Unreleased — small fixes with it (27 December 2026)
 

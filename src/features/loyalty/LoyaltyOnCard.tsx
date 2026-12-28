@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useLoyalty } from '../../api/pro'
+import { proKeys, useLoyalty } from '../../api/pro'
 import { useShop } from '../../api/shop'
 import { Card } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
+import { useNotKnown } from '../../lib/useReadAgain'
 import { ordinal } from './ordinal'
 import { usePlanFeatures } from '../subscription/features'
 
@@ -27,8 +28,8 @@ function dismissed(shopId: string): boolean {
 }
 
 /**
- * Loyalty is on by default (the owner's own rule: every 6th visit 50% off, which the owner can change; there is no
- * Off), so Today says it once, to the owner (Ananya's review): "Loyalty is on: every 6th visit 50% off · Change", the
+ * Loyalty is on by default (the owner's own rule: every 6th visit 50% off, which the owner can change, or
+ * switch off), so Today says it once, to the owner (Ananya's review): "Loyalty is on: every 6th visit 50% off · Change", the
  * Change opening Loyalty. Closed (or Change tapped), it never comes back for this salon on this phone.
  */
 export function LoyaltyOnCard() {
@@ -40,8 +41,9 @@ export function LoyaltyOnCard() {
   const [gone, setGone] = useState(() => dismissed(shop.id))
   const wanted = owner && !gone && features.sees('LOYALTY')
   const loyalty = useLoyalty(wanted)
+  const notKnown = useNotKnown(proKeys.loyalty)
   const rule = loyalty.data?.pages[0]
-  if (!wanted || !rule?.available || rule.every == null || rule.percent == null) return null
+  if (!wanted || notKnown || !rule?.available || rule.every == null || rule.percent == null) return null
   const close = () => {
     markLoyaltySeen(shop.id)
     setGone(true)
