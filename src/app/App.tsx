@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { OutOfSight } from '../components/sheetState'
 import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
@@ -153,7 +154,10 @@ export function App() {
   return (
     <>
       <div className={behind ? 'hidden' : 'contents'} inert={behind} data-held={behind || undefined}>
-        <Screens location={behind ? held.location : live} />
+        {/* Its open sheet is drawn outside it (components/ui.tsx Scrim) and goes out of sight, and inert, with it */}
+        <OutOfSight.Provider value={behind}>
+          <Screens location={behind ? held.location : live} />
+        </OutOfSight.Provider>
       </div>
       {behind && <Screens location={live} />}
     </>

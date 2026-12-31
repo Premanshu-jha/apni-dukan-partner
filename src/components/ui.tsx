@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type Ref, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type Ref, type InputHTMLAttributes, type ReactNode, type RefObject, type TextareaHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { HelpButton, SheetHelpLink } from '../features/help/HelpButton'
@@ -7,9 +7,12 @@ import { ShopContext } from '../api/shop'
 import { LANGUAGES, useLanguage, useT } from '../i18n'
 import { GlobeIcon, LanguagePicker } from '../i18n/LanguagePicker'
 import { useSession } from '../store/session'
-import { SheetContext, type SheetState } from './sheetState'
+import { OutOfSight, SheetContext, type SheetState } from './sheetState'
 import { DateInput } from './DateInput'
 import { LineIcon, type LineIconName } from './LineIcon'
+import { ButtonFace, type Progress } from './motion/ButtonFace'
+import { panelIn, type StepBack } from './motion/stepBack'
+import { useStepBack } from './useStepBack'
 import { goBack } from '../lib/nav'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
@@ -23,9 +26,15 @@ const variants: Record<Variant, string> = {
   ghost: 'text-ink hover:bg-raised',
 }
 
+/** A button's look, for the one that is held (motion/HoldButton.tsx). */
+export const buttonLook = (variant: Variant, className = '') =>
+  // (8 px over and under the words: where they take two lines, the button grows)
+  `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`
+
 export function Button({
   variant = 'primary',
   busy = false,
+  progress,
   className = '',
   children,
   disabled,
@@ -36,6 +45,8 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant
   busy?: boolean
+  /** Its words turn into a loader while busy, and into a tick when done (movements.ts SAVE); left out: a small spinner beside the words */
+  progress?: Progress
   ref?: Ref<HTMLButtonElement>
   keepFocus?: boolean
   /**
@@ -58,11 +69,21 @@ export function Button({
       aria-busy={busy || rest['aria-busy'] || undefined}
       aria-disabled={held || rest['aria-disabled'] || undefined}
       onClick={held ? (e) => e.preventDefault() : missing ? ask.show : rest.onClick}
-      // (8 px over and under the words: where they take two lines, the button grows)
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base transition disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-progress ${variants[variant]} ${className}`}
+      className={buttonLook(variant, className)}
     >
-      {busy && <Spinner small />}
-      {children}
+      {progress ? (
+        <>
+          {busy && <SaysLoading />}
+          <ButtonFace busy={busy} {...progress}>
+            {children}
+          </ButtonFace>
+        </>
+      ) : (
+        <>
+          {busy && <Spinner small />}
+          {children}
+        </>
+      )}
     </button>
   )
   if (missing === undefined) return button
@@ -258,6 +279,16 @@ export function Card({ children, className = '', id }: { children: ReactNode; cl
   return <div id={id} className={`rounded-2xl border border-line bg-surface p-4 ${className}`}>{children}</div>
 }
 
+/** What the small spinner says, for a loader that is only drawn. */
+export function SaysLoading() {
+  const t = useT()
+  return (
+    <span role="status" className="sr-only">
+      {t('ui.spinnerLoading')}
+    </span>
+  )
+}
+
 export function Spinner({ small = false, label }: { small?: boolean; label?: string }) {
   const t = useT()
   const size = small ? 'h-4 w-4 border-2' : 'h-8 w-8 border-[3px]'
@@ -381,6 +412,7 @@ export function LanguageButton({ className = '', stacked = false, compact = fals
   const t = useT()
   const lang = useLanguage()
   const [open, setOpen] = useState(false)
+  const stepBack = useStepBack()
   const name = LANGUAGES.find((l) => l.code === lang)?.name ?? lang
   return (
     <>
@@ -405,7 +437,7 @@ export function LanguageButton({ className = '', stacked = false, compact = fals
       {/* Out of the header: its backdrop blur would hold a fixed panel inside it */}
       {open &&
         createPortal(
-          <Sheet open title={t('language.title')} onClose={() => setOpen(false)} help={false}>
+          <Sheet stepBack={stepBack} open title={t('language.title')} onClose={() => setOpen(false)} help={false}>
             <LanguagePicker onChosen={() => setOpen(false)} />
           </Sheet>,
           document.body,
@@ -450,8 +482,8 @@ function usePageHeading() {
     const again = leftOnHeading === pathname && document.activeElement === document.body
     leftOnHeading = null
     if (before === null || (before === pathname && !again)) return
-    // The screen focused something of its own (inside its <main>): left there. A tab bar's link keeps no claim.
-    if (document.activeElement?.closest('main')) return
+    // The screen focused something of its own (inside its <main>, or an open sheet): left there. A tab bar's link keeps no claim.
+    if (document.activeElement?.closest('main, [role="dialog"]')) return
     heading.current?.focus({ preventScroll: true })
   }, [pathname])
   return heading
@@ -516,7 +548,7 @@ export function Page({
         </div>
       )}
       {(title || back) && (
-        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 bg-surface px-2 shadow-bar">
+        <header data-bar="top" className="sticky top-0 z-10 flex min-h-14 items-center gap-2 bg-surface px-2 shadow-bar">
           {back && (
             <button
               type="button"
@@ -555,7 +587,7 @@ export function Page({
       )}
       <main className="flex flex-1 flex-col gap-4 px-4 py-4">{children}</main>
       {footer && (
-        <div className="sticky bottom-0 border-t border-line bg-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+        <div data-bar="bottom" className="sticky bottom-0 border-t border-line bg-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
           {footer}
         </div>
       )}
@@ -588,8 +620,21 @@ const OPENING_MS = 500
  *
  * `step`: inside an open sheet, a step whose one tap can't be taken back and that comes right under the finger ("No-show", then
  * "Mark no-show"): the same half second for it. Left out for every other step.
+ *
+ * `stepBack` (and the `panel` in it): it comes up while the screen behind steps back (motion/stepBack.ts). It is drawn outside the
+ * screen, which would else take it along; closed, it is gone at once, and only a drawing of it leaves.
  */
-function Scrim({ onClose, step, children }: { onClose: () => void; step?: string; children: ReactNode }) {
+function Scrim({ onClose, step, stepBack, panel, children }: { onClose: () => void; step?: string; stepBack?: StepBack; panel: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+  const dim = useRef<HTMLSpanElement>(null)
+  const how = useRef(stepBack)
+  const steps = stepBack !== undefined
+  // Its screen is out of sight (the privacy policy is asked): so is this, though it isn't in it, and no tap, focus or Back is for it
+  const away = useContext(OutOfSight) && steps
+  useLayoutEffect(() => {
+    const box = dim.current?.parentElement
+    if (!steps || away || !box || !panel.current || !dim.current || !how.current) return
+    return panelIn(box, panel.current, dim.current, how.current)
+  }, [steps, away, panel])
   /** The step whose half second is over ('': the sheet's own); null: none yet */
   const [ready, setReady] = useState<string | null>(null)
   const opening = ready === null || (step !== undefined && ready !== step)
@@ -615,14 +660,17 @@ function Scrim({ onClose, step, children }: { onClose: () => void; step?: string
     const timer = setTimeout(() => setTooSoon(false), 700)
     return () => clearTimeout(timer)
   }, [tooSoon])
-  return (
+  const layer = (
     <div
+      inert={away}
       data-opening={opening || undefined}
       data-too-soon={tooSoon || undefined}
-      className="group/scrim fixed inset-0 z-30 flex items-end justify-center bg-scrim/70"
+      className={`group/scrim fixed inset-0 z-30 items-end justify-center ${away ? 'hidden' : 'flex'} ${steps ? '' : 'bg-scrim/70'}`}
       onPointerDownCapture={() => {
         early.current = opening
       }}
+      // The mouse's part of the tap that brought the step comes after it: it would take the focus from what is to be read there first
+      onMouseDownCapture={steps ? (e) => opening && e.preventDefault() : undefined}
       onClickCapture={(e) => {
         const held = e.detail > 0 && (opening || early.current)
         early.current = false
@@ -633,9 +681,11 @@ function Scrim({ onClose, step, children }: { onClose: () => void; step?: string
       }}
       onClick={onClose}
     >
+      {steps && <span ref={dim} aria-hidden className="absolute inset-0 bg-scrim" />}
       {children}
     </div>
   )
+  return steps ? createPortal(layer, document.body) : layer
 }
 
 /**
@@ -651,6 +701,7 @@ export function Sheet({
   help,
   busy = false,
   step,
+  stepBack,
 }: {
   open: boolean
   title: string
@@ -661,6 +712,8 @@ export function Sheet({
   busy?: boolean
   /** The step it shows, only where one tap of it can't be taken back (see Scrim) */
   step?: string
+  /** It rises and the screen behind steps back (movements.ts); left out: both are there at once */
+  stepBack?: StepBack
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -675,6 +728,8 @@ export function Sheet({
   useEffect(() => {
     close.current = onClose
   }, [onClose])
+  // Going back to a button that isn't in sight: the page must not scroll for it
+  const quiet = stepBack !== undefined
   useEffect(() => {
     if (!open) return
     for (const el of fields(panel.current)) initial.current.set(el, fieldValue(el))
@@ -705,19 +760,19 @@ export function Sheet({
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      before?.focus()
+      before?.focus({ preventScroll: quiet })
     }
-  }, [open])
+  }, [open, quiet])
   if (!open) return null
   return (
-    <Scrim onClose={onClose} step={step}>
+    <Scrim onClose={onClose} step={step} stepBack={stepBack} panel={panel}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-edge bg-surface px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] group-data-[too-soon]/scrim:outline-3 group-data-[too-soon]/scrim:-outline-offset-3 group-data-[too-soon]/scrim:outline-brand"
+        className={`max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-edge bg-surface px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] group-data-[too-soon]/scrim:outline-3 group-data-[too-soon]/scrim:-outline-offset-3 group-data-[too-soon]/scrim:outline-brand ${stepBack ? 'relative' : ''}`}
       >
         <SheetContext.Provider value={sheetState.current}>
         <span aria-hidden className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-edge" />
@@ -725,7 +780,8 @@ export function Sheet({
           <h2 ref={heading} tabIndex={-1} className="min-w-0 font-display text-[1.375rem] leading-snug font-bold break-words focus:outline-none">
             {title}
           </h2>
-          {help !== false && !busy && <span data-sheet-help className="max-w-[55%] shrink-0">{help ?? <SheetHelpLink dirty={false} />}</span>}
+          {/* Busy: out of use. Where the screen steps back it keeps its place, so that the title and the sheet stay as they are */}
+          {help !== false && (!busy || stepBack) && <span data-sheet-help className="max-w-[55%] shrink-0" style={busy ? { visibility: 'hidden' } : undefined}>{help ?? <SheetHelpLink dirty={false} />}</span>}
         </div>
         {children}
         </SheetContext.Provider>
