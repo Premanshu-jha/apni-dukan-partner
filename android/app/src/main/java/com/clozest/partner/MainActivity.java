@@ -13,6 +13,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(UpiIntentsPlugin.class);
         registerPlugin(AppSettingsPlugin.class);
         registerPlugin(SmsCodePlugin.class);
+        // One light tick under the finger
+        registerPlugin(TickPlugin.class);
+        // The buzz when a customer can't find the salon
+        registerPlugin(RingPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
