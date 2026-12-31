@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FILE_MAX_BYTES, isJpegOrPng, kindOf, VIDEO_MAX_BYTES } from '../../api/ticketFiles'
 import { LineIcon, type LineIconName } from '../../components/LineIcon'
 import { Button, Sheet, Spinner } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { t as tr, useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
 import { sizeText } from '../help/files'
@@ -51,6 +52,7 @@ const WAYS: Array<{ id: 'camera' | 'gallery' | 'document'; icon: LineIconName; l
 /** "Add a photo, video or file": three plain choices; what is picked is looked at before it goes. */
 export function AddSheet({ open, onClose, onPicked }: { open: boolean; onClose: () => void; onPicked: (f: File) => void }) {
   const t = useT()
+  const stepBack = useStepBack()
   const inputs = useRef<Record<string, HTMLInputElement | null>>({})
   return (
     <>
@@ -75,7 +77,7 @@ export function AddSheet({ open, onClose, onPicked }: { open: boolean; onClose: 
           }}
         />
       ))}
-      <Sheet open={open} title={t('chat.add')} onClose={onClose}>
+      <Sheet stepBack={stepBack} open={open} title={t('chat.add')} onClose={onClose}>
         <div className="flex flex-col gap-2">
           {WAYS.map((w) => (
             <button

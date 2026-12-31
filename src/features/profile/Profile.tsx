@@ -8,6 +8,7 @@ import { useAddressRequest, useShop } from '../../api/shop'
 import { can } from '../../lib/roles'
 import { fieldError, messageOf } from '../../api/errors'
 import { Banner, Button, Card, CardRow, CardRows, ErrorBanner, Field, LinkRow, Page, Sheet } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { CopyCode } from '../../components/CopyCode'
 import { SalonMap } from '../../components/SalonMap'
 import { formatPhone } from '../../lib/phone'
@@ -28,6 +29,7 @@ import { LanguagePicker } from '../../i18n/LanguagePicker'
 /** More: the person's profile, the shop's other screens (a salon's or a kirana's), help and signing out. */
 export function Profile() {
   const t = useT()
+  const stepBack = useStepBack()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const [phoneChanged] = useState(takePhoneChanged)
@@ -301,7 +303,7 @@ export function Profile() {
 
       <LegalLinks />
 
-      <Sheet open={confirmAll} title={t('profile.signOutEverywhereTitle')} onClose={() => setConfirmAll(false)}>
+      <Sheet stepBack={stepBack} open={confirmAll} title={t('profile.signOutEverywhereTitle')} onClose={() => setConfirmAll(false)}>
         <div className="flex flex-col gap-3">
           <p className="text-muted">{t('profile.signOutEverywhereBody')}</p>
           {outError && <ErrorBanner message={outError} />}

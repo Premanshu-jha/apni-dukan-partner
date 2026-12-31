@@ -50,7 +50,7 @@ export function Shell() {
   const tabs = tabsFor(shop.myRole, shop.type, dashboard)
   useNoteScreen()
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
+    <div data-screen className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
       <AppHeader />
       {/* Not on Today: its blue card says it */}
       {pathname !== '/salon/day' && <ApprovalBar />}
@@ -120,7 +120,7 @@ export function ApprovalBar() {
 export function Bare({ approvalBar = false }: { approvalBar?: boolean }) {
   useNoteScreen()
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
+    <div data-screen className="mx-auto flex min-h-dvh max-w-lg flex-col">
       {approvalBar && <ApprovalBar />}
       <Outlet />
     </div>

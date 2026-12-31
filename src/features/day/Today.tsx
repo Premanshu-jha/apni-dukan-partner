@@ -12,6 +12,7 @@ import { Banner, Button, Chip, EmptyState, ErrorState, Note, Page, Pill } from '
 import { useMessageNews } from '../../lib/useMessageNews'
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
+import { mayLeave } from '../../lib/leaveGuard'
 import { leftAlready } from '../../lib/nav'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
@@ -185,7 +186,12 @@ export function Today() {
   const readAgain = day.refetch
   useEffect(() => {
     if (!lostParam || leftAlready(location)) return
-    setLostAsked(Date.now())
+    // A customer stands outside: whatever sheet is open here closes, as with Back, so the card is in front. Something typed in it is
+    // asked about first (the bar has asked already); kept, the sheet stays
+    if (mayLeave()) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      setLostAsked(Date.now())
+    }
     void readAgain()
     setParams(
       (p) => {
@@ -598,6 +604,7 @@ export function Today() {
 
       {open && (
         <AppointmentSheet
+          key={open.id}
           a={open}
           barbers={columns}
           readOnly={suspended || gone}

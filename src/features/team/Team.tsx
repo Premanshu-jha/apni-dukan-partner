@@ -5,6 +5,7 @@ import { dayApi, forgetBarberInvite, salonKeys, setupApi } from '../../api/salon
 import { shopApi, shopKeys, useShopInvites } from '../../api/shop'
 import type { Member } from '../../api/types'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet, Switch } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { useT } from '../../i18n'
 import { dateTimeIst } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
@@ -24,6 +25,7 @@ const roleText = { OWNER: 'team.roleOwner', HELPER: 'team.roleHelper', BARBER: '
  */
 export function Team() {
   const t = useT()
+  const stepBack = useStepBack()
   const qc = useQueryClient()
   const members = useQuery({ queryKey: salonKeys.members, queryFn: dayApi.members })
   const invites = useShopInvites()
@@ -169,7 +171,7 @@ export function Team() {
       <Link to="/setup/staff" state={{ from: '/team' }} className="inline-flex min-h-12 items-center justify-center text-sm text-link underline">
         {t('team.addBarberInstead')}
       </Link>
-      <Sheet open={removing !== null} title={t('team.removeHelperTitle')} onClose={() => setRemoving(null)}>
+      <Sheet stepBack={stepBack} open={removing !== null} title={t('team.removeHelperTitle')} onClose={() => setRemoving(null)}>
         <div className="flex flex-col gap-3">
           <p className="text-muted">{removing?.name ? t('team.removedNamed', { name: removing.name }) : t('team.removedUnnamed')}</p>
           {error && <ErrorBanner message={error} />}

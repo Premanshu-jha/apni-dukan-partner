@@ -6,6 +6,7 @@ import { priceGroupKey } from '../../api/priceGroup'
 import { shopApi, shopKeys, useShop } from '../../api/shop'
 import { SALON_CATEGORIES, STAFF_COUNTS, type SalonCategory, type Shop, type StaffCount } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, ErrorBanner, Field, Loading, Note, Page, Sheet, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { backTo } from '../../lib/nav'
@@ -279,7 +280,7 @@ function TheKind({ edit, brandOff }: { edit: boolean; brandOff: boolean }) {
       <Button busy={busy && !naming} onClick={() => void save()}>
         {t(edit ? 'common.save' : 'register.saveAndContinue')}
       </Button>
-      <Sheet open={naming} title={t('sign.brandTitle')} help={false} onClose={() => !busy && setNaming(false)}>
+      <Sheet stepBack={STEP_BACK} open={naming} title={t('sign.brandTitle')} help={false} onClose={() => !busy && setNaming(false)}>
         <div className="flex flex-col gap-4">
           <Field id="brand-name" label={t('sign.brandName')} value={brand} maxLength={60} onChange={(e) => setBrand(e.target.value)} error={fieldError(error, 'brandName')} />
           <Field id="branch-name" label={t('sign.brandBranch')} value={branch} maxLength={60} onChange={(e) => setBranch(e.target.value)} error={fieldError(error, 'branchName')} />

@@ -6,6 +6,7 @@ import { pageKey, type PageView } from '../../api/salonPage'
 import type { ServiceItem } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
+import { STEP_BACK } from '../../components/movements'
 import { Button, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { serviceName } from '../../lib/serviceName'
@@ -128,7 +129,7 @@ export function BigBox({ id, label, value, onChange, max, error, hint }: { id: s
 export function LeaveSheet({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
   const t = useT()
   return (
-    <Sheet open title={t('cards.leaveTitle')} onClose={onStay} help={false}>
+    <Sheet stepBack={STEP_BACK} open title={t('cards.leaveTitle')} onClose={onStay} help={false}>
       <div className="flex flex-col gap-3">
         <p className="leading-snug">{t('page.leaveBody')}</p>
         <Button onClick={onStay}>{t('cards.stay')}</Button>

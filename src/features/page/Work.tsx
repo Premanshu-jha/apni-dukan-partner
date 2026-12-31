@@ -8,6 +8,7 @@ import { useShop } from '../../api/shop'
 import type { ServiceItem } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
 import { photoFormatText } from '../../components/PhotoPicker'
+import { DIM_ONLY, STEP_BACK } from '../../components/movements'
 import { Button, ErrorState, Loading, Note, Page, Pair, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
@@ -298,7 +299,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
       <input ref={gallery} type="file" accept="image/*" multiple className="hidden" aria-label={t('work.choose')} tabIndex={-1} onChange={(e) => void picked(e)} />
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('work.take')} tabIndex={-1} onChange={(e) => void picked(e)} />
       {adding && (
-        <Sheet open title={t('work.add')} onClose={() => setAdding(false)} help={false}>
+        <Sheet stepBack={STEP_BACK} open title={t('work.add')} onClose={() => setAdding(false)} help={false}>
           <p className="-mt-3 mb-4 text-sm leading-snug text-muted">{t('work.tip')}</p>
           <div className="flex flex-col gap-3">
             {(
@@ -445,7 +446,7 @@ function Ready({ services }: { services: ServiceItem[] }) {
         {t('work.tick')}
       </Tick>
       {one && (
-        <Sheet open title={name(one.serviceId)} onClose={() => setOpen(null)} help={false}>
+        <Sheet stepBack={STEP_BACK} open title={name(one.serviceId)} onClose={() => setOpen(null)} help={false}>
           <div className="flex flex-col gap-3">
             <img src={one.url} alt="" className="h-44 w-full rounded-2xl object-cover object-[50%_35%]" />
             <Button
@@ -544,7 +545,7 @@ function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto
         </Button>
       </div>
       {sheet === 'service' && (
-        <Sheet open title={t('work.which')} onClose={() => setSheet(null)} help={false}>
+        <Sheet stepBack={DIM_ONLY} open title={t('work.which')} onClose={() => setSheet(null)} help={false}>
           <NotSaved failure={call.error} />
           <ServiceTiles
             list={active}
@@ -558,15 +559,15 @@ function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto
           {noKids && <NoKids name={noKids} />}
         </Sheet>
       )}
-      {sheet === 'remove' && <RemoveSheet busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) steps.back() }} />}
+      {sheet === 'remove' && <RemoveSheet overPhoto busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) steps.back() }} />}
     </div>
   )
 }
 
-function RemoveSheet({ busy, failure, onClose, onRemove }: { busy: boolean; failure: { offline: boolean; text: string } | null; onClose: () => void; onRemove: () => void }) {
+function RemoveSheet({ busy, failure, overPhoto = false, onClose, onRemove }: { busy: boolean; overPhoto?: boolean; failure: { offline: boolean; text: string } | null; onClose: () => void; onRemove: () => void }) {
   const t = useT()
   return (
-    <Sheet open title={t('work.removeAsk')} onClose={() => !busy && onClose()} help={false} busy={busy}>
+    <Sheet stepBack={overPhoto ? DIM_ONLY : STEP_BACK} open title={t('work.removeAsk')} onClose={() => !busy && onClose()} help={false} busy={busy}>
       <div className="flex flex-col gap-3">
         <NotSaved failure={failure} />
         <Button variant="danger" className="font-semibold" busy={busy} keepFocus onClick={onRemove}>

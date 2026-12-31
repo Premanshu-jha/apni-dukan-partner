@@ -11,6 +11,7 @@ import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
@@ -365,7 +366,7 @@ function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolea
     s.invitedPhone && t('setup.sameNoInvite', { phone: formatPhone(s.invitedPhone) }),
   ].filter((x): x is string => Boolean(x))
   return (
-    <Sheet open title={t('setup.sameTitle')} onClose={onClose} help={false}>
+    <Sheet stepBack={STEP_BACK} open title={t('setup.sameTitle')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
         <p className="-mt-2 text-lg leading-snug font-semibold break-words">
           {before} → {name}

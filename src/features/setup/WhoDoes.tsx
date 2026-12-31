@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { explain, isApiError, messageOf } from '../../api/errors'
 import { refreshSalonWork, SETUP_KEYS, setupApi, useStaff } from '../../api/salon'
 import type { ServiceItem } from '../../api/types'
+import { STEP_BACK } from '../../components/movements'
 import { Button, ErrorBanner, ErrorState, Loading, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { serviceName } from '../../lib/serviceName'
@@ -44,7 +45,7 @@ export function WhoDoes({ service, onClose, onSaved }: { service: ServiceItem; o
   }
 
   return (
-    <Sheet open busy={busy} title={t('setup.whoDoes')} onClose={onClose}>
+    <Sheet stepBack={STEP_BACK} open busy={busy} title={t('setup.whoDoes')} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <p className="font-semibold break-words">{serviceName(service.name)}</p>
         <p className="text-sm text-muted">{t('setup.whoDoesWhy')}</p>

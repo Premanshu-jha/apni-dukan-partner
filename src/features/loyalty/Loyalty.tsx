@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { isApiError, messageOf, noAnswer } from '../../api/errors'
 import { salonKeys } from '../../api/salon'
 import { LOYALTY_EVERY, LOYALTY_PERCENT, loyaltyApi, proKeys, useLoyalty, type LoyaltyReward, type LoyaltyView } from '../../api/pro'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
 import { useLanguage, useT } from '../../i18n'
@@ -348,7 +349,7 @@ function LoyaltyBody({
         onRetryRefresh={() => void rewards.refetch()}
       />
       {error && !changed && !off && <ErrorBanner message={error} />}
-      <Sheet open={asking && !off} title={t('loyalty.offAsk')} onClose={() => setAsking(false)} busy={busy}>
+      <Sheet stepBack={STEP_BACK} open={asking && !off} title={t('loyalty.offAsk')} onClose={() => setAsking(false)} busy={busy}>
         <div className="flex flex-col gap-3">
           <p>{t('loyalty.offWhat', { day: wholeDay(view.lastDayIfOff ?? todayIst()) })}</p>
           <p>{t('loyalty.offTold')}</p>

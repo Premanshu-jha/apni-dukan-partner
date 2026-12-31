@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Button, Sheet } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { LineIcon } from '../../components/LineIcon'
 import { VOICE_MAX_SECONDS } from '../../api/ticketFiles'
 import { useT } from '../../i18n'
@@ -33,6 +34,7 @@ export function Composer({ userId, box, onSent }: {
   onSent: () => void
 }) {
   const t = useT()
+  const stepBack = useStepBack()
   const { draft, change, clear } = useChatDraft()
   const [adding, setAdding] = useState(false)
   const [preview, setPreview] = useState<{ file: Ready | null } | null>(null)
@@ -324,7 +326,7 @@ export function Composer({ userId, box, onSent }: {
           }}
         />
       )}
-      <Sheet open={refused !== null} title={refused?.title ?? ''} onClose={() => setRefused(null)}>
+      <Sheet stepBack={stepBack} open={refused !== null} title={refused?.title ?? ''} onClose={() => setRefused(null)}>
         {refused?.body && <p className="mb-4 text-muted">{refused.body}</p>}
         <div className="flex flex-col gap-2">
           <Button
@@ -340,7 +342,7 @@ export function Composer({ userId, box, onSent }: {
           </Button>
         </div>
       </Sheet>
-      <Sheet open={mic !== null} title={t(mic === 'busy' ? 'chat.micBusyTitle' : 'chat.micTitle')} onClose={() => setMic(null)}>
+      <Sheet stepBack={stepBack} open={mic !== null} title={t(mic === 'busy' ? 'chat.micBusyTitle' : 'chat.micTitle')} onClose={() => setMic(null)}>
         {mic === 'denied' && isApp() ? (
           <>
             <p className="mb-4 text-muted">{t('chat.micBody')}</p>

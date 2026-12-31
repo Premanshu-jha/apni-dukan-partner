@@ -7,6 +7,7 @@ import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
 import { dateOfIst, dateTimeIst, timeIst, todayIst } from '../../lib/ist'
 import { PriceLine } from './PriceLine'
@@ -253,7 +254,7 @@ export function AppointmentSheet({
     </SheetButton>
   )
   return (
-    <Sheet
+    <Sheet stepBack={STEP_BACK}
       open
       busy={busy}
       step={acts}

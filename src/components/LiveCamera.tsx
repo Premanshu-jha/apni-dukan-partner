@@ -5,6 +5,7 @@ import { openAppDetails } from '../lib/appSettings'
 import { fitInside } from '../lib/image'
 import { judgeImage, type PhotoVerdict } from '../lib/photoCheck'
 import { Button, Sheet } from './ui'
+import { useStepBack } from './useStepBack'
 
 /** Why the camera didn't open: refused (by the person or the phone), used by another app, or none at all. */
 export type CameraTrouble = 'denied' | 'busy' | 'none'
@@ -260,9 +261,10 @@ export function LiveCamera({
  */
 export function CameraTroubleSheet({ trouble, onRetry, onClose }: { trouble: CameraTrouble | null; onRetry: () => void; onClose: () => void }) {
   const t = useT()
+  const stepBack = useStepBack()
   const steps = trouble === 'denied' && isApp()
   return (
-    <Sheet open={trouble !== null} title={t(trouble === 'denied' ? 'sign.camTitle' : trouble === 'busy' ? 'sign.camBusyTitle' : 'sign.camTitle')} onClose={onClose}>
+    <Sheet stepBack={stepBack} open={trouble !== null} title={t(trouble === 'denied' ? 'sign.camTitle' : trouble === 'busy' ? 'sign.camBusyTitle' : 'sign.camTitle')} onClose={onClose}>
       {steps ? (
         <>
           <p className="mb-4 text-muted">{t('sign.camBody')}</p>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import { LineIcon } from '../../components/LineIcon'
 import { Button, Sheet } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { useT } from '../../i18n'
 import { useNumberSeen, useStillSeen } from '../../lib/numberSeen'
 import { formatPhone } from '../../lib/phone'
@@ -13,6 +14,7 @@ import { useSession } from '../../store/session'
  */
 export function NumberSeen() {
   const t = useT()
+  const stepBack = useStepBack()
   const navigate = useNavigate()
   const user = useSession((s) => s.user)
   const { userId, done } = useNumberSeen()
@@ -20,7 +22,7 @@ export function NumberSeen() {
   useStillSeen(mine)
   if (!mine) return null
   return (
-    <Sheet open title={t('notifications.typeSALON_NUMBER_CHANGED')} onClose={() => {}} help={false}>
+    <Sheet stepBack={stepBack} open title={t('notifications.typeSALON_NUMBER_CHANGED')} onClose={() => {}} help={false}>
       <div className="flex flex-col gap-3">
         <p className="flex items-center gap-2 font-display text-xl font-semibold">
           <LineIcon name="phone" />

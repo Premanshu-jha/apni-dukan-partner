@@ -4,6 +4,7 @@ import { messageOf, noAnswer } from '../../api/errors'
 import { refreshOffers } from '../../api/offers'
 import { dayApi, salonKeys, usePause } from '../../api/salon'
 import type { PauseView } from '../../api/types'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Chip, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, dateTimeIst, istInstant, todayIst } from '../../lib/ist'
@@ -131,7 +132,7 @@ export function PauseButton({ three }: { three: boolean }) {
           <Banner tone="bad">{messageOf(notKnown.error)}</Banner>
         </div>
       )}
-      <Sheet open={open} title={t('day.pauseTitle')} onClose={() => setOpen(false)} busy={busy}>
+      <Sheet stepBack={STEP_BACK} open={open} title={t('day.pauseTitle')} onClose={() => setOpen(false)} busy={busy}>
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             <Chip selected={choice === 'hour'} onClick={() => setChoice('hour')}>
