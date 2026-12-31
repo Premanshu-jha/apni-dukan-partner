@@ -1,7 +1,7 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
-import { useDay, usePause } from '../../api/salon'
+import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
@@ -379,12 +379,11 @@ export function Today() {
   // evening: the next first read is in the morning
   const above = useRef<HTMLDivElement>(null)
   const list = useCardHeights()
-  const paused = Boolean(usePause().data?.pausedUntil)
-  const ordinary = read && !holds && live && guide && date === today && day.data !== undefined && !lostHere && !lostOver && !tipsAsked && !kept && !phoneKept && !paused
+  const ordinary = read && !holds && live && guide && date === today && day.data !== undefined && !lostHere && !lostOver && !tipsAsked && !kept && !phoneKept
   useEffect(() => {
     const el = above.current
     if (!ordinary || !el || typeof ResizeObserver !== 'function') return
-    const look = new ResizeObserver(() => isEvening() || noteAbove(me, { height: el.offsetHeight, walkInFirst: actionsFirst }))
+    const look = new ResizeObserver(() => isEvening() || el.querySelector('[data-paused]') || noteAbove(me, { height: el.offsetHeight, walkInFirst: actionsFirst }))
     look.observe(el)
     return () => look.disconnect()
   }, [ordinary, me, actionsFirst])

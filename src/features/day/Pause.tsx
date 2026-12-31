@@ -107,7 +107,7 @@ export function PausedBanner() {
   return (
     <>
       <Banner tone="warn">
-        <span className="flex items-center justify-between gap-3">
+        <span data-paused className="flex items-center justify-between gap-3">
           {/* Not known whether it still is: then it isn't said */}
           <span role={notKnown ? 'alert' : undefined}>{notKnown ? messageOf(notKnown.error) : t('day.pausedUntil', { time: untilText(until) })}</span>
           <Button variant="secondary" busy={busy} onClick={() => void act(dayApi.resume)} className="min-h-12 px-3 text-sm">

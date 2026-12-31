@@ -212,7 +212,11 @@ test('a customer who chose a woman comes to her, the tick is off: asked too; no 
   await sheet(page).getByRole('button', { name: 'Somebody else' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Raju')
+  // Back online the app reads the barbers again by itself (1 s after the failure): only after that is he changed on another phone, or
+  // the save would already know the new version, and rightly go through
+  const readAgain = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().endsWith('/salon/staff'))
   api.offline = false
+  await readAgain
   Object.assign(api.staff[0], { version: 5 })
   await page.getByRole('button', { name: 'Save name' }).click()
   await sheet(page).getByRole('button', { name: 'Somebody else' }).click()

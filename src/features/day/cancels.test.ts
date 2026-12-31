@@ -88,6 +88,15 @@ describe('the answer never came', () => {
     expect(told()).toEqual([])
   })
 
+  it('a late customer was added as a walk-in meanwhile: closed as cancelled by the salon too, but nobody told them, so it failed', async () => {
+    const late = day('CANCELLED_BY_SALON')
+    late.barbers![0].appointments[0].cancelReasonCode = 'CAME_LATE'
+    vi.spyOn(dayApi, 'day').mockResolvedValue(late)
+    const c = sent()
+    c.fail(ApiError.network())
+    expect(await c.answer).toBe('failed')
+  })
+
   it('a clear no is believed: no day is read', async () => {
     const read = vi.spyOn(dayApi, 'day')
     const c = sent()
@@ -95,6 +104,15 @@ describe('the answer never came', () => {
     await c.answer
     expect(read).not.toHaveBeenCalled()
   })
+})
+
+it('fails with its sheet open: the sheet says it, and nobody else', async () => {
+  const away = lookAtCancel('a1')
+  const c = sent()
+  c.fail(REFUSED)
+  expect(await c.answer).toBe('failed')
+  expect(told()).toEqual([])
+  away()
 })
 
 it('a pause that fails: kept only when its question has closed, and only for the person who sent it', () => {
