@@ -6,6 +6,9 @@ import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
 import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
+import { ShapesSwap } from '../../components/motion/ShapesSwap'
+import { SHAPES } from '../../components/movements'
+import { DashboardShapes } from '../../components/Shapes'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page, Chevron } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
@@ -80,7 +83,7 @@ export function Dashboard() {
     <div className="min-w-0">
       <p className="truncate text-sm text-muted">{shop.name}</p>
       <h1 className="font-display text-xl font-bold">{t('dash.title')}</h1>
-      {data && <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p>}
+      {data ? <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p> : dash.isPending && <p aria-hidden className="text-sm">{'\u00a0'}</p>}
     </div>
   )
   // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
@@ -103,12 +106,14 @@ export function Dashboard() {
   const saved = data?.newOnClozest
     ? <NewCard data={data} />
     : data?.saved && <SavedLine saved={data.saved} />
+  // The first read only: another week or month keeps the graphs, and so does a refresh
+  const shapes = { shapes: <DashboardShapes />, ...SHAPES, className: 'flex flex-col gap-4' }
   if (dash.isPending) {
     return (
       <Page>
         {head}
         {next}
-        <Loading />
+        <ShapesSwap key="read" loading {...shapes} />
       </Page>
     )
   }
@@ -126,12 +131,14 @@ export function Dashboard() {
       <Page>
         {head}
         {next}
-        {saved}
-        <EmptyState
-          title={t('dash.emptyTitle')}
-          body={t('dash.emptyBody')}
-          action={<ShareButton />}
-        />
+        <ShapesSwap key="read" loading={false} {...shapes}>
+          {saved}
+          <EmptyState
+            title={t('dash.emptyTitle')}
+            body={t('dash.emptyBody')}
+            action={<ShareButton />}
+          />
+        </ShapesSwap>
       </Page>
     )
   }
@@ -152,6 +159,7 @@ export function Dashboard() {
     <Page>
       {head}
       {next}
+      <ShapesSwap key="read" loading={false} {...shapes}>
       {failed && (isApiError(dash.error, 'NETWORK')
         ? <Banner tone="warn">{t('dash.offlineKept', { time: timeIst(data.readAt) })}</Banner>
         : <ErrorBanner message={messageOf(dash.error)} />)}
@@ -179,6 +187,7 @@ export function Dashboard() {
         <MonthPart month={data.month} asked={askedMonth} onMonth={(m) => set('month', m === data.month?.thisMonth ? null : m)} />
       )}
       <MoreGraphs plan={plan} />
+      </ShapesSwap>
     </Page>
   )
 }

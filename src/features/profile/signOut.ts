@@ -7,6 +7,8 @@ import { kiranaOn } from '../../lib/config'
 import { forgetTyped } from '../../lib/drafts'
 import { silence } from '../../lib/ring'
 import { forgetReturn } from '../auth/flow'
+import { forgetSubscribed } from './Notifications'
+import { forgetDayLook } from '../day/lastDay'
 import { forgetHelpDrafts } from '../help/drafts'
 import { forgetChat } from '../chat/forget'
 import { photoOutbox } from '../shop/photoOutbox'
@@ -62,6 +64,9 @@ export function forgetThisPerson(qc: QueryClient) {
   forgetTabKeys()
   // More's "Write to support" is about the screen before More: never the last person's
   forgetLastScreen()
+  // How their day looked, for the shapes of the next first read
+  forgetDayLook()
+  forgetSubscribed()
   void closeShownNotifications()
   // "Kiran can't find your salon" over the sign-in screen would name a customer to whoever stands there
   silence()

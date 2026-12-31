@@ -6,6 +6,9 @@ import { HISTORY_MAX_PAGES, UPCOMING_MAX_PAGES, useHistory, useMoreAfterCap, use
 import { useShop } from '../../api/shop'
 import type { Appointment } from '../../api/types'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
+import { ShapesSwap } from '../../components/motion/ShapesSwap'
+import { SHAPES } from '../../components/movements'
+import { BookingsShapes } from '../../components/Shapes'
 import { Banner, Button, Card, Chip, EmptyState, ErrorState, Field, Loading, Page } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, dateOfIst, dayLabel, isDate, todayIst } from '../../lib/ist'
@@ -39,13 +42,16 @@ export function Bookings() {
   // In the address (?tab=history&from=&to=): opening a booking and coming Back lands on the same tab and days
   const [params, setParams] = useSearchParams()
   const tab: 'upcoming' | 'history' = params.get('tab') === 'history' && can(shop.myRole).history ? 'history' : 'upcoming'
-  const setTab = (next: 'upcoming' | 'history') =>
+  const setTab = (next: 'upcoming' | 'history') => {
+    // The other list from its top: its grey shapes are as tall as this one
+    if (next !== tab) window.scrollTo(0, 0)
     setParams(() => {
       const q = addressNow()
       if (next === 'history') q.set('tab', 'history')
       else q.delete('tab')
       return q
     }, { replace: true })
+  }
   return (
     <Page title={t('day.bookingsTitle')}>
       <FirstTimeHint screen="bookings" text={can(shop.myRole).history ? t('guide.hintBookingsHistory', { history: t('guide.quoted', { text: t('day.history') }) }) : t('guide.hintBookings')} />
@@ -73,14 +79,27 @@ function useOpenOnBoard(from?: string) {
   return useCallback((a: Appointment) => navigate(dayLink(a), from ? { state: { from } } : undefined), [navigate, from])
 }
 
+/** The first read of each list has grey shapes, which cross into it. An error is there at once, and a refresh never shows them. */
 function Upcoming() {
+  const list = useUpcoming()
+  const staff = useStaff()
+  const [params] = useSearchParams()
+  // Only when nothing is on screen yet: a failed "Show more" or refresh keeps the list and says so
+  if (list.isError && !list.data) return <ErrorState message={messageOf(list.error)} onRetry={() => list.refetch()} />
+  return (
+    <ShapesSwap loading={list.isPending || (Boolean(params.get('staff')) && staff.isPending)} shapes={<BookingsShapes />} {...SHAPES} className="flex flex-col gap-4">
+      <ComingUp list={list} />
+    </ShapesSwap>
+  )
+}
+
+function ComingUp({ list }: { list: ReturnType<typeof useUpcoming> }) {
   const t = useT()
   // One person's only (?staff=, from "Remove" on their profile): chosen from the salon's staff, else everyone's
   const [params, setParams] = useSearchParams()
   const staff = useStaff()
   const only = staff.data?.find((s) => s.id === params.get('staff')) ?? null
   const openOnBoard = useOpenOnBoard(only ? `/salon/bookings?staff=${only.id}` : undefined)
-  const list = useUpcoming()
   // Only what changed, every minute and on return to the app (once the pages are on screen)
   // On while anything is listed, also after a failed reload (that is when the next poll matters most)
   const poll = useUpcomingPoll(list.data !== undefined)
@@ -99,9 +118,6 @@ function Upcoming() {
   const full = pages.length >= UPCOMING_MAX_PAGES && last !== undefined && last.next !== null
   const afterCap = useMoreAfterCap(full ? last.next : null)
   const refreshFailed = list.isRefetchError || poll.isError
-  if (list.isPending || (params.get('staff') && staff.isPending)) return <Loading />
-  // Only when nothing is on screen yet: a failed "Show more" or refresh keeps the list and says so
-  if (list.isError && !list.data) return <ErrorState message={messageOf(list.error)} onRetry={() => list.refetch()} />
   const whose = only && (
     <>
       <Link to={`/setup/staff/${only.id}`} className="inline-flex min-h-12 items-center gap-1 self-start text-sm text-link underline">
@@ -214,12 +230,11 @@ function History() {
       </div>
       {!valid ? (
         <Banner tone="warn">{t('day.historyRange')}</Banner>
-      ) : list.isPending ? (
-        <Loading />
       ) : list.isError && !totals ? (
         <ErrorState message={messageOf(list.error)} onRetry={() => list.refetch()} />
       ) : (
-        totals && (
+        <ShapesSwap loading={list.isPending} shapes={<BookingsShapes total />} {...SHAPES} className="flex flex-col gap-4">
+          {totals && (
           <>
             <Card className="flex flex-col gap-2">
               <p className="text-sm text-muted">{t('day.historyDone')}</p>
@@ -275,7 +290,8 @@ function History() {
               onShowMore={() => pager.showMore(list.fetchNextPage)}
             />
           </>
-        )
+          )}
+        </ShapesSwap>
       )}
     </>
   )

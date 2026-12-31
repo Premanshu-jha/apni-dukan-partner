@@ -56,6 +56,9 @@ const SLOW_DAY_FROM_HOUR = 8
 /** From this hour Today also says tomorrow's bookings (as the 8 pm message does), to plan the next day. */
 const EVENING_HOUR = 18
 
+/** Whether that is so now. */
+export const isEvening = (): boolean => hourIst(Date.now()) >= EVENING_HOUR
+
 /**
  * The day at a glance at the top of Today: how many bookings are still to come and the next one; from 6 pm also
  * tomorrow's, with "See tomorrow". A barber's day board holds only his own column, so he sees his own. Tomorrow's is
@@ -118,14 +121,14 @@ export function DaySummary({ columns, own, onTomorrow }: { columns: BarberColumn
  * `main`: while the salon waits for our team, where the news of its approval would be missed: the screen's one orange button
  * (`onOff` tells Today, whose "+ Walk-in" is then outlined).
  */
-export function AlertsLine({ main = false, oneLine = false, onOff }: { main?: boolean; /** Under two boxes already: a line of text, no box */ oneLine?: boolean; onOff?: (off: boolean) => void }) {
+export function AlertsLine({ main = false, oneLine = false, hidden = false, onOff }: { main?: boolean; /** Finds out already, but isn't there yet */ hidden?: boolean; /** Under two boxes already: a line of text, no box */ oneLine?: boolean; onOff?: (off: boolean) => void }) {
   const t = useT()
   const [on, setOn] = useSubscribed()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const off = pushSupported() && on === false
   useEffect(() => onOff?.(off), [off, onOff])
-  if (!pushSupported() || on === null) return null
+  if (hidden || !pushSupported() || on === null) return null
   if (on) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted">
