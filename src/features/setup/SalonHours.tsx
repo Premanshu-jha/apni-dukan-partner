@@ -6,6 +6,7 @@ import { refreshSalonWork, salonKeys, setupApi, SETUP_KEYS, useSalonHours } from
 import { useShop } from '../../api/shop'
 import type { InTheWay, SalonHours } from '../../api/types'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Switch } from '../../components/ui'
+import { useOneAtATime, useSavedTick } from '../../components/useSavedTick'
 import { useT } from '../../i18n'
 import { clock12, weekdayName } from '../../lib/ist'
 import { can } from '../../lib/roles'
@@ -37,12 +38,15 @@ interface Outside {
 export function SalonHoursEditor({
   hours,
   saveLabel,
+  stays = false,
   onSaved,
   onSaving,
   onDirty,
 }: {
   hours: SalonHours
   saveLabel: string
+  /** The screen stays after a save: its button says "Saved." */
+  stays?: boolean
   onSaved: (saved: SalonHours) => void
   /** A save starts (a "Saved." shown for an earlier one goes) */
   onSaving?: () => void
@@ -69,7 +73,11 @@ export function SalonHoursEditor({
   const [same, setSame] = useState(false)
   const problem = checkSalonWeek(week)
   // Not saved yet: a changed week (the suggested week of a salon with none set isn't the owner's own yet)
-  useReportUnsaved(onDirty, 'week', JSON.stringify(week) !== JSON.stringify(startWeek()))
+  const form = JSON.stringify(week)
+  const changed = form !== JSON.stringify(startWeek())
+  useReportUnsaved(onDirty, 'week', changed)
+  const tick = useSavedTick(form, changed)
+  const one = useOneAtATime()
   const firstOpen = WEEKDAYS.find((d) => week[d])
 
   // Any change to the week: the list of barbers outside was for the week saved before, and "Cut their hours"
@@ -93,6 +101,8 @@ export function SalonHoursEditor({
   }
 
   async function save(trim: boolean) {
+    if (!one.start()) return
+    tick.over()
     onSaving?.()
     setBusy(true)
     setError(null)
@@ -102,6 +112,7 @@ export function SalonHoursEditor({
       setOutside(null)
       qc.setQueryData(salonKeys.hours, saved)
       refreshSalonWork(qc, SETUP_KEYS)
+      if (stays) tick.show(form)
       onSaved(saved)
     } catch (e) {
       if (isApiError(e, 'STAFF_HOURS_OUTSIDE')) {
@@ -120,6 +131,7 @@ export function SalonHoursEditor({
         if (isApiError(e, 'HOURS_CHANGED')) await qc.invalidateQueries({ queryKey: salonKeys.hours })
       }
     } finally {
+      one.end()
       setBusy(false)
     }
   }
@@ -194,7 +206,7 @@ export function SalonHoursEditor({
       )}
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
-      <Button busy={busy} missing={problem ? 'hours-problem' : null} onClick={() => save(false)}>
+      <Button busy={busy} progress={stays ? tick.progress : undefined} missing={problem ? 'hours-problem' : null} onClick={() => save(false)}>
         {saveLabel}
       </Button>
     </Card>
@@ -225,6 +237,7 @@ export function SalonHoursPage() {
           <SalonHoursEditor
             hours={hours.data}
             saveLabel={t('setup.saveSalonHours')}
+            stays
             onSaved={() => setSaved(true)}
             onSaving={() => setSaved(false)}
             onDirty={report}

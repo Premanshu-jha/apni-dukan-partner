@@ -4,7 +4,9 @@ import { isApiError, messageOf } from '../../api/errors'
 import { salonKeys, setupApi, useSettings } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Settings } from '../../api/types'
-import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
+import { SavedLine } from '../../components/SavedLine'
+import { Button, Card, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
+import { useOneAtATime, useSavedTick } from '../../components/useSavedTick'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
 import { useLocation } from 'react-router'
@@ -44,19 +46,27 @@ function RulesForm({ settings, onDirty }: { settings: Settings; onDirty: (part: 
   const aheadN = Number(ahead)
   const leadBad = lead === '' || !Number.isInteger(leadN) || leadN < 0 || leadN > 1440
   const aheadBad = ahead === '' || !Number.isInteger(aheadN) || aheadN < 1 || aheadN > 30
-  useReportUnsaved(onDirty, 'rules', edit && (lead !== String(settings.minLeadMinutes) || ahead !== String(settings.maxDaysAhead)))
+  const changed = lead !== String(settings.minLeadMinutes) || ahead !== String(settings.maxDaysAhead)
+  useReportUnsaved(onDirty, 'rules', edit && changed)
+  const form = `${lead} ${ahead}`
+  const tick = useSavedTick(form, changed)
+  const one = useOneAtATime()
 
   async function save() {
+    if (!one.start()) return
+    tick.over()
     setBusy(true)
     setError(null)
     setSaved(false)
     try {
       qc.setQueryData(salonKeys.settings, await setupApi.updateSettings(settings.version, { minLeadMinutes: leadN, maxDaysAhead: aheadN }))
       setSaved(true)
+      tick.show(form)
     } catch (e) {
       setError(messageOf(e))
       if (isApiError(e, 'SETTINGS_CHANGED')) await qc.invalidateQueries({ queryKey: salonKeys.settings })
     } finally {
+      one.end()
       setBusy(false)
     }
   }
@@ -83,12 +93,13 @@ function RulesForm({ settings, onDirty }: { settings: Settings; onDirty: (part: 
         error={aheadBad ? t('setup.aheadError') : undefined}
       />
       {error && <ErrorBanner message={error} />}
-      {saved && <Banner tone="good">{t('setup.saved')}</Banner>}
       {edit && (
-        <Button busy={busy} missing={leadBad ? 'min-lead' : aheadBad ? 'max-ahead' : null} onClick={save}>
+        <Button busy={busy} progress={tick.progress} missing={leadBad ? 'min-lead' : aheadBad ? 'max-ahead' : null} onClick={save}>
           {t('common.save')}
         </Button>
       )}
+      {/* Under the button: over it, it would push it away from the thumb */}
+      {saved && <SavedLine quiet={tick.done || changed}>{t('setup.saved')}</SavedLine>}
     </Card>
   )
 }
