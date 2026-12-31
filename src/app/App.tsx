@@ -4,7 +4,7 @@ import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
 import { LookPage } from '../features/cards/LookPage'
-import { Link, type Location, Navigate, Route, Routes, useLocation } from 'react-router'
+import { Link, type Location, Navigate, type NavigationType, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
 import { EmailStep } from '../features/auth/EmailStep'
@@ -127,6 +127,7 @@ const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy((
  */
 export function App() {
   const live = useLocation()
+  const how = useNavigationType()
   const { pathname, key } = live
   // Before any effect of the screen itself asks what is behind it
   useLayoutEffect(() => noteScreen(pathname), [pathname, key])
@@ -156,15 +157,15 @@ export function App() {
       <div className={behind ? 'hidden' : 'contents'} inert={behind} data-held={behind || undefined}>
         {/* Its open sheet is drawn outside it (components/ui.tsx Scrim) and goes out of sight, and inert, with it */}
         <OutOfSight.Provider value={behind}>
-          <Screens location={behind ? held.location : live} />
+          <Screens location={behind ? held.location : live} how={how} />
         </OutOfSight.Provider>
       </div>
-      {behind && <Screens location={live} />}
+      {behind && <Screens location={live} how={how} />}
     </>
   )
 }
 
-function Screens({ location }: { location: Location }) {
+function Screens({ location, how }: { location: Location; how: NavigationType }) {
   return (
     <Routes location={location}>
       {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
@@ -253,7 +254,7 @@ function Screens({ location }: { location: Location }) {
             </Route>
           </Route>
           <Route element={<PastRegistration />}>
-            <Route element={<Shell />}>
+            <Route element={<Shell how={how} />}>
               <Route path="/more" element={<Profile />} />
               <Route element={<KindOnly kind="SALON" />}>
                 <Route path="/salon/day" element={<Today />} />

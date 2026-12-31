@@ -1,8 +1,10 @@
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, type NavigationType } from 'react-router'
 import { useShop } from '../api/shop'
 import { useDashboardOn } from '../api/salon'
 import { AppHeader } from '../components/AppHeader'
 import { LineIcon, type LineIconName } from '../components/LineIcon'
+import { TabMarker } from '../components/motion/TabMarker'
+import { MARKER } from '../components/movements'
 import { InTabShell } from '../components/ui'
 import type { ShopType } from '../api/types'
 import { useEffect, useLayoutEffect, useState } from 'react'
@@ -40,14 +42,26 @@ export function tabsFor(role: Parameters<typeof can>[0], kind: ShopType = 'SALON
   ]
 }
 
-/** The signed-in app: the top bar, the screen, and the bottom bar (the active tab underlined). Wide screens get more room for the board. */
-export function Shell() {
+/**
+ * The signed-in app: the top bar, the screen, and the bottom bar (the active tab underlined). Wide screens get more room for the board.
+ * `how` the person came here is App's to say: below its `<Routes location>` react-router calls everything POP.
+ */
+export function Shell({ how = 'POP' }: { how?: `${NavigationType}` }) {
   // Drawn again when the language changes, so tabsFor's words are in it
   const t = useT()
   const shop = useShop()
   const { pathname } = useLocation()
   const dashboard = useDashboardOn(shop.type === 'SALON' && shop.myRole === 'OWNER')
   const tabs = tabsFor(shop.myRole, shop.type, dashboard)
+  // A salon's: one line for the whole bar, sliding to the open tab. A kirana's tabs have each their own, as before
+  const salon = shop.type === 'SALON'
+  const open = tabs.find((tab) => pathname === tab.to || pathname.startsWith(`${tab.to}/`))?.to ?? null
+  // A salon's: another tab opens at its top, from the bar or from a link, though its grey shapes are as tall as the screen before. The
+  // phone's Back keeps its place, and the tab that is open already has no new address. The screen's own scrolling comes after this
+  useLayoutEffect(() => {
+    if (salon && how !== 'POP') window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another screen counts, not how its address changes after that
+  }, [pathname])
   useNoteScreen()
   return (
     <div data-screen className="mx-auto flex min-h-dvh max-w-lg flex-col md:max-w-3xl">
@@ -83,12 +97,18 @@ export function Shell() {
                 <LineIcon name={tab.icon} />
                 <span className={`flex flex-col items-center gap-0.5${dashboard ? ' text-center leading-tight [overflow-wrap:anywhere]' : ''}`}>
                   {tab.label}
-                  <span aria-hidden className={`h-[3px] w-full rounded-full ${isActive ? 'bg-link' : 'bg-transparent'}`} />
+                  {salon ? (
+                    <span aria-hidden data-mark={tab.to} className="h-[3px] w-full" />
+                  ) : (
+                    <span aria-hidden className={`h-[3px] w-full rounded-full ${isActive ? 'bg-link' : 'bg-transparent'}`} />
+                  )}
                 </span>
               </>
             )}
           </NavLink>
         ))}
+        {/* The Dashboard's tab comes late: it measures again by itself, and stands there without sliding */}
+        {salon && <TabMarker at={open} {...MARKER} className="rounded-full" />}
       </nav>
     </div>
   )
