@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { useDay, usePause } from '../../api/salon'
@@ -34,11 +34,12 @@ import { useSubscriptionNews } from '../subscription/SubscriptionBanner'
 import { shopAsk } from '../shop/TeamReasons'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
+import { settleFailed } from './cancels'
 import { cardHeight, useCardHeights } from './cardHeights'
 import { aboveLook, dayLook, noteAbove, noteDay } from './lastDay'
 import { LostCards } from './LostCards'
 import { useFocusNext } from '../../lib/focus'
-import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
+import { useLostWaits, usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow, stopsBookings } from './news'
 import { useSubscription } from '../../api/subscription'
 import { besideWalkIn, PauseButton, PausedBanner, usePausedUntil } from './Pause'
@@ -206,6 +207,10 @@ export function Today() {
   const lost = (day.data?.date === date ? (day.data.cantFind ?? []) : []).filter((c) => !putAway.includes(lostKey(c)))
   const lostOver = lostAsked !== null && lost.length === 0 && day.data !== undefined && !day.isFetching && day.dataUpdatedAt > lostAsked
   const lostWaits = lost.some(wantsAnswer)
+  useLayoutEffect(() => {
+    useLostWaits.setState({ waits: lostWaits })
+    return () => useLostWaits.setState({ waits: false })
+  }, [lostWaits])
   const lostHere = lost.length > 0
   // Opened for it: in sight, and read out from there, wherever the board was
   useEffect(() => {
@@ -356,7 +361,9 @@ export function Today() {
     <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} pause={rights.pause && live && offerPause} quiet={asks} />
   )
   useEffect(() => {
-    if (day.data) noteDay(me, day.data)
+    if (!day.data) return
+    noteDay(me, day.data)
+    settleFailed(day.data)
   }, [me, day.data])
   // The first read of a day: grey in the place of that row and of the names, as far as this person has them
   const look = day.isPending ? dayLook(me) : null

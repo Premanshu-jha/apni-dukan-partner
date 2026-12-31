@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { create } from 'zustand'
 import type { CantFindCard } from '../../api/types'
 import { storage } from '../../lib/storage'
 
@@ -7,6 +8,9 @@ export const lostKey = (c: CantFindCard): string => `${c.appointmentId} ${c.sent
 
 /** Whether it still wants an answer. */
 export const wantsAnswer = (c: CantFindCard): boolean => c.state === 'WAITING'
+
+/** Whether Today has such a card in front of them now. Today sets it; nothing else does. */
+export const useLostWaits = create<{ waits: boolean }>(() => ({ waits: false }))
 
 /** The waiting cards on the screen, each with its sending and its customer (LostCards puts both on it). */
 const waitingCards = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[data-lost-waits]')]

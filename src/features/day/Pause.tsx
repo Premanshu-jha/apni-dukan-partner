@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { messageOf, noAnswer } from '../../api/errors'
 import { refreshOffers } from '../../api/offers'
 import { dayApi, salonKeys, usePause } from '../../api/salon'
@@ -10,6 +11,7 @@ import { useT } from '../../i18n'
 import { addDays, dateTimeIst, istInstant, todayIst } from '../../lib/ist'
 import { useNow } from '../../lib/useNow'
 import { useReadAgain } from '../../lib/useReadAgain'
+import { forgetFailed, lookAtCancel, pauseSent, useFailed } from './cancels'
 
 /** "Add break" and this one: two on the line; or narrow, both beside + Walk-in, and under it where the text is large. */
 export const besideWalkIn = (three: boolean) =>
@@ -49,25 +51,44 @@ function usePauseChange(wants: 'paused' | 'open', onDone?: () => void) {
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const isPaused = (p: PauseView | null | undefined) => Boolean(p?.pausedUntil) && new Date(p!.pausedUntil!).getTime() > Date.now()
   // (a waiting offer message moves with the pause)
-  const truth = useReadAgain(salonKeys.pause, () => void refreshOffers(qc), () => {
-    const until = qc.getQueryData<PauseView>(salonKeys.pause)?.pausedUntil
-    const paused = Boolean(until) && new Date(until!).getTime() > Date.now()
-    if (paused !== (wants === 'paused')) return
+  const always = () => {
+    void refreshOffers(qc)
+    if (isPaused(qc.getQueryData<PauseView>(salonKeys.pause))) forgetFailed(null)
+  }
+  const truth = useReadAgain(salonKeys.pause, always, () => {
+    if (isPaused(qc.getQueryData<PauseView>(salonKeys.pause)) !== (wants === 'paused')) return
     setError(null)
     onDone?.()
   })
   async function act(call: () => Promise<PauseView>) {
     setBusy(true)
     setError(null)
+    const sent = pauseSent()
     try {
       const answer = await call()
+      // Signed out meanwhile: nothing is kept for whoever is here now
+      if (sent.gone()) return
       await truth.answered()
       qc.setQueryData(salonKeys.pause, answer)
       // A waiting offer message moves with the pause
       void refreshOffers(qc)
       onDone?.()
     } catch (e) {
+      if (sent.gone()) return
+      // Its question is closed ("can't find you" came over it): told above the tabs, after a look whether it was done all the same
+      if (wants === 'paused' && sent.closed()) {
+        const now = noAnswer(e) ? await dayApi.pause().catch(() => null) : null
+        if (sent.gone()) return
+        if (isPaused(now)) {
+          qc.setQueryData(salonKeys.pause, now)
+          return void refreshOffers(qc)
+        }
+        sent.keep(e)
+        if (noAnswer(e) && !now) truth.lost(e)
+        return
+      }
       setError(messageOf(e))
       if (noAnswer(e)) truth.lost(e)
     } finally {
@@ -99,6 +120,10 @@ export function PausedBanner() {
   )
 }
 
+/** Where a tap on "Bookings not paused" leads: this button, in sight and with the focus, once for each tap. */
+export const toPause = () => ({ state: { toPause: Date.now() } })
+let lastShown = 0
+
 /**
  * "Pause bookings" (short: three buttons on one line of a small phone), beside "Add break": a full Saturday, a power cut. No new online bookings for a while; those made and
  * walk-ins carry on. Until when stands there before it is confirmed. Gone while a pause is on: PausedBanner says it, and ends it.
@@ -109,6 +134,19 @@ export function PauseButton({ three }: { three: boolean }) {
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState<Choice>('today')
   const { busy, error, act, notKnown, clear } = usePauseChange('paused', () => setOpen(false))
+  useEffect(() => (open ? lookAtCancel(null) : undefined), [open])
+  const toldAbove = useFailed().some((f) => f.a === null)
+  const asked = (useLocation().state as { toPause?: number } | null)?.toPause ?? 0
+  const there = until === null
+  useEffect(() => {
+    const button = document.getElementById('pause-bookings')
+    if (!asked || asked === lastShown || !there || !button) return
+    lastShown = asked
+    // Not again after a reload
+    window.history.replaceState({ ...window.history.state, usr: undefined }, '')
+    button.scrollIntoView?.({ block: 'center' })
+    button.focus({ preventScroll: true })
+  }, [asked, there])
   // The hour ends an hour from now: it moves while the question is open
   const now = new Date(useNow())
   if (until && !open) return null
@@ -116,10 +154,12 @@ export function PauseButton({ three }: { three: boolean }) {
   return (
     <>
       <Button
+        id="pause-bookings"
         variant="secondary"
         className={besideWalkIn(three)}
         onClick={() => {
           clear()
+          forgetFailed(null)
           setChoice('today')
           setOpen(true)
         }}
@@ -127,7 +167,7 @@ export function PauseButton({ three }: { three: boolean }) {
         {t('day.pauseShort')}
       </Button>
       {/* He closed the question and it still isn't known whether bookings are paused */}
-      {notKnown && !open && (
+      {notKnown && !open && !toldAbove && (
         <div className="w-full">
           <Banner tone="bad">{messageOf(notKnown.error)}</Banner>
         </div>

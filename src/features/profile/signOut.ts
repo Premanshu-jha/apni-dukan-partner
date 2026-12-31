@@ -7,6 +7,7 @@ import { kiranaOn } from '../../lib/config'
 import { forgetTyped } from '../../lib/drafts'
 import { silence } from '../../lib/ring'
 import { forgetReturn } from '../auth/flow'
+import { forgetCancels } from '../day/cancels'
 import { forgetSubscribed } from './Notifications'
 import { forgetDayLook } from '../day/lastDay'
 import { forgetHelpDrafts } from '../help/drafts'
@@ -64,6 +65,8 @@ export function forgetThisPerson(qc: QueryClient) {
   forgetTabKeys()
   // More's "Write to support" is about the screen before More: never the last person's
   forgetLastScreen()
+  // A cancel that failed or is still on its way: a customer's name and the reason typed
+  forgetCancels()
   // How their day looked, for the shapes of the next first read
   forgetDayLook()
   forgetSubscribed()

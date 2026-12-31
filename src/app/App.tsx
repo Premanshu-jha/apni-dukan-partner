@@ -14,6 +14,7 @@ import { RecoverStep } from '../features/auth/RecoverStep'
 import { Bookings } from '../features/day/Bookings'
 import { Closures } from '../features/day/Closures'
 import { TimeOff } from '../features/day/TimeOff'
+import { CancelFailed } from '../features/day/CancelFailed'
 import { Today } from '../features/day/Today'
 import { WalkIn } from '../features/day/WalkIn'
 import { Inbox } from '../features/notifications/Inbox'
@@ -160,7 +161,7 @@ export function App() {
           <Screens location={behind ? held.location : live} how={how} />
         </OutOfSight.Provider>
       </div>
-      {behind && <Screens location={live} how={how} />}
+      {behind ? <Screens location={live} how={how} /> : <CancelFailed />}
     </>
   )
 }
