@@ -1200,7 +1200,7 @@ test.describe('9. cancelling an online booking', () => {
     expect(await moved(page)).toBe(0)
   })
 
-  test('PM34 a walk-in in the chair keeps its one tap; a barber has no Cancel', async ({ page, context, api }) => {
+  test('PM34 a walk-in in the chair keeps its one tap', async ({ page, context, api }) => {
     await day(page, context, api)
     api.addBooking({ kind: 'WALK_IN', status: 'IN_SERVICE', startsAt: minutesFromNow(-3), startedAt: minutesFromNow(-3), customerName: null, guestName: 'Sunil', bookingNo: null })
     await refreshed(page)

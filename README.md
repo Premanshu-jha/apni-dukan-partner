@@ -994,15 +994,53 @@ and keeps whatever was typed.
 
 ## Changelog
 
-### Unreleased — premium movements (in progress, 31 December 2026; needs a new app build)
+### 0.30.0 — premium movements (not released yet, January 2027; needs a new app build)
 
 - **Native change:** `android/native-level` 6 → 7, once for the round. `TickPlugin`: one light tick by Android's own touch feedback
   (`performHapticFeedback`, `CONTEXT_CLICK`); the phone's touch vibration setting decides. And the `VIBRATE` permission, given at install
   without a question: without it the web view ignored `navigator.vibrate`, so "can't find your salon" had tones but no buzz in the app.
+  `RingPlugin`: that buzz by Android itself (`lib/ring.ts`), as a web page's own may be ignored until somebody has touched the screen; without
+  the plugin, or when Android refuses, the web page's way as before.
   An older app keeps its screens until it gets the new app.
 - **`tick()`** (`src/lib/tick.ts`): the one way for a screen to ask for it. Nothing on the website, in an app without the plugin, with
   "Remove animations" on (read at every tick), or while the app rings for a lost customer (`ringSounds()` in `lib/ring.ts`); it never
-  fails and is never waited for. No screen uses it yet.
+  fails and is never waited for. It is asked for when a walk-in gets another barber, a phone booking its time, and when a hold is complete.
+- **Eight movements, calmer than the customer app's** (`docs/scenarios.md`, PM10 to PM72). The shared parts are in `src/components/motion/`, the
+  same files for both apps: every number comes in from outside (`src/components/movements.ts` has this app's), and a Sheet or Button without
+  them is as it was. **No kirana screen has any**: salon screens ask for them by name, screens that both see ask `useStepBack()`, and the
+  bottom bar slides its line for a salon only. All of it goes through `move()`: the final state first, then the movement over it; with "Remove
+  animations" (read at each call) nothing moves. A refresh never plays one. No library was added. Not used here: the heart, the photo tilt.
+  1. **Shapes** on the first read of Today (each day), Coming up, History and the Dashboard, which cross into the content in 200 ms; data within
+     150 ms is simply there. An error comes at once. On Today nothing stands above them that wasn't there from the start: tips, the alerts line
+     and news come with the bookings. `day/lastDay.ts` keeps on the phone whether this person's day has + Walk-in and more than one barber, and how
+     tall what stood above it was, until they sign out: from the second first read on, grey keeps that room and the bookings stay in place.
+  2. **One line** (28 px) slides along the salon's bottom bar. Another tab opens at its top (its shapes are as tall as the screen before, so the
+     old scroll place would be kept); the phone's Back keeps its place, and a kirana's tabs are as they were. Back to
+     Today finds the same booking in the same place: `day/cardHeights.ts` keeps how tall the cards stood, and whether alerts are on is known at once.
+  4. **"Our work"** (`page/growing.ts`): the tile grows into its large photo, and back into its tile. While it grows no tap counts on "Remove".
+     The copy goes at once when the privacy policy is asked.
+  6. **The light tick**, above.
+  7. **The income headline and "New on Clozest"**: only changed digits roll, when the same month's (or year's) number is read again. The sentence
+     is one real text, split at `{amount}` in each language's own order.
+  8. **The screen steps back** (0.96) behind every salon sheet; over a large photo it only gets dark. A sheet with it is drawn outside the
+     page. Closed, it is gone at once (for Android's Back, taps and screen readers) and only a drawing of it leaves. While the privacy policy is
+     asked, `OutOfSight` puts it out of sight and `inert` with its screen.
+  9. **Cancelling an online booking** (`day/AppointmentSheet.tsx`): hold the red button for a second, or tap it, and the question names the customer and the
+     time. The keyboard, a screen reader and "Remove animations" always get the question. "Back" is off while it is being sent. The reason's rules, a
+     walk-in, "Take it off", No-show and Start are unchanged. Where large text would cut the button or its line off, it only ever asks.
+     `day/cancels.ts`: a cancel on its way outlives its sheet, so a second one never goes out; one that fails with the sheet closed is said
+     above the tabs (`day/CancelFailed.tsx`), with its reason kept; a failed pause the same way. When no answer came the day is read first: what it
+     says is cancelled didn't fail. All of it is its sender's alone and goes at sign-out. The message waits while Today has a customer who can't
+     find the salon.
+  10. **"Saved." on the button** (`components/useSavedTick.ts`) for saves that stay on their screen: opening hours, booking rules, a barber's name,
+     services and hours, loyalty, the own message line. A button that is only there for a change goes 1.5 s later than before, with its tick. One save at a time, from
+     the tap itself. Never on a cancel, a payment or a plan. `SavedLine`: the green line takes the button's place, seen once and said once. A
+     barber's page sends its changes one after the other (`setup/inTurn.ts`), each with the version he saw when he tapped, moved on only by his own
+     change before it: somebody else's change is never overwritten.
+- **"Can't find you" over an open sheet:** tapped, the sheet closes and that customer's card is in front with the focus. Words typed in the
+  sheet are asked about first (`useLeaveGuard`).
+- **Help:** "Why does my phone buzz?", and how the red button is held or tapped, in six languages.
+- **Build tools:** `tar` 8.2.3 and `ws` 8.23.4, for new high warnings (neither is in the app).
 
 ### Unreleased — the loyalty switch and "Booked by phone" (27 December 2026; the backend goes live first, `feat/loyalty-switch-2026-12`)
 
