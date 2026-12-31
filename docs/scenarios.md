@@ -2135,3 +2135,13 @@ App tests are in `e2e/*.spec.ts` unless they say unit. The backend's own tests a
 | NR47 | New phone booking | The owner takes bookings for fewer days meanwhile, before or after a time is picked | 400 `details.date`; 400 OUTSIDE_WINDOW | "Sat 26 Dec can't be booked any more. Today is chosen now."; the name stays | by-phone "fewer days meanwhile" (two) | OK-tested on the fake |
 | NR48 | A booking by phone | Back from another step, a second tap lands on "Take it off" | — | Nothing in its first half second | by-phone "right under the finger" | OK-tested |
 | NR49 | Messages | Every message is in the list now: about money (the owner only), the account moved, an email added; a type this app doesn't know | GET /me/notifications: `SUBSCRIPTION_…`, `PLAN_CHANGE_…` `/subscription`; `ACCOUNT_MOVED`, `EMAIL_ADDED` `url` null | Its picture; a tap opens Subscription; without a screen, Today says what it was about; unknown: the bell, its words as sent | message-news "every message is in the list" | OK-tested on the fake |
+
+## Premium movements — 2026-12-31 (in progress; native level 7)
+
+| # | Journey | Scenario | API | What happens | Tests | Verdict |
+|---|---|---|---|---|---|---|
+| PM1 | Tick (app) | A screen asks for the light tick | — | One, by Android's touch feedback; the phone's touch vibration setting decides | unit tick "one per call" | OK-tested on the fake; on a phone not |
+| PM2 | Tick | The website; an older app without the plugin; "Remove animations" on, also switched while the app is open | — | Nothing, no error | unit tick | OK-tested |
+| PM3 | Tick (app) | The plugin fails | — | The screen notices nothing | unit tick "the plugin rejects", "throws" | OK-tested |
+| PM4 | Tick (app) | Asked for while the app rings for a customer who can't find the salon; the bar closed meanwhile; a second customer during the first ring | — | No tick until the sound and the buzz have ended (2 s after the last ring began), then ticks again though the bar still stands | unit tick "while the app rings…" | OK-tested on the fake; on a phone not |
+| PM5 | Can't find your salon (app) | The buzz of the ring | — | `VIBRATE` is in the app from native level 7; before it, only the tones | CI android "The app's permissions, from the merged manifest" | OK-untested (device) |

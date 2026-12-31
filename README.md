@@ -502,7 +502,8 @@ A customer who can't find the salon taps one button in their app; it rings on th
 and stands first on Today (`cantFind` on the day; `null` in a delta means "as before"). The server decides every state and the first answer
 counts; the phone's clock only changes "is kept" to "was kept". Its message opens Today with `lost=1` (`lib/messageLinks.ts`, copied in
 `public/sw.js`): the card, or a line that it is over. While the Play Store app is open Android shows nothing, so the app rings itself (`lib/ring.ts`,
-`app/RingBar.tsx`). "Seen" goes when the card is really in sight.
+`app/RingBar.tsx`). "Seen" goes when the card is really in sight. Its buzz needs the `VIBRATE` permission (native level 7; before it, only the tones).
+While it sounds (`ringSounds()`, 2 s) the app gives no light tick (`lib/tick.ts`): a new vibration would cut the buzz off.
 
 In the Play Store app the bar on top (`app/RingBar.tsx`) shows wherever that card can't be read: another screen, another day, scrolled
 away, under a sheet. After an answer the next customer waiting is in sight with the focus, and for 0.8 s a tap on a card that has just
@@ -763,7 +764,7 @@ debug APK.
 
 **What was changed in `android/`** after `cap add`: the app id `com.clozest.partner` and name "Clozest Partner";
 `allowBackup="false"` (the session's tokens never go into a phone backup); the permissions, each asked when first
-needed: location (the salon's pin), camera (Take photo, Record), notifications; the link filter above; the
+needed: location (the salon's pin), camera (Take photo, Record), notifications; `VIBRATE`, which Android gives at install without asking (the buzz when a customer can't find the salon); the link filter above; the
 notification icon (`res/drawable/ic_stat_clozest.xml`, the logo's "C" and globe mark in one colour), colour and channel
 (`clozest`, "Clozest"); the dark theme and start screen (`res/values/`); the version and the upload key in
 `app/build.gradle`. The launcher icons and start screens come from `public/icon.svg` and `scripts/brand/` with `npm run android-icons`.
@@ -992,6 +993,16 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### Unreleased — premium movements (in progress, 31 December 2026; needs a new app build)
+
+- **Native change:** `android/native-level` 6 → 7, once for the round. `TickPlugin`: one light tick by Android's own touch feedback
+  (`performHapticFeedback`, `CONTEXT_CLICK`); the phone's touch vibration setting decides. And the `VIBRATE` permission, given at install
+  without a question: without it the web view ignored `navigator.vibrate`, so "can't find your salon" had tones but no buzz in the app.
+  An older app keeps its screens until it gets the new app.
+- **`tick()`** (`src/lib/tick.ts`): the one way for a screen to ask for it. Nothing on the website, in an app without the plugin, with
+  "Remove animations" on (read at every tick), or while the app rings for a lost customer (`ringSounds()` in `lib/ring.ts`); it never
+  fails and is never waited for. No screen uses it yet.
 
 ### Unreleased — the loyalty switch and "Booked by phone" (27 December 2026; the backend goes live first, `feat/loyalty-switch-2026-12`)
 
