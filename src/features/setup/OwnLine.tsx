@@ -5,9 +5,7 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { useServices } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { LINE_MAX, lineProblem, linesApi, messageLinesKey, useMessageLines, type MessageLines } from '../../api/whatsapp'
-import { SavedLine } from '../../components/SavedLine'
 import { Banner, Button, ErrorBanner, ErrorState, Field, Loading, Page } from '../../components/ui'
-import { useOneAtATime, useSavedTick } from '../../components/useSavedTick'
 import { useT } from '../../i18n'
 import { useLeaveGuard } from '../../lib/leaveGuard'
 import { cameFrom } from '../shop/Register'
@@ -55,9 +53,6 @@ export function OwnLinePage() {
   const base = lines.data
   const dirty = base !== undefined && typed !== null && (typed.comeBack !== (base.comeBack ?? '') || typed.birthday !== (base.birthday ?? ''))
   useLeaveGuard(dirty, t('register.unsaved'))
-  const form = JSON.stringify(typed)
-  const tick = useSavedTick(form, dirty, true)
-  const one = useOneAtATime()
 
   const back = cameFrom(location, '/setup')
   if (plan.pending) return <Page back={back} title={t('lines.title')}><Loading /></Page>
@@ -87,8 +82,7 @@ export function OwnLinePage() {
   const blocked = (['comeBack', 'birthday'] as const).some((k) => lineProblem(now[k]))
 
   async function save() {
-    if (!base || !typed || blocked || !one.start()) return
-    tick.over()
+    if (!base || !typed || blocked) return
     setBusy(true)
     setError(null)
     setSaved(false)
@@ -101,11 +95,9 @@ export function OwnLinePage() {
       qc.setQueryData<MessageLines>(messageLinesKey, next)
       setTyped({ comeBack: next.comeBack ?? '', birthday: next.birthday ?? '' })
       setSaved(true)
-      tick.show(form)
     } catch (e) {
       setError(e)
     } finally {
-      one.end()
       setBusy(false)
     }
   }
@@ -198,10 +190,10 @@ export function OwnLinePage() {
         )
       })}
       {general && <ErrorBanner message={general} />}
-      {saved && <SavedLine quiet={tick.done || dirty}>{t(removeOnly ? 'lines.taken' : 'lines.saved')}</SavedLine>}
-      {/* Comes with the first change, and goes when it has said "Saved." */}
-      {owner && !removeOnly && (dirty || tick.done) && (
-        <Button busy={busy} progress={tick.progress} missing={blocked ? `line-${lineProblem(now.comeBack) ? 'comeBack' : 'birthday'}-input` : null} onClick={() => void save()}>
+      {saved && <Banner tone="good">{t(removeOnly ? 'lines.taken' : 'lines.saved')}</Banner>}
+      {/* Comes with the first change */}
+      {owner && !removeOnly && dirty && (
+        <Button busy={busy} missing={blocked ? `line-${lineProblem(now.comeBack) ? 'comeBack' : 'birthday'}-input` : null} onClick={() => void save()}>
           {t('lines.save')}
         </Button>
       )}

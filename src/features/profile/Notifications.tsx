@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { proKeys, summariesApi } from '../../api/pro'
 import { needsHomeScreen, pushIsOn, pushSupported, turnOffPush, turnOnPush, type PushResult } from '../../api/push'
 import { noTokenError, openNotificationSettings } from '../../api/appPush'
@@ -16,17 +16,12 @@ const SUMMARY_TEXT: Record<Which, string> = { morning: 'profile.summaryMorning',
 /** "Not now" on the day board's card; the setup card's Skip sets it too (one answer, never asked twice). */
 export const DISMISSED = 'adp.pushPromptDismissed'
 
-/** As last found out: a screen that is come back to has its line from the first frame on, or Back lands that much too far down. */
-let lastOn: boolean | null = null
-export const forgetSubscribed = (): void => void (lastOn = null)
-
-/** Whether this phone gets booking notifications (null while checking, the first time). Also the setup card's step. */
+/** Whether this phone gets booking notifications (null while checking). Also the setup card's step. */
 export function useSubscribed() {
-  const [on, set] = useState(lastOn)
-  const setOn = useCallback((now: boolean) => set((lastOn = now)), [])
+  const [on, setOn] = useState<boolean | null>(null)
   useEffect(() => {
     void pushIsOn().then(setOn)
-  }, [setOn])
+  }, [])
   return [on, setOn] as const
 }
 

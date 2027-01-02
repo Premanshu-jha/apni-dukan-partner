@@ -4,7 +4,6 @@ import type { PhoneTimes } from '../../api/types'
 import { Banner, Button, Chip, ErrorState, Loading } from '../../components/ui'
 import { useT } from '../../i18n'
 import { addDays, dayLabel, timeIst } from '../../lib/ist'
-import { tick } from '../../lib/tick'
 import { byPart, startsOf, type PhoneWho } from './phoneTimes'
 
 /** The time that isn't free any more (somebody booked it, or it passed), and with whom it was. */
@@ -135,10 +134,7 @@ export function PhonePick({
                     type="button"
                     aria-pressed={false}
                     disabled={held}
-                    onClick={() => {
-                      onStart(s)
-                      tick()
-                    }}
+                    onClick={() => onStart(s)}
                     className="min-h-12 rounded-xl border border-edge bg-surface px-1 text-sm text-ink transition hover:bg-raised disabled:opacity-40"
                   >
                     {timeIst(s)}

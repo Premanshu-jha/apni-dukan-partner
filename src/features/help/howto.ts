@@ -94,7 +94,6 @@ export const HOWTOS: readonly HowTo[] = [
   { id: 'doneEarly', group: 'day', roles: ALL, to: '/salon/day',
     words: { today: TAB_TODAY, doneEarly: 'day.doneEarly', noShow: 'day.markNoShow' } },
   { id: 'notMissed', find: 'strike no-show', group: 'day', roles: ALL, to: '/salon/day', words: { today: TAB_TODAY, coming: 'lost.comingOut' } },
-  { id: 'whyBuzz', group: 'day', roles: ALL, to: '/salon/day', words: { coming: 'lost.comingOut' } },
   { id: 'reassign', find: 'barber barbers', group: 'day', roles: OWNER_HELPER, to: '/salon/day',
     words: { today: TAB_TODAY, give: 'day.giveToAnother', cancel: 'day.cancelBooking' } },
   { id: 'pause', group: 'day', roles: OWNER_HELPER, to: '/salon/day',

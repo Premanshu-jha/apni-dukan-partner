@@ -7,7 +7,6 @@ import { refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
-import { STEP_BACK } from '../../components/movements'
 import { Button, Chevron, Note, Pair, Sheet, TextArea, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { rupees } from '../../lib/money'
@@ -200,7 +199,7 @@ function HowSheet({ view, onClose, onWrong }: { view: PriceGroupView; onClose: (
   const shop = useShop()
   const { groups, at } = middleOf(view.counted)
   return (
-    <Sheet stepBack={STEP_BACK} open title={t('group.howTitle')} onClose={onClose} help={false}>
+    <Sheet open title={t('group.howTitle')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
         <ul className="flex flex-col divide-y divide-line">
           {view.counted.map((s) => (
@@ -278,7 +277,7 @@ function WrongSheet({ prices, onClose }: { prices: string | null; onClose: () =>
     </button>
   )
   return writing ? (
-    <Sheet stepBack={STEP_BACK} key="write" open title={t('group.groupWrong')} onClose={() => !busy && onClose()} help={false} busy={busy}>
+    <Sheet key="write" open title={t('group.groupWrong')} onClose={() => !busy && onClose()} help={false} busy={busy}>
       <div className="flex flex-col gap-3">
         <TextArea id="tell-why" label={t('group.tellWhy')} maxLength={500} value={words} onChange={(e) => setWords(e.target.value)} />
         {error && (
@@ -293,7 +292,7 @@ function WrongSheet({ prices, onClose }: { prices: string | null; onClose: () =>
       </div>
     </Sheet>
   ) : (
-    <Sheet stepBack={STEP_BACK} key="what" open title={t('group.whatWrong')} onClose={onClose} help={false}>
+    <Sheet key="what" open title={t('group.whatWrong')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
         {choice(t('group.typedWrong'), prices ? t('group.typedWrongSub') : null, () => {
           onClose()

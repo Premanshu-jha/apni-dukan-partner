@@ -43,7 +43,6 @@ test('the owner sets the opening hours; barbers working outside are named and th
   await page.goto('/setup/hours')
   await page.getByRole('button', { name: 'Save hours' }).click()
   await expect(page.getByText('Saved.')).toBeVisible()
-  await expect(page.locator('[data-tick] svg')).toHaveCount(0)   // the button is itself again: a tap on its fresh tick counts for nothing
   api.hours = api.hours.slice(0, 2)   // changed on another phone meanwhile
   await page.getByRole('button', { name: 'Save hours' }).click()
   await expect(page.getByText('Someone changed the hours meanwhile')).toBeVisible()

@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router'
 import { LineIcon } from '../../components/LineIcon'
-import { STEP_BACK } from '../../components/movements'
 import { Button, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 
@@ -12,7 +11,7 @@ export function BridalTrialSheet({ onClose }: { onClose: () => void }) {
   const t = useT()
   const navigate = useNavigate()
   return (
-    <Sheet stepBack={STEP_BACK} open title={t('service.bridalTrial')} onClose={onClose} help={false}>
+    <Sheet open title={t('service.bridalTrial')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
         <p className="leading-snug">{t('group.trialTip')}</p>
         <Button onClick={() => navigate('/salon/time-off')}>

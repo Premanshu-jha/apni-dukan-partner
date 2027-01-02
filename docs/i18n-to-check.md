@@ -216,18 +216,3 @@ In by script from Lakshmi's files, read by her, Pooja's questions answered; **Pr
 ## Hear once from a native speaker
 
 The poster's three lines (`share.posterScanLook`, `share.notPayment`, `share.posterBook`), read from a wall; the names of the price groups; Google's button names in `google.*` on a phone set to each language.
-
-From the hold-to-cancel words (31 December 2026, `day.cancelHoldHint`, `day.cancelAsk`, `day.cancelYes`, all five languages):
-
-- Telugu, Tamil, Kannada: `day.cancelAsk` has the time in brackets so that it works with any name: natural, or would a shopkeeper put the time first? And is the plain "now" a promise about this moment?
-- Kannada: `day.cancelHoldHint` ಒತ್ತಿ is both "press" and "having pressed": are the two steps clear?
-- Marathi: `day.cancelHoldHint` नक्की करा can also mean "decide".
-- Hindi: hold (दबाकर रखें) and tap (दबाएँ) share one verb: is the difference caught at a glance?
-
-From the Help texts (1 January 2027, `howto.whyBuzzQ`, `howto.whyBuzzA`, `howto.reassignA`; Lakshmi's final words):
-
-- All five: "vibrate" is the English loanword in each script: the usual spelling?
-- Hindi: "आम नोटिफ़िकेशन" for an ordinary notification, and "वाइब्रेट होता है" rather than "करता है"?
-- Telugu: "కనిపించడం లేదు" (can't see) for can't find: clear here? Tamil: "வழக்கமான" for a normal notification?
-- Kannada: "ಮಾಮೂಲಿ": friendly, or too casual? In `reassignA`, are press and confirm clearly two steps?
-- Marathi: "नक्की करा" in `reassignA` can also mean "decide".

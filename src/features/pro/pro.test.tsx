@@ -128,9 +128,7 @@ describe('Loyalty', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Saved. Every 8th visit is 30% off.')).toBeInTheDocument()
     expect(state.calls.find((c) => c.method === 'PUT')?.body).toEqual({ every: 8, percent: 30 })
-    // The button says "Saved." for a moment, and goes
-    expect(screen.getByRole('button', { name: 'Save' }).querySelector('[data-ch="Saved."]')).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).toBeNull(), { timeout: 3000 })
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
   })
 
   it('a rule saved on another phone comes in while nothing is typed; what the owner typed is kept', async () => {
