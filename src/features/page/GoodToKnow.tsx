@@ -8,7 +8,6 @@ import type { Staff } from '../../api/types'
 import { ContactUs } from '../../components/ContactUs'
 import { Face } from '../../components/Face'
 import { LineIcon } from '../../components/LineIcon'
-import { STEP_BACK } from '../../components/movements'
 import { Button, ErrorState, Loading, Note, Page, Sheet, TextArea, TextButton } from '../../components/ui'
 import { useT } from '../../i18n'
 import { HUB, NotSaved, Tick, usePart } from './parts'
@@ -196,7 +195,7 @@ function WhoSheet({ start, known, onClose, onDone }: { start: string[]; known: s
   const fresh = picked.some((id) => !known.includes(id))
   if (staff.data && people.length === 0) {
     return (
-      <Sheet stepBack={STEP_BACK} open title={t('page.staffFirst')} onClose={onClose} help={false}>
+      <Sheet open title={t('page.staffFirst')} onClose={onClose} help={false}>
         <div className="flex flex-col gap-3">
           <Button onClick={() => navigate('/setup/staff', { state: { from: `${HUB}/good-to-know` } })}>
             <LineIcon name="plus" />
@@ -210,7 +209,7 @@ function WhoSheet({ start, known, onClose, onDone }: { start: string[]; known: s
     )
   }
   return (
-    <Sheet stepBack={STEP_BACK} open title={t('page.who')} onClose={onClose} help={false}>
+    <Sheet open title={t('page.who')} onClose={onClose} help={false}>
       <p className="-mt-3 mb-4 text-sm text-muted">{t('page.womenStaff')}</p>
       <div className="flex flex-col gap-3">
         {!staff.data ? (
@@ -332,7 +331,7 @@ export function WriteToTeam({ about, why, send, onClose }: { about: string; why:
     }
   }
   return (
-    <Sheet stepBack={STEP_BACK} open title={t('page.reply')} onClose={() => !busy && onClose()} help={false} busy={busy}>
+    <Sheet open title={t('page.reply')} onClose={() => !busy && onClose()} help={false} busy={busy}>
       <p className="-mt-3 mb-4 text-sm leading-snug text-muted">{why}</p>
       <div className="flex flex-col gap-3">
         <TextArea id="to-team" label={t('page.yourAnswer')} maxLength={500} value={words} onChange={(e) => setWords(e.target.value)} />

@@ -8,7 +8,6 @@ import { useShop } from '../../api/shop'
 import type { ServiceItem } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
 import { photoFormatText } from '../../components/PhotoPicker'
-import { DIM_ONLY, STEP_BACK } from '../../components/movements'
 import { Button, ErrorState, Loading, Note, Page, Pair, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
@@ -17,8 +16,6 @@ import { goBack } from '../../lib/nav'
 import { useFocusNext } from '../../lib/focus'
 import { useOnline } from '../../lib/useOnline'
 import { useSaidOnce, WriteToTeam } from './GoodToKnow'
-import { readyPhoto } from '../../components/motion/PhotoGrow'
-import { growFrom, useGrownPhoto, useReturningPhoto } from './growing'
 import { HUB, Lead, NotSaved, ServiceTiles, Tick } from './parts'
 import { backAgain, forgetTrouble, rememberTrouble } from './workTrouble'
 import { useWorkBatch, useWorkDraft, useWorkJobs, workDraft, workOutbox, type WorkJob } from './workOutbox'
@@ -95,7 +92,7 @@ function useSteps() {
 }
 
 /** A photo on her page: square, its service on it, and what is happening to it. */
-function Tile({ id, url, service, mark, dim = false, label, onTap }: { id?: string; url: string; service: string; mark?: ReactNode; dim?: boolean; label: string; onTap?: (tile: HTMLElement) => void }) {
+function Tile({ id, url, service, mark, dim = false, label, onTap }: { id?: string; url: string; service: string; mark?: ReactNode; dim?: boolean; label: string; onTap?: () => void }) {
   const inner = (
     <>
       <img src={url} alt="" className={`h-full w-full object-cover ${dim ? 'opacity-55' : ''}`} />
@@ -105,7 +102,7 @@ function Tile({ id, url, service, mark, dim = false, label, onTap }: { id?: stri
   )
   const look = 'relative block aspect-square w-full overflow-hidden rounded-xl border'
   return onTap ? (
-    <button id={id} type="button" aria-label={label} onPointerDown={(e) => readyPhoto(e.currentTarget.querySelector('img'))} onClick={(e) => onTap(e.currentTarget)} className={`${look} border-edge`}>
+    <button id={id} type="button" aria-label={label} onClick={onTap} className={`${look} border-edge`}>
       {inner}
     </button>
   ) : (
@@ -146,7 +143,6 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
   const trouble = work.photos.filter((p) => p.state === 'HIDDEN' || p.state === 'REFUSED')
   const fine = work.photos.filter((p) => p.state === 'ON' || p.state === 'CHECKING')
   const first = firstOn(work)
-  useReturningPhoto()
 
   async function picked(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])]
@@ -292,10 +288,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
                     )
                   }
                   label={mark ? `${name(p.serviceId)}. ${mark}` : name(p.serviceId)}
-                  onTap={(tile) => {
-                    growFrom(tile, p.id)
-                    steps.go(`photo=${encodeURIComponent(p.id)}`)
-                  }}
+                  onTap={() => steps.go(`photo=${encodeURIComponent(p.id)}`)}
                 />
               </li>
             )
@@ -305,7 +298,7 @@ function WorkList({ work, services, active, noKids, stale }: { work: WorkPhotos;
       <input ref={gallery} type="file" accept="image/*" multiple className="hidden" aria-label={t('work.choose')} tabIndex={-1} onChange={(e) => void picked(e)} />
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('work.take')} tabIndex={-1} onChange={(e) => void picked(e)} />
       {adding && (
-        <Sheet stepBack={STEP_BACK} open title={t('work.add')} onClose={() => setAdding(false)} help={false}>
+        <Sheet open title={t('work.add')} onClose={() => setAdding(false)} help={false}>
           <p className="-mt-3 mb-4 text-sm leading-snug text-muted">{t('work.tip')}</p>
           <div className="flex flex-col gap-3">
             {(
@@ -452,7 +445,7 @@ function Ready({ services }: { services: ServiceItem[] }) {
         {t('work.tick')}
       </Tick>
       {one && (
-        <Sheet stepBack={STEP_BACK} open title={name(one.serviceId)} onClose={() => setOpen(null)} help={false}>
+        <Sheet open title={name(one.serviceId)} onClose={() => setOpen(null)} help={false}>
           <div className="flex flex-col gap-3">
             <img src={one.url} alt="" className="h-44 w-full rounded-2xl object-cover object-[50%_35%]" />
             <Button
@@ -521,34 +514,19 @@ function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto
   const [sheet, setSheet] = useState<'service' | 'remove' | null>(null)
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => close.current?.focus(), [])
-  const page = useRef<HTMLDivElement>(null)
-  const { tooSoon } = useGrownPhoto(p.id, page)
-  const early = useRef(false)
   const name = serviceName(services.find((s) => s.id === p.serviceId)?.name ?? '')
   return (
-    <div ref={page} className="flex min-h-dvh flex-col bg-scrim">
+    <div className="flex min-h-dvh flex-col bg-scrim">
       <header className="flex min-h-14 items-center px-2">
         <button ref={close} type="button" aria-label={t('common.close')} onClick={steps.back} className="flex h-12 w-12 items-center justify-center rounded-full">
           <LineIcon name="x" size={26} />
         </button>
         <h1 className="min-w-0 flex-1 text-lg font-semibold break-words">{name}</h1>
       </header>
-      <div data-large className="relative min-h-60 w-full flex-1">
+      <div className="relative min-h-60 w-full flex-1">
         <img src={p.url!} alt={name} className="absolute inset-0 h-full w-full object-contain" />
       </div>
-      <div
-        className="flex flex-col gap-2.5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
-        // While the photo grows: the second tap of a double tap on its tile must not land on "Remove"
-        onPointerDownCapture={() => {
-          early.current = tooSoon()
-        }}
-        onClickCapture={(e) => {
-          if (e.detail === 0 || !(early.current || tooSoon())) return
-          early.current = false
-          e.preventDefault()
-          e.stopPropagation()
-        }}
-      >
+      <div className="flex flex-col gap-2.5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <NotSaved failure={call.error} />
         <Pair>
           {!first && (
@@ -566,7 +544,7 @@ function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto
         </Button>
       </div>
       {sheet === 'service' && (
-        <Sheet stepBack={DIM_ONLY} open title={t('work.which')} onClose={() => setSheet(null)} help={false}>
+        <Sheet open title={t('work.which')} onClose={() => setSheet(null)} help={false}>
           <NotSaved failure={call.error} />
           <ServiceTiles
             list={active}
@@ -580,15 +558,15 @@ function Large({ photo: p, services, active, noKids, first }: { photo: WorkPhoto
           {noKids && <NoKids name={noKids} />}
         </Sheet>
       )}
-      {sheet === 'remove' && <RemoveSheet overPhoto busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) steps.back() }} />}
+      {sheet === 'remove' && <RemoveSheet busy={call.busy === 'remove'} failure={call.error} onClose={() => setSheet(null)} onRemove={async () => { if (await call.run('remove', () => workApi.remove(p.id))) steps.back() }} />}
     </div>
   )
 }
 
-function RemoveSheet({ busy, failure, overPhoto = false, onClose, onRemove }: { busy: boolean; overPhoto?: boolean; failure: { offline: boolean; text: string } | null; onClose: () => void; onRemove: () => void }) {
+function RemoveSheet({ busy, failure, onClose, onRemove }: { busy: boolean; failure: { offline: boolean; text: string } | null; onClose: () => void; onRemove: () => void }) {
   const t = useT()
   return (
-    <Sheet stepBack={overPhoto ? DIM_ONLY : STEP_BACK} open title={t('work.removeAsk')} onClose={() => !busy && onClose()} help={false} busy={busy}>
+    <Sheet open title={t('work.removeAsk')} onClose={() => !busy && onClose()} help={false} busy={busy}>
       <div className="flex flex-col gap-3">
         <NotSaved failure={failure} />
         <Button variant="danger" className="font-semibold" busy={busy} keepFocus onClick={onRemove}>

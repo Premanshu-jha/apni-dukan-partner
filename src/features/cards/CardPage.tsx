@@ -5,7 +5,6 @@ import { cardsApi, cardsKey, useSalonCards, type CardKind, type OwnerCard, type 
 import { messageOf } from '../../api/errors'
 import { usePause } from '../../api/salon'
 import { useShop } from '../../api/shop'
-import { STEP_BACK } from '../../components/movements'
 import { Button, ErrorBanner, Page, Pill, Sheet } from '../../components/ui'
 import { useLanguage, useT } from '../../i18n'
 import { dateTimeIst } from '../../lib/ist'
@@ -154,7 +153,7 @@ function StopSheet({ kind, open, onClose }: { kind: CardKind; open: boolean; onC
     }
   }
   return (
-    <Sheet stepBack={STEP_BACK} open={open} title={t(birthday ? 'cards.stopTitleBirthday' : 'cards.stopTitle')} onClose={onClose} busy={busy}>
+    <Sheet open={open} title={t(birthday ? 'cards.stopTitleBirthday' : 'cards.stopTitle')} onClose={onClose} busy={busy}>
       <div className="flex flex-col gap-3">
         <p>{t(birthday ? 'cards.stopBodyBirthday' : 'cards.stopBody')}</p>
         {error !== null && <ErrorBanner message={messageOf(error)} />}

@@ -7,7 +7,6 @@ import { isApiError, messageOf } from '../../api/errors'
 import { shopApi, shopKeys, useIncomingHandovers, useMyShop } from '../../api/shop'
 import type { IncomingHandover, Shop } from '../../api/types'
 import { Banner, Button, Card, EmptyState, ErrorState, Loading, Page, Sheet } from '../../components/ui'
-import { useStepBack } from '../../components/useStepBack'
 import { useT } from '../../i18n'
 import { dateTimeIst } from '../../lib/ist'
 import { useSession } from '../../store/session'
@@ -44,7 +43,6 @@ export function HandoverOffers({ page = false, quiet = false }: { page?: boolean
 
 function Offer({ offer, onNote, quiet }: { offer: IncomingHandover; onNote: (text: string | null) => void; quiet: boolean }) {
   const t = useT()
-  const stepBack = useStepBack()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const mine = useMyShop().data ?? null
@@ -143,7 +141,7 @@ function Offer({ offer, onNote, quiet }: { offer: IncomingHandover; onNote: (tex
           {t('shop.decline')}
         </Button>
       </div>
-      <Sheet stepBack={stepBack} open={asking} title={t('shop.offerBecomeOwnerTitle', { shopName: offer.shopName })} onClose={() => (busy ? undefined : setAsking(false))}>
+      <Sheet open={asking} title={t('shop.offerBecomeOwnerTitle', { shopName: offer.shopName })} onClose={() => (busy ? undefined : setAsking(false))}>
         <div className="flex flex-col gap-3">
           <p className="text-muted">
             {t(sameShop ? 'shop.offerBecomeOwnerBodySameShop' : 'shop.offerBecomeOwnerBody', { ownerName: offer.ownerName })}

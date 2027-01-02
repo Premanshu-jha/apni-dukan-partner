@@ -95,7 +95,6 @@ test('give a booking to another barber, and cancel one with a reason the custome
   api.approvedSalon()
   api.addBooking({ startsAt: minutesFromNow(20), serviceIds: ['v1'] })
   api.addBooking({ startsAt: minutesFromNow(25), customerName: 'Arjun' })
-  api.addBooking({ startsAt: minutesFromNow(90), customerName: 'Meena' })
   await page.goto('/salon/day')
 
   await page.getByText('Riya Sharma').click()
@@ -115,28 +114,11 @@ test('give a booking to another barber, and cancel one with a reason the custome
   const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel booking' })
   await expect(cancel).toBeDisabled()
   await page.getByLabel('Reason (sent to the customer)').fill('Our staff member is unwell today')
-  const cancels = () => api.calls.filter((c) => c.path.endsWith('/cancel'))
-  // A tap, or two, only asks: whose booking, and when
   await cancel.dblclick()
-  await expect(page.getByText(/^Cancel Arjun's booking, .* They are told now, with your reason\.$/)).toBeVisible()
-  expect(cancels()).toHaveLength(0)
-  await page.getByRole('button', { name: 'Yes, cancel booking' }).dblclick()
   await expect(page.getByText('Cancelled. The customer has been told.')).toBeVisible()
-  expect(cancels()).toHaveLength(1)
-  expect(cancels()[0].body).toEqual({ reason: 'Our staff member is unwell today' })
-  await page.getByRole('button', { name: 'Close' }).click()
-
-  // Held for a second: cancelled, with no question
-  await page.getByText('Meena').click()
-  await page.getByRole('button', { name: 'Cancel booking' }).click()
-  await page.getByLabel('Reason (sent to the customer)').fill('Power cut')
-  await expect(cancel).toBeEnabled()
-  await cancel.hover()
-  await page.mouse.down()
-  await expect(page.getByText('Cancelled. The customer has been told.')).toBeVisible()
-  await page.mouse.up()
-  await expect(page.getByRole('button', { name: 'Yes, cancel booking' })).toHaveCount(0)
-  expect(cancels().map((c) => c.body)).toEqual([{ reason: 'Our staff member is unwell today' }, { reason: 'Power cut' }])
+  const cancels = api.calls.filter((c) => c.path.endsWith('/cancel'))
+  expect(cancels).toHaveLength(1)
+  expect(cancels[0].body).toEqual({ reason: 'Our staff member is unwell today' })
 })
 
 test('the customer cancelled while the sheet was open: the refusal is shown and the day reloads', async ({ page, context, api }) => {

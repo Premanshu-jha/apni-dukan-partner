@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { explain, isApiError } from '../../api/errors'
 import { dayApi, useStaff, refreshSalonWork } from '../../api/salon'
@@ -7,28 +7,22 @@ import { useShop } from '../../api/shop'
 import { useSubscription } from '../../api/subscription'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { CodeInput } from '../../components/CodeInput'
-import { HoldButton } from '../../components/motion/HoldButton'
-import { useStill } from '../../components/motion/move'
-import { HOLD, STEP_BACK } from '../../components/movements'
-import { Banner, Button, buttonLook, Chip, SaysLoading, Sheet, TextArea } from '../../components/ui'
+import { Banner, Button, Chip, Sheet, TextArea } from '../../components/ui'
 import { dateOfIst, dateTimeIst, timeIst, todayIst } from '../../lib/ist'
 import { PriceLine } from './PriceLine'
 import { formatPhone } from '../../lib/phone'
 import { can } from '../../lib/roles'
 import { t, useT } from '../../i18n'
-import { tick } from '../../lib/tick'
-import { useLeaveGuard } from '../../lib/leaveGuard'
 import { useNow } from '../../lib/useNow'
 import { AskedHere } from '../help/HowTo'
 import { helpHref } from '../help/links'
 import { HelpIcon } from '../help/HelpButton'
 import { SheetContext } from '../../components/sheetState'
-import { cancelFailed, cancelGoing, forgetFailed, lookAtCancel, sendCancel, type CancelStep } from './cancels'
 import type { WalkInFrom } from './walkInFrom'
 import { GiveChosenWoman, type Giving } from './GiveChosenWoman'
 import { askedHere, cameLate, kindText, servicesText, statusText, statusTextOr, TAKEN_OFF, totalPaise, whoText } from './status'
 
-type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'cancelAsk' | 'removeBlock'
+type Mode = 'menu' | 'start' | 'finish' | 'noShow' | 'reassign' | 'cancel' | 'removeBlock'
 
 /** The backend's late allowance (SalonDayService.LATE_ALLOWANCE), used only if an answer has no noShowFrom. */
 const LATE_ALLOWANCE_MS = 10 * 60_000
@@ -71,31 +65,22 @@ export function AppointmentSheet({
   const navigate = useNavigate()
   const shop = useShop()
   const rights = can(shop.myRole)
-  // Closed while a cancel of it was being sent, and opened again: it still is. Or it failed meanwhile: there again, with its reason
-  const [before] = useState(() => ({ going: cancelGoing(a.id), failed: a.status === 'CANCELLED_BY_SALON' ? null : cancelFailed(a.id) }))
-  const was = before.going ?? before.failed
-  const [mode, setMode] = useState<Mode>(was && (before.going || a.status === 'CONFIRMED' || a.status === 'IN_SERVICE') ? was.step : 'menu')
+  const [mode, setMode] = useState<Mode>('menu')
   const [code, setCode] = useState('')
-  const [reason, setReason] = useState(was && was.step !== 'menu' ? was.reason : '')
+  const [reason, setReason] = useState('')
   const [target, setTarget] = useState<string | null>(null)
   /** The customer chose a woman: who it is being given to, and whether they have to be asked. null: the list */
   const [giving, setGiving] = useState<Giving | null>(null)
   const [chose, setChose] = useState(false)
-  const [busy, setBusy] = useState(before.going !== null)
-  const [error, setError] = useState<string | null>(() => (before.failed && !before.going ? sheetError(before.failed.error) : null))
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
-  /** Just cancelled here: what it says has the focus, as the button that was tapped is gone */
-  const [cancelled, setCancelled] = useState(false)
 
-  // From the tap itself, not from when it is drawn as busy: a second tap can come before that
-  const sending = useRef(before.going !== null)
-  async function run(action: () => Promise<unknown>, message: string, joins = false) {
-    if (!joins && (busy || sending.current)) return
-    sending.current = true
+  async function run(action: () => Promise<unknown>, message: string) {
+    if (busy) return
     setBusy(true)
     setError(null)
     setDone(null)
-    setCancelled(false)
     try {
       await action()
       setDone(message)
@@ -104,7 +89,6 @@ export function AppointmentSheet({
       setError(sheetError(e))
       if (isApiError(e, 'WRONG_START_CODE') || isApiError(e, 'START_CODE_LOCKED') || isApiError(e, 'VALIDATION_FAILED')) setCode('')
     } finally {
-      sending.current = false
       setBusy(false)
       // Whatever happened, show the day as the backend has it now.
       refreshSalonWork(qc)
@@ -183,55 +167,11 @@ export function AppointmentSheet({
     if (stepBefore.current === at) return
     stepBefore.current = at
     const step = body.current
-    const first = step?.querySelector<HTMLElement>('[data-first]') ?? step?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]')
-    first?.focus()
-    // Not all of it fits (large text): from the question's first line, where the name is, so that its answers are in sight with it
-    if (first?.id === 'cancel-ask' && step!.scrollHeight > step!.clientHeight) first.scrollIntoView?.({ block: 'start' })
+    ;(step?.querySelector<HTMLElement>('[data-first]') ?? step?.querySelector<HTMLElement>('input, textarea, button:not([disabled]), a[href]'))?.focus()
   }, [at])
-  // The keyboard takes half the screen: once the reason will do, the red button is in sight over it
-  const redOne = useRef<HTMLDivElement>(null)
-  const canSend = mode === 'cancel' && reason.trim().length >= 2
-  useEffect(() => {
-    if (!canSend) return
-    const show = () => redOne.current?.querySelector('button')?.scrollIntoView?.({ block: 'nearest' })
-    show()
-    window.addEventListener('resize', show)
-    return () => window.removeEventListener('resize', show)
-  }, [canSend])
-  const doneLine = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (cancelled && done) doneLine.current?.focus()
-  }, [cancelled, done])
 
   const total = totalPaise(a)
   const booking = a.kind === 'BOOKING'
-  const cancelAs = (step: CancelStep, why: string, going?: Promise<unknown>) =>
-    run(
-      async () => {
-        await (going ?? sendCancel(a, why, step))
-        setCancelled(true)
-      },
-      step === 'menu' ? t('day.doneTakenOff') : booking ? t('day.doneCancelledBooking') : t('day.doneCancelled'),
-      going !== undefined,
-    )
-  const cancelIt = () => void cancelAs(mode === 'cancelAsk' ? 'cancelAsk' : 'cancel', reason.trim())
-  // One from before this sheet: what becomes of it is said here. Its own answer, so none is sent again even if it ended a moment ago
-  const join = useRef(() => {
-    forgetFailed(a.id)
-    if (before.going) void cancelAs(before.going.step, before.going.reason, before.going.answer)
-  })
-  useEffect(() => {
-    const away = lookAtCancel(a.id)
-    join.current()
-    return away
-  }, [a.id])
-  // Something typed here: "can't find you", tapped over it, asks first, and yes closes it. On its way it is lost to nobody
-  const typed = !busy && (((mode === 'cancel' || mode === 'cancelAsk') && reason.trim() !== '') || (mode === 'start' && code !== ''))
-  const close = useRef(onClose)
-  useEffect(() => {
-    close.current = onClose
-  }, [onClose])
-  useLeaveGuard(typed, t('help.leaveUnsaved'), useCallback(() => close.current(), []))
   const trial = useSubscription().data?.state === 'TRIAL'
   const block = a.kind === 'BLOCK'
   const confirmed = a.status === 'CONFIRMED'
@@ -240,7 +180,7 @@ export function AppointmentSheet({
   const given = woman && mode === 'reassign' && giving !== null && !busy && a.staffId === giving.to.staffId
   const givingNow = woman && mode === 'reassign' && !given && !readOnly
   // One tap of these can't be taken back, or tells the customer, and their button comes where the one before was
-  const acts = mode === 'menu' && a.byPhone && confirmed ? 'menu' : mode === 'finish' || mode === 'noShow' || mode === 'cancelAsk' || mode === 'removeBlock' ? mode : givingNow && giving && !giving.ask ? `give ${giving.to.staffId}` : undefined
+  const acts = mode === 'menu' && a.byPhone && confirmed ? 'menu' : mode === 'finish' || mode === 'noShow' || mode === 'removeBlock' ? mode : givingNow && giving && !giving.ask ? `give ${giving.to.staffId}` : undefined
   // Ticks, so "No-show from 4:45 PM" turns on by itself while the sheet is open.
   const now = useNow(15_000)
   const noShowOpen = a.noShowFrom ? now >= new Date(a.noShowFrom).getTime() : false
@@ -313,7 +253,7 @@ export function AppointmentSheet({
     </SheetButton>
   )
   return (
-    <Sheet stepBack={STEP_BACK}
+    <Sheet
       open
       busy={busy}
       step={acts}
@@ -355,15 +295,11 @@ export function AppointmentSheet({
         </div>
 
         {gone && <Banner tone="warn">{t('day.sheetGone')}</Banner>}
-        {given ? <Banner tone="good">{t('lost.givenTold', { name: giving.to.name, customer: whoText(a) })}</Banner> : done && (
-          <div ref={doneLine} tabIndex={-1} className="rounded-xl outline-none">
-            <Banner tone="good">{done}</Banner>
-          </div>
-        )}
+        {given ? <Banner tone="good">{t('lost.givenTold', { name: giving.to.name, customer: whoText(a) })}</Banner> : done && <Banner tone="good">{done}</Banner>}
         {error && !given && <Banner tone="bad">{error}</Banner>}
 
         {readOnly ? null : mode === 'menu' || given ? (
-          <div key="menu" className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {confirmed && !block && mine && startOpen && (
               <Button onClick={() => (booking ? setMode('start') : run(() => dayApi.start(a.id, {}), t('day.doneStarted')))} busy={busy && !booking}>
                 {t('day.start')}
@@ -404,7 +340,7 @@ export function AppointmentSheet({
               <p className="text-sm text-muted">{t('day.inChairTooLong', { minutes: MISTAKE_MINUTES })}</p>
             )}
             {canTakeOff && (
-              <Button variant="danger" busy={busy} onClick={() => void cancelAs('menu', TAKEN_OFF)}>
+              <Button variant="danger" busy={busy} onClick={() => run(() => dayApi.cancel(a.id, TAKEN_OFF), t('day.doneTakenOff'))}>
                 {t('day.takeOff')}
               </Button>
             )}
@@ -435,7 +371,7 @@ export function AppointmentSheet({
             {booking && trial && <AskedHere ids={['whoPaysMe']} />}
           </div>
         ) : mode === 'start' ? (
-          <div key={mode} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <CodeInput id="start-code" label={t('day.startCodeLabel')} length={4} value={code} onChange={setCode} />
             <p className="text-sm text-muted">{t('day.startCodeHint')}</p>
             {!startOpen && <Banner tone="warn">{now < startFrom ? t('day.startClosedOpensAt', { time: timeIst(new Date(startFrom).toISOString()) }) : t('day.startClosedHoldOver', { time: timeIst(new Date(heldUntil).toISOString()) })}</Banner>}
@@ -456,7 +392,6 @@ export function AppointmentSheet({
           </div>
         ) : mode === 'finish' ? (
           <Confirm
-            key={mode}
             text={t('day.confirmFinish')}
             action={t('day.doneEarly')}
             busy={busy}
@@ -465,7 +400,6 @@ export function AppointmentSheet({
           />
         ) : mode === 'noShow' ? (
           <Confirm
-            key={mode}
             text={
               booking
                 ? t(unanswered ? 'lost.noShowFree' : 'day.confirmNoShowBooking')
@@ -491,7 +425,7 @@ export function AppointmentSheet({
             onCancel={canCancel ? () => setMode('cancel') : undefined}
           />
         ) : mode === 'reassign' ? (
-          <div key={mode} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             {/* Giving away the barber the customer asked for: we tell the customer, who can keep, move or cancel (2.14) */}
             {askedHere(a) && (
               <p className="rounded-2xl border border-l-4 border-accent/45 border-l-accent bg-bg p-3 text-sm break-words">
@@ -518,58 +452,30 @@ export function AppointmentSheet({
             </Button>
           </div>
         ) : mode === 'cancel' ? (
-          <div key={mode} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <TextArea
               id="cancel-reason"
               label={booking ? t('day.cancelReasonSent') : t('day.cancelReason')}
               value={reason}
-              // Room for the button and its line under it on a small phone
-              rows={booking ? 2 : 3}
               maxLength={200}
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('day.cancelReasonExample')}
               hint={`${reason.trim().length}/200`}
             />
-            <div ref={redOne} className="flex flex-col">
-              {booking ? (
-                <CancelBooking
-                  // What he acts on: when it changes during a hold, the hold stops
-                  words={[a.id, a.status, a.startsAt, a.staffId, whoText(a), reason].join()}
-                  busy={busy}
-                  off={reason.trim().length < 2}
-                  onHeld={() => {
-                    tick()
-                    cancelIt()
-                  }}
-                  onAsk={() => setMode('cancelAsk')}
-                />
-              ) : (
-                <Button variant="danger" busy={busy} disabled={reason.trim().length < 2} onClick={cancelIt}>
-                  {t('day.cancelWalkIn')}
-                </Button>
-              )}
-            </div>
-            {/* Not while it is being sent: going back would look as if the booking was kept, and then it is cancelled */}
-            <Button variant="ghost" disabled={busy && booking} onClick={() => setMode('menu')}>
-              {t('common.back')}
+            <Button
+              variant="danger"
+              busy={busy}
+              disabled={reason.trim().length < 2}
+              onClick={() => run(() => dayApi.cancel(a.id, reason.trim()), booking ? t('day.doneCancelledBooking') : t('day.doneCancelled'))}
+            >
+              {booking ? t('day.cancelBooking') : t('day.cancelWalkIn')}
             </Button>
-          </div>
-        ) : mode === 'cancelAsk' ? (
-          // Whose booking, and what they are told. Enter held down goes on "clicking": not on this answer
-          <div key={mode} className="flex flex-col gap-3" onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>
-            {/* Read first, and in sight however large the text is: the last thing that catches the wrong customer */}
-            <p id="cancel-ask" tabIndex={-1} data-first className="text-lg leading-snug font-semibold break-words outline-none">{t('day.cancelAsk', { customer: whoText(a), time: timeIst(a.startsAt) })}</p>
-            <p className="text-sm text-muted break-words">{t('day.cancelReasonShown', { reason: reason.trim() })}</p>
-            <Button variant="danger" busy={busy} aria-describedby="cancel-ask" onClick={cancelIt}>
-              {t('day.cancelYes')}
-            </Button>
-            <Button variant="ghost" disabled={busy} onClick={() => setMode('cancel')}>
+            <Button variant="ghost" onClick={() => setMode('menu')}>
               {t('common.back')}
             </Button>
           </div>
         ) : (
           <Confirm
-            key={mode}
             text={t('day.confirmRemoveBlock')}
             action={a.blockType === 'LEAVE' ? t('day.removeLeave') : t('day.removeBreak')}
             busy={busy}
@@ -585,83 +491,6 @@ export function AppointmentSheet({
       </div>
     </Sheet>
   )
-}
-
-/**
- * The last button of cancelling an online booking: held for a second it cancels; a tap, or let go early, asks first, with the
- * customer's name and the time. With "Remove animations", from the keyboard and for a screen reader it only ever asks. So it does where
- * the text is so large that the button or its line is cut off: nobody has to look for how it works.
- */
-function CancelBooking({ words, busy, off, onHeld, onAsk }: { words: string; busy: boolean; off: boolean; onHeld: () => void; onAsk: () => void }) {
-  const t = useT()
-  const still = useStill()
-  const box = useRef<HTMLDivElement>(null)
-  const fits = useFits(box, busy)
-  const how = useId()
-  if (still || !fits) {
-    return (
-      <Button variant="danger" busy={busy} disabled={off} onClick={onAsk}>
-        {t('day.cancelBooking')}
-      </Button>
-    )
-  }
-  return (
-    // Pressing it takes the focus from nothing: with it the reason's keyboard would go, and the button move under the finger
-    <div ref={box} className="flex flex-col gap-3" onMouseDown={(e) => e.preventDefault()}>
-      <HoldButton
-        {...HOLD}
-        // Not in a sheet's first half second, as every tap in it (ui.tsx Scrim)
-        ready={(el) => el.closest('[data-opening]') === null}
-        words={words}
-        busy={busy}
-        off={off}
-        saying={<SaysLoading />}
-        // The line says how it works, so a screen reader says it with it
-        about={how}
-        onHeld={onHeld}
-        onShort={onAsk}
-        onKey={onAsk}
-        className={buttonLook('danger', 'w-full')}
-      >
-        {t('day.cancelBooking')}
-      </HoldButton>
-      <p id={how} className="text-center text-sm text-muted">{t('day.cancelHoldHint')}</p>
-    </div>
-  )
-}
-
-/**
- * Whether the sheet shows all of `box` before it is scrolled. Asked when it comes, and again when there is more room or another width
- * (a turned phone). Not when there is less: that is the keyboard, and nothing goes from under a finger for it.
- */
-function useFits(box: RefObject<HTMLElement | null>, busy: boolean): boolean {
-  const [look, setLook] = useState({ turn: 0, fits: true })
-  const sending = useRef(busy)
-  useEffect(() => {
-    sending.current = busy
-  }, [busy])
-  useLayoutEffect(() => {
-    const el = box.current
-    const list = el?.closest('.overflow-y-auto')
-    const panel = el?.closest('[role="dialog"]')
-    if (!el || !list || !panel) return
-    const [foot, top] = [el.getBoundingClientRect().bottom, list.getBoundingClientRect()]
-    // As both stand unscrolled
-    const down = foot - top.top + list.scrollTop
-    const cut = down > list.clientHeight + 1 || top.top - panel.getBoundingClientRect().top + panel.scrollTop + down > panel.clientHeight + 1
-    if (cut) setLook((l) => ({ ...l, fits: false }))
-  }, [look.turn, box])
-  useEffect(() => {
-    let [w, h] = [window.innerWidth, window.innerHeight]
-    const again = () => {
-      const more = window.innerWidth !== w || window.innerHeight > h
-      ;[w, h] = [window.innerWidth, window.innerHeight]
-      if (more && !sending.current) setLook((l) => ({ turn: l.turn + 1, fits: true }))
-    }
-    window.addEventListener('resize', again)
-    return () => window.removeEventListener('resize', again)
-  }, [])
-  return look.fits
 }
 
 /** The words for a refusal here, using the backend's details where they say more than its message. */

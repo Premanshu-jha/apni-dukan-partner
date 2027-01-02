@@ -138,13 +138,11 @@ describe('AppHeader, the top bar of the tab screens', () => {
     expect(avatar).toHaveAttribute('tabindex', '-1')
   })
 
-  it('the active tab is in bold, and the one line of the bar is its own', () => {
+  it('the active tab is underlined and in bold', () => {
     at('/salon/bookings')
     const active = screen.getByRole('link', { name: 'Bookings' })
     expect(active).toHaveClass('font-semibold', 'text-link')
-    const line = document.querySelectorAll('nav .bg-link')
-    expect(line).toHaveLength(1)
-    expect(line[0]).toBeVisible()
-    expect(line[0]).toHaveAttribute('data-marker', active.querySelector('[data-mark]')!.getAttribute('data-mark'))
+    expect(active.querySelector('.bg-link')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Today' }).querySelector('.bg-link')).toBeNull()
   })
 })

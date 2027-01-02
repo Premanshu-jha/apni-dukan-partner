@@ -15,7 +15,6 @@ import { newIdempotencyKey } from './status'
 import { addWalkInFor, readPhoneDay, readWalkInFrom } from './walkInFrom'
 import { serviceName } from '../../lib/serviceName'
 import { serviceRowLook } from '../../lib/serviceRowLook'
-import { tick } from '../../lib/tick'
 import { FirstTimeHint } from '../guide/FirstTimeHint'
 import { unsavedWarning } from '../../lib/unsaved'
 import { can } from '../../lib/roles'
@@ -534,8 +533,6 @@ export function WalkIn() {
                     onClick={() => {
                       setStaffId(o.staffId)
                       key.current = newIdempotencyKey()
-                      // Somebody else than before, by his own tap
-                      if (staffId !== o.staffId) tick()
                     }}
                     className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2 text-left disabled:opacity-50 ${staffId === o.staffId ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}
                   >

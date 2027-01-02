@@ -503,7 +503,6 @@ and stands first on Today (`cantFind` on the day; `null` in a delta means "as be
 counts; the phone's clock only changes "is kept" to "was kept". Its message opens Today with `lost=1` (`lib/messageLinks.ts`, copied in
 `public/sw.js`): the card, or a line that it is over. While the Play Store app is open Android shows nothing, so the app rings itself (`lib/ring.ts`,
 `app/RingBar.tsx`). "Seen" goes when the card is really in sight. Its buzz needs the `VIBRATE` permission (native level 7; before it, only the tones).
-While it sounds (`ringSounds()`, 2 s) the app gives no light tick (`lib/tick.ts`): a new vibration would cut the buzz off.
 
 In the Play Store app the bar on top (`app/RingBar.tsx`) shows wherever that card can't be read: another screen, another day, scrolled
 away, under a sheet. After an answer the next customer waiting is in sight with the focus, and for 0.8 s a tap on a card that has just
@@ -993,6 +992,17 @@ and keeps whatever was typed.
   (`docs/translation-review.md` lists what to look at first).
 
 ## Changelog
+
+### 0.30.1 — the way back from 0.30.0: screens only (not released; used only if Premanshu says "pull it back")
+
+- **Screens:** `src/`, `e2e/` and `docs/` are exactly as they were before 0.30.0 (main at `38dbd67`, version 0.29.0). The movements, their
+  words, tests and scenarios (PM10 to PM72) are in git history at 0.30.0.
+- **Kept on purpose:** `android/` with native level 7, `TickPlugin`, `RingPlugin` and the `VIBRATE` permission. The level may only go up
+  (`scripts/check-native-level.mjs`), and CI sends nothing when it goes down. No screen calls the two plugins any more.
+- **The ring may now buzz:** these screens ask for it with `navigator.vibrate` (`lib/ring.ts`), which did nothing in an app without
+  `VIBRATE`. In a level 7 app it may really buzz, but perhaps not before somebody has touched the screen. Not tried on a phone.
+- **Also kept:** `tar` 8.2.3 and `ws` 8.23.4 (without them the audit stops CI).
+- It reaches apps with native level 7 as a normal screen update. Apps with level 6 still have the old screens.
 
 ### 0.30.0 — premium movements (not released yet, January 2027; needs a new app build)
 

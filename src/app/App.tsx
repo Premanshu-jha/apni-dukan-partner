@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
-import { OutOfSight } from '../components/sheetState'
 import { CardPage, DonePage } from '../features/cards/CardPage'
 import { CardsPage } from '../features/cards/CardsPage'
 import { ChoosePage } from '../features/cards/ChoosePage'
 import { LookPage } from '../features/cards/LookPage'
-import { Link, type Location, Navigate, type NavigationType, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Link, type Location, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CodeStep } from '../features/auth/CodeStep'
 import { AgreeStep } from '../features/auth/AgreeStep'
 import { EmailStep } from '../features/auth/EmailStep'
@@ -14,7 +13,6 @@ import { RecoverStep } from '../features/auth/RecoverStep'
 import { Bookings } from '../features/day/Bookings'
 import { Closures } from '../features/day/Closures'
 import { TimeOff } from '../features/day/TimeOff'
-import { CancelFailed } from '../features/day/CancelFailed'
 import { Today } from '../features/day/Today'
 import { WalkIn } from '../features/day/WalkIn'
 import { Inbox } from '../features/notifications/Inbox'
@@ -128,7 +126,6 @@ const CardsTest = import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? lazy((
  */
 export function App() {
   const live = useLocation()
-  const how = useNavigationType()
   const { pathname, key } = live
   // Before any effect of the screen itself asks what is behind it
   useLayoutEffect(() => noteScreen(pathname), [pathname, key])
@@ -156,17 +153,14 @@ export function App() {
   return (
     <>
       <div className={behind ? 'hidden' : 'contents'} inert={behind} data-held={behind || undefined}>
-        {/* Its open sheet is drawn outside it (components/ui.tsx Scrim) and goes out of sight, and inert, with it */}
-        <OutOfSight.Provider value={behind}>
-          <Screens location={behind ? held.location : live} how={how} />
-        </OutOfSight.Provider>
+        <Screens location={behind ? held.location : live} />
       </div>
-      {behind ? <Screens location={live} how={how} /> : <CancelFailed />}
+      {behind && <Screens location={live} />}
     </>
   )
 }
 
-function Screens({ location, how }: { location: Location; how: NavigationType }) {
+function Screens({ location }: { location: Location }) {
   return (
     <Routes location={location}>
       {CardsTest && <Route path="/cards-test" element={<Suspense><CardsTest /></Suspense>} />}
@@ -255,7 +249,7 @@ function Screens({ location, how }: { location: Location; how: NavigationType })
             </Route>
           </Route>
           <Route element={<PastRegistration />}>
-            <Route element={<Shell how={how} />}>
+            <Route element={<Shell />}>
               <Route path="/more" element={<Profile />} />
               <Route element={<KindOnly kind="SALON" />}>
                 <Route path="/salon/day" element={<Today />} />

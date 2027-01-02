@@ -69,7 +69,6 @@ test('she says no: back, or cancel the booking from right there', async ({ page,
   await sheet(page).getByRole('button', { name: 'Cancel booking' }).click()
   await sheet(page).getByRole('textbox').fill('Lakshmi is unwell today')
   await sheet(page).getByRole('button', { name: 'Cancel booking' }).click()
-  await sheet(page).getByRole('button', { name: 'Yes, cancel booking' }).click()
   await expect.poll(() => api.appointments[0].status).toBe('CANCELLED_BY_SALON')
 })
 

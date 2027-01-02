@@ -5,7 +5,6 @@ import { cardsApi, cardsKey, useSalonCards, type CardKind, type CardToSave, type
 import { isApiError, messageOf } from '../../api/errors'
 import { fileApi, useShop } from '../../api/shop'
 import { LINE_MAX, lineProblem, useMessageLines } from '../../api/whatsapp'
-import { STEP_BACK } from '../../components/movements'
 import { Button, ErrorBanner, ErrorSupportLink, Page, Sheet, Spinner, TextArea, Chevron } from '../../components/ui'
 import { DESIGN, designName, lineText, linesFor, WITH_PHOTO, type DrawnName, type LineId } from '../../cards'
 import { useLanguage, useT } from '../../i18n'
@@ -505,14 +504,14 @@ function Choose({ kind, cards, photo, old, title }: { kind: CardKind; cards: Sal
           change({ design: DESIGN.own, photo: url, ai: false })
         }}
       />
-      <Sheet stepBack={STEP_BACK} open={why !== null} title={t(why === 'words' ? 'cards.writeOwn' : 'cards.ownTitle')} onClose={() => setWhy(null)}>
+      <Sheet open={why !== null} title={t(why === 'words' ? 'cards.writeOwn' : 'cards.ownTitle')} onClose={() => setWhy(null)}>
         <div className="flex flex-col gap-3">
           <p role="alert">{stopped}</p>
           {own === 'STOPPED' && stopped && <ErrorSupportLink message={stopped} />}
           <Button onClick={() => setWhy(null)}>{t('cards.close')}</Button>
         </div>
       </Sheet>
-      <Sheet stepBack={STEP_BACK} open={leaving} title={t('cards.leaveTitle')} onClose={() => setLeaving(false)}>
+      <Sheet open={leaving} title={t('cards.leaveTitle')} onClose={() => setLeaving(false)}>
         <div className="flex flex-col gap-3">
           <p>{t('cards.leaveBody')}</p>
           <Button onClick={() => setLeaving(false)}>{t('cards.stay')}</Button>

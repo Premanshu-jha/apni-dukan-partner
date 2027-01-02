@@ -5,7 +5,6 @@ import { explain, isApiError, messageOf } from '../../api/errors'
 import { shopApi, shopKeys, useMyPhotos, useShop } from '../../api/shop'
 import type { PhotoKind, Shop, ShopPhoto } from '../../api/types'
 import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../components/LiveCamera'
-import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Card, ErrorState, Page, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { backTo } from '../../lib/nav'
@@ -450,7 +449,7 @@ function Inside({
       ))}
       {count === 0 && <SalonExamples kind="inside" />}
       <LiveOnly />
-      <Sheet stepBack={STEP_BACK} open={managing !== null} title={t('sign.managePhoto')} onClose={() => !arranging && setManaging(null)}>
+      <Sheet open={managing !== null} title={t('sign.managePhoto')} onClose={() => !arranging && setManaging(null)}>
         {managing && (
           <div className="flex flex-col gap-2">
             <img src={managing.url} alt="" className="mb-2 aspect-[4/3] w-full rounded-2xl object-cover" />

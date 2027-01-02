@@ -1,18 +1,14 @@
-import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { messageOf } from '../../api/errors'
 import { useDay } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { Appointment, BarberColumn } from '../../api/types'
 import { OFFSCREEN_CHEAP } from '../../components/ShowMore'
-import { ShapesSwap } from '../../components/motion/ShapesSwap'
-import { SHAPES } from '../../components/movements'
-import { AboveShape, ButtonShape, DayShapes } from '../../components/Shapes'
-import { Banner, Button, Chip, EmptyState, ErrorState, Note, Page, Pill } from '../../components/ui'
+import { Banner, Button, Chip, EmptyState, ErrorState, Loading, Note, Page, Pill } from '../../components/ui'
 import { useMessageNews } from '../../lib/useMessageNews'
 import { addDays, clock12, compareTimes, dateOfIst, dayLabel, isDate, timeIst, todayIst } from '../../lib/ist'
 import { useTodayIst } from '../../lib/useNow'
-import { mayLeave } from '../../lib/leaveGuard'
 import { leftAlready } from '../../lib/nav'
 import { can } from '../../lib/roles'
 import { language, useT } from '../../i18n'
@@ -20,7 +16,7 @@ import { AskedHere } from '../help/HowTo'
 import { helpHref } from '../help/links'
 import { ArrivedNote } from '../../components/ArrivedNote'
 import { LoyaltyOnCard } from '../loyalty/LoyaltyOnCard'
-import { AlertsLine, DaySummary, isEvening, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
+import { AlertsLine, DaySummary, GoogleListingCard, SlowDayShare, useGoogleCard } from './DayGlance'
 import { HandoverOffers } from '../shop/HandoverOffers'
 import { InviteOffers } from '../shop/InviteOffers'
 import { WaitingFoot, WaitingForVisit } from '../shop/Home'
@@ -34,12 +30,9 @@ import { useSubscriptionNews } from '../subscription/SubscriptionBanner'
 import { shopAsk } from '../shop/TeamReasons'
 import { RecheckWaiting } from '../shop/RecheckWaiting'
 import { AppointmentSheet } from './AppointmentSheet'
-import { settleFailed } from './cancels'
-import { cardHeight, useCardHeights } from './cardHeights'
-import { aboveLook, dayLook, noteAbove, noteDay } from './lastDay'
 import { LostCards } from './LostCards'
 import { useFocusNext } from '../../lib/focus'
-import { useLostWaits, usePutAway, lostKey, wantsAnswer } from './lostKeys'
+import { usePutAway, lostKey, wantsAnswer } from './lostKeys'
 import { newsNow, stopsBookings } from './news'
 import { useSubscription } from '../../api/subscription'
 import { besideWalkIn, PauseButton, PausedBanner, usePausedUntil } from './Pause'
@@ -56,7 +49,6 @@ import { PriceLine } from './PriceLine'
 import { AskLeaveButton, LeaveSentBanner, LeaveWaitingOnToday } from '../roster/AskLeaveParts'
 import { LeaveRequestsCard, useLeaveWaiting } from '../roster/LeaveRequestsCard'
 import { LineIcon } from '../../components/LineIcon'
-import { useSession } from '../../store/session'
 
 /**
  * How far the board goes back and ahead (customers book up to 30 days ahead; closed days up to 90). Back as far as
@@ -187,12 +179,7 @@ export function Today() {
   const readAgain = day.refetch
   useEffect(() => {
     if (!lostParam || leftAlready(location)) return
-    // A customer stands outside: whatever sheet is open here closes, as with Back, so the card is in front. Something typed in it is
-    // asked about first (the bar has asked already); kept, the sheet stays
-    if (mayLeave()) {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-      setLostAsked(Date.now())
-    }
+    setLostAsked(Date.now())
     void readAgain()
     setParams(
       (p) => {
@@ -207,10 +194,6 @@ export function Today() {
   const lost = (day.data?.date === date ? (day.data.cantFind ?? []) : []).filter((c) => !putAway.includes(lostKey(c)))
   const lostOver = lostAsked !== null && lost.length === 0 && day.data !== undefined && !day.isFetching && day.dataUpdatedAt > lostAsked
   const lostWaits = lost.some(wantsAnswer)
-  useLayoutEffect(() => {
-    useLostWaits.setState({ waits: lostWaits })
-    return () => useLostWaits.setState({ waits: false })
-  }, [lostWaits])
   const lostHere = lost.length > 0
   // Opened for it: in sight, and read out from there, wherever the board was
   useEffect(() => {
@@ -245,9 +228,6 @@ export function Today() {
   const guide = !languageOffer
   // From "Is this price right?": the question before other news, or that it is over
   const priceNews = useMessageNews('price', group.refetch)
-  // Nothing comes above the day before its first answer: the shapes, and then the bookings, stand where they are
-  const [read, setRead] = useState(false)
-  if (!read && !day.isPending) setRead(true)
   const pressing = newsNow({
     lost: lost.length > 0,
     numberOff: live && numberSays === 'off',
@@ -263,14 +243,7 @@ export function Today() {
     tips: guide && !tipsAsked && !tipsSeen && live && !tipsWait,
     steps: guide && setupCard && !waiting && (checklist === 'good' || checklist === 'needed'),
   })
-  const news = !read ? null : priceNews.asked && pressing !== 'lost' && group.data?.suggestions.length ? 'price' : pressing
-  // Whether something will stand above the day then: decided once, so that the grey row doesn't change its place while it waits
-  const me = useSession((s) => s.user?.id ?? null)
-  // This person's last day on this phone: what stood above it has its room from the first frame on, until the day, and what the setup
-  // card says, are read
-  const [before] = useState(() => (date === today && guide && live && !tipsAsked ? aboveLook(me) : null))
-  const [expected] = useState(() => tipsAsked || (before ? before.walkInFirst : guide && !tipsSeen && live))
-  const holds = before !== null && (!read || (setupCard && checklist === 'loading'))
+  const news = priceNews.asked && pressing !== 'lost' && group.data?.suggestions.length ? 'price' : pressing
   const [priceHere, setPriceHere] = useState(false)
   if (priceNews.asked && group.data?.suggestions.length && !priceHere) setPriceHere(true)
   const priceOver = priceNews.asked && priceNews.read && group.isSuccess && !priceHere
@@ -288,7 +261,7 @@ export function Today() {
       : null
   // What asks something has the screen's one orange button, so "+ Walk-in" is outlined meanwhile
   const asks = lostWaits || priceAsked || news === 'approved' || news === 'numberOff' || news === 'number' || both !== null || (waiting && (alertsOff || numberSays === 'ask'))
-  const showTips = read && (tipsAsked || news === 'tips')
+  const showTips = tipsAsked || news === 'tips'
   // The salon can take bookings (no needed setup step left): only then is pausing them worth offering. Barbers
   // have no setup card (and can't pause).
   const bookable = !setupCard || checklist === 'good' || checklist === 'none'
@@ -360,33 +333,9 @@ export function Today() {
   const actions = columns.length > 0 && !suspended && date >= today && (
     <DayActions columns={shown} date={date} myStaffId={day.data?.myStaffId ?? null} walkIn={mayAddWalkIns} pause={rights.pause && live && offerPause} quiet={asks} />
   )
-  useEffect(() => {
-    if (!day.data) return
-    noteDay(me, day.data)
-    settleFailed(day.data)
-  }, [me, day.data])
-  // The first read of a day: grey in the place of that row and of the names, as far as this person has them
-  const look = day.isPending ? dayLook(me) : null
-  const names = day.isPending && (look?.names ?? shop.myRole !== 'BARBER')
-  const walkInShape = look?.walkIn ?? shop.myRole === 'OWNER'
-  const actionShapes = day.isPending && !suspended && date >= today && (
-    <ActionShapes date={date} barber={shop.myRole === 'BARBER'} walkIn={walkInShape} pause={rights.pause && live && offerPause} />
-  )
   // Under a card, + Walk-in (on a later day + Phone booking) comes before the day and the barbers: in a long language it would else go
   // under the bottom bar
-  const actionsFirst = (read && !holds ? news !== null : expected) && date >= today
-  // How much stands above an ordinary day is kept for the next first read. Not what is only there this once, nor tomorrow's line in the
-  // evening: the next first read is in the morning
-  const above = useRef<HTMLDivElement>(null)
-  const list = useCardHeights()
-  const ordinary = read && !holds && live && guide && date === today && day.data !== undefined && !lostHere && !lostOver && !tipsAsked && !kept && !phoneKept
-  useEffect(() => {
-    const el = above.current
-    if (!ordinary || !el || typeof ResizeObserver !== 'function') return
-    const look = new ResizeObserver(() => isEvening() || el.querySelector('[data-paused]') || noteAbove(me, { height: el.offsetHeight, walkInFirst: actionsFirst }))
-    look.observe(el)
-    return () => look.disconnect()
-  }, [ordinary, me, actionsFirst])
+  const actionsFirst = news !== null && date >= today
 
   return (
     <Page ownHelp>
@@ -412,7 +361,6 @@ export function Today() {
           <Banner tone="good">{given}</Banner>
         </div>
       )}
-      <div ref={above} className="flex flex-col gap-4 empty:hidden" style={holds ? { minHeight: before.height } : undefined}>
       <LostCards
         cards={lost}
         date={date}
@@ -488,9 +436,9 @@ export function Today() {
       {/* Grow: a barber's leave request just sent (L04) */}
       <LeaveSentBanner />
       {showTips && <Tips role={shop.myRole} onClose={closeTips} startOpen={tipsAsked} />}
-      {setupCard && !waiting && <SetupChecklist hidden={!read || languageOffer || showTips || (news !== null && news !== 'setup' && news !== 'steps')} onState={setChecklist} />}
+      {setupCard && !waiting && <SetupChecklist hidden={languageOffer || showTips || (news !== null && news !== 'setup' && news !== 'steps')} onState={setChecklist} />}
       {/* Whether a booking will ring this phone: beside the news, never in its place */}
-      {live && !languageOffer && <AlertsLine hidden={!read} oneLine={both !== null} />}
+      {live && !languageOffer && <AlertsLine oneLine={both !== null} />}
       {/* The owner's: his salon isn't on Google Maps yet (people searching Google can't find it). One growth card at a
           time, after the setup card's steps: Google's, else the slow-day share */}
       {googleShows && <GoogleListingCard name={shop.name} address={`${shop.addressLine}, ${shop.area}`} city={shop.city} pincode={shop.pincode} />}
@@ -504,14 +452,12 @@ export function Today() {
           onTomorrow={() => go(addDays(today, 1))}
         />
       )}
-      {holds && <AboveShape />}
-      </div>
       {/* Nothing more booked today: one tap to bring customers in */}
       {calm && !googleShows && bookable && rights.seeSetup && date === today && day.data && columns.length > 0 && (
         <SlowDayShare columns={columns} />
       )}
 
-      {actionsFirst && (actions || (actionShapes && <span aria-hidden>{actionShapes}</span>))}
+      {actionsFirst && actions}
       <div className="flex items-center gap-2">
         <Button variant="secondary" aria-label={t('day.previousDay')} onClick={() => go(addDays(date, -1))} disabled={date <= addDays(today, -PAST_DAYS)}>
           <LineIcon name="before" size={20} />
@@ -530,12 +476,11 @@ export function Today() {
       {day.isError && day.data !== undefined && (
         <Banner tone="warn">{t('day.refreshFailed', { message: messageOf(day.error) })}</Banner>
       )}
-      {day.isError && day.data === undefined ? (
+      {day.isPending ? (
+        <Loading />
+      ) : day.isError && day.data === undefined ? (
         <ErrorState message={messageOf(day.error)} onRetry={() => day.refetch()} />
-      ) : !day.isPending && columns.length === 0 && waiting ? null : (
-      // The first read of a day only: a refresh keeps what stands there
-      <ShapesSwap loading={day.isPending} shapes={<DayShapes names={names} actions={!actionsFirst && actionShapes} />} {...SHAPES} className="flex flex-col gap-4">
-      {day.isPending ? null : columns.length === 0 ? (
+      ) : columns.length === 0 && waiting ? null : columns.length === 0 ? (
         <EmptyState
           title={t('day.noBarbersTitle')}
           body={rights.editSetup ? t('day.noBarbersOwner') : t('day.noBarbersOther')}
@@ -573,9 +518,9 @@ export function Today() {
               <p className="font-semibold">{date === today ? t('day.nothingToday') : t('day.nothingThisDay')}</p>
             </div>
           ) : (
-            <ul ref={list} className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2">
               {ahead.map(({ a, barber: name }) => (
-                <li key={a.id} className={OFFSCREEN_CHEAP} {...cardHeight(a.id)}>
+                <li key={a.id} className={OFFSCREEN_CHEAP}>
                   <AppointmentCard a={a} barber={columns.length > 1 && barber === 'all' ? name : null} onOpen={openCard} icons={icons} />
                 </li>
               ))}
@@ -599,8 +544,6 @@ export function Today() {
           )}
         </>
       )}
-      </ShapesSwap>
-      )}
 
       {/* A salon from before this round: its kind, level and inside photos, once, for the owner (4.22) */}
       {!suspended && !waiting && checklist !== 'needed' && checklist !== 'loading' && <CompleteSalonRow />}
@@ -610,7 +553,6 @@ export function Today() {
 
       {open && (
         <AppointmentSheet
-          key={open.id}
           a={open}
           barbers={columns}
           readOnly={suspended || gone}
@@ -671,7 +613,7 @@ function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { column
         <Button
           data-walk-in
           variant={quiet ? 'secondary' : 'primary'}
-          className={`${WALK_IN_LOOK} ${walkInRoom(three)}`}
+          className={`min-h-14 min-w-[11rem] flex-col gap-0! py-2 text-center leading-tight ${three ? 'min-w-[7.5rem]! flex-[1.4] px-2!' : 'flex-[2]'}`}
           aria-label={`${t('day.addWalkIn')}, ${t('day.addWalkInSub')}`}
           onClick={() => navigate('/salon/walk-in')}
         >
@@ -680,7 +622,7 @@ function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { column
         </Button>
       )}
       {phone && (
-        <Button data-phone-booking variant={quiet ? 'secondary' : 'primary'} className={PHONE_LOOK} onClick={() => navigate('/salon/walk-in', { state: { phoneDay: date } })}>
+        <Button data-phone-booking variant={quiet ? 'secondary' : 'primary'} className="min-h-14 min-w-[11rem] flex-[2] leading-tight" onClick={() => navigate('/salon/walk-in', { state: { phoneDay: date } })}>
           {t('day.addPhone')}
         </Button>
       )}
@@ -699,30 +641,6 @@ function DayActions({ columns, date, myStaffId, walkIn, pause, quiet }: { column
     </div>
   )
 }
-
-/** Where DayActions will stand, piece by piece as it decides them, before the day is read (Shapes.tsx). */
-function ActionShapes({ date, barber, walkIn, pause }: { date: string; barber: boolean; walkIn: boolean; pause: boolean }) {
-  const t = useT()
-  const todayDate = todayIst()
-  const today = date === todayDate
-  const phone = usePhoneBookable(date, todayDate, walkIn)
-  const offersPause = today && pause
-  const paused = usePausedUntil() !== null
-  const three = !paused && offersPause && walkIn
-  return (
-    <span data-action-shapes className="flex flex-wrap gap-2">
-      {today && walkIn && <ButtonShape words={t('day.addWalkIn')} small={t('day.addWalkInSub')} className={`${WALK_IN_LOOK} px-5 ${walkInRoom(three)}`} />}
-      {phone && <ButtonShape words={t('day.addPhone')} className={`${PHONE_LOOK} px-5 py-2`} />}
-      {(!barber || date <= addDays(todayDate, 1)) && <ButtonShape words={t('day.addBreak')} className={besideWalkIn(three)} />}
-      {offersPause && !paused && <ButtonShape words={t('day.pauseShort')} className={besideWalkIn(three)} />}
-    </span>
-  )
-}
-
-/** The two main buttons' room in the row, for them and for their shapes. */
-const WALK_IN_LOOK = 'min-h-14 min-w-[11rem] flex-col gap-0! py-2 text-center leading-tight'
-const PHONE_LOOK = 'min-h-14 min-w-[11rem] flex-[2] leading-tight'
-const walkInRoom = (three: boolean) => (three ? 'min-w-[7.5rem]! flex-[1.4] px-2!' : 'flex-[2]')
 
 interface CardTimes {
   start: string
