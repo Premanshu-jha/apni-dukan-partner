@@ -145,6 +145,11 @@
   "cancelReasonSent": "ಕಾರಣ (ಗ್ರಾಹಕರಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ)",
   "cancelReason": "ಕಾರಣ",
   "cancelReasonExample": "ನಮ್ಮ ಸ್ಟಾಫ್ ಮೆಂಬರ್‌ಗೆ ಇಂದು ಹುಷಾರಿಲ್ಲ",
+  "cancelHoldHint": "1 ಸೆಕೆಂಡ್ ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಒಮ್ಮೆ ಒತ್ತಿ, ನಂತರ ಖಚಿತಪಡಿಸಿ.",
+  "cancelAsk": "{customer} ಅವರ ಬುಕಿಂಗ್ ({time}) ರದ್ದು ಮಾಡಬೇಕೇ? ನೀವು ಬರೆದ ಕಾರಣದೊಂದಿಗೆ ಅವರಿಗೆ ಈಗ ತಿಳಿಸುತ್ತೇವೆ.",
+  "cancelFailed": "ರದ್ದಾಗಿಲ್ಲ: {customer}, {time}",
+  "pauseFailed": "ಬುಕಿಂಗ್ ನಿಲ್ಲಿಸಿಲ್ಲ",
+  "cancelYes": "ಹೌದು, ಬುಕಿಂಗ್ ರದ್ದು ಮಾಡಿ",
   "confirmRemoveBlock": "ಈ ಸಮಯ ಮತ್ತೆ ಬುಕಿಂಗ್‌ಗೆ ಖಾಲಿ ಆಗುತ್ತದೆ.",
   "triesLeft": {
     "one": "{message} ಇನ್ನು {count} ಅವಕಾಶ ಇದೆ.",

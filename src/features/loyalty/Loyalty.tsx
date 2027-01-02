@@ -4,8 +4,10 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { isApiError, messageOf, noAnswer } from '../../api/errors'
 import { salonKeys } from '../../api/salon'
 import { LOYALTY_EVERY, LOYALTY_PERCENT, loyaltyApi, proKeys, useLoyalty, type LoyaltyReward, type LoyaltyView } from '../../api/pro'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Card, ErrorBanner, ErrorState, Field, Loading, Page, Sheet } from '../../components/ui'
 import { OFFSCREEN_CHEAP, ShowMoreFooter, useShowMore } from '../../components/ShowMore'
+import { useOneAtATime, useSavedTick } from '../../components/useSavedTick'
 import { useLanguage, useT } from '../../i18n'
 import { ordinal } from './ordinal'
 import { dayLabel, fullDate, todayIst, wholeDay } from '../../lib/ist'
@@ -118,6 +120,11 @@ function LoyaltyBody({
   const percentN = ruleNumber(percent, LOYALTY_PERCENT)
   const numbersAsSeen = every === String(view.every) && percent === String(view.percent)
   const changed = owner && !numbersAsSeen
+  // Two buttons save: the rule's, and "Switch loyalty on", in whose place "Switch loyalty off" comes after it
+  const form = `${every} ${percent}`
+  const ruleTick = useSavedTick(form, changed, true)
+  const onTick = useSavedTick(form, changed, true)
+  const one = useOneAtATime()
   // What happened is where the focus goes, once it is on the screen (the new state is drawn a moment after the answer)
   useEffect(() => {
     if (!focusOn) return
@@ -165,7 +172,9 @@ function LoyaltyBody({
   }
 
   async function save() {
-    if (everyN === null || percentN === null) return
+    if (everyN === null || percentN === null || !one.start()) return
+    ruleTick.over()
+    onTick.over()
     setBusy(true)
     setError(null)
     setFieldError({})
@@ -174,6 +183,7 @@ function LoyaltyBody({
       const answer = await (off ? loyaltyApi.on(numbersAsSeen ? null : { every: everyN, percent: percentN }) : loyaltyApi.set(everyN, percentN))
       await take(answer)
       isSaved({ every: answer.every ?? everyN, percent: answer.percent ?? percentN })
+      ;(off ? onTick : ruleTick).show(form)
     } catch (e) {
       refused(e)
       if (noAnswer(e)) {
@@ -181,6 +191,7 @@ function LoyaltyBody({
         truth.lost(e)
       }
     } finally {
+      one.end()
       setBusy(false)
     }
   }
@@ -228,11 +239,11 @@ function LoyaltyBody({
       title={t('loyalty.title')}
       leaveWarning={unsavedWarning(changed)}
       footer={
-        changed && !off ? (
+        (changed || ruleTick.done) && !off ? (
           <div className="flex flex-col gap-2">
             {/* A refusal says why next to the button, not under the list */}
             {error && <ErrorBanner message={error} />}
-            <Button className="w-full" busy={busy} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
+            <Button className="w-full" busy={busy} progress={ruleTick.progress} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
               {t('loyalty.save')}
             </Button>
           </div>
@@ -289,10 +300,10 @@ function LoyaltyBody({
             }}
           />
           {changed && !off && <p className="text-sm text-muted">{t('loyalty.changeNote')}</p>}
-          {off ? (
+          {off || onTick.done ? (
             <>
               {error && <ErrorBanner message={error} />}
-              <Button busy={busy} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
+              <Button busy={busy} progress={onTick.progress} missing={everyN === null ? 'loyalty-every' : percentN === null ? 'loyalty-percent' : null} onClick={() => void save()}>
                 {t('loyalty.switchOn')}
               </Button>
             </>
@@ -348,7 +359,7 @@ function LoyaltyBody({
         onRetryRefresh={() => void rewards.refetch()}
       />
       {error && !changed && !off && <ErrorBanner message={error} />}
-      <Sheet open={asking && !off} title={t('loyalty.offAsk')} onClose={() => setAsking(false)} busy={busy}>
+      <Sheet stepBack={STEP_BACK} open={asking && !off} title={t('loyalty.offAsk')} onClose={() => setAsking(false)} busy={busy}>
         <div className="flex flex-col gap-3">
           <p>{t('loyalty.offWhat', { day: wholeDay(view.lastDayIfOff ?? todayIst()) })}</p>
           <p>{t('loyalty.offTold')}</p>

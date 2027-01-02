@@ -145,6 +145,11 @@
   "cancelReasonSent": "कारण (ग्राहक को भेजा जाएगा)",
   "cancelReason": "कारण",
   "cancelReasonExample": "आज हमारे स्टाफ़ मेंबर की तबीयत ठीक नहीं है",
+  "cancelHoldHint": "1 सेकंड दबाकर रखें, या एक बार दबाएँ, फिर पक्का करें।",
+  "cancelAsk": "{customer} की {time} की बुकिंग कैंसल करें? उन्हें अभी बताया जाएगा, आपके लिखे कारण के साथ।",
+  "cancelFailed": "कैंसल नहीं हुआ: {customer}, {time}",
+  "pauseFailed": "बुकिंग नहीं रुकीं",
+  "cancelYes": "हाँ, बुकिंग कैंसल करें",
   "confirmRemoveBlock": "यह समय बुकिंग के लिए फिर से ख़ाली हो जाएगा।",
   "triesLeft": {
     "one": "{message} {count} कोशिश बाक़ी है।",

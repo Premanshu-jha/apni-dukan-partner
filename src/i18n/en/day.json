@@ -145,6 +145,11 @@
   "cancelReasonSent": "Reason (sent to the customer)",
   "cancelReason": "Reason",
   "cancelReasonExample": "Our staff member is unwell today",
+  "cancelHoldHint": "Hold for 1 second, or tap once and confirm.",
+  "cancelAsk": "Cancel {customer}'s booking, {time}? They are told now, with your reason.",
+  "cancelFailed": "Not cancelled: {customer}, {time}",
+  "pauseFailed": "Bookings not paused",
+  "cancelYes": "Yes, cancel booking",
   "confirmRemoveBlock": "This time becomes free for bookings again.",
   "triesLeft": {
     "one": "{message} {count} try left.",

@@ -6,9 +6,13 @@ import { useShop } from '../../api/shop'
 import { isApiError, messageOf } from '../../api/errors'
 import type { BusyWindow, DashboardDay, DashboardView, IncomeYearView, SalonPlan } from '../../api/types'
 import { LineIcon } from '../../components/LineIcon'
+import { RollingAmount } from '../../components/motion/RollingAmount'
+import { ShapesSwap } from '../../components/motion/ShapesSwap'
+import { ROLL_MS, SHAPES } from '../../components/movements'
+import { DashboardShapes } from '../../components/Shapes'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Loading, Page, Chevron } from '../../components/ui'
 import { useT } from '../../i18n'
-import { addDays, isDate, timeIst, todayIst } from '../../lib/ist'
+import { addDays, dateOfIst, isDate, timeIst, todayIst } from '../../lib/ist'
 import { rupees } from '../../lib/money'
 import { serviceName } from '../../lib/serviceName'
 import { storage } from '../../lib/storage'
@@ -80,7 +84,7 @@ export function Dashboard() {
     <div className="min-w-0">
       <p className="truncate text-sm text-muted">{shop.name}</p>
       <h1 className="font-display text-xl font-bold">{t('dash.title')}</h1>
-      {data && <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p>}
+      {data ? <p className="text-sm text-muted">{t('dash.updated', { time: timeIst(data.readAt) })}</p> : dash.isPending && <p aria-hidden className="text-sm">{'\u00a0'}</p>}
     </div>
   )
   // Grow: leave requests waiting for an answer, one tap to Barbers' week (on every state of the page)
@@ -103,12 +107,14 @@ export function Dashboard() {
   const saved = data?.newOnClozest
     ? <NewCard data={data} />
     : data?.saved && <SavedLine saved={data.saved} />
+  // The first read only: another week or month keeps the graphs, and so does a refresh
+  const shapes = { shapes: <DashboardShapes />, ...SHAPES, className: 'flex flex-col gap-4' }
   if (dash.isPending) {
     return (
       <Page>
         {head}
         {next}
-        <Loading />
+        <ShapesSwap key="read" loading {...shapes} />
       </Page>
     )
   }
@@ -126,12 +132,14 @@ export function Dashboard() {
       <Page>
         {head}
         {next}
-        {saved}
-        <EmptyState
-          title={t('dash.emptyTitle')}
-          body={t('dash.emptyBody')}
-          action={<ShareButton />}
-        />
+        <ShapesSwap key="read" loading={false} {...shapes}>
+          {saved}
+          <EmptyState
+            title={t('dash.emptyTitle')}
+            body={t('dash.emptyBody')}
+            action={<ShareButton />}
+          />
+        </ShapesSwap>
       </Page>
     )
   }
@@ -152,6 +160,7 @@ export function Dashboard() {
     <Page>
       {head}
       {next}
+      <ShapesSwap key="read" loading={false} {...shapes}>
       {failed && (isApiError(dash.error, 'NETWORK')
         ? <Banner tone="warn">{t('dash.offlineKept', { time: timeIst(data.readAt) })}</Banner>
         : <ErrorBanner message={messageOf(dash.error)} />)}
@@ -179,6 +188,7 @@ export function Dashboard() {
         <MonthPart month={data.month} asked={askedMonth} onMonth={(m) => set('month', m === data.month?.thisMonth ? null : m)} />
       )}
       <MoreGraphs plan={plan} />
+      </ShapesSwap>
     </Page>
   )
 }
@@ -200,7 +210,9 @@ function NewCard({ data }: { data: DashboardView }) {
       <h2 id="g-new" className="font-display text-lg font-semibold break-words">{t('dash.newTitle')}</h2>
       {fresh.thisMonth > 0 ? (
         <Link to="/salon/new-customers" className={link}>
-          <span className="font-display text-4xl font-bold">{fresh.thisMonth}</span>{' '}
+          <span className="font-display text-4xl font-bold">
+            <Rolls of={dateOfIst(data.readAt).slice(0, 7)} value={String(fresh.thisMonth)} />
+          </span>{' '}
           <span className="min-w-0 flex-1 text-base font-semibold break-words">{t('dash.newCame', { count: fresh.thisMonth })}</span>
           <Chevron />
         </Link>
@@ -276,11 +288,32 @@ function ShareButton() {
 
 // ---------- the parts every card has ----------
 
+/** A number of this month or this year whose changed digits roll when it is read again. `of`: its month or year; another one's is simply there. */
+function Rolls({ of, value }: { of: string; value: string }) {
+  // (every change of the same number rolls: none of them is a price)
+  return <RollingAmount key={of} value={value} turn={Number(value.replace(/\D/g, ''))} ms={ROLL_MS} />
+}
+
+/** Where the amount goes in a sentence, in whatever order the language has it. */
+const PLACE = '\u0001'
+
+/** An income sentence as one text, its first amount (with its ₹, never broken over two lines) rolling. `say`: the sentence with this for `{amount}`. */
+export function WithAmount({ say, of, paise }: { say: (amount: string) => string; of: string; paise: number }) {
+  const [before, after = ''] = say(PLACE).split(PLACE)
+  return (
+    <>
+      {before.replace(/₹$/, '')}
+      <Rolls of={of} value={`${before.endsWith('₹') ? '₹' : ''}${amount(paise)}`} />
+      {after}
+    </>
+  )
+}
+
 /** One graph card: its title, the plain sentence, the graph and what it counts, then its table. */
 function GraphCard({ id, title, sentence, lead, top, children, table }: {
   id: string
   title: string
-  sentence: string
+  sentence: ReactNode
   /** Above the rest, not read out when it changes (the income card's Months / Year) */
   lead?: ReactNode
   /** The week bar: with the sentence in one polite live region, so a new week is read with its sentence */
@@ -908,7 +941,9 @@ function YearCard({ y, switcher, failed, onYear, onMonth }: {
       </GraphCard>
     )
   }
-  const sentence = t(y.year === y.thisYear ? 'year.so' : 'year.whole', { amount: amount(y.totalPaise), year: String(y.year) })
+  const sentence = y.year === y.thisYear
+    ? <WithAmount say={(a) => t('year.so', { amount: a, year: String(y.year) })} of={String(y.year)} paise={y.totalPaise} />
+    : t('year.whole', { amount: amount(y.totalPaise), year: String(y.year) })
   const c = y.comparedWithYearBefore
   // The backend's own difference, as it comes (never added up here); none when it is nothing
   const compared = c && c.differencePaise !== 0
@@ -1004,9 +1039,15 @@ function IncomeCard({ income, onMonth, switcher }: { income: NonNullable<Dashboa
   const months = income.months
   const now = months[months.length - 1]
   const byNow = income.lastMonthByNowPaise
-  const sentence = byNow === null
-    ? t('dash.incomeThisMonth', { amount: amount(now.paise) })
-    : t(now.paise >= byNow ? 'dash.incomeMore' : 'dash.incomeLess', { amount: amount(now.paise), diff: amount(Math.abs(now.paise - byNow)) })
+  const sentence = (
+    <WithAmount
+      of={now.month}
+      paise={now.paise}
+      say={(a) => byNow === null
+        ? t('dash.incomeThisMonth', { amount: a })
+        : t(now.paise >= byNow ? 'dash.incomeMore' : 'dash.incomeLess', { amount: a, diff: amount(Math.abs(now.paise - byNow)) })}
+    />
+  )
   const W = 300
   // The axis words' column grows with the text size, so "40K" is never cut at 130%
   const left = 30 * k

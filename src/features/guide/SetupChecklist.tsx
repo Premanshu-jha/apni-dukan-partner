@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { CUSTOMER_APP_ON_PLAY } from '../../lib/config'
 import { Link, useLocation } from 'react-router'
 import { turnOnPush } from '../../api/push'
@@ -62,7 +62,8 @@ export function SetupChecklist({ hidden = false, brief = false, onState }: { hid
     if (readyNow) markReady()
   }, [readyNow, markReady])
   const state: ChecklistState = failed ? 'none' : waiting ? 'loading' : next === null ? 'none' : next.needed ? 'needed' : 'good'
-  useEffect(() => onState?.(state), [state, onState])
+  // (before it is drawn: Today makes room for it in the same frame)
+  useLayoutEffect(() => onState?.(state), [state, onState])
 
   if (hidden) return null
   // A list the card needs couldn't be read: said, with a way to try again (never a card that just isn't there)

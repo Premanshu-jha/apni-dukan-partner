@@ -5,6 +5,7 @@ import { fieldError, isApiError, messageOf } from '../../api/errors'
 import { salonKeys, setupApi, useServices, useStaff, type ServiceIn, refreshSalonWork, SETUP_KEYS } from '../../api/salon'
 import { useShop } from '../../api/shop'
 import type { ServiceItem, Staff } from '../../api/types'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Pill, Sheet, Switch } from '../../components/ui'
 import { t, useT } from '../../i18n'
 import { leftAlready } from '../../lib/nav'
@@ -384,7 +385,7 @@ export function ServiceSheet({
   const asked = ask && ask.rupees === form.rupees && ask.typedName === form.name ? ask : null
   return (
     // The sheet covers the screen's Help: its own, in its header (it asks first when something is typed)
-    <Sheet open step={asked ? 'price' : undefined} title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
+    <Sheet stepBack={STEP_BACK} open step={asked ? 'price' : undefined} title={service ? t('setup.editService') : t('setup.newService')} onClose={onClose} help={<SheetHelpLink dirty={dirty} />}>
       <div className="flex flex-col gap-3">
         {kept && dirty && <Note icon="warn" tone="warn">{t('page.leaveBody')}</Note>}
         <Field id="svc-name" label={t('setup.serviceName')} value={form.name} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} error={problems.name ?? fieldError(error, 'name')} />

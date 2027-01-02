@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { CameraTroubleSheet, LiveCamera, type CameraTrouble } from '../../components/LiveCamera'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Sheet, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { shrinkPhoto } from '../../lib/image'
@@ -59,7 +60,7 @@ export function OwnPhotoSheet({ open, onClose, onPhoto }: { open: boolean; onClo
           if (file) void use(file)
         }}
       />
-      <Sheet open={open && !camera && !trouble} title={t('cards.ownTitle')} onClose={onClose}>
+      <Sheet stepBack={STEP_BACK} open={open && !camera && !trouble} title={t('cards.ownTitle')} onClose={onClose}>
         <div className="flex flex-col gap-3">
           <p>{t('cards.ownTip')}</p>
           <div className="grid grid-cols-2 gap-3">
@@ -113,7 +114,7 @@ export function OwnPhotoSheet({ open, onClose, onPhoto }: { open: boolean; onClo
           }}
         />
       )}
-      <Sheet open={blocked} title={t('cards.camTitle')} onClose={() => setTrouble(null)}>
+      <Sheet stepBack={STEP_BACK} open={blocked} title={t('cards.camTitle')} onClose={() => setTrouble(null)}>
         <div className="flex flex-col gap-3">
           <p>{t('cards.camBody')}</p>
           <Button

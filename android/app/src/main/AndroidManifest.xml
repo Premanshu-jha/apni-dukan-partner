@@ -71,6 +71,9 @@
          both together; the second is granted without a question) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- The buzz when a customer can't find the salon, while the app is open (src/lib/ring.ts): without it Android's web
+         view ignores navigator.vibrate. Granted at install, never asked -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Phones without a microphone can still install the app (the chat takes typing, photos and files too) -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Phones without a camera or GPS can still install the app (photos can be picked from the gallery) -->

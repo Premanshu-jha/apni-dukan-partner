@@ -1,4 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
+import type { DayView } from '../../api/types'
+import { dayLook, noteDay } from '../day/lastDay'
 import { lastScreen } from '../help/lastScreen'
 import { forgetThisPerson } from './signOut'
 
@@ -21,5 +23,35 @@ describe('signing out forgets this tab\'s work too (a shared phone)', () => {
     expect(sessionStorage.getItem('adp.kiranaKhataReturn')).toBeNull()
     expect(sessionStorage.getItem('adp.somethingElse')).toBe('kept')
     expect(lastScreen()).toBeNull()
+  })
+
+  it('how the last person\'s day looked (adp.dayLook: their id, + Walk-in, more than one barber)', () => {
+    noteDay('u1', { date: '2026-12-23', barbers: [], myStaffId: null, mayAddWalkIns: true } as DayView)
+    expect(dayLook('u1')).toEqual({ walkIn: true, names: false })
+    expect(localStorage.getItem('adp.dayLook')).toContain('u1')
+    forgetThisPerson(new QueryClient())
+    expect(localStorage.getItem('adp.dayLook')).toBeNull()
+  })
+
+  it('whether the last person had booking alerts on this phone; until then it is known from the first frame on', async () => {
+    const push = await import('../../api/push')
+    const isOn = vi.spyOn(push, 'pushIsOn').mockResolvedValue(true)
+    const { useSubscribed } = await import('./Notifications')
+    const { renderHook, waitFor } = await import('@testing-library/react')
+    const first = () => {
+      const drawn: (boolean | null)[] = []
+      const view = renderHook(() => drawn.push(useSubscribed()[0]))
+      return { drawn, view }
+    }
+    const one = first()
+    expect(one.drawn[0]).toBeNull()
+    await waitFor(() => expect(one.drawn.at(-1)).toBe(true))
+    one.view.unmount()
+    const again = first()
+    expect(again.drawn[0]).toBe(true)
+    again.view.unmount()
+    await isOn.mock.results.at(-1)!.value
+    forgetThisPerson(new QueryClient())
+    expect(first().drawn[0]).toBeNull()
   })
 })

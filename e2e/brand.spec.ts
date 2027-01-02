@@ -46,7 +46,12 @@ for (const lang of ['en', 'hi', 'te'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
       const active = page.getByRole('navigation').getByRole('link', { name: text(lang, tab), exact: true })
       await expect(active).toHaveClass(/font-semibold/)
-      await expect(active.locator('.bg-link')).toBeVisible()
+      // One line for the whole bar: it lies under this tab's word, in its middle
+      const line = page.getByRole('navigation').locator('.bg-link')
+      await expect(line).toHaveCount(1)
+      await expect(line).toBeVisible()
+      const middle = async (l: typeof line) => { const b = (await l.boundingBox())!; return b.x + b.width / 2 }
+      await expect.poll(async () => Math.abs((await middle(line)) - (await middle(active.locator('[data-mark]'))))).toBeLessThan(0.6)
     }
     // The logo goes to the first tab
     await page.getByRole('banner').getByRole('link', { name: /Clozest/ }).click()

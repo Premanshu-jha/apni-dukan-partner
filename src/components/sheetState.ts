@@ -6,3 +6,6 @@ export interface SheetState {
   busy: () => boolean
 }
 export const SheetContext = createContext<SheetState | null>(null)
+
+/** True in a screen kept out of sight while the privacy policy is asked (app/App.tsx): its sheet, drawn outside it, goes with it. */
+export const OutOfSight = createContext(false)

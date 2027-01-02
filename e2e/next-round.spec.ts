@@ -222,7 +222,9 @@ test.describe('"Pause bookings"', () => {
     // The day's last minute, never midnight of "tomorrow"
     await expect(sheet.getByRole('status')).toHaveText(/^No new online bookings until Wed 23 Dec, 11:59\sPM\. Then they start again by themselves\.$/)
     await sheet.getByRole('button', { name: 'For 1 hour' }).click()
-    await expect(sheet.getByRole('status')).toHaveText(/until Wed 23 Dec, 12:0\d\sPM/)
+    // An hour from this moment: the tests' clock runs on, so it is asked, never a fixed minute
+    const inAnHour = [59, 60, 61].map((m) => new Date(Date.now() + m * 60_000).toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '\\s'))
+    await expect(sheet.getByRole('status')).toHaveText(new RegExp(`until Wed 23 Dec, (${inAnHour.join('|')})\\.`))
     await sheet.getByRole('button', { name: 'Till end of tomorrow' }).click()
     await expect(sheet.getByRole('status')).toHaveText(/until Thu 24 Dec, 11:59\sPM/)
     expect(posts(api, '/salon/pause')).toHaveLength(0)

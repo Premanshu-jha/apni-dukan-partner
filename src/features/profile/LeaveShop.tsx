@@ -5,6 +5,7 @@ import { messageOf } from '../../api/errors'
 import { ShopContext, shopApi } from '../../api/shop'
 import type { Shop } from '../../api/types'
 import { Button, ErrorBanner, Sheet } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { useT } from '../../i18n'
 import { can } from '../../lib/roles'
 import { signOutHere } from './signOut'
@@ -17,6 +18,7 @@ import { rememberReturn } from '../auth/flow'
  */
 export function LeaveShop({ shop: given, then }: { shop?: Shop | null; then?: '/invites' | '/handover' }) {
   const t = useT()
+  const stepBack = useStepBack()
   const qc = useQueryClient()
   const navigate = useNavigate()
   // The shop gate's shop; outside it (the invitations page), the one given
@@ -55,7 +57,7 @@ export function LeaveShop({ shop: given, then }: { shop?: Shop | null; then?: '/
       <Button variant="ghost" className="text-bad" onClick={() => setLeaving(true)}>
         {t('profile.leaveShop', { name: shop.name })}
       </Button>
-      <Sheet open={leaving} busy={busy} title={t('profile.leaveShopTitle', { name: shop.name })} onClose={() => !busy && setLeaving(false)}>
+      <Sheet stepBack={stepBack} open={leaving} busy={busy} title={t('profile.leaveShopTitle', { name: shop.name })} onClose={() => !busy && setLeaving(false)}>
         <div className="flex flex-col gap-3">
           <p className="text-muted">{t(kirana ? 'profile.leaveShopBodyKirana' : 'profile.leaveShopBody')}</p>
           {/* What happens next, said before it happens */}

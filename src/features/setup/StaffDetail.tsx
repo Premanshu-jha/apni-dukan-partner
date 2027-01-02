@@ -11,7 +11,10 @@ import type { InTheWay, Shift, Staff } from '../../api/types'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { LineIcon } from '../../components/LineIcon'
 import { ServiceCircle } from '../../components/ServiceRow'
+import { STEP_BACK } from '../../components/movements'
+import { SavedLine } from '../../components/SavedLine'
 import { Banner, Button, Card, EmptyState, ErrorBanner, ErrorState, Field, Loading, Note, Page, Sheet, Switch } from '../../components/ui'
+import { useOneAtATime, useSavedTick } from '../../components/useSavedTick'
 import { t, useT } from '../../i18n'
 import { clock12, dateTimeIst, timeIst, weekdayName } from '../../lib/ist'
 import { formatPhone, normalizePhone } from '../../lib/phone'
@@ -21,6 +24,7 @@ import { can } from '../../lib/roles'
 import { AskedHere } from '../help/HowTo'
 import { dayLink } from '../day/Today'
 import { loginText } from './Staff'
+import { inTurn } from './inTurn'
 import { useWholeWords } from './useWholeWords'
 import { useSession } from '../../store/session'
 import { unsavedWarning, useReportUnsaved, useUnsavedParts } from '../../lib/unsaved'
@@ -31,6 +35,19 @@ import { serviceName } from '../../lib/serviceName'
 function useAfterChange() {
   const qc = useQueryClient()
   return () => refreshSalonWork(qc, SETUP_KEYS)
+}
+
+/** A change of this barber, in its turn (inTurn.ts), and what it gave is in the list at once. `change` takes no version: the server asks for none. */
+function useStaffChange(s: Staff) {
+  const qc = useQueryClient()
+  return (change: (version: number) => Promise<Staff>): Promise<Staff> =>
+    inTurn(s.id, s.version, async (version) => {
+      const saved = await change(version)
+      // A read that began before this change would bring the old version back
+      await qc.cancelQueries({ queryKey: salonKeys.staff })
+      qc.setQueryData<Staff[]>(salonKeys.staff, (list) => list?.map((x) => (x.id === s.id ? { ...x, ...saved } : x)))
+      return saved
+    }, change.length > 0)
 }
 
 /** One barber: name and on/off, photo, his sign-in, the services he does and his weekly hours. */
@@ -98,8 +115,10 @@ function useSaver() {
   const [saved, setSaved] = useState<string | null>(null)
   // New hours or services that would strand upcoming bookings (409 BOOKINGS_IN_THE_WAY lists them)
   const [inTheWay, setInTheWay] = useState<InTheWay[] | null>(null)
+  const one = useOneAtATime()
   /** `refused`: this change's own words for a refusal, if it has any; false: nothing to say, the change goes on by itself. */
   async function run(call: () => Promise<unknown>, message = t('setup.saved'), refused?: (e: unknown) => string | false | null) {
+    if (!one.start()) return
     setBusy(true)
     setError(null)
     setSaved(null)
@@ -118,6 +137,7 @@ function useSaver() {
         setInTheWay(Array.isArray(list) ? (list as InTheWay[]) : [])
       }
     } finally {
+      one.end()
       setBusy(false)
       await after()
     }
@@ -224,21 +244,24 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { busy, error, noAnswer, hasBookings, saved, run } = useSaver()
+  const change = useStaffChange(s)
   /** What the error below is about: the name, or "Working here" */
   const [triedName, setTriedName] = useState(false)
   const changed = name.trim() !== s.name
+  const tick = useSavedTick(name, changed, true)
   const [asking, setAsking] = useState(false)
   /** The name customers don't see "Woman" under any more */
   const [ended, setEnded] = useState<string | null>(null)
   /** Somebody else has this profile now: they need an invitation of their own to sign in */
   const [toInvite, setToInvite] = useState<string | null>(null)
   const said = useRef<HTMLDivElement>(null)
+  const savedLine = useRef<HTMLDivElement>(null)
   const [answered, setAnswered] = useState(false)
   // After the question the button is gone: what came of it has the focus
   useEffect(() => {
     if (!answered || busy) return
     setAnswered(false)
-    said.current?.focus()
+    ;(said.current?.hasChildNodes() ? said : savedLine).current?.focus()
   }, [answered, busy])
   const typed = name.trim().replace(/\s+/g, ' ')
   // Only spaces, small and capital letters: the same person, whoever it is (as the server compares them)
@@ -250,13 +273,14 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
     setEnded(null)
     setToInvite(null)
     setTriedName(true)
+    tick.over()
     // The question became due since this screen was read (a booking by name came in): nothing was saved, and it is asked now.
     // Only for a save without an answer, so it can't go round
     const due = (e: unknown) => samePerson === undefined && isApiError(e, 'SAME_PERSON_NEEDED')
     let ask = false
     await run(
       async () => {
-        const now = await setupApi.updateStaff(s.id, s.version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) }).catch(async (e: unknown) => {
+        const now = await change((version) => setupApi.updateStaff(s.id, version, { name: name.trim(), ...(samePerson !== undefined && { samePerson }) })).catch(async (e: unknown) => {
           if (due(e)) {
             // What the question says of this profile has to be as it is now: when that can't be read, its error is said and nothing asked
             await qc.cancelQueries({ queryKey: salonKeys.staff })
@@ -264,6 +288,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           }
           throw e
         })
+        tick.show(name)
         if (now.womanTickEnded) setEnded(now.name)
         if (samePerson === false) {
           if (!now.loginPhone && !now.invitedPhone) setToInvite(now.name)
@@ -301,10 +326,15 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
   return (
     <Card className="flex flex-col gap-3">
       <Field id="staff-edit-name" label={t('setup.barberName')} value={name} maxLength={60} disabled={!edit} onChange={(e) => setName(e.target.value)} />
-      {edit && changed && (
-        <Button busy={busy} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={save}>
+      {edit && (changed || tick.done) && (
+        <Button busy={busy} progress={tick.progress} missing={name.trim().length < 2 ? 'staff-edit-name' : null} onClick={save}>
           {t('setup.saveName')}
         </Button>
+      )}
+      {saved && triedName && !error && (
+        <SavedLine ref={savedLine} quiet={tick.done || changed}>
+          {saved}
+        </SavedLine>
       )}
       <div className="flex items-center justify-between gap-3">
         <div>
@@ -315,7 +345,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
           label={t('setup.workingHere')}
           checked={s.active}
           disabled={!edit || busy}
-          onChange={(on) => { setEnded(null); setToInvite(null); setTriedName(false); void run(() => setupApi.updateStaff(s.id, s.version, { active: on })) }}
+          onChange={(on) => { setEnded(null); setToInvite(null); setTriedName(false); void run(() => change((version) => setupApi.updateStaff(s.id, version, { active: on }))) }}
         />
       </div>
       <div ref={said} tabIndex={-1} className="flex flex-col gap-3 outline-none empty:hidden">
@@ -326,7 +356,7 @@ function NameAndActive({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?
             <SeeTheirBookings s={s} />
           </>
         )}
-        {saved && !error && <Banner tone="good">{saved}</Banner>}
+        {saved && !triedName && !error && <Banner tone="good">{saved}</Banner>}
         {ended && !error && (
           <>
             <Note tone="warn" icon="warn">
@@ -365,7 +395,7 @@ function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolea
     s.invitedPhone && t('setup.sameNoInvite', { phone: formatPhone(s.invitedPhone) }),
   ].filter((x): x is string => Boolean(x))
   return (
-    <Sheet open title={t('setup.sameTitle')} onClose={onClose} help={false}>
+    <Sheet stepBack={STEP_BACK} open title={t('setup.sameTitle')} onClose={onClose} help={false}>
       <div className="flex flex-col gap-3">
         <p className="-mt-2 text-lg leading-snug font-semibold break-words">
           {before} → {name}
@@ -401,6 +431,7 @@ function SamePerson({ s, own, name, onAnswer, onClose }: { s: Staff; own: boolea
 function StaffPhoto({ s }: { s: Staff }) {
   const t = useT()
   const after = useAfterChange()
+  const change = useStaffChange(s)
   const [removing, setRemoving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // The hint promises "if he changes his mind, remove it", so the button is here (the photo can be added again)
@@ -408,7 +439,7 @@ function StaffPhoto({ s }: { s: Staff }) {
     setRemoving(true)
     setError(null)
     try {
-      await setupApi.setPhoto(s.id, null)
+      await change(() => setupApi.setPhoto(s.id, null))
       await after()
     } catch (e) {
       setError(explain(e))
@@ -433,7 +464,7 @@ function StaffPhoto({ s }: { s: Staff }) {
         fileId={s.photoFileId}
         upload={async (photo) => {
           const file = await fileApi.upload(photo, 'barber.jpg', 'STAFF_PHOTO')
-          await setupApi.setPhoto(s.id, file.id)
+          await change(() => setupApi.setPhoto(s.id, file.id))
           await after()
         }}
       />
@@ -467,6 +498,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
       }
     }, message)
   const { busy, error, saved, run } = useSaver()
+  const change = useStaffChange(s)
   // A number typed but not invited yet (it stays typed after inviting only when the invitation failed)
   useReportUnsaved(onDirty, 'phone', edit && phone.trim() !== '' && !s.loginPhone && !s.invitedPhone)
   const myPhone = useSession((x) => x.user?.phone ?? null)
@@ -491,21 +523,21 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
       </div>
       {edit &&
         (s.loginPhone ? (
-          <Button variant="secondary" busy={busy} onClick={() => run(() => setupApi.unlinkLogin(s.id), t('setup.signInRemoved', { name: s.name }))}>
+          <Button variant="secondary" busy={busy} onClick={() => run(() => change(() => setupApi.unlinkLogin(s.id)), t('setup.signInRemoved', { name: s.name }))}>
             {t('setup.removeSignIn')}
           </Button>
         ) : s.invitedPhone ? (
           <>
             <p className="text-sm text-muted">{checkNumber}</p>
             {waiting?.walkIns !== undefined && (
-              <WalkInAtInvite name={s.name} checked={waiting.walkIns} disabled={busy} onChange={(on) => invite(() => setupApi.linkLogin(s.id, s.invitedPhone!, on))} />
+              <WalkInAtInvite name={s.name} checked={waiting.walkIns} disabled={busy} onChange={(on) => invite(() => change(() => setupApi.linkLogin(s.id, s.invitedPhone!, on)))} />
             )}
             <Button
               variant="secondary"
               busy={busy}
               onClick={() =>
                 invite(async () => {
-                  await setupApi.unlinkLogin(s.id)
+                  await change(() => setupApi.unlinkLogin(s.id))
                   setWalkIns(false)
                 }, t('setup.invitationCancelled'))
               }
@@ -522,7 +554,7 @@ function Login({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
               busy={busy}
               missing={normalized ? null : 'staff-phone'}
               onClick={() =>
-                invite(() => setupApi.linkLogin(s.id, normalized!, walkIns), t('setup.invitationSent', { name: s.name }))
+                invite(() => change(() => setupApi.linkLogin(s.id, normalized!, walkIns)), t('setup.invitationSent', { name: s.name }))
               }
             >
               {t('setup.inviteHim')}
@@ -542,8 +574,18 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
   const services = useServices()
   const [picked, setPicked] = useState<string[]>(s.serviceIds)
   const { busy, error, saved, inTheWay, run } = useSaver()
+  const change = useStaffChange(s)
   const changed = picked.length !== s.serviceIds.length || picked.some((p) => !s.serviceIds.includes(p))
   useReportUnsaved(onDirty, 'services', edit && changed)
+  const form = picked.join()
+  const tick = useSavedTick(form, changed, true)
+  const save = () => {
+    tick.over()
+    void run(async () => {
+      await change((version) => setupApi.setServices(s.id, version, picked))
+      tick.show(form)
+    })
+  }
   const list = services.data?.filter((v) => v.active || s.serviceIds.includes(v.id)) ?? []
   return (
     <Card className="flex flex-col gap-3">
@@ -571,14 +613,14 @@ function Skills({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDir
           ))}
         </ul>
       )}
-      {edit && changed && (
-        <Button busy={busy} onClick={() => run(() => setupApi.setServices(s.id, s.version, picked))}>
+      {edit && (changed || tick.done) && (
+        <Button busy={busy} progress={tick.progress} onClick={save}>
           {t('setup.saveServices')}
         </Button>
       )}
+      {saved && !error && <SavedLine quiet={tick.done || changed}>{saved}</SavedLine>}
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
-      {saved && !error && <Banner tone="good">{saved}</Banner>}
     </Card>
   )
 }
@@ -595,6 +637,7 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
   const t = useT()
   const services = useServices()
   const after = useAfterChange()
+  const change = useStaffChange(s)
   const [error, setError] = useState<string | null>(null)
   const [full, setFull] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
@@ -613,7 +656,7 @@ function BestAt({ s, edit }: { s: Staff; edit: boolean }) {
     setError(null)
     setBusy(id)
     try {
-      await setupApi.setBestAt(s.id, s.version, on ? picked.filter((x) => x !== id) : [...picked, id])
+      await change((version) => setupApi.setBestAt(s.id, version, on ? picked.filter((x) => x !== id) : [...picked, id]))
     } catch (e) {
       setError(isApiError(e, 'STAFF_CHANGED') ? t('setup.barberChanged') : explain(e))
     } finally {
@@ -746,9 +789,19 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
   const salonHours = useSalonHours()
   const salonDays = salonHours.data?.days ?? []
   const { busy, error, saved, inTheWay, run } = useSaver()
+  const changeStaff = useStaffChange(s)
   const problem = checkWeek(week)
   const changed = JSON.stringify(fromWeek(week)) !== JSON.stringify(fromWeek(toWeek(s.hours)))
   useReportUnsaved(onDirty, 'hours', edit && changed)
+  const form = JSON.stringify(week)
+  const tick = useSavedTick(form, changed, true)
+  const save = () => {
+    tick.over()
+    void run(async () => {
+      await changeStaff((version) => setupApi.setStaffHours(s.id, version, fromWeek(week)))
+      tick.show(form)
+    })
+  }
   const setShift = (d: number, i: number, k: 'start' | 'end', v: string) =>
     setWeek({ ...week, [d]: week[d].map((x, j) => (j === i ? { ...x, [k]: v } : x)) })
   const [same, setSame] = useState<'monday' | 'salon' | null>(null)
@@ -844,14 +897,14 @@ function Hours({ s, edit, onDirty }: { s: Staff; edit: boolean; onDirty?: OnDirt
           <Banner tone="warn">{problem}</Banner>
         </div>
       )}
-      {edit && changed && (
-        <Button busy={busy} missing={problem ? 'staff-hours-problem' : null} onClick={() => run(() => setupApi.setStaffHours(s.id, s.version, fromWeek(week)))}>
+      {edit && (changed || tick.done) && (
+        <Button busy={busy} progress={tick.progress} missing={problem ? 'staff-hours-problem' : null} onClick={save}>
           {t('setup.saveBarberHours')}
         </Button>
       )}
+      {saved && !error && <SavedLine quiet={tick.done || changed}>{saved}</SavedLine>}
       {error && <ErrorBanner message={error} />}
       <BookingsInTheWay list={inTheWay} />
-      {saved && !error && <Banner tone="good">{saved}</Banner>}
     </Card>
   )
 }

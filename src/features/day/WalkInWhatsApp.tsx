@@ -2,6 +2,7 @@ import { isApiError, messageOf } from '../../api/errors'
 import { WA_WORDS, type NumberState } from '../../api/whatsapp'
 import { useState } from 'react'
 import { useShop } from '../../api/shop'
+import { STEP_BACK } from '../../components/movements'
 import { Button, Sheet, Spinner } from '../../components/ui'
 import { useT } from '../../i18n'
 import { BUSINESS } from '../../lib/business'
@@ -134,7 +135,7 @@ function SeeTheMessage() {
       <Button variant="ghost" className="self-start px-0 text-link underline" onClick={() => setOpen(true)}>
         {t('remind.seeMessages')}
       </Button>
-      <Sheet open={open} title={t('remind.msgTitle')} onClose={() => setOpen(false)}>
+      <Sheet stepBack={STEP_BACK} open={open} title={t('remind.msgTitle')} onClose={() => setOpen(false)}>
         <div className="flex flex-col gap-3">
           <p className="text-muted">{t('remind.msgAutoOne')}</p>
           <p className="text-sm font-semibold">{t('remind.msgThanks')}</p>

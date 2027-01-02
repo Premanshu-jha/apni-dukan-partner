@@ -7,6 +7,7 @@ import { messageOf } from '../../api/errors'
 import { useShop } from '../../api/shop'
 import { CodeInput } from '../../components/CodeInput'
 import { Banner, Button, Sheet } from '../../components/ui'
+import { useStepBack } from '../../components/useStepBack'
 import { useT } from '../../i18n'
 import { timeIst } from '../../lib/ist'
 import { formatPhone } from '../../lib/phone'
@@ -150,6 +151,7 @@ function UnlockSheet({
   onClose: () => void
 }) {
   const t = useT()
+  const stepBack = useStepBack()
   const phone = useSession((s) => s.user?.phone)
   const shop = useShop()
   // Kept while the sheet is closed: a code already sent can still be typed when it opens again
@@ -200,7 +202,7 @@ function UnlockSheet({
 
   const wait = sentAt === null ? 0 : Math.max(0, Math.ceil((sentAt + RESEND_AFTER_MS - Date.now()) / 1000))
   return (
-    <Sheet open={open} title={t('shop.editConfirmTitle')} onClose={onClose}>
+    <Sheet stepBack={stepBack} open={open} title={t('shop.editConfirmTitle')} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <p className="text-muted">
           {t(

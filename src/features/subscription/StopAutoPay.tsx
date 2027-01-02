@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { isApiError, messageOf } from '../../api/errors'
 import { stopAutoPay, subscriptionKeys } from '../../api/subscription'
 import type { SubscriptionView } from '../../api/types'
+import { STEP_BACK } from '../../components/movements'
 import { Banner, Button, Sheet } from '../../components/ui'
 import { useT } from '../../i18n'
 import { playSubscriptionsUrl } from '../../lib/playBilling'
@@ -62,7 +63,7 @@ export function StopAutoPay({ s, onStopped }: { s: SubscriptionView; onStopped: 
       <Button variant="secondary" onClick={() => setAsking(true)}>
         {t('subscription.stopAutoPay')}
       </Button>
-      <Sheet open={asking} title={t('subscription.stopAutoPayTitle')} onClose={() => !busy && setAsking(false)} busy={busy}>
+      <Sheet stepBack={STEP_BACK} open={asking} title={t('subscription.stopAutoPayTitle')} onClose={() => !busy && setAsking(false)} busy={busy}>
         <div className="flex flex-col gap-3">
           {/* The day the paid month (or the trial) ends: after it, unpaid, customers can't find the salon (Deepak) */}
           <p>{t('subscription.stopAutoPayAsk', { day: s.accessUntil ? dayIst(s.accessUntil) : '' })}</p>
